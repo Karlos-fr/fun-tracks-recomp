@@ -185,7 +185,7 @@ int ft_app_is_tagged_point_within_bounds(
  */
 void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_record,int mode)
 {
-    long record_index;
+    int32_t record_index;
     int entry_index;
     int previous_index;
     int entry_count;

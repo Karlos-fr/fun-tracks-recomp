@@ -43,15 +43,15 @@ void ft_app_release_renderer_session_resources(void);
 
 
 
-extern long g_race_render_configuration_preset0[8];
-extern long g_race_render_configuration_preset1[8];
-extern long g_race_render_configuration_preset2[8];
-extern long g_race_render_configuration_group;
+extern int32_t g_race_render_configuration_preset0[8];
+extern int32_t g_race_render_configuration_preset1[8];
+extern int32_t g_race_render_configuration_preset2[8];
+extern int32_t g_race_render_configuration_group;
 extern int32_t g_race_is_two_players;
-extern long g_race_display_mode_code;
-extern long g_race_render_configuration_index_table[];
+extern int32_t g_race_display_mode_code;
+extern int32_t g_race_render_configuration_index_table[];
 extern FtAddress32 g_sim_active_race_render_configuration;
-extern long g_race_render_configuration_index;
+extern int32_t g_race_render_configuration_index;
 extern FtAddress32 g_app_s_pan_gfx_pic_data;
 extern FtAddress32 g_app_n_pan_gfx_pic_data;
 extern FtAddress32 g_app_h_pan1_pic_data;
@@ -72,36 +72,36 @@ extern int32_t g_application_clock_milliseconds;
 extern uint32_t g_game_arena_allocated_byte_count;
 extern int32_t g_game_paused;
 extern int32_t g_sim_active_car_count;
-extern long g_sim_remaining_participant_count;
-extern long g_race_game_mode;
+extern int32_t g_sim_remaining_participant_count;
+extern int32_t g_race_game_mode;
 extern double g_ghost_frame_time;
-extern long g_app_pending_multiplayer_event_code;
+extern int32_t g_app_pending_multiplayer_event_code;
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern FtAddress32 g_race_participant_base;
 extern FtAddress32 g_race_memory_arena;
 extern int32_t g_race_results_screen_step;
 extern int32_t g_ghost_recording_buffer_full;
 extern int32_t g_race_frame_counter;
-extern long g_race_result_row_count;
+extern int32_t g_race_result_row_count;
 extern int32_t g_race_timing_state;
-extern long g_race_pause_menu_selection;
+extern int32_t g_race_pause_menu_selection;
 extern int32_t g_app_simulation_threshold_reached;
 extern FtAddress32 g_ghost_frame_buffer;
-extern long g_race_is_results_retry_taken;
-extern long g_race_pause_restart_ticks;
-extern long g_ui_confirmation_prompt_mode;
-extern long g_participant_quit_handled[8];
+extern int32_t g_race_is_results_retry_taken;
+extern int32_t g_race_pause_restart_ticks;
+extern int32_t g_ui_confirmation_prompt_mode;
+extern int32_t g_participant_quit_handled[8];
 #include "platform/joystick_devices.h"
 extern int32_t g_app_selected_track_index;
 extern unsigned char g_race_hud_slot_timers[80];
@@ -114,23 +114,22 @@ extern char g_app_car_model_names[11][9];
 extern char *g_app_test_ais_file_name;
 extern char g_app_general_asset_directory_name[32];
 extern unsigned char g_audio_sound_request[28];
-extern long g_race_is_best_time_recorded[8]; /* 0x00553010 */
+extern int32_t g_race_is_best_time_recorded[8]; /* 0x00553010 */
 extern char g_track_directory_prefix[64];
 extern int sprintf(char *buffer, const char *format, ...);
 extern char g_track_level_name[12];
-extern long g_ghost_playback_car_index;
+extern int32_t g_ghost_playback_car_index;
 extern FtAddress32 g_ghost_object_transforms;
 extern FtAddress32 g_car_mesh_table[11];
 extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_race_ghost_wheel_meshes[8328];
-extern long g_ghost_body_mesh_vertex_count[2000];
+extern int32_t g_ghost_body_mesh_vertex_count[2000];
 extern FtAddress32 g_gfx_byte_band_lookup_base;
 extern FtAddress32 g_gfx_byte_band_lookup_arena_index;
-extern void ft_app_release_renderer_session_resources(void);
 extern void ft_app_save_fun_win_btz_state(void);
 extern unsigned char g_graphics_backend_config_block[768];
 extern FtAddress32 g_race_source_picture_buffer;
-extern long g_race_network_mode;
+extern int32_t g_race_network_mode;
 extern FtAddress32 g_frame_buffer;
 
 
@@ -185,31 +184,31 @@ extern int32_t g_app_active_race_participant_index;
 extern double g_dynamic_world_object_distance_gate_value;
 
 
-extern long g_game_mode7_output_flag;
+extern int32_t g_game_mode7_output_flag;
 
 
-extern long g_app_pending_multiplayer_participant_index;
+extern int32_t g_app_pending_multiplayer_participant_index;
 
-extern long g_race_cd_track_number;
-
-
-extern long g_race_championship_retries_left;
-
-extern long g_frame_width;
-
-extern long g_app_host_quit_notification_age;
+extern int32_t g_race_cd_track_number;
 
 
-extern long g_frame_height;
+extern int32_t g_race_championship_retries_left;
+
+extern uint32_t g_frame_width;
+
+extern int32_t g_app_host_quit_notification_age;
 
 
-extern long g_app_host_restart_notification_age;
-
-extern long g_game_mode7_confirm_enabled;
+extern uint32_t g_frame_height;
 
 
+extern int32_t g_app_host_restart_notification_age;
 
-extern long g_sim_trackside_camera_index;
+extern int32_t g_game_mode7_confirm_enabled;
+
+
+
+extern int32_t g_sim_trackside_camera_index;
 
 
 
@@ -228,22 +227,11 @@ extern void ft_app_update_race_participant_rankings(void);
 
 enum FtGhostRecordingConstant {
     FT_GHOST_FRAME_COUNT = 0x5460,
-    FT_GHOST_FRAME_SIZE = 0x0E,
-    FT_CAR_STATE_STRIDE = 0x484C
+    FT_GHOST_FRAME_SIZE = 0x0E
+    /* FT_CAR_STATE_STRIDE : simulation/car.h. */
 };
 
-#pragma pack(push, 2)
-/** Image enregistrée du fantôme (14 octets) ; même disposition que dans car_simulation_runtime.h. */
-typedef struct FtGhostCarFrame {
-    int16_t position_x; /**< Position - 25600. */
-    int16_t position_y; /**< Hauteur, + 5000 pendant une remise en piste après une sortie. */
-    int16_t position_z; /**< Position - 25600. */
-    int16_t angle_x;    /**< Roulis en radians x 1024. */
-    int16_t angle_y;    /**< Cap en radians x 1024. */
-    int16_t angle_z;    /**< Tangage en radians x 1024. */
-    int16_t state;      /**< Progression : tours x (segments + 10) + segment. */
-} FtGhostCarFrame;
-#pragma pack(pop)
+/* FtGhostCarFrame : simulation/car.h. */
 
 
 
@@ -288,61 +276,52 @@ extern void ft_app_record_active_car_ghost_frame(void);
 
 
 
-extern long g_app_observed_car_switch_delay;
+extern int32_t g_app_observed_car_switch_delay;
 
-extern long g_sim_dynamic_effect_request[25];
-
-
+extern int32_t g_sim_dynamic_effect_request[25];
 
 
 
-extern long ft_app_add_timed_message(const char *text, long lifetime, long display_parameter, long target_index);
 
-void ft_app_load_ghost_car_recording(void);
-void ft_app_reload_session_resources(void);
-void ft_app_release_renderer_session_resources(void);
+
+extern int32_t ft_app_add_timed_message(const char *text, int32_t lifetime, int32_t display_parameter, int32_t target_index);
+
 void ft_app_shutdown_game_core(void);
-double ft_app_compute_frame_delta(void);
 void ft_app_update_frame_and_race_timers(void);
 void ft_app_update_active_participant_controls(void);
 void ft_app_process_race_frame_input_and_state(void);
 void ft_app_process_active_car_keyboard_controls(void);
 void ft_app_save_ghost_car_recording(void);
-void ft_app_save_fun_win_btz_state(void);
 void ft_app_update_race_cars(double delta);
-void ft_app_handle_race_elimination(void);
-void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index);
 
 extern int32_t g_application_clock_milliseconds;
-extern long g_game_unread_graphics_error_flag;
-#endif
+extern int32_t g_game_unread_graphics_error_flag;
 
 /* Deferred in the canonical C to preserve the existing compiler context. */
+#endif
+
 #if !defined(FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS) && !defined(FUNTRACKS_RACE_SESSION_TRACKING_H)
 #define FUNTRACKS_RACE_SESSION_TRACKING_H
 
 /* Raw words preserve the original MOV copies, including NaN payloads. */
 typedef union FtRaceRankingDoubleWords {
     double value;
-    struct FtRaceDoubleWordPair { unsigned long low; unsigned long high; } words;
+    struct FtRaceDoubleWordPair { uint32_t low; uint32_t high; } words;
 } FtRaceRankingDoubleWords;
 
 typedef struct FtRaceRankingLocalFramePartial {
-    long key_stack[8];        /* final esp +0x24 */
-    long index_stack[8];      /* final esp +0x44 */
+    int32_t key_stack[8];        /* final esp +0x24 */
+    int32_t index_stack[8];      /* final esp +0x44 */
     FtRaceRankingDoubleWords group_value_stack[8];    /* final esp +0x64 */
 } FtRaceRankingLocalFramePartial;
 
 
 /* Phase 4: participant speed rules, ranking and ghost recording. */
 void ft_app_update_participant_speed_range_flags(void);
-void ft_app_update_race_participant_rankings(void);
-void ft_app_update_eligible_car_race_times(void);
-void ft_app_record_active_car_ghost_frame(void);
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern int32_t g_race_speed_range_rule_mode;
 extern int32_t g_sim_track_segment_count;
-extern long g_race_unread_ghost_comparison;
+extern int32_t g_race_unread_ghost_comparison;
 
 #endif

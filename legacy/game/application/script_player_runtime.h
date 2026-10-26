@@ -70,7 +70,7 @@ typedef struct FtLi02Record {
     uint32_t value_0c;
     uint32_t value_10;
     uint32_t value_14;
-    uint32_t lookup_value_18;
+    FtAddress32 lookup_value_18; /**< Page de texture (table des pages). */
 } FtLi02Record;
 
 typedef struct FtLi03SourceRecord {
@@ -91,8 +91,8 @@ typedef struct FtLi03Record {
     uint32_t value_0c;
     uint32_t value_10;
     uint32_t value_14;
-    uint32_t primary_lookup_value_18;
-    uint32_t secondary_lookup_value_1c;
+    FtAddress32 primary_lookup_value_18;   /**< Page de texture. */
+    FtAddress32 secondary_lookup_value_1c; /**< Table d'ombrage. */
 } FtLi03Record;
 
 typedef struct FtRendererResourcePair {
@@ -122,8 +122,8 @@ typedef struct FtRendererResourcePairForScriptPlayer {
 
 typedef void (*FtInputPollHook)(void);
 typedef int32_t (FT_STDCALL *FtDestroyWindowProc)(FtAddress32 window);
-typedef long (*FtMenuObjectCallback)(long input_index, unsigned char input_value);
-typedef void (*FtMenuEntryCallback)(FtAddress32 entry_context, long input_value);
+typedef int32_t (*FtMenuObjectCallback)(int32_t input_index, unsigned char input_value);
+typedef void (*FtMenuEntryCallback)(FtAddress32 entry_context, int32_t input_value);
 
 #pragma pack(push, 1)
 typedef struct FtRendererEntryDetail {
@@ -181,7 +181,7 @@ extern FtAddress32 g_app_li02_record_table;
 extern FtAddress32 g_app_li03_record_table;
 extern FtAddress32 g_app_li00_quarter_scratch_buffer;
 extern FtAddress32 g_app_li01_scratch_buffer;
-extern uint32_t g_app_li03_secondary_lookup_table[16];
+extern FtAddress32 g_app_li03_secondary_lookup_table[16];
 extern FtAddress32 g_app_li00_scratch_buffer;
 
 extern FtRendererResourcePair g_menu_resource_pairs[50];
@@ -199,17 +199,17 @@ extern FtAddress32 g_menu_transition_callbacks;
 extern FtAddress32 g_menu_assignable_keys;
 extern FtAddress32 g_menu_screens;
 extern FtAddress32 g_menu_transitions;
-extern unsigned long g_menu_transition_count;
+extern uint32_t g_menu_transition_count;
 extern int32_t g_menu_sound_queue_flag_address;
 extern FtAddress32 g_menu_font_table;
-extern unsigned long g_menu_view_scale;
-extern unsigned long g_menu_is_coordinate_scaling;
-extern unsigned long g_menu_is_entry_selection_kept;
+extern uint32_t g_menu_view_scale;
+extern uint32_t g_menu_is_coordinate_scaling;
+extern uint32_t g_menu_is_entry_selection_kept;
 extern FtAddress32 g_menu_resource_pair_allocation[1];
-extern long g_menu_transition_index;
+extern int32_t g_menu_transition_index;
 extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
 extern int32_t g_menu_is_exit_requested;
-extern long g_menu_script_step_index;
+extern int32_t g_menu_script_step_index;
 extern int32_t g_menu_text_input_length;
 extern FtAddress32 g_menu_entry_by_slot[16];
 extern double g_menu_script_frame_delta;
@@ -223,7 +223,7 @@ extern int32_t g_menu_snapshot_slot;
 extern int32_t g_menu_snapshot_entry_index;
 extern int32_t g_menu_snapshot_selection_index;
 extern int16_t g_menu_snapshot_player_mode;
-extern long g_menu_is_page_changed;
+extern int32_t g_menu_is_page_changed;
 extern FtAddress32 g_input_state_byte_table_base;
 extern uint32_t g_render_unread_hash_table[4];
 
@@ -238,13 +238,13 @@ extern int32_t g_app_fullscreen_graphics_mode_enabled;
 extern int32_t g_graphics_mode_switch_in_progress;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
-extern long g_menu_pending_network_role_selection;
+extern int32_t g_menu_pending_network_role_selection;
 extern int32_t g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_window;
 extern int32_t g_net_session_mode;
 
-extern unsigned long g_menu_display_width;
-extern unsigned long g_menu_display_height;
+extern uint32_t g_menu_display_width;
+extern uint32_t g_menu_display_height;
 extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_race_color_lookup_table;
 
@@ -256,23 +256,23 @@ extern FtAddress32 g_race_color_lookup_table;
 
 int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
-    const uint32_t *primary_lookup_table,
-    const uint32_t *secondary_lookup_values);
+    const FtAddress32 *primary_lookup_table,
+    const FtAddress32 *secondary_lookup_values);
 void ft_app_build_li00_record_table(FtLiChunkHeader *chunk);
 void ft_app_update_maximum_sixfold_li00_chunk_size(FtAddress32 chunk_address);
 void ft_app_update_maximum_doubled_chunk_size(FtAddress32 chunk_address);
 int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
-    const uint32_t *lookup_table);
+    const FtAddress32 *lookup_table);
 int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
-    const uint32_t *primary_lookup_table,
-    const uint32_t *secondary_lookup_table);
-unsigned long ft_app_build_software_render_command_stream_by_index(long command_index);
+    const FtAddress32 *primary_lookup_table,
+    const FtAddress32 *secondary_lookup_table);
+FtAddress32 ft_app_build_software_render_command_stream_by_index(int32_t command_index);
 int32_t ft_app_release_script_player_memory_arena(void);
 int32_t ft_app_initialize_renderer_interaction_state(void);
 int ft_app_advance_script_player_frame(void);
-long ft_app_submit_script_player_render_placements(void);
+int32_t ft_app_submit_script_player_render_placements(void);
 int32_t ft_app_release_renderer_resource_pair_table(void);
 int32_t ft_app_set_menu_input_lock_time(int32_t value);
 void ft_app_update_and_render_script_player(void);
@@ -283,7 +283,7 @@ int32_t ft_app_process_sound_queue_if_enabled(void);
 int32_t ft_app_move_renderer_selection(int16_t direction);
 void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAddress32 context);
 int32_t ft_app_draw_page_resource_at_pixel_position(
-    uint32_t resource,
+    FtAddress32 resource,
     int32_t x,
     int32_t y);
 int32_t ft_app_build_renderer_entry_resource(

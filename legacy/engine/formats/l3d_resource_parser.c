@@ -85,7 +85,7 @@ FtL3dMeshScratch g_l3d_mesh_scratch;
 
 /* Origine : 0x00525BF0 g_FtObservedAbsoluteData_00525BF0. */
 /** 1 si l'appelant n'a pas donné de décalages : la section des instances est sautée. */
-long g_l3d_is_instance_section_skipped;
+int32_t g_l3d_is_instance_section_skipped;
 
 
 /* Origine : 0x004682A0 ParseL3dResourceFile. */
@@ -93,15 +93,13 @@ long g_l3d_is_instance_section_skipped;
  * Prépare le parseur, lit le flux de blocs, libère les zones de travail, puis copie les cinq
  * tableaux de résultats (terminés par 0) chez l'appelant.
  *
- * arrays_out : destination des cinq adresses de tableaux (FtFiveAllocationRecord).
  * stream_cursor : début du fichier en mémoire.
  * texture_path_prefix : préfixe de chemin des textures.
  * position_offset, angle_offset : décalages appliqués ensuite aux instances ; si l'un manque,
  * la section des instances est sautée.
- * Renvoie arrays_out.
+ * Renvoie les cinq tableaux (l'original les recopie à l'adresse cachée que donne l'appelant).
  */
-unsigned long *ft_l3d_parse_l3d_resource_file(
-    unsigned long *arrays_out,
+FtL3dResultArrays ft_l3d_parse_l3d_resource_file(
     FtAddress32 stream_cursor,
     FtAddress32 texture_path_prefix,
     FtAddress32 position_offset,
@@ -167,7 +165,7 @@ unsigned long *ft_l3d_parse_l3d_resource_file(
         object = next;
     }
 
-    return (unsigned long *)memcpy(arrays_out, &g_l3d_result_arrays.arrays, sizeof(FtL3dResultArrays));
+    return g_l3d_result_arrays.arrays;
 }
 
 
@@ -204,25 +202,25 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
 {
     FtL3dObjectNode *mesh_node;
     FtAddress32 resolved_texture;
-    long face_index;
+    int32_t face_index;
     FtL3dObjectNode *light_node;
     int token;
     FtL3dObjectNode *object_node;
     char *material_file_name;
     FtAddress32 *next_link;
     FtL3dMaterial *known_material;
-    long *face_count;
+    int32_t *face_count;
     FtL3dLightPayload *light;
     FtAddress32 created_record;
     FtAddress32 current_string;
     char *cursor_string;
-    long index;
+    int32_t index;
     FtL3dMeshPayload *mesh;
     FtL3dFace *faces;
     FtL3dFaceUvs *face_uvs;
     float *vertices;
     float *range_start;
-    long texture_record[20];
+    int32_t texture_record[20];
     FtL3dMaterial *material;
 
     token = (unsigned short)ft_l3d_begin_next_resource_chunk();
@@ -264,13 +262,13 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                         token = ft_l3d_read_next_resource_chunk_dword();
                         object_node = (FtL3dObjectNode *)(uintptr_t)g_l3d_object_list_head;
                         if (object_node != 0) {
-                            while (object_node->id != (long)token) {
+                            while (object_node->id != (int32_t)token) {
                                 object_node = (FtL3dObjectNode *)(uintptr_t)object_node->next;
                                 if (object_node == 0) {
                                     goto end_instance_field;
                                 }
                             }
-                            g_l3d_instance_scratch.record.resource = (long)object_node->resource;
+                            g_l3d_instance_scratch.record.resource = (int32_t)object_node->resource;
                         }
                         break;
                     case FT_L3D_CHUNK_INSTANCE_POSITION:
@@ -279,16 +277,16 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                         g_l3d_instance_scratch.record.position[2] = (double)ft_l3d_read_next_resource_chunk_float();
                         break;
                     case FT_L3D_CHUNK_INSTANCE_ANGLES:
-                        g_l3d_instance_scratch.record.angles[0] = (long)ft_l3d_read_next_resource_chunk_float();
-                        g_l3d_instance_scratch.record.angles[1] = (long)ft_l3d_read_next_resource_chunk_float();
-                        g_l3d_instance_scratch.record.angles[2] = (long)ft_l3d_read_next_resource_chunk_float();
+                        g_l3d_instance_scratch.record.angles[0] = (int32_t)ft_l3d_read_next_resource_chunk_float();
+                        g_l3d_instance_scratch.record.angles[1] = (int32_t)ft_l3d_read_next_resource_chunk_float();
+                        g_l3d_instance_scratch.record.angles[2] = (int32_t)ft_l3d_read_next_resource_chunk_float();
                         break;
                     }
                 end_instance_field:
                     ft_l3d_end_current_resource_chunk();
                 }
 
-                token = (unsigned long)ft_render_update_resource_lookup_record_slot(&g_l3d_instance_scratch.record, 0);
+                token = (uint32_t)ft_render_update_resource_lookup_record_slot(&g_l3d_instance_scratch.record, 0);
                 if (token != 0) {
                     ft_render_append_dword_to_growable_array(
                         &g_l3d_result_arrays.arrays.arrays[FT_L3D_RESULT_INSTANCES],
@@ -323,7 +321,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                 while (ft_l3d_current_resource_chunk_has_remaining_data()) {
                     switch ((unsigned short)ft_l3d_begin_next_resource_chunk()) {
                     case FT_L3D_CHUNK_MATERIAL_ID:
-                        material->id = (long)ft_l3d_read_next_resource_chunk_dword();
+                        material->id = (int32_t)ft_l3d_read_next_resource_chunk_dword();
                         break;
                     case FT_L3D_CHUNK_MATERIAL_TEXTURE_FILE:
                         /* Le nom de fichier reste dans le flux ; son extension devient TGA. */
@@ -366,7 +364,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                             } while (FT_CHUNK_STRING_CURSOR[index] != 0);
                         }
                         material->name = (FtAddress32)(uintptr_t)calloc(
-                            (unsigned long)(index + 1), 1u);
+                            (uint32_t)(index + 1), 1u);
                         index = 0;
                         if (FT_CHUNK_STRING_CURSOR[0] != 0) {
                             do {
@@ -401,11 +399,11 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                         g_l3d_result_counts.counts.counts);
                     if (material->texture_index != 0) {
                         ft_render_copy_resource_record_deep_by_index(texture_record, material->texture_index);
-                        texture_record[3] = *(long *)(void *)&material->scalar_3140;
-                        texture_record[4] = *(long *)(void *)&material->vector_3150[0];
-                        texture_record[5] = *(long *)(void *)&material->vector_3150[1];
-                        texture_record[6] = *(long *)(void *)&material->vector_3150[2];
-                        texture_record[7] = *(long *)(void *)&material->vector_3150[3];
+                        texture_record[3] = *(int32_t *)(void *)&material->scalar_3140;
+                        texture_record[4] = *(int32_t *)(void *)&material->vector_3150[0];
+                        texture_record[5] = *(int32_t *)(void *)&material->vector_3150[1];
+                        texture_record[6] = *(int32_t *)(void *)&material->vector_3150[2];
+                        texture_record[7] = *(int32_t *)(void *)&material->vector_3150[3];
                         ft_render_store_or_remove_resource_record_by_index(texture_record, material->texture_index);
                     }
                 }
@@ -451,7 +449,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
 
                         case FT_L3D_CHUNK_MESH_VERTICES:
                             index = 0;
-                            mesh->vertex_count = (long)ft_l3d_read_next_resource_chunk_dword();
+                            mesh->vertex_count = (int32_t)ft_l3d_read_next_resource_chunk_dword();
                             if (mesh->vertex_count > 0) {
                                 vertices = (float *)(uintptr_t)mesh->vertices;
                                 do {
@@ -464,7 +462,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                             break;
 
                         case FT_L3D_CHUNK_MESH_FACES:
-                            *face_count = (long)ft_l3d_read_next_resource_chunk_dword();
+                            *face_count = (int32_t)ft_l3d_read_next_resource_chunk_dword();
                             /* Un identifiant de matériau inconnu garde la texture de la face précédente. */
                             resolved_texture = 0;
                             face_index = 0;
@@ -475,7 +473,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                                     if (token != 0) {
                                         known_material = (FtL3dMaterial *)(uintptr_t)g_l3d_named_record_list_head;
                                         if (known_material != 0) {
-                                            while (known_material->id != (long)token) {
+                                            while (known_material->id != (int32_t)token) {
                                                 known_material = (FtL3dMaterial *)(uintptr_t)known_material->next;
                                                 if (known_material == 0) {
                                                     goto store_face;
@@ -487,9 +485,9 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                                 store_face:
                                     ((FtAddress32 *)(uintptr_t)mesh->face_textures)[face_index] = resolved_texture;
                                     faces[face_index].vertex_count = 3;
-                                    faces[face_index].vertices[0] = (long)ft_l3d_read_next_resource_chunk_dword();
-                                    faces[face_index].vertices[1] = (long)ft_l3d_read_next_resource_chunk_dword();
-                                    faces[face_index].vertices[2] = (long)ft_l3d_read_next_resource_chunk_dword();
+                                    faces[face_index].vertices[0] = (int32_t)ft_l3d_read_next_resource_chunk_dword();
+                                    faces[face_index].vertices[1] = (int32_t)ft_l3d_read_next_resource_chunk_dword();
+                                    faces[face_index].vertices[2] = (int32_t)ft_l3d_read_next_resource_chunk_dword();
                                     ++face_index;
                                 } while (*face_count > face_index);
                             }
@@ -543,7 +541,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                     while (ft_l3d_current_resource_chunk_has_remaining_data()) {
                         switch ((unsigned short)ft_l3d_begin_next_resource_chunk()) {
                         case FT_L3D_CHUNK_LIGHT_ID:
-                            light_node->id = (long)ft_l3d_read_next_resource_chunk_dword();
+                            light_node->id = (int32_t)ft_l3d_read_next_resource_chunk_dword();
                             break;
                         case FT_L3D_CHUNK_LIGHT_INTENSITY:
                             light->intensity = ft_l3d_read_next_resource_chunk_float();
@@ -553,9 +551,9 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void)
                             light->range_end = ft_l3d_read_next_resource_chunk_float();
                             break;
                         case FT_L3D_CHUNK_COLOR:
-                            light->color[0] = (long)(ft_l3d_read_next_resource_chunk_float() * FT_L3D_COLOR_SCALE);
-                            light->color[1] = (long)(ft_l3d_read_next_resource_chunk_float() * FT_L3D_COLOR_SCALE);
-                            light->color[2] = (long)(ft_l3d_read_next_resource_chunk_float() * FT_L3D_COLOR_SCALE);
+                            light->color[0] = (int32_t)(ft_l3d_read_next_resource_chunk_float() * FT_L3D_COLOR_SCALE);
+                            light->color[1] = (int32_t)(ft_l3d_read_next_resource_chunk_float() * FT_L3D_COLOR_SCALE);
+                            light->color[2] = (int32_t)(ft_l3d_read_next_resource_chunk_float() * FT_L3D_COLOR_SCALE);
                             break;
                         }
                         ft_l3d_end_current_resource_chunk();
@@ -597,7 +595,7 @@ unsigned short ft_l3d_begin_next_resource_chunk(void)
 {
     FtAddress32 *slot;
     FtResourceChunkScope *scope;
-    unsigned long chunk_size;
+    uint32_t chunk_size;
     unsigned short chunk_id;
 
     slot = &g_l3d_chunk_scope_head;
@@ -647,7 +645,7 @@ void ft_l3d_end_current_resource_chunk(void)
 
 /* Origine : 0x00468D30 CurrentResourceChunkHasRemainingData. */
 /* 1 si le curseur n'a pas atteint la fin du bloc le plus profond. */
-long ft_l3d_current_resource_chunk_has_remaining_data(void)
+int32_t ft_l3d_current_resource_chunk_has_remaining_data(void)
 {
     FtAddress32 *slot;
     FtResourceChunkScope *scope;
@@ -678,11 +676,11 @@ unsigned short ft_l3d_read_next_resource_chunk_word(void)
 }
 
 /* Origine : 0x00468D80 ReadNextResourceChunkDword. */
-unsigned long ft_l3d_read_next_resource_chunk_dword(void)
+uint32_t ft_l3d_read_next_resource_chunk_dword(void)
 {
-    unsigned long value;
+    uint32_t value;
 
-    value = *(unsigned long *)(uintptr_t)g_resource_chunk_cursor;
+    value = *(uint32_t *)(uintptr_t)g_resource_chunk_cursor;
     g_resource_chunk_cursor += 4;
     return value;
 }

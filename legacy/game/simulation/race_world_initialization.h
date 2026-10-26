@@ -25,9 +25,9 @@
 #pragma pack(push, 4)
 /** Composantes extraites du mot de genre d'un objet de placement (12 octets par objet). */
 typedef struct FtWorldObjectComponents {
-    unsigned long component_12_15; /**< Bits 12 à 15, passés à l'objet spatial de l'objet. */
-    unsigned long component_16_23; /**< Bits 16 à 23. */
-    unsigned long component_24_31; /**< Bits 24 à 31. */
+    uint32_t component_12_15; /**< Bits 12 à 15, passés à l'objet spatial de l'objet. */
+    uint32_t component_16_23; /**< Bits 16 à 23. */
+    uint32_t component_24_31; /**< Bits 24 à 31. */
 } FtWorldObjectComponents;
 
 /** Objet spatial d'un flocon ou d'une goutte (world_object_pools.c), 32 octets. */
@@ -58,7 +58,7 @@ void ft_sim_create_world_objects(void);
 extern FtAddress32 g_world_object_component_table;
 
 extern int32_t g_race_speed_range_rule_mode;
-extern long g_sim_weather_phase;
+extern int32_t g_sim_weather_phase;
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
 extern uint8_t g_sim_weather_sound_handles[8];
@@ -71,15 +71,15 @@ extern FtAddress32 g_world_color_blend_table;
 extern FtAddress32 g_world_renderer_state;
 extern FtAddress32 g_world_dword_pool1000;
 extern FtAddress32 g_level_color_file_buffer;
-extern long g_race_render_configuration_group;
+extern int32_t g_race_render_configuration_group;
 extern int32_t g_race_is_two_players;
-extern long g_race_display_mode_code;
-extern long g_race_render_configuration_index;
+extern int32_t g_race_display_mode_code;
+extern int32_t g_race_render_configuration_index;
 extern int32_t g_sim_opponent_configuration_index;
 extern FtAddress32 g_sim_level_object_transforms;
-extern long g_sim_collision_object_count;
-extern long g_sim_world_object_sound_count;
-extern long g_sim_world_object_kind_count;
+extern int32_t g_sim_collision_object_count;
+extern int32_t g_sim_world_object_sound_count;
+extern int32_t g_sim_world_object_kind_count;
 extern FtAddress32 g_level_mesh_data;
 extern int32_t g_app_selected_track_index;
 extern FtAddress32 g_sim_level_pos_entries;
@@ -89,32 +89,32 @@ extern FtAddress32 g_race_participant_base;
 extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_race_car_object_transforms;
 extern int32_t g_app_system_font_handles[8];
-extern long g_race_network_mode;
+extern int32_t g_race_network_mode;
 extern FtAddress32 g_frame_buffer;
 extern FtAddress32 g_race_color_lookup_table;
 extern FtAddress32 g_render_active_color_lookup_table;
 extern int32_t g_render_lft_font_slots[13093];
-extern long g_race_is_mip_mapping_enabled;
-extern long g_sim_lens_flare_count;
+extern int32_t g_race_is_mip_mapping_enabled;
+extern int32_t g_sim_lens_flare_count;
 extern FtAddress32 g_sim_lens_flare_objects;
-extern long g_sim_unread_world_reset_word;
+extern int32_t g_sim_unread_world_reset_word;
 extern unsigned char g_sim_car_special_bounds[];
 extern unsigned char g_sim_car_wheel_meshes[];
 extern unsigned char g_sim_car_shadow_bounds[];
 extern FtSimCarNameSprite g_sim_car_name_sprites[8];
-extern long g_keyboard_cheat_toggle_flags[10];
-extern long g_race_render_configuration_index_table[];
+extern int32_t g_keyboard_cheat_toggle_flags[10];
+extern int32_t g_race_render_configuration_index_table[];
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern char g_track_directory_prefix[];
 extern int sprintf(char *, const char *, ...);
@@ -129,7 +129,7 @@ enum FtSimDynamicWorldPoolLayout {
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
 extern FtAddress32 g_sim_dynamic_world_owner_slots;
 extern unsigned char g_dynamic_world_objects[20000];
-static __inline void ensure_dynamic_world_owner_slots(unsigned long allocation)
+static __inline void ensure_dynamic_world_owner_slots(uint32_t allocation)
 {
     if (allocation == 0u) {
         ft_app_fatal_out_of_memory();
@@ -154,9 +154,9 @@ extern FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 extern unsigned char g_sim_car_direction_tables[13200];
 extern int abs(int value);
 extern int32_t g_sim_track_segment_count;
-extern long g_race_view_width_scale;
-extern long g_app_vehicle_initial_motion_values[12];
-extern long g_sim_first_car_start_position[3];
+extern int32_t g_race_view_width_scale;
+extern int32_t g_app_vehicle_initial_motion_values[12];
+extern int32_t g_sim_first_car_start_position[3];
 extern double g_dynamic_world_reference_position0;
 extern double g_dynamic_world_reference_position1;
 extern double g_dynamic_world_reference_position2;

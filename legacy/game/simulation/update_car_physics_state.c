@@ -34,9 +34,9 @@ void ft_sim_update_car_camera(void)
     double local_drive;
     FtSimCar *car;
     FtSimCarCamera *camera;
-    long state;
-    long table_record;
-    long table_value;
+    int32_t state;
+    int32_t table_record;
+    int32_t table_value;
 
     if (0.0 > g_race_start_countdown_time) {
         smoothing = 10.0;
@@ -236,7 +236,7 @@ projection_done:
         (camera)->height = value;
     }
 
-    FT_SIM_ACTIVE_CAR_CAMERA->distance = (long)(
+    FT_SIM_ACTIVE_CAR_CAMERA->distance = (int32_t)(
         ((local_drive * -2.0 + 400.0 -
           (double)FT_SIM_ACTIVE_CAR_CAMERA->distance) * 0.1) +
         (double)FT_SIM_ACTIVE_CAR_CAMERA->distance);

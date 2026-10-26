@@ -19,7 +19,7 @@
 #define FT_TELEMETRY_FT_DEBUG_FRAME_RATE_ENABLED     g_game_debug_frame_rate_enabled
 #define FT_TELEMETRY_FT_RECORDING_OVERLAY_ENABLED     g_app_recording_overlay_enabled
 #define FT_TELEMETRY_FT_FRAMEBUFFER ((unsigned char *)g_frame_buffer)
-#define FT_TELEMETRY_FT_FRAMEBUFFER_STRIDE (*(long *)&g_frame_width)
+#define FT_TELEMETRY_FT_FRAMEBUFFER_STRIDE (*(int32_t *)&g_frame_width)
 #define FT_TELEMETRY_FT_DEBUG_FONT ((const void *)g_sim_ignition_bitmap_font_data)
 #define FT_TELEMETRY_FT_CAR_STATE ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_TELEMETRY_FT_TRACK_RECORD ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
@@ -46,7 +46,7 @@ void ft_app_render_debug_telemetry(void)
 {
     /* 32 text bytes plus the compiler integer-to-double scratch give frame 0x24. */
     char text[32];
-    long frame_rate_div10;
+    int32_t frame_rate_div10;
 
     if (FT_TELEMETRY_FT_DEBUG_FRAME_RATE_ENABLED != 0) {
         sprintf(text, "FPS %d", g_app_current_frame_rate);
@@ -103,7 +103,7 @@ void ft_app_draw_car_coordinate_debug_overlay(void)
     ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 0, buffer,
         (uint8_t *)(uint32_t)g_frame_buffer,
-        (*(long *)&g_frame_width),
+        (*(int32_t *)&g_frame_width),
         (const void *)(uint32_t)g_sim_ignition_bitmap_font_data,
         20);
 
@@ -111,7 +111,7 @@ void ft_app_draw_car_coordinate_debug_overlay(void)
     ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 10, buffer,
         (uint8_t *)(uint32_t)g_frame_buffer,
-        (*(long *)&g_frame_width),
+        (*(int32_t *)&g_frame_width),
         (const void *)(uint32_t)g_sim_ignition_bitmap_font_data,
         20);
 
@@ -119,7 +119,7 @@ void ft_app_draw_car_coordinate_debug_overlay(void)
     ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 20, buffer,
         (uint8_t *)(uint32_t)g_frame_buffer,
-        (*(long *)&g_frame_width),
+        (*(int32_t *)&g_frame_width),
         (const void *)(uint32_t)g_sim_ignition_bitmap_font_data,
         20);
 
@@ -127,7 +127,7 @@ void ft_app_draw_car_coordinate_debug_overlay(void)
     ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 30, buffer,
         (uint8_t *)(uint32_t)g_frame_buffer,
-        (*(long *)&g_frame_width),
+        (*(int32_t *)&g_frame_width),
         (const void *)(uint32_t)g_sim_ignition_bitmap_font_data,
         20);
 
@@ -135,7 +135,7 @@ void ft_app_draw_car_coordinate_debug_overlay(void)
     ft_sim_draw_bitmap_font_text_to_8bit_surface(
         0, 40, buffer,
         (uint8_t *)(uint32_t)g_frame_buffer,
-        (*(long *)&g_frame_width),
+        (*(int32_t *)&g_frame_width),
         (const void *)(uint32_t)g_sim_ignition_bitmap_font_data,
         20);
 }

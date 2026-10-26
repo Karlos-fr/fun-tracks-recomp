@@ -180,8 +180,7 @@ void ft_sim_update_lightning_object(void *object_arg, int32_t index)
      * the original CMP operand order under MSVC 4.2. */
     index = *(int32_t *)&step_limit;
     if (current_step >= index) {
-        runtime_offset += g_sim_dynamic_world_owner_slots;
-        ft_scene_remove_world_spatial_object((void *)(uintptr_t)runtime_offset);
+        ft_scene_remove_world_spatial_object((void *)(g_sim_dynamic_world_owner_slots + runtime_offset));
         *(int32_t *)object_arg = 0;
         g_race_is_lightning_flash = 0;
     }

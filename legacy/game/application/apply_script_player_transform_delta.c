@@ -13,7 +13,7 @@ static __inline double compute_delta_side(double x, double z, double sine, doubl
 /* Impulsion de choc d'une voiture contre le bord de piste au point (target_x, target_z) ;
  * contact_impulse reçoit son intensité. Les produits répétés et les appels de signe gardent
  * l'ordre x87 et les arrondis de l'original. */
-long ft_app_apply_car_barrier_contact_impulse(
+int32_t ft_app_apply_car_barrier_contact_impulse(
     FtCarContactBody *record,
     double target_x,
     double target_z,
@@ -33,9 +33,9 @@ long ft_app_apply_car_barrier_contact_impulse(
     double impulse;
     double distance;
     double step;
-    long quantized_x;
-    long first_gate;
-    long quantized_z;
+    int32_t quantized_x;
+    int32_t first_gate;
+    int32_t quantized_z;
 
     radius = record->elasticity * 0.3;
     delta_x = target_x - record->position_x;

@@ -16,7 +16,7 @@
 /* Origine : 0x0058C3B0 g_FtObservedAbsoluteData_0058C3B0. */
 /** Comparaison avec le fantôme à l'arrivée (1 : le fantôme est devant, 2 : le joueur), écrite et
  *  lue par aucun code. */
-long g_race_unread_ghost_comparison;
+int32_t g_race_unread_ghost_comparison;
 
 /* Tracking declarations are read here so the 21 existing bodies keep their context. */
 #undef FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
@@ -45,43 +45,43 @@ void ft_app_update_race_participant_rankings(void)
     /* Local order preserves the closer MSVC 4.2 allocation in this unit. */
     /* Array capacities/overlays follow the original148-byte local frame. */
     FtRaceRankingLocalFramePartial local_frame;
-    long participant_index;
+    int32_t participant_index;
     /* Retain the initial local context: removing these counters changes registers. */
-    long stack_index;
-    long computed_key;
-    long first_key;
-    long *index_cursor;
-    long progress_value;
-    long absolute_value;
-    long active_delta;
+    int32_t stack_index;
+    int32_t computed_key;
+    int32_t first_key;
+    int32_t *index_cursor;
+    int32_t progress_value;
+    int32_t absolute_value;
+    int32_t active_delta;
     int sort_outer;
-    long current_index;
+    int32_t current_index;
     int sort_position;
     int current_key;
     int previous_index;
     int previous_key;
     int sort_inner;
-    long outer_offset;
-    long group_sort_inner;
-    long group_sort_outer;
+    int32_t outer_offset;
+    int32_t group_sort_inner;
+    int32_t group_sort_outer;
     int inner_offset;
     int group_write_index;
     FtRaceRankingDoubleWords *group_cursor;
-    long outer_index;
-    long table_index;
-    long fallback_offset;
-    long threshold_selector;
+    int32_t outer_index;
+    int32_t table_index;
+    int32_t fallback_offset;
+    int32_t threshold_selector;
     int participant_count;
     int threshold_value;
-    long stack_byte_offset;
+    int32_t stack_byte_offset;
     double previous_group_value;
     double current_group_value;
-    unsigned long current_high;
-    unsigned long previous_low;
+    uint32_t current_high;
+    uint32_t previous_low;
     unsigned char *progress_cursor;
-    unsigned long previous_high;
-    long inner_index;
-    unsigned long current_low;
+    uint32_t previous_high;
+    int32_t inner_index;
+    uint32_t current_low;
     FtSimCar *outer_participant;
     FtSimCar *participant;
     FtSimCar *inner_participant;
@@ -101,14 +101,14 @@ void ft_app_update_race_participant_rankings(void)
                 absolute_value = abs(((FtSimCar *)(void *)(progress_cursor - 884))->track_segment);
                 computed_key = ((FtSimCar *)(void *)(progress_cursor - 884))->frames_on_segment +
                     ((progress_value + absolute_value) * 30);
-                *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
+                *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
 
                 computed_key = g_sim_track_segment_count;
                 if ((computed_key / 4) <= absolute_value &&
                         ((FtSimCar *)(void *)(progress_cursor - 884))->lap_quarter == 0) {
                     progress_value += progress_value;
                     computed_key = ((FtSimCar *)(void *)(progress_cursor - 884))->frames_on_segment + ((progress_value * 3) * 5);
-                    *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
+                    *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                 }
             } else {
                 if (g_race_game_mode != 3) {
@@ -118,12 +118,12 @@ void ft_app_update_race_participant_rankings(void)
                     progress_value *= ((FtSimCar *)(void *)(progress_cursor - 884))->laps_completed;
                     computed_key = ((FtSimCar *)(void *)(progress_cursor - 884))->frames_on_segment +
                         ((progress_value + computed_key * 2) * 30);
-                    *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
+                    *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                     /* The literal preserves FLD time / FCOMP limit and the
                      * original unordered path; the external byte view does not. */
                     if (!(g_ghost_frame_time >= 250.0)) {
                         computed_key -= 11;
-                        *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
+                        *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                     }
                 } else {
                     progress_value = g_sim_track_segment_count + 10;
@@ -133,11 +133,11 @@ void ft_app_update_race_participant_rankings(void)
                     computed_key += computed_key;
                     progress_value -= computed_key;
                     computed_key = ((FtSimCar *)(void *)(progress_cursor - 884))->frames_on_segment + (progress_value * 30);
-                    *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
+                    *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = computed_key;
                 }
             }
 
-            *(long *)((unsigned char *)local_frame.index_stack + stack_byte_offset) = participant_index;
+            *(int32_t *)((unsigned char *)local_frame.index_stack + stack_byte_offset) = participant_index;
             stack_index++;
             stack_byte_offset += 4;
             progress_cursor += FT_CAR_STATE_STRIDE;
@@ -153,15 +153,15 @@ void ft_app_update_race_participant_rankings(void)
                 stack_byte_offset = 4;
                 sort_inner = sort_outer;
                 do {
-                    previous_key = *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset - 4);
-                    current_key = *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset);
+                    previous_key = *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset - 4);
+                    current_key = *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset);
                     if (previous_key < current_key) {
-                        current_index = *(long *)((unsigned char *)local_frame.index_stack + stack_byte_offset);
-                        *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = previous_key;
-                        previous_index = *(long *)((unsigned char *)local_frame.index_stack + stack_byte_offset - 4);
-                        *(long *)((unsigned char *)local_frame.key_stack + stack_byte_offset - 4) = current_key;
-                        *(long *)((unsigned char *)local_frame.index_stack + stack_byte_offset) = previous_index;
-                        *(long *)((unsigned char *)local_frame.index_stack + stack_byte_offset - 4) = current_index;
+                        current_index = *(int32_t *)((unsigned char *)local_frame.index_stack + stack_byte_offset);
+                        *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset) = previous_key;
+                        previous_index = *(int32_t *)((unsigned char *)local_frame.index_stack + stack_byte_offset - 4);
+                        *(int32_t *)((unsigned char *)local_frame.key_stack + stack_byte_offset - 4) = current_key;
+                        *(int32_t *)((unsigned char *)local_frame.index_stack + stack_byte_offset) = previous_index;
+                        *(int32_t *)((unsigned char *)local_frame.index_stack + stack_byte_offset - 4) = current_index;
                     }
                     stack_byte_offset += 4;
                 } while (--sort_inner != 0);
@@ -206,8 +206,8 @@ void ft_app_update_race_participant_rankings(void)
                                     index_cursor = local_frame.index_stack;
                                     progress_cursor = (unsigned char *)&outer_participant->race_time_s;
                                     do {
-                                        current_high = ((unsigned long *)progress_cursor)[1];
-                                        current_low = ((unsigned long *)progress_cursor)[0];
+                                        current_high = ((uint32_t *)progress_cursor)[1];
+                                        current_low = ((uint32_t *)progress_cursor)[0];
                                         group_cursor->words.high = current_high;
                                         *index_cursor = table_index;
                                         group_cursor->words.low = current_low;
@@ -321,7 +321,7 @@ void ft_app_update_race_participant_rankings(void)
 void ft_app_update_eligible_car_race_times(void)
 {
     FtSimCar *car;
-    long car_index;
+    int32_t car_index;
 
     for (car_index = 0; car_index < FT_ACTIVE_CAR_COUNT; ++car_index) {
         if ((FT_SELECTION_MODE != 3 &&

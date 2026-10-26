@@ -43,14 +43,14 @@ enum FtRacePromptConstant {
 
 
 typedef struct FtResultsLocals {
-    long position_x;                 /* pair passed to renderer; do not address before local */
-    long position_y;              /* physical frame slot immediately after position_x */
-    long unused_after_position;      /* jamais lu ni écrit */
-    long center_y;                   /* moitié de la hauteur de l'image */
-    long car_map[8];
+    int32_t position_x;                 /* pair passed to renderer; do not address before local */
+    int32_t position_y;              /* physical frame slot immediately after position_x */
+    int32_t unused_after_position;      /* jamais lu ni écrit */
+    int32_t center_y;                   /* moitié de la hauteur de l'image */
+    int32_t car_map[8];
     char swap_name[8];
     char message[52];
-    long scores[8];
+    int32_t scores[8];
     char retry_text[40];
     char quit_text[40];
 } FtResultsLocals;
@@ -58,9 +58,9 @@ typedef struct FtResultsLocals {
 #pragma pack(pop)
 
 
-typedef signed long I32;
+typedef int32_t I32;
 
-typedef unsigned long U32;
+typedef uint32_t U32;
 
 typedef unsigned char U8;
 
@@ -134,12 +134,12 @@ typedef struct FtRaceNeedleCommand {
 
 
 typedef struct FtTimedMessageSlot {
-    long active;
+    int32_t active;
     char text[100];
-    long lifetime;
-    long display_parameter;
-    long age;
-    long target_index;
+    int32_t lifetime;
+    int32_t display_parameter;
+    int32_t age;
+    int32_t target_index;
 } FtTimedMessageSlot;
 
 
@@ -163,7 +163,7 @@ typedef struct FtTimedMessageRenderSlot {
 
 extern int32_t g_game_paused;
 /* Existing declaration order preserves the observed-car CMPs in MSVC 4.2. */
-extern long g_race_game_mode;
+extern int32_t g_race_game_mode;
 extern FtSimTrackCamera g_car_sound_track_references[21];
 extern int32_t g_race_render_configuration_group;
 extern double g_ghost_frame_time;
@@ -174,7 +174,7 @@ extern FtAddress32 g_world_object_component_table;
 extern double g_race_start_countdown_time;
 extern int32_t g_app_selected_track_index;
 extern FtAddress32 g_race_participant_base;
-extern unsigned long g_frame_width;
+extern uint32_t g_frame_width;
 extern int32_t g_race_is_two_players;
 extern int32_t g_race_results_screen_step;
 extern double g_dynamic_world_reference_position0;
@@ -182,7 +182,7 @@ extern int32_t g_dynamic_world_object_distance_gate_flag;
 extern double g_dynamic_world_reference_position1;
 extern double g_dynamic_world_reference_position2;
 extern FtAddress32 g_level_shadow_data;
-extern unsigned long g_frame_height;
+extern uint32_t g_frame_height;
 extern int32_t g_app_simulation_threshold_reached;
 extern int32_t g_sim_trackside_camera_index;
 extern FtAddress32 g_frame_buffer;
@@ -194,30 +194,30 @@ extern double g_car_physics_accumulator2;
 extern FtAddress32 g_world_record_pool_base;
 extern FtAddress32 g_world_renderer_state;
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
-extern long g_app_observed_car_switch_delay;
+extern int32_t g_app_observed_car_switch_delay;
 extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_gfx_byte_band_lookup_base;
 extern char g_app_localized_pause_menu_texts[6][7][30];
 extern FtAddress32 g_race_color_lookup_table;
-extern long g_race_cd_track_number;
-extern long g_race_network_mode;
-extern long g_race_championship_retries_left;
-extern long g_app_system_font_handles[8];
-extern long g_race_pause_menu_selection;
+extern int32_t g_race_cd_track_number;
+extern int32_t g_race_network_mode;
+extern int32_t g_race_championship_retries_left;
+extern int32_t g_app_system_font_handles[8];
+extern int32_t g_race_pause_menu_selection;
 extern FtAddress32 g_race_large_work_buffer;
-extern long g_race_is_results_retry_taken;
-extern long g_race_pause_restart_ticks;
+extern int32_t g_race_is_results_retry_taken;
+extern int32_t g_race_pause_restart_ticks;
 extern FtAddress32 g_race_color_blend_table;
 extern FtAddress32 g_render_active_color_lookup_table;
 extern int32_t g_render_lft_font_slots[13093];
@@ -225,8 +225,8 @@ extern char g_app_quit_prompt_text_by_language[180];
 extern char g_app_restart_prompt_text_by_language[180];
 extern int32_t g_ui_confirmation_prompt_mode;
 extern int32_t g_race_result_row_count;
-extern long g_game_mode7_confirm_enabled;
-extern long g_race_is_best_time_recorded[];
+extern int32_t g_game_mode7_confirm_enabled;
+extern int32_t g_race_is_best_time_recorded[];
 extern char g_app_track_results_title_by_language[184];
 extern char g_app_track_score_title_by_language[184];
 extern char g_app_total_score_title_by_language[184];
@@ -243,12 +243,12 @@ extern char g_app_difficulty_names_by_language[6][4][30];
 extern char g_app_gold_statue_requirement_line1[6][2][35];
 extern char g_app_try_league_message_format[240];
 extern double g_race_elapsed_seconds;
-extern long g_app_current_frame_rate;
-extern long g_app_recording_overlay_enabled;
+extern int32_t g_app_current_frame_rate;
+extern int32_t g_app_recording_overlay_enabled;
 extern FtAddress32 g_sim_ignition_bitmap_font_data;
 extern int32_t g_sim_opponent_configuration_index;
-extern long g_sim_remaining_participant_count;
-extern long g_race_render_configuration_index;
+extern int32_t g_sim_remaining_participant_count;
+extern int32_t g_race_render_configuration_index;
 extern int32_t g_sim_track_segment_count;
 extern FtAddress32 g_sim_active_race_render_configuration;
 extern FtAddress32 g_render_command_write_cursor;
@@ -268,36 +268,35 @@ extern double asin(double value);
 extern double cos(double value);
 extern int sprintf(char *destination, const char *format, ...);
 extern void ft_gfx_append_region_node(
-    long x, long row, long width, long unknown, long selected);
-extern void ft_gfx_render_region_node_chain_to_buffer(FtAddress32 target, long stride);
+    int32_t x, int32_t row, int32_t width, int32_t unknown, int32_t selected);
+extern void ft_gfx_render_region_node_chain_to_buffer(FtAddress32 target, int32_t stride);
 extern void ft_gfx_reset_region_node_chain(void);
 extern double sin(double);
 
 void ft_app_render_race_frame(double delta);
-long ft_app_update_observed_car_selection(void);
-void ft_app_mirror_race_participant_framebuffer_region(long participant_index);
+int32_t ft_app_update_observed_car_selection(void);
+void ft_app_mirror_race_participant_framebuffer_region(int32_t participant_index);
 void ft_app_apply_framebuffer_warp_blend(int32_t amount);
 void ft_app_render_pause_menu_overlay(void);
 void ft_app_render_confirmation_prompt_overlay(void);
-long ft_app_update_race_results_presentation(void);
+int32_t ft_app_update_race_results_presentation(void);
 void __cdecl ft_app_render_race_results_screen(void);
 void ft_app_render_debug_telemetry(void);
 void ft_app_draw_car_coordinate_debug_overlay(void);
-void ft_app_render_race_hud_status(long car_index, void *effect_context);
+void ft_app_render_race_hud_status(int32_t car_index, void *effect_context);
 char *ft_app_format_race_time(double elapsed_seconds);
-void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unused_context);
-long ft_app_add_timed_message(
+void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *unused_context);
+int32_t ft_app_add_timed_message(
     const char *text,
-    long lifetime,
-    long display_parameter,
-    long target_index);
+    int32_t lifetime,
+    int32_t display_parameter,
+    int32_t target_index);
 void ft_app_update_timed_message_slot_lifetimes(void);
 void ft_app_render_timed_messages(void);
 
-#endif
 
 /* Championship threshold table at 0x005A2070, [tier][slot]; the two tiers
  * were once also declared as two separate six-entry tables.  Declared last on
  * purpose: moving this name earlier changes the register allocation of
  * ft_app_format_race_time (0x004408E0) and makes it non-exact. */
-
+#endif

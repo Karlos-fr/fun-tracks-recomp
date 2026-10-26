@@ -47,28 +47,28 @@ extern FtAddress32 g_app_pokal_pic_data;
 
 
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern char g_track_directory_prefix[64];
 
 typedef struct FtTextureLoadWorkspace {
     char texture_path[52];
-    unsigned long level_texture_size;
-    unsigned long cars_texture_size;
-    unsigned long smoke_texture_size;
-    unsigned long darksmok_texture_size;
-    unsigned long boom_texture_size;
-    unsigned long exsmoke_texture_size;
-    unsigned long divspr_texture_size;
+    uint32_t level_texture_size;
+    uint32_t cars_texture_size;
+    uint32_t smoke_texture_size;
+    uint32_t darksmok_texture_size;
+    uint32_t boom_texture_size;
+    uint32_t exsmoke_texture_size;
+    uint32_t divspr_texture_size;
     char texture_name[52];
 } FtTextureLoadWorkspace;
 

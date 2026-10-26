@@ -24,17 +24,17 @@
  * Parameters: car_index selects a 18508-byte car record.
  * Returns: nothing.
  */
-void ft_sim_update_car_vertical_transition(long car_index)
+void ft_sim_update_car_vertical_transition(int32_t car_index)
 {
-    long car_offset;
+    int32_t car_offset;
     unsigned char *car;
 
     car_offset = car_index * 18508;
     car = FT_CAR_STATE_MOTION_CAR_STATE_BYTES + car_offset;
     if (*(double *)(car + 0x120) + 5.0 >
             *(double *)(car + 0x08) &&
-        *(long *)(car + 0x270) == 1) {
-        *(long *)(car + 0x270) = 0;
+        *(int32_t *)(car + 0x270) == 1) {
+        *(int32_t *)(car + 0x270) = 0;
         ((FtSimCar *)g_car_state_base)[car_index].landing_frames = 1;
     }
 }
@@ -45,7 +45,7 @@ void ft_sim_update_car_vertical_transition(long car_index)
  * Parameters: car_index selects the 18508-byte state and 464-byte motion records.
  * Returns: nothing.
  */
-void __cdecl ft_sim_integrate_car_planar_position(long car_index)
+void __cdecl ft_sim_integrate_car_planar_position(int32_t car_index)
 {
     if (((FtSimCar *)g_car_state_base)[car_index].is_network_driven == 0) {
         ((FtSimCarBody *)g_car_motion_base)[car_index].position_x_m +=
@@ -130,21 +130,21 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
     if (7 == FT_CAR_STATE_MOTION_PARTICIPANTS[car_index].vehicle_model) {
         /* A distinct projection pointer keeps the index in EDX and the car
          * offset in ECX, as in the original. */
-        long output_offset = car_index * 200;
+        int32_t output_offset = car_index * 200;
         FtSimCar *projection_car = FT_CAR_STATE_MOTION_CAR;
 
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 20), 0) =
-            (long)(projection_car->body_pitch_tilt_deg * 0.15 + 15.0);
+            (int32_t)(projection_car->body_pitch_tilt_deg * 0.15 + 15.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 28), 0) =
-            (long)(projection_car->body_roll_tilt_deg * 0.15 + 10.0);
+            (int32_t)(projection_car->body_roll_tilt_deg * 0.15 + 10.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 28), 4) =
-            (long)(projection_car->body_pitch_tilt_deg * 0.4 + 15.0);
+            (int32_t)(projection_car->body_pitch_tilt_deg * 0.4 + 15.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 40), 0) =
-            (long)(projection_car->body_roll_tilt_deg * 0.4 + 10.0);
+            (int32_t)(projection_car->body_roll_tilt_deg * 0.4 + 10.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 40), 4) =
-            (long)(projection_car->body_pitch_tilt_deg + 15.0);
+            (int32_t)(projection_car->body_pitch_tilt_deg + 15.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 52), 0) =
-            (long)(projection_car->body_roll_tilt_deg + 10.0);
+            (int32_t)(projection_car->body_roll_tilt_deg + 10.0);
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 0) =
             g_race_view_width_scale * 50;
         FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 4) =

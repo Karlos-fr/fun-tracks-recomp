@@ -9,18 +9,18 @@
  * Parameters: state is the 56-byte movement record; object_index selects
  * the mesh record and 32-byte owner slot. Returns: none.
  */
-void ft_sim_update_plot_object(FtPlotMoveState *state, long object_index)
+void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index)
 {
-    long angle;
-    long angular_velocity;
-    long shape_variant;
-    long owner_offset;
+    int32_t angle;
+    int32_t angular_velocity;
+    int32_t shape_variant;
+    int32_t owner_offset;
     unsigned char *owner_base;
     FtPlotObjectDynamicWorldOwnerSlotPartial *owner_slot;
-    long velocity_z;
-    long position_x;
-    long position_y;
-    long position_z;
+    int32_t velocity_z;
+    int32_t position_x;
+    int32_t position_y;
+    int32_t position_z;
     double scaled_x;
     double scaled_z;
 
@@ -88,17 +88,17 @@ void ft_sim_update_plot_object(FtPlotMoveState *state, long object_index)
     state->position_z_0c = position_z + velocity_z;
     scaled_x = (double)state->velocity_x_10 * state->horizontal_damping_1c;
     scaled_x *= 0.0009765625;
-    state->velocity_x_10 = (long)scaled_x;
+    state->velocity_x_10 = (int32_t)scaled_x;
     state->velocity_y_14 += state->vertical_acceleration_20;
     scaled_z = (double)velocity_z * state->horizontal_damping_1c;
     scaled_z *= 0.0009765625;
-    state->velocity_z_18 = (long)scaled_z;
+    state->velocity_z_18 = (int32_t)scaled_z;
 
     angle += angular_velocity;
     ++state->age_30;
     if (state->lifetime_34 <= state->age_30) {
         /* The original reloads the base after the movement calls. */
-        owner_offset += (long)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots);
+        owner_offset += (int32_t)(*(uint8_t * *)&g_sim_dynamic_world_owner_slots);
         ft_scene_remove_world_spatial_object((void *)owner_offset);
         state->type_00 = 0;
     }

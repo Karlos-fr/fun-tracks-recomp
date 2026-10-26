@@ -5,7 +5,7 @@
 #include "reconstruction/global_data_links.h"
 /* Recomp (étape 3) : les quatre réglages du mode (0x004BA6D8-0x004BA6E7) sont écrits par leur nom,
  * et non plus à travers une structure posée sur g_graphics_width. */
-extern long g_graphics_mode_selection;
+extern int32_t g_graphics_mode_selection;
 extern int32_t g_graphics_back_buffer_count;
 extern int32_t g_graphics_color_depth;
 extern int32_t g_graphics_height;

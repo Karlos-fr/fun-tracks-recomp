@@ -6,6 +6,6 @@
 typedef struct FtRenderCommandSourceRecord {
     unsigned char *command_bytes;
     short *pair_words;
-    long pair_count;
+    int32_t pair_count;
 } FtRenderCommandSourceRecord;
 #endif

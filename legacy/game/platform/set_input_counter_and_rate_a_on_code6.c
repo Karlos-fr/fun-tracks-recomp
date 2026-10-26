@@ -13,7 +13,7 @@
 /* Double view of input rate A (low dword symbol at 0x004BE8C0). */
 
 /* Origine : 0x00404590 SetInputCounterAndRateAOnCode6. */
-void ft_sys_set_input_counter_and_rate_a_on_code6(long unused, unsigned char code)
+void ft_sys_set_input_counter_and_rate_a_on_code6(int32_t unused, unsigned char code)
 {
     (void)unused;
     if (code == 6u) {

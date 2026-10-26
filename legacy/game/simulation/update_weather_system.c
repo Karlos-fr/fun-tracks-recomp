@@ -13,10 +13,10 @@ void ft_sim_update_weather_system(void)
     FtSimCar *car;
     double *weather_value;
     double wrapped_value;
-    long active_car_count;
-    long *counter;
-    long next_stage;
-    long observed_value;
+    int32_t active_car_count;
+    int32_t *counter;
+    int32_t next_stage;
+    int32_t observed_value;
 
     FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX = 0;
     if (FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT <= 0) goto update_weather_object;
@@ -42,7 +42,7 @@ per_car_loop:
         if (*weather_value < 10.0) *weather_value += 0.3;
     }
     ++FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX;
-    active_car_count = *(long *)&FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT;
+    active_car_count = *(int32_t *)&FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT;
     if (active_car_count > FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX) goto per_car_loop;
 update_weather_object:
     ft_sim_update_weather_object();
@@ -99,17 +99,17 @@ increment_frame_counters:
  */
 void ft_sim_build_cyclic_animation_translation_deltas(void)
 {
-    long *next_frame;
-    long *frames;
-    long *sequence;
-    long *frame;
-    long initial_x;
-    long initial_y;
-    long initial_z;
-    long frame_index;
-    long frame_count_minus_one;
-    long sequence_index;
-    long object_index;
+    int32_t *next_frame;
+    int32_t *frames;
+    int32_t *sequence;
+    int32_t *frame;
+    int32_t initial_x;
+    int32_t initial_y;
+    int32_t initial_z;
+    int32_t frame_index;
+    int32_t frame_count_minus_one;
+    int32_t sequence_index;
+    int32_t object_index;
 
     object_index = 0;
     if (FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT <= 0) {
@@ -117,9 +117,9 @@ void ft_sim_build_cyclic_animation_translation_deltas(void)
     }
 
     do {
-        sequence_index = (*(long **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE)[object_index];
+        sequence_index = (*(int32_t **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE)[object_index];
         if (sequence_index != -1) {
-            sequence = (*(long **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE) +
+            sequence = (*(int32_t **)(void *)&FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE) +
                 (sequence_index + object_index);
             frames = sequence + 2;
             initial_x = frames[0];

@@ -5,8 +5,9 @@
 #include "game/video/cdp_frame_decoder.h"
 
 /* Origine : 0x004124A0 UploadCdpPalette. */
-long ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
+int32_t ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
 {
+    return ft_render_upload_graphics_palette(decoder->file_data + 16);
 }
 
 /* Origine : 0x004124C0 InitializeCdpDecoderFromFileData. */
@@ -15,7 +16,7 @@ long ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
  * Returns: 1 for a CDP version 100 header, otherwise 0.
  * The file buffer must contain the header; this routine does not check its size.
  */
-long ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
+int32_t ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 {
     const FtCdpFileHeader *header;
 
@@ -47,10 +48,10 @@ long ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 
 /* The frame decoder kernel takes the decoder in EAX. */
 /* Origine : 0x00412550 DecodeNextCdpFrame. */
-long ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
+int32_t ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 {
     FtCdpFrameStream stream;
-    long result;
+    int32_t result;
 
     if (!decoder->is_valid) {
         return -1;

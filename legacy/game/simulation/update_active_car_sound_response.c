@@ -19,18 +19,18 @@ void ft_sim_update_active_car_sound_response(void)
 {
     FtSimCar *active_car;
     FtSimCar *reference_car;
-    long track_offset;
+    int32_t track_offset;
     FtAudioVoice *voice;
-    long component_a;
-    long component_b;
-    long squared_distance;
-    long distance_response;
-    long alternate_response;
-    long response_value;
+    int32_t component_a;
+    int32_t component_b;
+    int32_t squared_distance;
+    int32_t distance_response;
+    int32_t alternate_response;
+    int32_t response_value;
     /* Local order preserves EBX route and the original CMP operand order. */
-    long sound_index;
-    long route;
-    long attenuation;
+    int32_t sound_index;
+    int32_t route;
+    int32_t attenuation;
     FtSimCar *gate_cars;
 
     active_car = &FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX];
@@ -66,26 +66,26 @@ track_gate:
         /* Retain the byte offset across FTOL, rather than the full pointer. */
         track_offset = (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_SELECTED_TRACK * 3 +
             FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_REFERENCE_VARIANT) * sizeof(FtSimTrackCamera);
-        component_a = (long)fabs(active_car->position_x -
+        component_a = (int32_t)fabs(active_car->position_x -
             (double)*(float *)((unsigned char *)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES + track_offset));
-        component_b = (long)fabs(active_car->position_z -
+        component_b = (int32_t)fabs(active_car->position_z -
             (double)*(float *)((unsigned char *)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_REFERENCES + track_offset + 8));
         goto distance_ready;
     }
 observed_distance:
     {
         reference_car = &FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_OBSERVED_INDEX];
-        component_a = (long)fabs(active_car->position_x -
+        component_a = (int32_t)fabs(active_car->position_x -
             reference_car->position_x);
-        component_b = (long)fabs(active_car->position_z -
+        component_b = (int32_t)fabs(active_car->position_z -
             reference_car->position_z);
     }
 
 distance_ready:
     if (component_a != 0 || component_b != 0) {
-        component_a = (long)((double)component_a *
+        component_a = (int32_t)((double)component_a *
             0.8);
-        component_b = (long)((double)component_b *
+        component_b = (int32_t)((double)component_b *
             0.8);
     }
     /* Separate products reproduce the original IMUL scheduling. */
@@ -93,7 +93,7 @@ distance_ready:
     component_b *= component_b;
     squared_distance = component_a + component_b;
     if (squared_distance != 0) {
-        distance_response = (long)((1500.0 -
+        distance_response = (int32_t)((1500.0 -
             sqrt((double)squared_distance)) *
             0.0006666666666666666);
     } else {
@@ -104,11 +104,11 @@ distance_ready:
     }
 
     if (FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_RACE_MODE == 1 && FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_TRACK_FLAG == 0) {
-        component_a = (long)fabs(active_car->position_x -
+        component_a = (int32_t)fabs(active_car->position_x -
             FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[1].position_x);
         squared_distance = component_a * component_a * 2;
         if (squared_distance != 0) {
-            alternate_response = (long)((1500.0 -
+            alternate_response = (int32_t)((1500.0 -
                 sqrt((double)squared_distance)) *
                 0.0006666666666666666);
         } else {
@@ -119,15 +119,15 @@ distance_ready:
         }
     }
 
-    route = (long)fmod((double)active_car->wheel_surface_codes[2],
+    route = (int32_t)fmod((double)active_car->wheel_surface_codes[2],
         10.0);
     if (route == 9) {
         route = 4;
     }
-    response_value = (long)(
+    response_value = (int32_t)(
         (double)FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES[route] +
         active_car->speed_kmh * 100.0);
-    attenuation = (long)((double)(
+    attenuation = (int32_t)((double)(
         distance_response * FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES[route]) *
         active_car->speed_kmh * 0.01);
     if (attenuation > 0x10000) {
@@ -138,8 +138,8 @@ distance_ready:
             ++sound_index) {
         voice = ft_audio_resolve_sound_voice_handle(FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_CARS[FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ACTIVE_INDEX].response_sound_handles[sound_index]);
         if (voice != 0) {
-            voice->playback_rate_hz = (unsigned long)response_value;
-            voice->volume = (unsigned long)attenuation;
+            voice->playback_rate_hz = (uint32_t)response_value;
+            voice->volume = (uint32_t)attenuation;
             if (route != sound_index) {
                 voice->volume = 0;
             }

@@ -39,20 +39,20 @@
  * Returns: nothing.
  */
 void ft_sim_update_active_car_simulation(
-    long control_a,
-    long control_b,
-    long control_c,
-    long control_d)
+    int32_t control_a,
+    int32_t control_b,
+    int32_t control_c,
+    int32_t control_d)
 {
-    long active_index;
+    int32_t active_index;
     FtSimCar *car;
     FtSimRaceParticipant *participant;
     FtSimCarBody *motion;
     FtAudioVoice *voice;
     double *field_0534_ptr;
-    long countdown;
-    long *countdown_ptr;
-    long sound_handle;
+    int32_t countdown;
+    int32_t *countdown_ptr;
+    int32_t sound_handle;
 
     g_sim_active_car_last_commands.command_a_00 = control_a;
     g_sim_active_car_last_commands.command_b_04 = control_b;
@@ -129,8 +129,8 @@ metric_window_accepted:
         if (participant->driver_kind != 1) {
             ft_sound_start_positional_sound(
                 0, 4, 2, 0, 0xD000, 0x55F0, 0,
-                (float)(long)car->rear_axle_x,
-                (float)(long)car->rear_axle_z);
+                (float)(int32_t)car->rear_axle_x,
+                (float)(int32_t)car->rear_axle_z);
         }
     }
 
@@ -151,8 +151,8 @@ after_low_state_clear:
             if (participant->driver_kind != 1) {
                 ft_sound_start_positional_sound(
                     0, 4, 2, 0, 0xD000, 0x55F0, 0,
-                    (float)(long)car->rear_axle_x,
-                    (float)(long)car->rear_axle_z);
+                    (float)(int32_t)car->rear_axle_x,
+                    (float)(int32_t)car->rear_axle_z);
             }
 set_state_flag_one:
             active_index = g_app_active_race_participant_index;
@@ -194,8 +194,8 @@ after_state_flag_paths:
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
                     car->turbo_sound_handle = ft_sound_start_positional_sound(
                         0, 3, 0, 0, 0xA000, 0x55F0, 0,
-                        (float)(long)car->rear_axle_x,
-                        (float)(long)car->rear_axle_z);
+                        (float)(int32_t)car->rear_axle_x,
+                        (float)(int32_t)car->rear_axle_z);
                     goto common_countdown;
                 }
             }
@@ -210,8 +210,8 @@ after_state_flag_paths:
                 if (participant->driver_kind != 1) {
                     car->turbo_sound_handle = ft_sound_start_positional_sound(
                         0, 3, 1, 0, 0x5000, 0x55F0, 0,
-                        (float)(long)car->rear_axle_x,
-                        (float)(long)car->rear_axle_z);
+                        (float)(int32_t)car->rear_axle_x,
+                        (float)(int32_t)car->rear_axle_z);
 
                     active_index = g_app_active_race_participant_index;
                     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
@@ -260,8 +260,8 @@ common_countdown:
     car = &FT_ACTIVE_CAR_SIMULATION_ACTIVE_CARS[active_index];
     car->turbo_sound_handle = ft_sound_start_positional_sound(
         0, 3, 15, 0, 0x10000, 0x55F0, 0,
-        (float)(long)car->rear_axle_x,
-        (float)(long)car->rear_axle_z);
+        (float)(int32_t)car->rear_axle_x,
+        (float)(int32_t)car->rear_axle_z);
     }
 }
 

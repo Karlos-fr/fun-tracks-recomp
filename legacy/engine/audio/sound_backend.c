@@ -30,61 +30,61 @@
 typedef struct FtSoundWriteRegions {
     void *region1;
     void *region2;
-    unsigned long frames1;          /**< Taille de region1, en trames. */
-    unsigned long frames2;          /**< Taille de region2, en trames (toujours 0). */
+    uint32_t frames1;          /**< Taille de region1, en trames. */
+    uint32_t frames2;          /**< Taille de region2, en trames (toujours 0). */
 } FtSoundWriteRegions;
 
 typedef struct FtSoundOutputRegions {
     FtAddress32 first_data;
     FtAddress32 second_data;
-    unsigned long first_sample_count;
-    unsigned long second_sample_count;
+    uint32_t first_sample_count;
+    uint32_t second_sample_count;
 } FtSoundOutputRegions;
 
 /** Vue de FtActiveSoundVoicePoolState (g_audio_active_sound_voice_pool) lue par le mélangeur. */
 typedef struct FtSoundMixerPoolView {
     FtAddress32 active_voices;
     unsigned char voices_and_free_stack[0x2804];  /**< voices, free_voice_stack, free_voice_count. */
-    unsigned long output_level;                   /**< +0x2808, volume général (0 à 65536). */
+    uint32_t output_level;                   /**< +0x2808, volume général (0 à 65536). */
 } FtSoundMixerPoolView;
 
 /** Vue de FtSoundSampleBuffer (sound_resource_bank.h) lue par le tri des voix. */
 typedef struct FtSoundSampleSortView {
-    unsigned long samples_address;
-    long sample_count;
-    long loop_start;
-    long loop_length;
+    uint32_t samples_address;
+    int32_t sample_count;
+    int32_t loop_start;
+    int32_t loop_length;
     unsigned char delta_magnitudes[64];
-    long bits_per_sample;
-    unsigned long sample_rate;
-    unsigned long position_scale_58;    /**< block_size_q32_reciprocal de FtSoundSampleBuffer. */
+    int32_t bits_per_sample;
+    uint32_t sample_rate;
+    uint32_t position_scale_58;    /**< block_size_q32_reciprocal de FtSoundSampleBuffer. */
     unsigned char sample_index_shift_5c; /**< Octet bas de delta_magnitude_bits. */
 } FtSoundSampleSortView;
 
-typedef struct FtU32Box { unsigned long value; } FtU32Box;
+typedef struct FtU32Box { uint32_t value; } FtU32Box;
 
 /** Vue de FtSoundSampleBuffer (sound_resource_bank.h) lue pendant la lecture d'une voix. */
 typedef struct FtSoundSamplePlaybackView {
-    unsigned long samples_address;
-    long sample_end_04;
-    long loop_start_08;
-    long loop_length_0c;
+    uint32_t samples_address;
+    int32_t sample_end_04;
+    int32_t loop_start_08;
+    int32_t loop_length_0c;
 } FtSoundSamplePlaybackView;
 
 #include "audio/active_sound_voice_pool.h"
 
-extern FtAddress32 malloc(unsigned long size);
+extern FtAddress32 malloc(uint32_t size);
 extern void free(void *allocation);
 extern int32_t g_sound_system_state;
-extern long g_sound_disabled;
+extern int32_t g_sound_disabled;
 extern short g_sound_voice_generations[256];
 extern short g_sound_mixer_request_scale_rows;
 extern short g_sound_mixer_request_unread_value;
-extern unsigned long g_sound_mixer_request_sample_rate;
-extern unsigned long g_sound_mixer_request_sample_bits;
-extern unsigned long g_sound_mixer_request_is_stereo;
+extern uint32_t g_sound_mixer_request_sample_rate;
+extern uint32_t g_sound_mixer_request_sample_bits;
+extern uint32_t g_sound_mixer_request_is_stereo;
 extern uint32_t g_sound_mixer_request_block_frames;
-extern unsigned long g_sound_mixer_request_is_16_bit;
+extern uint32_t g_sound_mixer_request_is_16_bit;
 extern int32_t g_sound_mixer_unread_config_value;
 extern int32_t g_sound_mixer_position_divisor;
 extern unsigned char g_sound_mixer_is_stereo;
@@ -92,26 +92,26 @@ extern int32_t g_sound_mixer_scale_row_count;
 extern uint32_t g_sound_mixer_is_16_bit;
 extern uint32_t g_sound_mixer_sample_bits;
 /* This declaration order keeps EDX for the split count in ft_audio_initialize_sound_mixer. */
-extern long g_sound_mixer_scratch_buffer_a_initialized;
-extern long g_sound_mixer_scratch_buffer_b_initialized;
-extern long g_sound_mixer_scratch_sample_count;
+extern int32_t g_sound_mixer_scratch_buffer_a_initialized;
+extern int32_t g_sound_mixer_scratch_buffer_b_initialized;
+extern int32_t g_sound_mixer_scratch_sample_count;
 extern short *g_sound_mixer_scratch_buffer_a;
 extern short *g_sound_mixer_scratch_buffer_b;
 extern short *g_sound_mixer_scratch_buffer_c;
-extern long g_sound_mixer_scratch_buffer_c_initialized;
+extern int32_t g_sound_mixer_scratch_buffer_c_initialized;
 extern FtAddress32 g_sound_mixer_sample_scale_table[3];
 extern FtAddress32 g_sound_mixer_workspace_allocation;
 extern FtAddress32 g_sound_mixer_auxiliary_allocation;
-extern long g_sound_output_initialized;
-extern long g_sound_output_lead_bytes;
-extern long g_sound_output_buffer_size;
-extern unsigned long g_sound_lead_block_count;
-extern unsigned long g_sound_output_block_frames;
-extern unsigned long g_sound_output_bytes_per_frame;
-extern unsigned long g_sound_output_sample_rate;
-extern unsigned long g_sound_output_sample_bits;
-extern unsigned long g_sound_output_is_stereo;
-extern unsigned long g_sound_output_is_16_bit;
+extern int32_t g_sound_output_initialized;
+extern int32_t g_sound_output_lead_bytes;
+extern int32_t g_sound_output_buffer_size;
+extern uint32_t g_sound_lead_block_count;
+extern uint32_t g_sound_output_block_frames;
+extern uint32_t g_sound_output_bytes_per_frame;
+extern uint32_t g_sound_output_sample_rate;
+extern uint32_t g_sound_output_sample_bits;
+extern uint32_t g_sound_output_is_stereo;
+extern uint32_t g_sound_output_is_16_bit;
 
 #define FT_MIXER_UNREAD_CONFIG_VALUE g_sound_mixer_unread_config_value
 #define FT_MIXER_POSITION_DIVISOR g_sound_mixer_position_divisor
@@ -134,11 +134,11 @@ extern unsigned long g_sound_output_is_16_bit;
  * and signed divisor reload; they do not change the external storage types. */
 #define FT_MIXER_REQUEST_SCALE_ROWS (*(short *)&g_sound_mixer_request_scale_rows)
 #define FT_MIXER_REQUEST_UNREAD_VALUE (*(short *)&g_sound_mixer_request_unread_value)
-#define FT_MIXER_REQUEST_SAMPLE_RATE (*(unsigned long *)&g_sound_mixer_request_sample_rate)
-#define FT_MIXER_REQUEST_SAMPLE_BITS (*(unsigned long *)&g_sound_mixer_request_sample_bits)
-#define FT_MIXER_REQUEST_IS_STEREO (*(unsigned long *)&g_sound_mixer_request_is_stereo)
-#define FT_MIXER_REQUEST_BLOCK_FRAMES (*(unsigned long *)&g_sound_mixer_request_block_frames)
-#define FT_MIXER_REQUEST_IS_16_BIT (*(unsigned long *)&g_sound_mixer_request_is_16_bit)
+#define FT_MIXER_REQUEST_SAMPLE_RATE (*(uint32_t *)&g_sound_mixer_request_sample_rate)
+#define FT_MIXER_REQUEST_SAMPLE_BITS (*(uint32_t *)&g_sound_mixer_request_sample_bits)
+#define FT_MIXER_REQUEST_IS_STEREO (*(uint32_t *)&g_sound_mixer_request_is_stereo)
+#define FT_MIXER_REQUEST_BLOCK_FRAMES (*(uint32_t *)&g_sound_mixer_request_block_frames)
+#define FT_MIXER_REQUEST_IS_16_BIT (*(uint32_t *)&g_sound_mixer_request_is_16_bit)
 /* Le bloc du noyau de mélange : [0] table d'échelle, [1] fréquence de sortie, [2] volume général. */
 #define FT_SOUND_MIXER_OUTPUT_LEVEL g_sound_mixer_sample_scale_table[2]
 #define FT_SOUND_MIXER_SCALE_ROW_COUNT g_sound_mixer_scale_row_count
@@ -160,10 +160,10 @@ extern unsigned long g_sound_output_is_16_bit;
 
 /* Origine : 0x00465EC0 AdvanceSoundVoicePosition. */
 void ft_audio_advance_sound_voice_position(
-    unsigned long sample_step,
-    unsigned long *position_high,
-    unsigned long *position_low,
-    unsigned long divisor)
+    uint32_t sample_step,
+    uint32_t *position_high,
+    uint32_t *position_low,
+    uint32_t divisor)
 {
     /* Recomp (étape 8.1) : deux DIV de l'original, en C (game/math/fixed_point.c). */
     ft_math_advance_q32_position((uint32_t)sample_step, (uint32_t *)position_high,
@@ -172,7 +172,7 @@ void ft_audio_advance_sound_voice_position(
 
 
 /* Origine : 0x00465EF0 UnsignedMultiplyHigh32. */
-unsigned long ft_audio_unsigned_multiply_high32(unsigned long left, unsigned long right)
+uint32_t ft_audio_unsigned_multiply_high32(uint32_t left, uint32_t right)
 {
     /* Recomp (étape 8.1) : MUL de l'original, en C (game/math/fixed_point.c). */
     return ft_math_multiply_high32((uint32_t)left, (uint32_t)right);
@@ -220,11 +220,11 @@ void ft_audio_mix_sound_voice_samples(
  * Parameters: none.
  * Returns: 1 on success, 0 for invalid row count or allocation failure.
  */
-long ft_audio_initialize_sound_mixer(void)
+int32_t ft_audio_initialize_sound_mixer(void)
 {
     FtAddress32 workspace;
     FtAddress32 auxiliary;
-    long split_count;
+    int32_t split_count;
 
     if (FT_MIXER_REQUEST_SCALE_ROWS < 2 || FT_MIXER_REQUEST_SCALE_ROWS > 256)
         return 0;
@@ -236,10 +236,10 @@ long ft_audio_initialize_sound_mixer(void)
     ((FtU32Box *)&FT_MIXER_OUTPUT_SAMPLE_RATE)->value = FT_MIXER_REQUEST_SAMPLE_RATE;
     FT_MIXER_IS_16_BIT = FT_MIXER_REQUEST_IS_16_BIT;
 
-    FT_MIXER_SCRATCH_SAMPLE_COUNT = (long)FT_MIXER_REQUEST_BLOCK_FRAMES;
+    FT_MIXER_SCRATCH_SAMPLE_COUNT = (int32_t)FT_MIXER_REQUEST_BLOCK_FRAMES;
     FT_MIXER_POSITION_DIVISOR =
-        ((long)((FtU32Box *)&FT_MIXER_OUTPUT_SAMPLE_RATE)->value << 8) /
-        (long)FT_MIXER_REQUEST_BLOCK_FRAMES;
+        ((int32_t)((FtU32Box *)&FT_MIXER_OUTPUT_SAMPLE_RATE)->value << 8) /
+        (int32_t)FT_MIXER_REQUEST_BLOCK_FRAMES;
 
     workspace = malloc(0x10200u);
     FT_MIXER_WORKSPACE_ALLOCATION = workspace;
@@ -247,11 +247,12 @@ long ft_audio_initialize_sound_mixer(void)
         return 0;
 
     *(FtAddress32 *)&FT_MIXER_WORKSPACE_ALLOCATION = workspace;
-    FT_MIXER_SAMPLE_SCALE_TABLE = (workspace + 0x1ffu) & 0xfffffe00u;
+    /* Table alignée sur 512 octets dans la zone allouée. */
+    FT_MIXER_SAMPLE_SCALE_TABLE = (FtAddress32)(((uintptr_t)workspace + 0x1ffu) & ~(uintptr_t)0x1ffu);
     (void)ft_audio_build_sound_mixer_sample_scale_table(
         0x20000 / FT_MIXER_SCALE_ROW_COUNT);
 
-    auxiliary = malloc((unsigned long)(FT_MIXER_SCRATCH_SAMPLE_COUNT * 6));
+    auxiliary = malloc((uint32_t)(FT_MIXER_SCRATCH_SAMPLE_COUNT * 6));
     FT_MIXER_AUXILIARY_ALLOCATION = auxiliary;
     if (auxiliary == 0u) {
         free((void *)(uintptr_t)FT_MIXER_WORKSPACE_ALLOCATION);
@@ -273,7 +274,7 @@ long ft_audio_initialize_sound_mixer(void)
 
 
 /* Origine : 0x00466050 MixActiveSoundsIntoOutputRegions. */
-long ft_audio_mix_active_sounds_into_output_regions(
+int32_t ft_audio_mix_active_sounds_into_output_regions(
     FtSoundOutputRegions *regions,
     FtSoundMixerPoolView *mixer)
 {
@@ -302,7 +303,7 @@ long ft_audio_mix_active_sounds_into_output_regions(
 
 
 /* Origine : 0x004660D0 ReleaseSoundMixerAllocations. */
-long ft_audio_release_sound_mixer_allocations(void)
+int32_t ft_audio_release_sound_mixer_allocations(void)
 {
     free((void *)(uintptr_t)FT_SOUND_MIXER_AUXILIARY_ALLOCATION);
     free((void *)(uintptr_t)FT_SOUND_MIXER_WORKSPACE_ALLOCATION);
@@ -318,10 +319,10 @@ long ft_audio_release_sound_mixer_allocations(void)
  * Parameters: pool, writable voice pool and free-stack storage.
  * Returns: 1.
  */
-long ft_audio_initialize_active_sound_voice_pool(
+int32_t ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool)
 {
-    long cleared = 0;
+    int32_t cleared = 0;
     int voice_index;
     FtAudioVoice *voice;
 
@@ -349,16 +350,16 @@ long ft_audio_initialize_active_sound_voice_pool(
 
 
 /* Origine : 0x00466160 BuildSoundMixerSampleScaleTable. */
-void ft_audio_build_sound_mixer_sample_scale_table(long step)
+void ft_audio_build_sound_mixer_sample_scale_table(int32_t step)
 {
-    long outer_count;
+    int32_t outer_count;
     short *table;
-    long phase;
-    long inner_count;
+    int32_t phase;
+    int32_t inner_count;
     short *output;
-    long accumulator;
-    long output_index;
-    long high_word;
+    int32_t accumulator;
+    int32_t output_index;
+    int32_t high_word;
 
     table = (short *)(uintptr_t)g_sound_mixer_sample_scale_table[0];
     outer_count = 128;
@@ -401,7 +402,7 @@ void ft_audio_build_sound_mixer_sample_scale_table(long step)
 /* Origine : 0x004661D0 ResetSoundMixerScratchBuffers. */
 void ft_audio_reset_sound_mixer_scratch_buffers(void)
 {
-    long index;
+    int32_t index;
 
     if (FT_SCRATCH_BUFFER_A_INITIALIZED == 0) {
         index = 0;
@@ -456,10 +457,10 @@ void ft_audio_reset_sound_mixer_scratch_buffers(void)
  * Stereo writes stay between the left and right source reads, including a
  * fresh center read: the destination can overlap a scratch buffer.
  */
-long ft_audio_mix_active_sound_voices(
+int32_t ft_audio_mix_active_sound_voices(
     FtAddress32 output,
     int sample_count,
-    unsigned long sample_offset)
+    uint32_t sample_offset)
 {
     /* This local order preserves the closer scratch-base register allocation. */
     short *left_samples;
@@ -467,7 +468,7 @@ long ft_audio_mix_active_sound_voices(
     short *center_samples;
     int left_sample;
     /* The original keeps the decoded active-buffer mask in a stack slot. */
-    unsigned long active_mask;
+    uint32_t active_mask;
     unsigned char *output_byte;
     int index;
     int right_sample;
@@ -478,9 +479,9 @@ long ft_audio_mix_active_sound_voices(
     center_samples = (short *)((char *)g_sound_mixer_scratch_buffer_a + sample_offset);
     left_samples = (short *)((char *)g_sound_mixer_scratch_buffer_b + sample_offset);
     right_samples = (short *)((char *)g_sound_mixer_scratch_buffer_c + sample_offset);
-    active_mask = (((((unsigned long)g_sound_mixer_scratch_buffer_a_initialized << 1) |
-                     (unsigned long)g_sound_mixer_scratch_buffer_b_initialized) << 1) |
-                   (unsigned long)g_sound_mixer_scratch_buffer_c_initialized) ^ 7;
+    active_mask = (((((uint32_t)g_sound_mixer_scratch_buffer_a_initialized << 1) |
+                     (uint32_t)g_sound_mixer_scratch_buffer_b_initialized) << 1) |
+                   (uint32_t)g_sound_mixer_scratch_buffer_c_initialized) ^ 7;
 
     if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_is_stereo == 1 && g_sound_mixer_is_16_bit == 0) {
         switch (active_mask) {
@@ -1071,7 +1072,7 @@ long ft_audio_mix_active_sound_voices(
 #undef FT_MIX_OUTPUT_BYTES
 
 /* Origine : 0x00467250 CollectFinishedSoundVoices. */
-long ft_audio_collect_finished_sound_voices(
+int32_t ft_audio_collect_finished_sound_voices(
     FtActiveSoundVoicePoolState *mixer)
 {
     FtAudioVoice *voice;
@@ -1106,10 +1107,10 @@ long ft_audio_collect_finished_sound_voices(
 #define FT_CURRENT_VOICE ((FtAudioVoice *)(uintptr_t)active_voices)
 
 /* Origine : 0x004672B0 PrepareActiveSoundVoices. */
-long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
+int32_t ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
 {
     FtSoundSamplePlaybackView *resource;
-    long prepared_count;
+    int32_t prepared_count;
 
     prepared_count = 0;
 
@@ -1121,11 +1122,11 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
         if (FT_CURRENT_VOICE->playback_rate_hz != 0) {
             resource = (FtSoundSamplePlaybackView *)(uintptr_t)
                 FT_CURRENT_VOICE->resource;
-            if (resource->sample_end_04 > (long)FT_CURRENT_VOICE->sample_position) {
+            if (resource->sample_end_04 > (int32_t)FT_CURRENT_VOICE->sample_position) {
                 ft_audio_mix_sound_voice_samples(
                     (FtAddress32)(uintptr_t)FT_CURRENT_VOICE,
                     (FtAddress32)(uintptr_t)g_sound_mixer_scratch_buffer_a,
-                    (unsigned long)g_sound_mixer_scratch_sample_count,
+                    (uint32_t)g_sound_mixer_scratch_sample_count,
                     (FtAddress32)(uintptr_t)g_sound_mixer_sample_scale_table);
                 g_sound_mixer_scratch_buffer_a_initialized = 0;
             }
@@ -1136,25 +1137,25 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
     }
 
     while (FT_CURRENT_VOICE != 0) {
-        unsigned long *position_high;
+        uint32_t *position_high;
 
         position_high = &FT_CURRENT_VOICE->sample_position;
         ft_audio_advance_sound_voice_position(
             FT_CURRENT_VOICE->playback_rate_hz,
             position_high,
             &FT_CURRENT_VOICE->sample_position_fraction,
-            (unsigned long)g_sound_mixer_position_divisor);
+            (uint32_t)g_sound_mixer_position_divisor);
 
         resource = (FtSoundSamplePlaybackView *)(uintptr_t)
             FT_CURRENT_VOICE->resource;
         while (FT_CURRENT_VOICE->loops_left != 0 &&
                resource->loop_start_08 + resource->loop_length_0c <=
-                   (long)*position_high) {
-            *position_high -= (unsigned long)resource->loop_length_0c;
+                   (int32_t)*position_high) {
+            *position_high -= (uint32_t)resource->loop_length_0c;
             --FT_CURRENT_VOICE->loops_left;
         }
 
-        if (resource->sample_end_04 <= (long)*position_high) {
+        if (resource->sample_end_04 <= (int32_t)*position_high) {
             FT_CURRENT_VOICE->playback_rate_hz = 0;
         }
         active_voices = FT_CURRENT_VOICE->next;
@@ -1167,21 +1168,21 @@ long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices)
 
 
 /* Origine : 0x00467370 SortActiveSoundVoices. */
-long ft_audio_sort_active_sound_voices(FtSoundMixerPoolView *mixer)
+int32_t ft_audio_sort_active_sound_voices(FtSoundMixerPoolView *mixer)
 {
     FtAudioVoice *temporary_voice;
-    long voice_count;
+    int32_t voice_count;
     FtAudioVoice *voice;
     unsigned char *sample_address;
     FtSoundSampleSortView *resource;
-    long score;
-    long quietest_score;
-    long quietest_index;
-    long loudest_index;
-    long index;
-    long loudest_score;
+    int32_t score;
+    int32_t quietest_score;
+    int32_t quietest_index;
+    int32_t loudest_index;
+    int32_t index;
+    int32_t loudest_score;
     FtAudioVoice *voices[256];
-    long scores[256];
+    int32_t scores[256];
 
     voice_count = 0;
     voice = (FtAudioVoice *)(uintptr_t)mixer->active_voices;
@@ -1198,12 +1199,12 @@ long ft_audio_sort_active_sound_voices(FtSoundMixerPoolView *mixer)
 
         /* Recomp (étape 3) : octet de l'échantillon, rangé à +0x10 dans la ressource ; l'original
          * ajoutait l'adresse de la ressource à un pointeur. */
-        score = (long)((const unsigned char *)resource)[0x10u + (uintptr_t)sample_address];
-        score *= (long)voice->playback_rate_hz;
+        score = (int32_t)((const unsigned char *)resource)[0x10u + (uintptr_t)sample_address];
+        score *= (int32_t)voice->playback_rate_hz;
         score >>= resource->sample_index_shift_5c;
-        score *= ((long)voice->volume >> 10);
+        score *= ((int32_t)voice->volume >> 10);
         score >>= 8;
-        score *= (long)voice->priority_bias + 0x80;
+        score *= (int32_t)voice->priority_bias + 0x80;
         voice = (FtAudioVoice *)(uintptr_t)voice->next;
         scores[voice_count - 1] = score;
     } while (voice != 0);
@@ -1213,7 +1214,7 @@ long ft_audio_sort_active_sound_voices(FtSoundMixerPoolView *mixer)
         return 1;
     }
     {
-        long *initial_score;
+        int32_t *initial_score;
 
         initial_score = scores;
         quietest_index = *initial_score;
@@ -1305,12 +1306,12 @@ int ft_audio_clear_sound_output_buffer(void)
  * En 1997 : verrou du tampon circulaire hors de l'intervalle protégé autour de la lecture. */
 FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void)
 {
-    long queued_bytes;
+    int32_t queued_bytes;
 
     if (g_sound_output_initialized != 1) {
         return 0;
     }
-    queued_bytes = (long)ft_audio_get_queued_output_frames() * (long)g_sound_output_bytes_per_frame;
+    queued_bytes = (int32_t)ft_audio_get_queued_output_frames() * (int32_t)g_sound_output_bytes_per_frame;
     if (queued_bytes >= g_sound_output_lead_bytes) {
         return 0;
     }
@@ -1323,7 +1324,7 @@ FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void)
 
 /* Origine : 0x00467920 UnlockSoundOutputBufferAndAdvanceCursor. */
 /* Confie le bloc mélangé à la sortie ; renvoie 0. */
-long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void)
+int32_t ft_audio_unlock_sound_output_buffer_and_advance_cursor(void)
 {
     if (g_sound_output_initialized != 1) {
         return 0;
@@ -1334,7 +1335,7 @@ long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void)
 
 /* Origine : 0x004679E0 ShutdownDirectSound. */
 /* Ferme la sortie ; renvoie 0. */
-long ft_audio_shutdown_sound_output(void)
+int32_t ft_audio_shutdown_sound_output(void)
 {
     if (g_sound_output_initialized != 1)
         return 0;
@@ -1348,11 +1349,11 @@ long ft_audio_shutdown_sound_output(void)
 /* Ouvre la sortie au premier format accepté de la table et fixe le bloc de 10 ms, la taille du
  * tampon (une seconde, comme le tampon secondaire de 1997) et l'avance de lecture.
  * Renvoie 1, ou 0 si la sortie est déjà ouverte ou si aucun format n'est accepté. */
-long ft_audio_initialize_sound_output(void)
+int32_t ft_audio_initialize_sound_output(void)
 {
     const FtSoundOutputFormat *format = 0;
-    long block_bytes;
-    long maximum_lead;
+    int32_t block_bytes;
+    int32_t maximum_lead;
     int index;
 
     if (g_sound_output_initialized == 1) {
@@ -1370,19 +1371,19 @@ long ft_audio_initialize_sound_output(void)
         return 0;
     }
 
-    g_sound_output_sample_rate = (unsigned long)format->sample_rate;
-    g_sound_output_sample_bits = (unsigned long)format->sample_bits;
-    g_sound_output_is_stereo = (unsigned long)(format->channel_count - 1);
-    g_sound_output_is_16_bit = (unsigned long)(format->sample_bits / 8 - 1);
-    g_sound_output_bytes_per_frame = (unsigned long)(format->channel_count * format->sample_bits / 8);
+    g_sound_output_sample_rate = (uint32_t)format->sample_rate;
+    g_sound_output_sample_bits = (uint32_t)format->sample_bits;
+    g_sound_output_is_stereo = (uint32_t)(format->channel_count - 1);
+    g_sound_output_is_16_bit = (uint32_t)(format->sample_bits / 8 - 1);
+    g_sound_output_bytes_per_frame = (uint32_t)(format->channel_count * format->sample_bits / 8);
     g_sound_output_block_frames = g_sound_output_sample_rate / 100;
-    g_sound_output_buffer_size = (long)(g_sound_output_sample_rate * g_sound_output_bytes_per_frame);
+    g_sound_output_buffer_size = (int32_t)(g_sound_output_sample_rate * g_sound_output_bytes_per_frame);
 
     /* Avance de lecture : la configuration du jeu plus deux blocs, le calcul de 1997 pour une
      * carte non émulée (25 blocs de plus sinon), bornée à la taille du tampon moins un bloc. */
-    block_bytes = (long)(g_sound_output_block_frames * g_sound_output_bytes_per_frame);
+    block_bytes = (int32_t)(g_sound_output_block_frames * g_sound_output_bytes_per_frame);
     g_sound_output_lead_bytes =
-        (long)(g_sound_lead_block_count + FT_SOUND_OUTPUT_LEAD_EXTRA_BLOCKS) * block_bytes;
+        (int32_t)(g_sound_lead_block_count + FT_SOUND_OUTPUT_LEAD_EXTRA_BLOCKS) * block_bytes;
     maximum_lead = g_sound_output_buffer_size - block_bytes;
     if (maximum_lead < g_sound_output_lead_bytes) {
         g_sound_output_lead_bytes = maximum_lead;
@@ -1395,40 +1396,40 @@ long ft_audio_initialize_sound_output(void)
 /* Owned storage retained from the integrated routine sources.
  * This functional ownership does not establish the original object boundary. */
 /* Origine : 0x00520418 g_FtSoundOutputLeadBytes. */
-long g_sound_output_lead_bytes;
+int32_t g_sound_output_lead_bytes;
 
 /* Origine : 0x004BAD44 g_FtSoundOutputInitialized. */
-long g_sound_output_initialized = 0;
+int32_t g_sound_output_initialized = 0;
 
 /* Origine : 0x00520444 g_FtSoundOutputBytesPerFrame. */
-unsigned long g_sound_output_bytes_per_frame;
+uint32_t g_sound_output_bytes_per_frame;
 
 /* Origine : 0x00520448 g_FtSoundOutputBufferSize. */
-long g_sound_output_buffer_size;
+int32_t g_sound_output_buffer_size;
 
 /* Origine : 0x005C5420 g_FtObservedAbsoluteData_005C5420. */
 FtSoundWriteRegions g_sound_write_regions;
 
 /* Origine : 0x005C53F0 g_FtSoundBackendOutputByOffset5C53F0. */
-unsigned long g_sound_output_sample_rate;
+uint32_t g_sound_output_sample_rate;
 
 /* Origine : 0x005C53F4 g_FtSoundBackendOutputByOffset5C53F4. */
-unsigned long g_sound_output_sample_bits;
+uint32_t g_sound_output_sample_bits;
 
 /* Origine : 0x005C53F8 g_FtSoundBackendOutputByOffset5C53F8. */
-unsigned long g_sound_output_is_stereo;
+uint32_t g_sound_output_is_stereo;
 
 /* Origine : 0x005C53FC g_FtSoundBackendOutputByOffset5C53FC. */
-unsigned long g_sound_output_block_frames;
+uint32_t g_sound_output_block_frames;
 
 /* Origine : 0x005C5400 g_FtSoundBackendOutputByOffset5C5400. */
-unsigned long g_sound_output_is_16_bit;
+uint32_t g_sound_output_is_16_bit;
 
 /* Origine : 0x005203D0 g_FtSoundMixerScratchBufferBInitialized. */
-long g_sound_mixer_scratch_buffer_b_initialized;
+int32_t g_sound_mixer_scratch_buffer_b_initialized;
 
 /* Origine : 0x005203D4 g_FtSoundMixerScratchSampleCount. */
-long g_sound_mixer_scratch_sample_count;
+int32_t g_sound_mixer_scratch_sample_count;
 
 /* Origine : 0x005203D8 g_FtSoundMixerConfigWord02. */
 int32_t g_sound_mixer_unread_config_value;
@@ -1446,7 +1447,7 @@ FtAddress32 g_sound_mixer_workspace_allocation;
 int32_t g_sound_mixer_position_divisor;
 
 /* Origine : 0x005203EC g_FtSoundMixerScratchBufferCInitialized. */
-long g_sound_mixer_scratch_buffer_c_initialized;
+int32_t g_sound_mixer_scratch_buffer_c_initialized;
 
 /* Origine : 0x00520404 g_FtSoundMixerConfigValue14. */
 uint32_t g_sound_mixer_is_16_bit;
@@ -1458,7 +1459,7 @@ uint32_t g_sound_mixer_sample_bits;
 FtAddress32 g_sound_mixer_auxiliary_allocation;
 
 /* Origine : 0x00520410 g_FtSoundMixerScratchBufferAInitialized. */
-long g_sound_mixer_scratch_buffer_a_initialized;
+int32_t g_sound_mixer_scratch_buffer_a_initialized;
 
 /* Origine : 0x00520414 g_FtSoundMixerScratchBufferB. */
 short *g_sound_mixer_scratch_buffer_b;

@@ -19,10 +19,10 @@ void ft_sim_process_active_car_effect_set1(void)
     int participant_offset;
     int table_index;
     int emit_count;
-    long slot_state;
+    int32_t slot_state;
     /* Shorter final-block input lifetimes recover its x87 form. */
     double local_x;
-    long last_z;
+    int32_t last_z;
     int slot_index;
     double local_z;
     double scaled_z_velocity;
@@ -64,9 +64,9 @@ slot_loop:
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
                 g_app_active_race_participant_index * 19] * 16;
-            local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 12);
+            local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 12);
             heading_sin = sin(car->heading_rad);
-            local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 12);
+            local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 12);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
@@ -84,9 +84,9 @@ slot_loop:
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
                 g_app_active_race_participant_index * 19] * 16;
-            local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 8);
+            local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 8);
             heading_sin = sin(car->heading_rad);
-            local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 8);
+            local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 8);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
@@ -104,9 +104,9 @@ slot_loop:
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
                 g_app_active_race_participant_index * 19] * 16;
-            local_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 4);
+            local_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index + 4);
             heading_sin = sin(car->heading_rad);
-            local_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 4);
+            local_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index + 4);
             offset_x = heading_cos * (double)local_z -
                 heading_sin * (double)local_x;
             offset_z = heading_sin * (double)local_z +
@@ -124,8 +124,8 @@ slot_loop:
             /* Participant stride is 19 words; table_index is a byte offset. */
             table_index = FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE[
                 g_app_active_race_participant_index * 19] * 16;
-            last_z = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index);
-            last_x = *(long *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index);
+            last_z = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE + table_index);
+            last_x = *(int32_t *)((unsigned char *)FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE + table_index);
             heading_sin = sin(car->heading_rad);
             offset_x = heading_cos * (double)last_z;
             offset_x -= heading_sin * (double)last_x;
@@ -142,7 +142,7 @@ slot_loop:
         scaled_y_velocity = (*(double *)&car->speed_kmh) * 0.06666666666666667;
         scaled_y_velocity += 1.0;
         scaled_z_velocity = (*(double *)&car->velocity_z) * 0.2857142857142857;
-        vertical_base = (long)(scaled_y_velocity * 1024.0);
+        vertical_base = (int32_t)(scaled_y_velocity * 1024.0);
         emit_count = 2;
 
 emit_loop:
@@ -154,15 +154,15 @@ emit_loop:
         participant_offset = g_app_active_race_participant_index * sizeof(FtSimCar);
         g_sim_dynamic_effect_request[0] = 8;
         car = (FtSimCar *)((unsigned char *)g_car_state_base + participant_offset);
-        g_sim_dynamic_effect_request[1] = (long)((car->position_x + offset_x) *
+        g_sim_dynamic_effect_request[1] = (int32_t)((car->position_x + offset_x) *
             1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)((car->position_z + offset_z) *
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)((car->position_z + offset_z) *
             1024.0);
-        g_sim_dynamic_effect_request[4] = (long)((random_x + scaled_x_velocity) *
+        g_sim_dynamic_effect_request[4] = (int32_t)((random_x + scaled_x_velocity) *
             1024.0);
         g_sim_dynamic_effect_request[5] = vertical_base;
-        g_sim_dynamic_effect_request[6] = (long)((random_z + scaled_z_velocity) *
+        g_sim_dynamic_effect_request[6] = (int32_t)((random_z + scaled_z_velocity) *
             1024.0);
         g_sim_dynamic_effect_request[12] = 0;
         g_sim_dynamic_effect_request[13] = 0;
@@ -172,11 +172,11 @@ emit_loop:
         g_sim_dynamic_effect_request[9] = 125952;
         g_sim_dynamic_effect_request[10] = -32;
         g_sim_dynamic_effect_request[11] = 1;
-        g_sim_dynamic_effect_request[15] = (long)((double)ft_math_draw_random_unit() *
+        g_sim_dynamic_effect_request[15] = (int32_t)((double)ft_math_draw_random_unit() *
             100.0);
-        g_sim_dynamic_effect_request[16] = (long)((double)ft_math_draw_random_unit() *
+        g_sim_dynamic_effect_request[16] = (int32_t)((double)ft_math_draw_random_unit() *
             100.0);
-        g_sim_dynamic_effect_request[17] = (long)((double)ft_math_draw_random_unit() *
+        g_sim_dynamic_effect_request[17] = (int32_t)((double)ft_math_draw_random_unit() *
             100.0);
         g_sim_dynamic_effect_request[18] = 0;
         g_sim_dynamic_effect_request[19] = 60;

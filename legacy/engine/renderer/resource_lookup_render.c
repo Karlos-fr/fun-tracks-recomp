@@ -2,23 +2,6 @@
 #include "renderer/resource_memory.h"
 #include "renderer/graphics_dispatch.h"
 
-/* The 44-byte lookup record uses four-byte packing in every view. */
-#pragma pack(push, 4)
-typedef struct FtResourceLookupRecord {
-    uint32_t values[11];
-} FtResourceLookupRecord;
-#pragma pack(pop)
-
-typedef struct FtRendererResourceRecord {
-    FtAddress32 name_00;
-    uint32_t fields_04_to_30[12];
-    int32_t variant_34;
-    FtAddress32 payload_38;
-} FtRendererResourceRecord;
-
-typedef struct FtStoredResourceLookupRecord {
-    uint32_t values[24];
-} FtStoredResourceLookupRecord;
 
 
 

@@ -29,16 +29,16 @@
  */
 void ft_sim_update_active_car_input_and_audio(void)
 {
-    long throttle;
-    long brake;
-    long steer;
-    long active_index;
-    long *selected_item;
-    long option_cursor;
-    long option_limit;
-    long control_mode_first;
-    long control_mode_active;
-    long input_player;
+    int32_t throttle;
+    int32_t brake;
+    int32_t steer;
+    int32_t active_index;
+    int32_t *selected_item;
+    int32_t option_cursor;
+    int32_t option_limit;
+    int32_t control_mode_first;
+    int32_t control_mode_active;
+    int32_t input_player;
     short axis_x;
     FtSimCar *active_car;
 
@@ -59,10 +59,10 @@ void ft_sim_update_active_car_input_and_audio(void)
         axis_x = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_X(input_player);
         /* Parenthesized: MSVC 4.2 would fold * 0.01 * 1.57... into one constant. */
         if (axis_x >= 0) {
-            steer = (long)(cos(((double)axis_x * 0.01) * 1.5707963267949) *
+            steer = (int32_t)(cos(((double)axis_x * 0.01) * 1.5707963267949) *
                            -100.0 + 100.0);
         } else {
-            steer = (long)(cos(((double)axis_x * 0.01) * 1.5707963267949) *
+            steer = (int32_t)(cos(((double)axis_x * 0.01) * 1.5707963267949) *
                            100.0 - 100.0);
         }
 
@@ -74,7 +74,7 @@ void ft_sim_update_active_car_input_and_audio(void)
         } else if (control_mode_active == 2) {
             throttle = -FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_Y(input_player);
         } else if (control_mode_active == 3) {
-            throttle = (long)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_A(input_player) * 100;
+            throttle = (int32_t)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_A(input_player) * 100;
         }
         if (throttle < 0) {
             throttle = 0;
@@ -87,7 +87,7 @@ void ft_sim_update_active_car_input_and_audio(void)
         } else if (control_mode_active == 2) {
             brake = FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_AXIS_Y(input_player);
         } else if (control_mode_active == 3) {
-            brake = (long)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_B(input_player) * 100;
+            brake = (int32_t)FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_B(input_player) * 100;
         }
         if (brake < 0) {
             brake = 0;
@@ -151,8 +151,8 @@ actions_done:
                 if (g_app_active_race_participant_index == 0 || (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
                     active_car = FT_SIM_ACTIVE_CAR;
                     ft_sound_start_positional_sound(0, 4, 2, 0, 53248, 22000, 0,
-                        (float)(long)active_car->rear_axle_x,
-                        (float)(long)active_car->rear_axle_z);
+                        (float)(int32_t)active_car->rear_axle_x,
+                        (float)(int32_t)active_car->rear_axle_z);
                 }
             }
             if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_A(0) == 1 && g_app_selected_menu_repeat != 1 && FT_SIM_ACTIVE_CAR->gear < 2) {
@@ -162,8 +162,8 @@ actions_done:
                 if (g_app_active_race_participant_index == 0 || (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
                     active_car = FT_SIM_ACTIVE_CAR;
                     ft_sound_start_positional_sound(0, 4, 2, 0, 53248, 22000, 0,
-                        (float)(long)active_car->rear_axle_x,
-                        (float)(long)active_car->rear_axle_z);
+                        (float)(int32_t)active_car->rear_axle_x,
+                        (float)(int32_t)active_car->rear_axle_z);
                 }
             }
             if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_A(0) != 1 && FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_B(0) != 1) {
@@ -234,7 +234,7 @@ actions_done:
                             g_race_cd_track_number = g_audio_cd_state.track_count;
                         }
                     } else if (g_settings_race.cd_track == -1) {
-                        g_race_cd_track_number = (long)(ft_math_draw_random_unit() * (double)g_audio_cd_state.track_count + 1.0);
+                        g_race_cd_track_number = (int32_t)(ft_math_draw_random_unit() * (double)g_audio_cd_state.track_count + 1.0);
                     } else {
                         g_race_cd_track_number = g_settings_race.cd_track;
                     }
@@ -255,7 +255,7 @@ actions_done:
                             g_race_cd_track_number = g_audio_cd_state.track_count;
                         }
                     } else if (g_settings_race.cd_track == -1) {
-                        g_race_cd_track_number = (long)(ft_math_draw_random_unit() * (double)g_audio_cd_state.track_count + 1.0);
+                        g_race_cd_track_number = (int32_t)(ft_math_draw_random_unit() * (double)g_audio_cd_state.track_count + 1.0);
                     } else {
                         g_race_cd_track_number = g_settings_race.cd_track;
                     }
@@ -267,8 +267,8 @@ actions_done:
             if (FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_A(0) == 1) {
                 if (g_race_pause_menu_selection == 0) {
                     g_game_paused = 0;
-                    if (g_race_render_configuration_group != 0 && (long)(g_frame_height * g_frame_width) > 0) {
-                        for (active_index = 0; active_index < (long)(g_frame_height * g_frame_width); ++active_index) {
+                    if (g_race_render_configuration_group != 0 && (int32_t)(g_frame_height * g_frame_width) > 0) {
+                        for (active_index = 0; active_index < (int32_t)(g_frame_height * g_frame_width); ++active_index) {
                             ((unsigned char *)(void *)g_frame_buffer)[active_index] = 0;
                         }
                     }

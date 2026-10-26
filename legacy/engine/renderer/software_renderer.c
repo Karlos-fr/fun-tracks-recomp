@@ -13,25 +13,10 @@
 #include "render/software/ft_render_sprite.h"
 
 /* Origine : 0x00456F90 RegisterSoftwareRendererCallbacks. */
-long ft_render_register_software_renderer_callbacks(void)
+/* Recomp (étape 8.3) : la table d'appels du rendu logiciel n'est plus remplie (graphics_dispatch.c
+ * appelle les routines directement) ; restent les préparations. */
+int32_t ft_render_register_software_renderer_callbacks(void)
 {
-    g_software_renderer_post_initialize = (FtCodePtr32)ft_render_software_renderer_callback00;
-    g_software_renderer_slot04_by_offset = (FtCodePtr32)ft_render_software_renderer_callback04;
-    g_software_renderer_slot08_by_offset = (FtCodePtr32)ft_render_software_renderer_callback08;
-    g_software_renderer_slot0c_by_offset = (FtCodePtr32)ft_render_software_renderer_callback0c;
-    g_software_renderer_configure_target = (FtCodePtr32)ft_render_configure_software_renderer_state;
-    g_software_renderer_set_viewport = (FtCodePtr32)ft_render_set_software_renderer_viewport;
-    g_software_renderer_slot18_by_offset = (FtCodePtr32)ft_render_process_software_renderer_list;
-    g_software_renderer_slot1c_by_offset = (FtCodePtr32)ft_render_submit_software_renderer_resource;
-    g_software_renderer_slot20_by_offset = (FtCodePtr32)ft_render_manage_software_renderer_resource_handle;
-    g_software_renderer_slot38_by_offset = (FtCodePtr32)ft_render_manage_renderer_resource_descriptor;
-    g_software_renderer_slot34_by_offset = (FtCodePtr32)ft_render_copy_software_renderer_resource_descriptor_deep;
-    g_software_renderer_slot3c_by_offset = (FtCodePtr32)ft_render_release_software_renderer_resource_descriptor_copy;
-    g_software_renderer_slot40_by_offset = (FtCodePtr32)ft_render_copy_software_renderer_resource_descriptor;
-    g_software_renderer_slot44_by_offset = (FtCodePtr32)ft_render_resource_callback_returns_zero;
-    g_software_renderer_get_config = (FtCodePtr32)ft_render_get_software_renderer_config;
-    g_software_renderer_apply_config = (FtCodePtr32)ft_render_apply_software_renderer_config;
-
     ft_render_initialize_sample_edge_buffers();
     ft_render_initialize_lookup_edge_buffers();
     ft_render_initialize_software_renderer_resource_handle_pool();
@@ -39,22 +24,22 @@ long ft_render_register_software_renderer_callbacks(void)
 }
 
 /* Origine : 0x00457050 SoftwareRendererCallback00. */
-long ft_render_software_renderer_callback00(void) { return 1; }
+int32_t ft_render_software_renderer_callback00(void) { return 1; }
 
 /* Origine : 0x00457060 SoftwareRendererCallback04. */
-long ft_render_software_renderer_callback04(void) { return 1; }
+int32_t ft_render_software_renderer_callback04(void) { return 1; }
 
 /* Origine : 0x00457070 SoftwareRendererCallback08. */
-long ft_render_software_renderer_callback08(void) { return 1; }
+int32_t ft_render_software_renderer_callback08(void) { return 1; }
 
 /* Origine : 0x00457080 SoftwareRendererCallback0C. */
-long ft_render_software_renderer_callback0c(void) { return 0; }
+int32_t ft_render_software_renderer_callback0c(void) { return 0; }
 
 
 /* Origine : 0x00457090 ConfigureSoftwareRendererState. */
-long ft_render_configure_software_renderer_state(
-    FtAddress32 buffer, unsigned long pitch, unsigned long width,
-    unsigned long height, unsigned long bits_per_pixel)
+int32_t ft_render_configure_software_renderer_state(
+    FtAddress32 buffer, uint32_t pitch, uint32_t width,
+    uint32_t height, uint32_t bits_per_pixel)
 {
     g_software_renderer_buffer = buffer;
     g_software_renderer_pitch = pitch;
@@ -87,25 +72,25 @@ long ft_render_configure_software_renderer_state(
 
 
 /* Origine : 0x00457150 SetSoftwareRendererViewport. */
-long ft_render_set_software_renderer_viewport(long left, long top, long right, long bottom)
+int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom)
 {
     /* The height identity preserves the original memory-first CMP/JG. */
     if (left < 0 || top < 0 || right <= left || bottom <= top ||
-        right > (long)g_software_renderer_width ||
-        bottom > ((long)g_software_renderer_height &&
-                  !(long)g_software_renderer_height ?
-                  0 : (long)g_software_renderer_height)) {
+        right > (int32_t)g_software_renderer_width ||
+        bottom > ((int32_t)g_software_renderer_height &&
+                  !(int32_t)g_software_renderer_height ?
+                  0 : (int32_t)g_software_renderer_height)) {
         return 0;
     }
 
     g_software_renderer_viewport_left = left;
-    g_software_renderer_viewport_left_fixed8 = (unsigned long)left << 8;
+    g_software_renderer_viewport_left_fixed8 = (uint32_t)left << 8;
     g_software_renderer_viewport_top = top;
-    g_software_renderer_viewport_top_fixed8 = (unsigned long)top << 8;
+    g_software_renderer_viewport_top_fixed8 = (uint32_t)top << 8;
     g_software_renderer_viewport_right = right;
-    g_software_renderer_viewport_right_fixed8 = (unsigned long)right << 8;
+    g_software_renderer_viewport_right_fixed8 = (uint32_t)right << 8;
     g_software_renderer_viewport_bottom = bottom;
-    g_software_renderer_viewport_bottom_fixed8 = (unsigned long)bottom << 8;
+    g_software_renderer_viewport_bottom_fixed8 = (uint32_t)bottom << 8;
 
     g_render_mirror_viewport_left = left;
     g_render_mirror_viewport_top = top;
@@ -119,9 +104,9 @@ long ft_render_set_software_renderer_viewport(long left, long top, long right, l
 }
 
 /* Origine : 0x00457240 GetSoftwareRendererConfig. */
-long ft_render_get_software_renderer_config(FtSoftwareRendererConfig *out)
+int32_t ft_render_get_software_renderer_config(FtSoftwareRendererConfig *out)
 {
-    unsigned long pitch;
+    uint32_t pitch;
 
     out->width_00 = g_software_renderer_width;
     out->height_04 = g_software_renderer_height;
@@ -138,7 +123,7 @@ long ft_render_get_software_renderer_config(FtSoftwareRendererConfig *out)
 }
 
 /* Origine : 0x004572A0 ApplySoftwareRendererConfig. */
-long ft_render_apply_software_renderer_config(const FtSoftwareRendererConfig *config)
+int32_t ft_render_apply_software_renderer_config(const FtSoftwareRendererConfig *config)
 {
     ft_render_configure_software_renderer_state(
         config->buffer_24, config->pitch_1c, config->width_00,
@@ -150,23 +135,23 @@ long ft_render_apply_software_renderer_config(const FtSoftwareRendererConfig *co
 }
 
 /* Origine : 0x004572E0 SubmitSoftwareRendererResource. */
-long ft_render_submit_software_renderer_resource(
+int32_t ft_render_submit_software_renderer_resource(
     FtAddress32 resource, FtAddress32 position,
     const FtSoftwareRendererTransform *transform)
 {
     double angle;
-    long fixed_scale;
-    long cosine;
+    int32_t fixed_scale;
+    int32_t cosine;
 
     g_software_renderer_submission_scratch.position_00 = position;
     g_software_renderer_submission_scratch.transform_08 = 0;
     g_software_renderer_submission_scratch.resource_04 = resource;
     if (transform != 0) {
-        fixed_scale = (long)(transform->scale_00 * g_software_renderer_fixed_transform_scale);
+        fixed_scale = (int32_t)(transform->scale_00 * g_software_renderer_fixed_transform_scale);
         angle = transform->angle_04;
-        cosine = (long)(cos(angle) * fixed_scale);
+        cosine = (int32_t)(cos(angle) * fixed_scale);
         g_software_renderer_fixed_transform.cosine_00 = cosine;
-        g_software_renderer_fixed_transform.sine_04 = (long)(sin(angle) * fixed_scale);
+        g_software_renderer_fixed_transform.sine_04 = (int32_t)(sin(angle) * fixed_scale);
         g_software_renderer_fixed_transform.sine_08 = g_software_renderer_fixed_transform.sine_04;
         g_software_renderer_submission_scratch.transform_08 = (FtAddress32)&g_software_renderer_fixed_transform;
         g_software_renderer_fixed_transform.cosine_0c = cosine;
@@ -177,23 +162,23 @@ long ft_render_submit_software_renderer_resource(
 }
 
 /* Origine : 0x00457380 ProcessSoftwareRendererList. */
-long ft_render_process_software_renderer_list(FtAddress32 list_address)
+int32_t ft_render_process_software_renderer_list(FtAddress32 list_address)
 {
     const FtAddress32 *cursor;
     FtAddress32 entry;
 
     cursor = (const FtAddress32 *)list_address;
     while (*cursor != 0) {
-        ft_render_ignore_software_renderer_list_value((long)*cursor++);
+        ft_render_ignore_software_renderer_list_value((int32_t)*cursor++);
         while (*cursor != 0) {
             entry = *cursor++;
             g_software_renderer_current_list_entry = (const char *)entry;
-            if (*(const unsigned long *)entry != 0) {
+            if (*(const uint32_t *)entry != 0) {
                 do {
                     ft_render_rasterize_current_software_renderer_list_triangle();
                     g_software_renderer_current_list_entry +=
-                        g_software_renderer_list_entry_stride_dwords * sizeof(unsigned long);
-                } while (*(const unsigned long *)g_software_renderer_current_list_entry != 0);
+                        g_software_renderer_list_entry_stride_dwords * sizeof(uint32_t);
+                } while (*(const uint32_t *)g_software_renderer_current_list_entry != 0);
             }
         }
         ++cursor;
@@ -202,7 +187,7 @@ long ft_render_process_software_renderer_list(FtAddress32 list_address)
 }
 
 /* Origine : 0x004573E0 IgnoreSoftwareRendererListValue. */
-void ft_render_ignore_software_renderer_list_value(long unused)
+void ft_render_ignore_software_renderer_list_value(int32_t unused)
 {
     (void)unused;
 }
@@ -216,36 +201,36 @@ void ft_render_rasterize_current_software_renderer_list_triangle(void)
         g_software_renderer_current_list_entry;
 
     g_software_renderer_raster_sample_triangle.x0_04 =
-        *(const long *)(uintptr_t)(*cursor + 0u);
+        *(const int32_t *)(uintptr_t)(*cursor + 0u);
     g_software_renderer_raster_sample_triangle.y0_08 =
-        *(const long *)(uintptr_t)(*cursor + 4u);
+        *(const int32_t *)(uintptr_t)(*cursor + 4u);
     ++cursor;
     g_software_renderer_raster_sample_triangle.x1_0c =
-        *(const long *)(uintptr_t)(*cursor + 0u);
+        *(const int32_t *)(uintptr_t)(*cursor + 0u);
     g_software_renderer_raster_sample_triangle.y1_10 =
-        *(const long *)(uintptr_t)(*cursor + 4u);
+        *(const int32_t *)(uintptr_t)(*cursor + 4u);
 
     cursor = (const FtAddress32 *)(uintptr_t)
         g_software_renderer_current_list_entry + 2;
     g_software_renderer_raster_sample_triangle.x2_14 =
-        *(const long *)(uintptr_t)(*cursor + 0u);
+        *(const int32_t *)(uintptr_t)(*cursor + 0u);
     g_software_renderer_raster_sample_triangle.y2_18 =
-        *(const long *)(uintptr_t)(*cursor + 4u);
+        *(const int32_t *)(uintptr_t)(*cursor + 4u);
 
     cursor = (const FtAddress32 *)(uintptr_t)
         g_software_renderer_current_list_entry + 3;
     g_software_renderer_raster_sample_triangle.sample0_a_1c =
-        *(const long *)(uintptr_t)(*cursor + 0x08u);
+        *(const int32_t *)(uintptr_t)(*cursor + 0x08u);
     g_software_renderer_raster_sample_triangle.sample0_b_20 =
-        *(const long *)(uintptr_t)(*cursor + 0x0cu);
+        *(const int32_t *)(uintptr_t)(*cursor + 0x0cu);
     g_software_renderer_raster_sample_triangle.sample1_a_24 =
-        *(const long *)(uintptr_t)(*cursor + 0x10u);
+        *(const int32_t *)(uintptr_t)(*cursor + 0x10u);
     g_software_renderer_raster_sample_triangle.sample1_b_28 =
-        *(const long *)(uintptr_t)(*cursor + 0x14u);
+        *(const int32_t *)(uintptr_t)(*cursor + 0x14u);
     g_software_renderer_raster_sample_triangle.sample2_a_2c =
-        *(const long *)(uintptr_t)(*cursor + 0x18u);
+        *(const int32_t *)(uintptr_t)(*cursor + 0x18u);
     g_software_renderer_raster_sample_triangle.sample2_b_30 =
-        *(const long *)(uintptr_t)(*cursor + 0x1cu);
+        *(const int32_t *)(uintptr_t)(*cursor + 0x1cu);
     g_software_renderer_raster_sample_triangle.source_34 =
         *(const FtAddress32 *)(uintptr_t)(*cursor + 0u);
 
@@ -259,14 +244,14 @@ void ft_render_rasterize_current_software_renderer_resource(void)
      * while masking X. The pair emits no additional stack storage.
      * Proof: reconstruction/historical/004574A0/summary.json. */
     struct FtSoftwareRendererPosition {
-        long x;
-        long y;
+        int32_t x;
+        int32_t y;
     } position;
     FtRendererResourceDescriptor descriptor;
     FtSoftwareRendererSubmissionEntry *entry;
     FtSoftwareRendererResourceReference *resource;
     /* Keep the packed word cached, as in the original ECX sequence. */
-    long encoded_source;
+    int32_t encoded_source;
 
     entry = (FtSoftwareRendererSubmissionEntry *)(uintptr_t)
         g_software_renderer_current_list_entry;
@@ -284,14 +269,14 @@ void ft_render_rasterize_current_software_renderer_resource(void)
     g_software_renderer_blit_parameters.destination_y_04 = position.y;
     encoded_source = descriptor.fields[4];
     g_software_renderer_blit_parameters.source_left_fixed8_08 =
-        (long)((encoded_source & 0xffu) << 8);
+        (int32_t)((encoded_source & 0xffu) << 8);
     g_software_renderer_blit_parameters.source_top_fixed8_0c =
-        (long)(encoded_source & 0xff00u);
+        (int32_t)(encoded_source & 0xff00u);
     g_software_renderer_blit_parameters.source_right_fixed8_10 =
-        (long)(descriptor.fields[1] << 8) +
+        (int32_t)(descriptor.fields[1] << 8) +
         g_software_renderer_blit_parameters.source_left_fixed8_08;
     g_software_renderer_blit_parameters.source_bottom_fixed8_14 =
-        (long)(descriptor.fields[2] << 8) +
+        (int32_t)(descriptor.fields[2] << 8) +
         g_software_renderer_blit_parameters.source_top_fixed8_0c;
     g_software_renderer_blit_parameters.source_page_18 =
         encoded_source & 0xffff0000u;
@@ -332,40 +317,40 @@ void ft_render_rasterize_current_software_renderer_resource(void)
  * This functional ownership does not establish the original object boundary. */
 
 /* Origine : 0x005C8080 g_FtRendererMirrorViewportTopFixed8. */
-unsigned long g_render_mirror_viewport_top_fixed8;
+uint32_t g_render_mirror_viewport_top_fixed8;
 
 /* Origine : 0x005C8094 g_FtRendererMirrorViewportBottomFixed8. */
-unsigned long g_render_mirror_viewport_bottom_fixed8;
+uint32_t g_render_mirror_viewport_bottom_fixed8;
 
 /* Origine : 0x005C809C g_FtRendererMirrorViewportLeftFixed8. */
-unsigned long g_render_mirror_viewport_left_fixed8;
+uint32_t g_render_mirror_viewport_left_fixed8;
 
 /* Origine : 0x005C80A0 g_FtRendererMirrorViewportRightFixed8. */
-unsigned long g_render_mirror_viewport_right_fixed8;
+uint32_t g_render_mirror_viewport_right_fixed8;
 
 /* Origine : 0x005C8098 g_FtRendererMirrorPitch. */
-unsigned long g_render_mirror_pitch;
+uint32_t g_render_mirror_pitch;
 
 /* Origine : 0x005C8090 g_FtRendererMirrorViewportLeft. */
-long g_render_mirror_viewport_left;
+int32_t g_render_mirror_viewport_left;
 
 /* Origine : 0x0050ED20 g_FtSoftwareRendererViewportLeft. */
-long g_software_renderer_viewport_left;
+int32_t g_software_renderer_viewport_left;
 
 /* Origine : 0x0050ED24 g_FtSoftwareRendererViewportTop. */
-long g_software_renderer_viewport_top;
+int32_t g_software_renderer_viewport_top;
 
 /* Origine : 0x0050ED28 g_FtSoftwareRendererViewportRight. */
-long g_software_renderer_viewport_right;
+int32_t g_software_renderer_viewport_right;
 
 /* Origine : 0x0050ED2C g_FtSoftwareRendererWidth. */
-unsigned long g_software_renderer_width;
+uint32_t g_software_renderer_width;
 
 /* Origine : 0x0050ED30 g_FtSoftwareRendererViewportBottom. */
-long g_software_renderer_viewport_bottom;
+int32_t g_software_renderer_viewport_bottom;
 
 /* Origine : 0x0050ED38 g_FtSoftwareRendererHeight. */
-unsigned long g_software_renderer_height;
+uint32_t g_software_renderer_height;
 
 /* Origine : 0x005C80A4 g_FtRendererMirrorBuffer. */
 FtAddress32 g_render_mirror_buffer;
@@ -383,11 +368,11 @@ FtAddress32 g_render_active_color_lookup_table;
 FtAddress32 g_software_renderer_buffer = 0;
 /* Two words read by no routine (0 and 3 in the original). */
 /* Origine : 0x004BA6F4 g_FtObservedAbsoluteData_004BA6F4. */
-long g_software_renderer_unread_word_a = 0;
+int32_t g_software_renderer_unread_word_a = 0;
 /* Origine : 0x004BA6F8 g_FtObservedAbsoluteData_004BA6F8. */
-long g_software_renderer_unread_word_b = 3;
+int32_t g_software_renderer_unread_word_b = 3;
 /* Origine : 0x004BA6FC g_FtSoftwareRendererListEntryStrideDwords. */
-unsigned long g_software_renderer_list_entry_stride_dwords = 4;
+uint32_t g_software_renderer_list_entry_stride_dwords = 4;
 
 /* Origine : 0x004BA700 g_FtSoftwareRendererSubmissionScratch. */
 FtSoftwareRendererSubmissionScratch g_software_renderer_submission_scratch = { 0 };
@@ -396,9 +381,9 @@ FtSoftwareRendererSubmissionScratch g_software_renderer_submission_scratch = { 0
 FtRasterSampleTriangle g_software_renderer_raster_sample_triangle = {18u};
 /* Two words after the sample triangle, read by no routine (0 in the original). */
 /* Origine : 0x004BA748 g_FtObservedAbsoluteData_004BA748. */
-long g_software_renderer_unread_word_c = 0;
+int32_t g_software_renderer_unread_word_c = 0;
 /* Origine : 0x004BA74C g_FtObservedAbsoluteData_004BA74C. */
-long g_software_renderer_unread_word_d = 0;
+int32_t g_software_renderer_unread_word_d = 0;
 
 /* Origine : 0x004BA750 g_FtSoftwareRendererBlitParameters. */
 FtSoftwareRendererBlitParameters g_software_renderer_blit_parameters = { 0 };
@@ -413,34 +398,34 @@ FtSoftwareRendererBlitCommand g_software_renderer_blit_command = {
 
 
 /* Origine : 0x0050EBF0 g_FtSoftwareRendererViewportLeftFixed8. */
-unsigned long g_software_renderer_viewport_left_fixed8;
+uint32_t g_software_renderer_viewport_left_fixed8;
 
 /* Origine : 0x0050EBF8 g_FtSoftwareRendererViewportRightFixed8. */
-unsigned long g_software_renderer_viewport_right_fixed8;
+uint32_t g_software_renderer_viewport_right_fixed8;
 
 /* Origine : 0x0050EC00 g_FtSoftwareRendererViewportTopFixed8. */
-unsigned long g_software_renderer_viewport_top_fixed8;
+uint32_t g_software_renderer_viewport_top_fixed8;
 
 /* Origine : 0x0050EC04 g_FtSoftwareRendererViewportBottomFixed8. */
-unsigned long g_software_renderer_viewport_bottom_fixed8;
+uint32_t g_software_renderer_viewport_bottom_fixed8;
 
 /* Origine : 0x0050ED34 g_FtSoftwareRendererBitsPerPixel. */
-unsigned long g_software_renderer_bits_per_pixel;
+uint32_t g_software_renderer_bits_per_pixel;
 
 /* Origine : 0x005C8084 g_FtRendererMirrorViewportBottom. */
-long g_render_mirror_viewport_bottom;
+int32_t g_render_mirror_viewport_bottom;
 
 /* Origine : 0x005C8088 g_FtRendererMirrorViewportTop. */
-long g_render_mirror_viewport_top;
+int32_t g_render_mirror_viewport_top;
 
 /* Origine : 0x005C808C g_FtRendererMirrorViewportRight. */
-long g_render_mirror_viewport_right;
+int32_t g_render_mirror_viewport_right;
 
 /* Origine : 0x005C807C g_FtRendererMirrorHeight. */
-unsigned long g_render_mirror_height;
+uint32_t g_render_mirror_height;
 
 /* Origine : 0x0050EBF4 g_FtSoftwareRendererPitch. */
-unsigned long g_software_renderer_pitch;
+uint32_t g_software_renderer_pitch;
 
 /* Origine : 0x0050EBFC g_FtSoftwareRendererCurrentListEntry. */
 const char *g_software_renderer_current_list_entry;

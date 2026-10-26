@@ -22,7 +22,7 @@ typedef struct FtDynamicWorldObject {
 typedef struct FtSpatialObject {
     FtAddress32 link_or_self_00; /* +0x00 */
     FtAddress32 mesh_04;         /* +0x04 */
-    FtAddress32 user_08;         /* +0x08 */
+    int32_t user_08;             /* +0x08 : ressource de l'objet (indice dans la table des ressources du décor) */
     int32_t coord_0c;            /* +0x0C */
     int32_t coord_10;            /* +0x10 */
     int32_t coord_14;            /* +0x14 */

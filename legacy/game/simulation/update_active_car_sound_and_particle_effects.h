@@ -3,7 +3,7 @@
 
 #include "simulation/car_simulation_runtime.h"
 
-void ft_sim_update_active_car_control_intensity_state(long intensity);
+void ft_sim_update_active_car_control_intensity_state(int32_t intensity);
 void ft_sim_update_active_car_sound_and_particle_effects(void);
 
 #endif

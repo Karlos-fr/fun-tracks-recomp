@@ -14,10 +14,10 @@
 
 
 /* Origine : 0x004578D0 InitializeSoundSystem. */
-long ft_audio_initialize_sound_system(
+int32_t ft_audio_initialize_sound_system(
     const FtAudioSystemConfig *config)
 {
-    long index;
+    int32_t index;
 
     if (g_sound_system_state != -1) {
         return 0;
@@ -58,7 +58,7 @@ long ft_audio_initialize_sound_system(
 }
 
 /* Origine : 0x004579C0 ProcessSoundQueue. */
-long ft_audio_process_sound_queue(void)
+int32_t ft_audio_process_sound_queue(void)
 {
     FtSoundOutputRegions *regions;
 
@@ -81,7 +81,7 @@ long ft_audio_process_sound_queue(void)
 }
 
 /* Origine : 0x00457A00 ShutdownSoundSystem. */
-long ft_audio_shutdown_sound_system(void)
+int32_t ft_audio_shutdown_sound_system(void)
 {
     if (g_sound_system_state == -1) {
         return 0;
@@ -98,12 +98,13 @@ long ft_audio_shutdown_sound_system(void)
 }
 
 /* Origine : 0x00457A40 ClearDirectSoundOutputBufferForwarder. */
-long ft_audio_clear_sound_output_buffer_forwarder(void)
+int32_t ft_audio_clear_sound_output_buffer_forwarder(void)
 {
+    return ft_audio_clear_sound_output_buffer();
 }
 
 /* Origine : 0x00457A50 SuspendSoundSystem. */
-long ft_audio_suspend_sound_system(void)
+int32_t ft_audio_suspend_sound_system(void)
 {
     if (g_sound_disabled == 0 && g_sound_system_state == 1) {
         (void)ft_audio_shutdown_sound_output();
@@ -114,7 +115,7 @@ long ft_audio_suspend_sound_system(void)
 }
 
 /* Origine : 0x00457A80 ResumeSoundSystem. */
-long ft_audio_resume_sound_system(void)
+int32_t ft_audio_resume_sound_system(void)
 {
     if (g_sound_disabled == 0 && g_sound_system_state == 0) {
         (void)ft_audio_initialize_sound_output();
@@ -125,7 +126,7 @@ long ft_audio_resume_sound_system(void)
 }
 
 /* Origine : 0x00457AB0 InitializeDefaultSoundRequest. */
-long ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request)
+int32_t ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request)
 {
     request->bank_index = 0;
     request->block_index = 0;
@@ -139,10 +140,10 @@ long ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request)
 }
 
 /* Origine : 0x00457AE0 StartSoundVoice. */
-long ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
+int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
 {
     FtAddress32 resource_address;
-    unsigned long voice_index;
+    uint32_t voice_index;
     FtAudioVoice *voice;
 
     if (g_sound_system_state == -1) {
@@ -171,34 +172,34 @@ long ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
     voice->sample_position_fraction = 0;
     voice->volume = request->volume;
     if (request->playback_rate_hz == 0) {
-        voice->playback_rate_hz = *(unsigned long *)((unsigned char *)resource_address + 84);
+        voice->playback_rate_hz = *(uint32_t *)((unsigned char *)resource_address + 84);
     } else {
         voice->playback_rate_hz = request->playback_rate_hz;
     }
     voice->loops_left = request->loop_count;
     voice->priority_bias = request->priority_bias;
     voice->is_kept_when_finished = request->is_kept_when_finished;
-    if ((long)voice->playback_rate_hz > 160000) {
+    if ((int32_t)voice->playback_rate_hz > 160000) {
         voice->playback_rate_hz = 160000;
     }
 
     voice->next = g_audio_active_sound_voice_pool.active_voice_head;
     g_audio_active_sound_voice_pool.active_voice_head = (FtAddress32)voice;
-    voice_index = ((unsigned long)voice -
-        (unsigned long)g_audio_active_sound_voice_pool.voices) /
+    voice_index = ((uint32_t)voice -
+        (uint32_t)g_audio_active_sound_voice_pool.voices) /
         sizeof(FtAudioVoice);
     if (++g_sound_voice_generations[voice_index] == 0) {
         ++g_sound_voice_generations[voice_index];
     }
 
-    return (long)((voice_index << 16) +
+    return (int32_t)((voice_index << 16) +
         g_sound_voice_generations[voice_index]);
 }
 
 /* Origine : 0x00457BD0 ResolveSoundVoiceHandle. */
-FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle)
+FtAudioVoice *ft_audio_resolve_sound_voice_handle(int32_t handle)
 {
-    long voice_index;
+    int32_t voice_index;
 
     if (handle == 0 || g_sound_disabled == 1 || g_sound_system_state == -1) {
         return 0;
@@ -213,9 +214,9 @@ FtAudioVoice *ft_audio_resolve_sound_voice_handle(long handle)
 }
 
 /* Origine : 0x00457C10 SetSoundOutputLevel. */
-long ft_audio_set_sound_output_level(long level)
+int32_t ft_audio_set_sound_output_level(int32_t level)
 {
-    long result;
+    int32_t result;
 
     if (level < 0 || level > 65536 || g_sound_disabled == 1) {
         result = 0;
@@ -236,10 +237,10 @@ int32_t g_sound_system_state = -1;
 
 
 /* Origine : 0x005C5408 g_FtSoundBackendConfigByOffset5C5408. */
-unsigned long g_sound_lead_block_count;
+uint32_t g_sound_lead_block_count;
 
 /* Origine : 0x0050ED40 g_FtSoundDisabled. */
-long g_sound_disabled;
+int32_t g_sound_disabled;
 
 /* Origine : 0x005C5440 g_FtSoundMixerConfigByOffset5C5440. */
 short g_sound_mixer_request_scale_rows;
@@ -248,22 +249,22 @@ short g_sound_mixer_request_scale_rows;
 short g_sound_mixer_request_unread_value;
 
 /* Origine : 0x005C5444 g_FtSoundMixerConfigByOffset5C5444. */
-unsigned long g_sound_mixer_request_sample_rate;
+uint32_t g_sound_mixer_request_sample_rate;
 
 /* Origine : 0x005C5448 g_FtSoundMixerConfigByOffset5C5448. */
-unsigned long g_sound_mixer_request_sample_bits;
+uint32_t g_sound_mixer_request_sample_bits;
 
 /* Origine : 0x005C544C g_FtSoundMixerConfigByOffset5C544C. */
-unsigned long g_sound_mixer_request_is_stereo;
+uint32_t g_sound_mixer_request_is_stereo;
 
 /* Origine : 0x005C5450 g_FtSoundMixerConfigByOffset5C5450. */
 uint32_t g_sound_mixer_request_block_frames;
 
 /* Origine : 0x005C5454 g_FtSoundMixerConfigByOffset5C5454. */
-unsigned long g_sound_mixer_request_is_16_bit;
+uint32_t g_sound_mixer_request_is_16_bit;
 
 /* Origine : 0x005C540C g_FtSoundBackendConfigByOffset5C540C. */
-unsigned long g_sound_config_unread_value;
+uint32_t g_sound_config_unread_value;
 
 /* Origine : 0x0050ED44 g_FtSoundResourceBankTableAddress. */
 FtAddress32 g_sound_resource_bank_table_address;

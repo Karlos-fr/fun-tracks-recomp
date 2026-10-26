@@ -6,6 +6,7 @@
  * 0x00479E08.
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
+#include "simulation/car_collision_spatial_kernel.h"
 #include "simulation/change_car_mesh_for_state.h"
 #include "reconstruction/global_data_links.h"
 #include "simulation/update_car_track_collision_state.h"
@@ -26,7 +27,7 @@
  * Parameters: car_index, active car index; state_value, observed state code.
  * Returns: nothing.
  */
-void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
+void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
 {
     double negative_height_sum;
     double last_height_sum;
@@ -40,23 +41,23 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
     FtSimTrackContact *probe;
     FtSimTrackContact *extra_probe;
     FtSimCar *car;
-    long probe_index;
-    long point;
-    long word;
-    long lap;
-    long quarter;
-    long absolute_heading;
-    long changed_heading;
-    long equal_headings;
-    long model;
-    long wheel;
-    long row;
-    long *mesh;
-    long *source;
-    long *destination;
+    int32_t probe_index;
+    int32_t point;
+    int32_t word;
+    int32_t lap;
+    int32_t quarter;
+    int32_t absolute_heading;
+    int32_t changed_heading;
+    int32_t equal_headings;
+    int32_t model;
+    int32_t wheel;
+    int32_t row;
+    int32_t *mesh;
+    int32_t *source;
+    int32_t *destination;
     unsigned char *wheel_destination;
     unsigned char *wheel_source;
-    long iterations;
+    int32_t iterations;
     double angle_cos;
     double angle_sin;
     double world_x;
@@ -94,12 +95,12 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                    car->body_corner_z[probe_index] * angle_sin) * car->probe_spread + car->position_x;
         world_z = (car->body_corner_z[probe_index] * angle_cos +
                    car->body_corner_x[probe_index] * angle_sin) * car->probe_spread + car->position_z;
-        probe = ft_sim_probe_track_contact((long)world_x,
-                        (long)(car->position_y + 50.0), (long)world_z);
+        probe = ft_sim_probe_track_contact((int32_t)world_x,
+                        (int32_t)(car->position_y + 50.0), (int32_t)world_z);
         if (height == heights && g_race_is_lightning_flash == 1) {
             car = FT_SIM_CAR(car_index);
-            extra_probe = ft_sim_update_car_track_collision_state((long)car->position_x,
-                              (long)car->position_y, (long)car->position_z, -1, 50);
+            extra_probe = ft_sim_update_car_track_collision_state((int32_t)car->position_x,
+                              (int32_t)car->position_y, (int32_t)car->position_z, -1, 50);
             if (extra_probe->surface_code == 301) state_value = 1;
         }
 
@@ -236,9 +237,9 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         FT_SIM_CAR(car_index)->is_recovering_fall = 1;
         g_sim_dynamic_effect_request[0] = 3;
         car = FT_SIM_CAR(car_index);
-        g_sim_dynamic_effect_request[1] = (long)(car->rear_axle_x * 1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)(car->rear_axle_z * 1024.0);
+        g_sim_dynamic_effect_request[1] = (int32_t)(car->rear_axle_x * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(car->rear_axle_z * 1024.0);
         g_sim_dynamic_effect_request[4] = car_index;
         g_sim_dynamic_effect_request[7] = 1;
         g_sim_dynamic_effect_request[5] = 0;
@@ -251,9 +252,9 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         FT_SIM_CAR(car_index)->is_recovering_crash = 1;
         g_sim_dynamic_effect_request[0] = 7;
         car = FT_SIM_CAR(car_index);
-        g_sim_dynamic_effect_request[1] = (long)(car->rear_axle_x * 1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)(car->rear_axle_z * 1024.0);
+        g_sim_dynamic_effect_request[1] = (int32_t)(car->rear_axle_x * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(car->rear_axle_z * 1024.0);
         g_sim_dynamic_effect_request[5] = 0;
         g_sim_dynamic_effect_request[6] = 80;
         g_sim_dynamic_effect_request[4] = car_index;
@@ -262,9 +263,9 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         FT_SIM_CAR(car_index)->is_recovering_drowned = 1;
         g_sim_dynamic_effect_request[0] = 10;
         car = FT_SIM_CAR(car_index);
-        g_sim_dynamic_effect_request[1] = (long)(car->rear_axle_x * 1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)(car->rear_axle_z * 1024.0);
+        g_sim_dynamic_effect_request[1] = (int32_t)(car->rear_axle_x * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(car->rear_axle_z * 1024.0);
         g_sim_dynamic_effect_request[5] = 0;
         g_sim_dynamic_effect_request[6] = 80;
         g_sim_dynamic_effect_request[4] = car_index;
@@ -278,21 +279,21 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         do {
             g_sim_dynamic_effect_request[0] = 5;
             car = FT_SIM_CAR(car_index);
-            g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-            g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-            g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
-            g_sim_dynamic_effect_request[4] = (long)((ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
+            g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+            g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+            g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
+            g_sim_dynamic_effect_request[4] = (int32_t)((ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
             spread = ft_math_draw_random_unit() * 3.0;
-            g_sim_dynamic_effect_request[5] = (long)((spread + 3.0) * 1024.0);
-            g_sim_dynamic_effect_request[6] = (long)((ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
+            g_sim_dynamic_effect_request[5] = (int32_t)((spread + 3.0) * 1024.0);
+            g_sim_dynamic_effect_request[6] = (int32_t)((ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
             g_sim_dynamic_effect_request[9] = 0;
             g_sim_dynamic_effect_request[10] = 0;
             g_sim_dynamic_effect_request[11] = 0;
             g_sim_dynamic_effect_request[7] = 1024;
             g_sim_dynamic_effect_request[8] = -460;
-            g_sim_dynamic_effect_request[12] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
-            g_sim_dynamic_effect_request[13] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
-            g_sim_dynamic_effect_request[14] = (long)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+            g_sim_dynamic_effect_request[12] = (int32_t)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+            g_sim_dynamic_effect_request[13] = (int32_t)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
+            g_sim_dynamic_effect_request[14] = (int32_t)((ft_math_draw_random_unit() * 100.0 - 50.0) * 1024.0);
             g_sim_dynamic_effect_request[15] = 0;
             g_sim_dynamic_effect_request[17] = 0;
             g_sim_dynamic_effect_request[18] = 0;
@@ -305,7 +306,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
     if (state_value == 2 && car->is_airborne == 0 && car->position_y - car->ground_height < 50.0 &&
             g_sim_bump_sound_cooldown == 0) {
         ft_sound_start_positional_sound(1, 0, 8, 0, 65536, 22000, 0,
-                            (float)(long)car->position_x, (float)(long)car->position_z);
+                            (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
         g_sim_bump_sound_cooldown = 15;
     }
     if (g_sim_bump_sound_cooldown > 0) g_sim_bump_sound_cooldown--;
@@ -319,9 +320,9 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         }
         FT_SIM_CAR(car_index)->flattened_frames = 1;
         model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
-        mesh = (long *)g_car_mesh_table[model];
+        mesh = (int32_t *)g_car_mesh_table[model];
         source = mesh;
-        destination = (long *)(void *)((unsigned char *)g_sim_car_mesh_buffers + car_index * 8000);
+        destination = (int32_t *)(void *)((unsigned char *)g_sim_car_mesh_buffers + car_index * 8000);
         word = 0;
         while (word < mesh[0] * 3 + mesh[1] * 11 + 2) {
             *destination++ = *source++;
@@ -329,11 +330,11 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         }
         point = 0;
         source = mesh + 2;
-        destination = (long *)(void *)((unsigned char *)g_sim_car_mesh_buffers + car_index * 8000 + 8);
+        destination = (int32_t *)(void *)((unsigned char *)g_sim_car_mesh_buffers + car_index * 8000 + 8);
         while (point < mesh[0]) {
-            destination[0] = (long)((double)source[0] * 1.2);
-            destination[1] = (long)((double)source[1] * 0.2);
-            destination[2] = (long)((double)source[2] * 1.6);
+            destination[0] = (int32_t)((double)source[0] * 1.2);
+            destination[1] = (int32_t)((double)source[1] * 0.2);
+            destination[2] = (int32_t)((double)source[2] * 1.6);
             source += 3;
             destination += 3;
             point++;
@@ -345,7 +346,7 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
         }
         car = FT_SIM_CAR(car_index);
         ft_sound_start_positional_sound(0, 2, 6, 0, 36864, 22000, 0,
-                            (float)(long)car->position_x, (float)(long)car->position_z);
+                            (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
     }
 
     car = FT_SIM_CAR(car_index);
@@ -364,16 +365,16 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
                 model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
                 row = model * 4 + wheel;
                 wheel_source = (unsigned char *)g_ghost_wheel_mesh_table_anchor[row] + 8;
-                destination = (long *)(void *)wheel_destination;
+                destination = (int32_t *)(void *)wheel_destination;
                 point = 0;
-                while (point < (*(long *)(void *)((unsigned char *)(((unsigned char *)(g_sim_car_mesh_point_table))) + (row * 12)))) {
+                while (point < (*(int32_t *)(void *)((unsigned char *)(((unsigned char *)(g_sim_car_mesh_point_table))) + (row * 12)))) {
                     model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
                     row = model * 4 + wheel;
-                    destination[0] = (*(long *)(void *)(((uint8_t *)&g_race_wheel_offsets_x[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 0);
+                    destination[0] = (*(int32_t *)(void *)(((uint8_t *)&g_race_wheel_offsets_x[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 0);
                     destination[1] = FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 4);
                     model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
                     row = model * 4 + wheel;
-                    destination[2] = (*(long *)(void *)(((uint8_t *)&g_race_wheel_offsets_z[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 8);
+                    destination[2] = (*(int32_t *)(void *)(((uint8_t *)&g_race_wheel_offsets_z[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 8);
                     wheel_source += 12;
                     destination += 3;
                     point++;
@@ -385,29 +386,29 @@ void ft_sim_change_car_mesh_for_state(long car_index, long state_value)
             FT_SIM_CAR(car_index)->flattened_frames = 0;
             car = FT_SIM_CAR(car_index);
             ft_sound_start_positional_sound(0, 2, 7, 0, 36864, 22000, 0,
-                                (float)(long)car->position_x, (float)(long)car->position_z);
+                                (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
         }
-        if ((long)(ft_math_draw_random_unit() * 6.0) == 0) {
+        if ((int32_t)(ft_math_draw_random_unit() * 6.0) == 0) {
             g_sim_dynamic_effect_request[0] = 1;
             angle_cos = ft_math_draw_random_unit() * 50.0;
             car = FT_SIM_CAR(car_index);
-            g_sim_dynamic_effect_request[1] = (long)((angle_cos + car->position_x - 25.0) * 1024.0);
-            g_sim_dynamic_effect_request[2] = (long)((car->position_y + 10.0) * 1024.0);
-            g_sim_dynamic_effect_request[3] = (long)((ft_math_draw_random_unit() * 50.0 + car->position_z - 25.0) * 1024.0);
-            g_sim_dynamic_effect_request[4] = (long)((ft_math_draw_random_unit() - 0.5) * 1024.0);
-            g_sim_dynamic_effect_request[5] = (long)((ft_math_draw_random_unit() + 1.0) * 1024.0);
-            g_sim_dynamic_effect_request[6] = (long)((ft_math_draw_random_unit() - 0.5) * 1024.0);
+            g_sim_dynamic_effect_request[1] = (int32_t)((angle_cos + car->position_x - 25.0) * 1024.0);
+            g_sim_dynamic_effect_request[2] = (int32_t)((car->position_y + 10.0) * 1024.0);
+            g_sim_dynamic_effect_request[3] = (int32_t)((ft_math_draw_random_unit() * 50.0 + car->position_z - 25.0) * 1024.0);
+            g_sim_dynamic_effect_request[4] = (int32_t)((ft_math_draw_random_unit() - 0.5) * 1024.0);
+            g_sim_dynamic_effect_request[5] = (int32_t)((ft_math_draw_random_unit() + 1.0) * 1024.0);
+            g_sim_dynamic_effect_request[6] = (int32_t)((ft_math_draw_random_unit() - 0.5) * 1024.0);
             g_sim_dynamic_effect_request[8] = 0;
             g_sim_dynamic_effect_request[7] = 1024;
             g_sim_dynamic_effect_request[9] = 5;
             g_sim_dynamic_effect_request[10] = 3072;
             g_sim_dynamic_effect_request[11] = 102;
             spread = ft_math_draw_random_unit() * 150.0;
-            g_sim_dynamic_effect_request[12] = (long)((spread + 150.0) * 1024.0);
+            g_sim_dynamic_effect_request[12] = (int32_t)((spread + 150.0) * 1024.0);
             spread = ft_math_draw_random_unit() * 3.0;
-            g_sim_dynamic_effect_request[13] = (long)((spread + 3.0) * 1024.0);
+            g_sim_dynamic_effect_request[13] = (int32_t)((spread + 3.0) * 1024.0);
             g_sim_dynamic_effect_request[15] = 0;
-            g_sim_dynamic_effect_request[14] = (long)&g_sim_car_surface_effect_frames;
+            g_sim_dynamic_effect_request[14] = (int32_t)&g_sim_car_surface_effect_frames;
             g_sim_dynamic_effect_request[16] = 0;
             g_sim_dynamic_effect_request[17] = 0;
             g_sim_dynamic_effect_request[18] = 0;

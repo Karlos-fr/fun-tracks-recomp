@@ -89,9 +89,9 @@ float ft_math_draw_random_unit(void)
 double ft_math_classify_sign(double value)
 {
     /* Mots du double, poids faible d'abord (x86) : le zéro se reconnaît sans son bit de signe. */
-    const unsigned long *words = (const unsigned long *)&value;
-    unsigned long magnitude_high;
-    unsigned long magnitude_low;
+    const uint32_t *words = (const uint32_t *)&value;
+    uint32_t magnitude_high;
+    uint32_t magnitude_low;
 
     if (value > 0.0) {
         return 1.0;
@@ -108,7 +108,7 @@ double ft_math_classify_sign(double value)
 }
 
 /* Origine : 0x00446350 GetIntegerSign. */
-long ft_math_get_long_sign(long value)
+int32_t ft_math_get_long_sign(int32_t value)
 {
     if (value > 0) {
         return 1;

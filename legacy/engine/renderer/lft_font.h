@@ -66,7 +66,7 @@ typedef struct FtLftGlyphResourceDescriptor {
 /** 1 une fois ft_render_initialize_lft_font_system appelée. Origine : 0x004BA6BC. */
 extern int32_t g_render_font_is_initialized;
 extern int32_t g_render_lft_font_resource_owner;
-extern int32_t g_render_lft_font_slots;
+extern int32_t g_render_lft_font_slots[13093];
 extern FtAddress32 g_render_lft_font_cleanup_name;
 extern FtCodePtr32 g_render_lft_font_cleanup_callback;
 extern int32_t g_render_lft_font_cleanup_value;
@@ -80,7 +80,7 @@ int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option);
 int32_t ft_render_release_lft_font(int32_t font_index);
 int32_t ft_render_initialize_lft_font_system(void);
 int32_t ft_render_load_lft_font(const char *file_name, int32_t option);
-long ft_render_measure_lft_text_width(const char *text, long font_slot);
+int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot);
 int32_t ft_render_lft_text(
     const char *text,
     int32_t font_slot,

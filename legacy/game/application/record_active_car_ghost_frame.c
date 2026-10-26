@@ -14,7 +14,7 @@
 
 /* Lectures distinctes observees dans les branches et le calcul d etat ASM. */
 #define FT_GHOST_CAR_RELOAD \
-    ((FtSimCar *)(uintptr_t)(*(FtAddress32 *)&g_car_state_base))
+    ((FtSimCar *)(uintptr_t)g_car_state_base)
 #define FT_GHOST_FRAME_TIME g_ghost_frame_time
 #define FT_RACE_PARTICIPANT_COUNT g_sim_track_segment_count
 #define FT_GHOST_FRAME_CURSOR g_ghost_frame_cursor

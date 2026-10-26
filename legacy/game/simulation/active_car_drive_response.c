@@ -11,4 +11,4 @@ extern double g_app_drive_response_divisors[11];
 /* Defined by update_script_player_object_transforms.c (0x004924C0). */
 extern double g_app_drive_response_mode_one_divisor;
 /* Defined by update_script_player_object_transforms.c (0x004924C8). */
-extern long g_app_drive_response_step_counts[11];
+extern int32_t g_app_drive_response_step_counts[11];

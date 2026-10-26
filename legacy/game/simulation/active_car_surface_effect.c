@@ -7,7 +7,7 @@
  * block 0x00497FD8-0x00498067 (multiples of 64); the effect commands pass
  * its address. */
 /* Defined by game_lifecycle_graphics.c (0x00497FD8). */
-extern long g_sim_car_surface_effect_frames[36];
+extern int32_t g_sim_car_surface_effect_frames[36];
 
 /* Origine : 0x005C2100 g_FtDynamicEffectCommand. */
 int32_t g_sim_dynamic_effect_request[25];

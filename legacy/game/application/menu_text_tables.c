@@ -26,22 +26,20 @@
  * the menu element texts): LINK keeps this object's copy, the first.
  */
 
+#include "renderer/display_modes.h"
 #include "base_types.h"
 #include "platform/reset_menu_input_and_selection_state.h"
 #include "platform/set_input_counter_and_rate_a_on_code6.h"
 #include "application/menu_text_tables.h"
 
 /* Origine : 0x0047DC28 g_FtDisplayDimensions. */
-uint8_t g_display_dimensions[24] = {
-    64, 1, 0, 0, 200, 0, 0, 0, 128, 2, 0, 0,
-    224, 1, 0, 0, 32, 3, 0, 0, 88, 2, 0, 0
-};
+FtDisplayDimensions g_display_dimensions[3] = { { 320, 200 }, { 640, 480 }, { 800, 600 } };
 
 /* Origine : 0x0047DC40 g_FtObservedAbsoluteData_0047DC40. */
-long g_menu_is_ambient_sound_pending = 1;
+int32_t g_menu_is_ambient_sound_pending = 1;
 
 /* Origine : 0x0047DC44 g_FtSoundCardWarningAcknowledged. */
-long g_sound_card_warning_acknowledged = 0;
+int32_t g_sound_card_warning_acknowledged = 0;
 
 /* Origine : 0x0047DC48 g_FtObservedPointer_0047DC48. */
 FtAddress32 g_menu_intro_video_files[6] = {
@@ -54,7 +52,7 @@ FtAddress32 g_menu_intro_video_files[6] = {
 };
 
 /* Origine : 0x0047DC60 g_FtObservedAbsoluteData_0047DC60. */
-long g_menu_is_first_frontend_entry = 1;
+int32_t g_menu_is_first_frontend_entry = 1;
 
 /* Four zero bytes referenced by no code; the object's layout holds them. */
 /* Origine : 0x0047DC64 g_FtObservedAbsoluteData_0047DC64. */
@@ -120,7 +118,7 @@ uint8_t g_menu_default_assignable_keys[256] = {
 
 /* Callbacks of src/platform/input_mode_switch.c; the last two take an
  * unsigned first parameter. */
-typedef void (__cdecl *FtMenuTransitionCallback)(long unused, unsigned char code);
+typedef void (__cdecl *FtMenuTransitionCallback)(int32_t unused, unsigned char code);
 /* Origine : 0x0047DF68 g_FtRendererDefaultTransitionCallbacks. */
 FtMenuTransitionCallback g_menu_default_transition_callbacks[5] = {
     ft_sys_set_input_counter_and_rate_a_on_code6,

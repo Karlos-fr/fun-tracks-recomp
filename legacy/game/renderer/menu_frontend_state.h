@@ -33,7 +33,7 @@ typedef struct FtMenuPadButtonLatches {
 /** Palette des menus et cinq ressources du rendu libérées à la fermeture. */
 typedef struct FtMenuPaletteResources {
     FtAddress32 palette;            /**< +0x00, 768 octets lus de menu.col (décalage 8). */
-    uint32_t sprite_handles[5];     /**< +0x04, mis à 0 à l'initialisation, libérés à la
+    FtAddress32 sprite_handles[5];     /**< +0x04, mis à 0 à l'initialisation, libérés à la
                                          fermeture. Bizarrerie d'origine : rien ne les remplit. */
 } FtMenuPaletteResources;
 

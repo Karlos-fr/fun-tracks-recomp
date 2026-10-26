@@ -30,16 +30,16 @@ FtAddress32 g_track_loaded_srf_buffer = 0;
 int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias)
 {
     FtAddress32 file_base;
-    const long *header;
-    long record_count;
-    long list_a_count;
-    long list_b_count;
-    long index;
+    const int32_t *header;
+    int32_t record_count;
+    int32_t list_a_count;
+    int32_t list_b_count;
+    int32_t index;
 
     file_base = ft_file_load_file_into_tracked_allocation(file_name);
     g_track_loaded_srf_buffer = file_base;
 
-    header = (const long *)file_base;
+    header = (const int32_t *)file_base;
     g_world_geometry_collection_state.view_width = header[0];
     g_world_geometry_collection_state.view_height = header[1];
     g_world_geometry_collection_state.cell_height = header[2];
@@ -66,10 +66,10 @@ int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias
          index < g_world_geometry_collection_state.column_count *
                      g_world_geometry_collection_state.row_count;
          ++index) {
-        ((FtWorldGeometryCellSubmission *)g_world_geometry_collection_state.grid_allocation)
-            [index].positive_list_00 += g_world_geometry_collection_state.list_b_allocation;
-        ((FtWorldGeometryCellSubmission *)g_world_geometry_collection_state.grid_allocation)
-            [index].negative_list_04 += g_world_geometry_collection_state.list_a_allocation;
+        ft_relocate_address(&((FtWorldGeometryCellSubmission *)g_world_geometry_collection_state.grid_allocation)
+            [index].positive_list_00, g_world_geometry_collection_state.list_b_allocation);
+        ft_relocate_address(&((FtWorldGeometryCellSubmission *)g_world_geometry_collection_state.grid_allocation)
+            [index].negative_list_04, g_world_geometry_collection_state.list_a_allocation);
     }
 
     for (index = 0; index < record_count; ++index) {
@@ -78,8 +78,8 @@ int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias
     }
 
     for (index = 0; index < list_a_count + list_b_count; ++index) {
-        ((FtAddress32 *)g_world_geometry_collection_state.list_a_allocation)[index] +=
-            g_world_geometry_collection_state.record_base;
+        ft_relocate_address(&((FtAddress32 *)g_world_geometry_collection_state.list_a_allocation)[index],
+                            g_world_geometry_collection_state.record_base);
     }
 
     return 1;
@@ -105,31 +105,31 @@ void ft_track_release_loaded_srf_buffer(void)
  *   owner_base: base address subtracted from serialized owner pointers.
  * Returns: 1 after the temporary block is written and freed.
  */
-long ft_track_serialize_world_geometry_to_file(
+int32_t ft_track_serialize_world_geometry_to_file(
     const char *file_name,
     FtAddress32 owner_base)
 {
     unsigned char *block;
-    long *header;
+    int32_t *header;
     unsigned char *write_cursor;
     FtWorldGeometryCellSubmission *cell;
     FtWorldGeometryRecordPartial *record;
     FtAddress32 *list;
-    long record_count;
-    long list_a_count;
-    long list_b_count;
-    long index;
+    int32_t record_count;
+    int32_t list_a_count;
+    int32_t list_b_count;
+    int32_t index;
 
     block = (unsigned char *)malloc(2000000);
 
-    record_count = ((long)g_world_geometry_collection_state.record_cursor -
-                    (long)g_world_geometry_collection_state.record_base) / 24;
-    list_a_count = ((long)g_world_geometry_collection_state.list_a_cursor -
-                    (long)g_world_geometry_collection_state.list_a_allocation) >> 2;
-    list_b_count = ((long)g_world_geometry_collection_state.list_b_cursor -
-                    (long)g_world_geometry_collection_state.list_b_allocation) >> 2;
+    record_count = ((int32_t)g_world_geometry_collection_state.record_cursor -
+                    (int32_t)g_world_geometry_collection_state.record_base) / 24;
+    list_a_count = ((int32_t)g_world_geometry_collection_state.list_a_cursor -
+                    (int32_t)g_world_geometry_collection_state.list_a_allocation) >> 2;
+    list_b_count = ((int32_t)g_world_geometry_collection_state.list_b_cursor -
+                    (int32_t)g_world_geometry_collection_state.list_b_allocation) >> 2;
 
-    header = (long *)block;
+    header = (int32_t *)block;
     header[0] = g_world_geometry_collection_state.view_width;
     header[1] = g_world_geometry_collection_state.view_height;
     header[2] = g_world_geometry_collection_state.cell_height;
@@ -167,21 +167,21 @@ long ft_track_serialize_world_geometry_to_file(
     for (index = 0;
          index < g_world_geometry_collection_state.column_count * g_world_geometry_collection_state.row_count;
          ++index) {
-        cell->positive_list_00 -= g_world_geometry_collection_state.list_b_allocation;
-        cell->negative_list_04 -= g_world_geometry_collection_state.list_a_allocation;
+        ft_unrelocate_address(&cell->positive_list_00, g_world_geometry_collection_state.list_b_allocation);
+        ft_unrelocate_address(&cell->negative_list_04, g_world_geometry_collection_state.list_a_allocation);
         ++cell;
     }
     record = (FtWorldGeometryRecordPartial *)cell;
     for (index = 0; index < record_count; ++index) {
-        record[index].owner_14 -= owner_base;
+        ft_unrelocate_address(&record[index].owner_14, owner_base);
     }
     list = (FtAddress32 *)(record + record_count);
     for (index = 0; index < list_a_count + list_b_count; ++index) {
-        list[index] -= g_world_geometry_collection_state.record_base;
+        ft_unrelocate_address(&list[index], g_world_geometry_collection_state.record_base);
     }
 
     ft_file_write_exact_file_contents(file_name, block,
-                           (unsigned long)((unsigned char *)(list + index) - block));
+                           (uint32_t)((unsigned char *)(list + index) - block));
     free(block);
     return 1;
 }
@@ -189,11 +189,11 @@ long ft_track_serialize_world_geometry_to_file(
 /* Add a record whose edge goes down from y_04 when it crosses the cell. */
 static __inline void collect_descending_geometry_record(
     FtWorldGeometryCellSubmission *output, FtWorldGeometryRecordPartial *record,
-    long min_x, long scan_y, long span)
+    int32_t min_x, int32_t scan_y, int32_t span)
 {
-    long start_y;
-    long clipped_delta;
-    long projected_x;
+    int32_t start_y;
+    int32_t clipped_delta;
+    int32_t projected_x;
 
     if (g_world_geometry_collection_state.cell_height + scan_y < record->y_04) {
         return;
@@ -241,12 +241,12 @@ static __inline void collect_descending_geometry_record(
 /* Add a record whose edge goes up to y_04 when it crosses the cell. */
 static __inline void collect_ascending_geometry_record(
     FtWorldGeometryCellSubmission *output, FtWorldGeometryRecordPartial *record,
-    long min_x, long scan_y, long span)
+    int32_t min_x, int32_t scan_y, int32_t span)
 {
-    long start_y;
-    long clipped_delta;
-    long limit_y;
-    long projected_x;
+    int32_t start_y;
+    int32_t clipped_delta;
+    int32_t limit_y;
+    int32_t projected_x;
 
     start_y = record->y_04;
     projected_x = start_y + span;
@@ -308,17 +308,17 @@ static __inline void collect_ascending_geometry_record(
  *   cell_height: height step passed to each cell collection.
  * Returns: 1 on successful allocation and collection, 0 on allocation failure.
  */
-long ft_track_build_world_geometry_submission_lists(
+int32_t ft_track_build_world_geometry_submission_lists(
     FtAddress32 *spatial_objects,
-    long view_height,
-    long view_width,
-    long span,
-    long cell_width,
-    long cell_height)
+    int32_t view_height,
+    int32_t view_width,
+    int32_t span,
+    int32_t cell_width,
+    int32_t cell_height)
 {
-    long object_count;
-    long row;
-    long column;
+    int32_t object_count;
+    int32_t row;
+    int32_t column;
 
     g_world_geometry_collection_state.view_width = view_width;
     g_world_geometry_collection_state.view_height = view_height;

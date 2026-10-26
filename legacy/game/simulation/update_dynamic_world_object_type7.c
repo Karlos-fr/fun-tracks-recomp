@@ -16,27 +16,27 @@
  *   object_index: caller supplied object index, currently kept for ABI shape.
  * Returns: nothing.
  */
-void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_index)
+void ft_sim_update_dynamic_world_object_type7(void *object_record, int32_t object_index)
 {
     double heading, selected_heading, alternate_heading, curve_input, curve;
     FtType7WorldObjectPartial *record;
     unsigned char *car;
-    long x_value;
-    long y_value;
+    int32_t x_value;
+    int32_t y_value;
     int z_value;
-    long car_index;
+    int32_t car_index;
     int mode;
     int lifetime;
-    long sum_x, sum_y, sum_z, vertex_count;
-    long direction, magnitude, geometry_id, steps;
-    long origin_x, origin_y, origin_z, remaining;
-    long a, b, c, blocked, i;
-    long *geometry, *mesh, *face, *reverse_slot;
+    int32_t sum_x, sum_y, sum_z, vertex_count;
+    int32_t direction, magnitude, geometry_id, steps;
+    int32_t origin_x, origin_y, origin_z, remaining;
+    int32_t a, b, c, blocked, i;
+    int32_t *geometry, *mesh, *face, *reverse_slot;
     unsigned char *track, *other;
-    long loop_count;
+    int32_t loop_count;
     int zero_value;
-    long scale_400;
-    long *command;
+    int32_t scale_400;
+    int32_t *command;
     void *handle_record;
 
 
@@ -91,7 +91,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                 (g_race_car_object_transforms + (car_index << 5)));
         }
-        if (((long *)(uintptr_t)g_race_participant_base)[
+        if (((int32_t *)(uintptr_t)g_race_participant_base)[
                 car_index + car_index * 18] == 7 &&
                 0 == FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE) {
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA +
@@ -137,11 +137,11 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[11] = 0;
         command[12] = -40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -163,11 +163,11 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[11] = 0;
         command[12] = -40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -189,11 +189,11 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[12] = -60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[10] = -40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -214,12 +214,12 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[8] = -300;
         command[10] = -40;
         command[12] = 60;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -241,11 +241,11 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[11] = 0;
         command[12] = 40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -266,12 +266,12 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[5] = -300;
         command[8] = -300;
         command[12] = 40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -293,11 +293,11 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[12] = -60;
         command[10] = 40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[19] = 358;
         command[21] = 31;
@@ -319,11 +319,11 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[12] = 60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[10] = 40;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -345,11 +345,11 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[12] = 0;
         command[11] = 10;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -371,11 +371,11 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         command[12] = 0;
         command[11] = 10;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -396,12 +396,12 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[10] = 60;
         command[12] = -60;
         command[11] = 10;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -421,13 +421,13 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         command[5] = 10;
         command[8] = 10;
         command[11] = 10;
-        command[13] = (long)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
+        command[13] = (int32_t)((uint8_t *)&g_sim_type7_object_sprite_frames[0]);
         command[14] = 3;
         command[12] = -60;
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-        command[15] = (long)(((FtSimCar *)(void *)car)->position_x * 1024.0);
-        command[16] = (long)(((FtSimCar *)(void *)car)->position_y * 1024.0);
-        command[17] = (long)(((FtSimCar *)(void *)car)->position_z * 1024.0);
+        command[15] = (int32_t)(((FtSimCar *)(void *)car)->position_x * 1024.0);
+        command[16] = (int32_t)(((FtSimCar *)(void *)car)->position_y * 1024.0);
+        command[17] = (int32_t)(((FtSimCar *)(void *)car)->position_z * 1024.0);
         command[18] = 0;
         command[20] = 0;
         command[19] = 358;
@@ -443,9 +443,9 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             command[0] = 11;
             command[1] = car_index;
             command[2] = 0;
-            command[3] = (long)(((double)ft_math_draw_random_unit() *
+            command[3] = (int32_t)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            command[4] = (long)(((double)ft_math_draw_random_unit() *
+            command[4] = (int32_t)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
             command[5] = 0;
             command[6] = 0;
@@ -456,7 +456,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
         } while (--loop_count != 0);
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         ft_sound_start_positional_sound(0, 4, 3, 0, 57344, 0, 0,
-            (float)(long)((FtSimCar *)(void *)car)->position_x, (float)(long)((FtSimCar *)(void *)car)->position_z);
+            (float)(int32_t)((FtSimCar *)(void *)car)->position_x, (float)(int32_t)((FtSimCar *)(void *)car)->position_z);
     }
     if (lifetime - 40 < mode) {
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
@@ -469,7 +469,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
                 geometry_id = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(((unsigned char *)(uintptr_t)g_race_track_segments) + direction * 24, 0x30);
                 if (0.0 > heading) heading += 6.2831853071796;
             } else {
-                reverse_slot = (long *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 0x3c);
+                reverse_slot = (int32_t *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 0x3c);
                 geometry_id = *reverse_slot;
                 heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24, 0x40) - 1.5707963267949;
                 if (0.0 > heading) heading += 6.2831853071796;
@@ -496,10 +496,10 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
             if (heading < 0.0) heading += 6.2831853071796;
         }
         /* Observed stride is 20, including the Z read at offset 20. */
-        geometry = (long *)(uintptr_t)g_sim_level_placements + geometry_id * 5;
+        geometry = (int32_t *)(uintptr_t)g_sim_level_placements + geometry_id * 5;
         origin_x = 25600 + geometry[3];
         origin_y = geometry[4];
-        mesh = (long *)(uintptr_t)g_level_mesh_data + geometry[1];
+        mesh = (int32_t *)(uintptr_t)g_level_mesh_data + geometry[1];
         origin_z = 25600 + geometry[5];
         face = mesh + 2 + mesh[0] * 3;
         remaining = mesh[1];
@@ -508,7 +508,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
                 a = face[1] * 3;
                 b = face[2] * 3;
                 c = face[3] * 3;
-                if (((unsigned long)face[0] & 0xffff0000UL) < 0x00280000UL) {
+                if (((uint32_t)face[0] & 0xffff0000UL) < 0x00280000UL) {
                     sum_x += mesh[a + 2] + origin_x;
                     sum_x += (mesh[b + 2] + origin_x);
                     sum_x += (origin_x + mesh[c + 2]);
@@ -605,7 +605,7 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
                 ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (g_race_car_object_transforms + (car_index << 5)));
             }
-            if (((long *)(uintptr_t)g_race_participant_base)[
+            if (((int32_t *)(uintptr_t)g_race_participant_base)[
                     car_index + car_index * 18] == 7 &&
                     0 == FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE) {
                 if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA +
@@ -631,38 +631,38 @@ void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_i
  * Returns: nothing. Global owner base is reloaded across spatial calls. */
 void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
-    long object_index)
+    int32_t object_index)
 {
     /* This local and independent calculation order improves the measured
      * MSVC 4.2 allocation; keep the arithmetic and captured reads intact. */
-    long vertex_0_x;
-    long position_x;
-    long vertex_1_y;
-    long vertex_2_x;
+    int32_t vertex_0_x;
+    int32_t position_x;
+    int32_t vertex_1_y;
+    int32_t vertex_2_x;
     int vertex_2_z;
     FtAnimatedMeshFrame *animation_frames;
-    long vertex_2_y;
-    long vertex_3_x;
+    int32_t vertex_2_y;
+    int32_t vertex_3_x;
     int vertex_0_y;
     int vertex_1_x;
-    long age;
-    long position_z;
-    long position_y;
+    int32_t age;
+    int32_t position_z;
+    int32_t position_y;
     int vertex_1_z;
     int vertex_0_z;
-    long vertex_3_y;
+    int32_t vertex_3_y;
     /* Original stores the cursor, then reloads it for signed /1024. */
-    long animation_position;
-    long animation_step;
+    int32_t animation_position;
+    int32_t animation_step;
     /* This declaration order keeps the captured mesh in ECX and the last
      * vertex Z in EDX through initialization under MSVC 4.2. */
-    long mesh_field;
+    int32_t mesh_field;
     int lifetime;
 
     int bounds_offset;
     int vertex_3_z;
     FtDynamicWorldOwnerSlotPartial *owner_slot;
-    long owner_offset;
+    int32_t owner_offset;
     FtAnimatedMeshFrame *frame;
     vertex_0_x = state->vertex_0_x_04;
     vertex_0_y = state->vertex_0_y_08;

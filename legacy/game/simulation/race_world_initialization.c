@@ -8,11 +8,11 @@
 #include "simulation/race_world_initialization.h"
 #include "reconstruction/global_data_links.h"
 #include "world/track_geometry_loading.h"
-extern long g_graphics_mode_selection;
+extern int32_t g_graphics_mode_selection;
 
 /* Nombre d'objets de placement 354 (reflets du soleil) comptés par ft_sim_create_world_objects.
  * Origine : 0x0054F9B8 g_FtObservedAbsoluteData_0054F9B8. */
-long g_sim_lens_flare_count;
+int32_t g_sim_lens_flare_count;
 
 /* Origine : 0x00552E40 g_FtWorldObjectComponentTable. */
 FtAddress32 g_world_object_component_table;
@@ -20,7 +20,7 @@ FtAddress32 g_world_object_component_table;
 /* Position de départ de la première voiture (x, y, z arrondis), écrite par
  * ft_sim_initialize_race_cars_and_wheels ; aucun lecteur dans l'original.
  * Origine : 0x005530BC g_FtObservedAbsoluteData_005530BC. */
-long g_sim_first_car_start_position[3];
+int32_t g_sim_first_car_start_position[3];
 
 /* Objets spatiaux des reflets du soleil (32 octets chacun), dans l'arène de course.
  * Origine : 0x00553460 g_FtObservedAbsoluteData_00553460. */
@@ -28,7 +28,7 @@ FtAddress32 g_sim_lens_flare_objects;
 
 /* Mis à zéro à la fin de ft_sim_create_world_objects ; aucun lecteur dans l'original.
  * Origine : 0x00563DA0 g_FtObservedAbsoluteData_00563DA0. */
-long g_sim_unread_world_reset_word;
+int32_t g_sim_unread_world_reset_word;
 
 /* Sprites des noms des voitures, un par voiture (8 au plus).
  * Origine : 0x005C2710 g_FtObservedAbsoluteData_005C2710. */
@@ -43,8 +43,8 @@ FtSimCarNameSprite g_sim_car_name_sprites[8];
  */
 void ft_sim_split_placement_kind_components(void)
 {
-    long index;
-    unsigned long packed;
+    int32_t index;
+    uint32_t packed;
     FtSimPlacementTable *placements;
     FtWorldObjectComponents *components;
 
@@ -54,7 +54,7 @@ void ft_sim_split_placement_kind_components(void)
         placements->count * sizeof(FtWorldObjectComponents));
     components = (FtWorldObjectComponents *)(uintptr_t)g_world_object_component_table;
     for (index = 0; index < placements->count; ++index) {
-        packed = (unsigned long)placements->records[index].kind;
+        packed = (uint32_t)placements->records[index].kind;
         components[index].component_12_15 = (packed & 0xF000) >> 12;
         components[index].component_16_23 = (packed & 0xFF0000) >> 16;
         components[index].component_24_31 = packed >> 24;
@@ -75,8 +75,7 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
     if (g_race_transparent_overlay_table == 0u) {
         ft_app_fatal_out_of_memory();
     }
-    g_race_transparent_overlay_table =
-        (g_race_transparent_overlay_table + 0xFFFFu) & 0xFFFF0000u;
+    g_race_transparent_overlay_table = ft_align_address(g_race_transparent_overlay_table, 0x10000u);
     result = ft_gfx_initialize_byte_selection_lookup_table(g_race_transparent_overlay_table);
     g_world_transparent_overlay_table = g_race_transparent_overlay_table;
     g_world_color_blend_table = g_race_color_blend_table;
@@ -91,17 +90,17 @@ FtAddress32 ft_sim_initialize_renderer_byte_lookup(void)
 /* Pose un objet spatial du monde à l'emplacement d'une voiture, avec son orientation. */
 static void place_transform_on_car(FtAnimatedObjectTransform *transform, const FtSimCar *car)
 {
-    transform->position_x = (long)car->position_x;
-    transform->position_y = (long)car->position_y;
-    transform->position_z = (long)car->position_z;
-    transform->angle_x = (long)(car->roll_rad * FT_SIM_RADIANS_TO_TENTH_DEGREES);
-    transform->angle_y = (long)(car->heading_rad * FT_SIM_RADIANS_TO_TENTH_DEGREES);
-    transform->angle_z = (long)(car->pitch_rad * FT_SIM_RADIANS_TO_TENTH_DEGREES);
+    transform->position_x = (int32_t)car->position_x;
+    transform->position_y = (int32_t)car->position_y;
+    transform->position_z = (int32_t)car->position_z;
+    transform->angle_x = (int32_t)(car->roll_rad * FT_SIM_RADIANS_TO_TENTH_DEGREES);
+    transform->angle_y = (int32_t)(car->heading_rad * FT_SIM_RADIANS_TO_TENTH_DEGREES);
+    transform->angle_z = (int32_t)(car->pitch_rad * FT_SIM_RADIANS_TO_TENTH_DEGREES);
 }
 
 /* Pose un objet spatial du monde sur un objet de la table de placement, sans rotation. */
 static void place_transform_on_placement(FtAnimatedObjectTransform *transform,
-    const FtSimPlacement *placement, long height_offset)
+    const FtSimPlacement *placement, int32_t height_offset)
 {
     transform->position_x = placement->x + FT_SIM_PLACEMENT_WORLD_OFFSET;
     transform->position_y = placement->y + height_offset;
@@ -113,9 +112,9 @@ static void place_transform_on_placement(FtAnimatedObjectTransform *transform,
 
 /* Alignement horizontal d'une police LFT (FtLftFontSlot.horizontal_alignment, slots de 1600
  * octets) ; 1 : texte centré. */
-static void set_lft_font_alignment(int32_t font_handle, long alignment)
+static void set_lft_font_alignment(int32_t font_handle, int32_t alignment)
 {
-    *(long *)(void *)((unsigned char *)g_render_lft_font_slots + 4 + font_handle * 1600L) = alignment;
+    *(int32_t *)(void *)((unsigned char *)g_render_lft_font_slots + 4 + font_handle * 1600L) = alignment;
 }
 
 /* Origine : 0x0041B460 CreateWorldObjects. */
@@ -126,14 +125,14 @@ static void set_lft_font_alignment(int32_t font_handle, long alignment)
 void ft_sim_create_world_objects(void)
 {
     int phase;
-    long zero, one, two;
-    long object_index;
+    int32_t zero, one, two;
+    int32_t object_index;
     /* L'original réutilise ce mot : objet 357 retenu, puis ligne du nom dans la texture. */
     int auxiliary_offset;
-    long placement_type;
-    long kind_index;
-    long remaining, text_y;
-    long texture_index;
+    int32_t placement_type;
+    int32_t kind_index;
+    int32_t remaining, text_y;
+    int32_t texture_index;
     FtSimPlacementTable *placements;
     FtSimPlacement *placement;
     FtAnimatedObjectTransform *transforms;
@@ -148,7 +147,7 @@ void ft_sim_create_world_objects(void)
     FtSimCarNameSprite *name_sprite;
     FtSimCarLabelMesh *arrow_mesh;
     FtSimWorldViewState *view;
-    const long *pos_entries;
+    const int32_t *pos_entries;
     unsigned char *shadow_bounds_cursor, *wheel_mesh_cursor, *special_bounds_cursor;
     FtAddress32 temporary_palette, aligned_palette;
     char path[52];
@@ -165,11 +164,11 @@ void ft_sim_create_world_objects(void)
     }
     /* Les neuf textures du niveau, puis leurs réductions (mip-mapping ou non). */
     for (texture_index = 0; texture_index < 9; ++texture_index) {
-        ((long *)(uintptr_t)g_world_dword_pool1000)[texture_index] =
-            (long)g_race_level_texture_addresses[texture_index];
+        ((int32_t *)(uintptr_t)g_world_dword_pool1000)[texture_index] =
+            (int32_t)g_race_level_texture_addresses[texture_index];
     }
     temporary_palette = (FtAddress32)(uintptr_t)calloc(131072,1);
-    aligned_palette = (temporary_palette + 65535) & 0xffff0000UL;
+    aligned_palette = ft_align_address(temporary_palette, 0x10000u);
     if (g_race_is_mip_mapping_enabled == 0) {
         for (texture_index = 0; texture_index < 9; ++texture_index) {
             ft_scene_build_texture_mipmaps(&((FtAddress32 *)(uintptr_t)g_world_dword_pool1000)[texture_index],500,0,0,64,64,100,(unsigned char *)(uintptr_t)aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);
@@ -216,7 +215,7 @@ void ft_sim_create_world_objects(void)
     if (ft_scene_initialize_world_spatial_index(51200,51200,1500) == -1) ft_app_fatal_out_of_memory();
 
     placements = (FtSimPlacementTable *)(uintptr_t)g_sim_level_placements;
-    pos_entries = (const long *)(uintptr_t)g_sim_level_pos_entries;
+    pos_entries = (const int32_t *)(uintptr_t)g_sim_level_pos_entries;
     g_sim_level_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,placements->count * 32);
     g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (placements->count * 32);
     if (g_sim_level_object_transforms == 0) ft_app_fatal_out_of_memory();
@@ -500,9 +499,9 @@ void ft_sim_create_world_objects(void)
         /* Nom au-dessus des voitures des joueurs distants (sauf la première) : sprite pris dans
          * la texture où les noms sont écrits plus bas, une ligne de 24 texels par voiture. */
         if (participants[object_index].driver_kind == 2 && 0 != object_index) {
-            name->position_x = (long)cars[object_index].position_x;
-            name->position_y = (long)cars[object_index].position_y;
-            name->position_z = (long)cars[object_index].position_z;
+            name->position_x = (int32_t)cars[object_index].position_x;
+            name->position_y = (int32_t)cars[object_index].position_y;
+            name->position_z = (int32_t)cars[object_index].position_z;
             name->angle_x = 0;
             name->angle_y = 0;
             name->angle_z = 0;
@@ -551,9 +550,9 @@ void ft_sim_create_world_objects(void)
     arrow_mesh->height = 45875;
     {
         FtAnimatedObjectTransform *arrow = &((FtAnimatedObjectTransform *)(uintptr_t)g_race_car_name_objects)[g_sim_active_car_count];
-        arrow->position_x = (long)cars[0].position_x;
-        arrow->position_y = (long)cars[0].position_y;
-        arrow->position_z = (long)cars[0].position_z;
+        arrow->position_x = (int32_t)cars[0].position_x;
+        arrow->position_y = (int32_t)cars[0].position_y;
+        arrow->position_z = (int32_t)cars[0].position_z;
         arrow->angle_x = 0;
         arrow->angle_y = 0;
         arrow->angle_z = 0;
@@ -563,9 +562,9 @@ void ft_sim_create_world_objects(void)
         }
         if (g_race_is_two_players == 1) {
             ++arrow;
-            arrow->position_x = (long)cars[1].position_x;
-            arrow->position_y = (long)cars[1].position_y;
-            arrow->position_z = (long)cars[1].position_z;
+            arrow->position_x = (int32_t)cars[1].position_x;
+            arrow->position_y = (int32_t)cars[1].position_y;
+            arrow->position_z = (int32_t)cars[1].position_z;
             arrow->angle_x = 0;
             arrow->angle_y = 0;
             arrow->angle_z = 0;
@@ -578,7 +577,7 @@ void ft_sim_create_world_objects(void)
     /* Hors partie en réseau en attente : noms des participants écrits, centrés, dans la texture 8
      * du niveau (256 × 256), une ligne tous les 24 texels. */
     if (g_race_network_mode != 2) {
-        ft_render_configure_software_render_target((*(long *)&g_race_level_texture_addresses[8]),256,256,10,8);
+        ft_render_configure_software_render_target((*(int32_t *)&g_race_level_texture_addresses[8]),256,256,10,8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
         set_lft_font_alignment(g_app_system_font_handles[6], 1);
         text_y = 12;

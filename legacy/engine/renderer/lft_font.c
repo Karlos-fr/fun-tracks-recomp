@@ -276,10 +276,10 @@ int32_t ft_render_release_lft_font(int32_t font_index)
  */
 
 
-long ft_render_measure_lft_text_width(const char *text, long font_slot)
+int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
 {
-    long width;
-    long character_index;
+    int32_t width;
+    int32_t character_index;
     char character;
 
     width = 0;
@@ -293,7 +293,7 @@ long ft_render_measure_lft_text_width(const char *text, long font_slot)
 
     if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].use_variable_widths == 0) {
         character_index = 0;
-        while (character_index < (long)strlen(text)) {
+        while (character_index < (int32_t)strlen(text)) {
             character = (char)text[character_index];
             if (character == 0)
                 break;
@@ -309,15 +309,15 @@ long ft_render_measure_lft_text_width(const char *text, long font_slot)
     }
 
     character_index = 0;
-    while (character_index < (long)strlen(text)) {
+    while (character_index < (int32_t)strlen(text)) {
         character = (char)text[character_index];
         if (character == 0)
             break;
-        if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_active[(long)character - 0x20] == 1) {
-            width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_widths[(long)character - 0x20] +
+        if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_active[(int32_t)character - 0x20] == 1) {
+            width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_widths[(int32_t)character - 0x20] +
                 FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing;
         } else if (character == 0x20) {
-            width += (long)(
+            width += (int32_t)(
                 ((double)(FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width << 8) *
                 FT_LFT_METRIC_SCALE) * FT_LFT_FIXED_TO_INTEGER_SCALE);
         }
@@ -347,16 +347,16 @@ int32_t ft_render_lft_text(
     /* The saved alignment x and the last space conversion share the +0x14 slot.
      * A saved member preserves its original store and reloads. */
     union FtLftSavedX {
-        long original_x;
-        long scaled_width;
+        int32_t original_x;
+        int32_t scaled_width;
     } saved;
-    long character_index;
-    long glyph_index;
-    long glyph_offset;
-    long advance;
+    int32_t character_index;
+    int32_t glyph_index;
+    int32_t glyph_offset;
+    int32_t advance;
     /* Three-word submission buffer fits the original 0x14 frame; only x/y
      * are written, as in the other renderer caller pause_menu_overlay. */
-    long position[3];
+    int32_t position[3];
     char character;
 
     saved.original_x = x;
@@ -371,11 +371,11 @@ int32_t ft_render_lft_text(
     if (FT_LFT_RENDER_SLOTS[font_slot].use_variable_widths == 0) {
         if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment != 0) {
             character_index = 0;
-            while (character_index < (long)strlen(text)) {
+            while (character_index < (int32_t)strlen(text)) {
                 character = (char)text[character_index];
                 if (character == 0)
                     break;
-                glyph_index = (long)character;
+                glyph_index = (int32_t)character;
                 if (((uint8_t *)FT_LFT_RENDER_SLOTS[font_slot].glyph_active)[glyph_index - FT_LFT_SPACE_CHARACTER] == 1) {
                     x += FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing +
                         FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width;
@@ -394,11 +394,11 @@ int32_t ft_render_lft_text(
         }
 
         character_index = 0;
-        while (character_index < (long)strlen(text)) {
+        while (character_index < (int32_t)strlen(text)) {
             character = (char)text[character_index];
             if (character == 0)
                 break;
-            glyph_index = (long)character;
+            glyph_index = (int32_t)character;
             if (FT_LFT_RENDER_SLOTS[font_slot].glyph_active[glyph_index - FT_LFT_SPACE_CHARACTER] == 1) {
                 short glyph_width;
                 /* Unsigned capture, signed use preserves the original CMP DX,DI. */
@@ -425,16 +425,16 @@ int32_t ft_render_lft_text(
     } else {
         if (FT_LFT_RENDER_SLOTS[font_slot].horizontal_alignment != 0) {
             character_index = 0;
-            while (character_index < (long)strlen(text)) {
+            while (character_index < (int32_t)strlen(text)) {
                 character = (char)text[character_index];
                 if (character == 0)
                     break;
-                glyph_index = (long)character;
+                glyph_index = (int32_t)character;
                 if (FT_LFT_RENDER_SLOTS[font_slot].glyph_active[glyph_index - FT_LFT_SPACE_CHARACTER] == 1) {
                     x += FT_LFT_RENDER_SLOTS[font_slot].glyph_widths[glyph_index - FT_LFT_SPACE_CHARACTER] +
                         FT_LFT_RENDER_SLOTS[font_slot].glyph_spacing;
                 } else if (character == FT_LFT_SPACE_CHARACTER) {
-                    x += (long)(
+                    x += (int32_t)(
                         ((double)(FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width << 8) *
                         FT_LFT_METRIC_SCALE) * FT_LFT_FIXED_TO_INTEGER_SCALE);
                 }
@@ -450,11 +450,11 @@ int32_t ft_render_lft_text(
         }
 
         character_index = 0;
-        while (character_index < (long)strlen(text)) {
+        while (character_index < (int32_t)strlen(text)) {
             character = (char)text[character_index];
             if (character == 0)
                 break;
-            glyph_index = (long)character;
+            glyph_index = (int32_t)character;
             if (FT_LFT_RENDER_SLOTS[font_slot].glyph_active[glyph_index - FT_LFT_SPACE_CHARACTER] == 1) {
                 /* Recomp (étape 3) : multiplications, x et y pouvant être négatifs. */
                 position[0] = x * 256;
@@ -468,7 +468,7 @@ int32_t ft_render_lft_text(
                 x += advance;
             } else if (character == FT_LFT_SPACE_CHARACTER) {
                 saved.scaled_width = FT_LFT_RENDER_SLOTS[font_slot].default_glyph_width << 8;
-                x += (long)(((double)saved.scaled_width * FT_LFT_METRIC_SCALE) * FT_LFT_FIXED_TO_INTEGER_SCALE);
+                x += (int32_t)(((double)saved.scaled_width * FT_LFT_METRIC_SCALE) * FT_LFT_FIXED_TO_INTEGER_SCALE);
             }
             ++character_index;
         }

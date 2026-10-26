@@ -3,6 +3,7 @@
 /* Shared declarations of the three original main-menu files (0x00404A40-0x0040C926):
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
+#include "renderer/display_modes.h"
 #include "base_types.h"
 #include "application/update_and_render_main_menu.h"
 #include "application/process_main_menu_input_and_state.h"
@@ -21,7 +22,6 @@ extern FtAddress32 g_menu_language_pages[6][25];
 typedef struct FtInputDefaultsSerializedBlock {
     unsigned char bytes[1431];
 } FtInputDefaultsSerializedBlock;
-#endif
 
 #ifndef FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
 #define FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
@@ -40,13 +40,6 @@ typedef struct FtSoftwareRenderTransform {
 } FtSoftwareRenderTransform;
 #endif
 
-#ifndef FUNTRACKS_FT_DISPLAY_DIMENSIONS_DEFINED
-#define FUNTRACKS_FT_DISPLAY_DIMENSIONS_DEFINED
-typedef struct FtDisplayDimensions {
-    uint32_t width;
-    uint32_t height;
-} FtDisplayDimensions;
-#endif
 
 #ifndef FUNTRACKS_FT_SOFTWARE_RENDER_STATE_DEFINED
 #define FUNTRACKS_FT_SOFTWARE_RENDER_STATE_DEFINED
@@ -80,26 +73,22 @@ typedef struct FtExclusionLocals {
 #define FUNTRACKS_FT_MENU_UPDATE_SCRATCH_DEFINED
 typedef union FtMenuUpdateScratch {
     double scale;
-    long preview_keys[4];
-    long participant_positions[72];
+    int32_t preview_keys[4];
+    int32_t participant_positions[72];
 } FtMenuUpdateScratch;
 #endif
 
 #if (!0 || 0)  && !defined(FUNTRACKS_MAIN_MENU_RENDER_CALLBACK_TYPES)
 #define FUNTRACKS_MAIN_MENU_RENDER_CALLBACK_TYPES
-typedef int (*FtConfigureTargetFn)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
-typedef int (*FtMeasureTextFn)(const char *, long);
-typedef int (*FtDrawBoxFn)(long, long, long, long, long);
-typedef int (*FtCopyTargetFn)(unsigned long, unsigned long);
-typedef int (*FtDrawTextFn)(const char *, long, long, long);
+typedef int (*FtConfigureTargetFn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+typedef int (*FtMeasureTextFn)(const char *, int32_t);
+typedef int (*FtDrawBoxFn)(int32_t, int32_t, int32_t, int32_t, int32_t);
+typedef int (*FtCopyTargetFn)(uint32_t, uint32_t);
+typedef int (*FtDrawTextFn)(const char *, int32_t, int32_t, int32_t);
 #endif
 
 #ifndef FUNTRACKS_FT_MENU_DISPLAY_DIMENSIONS_DEFINED
 #define FUNTRACKS_FT_MENU_DISPLAY_DIMENSIONS_DEFINED
-typedef struct FtMenuDisplayDimensions {
-    long width;  /* 0x00 */
-    long height; /* 0x04 */
-} FtMenuDisplayDimensions;
 #endif
 
 #ifndef FUNTRACKS_FT_MENU_PREVIEW_RENDER_STATE_DEFINED
@@ -109,10 +98,10 @@ typedef struct FtMenuPreviewRenderState {
     FtAddress32 workspace_a;       /* 0x04 */
     FtAddress32 workspace_b;       /* 0x08 */
     FtAddress32 level_shadow_data; /* 0x0c */
-    long viewport_left;            /* 0x10 */
-    long viewport_top;             /* 0x14 */
-    long viewport_right;           /* 0x18 */
-    long viewport_bottom;          /* 0x1c */
+    int32_t viewport_left;            /* 0x10 */
+    int32_t viewport_top;             /* 0x14 */
+    int32_t viewport_right;           /* 0x18 */
+    int32_t viewport_bottom;          /* 0x1c */
 } FtMenuPreviewRenderState;
 
 #endif
@@ -122,7 +111,7 @@ typedef struct FtMenuPreviewRenderState {
 /* Shared storage remains in its owning subsystem. Observed interior views
  * resolve to the existing storage through the documented COFF aliases. */
 extern FtAddress32 g_render_active_color_lookup_table;
-extern long g_net_active_direct_play_player_count;
+extern int32_t g_net_active_direct_play_player_count;
 extern FtAddress32 g_gfx_active_level_shadow_data;
 extern int32_t g_application_clock_milliseconds;
 extern int32_t g_menu_available_car_count;
@@ -131,7 +120,6 @@ extern int32_t g_menu_is_track_picture_refresh_requested;
 extern int32_t g_menu_needs_redraw;
 extern FtAddress32 g_race_color_lookup_table;
 /* Raw owner storage; FtDisplayDimensions provides the established 8-byte view. */
-extern uint8_t g_display_dimensions[24];
 extern uint32_t g_gfx_display_mode_index;
 extern double g_frame_delta_time;
 extern double g_menu_start_race_fade_time;
@@ -139,56 +127,56 @@ extern FtAddress32 g_input_state_byte_table_base;
 extern int32_t g_net_session_mode;
 #include "platform/joystick_devices.h"
 extern double g_menu_intro_frame_time;
-extern long g_menu_page_entry_frame_count;
-extern long g_menu_intro_frame_index;
+extern int32_t g_menu_page_entry_frame_count;
+extern int32_t g_menu_intro_frame_index;
 extern double g_menu_frame_time_step;
 extern FtAddress32 g_menu_white_palette;
 extern FtAddress32 g_menu_last_voice;
-extern long g_menu_network_ready_state;
-extern long g_menu_local_ready_state;
+extern int32_t g_menu_network_ready_state;
+extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
-extern long g_menu_frontend_result;
+extern int32_t g_menu_frontend_result;
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
-extern long g_menu_car_carousel_direction;
-extern long g_menu_skip_frontend_update;
+extern int32_t g_menu_car_carousel_direction;
+extern int32_t g_menu_skip_frontend_update;
 extern FtAddress32 g_menu_car_placement_file;
-extern long g_menu_cd_check_timer;
-extern long g_menu_language_index;
+extern int32_t g_menu_cd_check_timer;
+extern int32_t g_menu_language_index;
 extern FtAddress32 g_menu_blend_palette;
-extern long g_menu_selector_spin_time;
+extern int32_t g_menu_selector_spin_time;
 extern FtSpriteDescriptor g_menu_resource_descriptor;
 extern FtAddress32 g_menu_car_select_sprite;
 extern FtAddress32 g_menu_track_sprites;
 extern FtAddress32 g_menu_credits_first_sprite;
-extern long g_menu_is_settings_saved;
+extern int32_t g_menu_is_settings_saved;
 extern FtAddress32 g_menu_credits_second_sprite;
-extern long g_menu_car_picture_sprite;
+extern FtAddress32 g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
 extern double g_menu_voice_timer;
-extern long g_menu_frame_tick;
-extern long g_menu_car_spin_time;
+extern int32_t g_menu_frame_tick;
+extern int32_t g_menu_car_spin_time;
 extern FtAddress32 g_menu_intro_videos[6];
-extern long g_menu_voice_first_handle;
-extern long g_menu_voice_second_handle;
+extern int32_t g_menu_voice_first_handle;
+extern int32_t g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
-extern long g_menu_applied_cd_volume;
-extern long g_menu_is_loaded;
-extern long g_menu_is_track_picture_dirty;
+extern int32_t g_menu_applied_cd_volume;
+extern int32_t g_menu_is_loaded;
+extern int32_t g_menu_is_track_picture_dirty;
 extern FtAddress32 g_menu_title_sprite;
-extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
-extern long g_menu_is_key_conflict_shown;
+extern int32_t g_menu_is_key_conflict_shown;
 extern double g_menu_preview_phase;
-extern long g_menu_car_mesh_file_size;
-extern long g_menu_is_page_changed;
+extern int32_t g_menu_car_mesh_file_size;
+extern int32_t g_menu_is_page_changed;
 extern uint8_t g_menu_default_key_commands[256];
 extern uint8_t g_menu_key_commands[256];
 extern uint8_t g_menu_credits_phases[128];
 extern int32_t g_menu_renderer_offsets[8];
 extern FtAddress32 g_menu_car_icons[12];
 extern FtAddress32 g_menu_snapshot_page;
-extern unsigned short g_menu_snapshot_player_mode;
+extern int16_t g_menu_snapshot_player_mode;
 extern uint32_t g_app_shutdown_renderer_handles[4];
 extern unsigned char * g_gfx_software_framebuffer;
 extern FtAddress32 g_software_render_shared_workspace;
@@ -206,17 +194,17 @@ extern int32_t g_render_sequence_record_table_byte_size;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 extern int g_menu_snapshot_entry_index;
-extern long g_menu_resource_page_command_seen;
+extern int32_t g_menu_resource_page_command_seen;
 extern FtAddress32 g_menu_assignable_keys;
 extern FtAddress32 g_menu_screens;
 extern FtAddress32 g_menu_transitions;
-extern unsigned long g_menu_transition_count;
+extern uint32_t g_menu_transition_count;
 extern FtAddress32 g_menu_screens_by_language[6];
-extern long g_menu_is_first_frontend_entry;
+extern int32_t g_menu_is_first_frontend_entry;
 extern FtCdpDecoder g_menu_intro_decoder;
-extern unsigned char g_keyboard_scan_code_names[];
+extern uint8_t *g_keyboard_scan_code_names[256];
 extern int32_t g_render_lft_font_slots[13093];
-extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, unsigned char code);
 extern uint8_t g_menu_default_assignable_keys[256];
 extern int16_t g_render_default_transitions[25][32];
 extern FtAddress32 g_world_record_pool_base;
@@ -224,4 +212,5 @@ extern FtAddress32 g_menu_world_object_records;
 extern FtAddress32 g_game_main_render_state_address;
 extern FtAddress32 g_world_dword_pool1500;
 
+#endif
 #endif

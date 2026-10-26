@@ -68,3 +68,7 @@ python tests/harness/compare_traces.py <trace_a> <trace_b>
 Le critère des étapes suivantes est donc la **référence de la recomp** (`baselines/<scénario>.txt`) : une étape qui ne veut pas changer le comportement doit la reproduire exactement. La comparaison à l'oracle reste une mesure : toute différence dans les menus est une régression ; en course, seuls les écarts flottants ci-dessus sont attendus.
 
 Une référence dépend de la version des données du jeu : après un changement voulu de comportement, la régénérer avec `run_scenario.py` et le dire dans le commit.
+
+## Précision du x87 (2026-10-26, étape 8.3)
+
+Cause de l'écart « au dernier bit » : le tracé des triangles en perspective du rastériseur (0x0045390C) réinitialise le x87 (`fninit`) et le laisse en précision étendue (64 bits de mantisse). En 1997, toute la suite du jeu, physique comprise, calculait donc ainsi dès le premier triangle tracé ; le dernier bit des résultats dépend alors du code machine (une valeur gardée dans un registre de 80 bits ou relue depuis un double en mémoire), donc du compilateur et de ses options. Depuis l'étape 8.3, la précision double est rétablie après chaque liste de commandes (`software_rasterizer_command_list.c`) : les calculs ne dépendent plus du code généré, ni du mode d'affichage (en mode 3D, ce tracé ne passe plus), et sont ceux du 64 bits (SSE). Les deux références ont été régénérées à ce moment, avec le code de la fin de l'étape 8.2 ; le code de l'étape 8.3 les reproduit exactement.

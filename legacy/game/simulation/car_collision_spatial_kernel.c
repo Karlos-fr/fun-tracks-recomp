@@ -8,24 +8,19 @@
  * update_car_track_interaction.
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
+#include "world/world_geometry_pipeline.h"
 #include "car_collision_spatial_kernel.h"
 #include "simulation/update_car_track_interaction.h"
 #include "game/simulation/spatial_bounds.h"
 
 #define FT_COLLISION_DISTANCE_SENTINEL 1000000000L
 
-#define FT_WORLD_GEOMETRY_CELL_WIDTH ((long)g_world_geometry_collection_state[0x14 / 4])
-#define FT_WORLD_GEOMETRY_ROW_DEPTH ((long)g_world_geometry_collection_state[0x24 / 4])
-#define FT_WORLD_GEOMETRY_ROW_CELL_COUNT ((long)g_world_geometry_collection_state[0x28 / 4])
-#define FT_WORLD_GEOMETRY_CELL_TABLE ((FtSpatialCell *)g_world_geometry_collection_state[0x30 / 4])
-#define FT_WORLD_GEOMETRY_CANDIDATE_END ((FtSpatialCandidate *)g_world_geometry_collection_state[0x34 / 4])
-#define FT_WORLD_GEOMETRY_RESULT ((unsigned long *)&g_world_geometry_collection_state[0x3C / 4])
-#define FT_WORLD_GEOMETRY_SELECTED_CELL ((FtSpatialCell *)g_world_geometry_collection_state[0xDC / 4])
-#define FT_WORLD_GEOMETRY_BEST_CANDIDATE_SLOT (*(FtSpatialCandidate * volatile *)&g_world_geometry_collection_state[0x88 / 4])
-#define FT_WORLD_GEOMETRY_CANDIDATE_DISTANCE_SLOT (*(volatile long *)&g_world_geometry_collection_state[0xCC / 4])
-#define FT_WORLD_GEOMETRY_SCAN_CANDIDATE_SLOT (*(FtSpatialCandidate **)&g_world_geometry_collection_state[0xD8 / 4])
+/* Grille de la géométrie du décor (world/world_geometry_pipeline.h). */
+#define FT_WORLD_GEOMETRY_CELL_WIDTH (g_world_geometry_collection_state.cell_width)
+#define FT_WORLD_GEOMETRY_ROW_DEPTH (g_world_geometry_collection_state.cell_height)
+#define FT_WORLD_GEOMETRY_ROW_CELL_COUNT (g_world_geometry_collection_state.column_count)
+#define FT_WORLD_GEOMETRY_CELL_TABLE ((FtSpatialCell *)g_world_geometry_collection_state.grid_allocation)
 
-extern unsigned long g_world_geometry_collection_state[];
 /* Bizarrerie d'origine : huit octets nuls qu'aucune routine ne lit. Ils suivent les 4 octets de
  * .data de world_geometry_pipeline (0x0049379C), alignés sur 8, et ouvrent le .data de ce fichier. */
 /* Origine : 0x004937A0 g_FtObservedAbsoluteData_004937A0. */
@@ -44,26 +39,26 @@ extern void ft_sim_build_spatial_object_upper_bound(void);
  * block returned to the callers starts at 0x004C53E0. */
 typedef struct FtCarCollisionSpatialWork {
     FtSpatialCandidate *candidate_end; /* 0x004C53D8 */
-    long unused_04;                    /* 0x004C53DC */
-    long result_kind;                  /* 0x004C53E0: -1 when no candidate */
-    long result_normal[3];             /* 0x004C53E4 */
-    long result_vertices[9];           /* 0x004C53F0: three vertices, origin added */
-    long result_record_id;             /* 0x004C5414 */
-    long result_response_y;            /* 0x004C5418 */
-    long result_response_z;            /* 0x004C541C */
-    long unused_44[3];                 /* 0x004C5420 */
+    int32_t unused_04;                    /* 0x004C53DC */
+    int32_t result_kind;                  /* 0x004C53E0: -1 when no candidate */
+    int32_t result_normal[3];             /* 0x004C53E4 */
+    int32_t result_vertices[9];           /* 0x004C53F0: three vertices, origin added */
+    int32_t result_record_id;             /* 0x004C5414 */
+    int32_t result_response_y;            /* 0x004C5418 */
+    int32_t result_response_z;            /* 0x004C541C */
+    int32_t unused_44[3];                 /* 0x004C5420 */
     FtSpatialCandidate *best;          /* 0x004C542C */
-    long kind;                         /* 0x004C5430 */
-    long origin[3];                    /* 0x004C5434 */
-    long vertex0[3];                   /* 0x004C5440 */
-    long vertex1[3];                   /* 0x004C544C */
-    long vertex2[3];                   /* 0x004C5458 */
-    long record_id;                    /* 0x004C5464 */
-    long response_y;                   /* 0x004C5468 */
-    long response_z;                   /* 0x004C546C */
-    long distance;                     /* 0x004C5470 */
-    long depth;                        /* 0x004C5474 */
-    long position;                     /* 0x004C5478 */
+    int32_t kind;                         /* 0x004C5430 */
+    int32_t origin[3];                    /* 0x004C5434 */
+    int32_t vertex0[3];                   /* 0x004C5440 */
+    int32_t vertex1[3];                   /* 0x004C544C */
+    int32_t vertex2[3];                   /* 0x004C5458 */
+    int32_t record_id;                    /* 0x004C5464 */
+    int32_t response_y;                   /* 0x004C5468 */
+    int32_t response_z;                   /* 0x004C546C */
+    int32_t distance;                     /* 0x004C5470 */
+    int32_t depth;                        /* 0x004C5474 */
+    int32_t position;                     /* 0x004C5478 */
     FtSpatialCandidate *scan;          /* 0x004C547C */
     FtSpatialCell *cell;               /* 0x004C5480 */
 } FtCarCollisionSpatialWork;
@@ -84,19 +79,19 @@ extern unsigned char g_sim_collision_spatial_work[0xAC];
  * Les deux parcours de bornes, en assembleur dans l'original (arguments en registres), sont
  * appelés en C (game/simulation/spatial_bounds.c).
  */
-long *ft_sim_probe_track_contact(
-    long fixed_position,
-    long fixed_height,
-    long fixed_depth)
+FtSimTrackContact *ft_sim_probe_track_contact(
+    int32_t fixed_position,
+    int32_t fixed_height,
+    int32_t fixed_depth)
 {
-    long best_distance;
-    long best_kind;
-    long kind;
+    int32_t best_distance;
+    int32_t best_kind;
+    int32_t kind;
     FtSpatialOwner *owner;
     FtTripletRecord *triplet;
-    long *vertices;
-    long ax, ay, az;
-    long bx, by, bz;
+    int32_t *vertices;
+    int32_t ax, ay, az;
+    int32_t bx, by, bz;
 
     FT_WORK.cell = (FtSpatialCell *)FT_WORLD_GEOMETRY_CELL_TABLE
         + (fixed_depth / FT_WORLD_GEOMETRY_ROW_DEPTH) * FT_WORLD_GEOMETRY_ROW_CELL_COUNT
@@ -115,7 +110,7 @@ long *ft_sim_probe_track_contact(
 
     if (FT_WORK.candidate_end == g_collision_spatial_scratch) {
         FT_WORK.result_kind = -1;
-        return &FT_WORK.result_kind;
+        return (FtSimTrackContact *)&FT_WORK.result_kind;
     }
 
     best_kind = 79;
@@ -193,5 +188,5 @@ long *ft_sim_probe_track_contact(
     FT_WORK.result_record_id = FT_WORK.record_id;
     FT_WORK.result_response_y = FT_WORK.response_y;
     FT_WORK.result_response_z = FT_WORK.response_z;
-    return &FT_WORK.result_kind;
+    return (FtSimTrackContact *)&FT_WORK.result_kind;
 }

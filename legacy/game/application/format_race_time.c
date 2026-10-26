@@ -36,16 +36,16 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 
 #define FT_VIEW_RACE_PARTICIPANT(index_) \
     ((FtRaceParticipant *)(void *)(g_race_participant_base + \
-        (long)(index_) * FT_VIEW_PARTICIPANT_STRIDE))
+        (int32_t)(index_) * FT_VIEW_PARTICIPANT_STRIDE))
 #define FT_VIEW_CAR_AUXILIARY(index_) \
     ((FtRaceCarShakeView *)(void *)(g_sim_car_camera_base + \
-        (long)(index_) * FT_VIEW_CAR_AUXILIARY_STRIDE))
+        (int32_t)(index_) * FT_VIEW_CAR_AUXILIARY_STRIDE))
 #define FT_VIEW_CAR_STATE(index_) \
     ((FtRaceCarGaugeView *)(void *)(g_car_state_base + \
-        (long)(index_) * FT_VIEW_CAR_STATE_STRIDE))
+        (int32_t)(index_) * FT_VIEW_CAR_STATE_STRIDE))
 #define FT_VIEW_CAR_MOTION(index_) \
     ((FtRaceCarSpeedView *)(void *)(g_car_motion_base + \
-        (long)(index_) * FT_VIEW_CAR_MOTION_STRIDE))
+        (int32_t)(index_) * FT_VIEW_CAR_MOTION_STRIDE))
 #define FT_VIEW_ACTIVE_RACE_RENDER_CONFIGURATION \
     ((FtRaceSpeedGaugeLayout *)(void *)g_sim_active_race_render_configuration)
 #define FT_VIEW_RENDER_WORLD_STATE \
@@ -53,7 +53,7 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
     ((FtRaceNeedleCommand *)(void *)g_render_command_write_cursor)
 #define FT_VIEW_FONT_HANDLE(index_) \
-    (*((long *)&(*(long *)&g_race_resource_handles[26]) + (index_)))
+    (*((int32_t *)&(*(int32_t *)&g_race_resource_handles[26]) + (index_)))
 
 
 /* Origine : 0x004408E0 FormatRaceTime. */
@@ -93,11 +93,11 @@ char *ft_app_format_race_time(double elapsed_seconds)
  *   unused_context: second slot is not read by the original routine.
  * Returns: nothing.
  */
-void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unused_context)
+void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *unused_context)
 {
-    long auxiliary_offset;
+    int32_t auxiliary_offset;
     /* Byte offset into participant storage, recaptured after callbacks. */
-    long participant_offset;
+    int32_t participant_offset;
     FtRaceCarShakeView *auxiliary;
     FtRaceSpeedTextLayout *text_view_state;
     FtRaceSpeedGaugeLayout *view_state;
@@ -105,18 +105,18 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     FtRaceCarGaugeView *car_state;
     FtRaceCarSpeedView *car_motion;
     FtSoftwareRenderParameters *render_state;
-    long participant_x;
-    long participant_y;
+    int32_t participant_x;
+    int32_t participant_y;
     /* Three-word renderer position; this caller only writes X and Y. */
-    long point[3];
+    int32_t point[3];
     /* A/B/D have dedicated homes; C reuses the finished integer scratch. */
-    long projected_a;
-    long projected_b;
-    long projected_c;
-    long projected_d;
-    long projected_e;
-    long text_x;
-    long motion_value;
+    int32_t projected_a;
+    int32_t projected_b;
+    int32_t projected_c;
+    int32_t projected_d;
+    int32_t projected_e;
+    int32_t text_x;
+    int32_t motion_value;
     char text_buffer[12];
     double scaled_angle;
     double radius_a;
@@ -140,9 +140,9 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
             participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
             participant = (FtRaceParticipant *)(void *)
                 (g_race_participant_base + participant_offset);
-            participant_x = (long)((double)participant->view_right +
+            participant_x = (int32_t)((double)participant->view_right +
                 jitter);
-            participant_y = (long)((double)participant->view_bottom +
+            participant_y = (int32_t)((double)participant->view_bottom +
                 jitter);
         } else {
             auxiliary = (FtRaceCarShakeView *)(void *)
@@ -151,9 +151,9 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
             participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
             participant = (FtRaceParticipant *)(void *)
                 (g_race_participant_base + participant_offset);
-            participant_x = (long)((double)participant->view_right +
+            participant_x = (int32_t)((double)participant->view_right +
                 jitter);
-            participant_y = (long)((double)participant->view_bottom +
+            participant_y = (int32_t)((double)participant->view_bottom +
                 jitter);
         }
     } else {
@@ -168,7 +168,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     point[0] = (view_state->dial_x + participant_x) << 8;
     point[1] = ((*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration)->dial_y + participant_y) << 8;
     ft_render_draw_software_resource(
-        *(long *)&g_race_resource_handles[3],
+        *(int32_t *)&g_race_resource_handles[3],
         point,
         0);
 
@@ -193,20 +193,20 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     radius_a = (double)view_state->needle_length;
     /* Keep the centers unrounded for all three coordinate pairs. */
     center_x = (double)(view_state->needle_center_x + participant_x);
-    projected_a = (long)(cos(scaled_angle) * radius_a + center_x);
+    projected_a = (int32_t)(cos(scaled_angle) * radius_a + center_x);
     center_y = (double)((*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration)->needle_center_y + participant_y);
-    projected_b = (long)(sin(scaled_angle) * radius_a + center_y);
+    projected_b = (int32_t)(sin(scaled_angle) * radius_a + center_y);
 
     angle_a = (*angle_value + 90.0) *
         0.017453292519943334;
     radius_b = (double)((*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration))->needle_half_width;
-    projected_c = (long)(cos(angle_a) * radius_b + center_x);
-    projected_d = (long)(sin(angle_a) * radius_b + center_y);
+    projected_c = (int32_t)(cos(angle_a) * radius_b + center_x);
+    projected_d = (int32_t)(sin(angle_a) * radius_b + center_y);
 
     /* The final pair uses radius A again, not the second pair's radius B. */
     angle_b = *angle_value * 0.017453292519943334;
-    projected_e = (long)(cos(angle_b) * radius_a + center_x);
-    text_x = (long)(sin(angle_b) * radius_a + center_y);
+    projected_e = (int32_t)(cos(angle_b) * radius_a + center_x);
+    text_x = (int32_t)(sin(angle_b) * radius_a + center_y);
 
     render_state = FT_VIEW_RENDER_WORLD_STATE;
     /* The offset and motion scratch are free here: keep both state inputs. */
@@ -225,7 +225,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     render_state->viewport_bottom = participant->view_bottom - 1;
 
     *(FtAddress32 *)(void *)motion_value = g_render_command_write_cursor;
-    *(long *)(void *)(g_world_record_pool_base + 4) = 0;
+    *(int32_t *)(void *)(g_world_record_pool_base + 4) = 0;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->opcode = 15;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->tip_x = projected_a << 8;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->tip_y = projected_b << 8;
@@ -244,12 +244,12 @@ void ft_app_update_race_hud_and_car_viewport_effects(long car_index, void *unuse
     point[0] = (view_state->cap_x + participant_x) << 8;
     point[1] = (view_state->cap_y + participant_y) << 8;
     ft_render_draw_software_resource(
-        *(long *)&g_race_resource_handles[4],
+        *(int32_t *)&g_race_resource_handles[4],
         point,
         0);
 
     car_motion = FT_VIEW_CAR_MOTION(car_index);
-    motion_value = (long)(car_motion->speed * 3.6);
+    motion_value = (int32_t)(car_motion->speed * 3.6);
     motion_value = abs(motion_value);
     sprintf(text_buffer, "%.3d", motion_value);
 

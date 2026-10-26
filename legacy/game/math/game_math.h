@@ -59,7 +59,7 @@ double ft_math_classify_sign(double value);
  * @note Jamais appelée par le jeu.
  * Origine : 0x00446350 GetIntegerSign.
  */
-long ft_math_get_long_sign(long value);
+int32_t ft_math_get_long_sign(int32_t value);
 
 /**
  * @brief Ramène un angle en degrés dans [0, 360[ par ajouts ou retraits de 360.

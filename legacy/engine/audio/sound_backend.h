@@ -11,7 +11,7 @@ struct FtSoundOutputRegions;
 struct FtSoundMixerPoolView;
 
 extern int32_t g_sound_system_state;
-extern long g_sound_disabled;
+extern int32_t g_sound_disabled;
 extern short g_sound_voice_generations[256];
 extern FtActiveSoundVoicePoolState g_audio_active_sound_voice_pool;
 /**
@@ -21,70 +21,70 @@ extern FtActiveSoundVoicePoolState g_audio_active_sound_voice_pool;
  */
 extern short g_sound_mixer_request_scale_rows;
 extern short g_sound_mixer_request_unread_value;
-extern unsigned long g_sound_mixer_request_sample_rate;
-extern unsigned long g_sound_mixer_request_sample_bits;
-extern unsigned long g_sound_mixer_request_is_stereo;
+extern uint32_t g_sound_mixer_request_sample_rate;
+extern uint32_t g_sound_mixer_request_sample_bits;
+extern uint32_t g_sound_mixer_request_is_stereo;
 extern uint32_t g_sound_mixer_request_block_frames;
-extern unsigned long g_sound_mixer_request_is_16_bit;
+extern uint32_t g_sound_mixer_request_is_16_bit;
 extern int32_t g_sound_mixer_unread_config_value;
 extern int32_t g_sound_mixer_position_divisor;
 extern unsigned char g_sound_mixer_is_stereo;
 extern int32_t g_sound_mixer_scale_row_count;
 extern uint32_t g_sound_mixer_is_16_bit;
 extern uint32_t g_sound_mixer_sample_bits;
-extern long g_sound_mixer_scratch_sample_count;
+extern int32_t g_sound_mixer_scratch_sample_count;
 extern short *g_sound_mixer_scratch_buffer_a;
 extern short *g_sound_mixer_scratch_buffer_b;
 extern short *g_sound_mixer_scratch_buffer_c;
-extern long g_sound_mixer_scratch_buffer_a_initialized;
-extern long g_sound_mixer_scratch_buffer_b_initialized;
-extern long g_sound_mixer_scratch_buffer_c_initialized;
+extern int32_t g_sound_mixer_scratch_buffer_a_initialized;
+extern int32_t g_sound_mixer_scratch_buffer_b_initialized;
+extern int32_t g_sound_mixer_scratch_buffer_c_initialized;
 extern FtAddress32 g_sound_mixer_sample_scale_table[3];
 extern FtAddress32 g_sound_mixer_workspace_allocation;
 extern FtAddress32 g_sound_mixer_auxiliary_allocation;
-extern long g_sound_output_lead_bytes;
+extern int32_t g_sound_output_lead_bytes;
 /**
  * Avance d'écriture sur la lecture, en blocs de 10 ms (premier mot de la configuration : 5 au
  * menu, 10 en course) ; ft_audio_initialize_sound_output y ajoute deux blocs. Origine : 0x005C5408.
  */
-extern unsigned long g_sound_lead_block_count;
-extern long g_sound_output_initialized;
-extern unsigned long g_sound_output_bytes_per_frame;
-extern long g_sound_output_buffer_size;
+extern uint32_t g_sound_lead_block_count;
+extern int32_t g_sound_output_initialized;
+extern uint32_t g_sound_output_bytes_per_frame;
+extern int32_t g_sound_output_buffer_size;
 /** Format de sortie négocié : fréquence (Hz). Origine : 0x005C53F0. */
-extern unsigned long g_sound_output_sample_rate;
+extern uint32_t g_sound_output_sample_rate;
 /** Format de sortie : bits par échantillon (8 ou 16). Origine : 0x005C53F4. */
-extern unsigned long g_sound_output_sample_bits;
+extern uint32_t g_sound_output_sample_bits;
 /** Format de sortie : nombre de canaux moins un (1 en stéréo). Origine : 0x005C53F8. */
-extern unsigned long g_sound_output_is_stereo;
+extern uint32_t g_sound_output_is_stereo;
 /** Trames d'un bloc de mélange de 10 ms (fréquence / 100). Origine : 0x005C53FC. */
-extern unsigned long g_sound_output_block_frames;
+extern uint32_t g_sound_output_block_frames;
 /** Format de sortie : octets par échantillon moins un (1 en 16 bits). Origine : 0x005C5400. */
-extern unsigned long g_sound_output_is_16_bit;
+extern uint32_t g_sound_output_is_16_bit;
 /** Bloc à mélanger rendu par ft_audio_lock_sound_output_regions. Origine : 0x005C5420. */
 extern struct FtSoundWriteRegions g_sound_write_regions;
 
-extern void ft_audio_build_sound_mixer_sample_scale_table(long step);
-extern long ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
-extern long ft_audio_sort_active_sound_voices(struct FtSoundMixerPoolView *mixer);
+extern void ft_audio_build_sound_mixer_sample_scale_table(int32_t step);
+extern int32_t ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
+extern int32_t ft_audio_sort_active_sound_voices(struct FtSoundMixerPoolView *mixer);
 extern void ft_audio_reset_sound_mixer_scratch_buffers(void);
-extern long ft_audio_prepare_active_sound_voices(FtAddress32 active_voices);
-extern long ft_audio_mix_active_sound_voices(FtAddress32 output, int sample_count, unsigned long sample_offset);
-extern unsigned long ft_audio_unsigned_multiply_high32(unsigned long left, unsigned long right);
+extern int32_t ft_audio_prepare_active_sound_voices(FtAddress32 active_voices);
+extern int32_t ft_audio_mix_active_sound_voices(FtAddress32 output, int sample_count, uint32_t sample_offset);
+extern uint32_t ft_audio_unsigned_multiply_high32(uint32_t left, uint32_t right);
 extern void ft_audio_mix_sound_voice_samples(FtAddress32 voice, FtAddress32 scratch, int sample_count, FtAddress32 table_address);
-extern void ft_audio_advance_sound_voice_position(unsigned long sample_step, unsigned long *position_high, unsigned long *position_low, unsigned long divisor);
+extern void ft_audio_advance_sound_voice_position(uint32_t sample_step, uint32_t *position_high, uint32_t *position_low, uint32_t divisor);
 
-long ft_audio_initialize_sound_mixer(void);
-long ft_audio_mix_active_sounds_into_output_regions(
+int32_t ft_audio_initialize_sound_mixer(void);
+int32_t ft_audio_mix_active_sounds_into_output_regions(
     struct FtSoundOutputRegions *regions,
     struct FtSoundMixerPoolView *mixer);
-long ft_audio_release_sound_mixer_allocations(void);
+int32_t ft_audio_release_sound_mixer_allocations(void);
 int ft_audio_clear_sound_output_buffer(void);
-long ft_audio_shutdown_sound_output(void);
-long ft_audio_initialize_sound_output(void);
-long ft_audio_initialize_active_sound_voice_pool(
+int32_t ft_audio_shutdown_sound_output(void);
+int32_t ft_audio_initialize_sound_output(void);
+int32_t ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool);
 struct FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void);
-long ft_audio_unlock_sound_output_buffer_and_advance_cursor(void);
+int32_t ft_audio_unlock_sound_output_buffer_and_advance_cursor(void);
 
 #endif /* FUNTRACKS_SOUND_BACKEND_H */

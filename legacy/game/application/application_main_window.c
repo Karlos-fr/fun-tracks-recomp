@@ -68,10 +68,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
 }
 
 /* Origine : 0x00412170 IdleFrameDispatch. */
-long ft_app_idle_frame_dispatch(void)
+int32_t ft_app_idle_frame_dispatch(void)
 {
-    long phase;
-    long shutdown_completed;
+    int32_t phase;
+    int32_t shutdown_completed;
 
     phase = g_application_lifecycle_phase;
     if (phase != 0) {
@@ -168,7 +168,7 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
 }
 
 /* Origine : 0x004123A0 ReadApplicationClockMilliseconds. */
-long ft_app_read_application_clock_milliseconds(void)
+int32_t ft_app_read_application_clock_milliseconds(void)
 {
     /* Recomp (étape 5) : le cumul du temps actif est fait par ft_time (harnais compris). */
     return ft_time_read_milliseconds(g_application_window_active != 0);
@@ -204,6 +204,7 @@ void ft_app_request_main_window_close(void)
 int ft_app_shutdown_graphics_and_input(void)
 {
     ft_render_shutdown_graphics_backend();
+    return ft_platform_release_direct_input();
 }
 
 
@@ -219,16 +220,16 @@ int ft_app_shutdown_graphics_and_input(void)
  */
 /* Origine : 0x00493704 g_FtObservedAbsoluteData_00493704. */
 /** Mot (1) lu par aucun code, après g_app_high_resolution_timer_available. */
-long g_app_unused_after_timer_flag = 1;
+int32_t g_app_unused_after_timer_flag = 1;
 /* Origine : 0x00493708 g_FtFullscreenGraphicsModeEnabled. */
 int32_t g_app_fullscreen_graphics_mode_enabled = 1;
 /* Origine : 0x0049370C g_FtGraphicsModeSwitchInProgress. */
-long g_graphics_mode_switch_in_progress = 0;
+int32_t g_graphics_mode_switch_in_progress = 0;
 /* Origine : 0x00493710 g_FtObservedAbsoluteData_00493710. */
 /** Mot lu par aucun code, après g_graphics_mode_switch_in_progress. */
-long g_app_unused_after_mode_switch_flag = 0;
+int32_t g_app_unused_after_mode_switch_flag = 0;
 /* Origine : 0x00493714 g_FtApplicationLifecyclePhase. */
-long g_application_lifecycle_phase = 0;
+int32_t g_application_lifecycle_phase = 0;
 /* Origine : 0x00493718 g_FtSoundWindow. */
 FtAddress32 g_sound_window = 0;
 /* Origine : 0x0049371C g_FtApplicationClockMilliseconds. */
@@ -238,15 +239,15 @@ char g_application_window_class_name[56] = "Fun Tracks";
 /* Origine : 0x00493758 g_FtApplicationWindowTitle. */
 char g_application_window_title[52] = "Fun Tracks";
 /* Origine : 0x00493790 g_FtApplicationInitializationDispatched. */
-long g_application_initialization_dispatched = 0;
+int32_t g_application_initialization_dispatched = 0;
 /* Origine : 0x00493794 g_FtApplicationShutdownCompleted. */
-long g_application_shutdown_completed = 0;
+int32_t g_application_shutdown_completed = 0;
 
 /* Origine : 0x004C5384 g_FtApplicationWindowActive. */
-long g_application_window_active;
+int32_t g_application_window_active;
 
 /* Origine : 0x004C5350 g_FtMainWindowClientRectangle. */
-long g_app_main_window_client_rectangle[4];
+int32_t g_app_main_window_client_rectangle[4];
 
 /* Origine : 0x004C5390 g_FtApplicationSubsystemsInitialized. */
-long g_application_subsystems_initialized;
+int32_t g_application_subsystems_initialized;

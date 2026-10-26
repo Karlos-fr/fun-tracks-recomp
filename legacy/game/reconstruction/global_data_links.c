@@ -52,13 +52,13 @@ extern int32_t g_scene_texel_variants_disabled;
 /** Indices de palette par bande de luminance (moins de 96, 33 à 159, 97 à 223, plus de 160),
  *  chaque liste terminée par -1. Bizarrerie d'origine : quatre tableaux contigus que la
  *  recherche de couleur parcourt d'un seul pointeur (bande × 256) ; réunis ici en un seul. */
-long g_palette_indices_by_luma_band[4][256];
+int32_t g_palette_indices_by_luma_band[4][256];
 /* Origine : 0x004BDD60 g_PaletteGreenShareByIndex. */
 /** Part du vert de chaque entrée de palette (0 à 255). */
-long g_palette_green_share_by_index[256];
+int32_t g_palette_green_share_by_index[256];
 /* Origine : 0x004BE160 g_PaletteRedShareByIndex. */
 /** Part du rouge de chaque entrée de palette (0 à 255 ; 85 pour un gris). */
-long g_palette_red_share_by_index[256];
+int32_t g_palette_red_share_by_index[256];
 
 
 /* BEGIN PORTED SCALAR CONSTANTS */
@@ -87,23 +87,23 @@ double g_race_start_countdown_time;
 
 /** Largeur de l'écran pour le lecteur de pages. */
 /* Origine : 0x004C50D0 g_FtObservedDataBlock_00404A40_004C50D0+0x0. */
-unsigned long g_menu_display_width;
+uint32_t g_menu_display_width;
 /** Hauteur de l'écran pour le lecteur de pages. */
 /* Origine : 0x004C50D4 g_FtObservedDataBlock_00404A40_004C50D0+0x4. */
-unsigned long g_menu_display_height;
+uint32_t g_menu_display_height;
 
 /** Polices du système données au lecteur de pages. */
 /* Origine : 0x004C50F8 g_FtObservedDataBlock_00404A40_004C50F8+0x0. */
 FtAddress32 g_menu_font_table;
 /** Échelle de l'affichage des pages (1 dans le jeu). */
 /* Origine : 0x004C50FC g_FtObservedDataBlock_00404A40_004C50F8+0x4. */
-unsigned long g_menu_view_scale;
+uint32_t g_menu_view_scale;
 /** Non nul : les positions des pages (sur 3200 x 2400) sont ramenées à la taille de l'écran. */
 /* Origine : 0x004C5100 g_FtObservedDataBlock_00404A40_004C50F8+0x8. */
-unsigned long g_menu_is_coordinate_scaling;
+uint32_t g_menu_is_coordinate_scaling;
 /** Non nul : une page garde son entrée choisie quand on y revient. */
 /* Origine : 0x004C5104 g_FtObservedDataBlock_00404A40_004C50F8+0xc. */
-unsigned long g_menu_is_entry_selection_kept;
+uint32_t g_menu_is_entry_selection_kept;
 
 /* Data owned by exact-only translation units in the global build. */
 
@@ -272,8 +272,6 @@ int32_t g_render_lft_font_slots[13093];
 
 typedef void (*FtRendererOpcodeHandler)(void);
 
-/* In the .data of the span assembly module (0x004BAD64). */
-extern uint8_t g_render_lookup_span_table[4];
 
 /* Storage for 0x004BE768 is owned by main_menu_runtime.c. */
 
@@ -371,7 +369,7 @@ int32_t g_race_has_smoke;
 FtAddress32 g_menu_credits_second_sprite;
 /** Image de la voiture choisie, refaite depuis g_menu_car_pictures à chaque changement de voiture. */
 /* Origine : 0x004BE848 g_FtObservedAbsoluteData_004BE844+0x4. */
-long g_menu_car_picture_sprite;
+FtAddress32 g_menu_car_picture_sprite;
 /** Contenu de baltazar/data/bilar.pic : images des voitures, 11346 octets chacune. */
 /* Origine : 0x004BE84C g_FtObservedAbsoluteData_004BE844+0x8. */
 FtAddress32 g_menu_car_pictures;
@@ -390,23 +388,23 @@ FtAddress32 g_menu_white_palette;
 FtAddress32 g_menu_last_voice;
 /** Mis à 1 en partie réseau quand le second joueur n'est pas prêt, -1 à l'initialisation. Bizarrerie d'origine : jamais lu. */
 /* Origine : 0x004BE588 g_FtObservedAbsoluteData_004BE578+0x10. */
-long g_menu_network_ready_state;
+int32_t g_menu_network_ready_state;
 
 
 
 
 /** Premier son de la voix du menu ; sa voix est coupée quand le minuteur de voix s'achève. */
 /* Origine : 0x004BE8B0 g_FtObservedAbsoluteData_004BE8B0+0x0. */
-long g_menu_voice_first_handle;
+int32_t g_menu_voice_first_handle;
 /** Second son de la voix du menu, coupé avec le premier. */
 /* Origine : 0x004BE8B4 g_FtObservedAbsoluteData_004BE8B0+0x4. */
-long g_menu_voice_second_handle;
+int32_t g_menu_voice_second_handle;
 /** Image hors écran du menu (64321 octets) où se composent les pages avant l'affichage. */
 /* Origine : 0x004BE8B8 g_FtObservedAbsoluteData_004BE8B0+0x8. */
 FtAddress32 g_menu_back_buffer;
 /** Dernier volume CD appliqué par le menu (-99 au départ : aucun) ; le volume réel vaut ce niveau fois 25,5. */
 /* Origine : 0x004BE8BC g_FtObservedAbsoluteData_004BE8B0+0xc. */
-long g_menu_applied_cd_volume;
+int32_t g_menu_applied_cd_volume;
 
 /* Origine : 0x00553300 g_FtObservedAbsoluteData_00553300. */
 int32_t g_race_wheel_offsets_z[44];
@@ -426,10 +424,10 @@ FtAddress32 g_race_signs_picture;
 double g_menu_intro_frame_time;
 /** Images passées sur la page courante du menu ; à la première, l'entrée et la sélection du menu sont remises à zéro. */
 /* Origine : 0x004BE568 g_FtObservedAbsoluteData_004BE560+0x8. */
-long g_menu_page_entry_frame_count;
+int32_t g_menu_page_entry_frame_count;
 /** Image courante de l'animation d'introduction (0 à 6). */
 /* Origine : 0x004BE56C g_FtObservedAbsoluteData_004BE560+0xc. */
-long g_menu_intro_frame_index;
+int32_t g_menu_intro_frame_index;
 
 
 /* Origine : 0x005531D0 g_FtObservedAbsoluteData_005531D0. */
@@ -445,7 +443,7 @@ FtAddress32 g_race_car_name_objects;
 
 /* Mode 7 output flag (0, 1 or 2), set by the race frame and the car input. */
 /* Origine : 0x00527F70 g_FtMode7OutputFlag. */
-long g_game_mode7_output_flag;
+int32_t g_game_mode7_output_flag;
 
 /* SHD level buffer, aligned on 64 KB by ft_app_load_level_data_bundle. */
 /* Origine : 0x00527F74 g_FtLevelShdAlignedAllocation. */
@@ -453,7 +451,7 @@ FtAddress32 g_level_shd_aligned_allocation;
 
 /* Palette mode read from the track configuration. */
 /* Origine : 0x00527F78 g_FtPaletteMode. */
-long g_race_is_mip_mapping_enabled;
+int32_t g_race_is_mip_mapping_enabled;
 
 /* Origine : 0x00563C64 g_FtObservedAbsoluteData_00563C64. */
 int32_t g_race_unread_reset_value;
@@ -478,7 +476,7 @@ int32_t g_race_hud_sequence_state;
 double g_menu_preview_phase;
 /** Taille de baltazar/data/menucar.msh. */
 /* Origine : 0x004BF578 g_FtObservedAbsoluteData_004BF570+0x8. */
-long g_menu_car_mesh_file_size;
+int32_t g_menu_car_mesh_file_size;
 
 /* Origine : 0x005D4D44 g_FtObservedAbsoluteData_005D4D44. */
 int32_t g_game_unused_bss_tail[3];
@@ -534,7 +532,7 @@ FtSpriteDescriptor g_menu_resource_descriptor;
 /* Size of baltazar\data\menucar.plc (menu_canada_resources.c). It was only
  * reachable through the former 0x004BE748[20] block, which overlapped it. */
 /* Origine : 0x004BE758 g_FtMenuCarPlacementFileSize. */
-long g_menu_car_placement_file_size;
+int32_t g_menu_car_placement_file_size;
 
 
 /* Origine : 0x0054F9A0 g_FtObservedAbsoluteData_0054F9A0. */
@@ -586,7 +584,7 @@ FtAddress32 g_menu_car_select_sprite;
 
 /** Mis à 1 quand la page ou l'entrée choisie du menu change, remis à 0 à chaque image sauf la première. */
 /* Origine : 0x004C5336 g_FtObservedAbsoluteData_004C5336+0x0. */
-long g_menu_is_page_changed;
+int32_t g_menu_is_page_changed;
 
 /* Origine : 0x00552F18 g_FtObservedAbsoluteData_00552F18. */
 int32_t g_race_session_stage;
@@ -597,7 +595,7 @@ int32_t g_race_session_stage;
 
 /* Mode 7 confirmation enabled (0 or 1), set by the race menus. */
 /* Origine : 0x00563D68 g_FtMode7ConfirmEnabled. */
-long g_game_mode7_confirm_enabled;
+int32_t g_game_mode7_confirm_enabled;
 
 /* Origine : 0x00563D94 g_FtObservedAbsoluteData_00563D94. */
 FtAddress32 g_race_panel_layout;
@@ -610,7 +608,7 @@ int32_t g_race_next_track_index;
 
 /** Mis à 1 quand une commande arrive sur la page de choix de ressource, 0 à l'initialisation. Bizarrerie d'origine : jamais lu. */
 /* Origine : 0x004BE6D8 g_FtObservedAbsoluteData_004BE6D8+0x0. */
-long g_menu_resource_page_command_seen;
+int32_t g_menu_resource_page_command_seen;
 
 
 /* Origine : 0x00527F20 g_FtObservedAbsoluteData_00527F20. */
@@ -630,7 +628,7 @@ int32_t g_race_panel_picture_pitch;
 
 /* Origine : 0x00563CF4 g_FtObservedAbsoluteData_00563CF4. */
 /** Phase de la météo (objets de pluie et d'éclair). */
-long g_sim_weather_phase;
+int32_t g_sim_weather_phase;
 
 /* Origine : 0x0058C8A8 g_FtObservedAbsoluteData_0058C8A8. */
 int32_t g_race_ghost_car_sound_handle;
@@ -665,21 +663,21 @@ extern void _fptrap(void);
  * place it in their own .bss); file of origin not proven. */
 /* src/game/application/menu_canada_resources.cpp */
 /* Origine : 0x004BE734 g_FtObservedAbsoluteData_004BE734. */
-long g_menu_script_file_size;
+int32_t g_menu_script_file_size;
 /* Origine : 0x004BE814 g_FtObservedAbsoluteData_004BE814. */
-long g_menu_car_texture_size;
+int32_t g_menu_car_texture_size;
 /* src/game/renderer/update_frontend_sequence_frame.cpp */
 /* Origine : 0x004BE590 g_FtMenuSoundOutputLevel. */
-long g_menu_sound_output_level;
+int32_t g_menu_sound_output_level;
 /** Mis à 1 sur la page des voitures quand les deux joueurs sont prêts. Bizarrerie d'origine : jamais lu. */
 /* Origine : 0x004BE594 g_FtObservedAbsoluteData_004BE594+0x0. */
-long g_menu_local_ready_state;
+int32_t g_menu_local_ready_state;
 /** Temps des crédits ; à partir de 1080, une phase de crédits dure 168. */
 /* Origine : 0x004BE598 g_FtObservedAbsoluteData_004BE594+0x4. */
 double g_menu_credits_time;
 /** Résultat du frontend rendu chaque image : 1 rester dans les menus, 2 lancer la course, 3 quitter le jeu. */
 /* Origine : 0x004BE5A0 g_FtObservedAbsoluteData_004BE594+0xc. */
-long g_menu_frontend_result;
+int32_t g_menu_frontend_result;
 /** Temps de la vague d'entrée dans la scène du menu (0 : aucune) ; elle dure 28,8 unités. */
 /* Origine : 0x004BE5A8 g_FtObservedAbsoluteData_004BE5A8+0x0. */
 double g_menu_ripple_in_time;
@@ -692,7 +690,7 @@ FtCdpDecoder g_menu_intro_decoder;
 /* Origine : 0x004BE5E0 g_FtObservedAbsoluteData_004BE5E0. */
 FtMenuPadAxisLatches g_menu_pad_axis_latches;
 /* Origine : 0x004BE5F0 g_FtMenuSoundAvailable. */
-long g_menu_sound_available;
+int32_t g_menu_sound_available;
 /** Contenu de baltazar/data/menucar.msh (voitures du menu), alloué au chargement des menus. */
 /* Origine : 0x004BE5F4 g_FtObservedAbsoluteData_004BE5F4+0x0. */
 FtAddress32 g_menu_car_mesh_file;
@@ -701,29 +699,29 @@ FtAddress32 g_menu_car_mesh_file;
 FtAddress32 g_menu_script_file;
 /** Sens du dernier changement de voiture dans le carrousel : -1 vers la gauche, 1 vers la droite. */
 /* Origine : 0x004BE5FC g_FtObservedAbsoluteData_004BE5F4+0x8. */
-long g_menu_car_carousel_direction;
+int32_t g_menu_car_carousel_direction;
 /** Non nul : la mise à jour du frontend s'arrête aussitôt. Le jeu ne fait que le remettre à 0 à l'initialisation des menus. */
 /* Origine : 0x004BE600 g_FtObservedAbsoluteData_004BE5F4+0xc. */
-long g_menu_skip_frontend_update;
+int32_t g_menu_skip_frontend_update;
 /** Contenu de baltazar/data/menucar.plc : placements des voitures du menu. */
 /* Origine : 0x004BE604 g_FtObservedAbsoluteData_004BE5F4+0x10. */
 FtAddress32 g_menu_car_placement_file;
 /** Temps cumulé (27 par image) avant de vérifier que la piste CD joue encore ; vérifiée au-delà de 2000. */
 /* Origine : 0x004BE608 g_FtObservedAbsoluteData_004BE5F4+0x14. */
-long g_menu_cd_check_timer;
+int32_t g_menu_cd_check_timer;
 /** Langue des textes de menu (0 anglais à 5 français), indice des banques de textes. */
 /* Origine : 0x004BE60C g_FtObservedAbsoluteData_004BE5F4+0x18. */
-long g_menu_language_index;
+int32_t g_menu_language_index;
 /* Origine : 0x004BE62C g_FtObservedAbsoluteData_004BE62C. */
 int32_t g_menu_applied_cd_track_setting;
 /** Choix à rendre à la page du rôle réseau après un changement de mode graphique en partie réseau (1 ou 2 : entrée choisie plus un ; 0 : rien). */
 /* Origine : 0x004BE634 g_FtObservedAbsoluteData_004BE634+0x0. */
-long g_menu_pending_network_role_selection;
+int32_t g_menu_pending_network_role_selection;
 /** Allocation de baltazar/data/menucar.tex agrandie de 64 Ko ; les textures sont placées à l'adresse alignée sur 64 Ko qu'elle contient. */
 /* Origine : 0x004BE658 g_FtObservedAbsoluteData_004BE658+0x0. */
 FtAddress32 g_menu_car_texture_allocation;
 /* Origine : 0x004BE65C g_FtSkipDisplayModePrepassOnce. */
-long g_game_skip_display_mode_prepass_once;
+int32_t g_game_skip_display_mode_prepass_once;
 /* Origine : 0x004BE72C g_FtObservedAbsoluteData_004BE72C. */
 int32_t g_menu_frame_count;
 /* Origine : 0x004BE818 g_FtMainRenderStateAddress. */
@@ -736,7 +734,7 @@ FtAddress32 g_menu_track_sprites;
 FtAddress32 g_menu_credits_first_sprite;
 /** Non nul une fois fun_win.btz écrit en sortie de frontend ; le frontend s'arrête alors. */
 /* Origine : 0x004BE828 g_FtObservedAbsoluteData_004BE820+0x8. */
-long g_menu_is_settings_saved;
+int32_t g_menu_is_settings_saved;
 /* Origine : 0x004BE830 g_FtObservedAbsoluteData_004BE830. */
 FtMenuPadButtonLatches g_menu_pad_button_latches;
 /* Origine : 0x004BE86C g_FtObservedAbsoluteData_004BE86C. */
@@ -745,10 +743,10 @@ FtMenuColorTable g_menu_color_table;
 int32_t g_gfx_is_sound_queue_enabled;
 /** Pas d'horloge traité dans la boucle de mise à jour du frontend (0 jusqu'au temps écoulé de l'image). */
 /* Origine : 0x004BE878 g_FtObservedAbsoluteData_004BE878+0x0. */
-long g_menu_frame_tick;
+int32_t g_menu_frame_tick;
 /** Avance de l'animation de rotation de l'image de voiture (0 : immobile) ; l'échelle vaut 1 - 0,00625 fois ce temps. */
 /* Origine : 0x004BE87C g_FtObservedAbsoluteData_004BE878+0x4. */
-long g_menu_car_spin_time;
+int32_t g_menu_car_spin_time;
 /** Contenu des six animations CDP d'introduction, joués l'un après l'autre. */
 /* Origine : 0x004BE880 g_FtObservedAbsoluteData_004BE878+0x8. */
 FtAddress32 g_menu_intro_videos[6];
@@ -764,22 +762,22 @@ double g_frame_delta_time;
 FtAddress32 g_menu_ign_logo_picture;
 /** Mis à 1 à la fin du chargement des menus. Bizarrerie d'origine : jamais lu. */
 /* Origine : 0x004BF550 g_FtObservedAbsoluteData_004BF550+0x0. */
-long g_menu_is_loaded;
+int32_t g_menu_is_loaded;
 /** Non nul : la vignette de piste est à refaire à la prochaine image des pages de piste. */
 /* Origine : 0x004BF554 g_FtObservedAbsoluteData_004BF550+0x4. */
-long g_menu_is_track_picture_dirty;
+int32_t g_menu_is_track_picture_dirty;
 /** Image du titre tirée des graphismes système, affichée en (54, 2). */
 /* Origine : 0x004BF558 g_FtObservedAbsoluteData_004BF550+0x8. */
 FtAddress32 g_menu_title_sprite;
 /** Vignette de la piste choisie (tirée de g_menu_track_sprites), affichée en (251, 136). */
 /* Origine : 0x004BF55C g_FtObservedAbsoluteData_004BF550+0xc. */
-long g_menu_track_picture_sprite;
+FtAddress32 g_menu_track_picture_sprite;
 /** Contenu de baltazar/data/car_sel.pic. */
 /* Origine : 0x004BF560 g_FtObservedAbsoluteData_004BF550+0x10. */
 FtAddress32 g_menu_car_select_pictures;
 /** Non nul quand la touche saisie est déjà prise par une autre commande : le menu affiche son avertissement. */
 /* Origine : 0x004BF564 g_FtObservedAbsoluteData_004BF550+0x14. */
-long g_menu_is_key_conflict_shown;
+int32_t g_menu_is_key_conflict_shown;
 /* src/game/application/script_player_runtime.cpp */
 /** Part du pas courant à jouer : 1 pour un pas entier, la fraction restante pour le dernier. */
 /* Origine : 0x004C4E48 g_FtObservedAbsoluteData_004C4E48+0x0. */
@@ -807,17 +805,17 @@ FtAddress32 g_menu_screens;
 FtAddress32 g_menu_transitions;
 /** Nombre de pages de la table des transitions (25). */
 /* Origine : 0x004C50F0 g_FtObservedDataBlock_00404A40_004C50E4+0xc. */
-unsigned long g_menu_transition_count;
+uint32_t g_menu_transition_count;
 /* Origine : 0x004C50F4 g_FtSoundQueueEnabledByOffset4C50F4. */
 int32_t g_menu_sound_queue_flag_address;
 /* Origine : 0x004C510C g_FtObservedAbsoluteData_004C510C. */
-long g_menu_transition_index;
+int32_t g_menu_transition_index;
 /** Description d'image du lecteur de pages (images des entrées de page). */
 /* Origine : 0x004C5110 g_FtObservedDescriptorBlock_004C5110. */
 FtSpriteDescriptor g_menu_page_sprite_descriptor;
 /** Pas courant du lecteur de script dans l'image (0 jusqu'au temps écoulé). */
 /* Origine : 0x004C5138 g_FtObservedAbsoluteData_004C5138+0x0. */
-long g_menu_script_step_index;
+int32_t g_menu_script_step_index;
 /** Temps écoulé de l'image pour le lecteur de script des menus ; il joue un pas par unité entière. */
 /* Origine : 0x004C5180 g_FtObservedAbsoluteData_004C5180+0x0. */
 double g_menu_script_frame_delta;

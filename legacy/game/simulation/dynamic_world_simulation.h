@@ -61,7 +61,7 @@ extern double sin(double value);
 
 extern double sqrt(double value);
 
-extern long ft_sim_get_float_sign(float value);
+extern int32_t ft_sim_get_float_sign(float value);
 
 /* compute collision object orientation response views. */
 
@@ -87,7 +87,7 @@ typedef struct FtCollisionContactSnapshot29A40 {
     float magnitude_30;
 } FtCollisionContactSnapshot29A40;
 #pragma pack(pop)
-extern long g_sim_collision_object_count;
+extern int32_t g_sim_collision_object_count;
 extern int32_t g_sim_active_car_count;
 extern FtAddress32 g_car_state_base;
 extern FtAddress32 g_car_motion_base;
@@ -95,11 +95,9 @@ extern FtAddress32 g_sim_level_object_transforms;
 /* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
  * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
 extern float g_sim_collision_overlap_quads[16];
-extern long g_sim_dynamic_effect_request[25];
+extern int32_t g_sim_dynamic_effect_request[25];
 
 
-extern long *ft_sim_probe_track_contact(long coordinate_a,
-    long coordinate_b, long coordinate_c);
 #define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
 #define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 0x484c
 #define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 0x1d0
@@ -107,7 +105,7 @@ extern long *ft_sim_probe_track_contact(long coordinate_a,
 #define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
 #define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_car_motion_base)
 #define FT_UPDATE_COLLISION_OBJECT_SPATIAL_29A40 ((unsigned char *)g_sim_level_object_transforms)
-#define FT_UPDATE_COLLISION_OBJECT_L(ptr, off) (*(long *)(void *)((unsigned char *)(ptr) + (off)))
+#define FT_UPDATE_COLLISION_OBJECT_L(ptr, off) (*(int32_t *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_F(ptr, off) (*(float *)(void *)((unsigned char *)(ptr) + (off)))
 #define FT_UPDATE_COLLISION_OBJECT_D(ptr, off) (*(double *)(void *)((unsigned char *)(ptr) + (off)))
 
@@ -127,17 +125,17 @@ typedef struct FtCollisionVectorPair {
 /* Début d'un FtAnimatedObjectTransform, vu par les sons des objets (seuls x et z sont lus). */
 typedef struct FtWorldObjectSoundPosition {
     FtAddress32 spatial_object;   /* 0x00 */
-    long position_x;              /* 0x04 */
-    long position_y;              /* 0x08 */
-    long position_z;              /* 0x0C */
+    int32_t position_x;              /* 0x04 */
+    int32_t position_y;              /* 0x08 */
+    int32_t position_z;              /* 0x0C */
 } FtWorldObjectSoundPosition;
 
 
-extern long g_sim_world_object_sound_count;
+extern int32_t g_sim_world_object_sound_count;
 extern FtAddress32 g_sim_level_pos_entries;
 extern int32_t g_race_is_two_players;
 extern int32_t g_app_selected_track_index;
-extern long g_sim_trackside_camera_index;
+extern int32_t g_sim_trackside_camera_index;
 extern int32_t g_app_observed_car_index;
 /* This declaration order preserves the value-first x87 comparison in
  * ft_sim_insert_dynamic_world_object with MSVC 4.2. */
@@ -165,29 +163,29 @@ enum FtWorldObjectSoundVoicesLayout {
 #define FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE sizeof(FtSimCar)
 
 /* update dynamic object emitters views. */
-extern long g_sim_world_object_kind_count;
-extern long g_race_game_mode;
-extern long g_sim_car_surface_effect_frames[36];
-extern unsigned long g_app_active_car_particle_resource_grid[36];
+extern int32_t g_sim_world_object_kind_count;
+extern int32_t g_race_game_mode;
+extern int32_t g_sim_car_surface_effect_frames[36];
+extern uint32_t g_app_active_car_particle_resource_grid[36];
 
 
 typedef struct FtDynamicEmitterRecord {
-    long object_index;            /* 0 */
-    long type;                    /* 4 */
-    long counter;                 /* 8 */
+    int32_t object_index;            /* 0 */
+    int32_t type;                    /* 4 */
+    int32_t counter;                 /* 8 */
 } FtDynamicEmitterRecord;
 
 
 /* Même disposition que FtAnimatedObjectTransform (common/world/world.h). */
 typedef struct FtEmitterTransform {
     FtAddress32 spatial_object;   /* 0 */
-    long x;                       /* 4 */
-    long y;                       /* 8 */
-    long z;                       /* 12 */
-    long angle_x;                 /* 16 */
-    long angle_y;                 /* 20 */
-    long angle_z;                 /* 24 */
-    long movement_mode;           /* 28 */
+    int32_t x;                       /* 4 */
+    int32_t y;                       /* 8 */
+    int32_t z;                       /* 12 */
+    int32_t angle_x;                 /* 16 */
+    int32_t angle_y;                 /* 20 */
+    int32_t angle_z;                 /* 24 */
+    int32_t movement_mode;           /* 28 */
 } FtEmitterTransform;
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE ((unsigned char *)(uintptr_t)g_race_world_object_kind_table)
 #define FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD ((FtDynamicEmitterRecord *)(void *)(FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_BASE + table_offset))
@@ -211,13 +209,13 @@ extern int32_t g_app_active_race_participant_index;
 extern FtAddress32 g_race_participant_base;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
 extern int32_t g_car_effect_state_configuration[68];
-extern long g_sim_skid_mark_next_index;
+extern int32_t g_sim_skid_mark_next_index;
 extern FtAddress32 g_sim_skid_mark_spatial_slots;
 extern unsigned char g_sim_skid_mark_geometry[];
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(long *)((unsigned char *)(p) + (o)))
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(int32_t *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_D42BC(p, o) (*(double *)((unsigned char *)(p) + (o)))
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((long *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((int32_t *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC ((unsigned char *)g_sim_skid_mark_spatial_slots +     g_sim_skid_mark_next_index * 32)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC g_race_has_skid_marks
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])
@@ -232,22 +230,22 @@ enum FtSimSpriteSlotStrides {
 };
 #pragma pack(push, 4)
 typedef struct FtTransparentSpriteAnimationFrame {
-    long value_00;
-    long value_04;
-    long value_08;
-    long value_0c;
+    int32_t value_00;
+    int32_t value_04;
+    int32_t value_08;
+    int32_t value_0c;
 } FtTransparentSpriteAnimationFrame;
 
 
 typedef struct FtDynamicWorldOwnerSlotPartial {
     FtAddress32 spatial_object_00;
-    long position_x_04;
-    long position_y_08;
-    long position_z_0c;
-    long orientation_x_10;
-    long orientation_y_14;
-    long orientation_z_18;
-    long linked_1c;
+    int32_t position_x_04;
+    int32_t position_y_08;
+    int32_t position_z_0c;
+    int32_t orientation_x_10;
+    int32_t orientation_y_14;
+    int32_t orientation_z_18;
+    int32_t linked_1c;
 } FtDynamicWorldOwnerSlotPartial;
 
 
@@ -257,20 +255,20 @@ typedef struct FtDynamicWorldOwnerSlotPartial {
  * de l'image courante et la taille à l'écran.
  */
 typedef struct FtSimSpriteMesh {
-    long vertex_count_00;        /**< +0x00, 1. */
-    long polygon_count_04;       /**< +0x04, 1. */
-    long vertex_x;               /**< +0x08, sommet relatif à l'objet (vertex_x de FtSimSpriteParticle). */
-    long vertex_y;               /**< +0x0C */
-    long vertex_z;               /**< +0x10 */
-    long polygon_type_14;        /**< +0x14, 7 : sprite. */
-    long polygon_vertex_index;   /**< +0x18, sommet de la face (0). */
-    long frame_value_0_1c;       /**< +0x1C, rectangle de texture de l'image courante (x 256). */
-    long frame_value_1_20;       /**< +0x20 */
-    long frame_value_2_24;       /**< +0x24 */
-    long frame_value_3_28;       /**< +0x28 */
-    long polygon_reserved;       /**< +0x2C, toujours écrit à 0. */
-    long width_30;               /**< +0x30, largeur à l'écran. */
-    long height_34;              /**< +0x34, hauteur à l'écran. */
+    int32_t vertex_count_00;        /**< +0x00, 1. */
+    int32_t polygon_count_04;       /**< +0x04, 1. */
+    int32_t vertex_x;               /**< +0x08, sommet relatif à l'objet (vertex_x de FtSimSpriteParticle). */
+    int32_t vertex_y;               /**< +0x0C */
+    int32_t vertex_z;               /**< +0x10 */
+    int32_t polygon_type_14;        /**< +0x14, 7 : sprite. */
+    int32_t polygon_vertex_index;   /**< +0x18, sommet de la face (0). */
+    int32_t frame_value_0_1c;       /**< +0x1C, rectangle de texture de l'image courante (x 256). */
+    int32_t frame_value_1_20;       /**< +0x20 */
+    int32_t frame_value_2_24;       /**< +0x24 */
+    int32_t frame_value_3_28;       /**< +0x28 */
+    int32_t polygon_reserved;       /**< +0x2C, toujours écrit à 0. */
+    int32_t width_30;               /**< +0x30, largeur à l'écran. */
+    int32_t height_34;              /**< +0x34, hauteur à l'écran. */
     unsigned char unused_slot_tail[FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x38];
 } FtSimSpriteMesh;
 #pragma pack(pop)
@@ -279,19 +277,19 @@ typedef struct FtSimSpriteMesh {
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
 extern FtAddress32 g_sim_dynamic_world_owner_slots;
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern FtAddress32 g_ghost_object_transforms;
-extern long g_race_view_width_scale;
+extern int32_t g_race_view_width_scale;
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS ((FtSimSpriteMesh *)g_dynamic_world_object_bounds_storage)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_BASE ((FtDynamicWorldOwnerSlotPartial *)g_sim_dynamic_world_owner_slots)
 #define FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_WIDTH_SCALE g_race_view_width_scale
@@ -375,44 +373,44 @@ enum FtPlotObjectLayout {
 };
 #pragma pack(push, 4)
 typedef struct FtPlotMoveState {
-    long type_00;
-    long position_x_04;
-    long position_y_08;
-    long position_z_0c;
-    long velocity_x_10;
-    long velocity_y_14;
-    long velocity_z_18;
-    long horizontal_damping_1c;
-    long vertical_acceleration_20;
-    long angle_24;
-    long angular_velocity_28;
-    long shape_variant_2c;
-    long age_30;
-    long lifetime_34;
+    int32_t type_00;
+    int32_t position_x_04;
+    int32_t position_y_08;
+    int32_t position_z_0c;
+    int32_t velocity_x_10;
+    int32_t velocity_y_14;
+    int32_t velocity_z_18;
+    int32_t horizontal_damping_1c;
+    int32_t vertical_acceleration_20;
+    int32_t angle_24;
+    int32_t angular_velocity_28;
+    int32_t shape_variant_2c;
+    int32_t age_30;
+    int32_t lifetime_34;
 } FtPlotMoveState;
 
 
 typedef struct FtPlotObjectDynamicWorldOwnerSlotPartial {
     FtAddress32 spatial_object_00;
-    long position_x_04;
-    long position_y_08;
-    long position_z_0c;
-    long angle_x_10;
-    long angle_y_14;
-    long angle_z_18;
-    long angle_1c;
+    int32_t position_x_04;
+    int32_t position_y_08;
+    int32_t position_z_0c;
+    int32_t angle_x_10;
+    int32_t angle_y_14;
+    int32_t angle_z_18;
+    int32_t angle_1c;
 } FtPlotObjectDynamicWorldOwnerSlotPartial;
 
 
 typedef struct FtPlotBoundsRecordPartial {
-    long vertex_count_00;
-    long polygon_count_04;
-    long vertex_x_08;
-    long vertex_y_0c;
-    long vertex_z_10;
-    long polygon_field_14;
-    long polygon_field_18;
-    long polygon_field_1c;
+    int32_t vertex_count_00;
+    int32_t polygon_count_04;
+    int32_t vertex_x_08;
+    int32_t vertex_y_0c;
+    int32_t vertex_z_10;
+    int32_t polygon_field_14;
+    int32_t polygon_field_18;
+    int32_t polygon_field_1c;
     unsigned char tail[FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x20]; /* Non lu par ces routines. */
 } FtPlotBoundsRecordPartial;
 #pragma pack(pop)
@@ -431,68 +429,68 @@ enum FtSuperPlotObjectLayout {
 };
 #pragma pack(push, 4)
 typedef struct FtSuperPlotMoveState {
-    long type_00;
-    long position_x_04;
-    long position_y_08;
-    long position_z_0c;
-    long velocity_x_10;
-    long velocity_y_14;
-    long velocity_z_18;
-    long horizontal_damping_1c;
-    long vertical_acceleration_20;
-    long angle_24;
-    long angular_velocity_28;
-    long shape_variant_2c;
-    long orientation_x_30;
-    long orientation_y_34;
-    long orientation_z_38;
-    long orientation_velocity_x_3c;
-    long orientation_velocity_y_40;
-    long orientation_velocity_z_44;
-    long age_48;
-    long lifetime_4c;
+    int32_t type_00;
+    int32_t position_x_04;
+    int32_t position_y_08;
+    int32_t position_z_0c;
+    int32_t velocity_x_10;
+    int32_t velocity_y_14;
+    int32_t velocity_z_18;
+    int32_t horizontal_damping_1c;
+    int32_t vertical_acceleration_20;
+    int32_t angle_24;
+    int32_t angular_velocity_28;
+    int32_t shape_variant_2c;
+    int32_t orientation_x_30;
+    int32_t orientation_y_34;
+    int32_t orientation_z_38;
+    int32_t orientation_velocity_x_3c;
+    int32_t orientation_velocity_y_40;
+    int32_t orientation_velocity_z_44;
+    int32_t age_48;
+    int32_t lifetime_4c;
 } FtSuperPlotMoveState;
 
 
 typedef struct FtSuperPlotObjectDynamicWorldOwnerSlotPartial {
     FtAddress32 spatial_object_00;
-    long position_x_04;
-    long position_y_08;
-    long position_z_0c;
-    long orientation_x_10;
-    long orientation_y_14;
-    long orientation_z_18;
-    long angle_1c;
+    int32_t position_x_04;
+    int32_t position_y_08;
+    int32_t position_z_0c;
+    int32_t orientation_x_10;
+    int32_t orientation_y_14;
+    int32_t orientation_z_18;
+    int32_t angle_1c;
 } FtSuperPlotObjectDynamicWorldOwnerSlotPartial;
 
 
 typedef struct FtSuperPlotBoundsRecordPartial {
-    long vertex_count_00;
-    long polygon_count_04;
-    long vertex_0_x_08;
-    long vertex_0_y_0c;
-    long vertex_0_z_10;
-    long vertex_1_x_14;
-    long vertex_1_y_18;
-    long vertex_1_z_1c;
-    long vertex_2_x_20;
-    long vertex_2_y_24;
-    long vertex_2_z_28;
-    long vertex_3_x_2c;
-    long vertex_3_y_30;
-    long vertex_3_z_34;
-    long polygon_0_variant_38;
-    long polygon_0_index_3c;
-    long polygon_0_angle_40;
-    long polygon_1_variant_44;
-    long polygon_1_index_48;
-    long polygon_1_angle_4c;
-    long polygon_2_variant_50;
-    long polygon_2_index_54;
-    long polygon_2_angle_58;
-    long polygon_3_variant_5c;
-    long polygon_3_index_60;
-    long polygon_3_angle_64;
+    int32_t vertex_count_00;
+    int32_t polygon_count_04;
+    int32_t vertex_0_x_08;
+    int32_t vertex_0_y_0c;
+    int32_t vertex_0_z_10;
+    int32_t vertex_1_x_14;
+    int32_t vertex_1_y_18;
+    int32_t vertex_1_z_1c;
+    int32_t vertex_2_x_20;
+    int32_t vertex_2_y_24;
+    int32_t vertex_2_z_28;
+    int32_t vertex_3_x_2c;
+    int32_t vertex_3_y_30;
+    int32_t vertex_3_z_34;
+    int32_t polygon_0_variant_38;
+    int32_t polygon_0_index_3c;
+    int32_t polygon_0_angle_40;
+    int32_t polygon_1_variant_44;
+    int32_t polygon_1_index_48;
+    int32_t polygon_1_angle_4c;
+    int32_t polygon_2_variant_50;
+    int32_t polygon_2_index_54;
+    int32_t polygon_2_angle_58;
+    int32_t polygon_3_variant_5c;
+    int32_t polygon_3_index_60;
+    int32_t polygon_3_angle_64;
     unsigned char tail[FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x68]; /* Non lu par ces routines. */
 } FtSuperPlotBoundsRecordPartial;
 #pragma pack(pop)
@@ -506,17 +504,17 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 /* update dynamic world object type3 views. */
 extern FtAddress32 g_car_world_object_base;
 extern FtAddress32 g_race_car_object_transforms;
-extern long g_keyboard_cheat_toggle_flags[28];
+extern int32_t g_keyboard_cheat_toggle_flags[10];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
 extern FtAddress32 g_sim_car_camera_base;
 extern int32_t g_sim_track_segment_count;
 extern FtAddress32 g_sim_level_placements;
 extern FtAddress32 g_level_mesh_data;
 #pragma pack(push, 4)
-typedef union FtType3DoubleWords { double value; long words[2]; } FtType3DoubleWords;
+typedef union FtType3DoubleWords { double value; int32_t words[2]; } FtType3DoubleWords;
 
 typedef struct FtType3WorldObjectPartial {
-    long type, x, y, z, car_index, phase, lifetime, flag;
+    int32_t type, x, y, z, car_index, phase, lifetime, flag;
 } FtType3WorldObjectPartial;
 
 #pragma pack(pop)
@@ -524,7 +522,7 @@ typedef struct FtType3WorldObjectPartial {
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_OWNER_EXTRA (*(FtAddress32 *)(void *)&g_race_car_body_transforms)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
 
@@ -634,10 +632,10 @@ extern FtAddress32 g_level_color_file_buffer;
 /* update dynamic world object type7 views. */
 
 #pragma pack(push, 4)
-typedef union FtType7DoubleWords { double value; long words[2]; } FtType7DoubleWords;
+typedef union FtType7DoubleWords { double value; int32_t words[2]; } FtType7DoubleWords;
 
 typedef struct FtType7WorldObjectPartial {
-    long type, x, y, z, car_index, phase, lifetime;
+    int32_t type, x, y, z, car_index, phase, lifetime;
 } FtType7WorldObjectPartial;
 
 #pragma pack(pop)
@@ -645,7 +643,7 @@ typedef struct FtType7WorldObjectPartial {
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_OWNER_EXTRA (*(FtAddress32 *)(void *)&g_race_car_body_transforms)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
 
@@ -682,76 +680,76 @@ enum FtDeferredDynamicWorldObjectLayout {
 };
 #pragma pack(push, 4)
 typedef struct FtAnimatedMeshFrame {
-    long value_00;
-    long value_04;
-    long value_08;
-    long value_0c;
+    int32_t value_00;
+    int32_t value_04;
+    int32_t value_08;
+    int32_t value_0c;
 } FtAnimatedMeshFrame;
 
 
 typedef struct FtDynamicMeshMoveState {
-    long type_00;
-    long vertex_0_x_04;
-    long vertex_0_y_08;
-    long vertex_0_z_0c;
-    long vertex_1_x_10;
-    long vertex_1_y_14;
-    long vertex_1_z_18;
-    long vertex_2_x_1c;
-    long vertex_2_y_20;
-    long vertex_2_z_24;
-    long vertex_3_x_28;
-    long vertex_3_y_2c;
-    long vertex_3_z_30;
+    int32_t type_00;
+    int32_t vertex_0_x_04;
+    int32_t vertex_0_y_08;
+    int32_t vertex_0_z_0c;
+    int32_t vertex_1_x_10;
+    int32_t vertex_1_y_14;
+    int32_t vertex_1_z_18;
+    int32_t vertex_2_x_1c;
+    int32_t vertex_2_y_20;
+    int32_t vertex_2_z_24;
+    int32_t vertex_3_x_28;
+    int32_t vertex_3_y_2c;
+    int32_t vertex_3_z_30;
     FtAddress32 animation_frames_34;
-    long mesh_field_38;
-    long position_x_3c;
-    long position_y_40;
-    long position_z_44;
-    long animation_position_48;
-    long animation_step_4c;
-    long age_50;
-    long lifetime_54;
+    int32_t mesh_field_38;
+    int32_t position_x_3c;
+    int32_t position_y_40;
+    int32_t position_z_44;
+    int32_t animation_position_48;
+    int32_t animation_step_4c;
+    int32_t age_50;
+    int32_t lifetime_54;
 } FtDynamicMeshMoveState;
 
 
 typedef struct FtDynamicMeshBoundsPartial {
-    long vertex_count_00;
-    long polygon_count_04;
-    long vertex_0_x_08;
-    long vertex_0_y_0c;
-    long vertex_0_z_10;
-    long vertex_1_x_14;
-    long vertex_1_y_18;
-    long vertex_1_z_1c;
-    long vertex_2_x_20;
-    long vertex_2_y_24;
-    long vertex_2_z_28;
-    long vertex_3_x_2c;
-    long vertex_3_y_30;
-    long vertex_3_z_34;
-    long polygon_0_type_38;
-    long polygon_0_index_0_3c;
-    long polygon_0_index_1_40;
-    long polygon_0_index_2_44;
-    long polygon_0_value_0_48;
-    long polygon_0_value_1_4c;
-    long polygon_0_value_2_50;
-    long polygon_0_value_3_54;
-    long polygon_0_value_4_58;
-    long polygon_0_value_5_5c;
-    long polygon_0_field_60;
-    long polygon_1_type_64;
-    long polygon_1_index_0_68;
-    long polygon_1_index_1_6c;
-    long polygon_1_index_2_70;
-    long polygon_1_value_0_74;
-    long polygon_1_value_1_78;
-    long polygon_1_value_2_7c;
-    long polygon_1_value_3_80;
-    long polygon_1_value_4_84;
-    long polygon_1_value_5_88;
-    long polygon_1_field_8c;
+    int32_t vertex_count_00;
+    int32_t polygon_count_04;
+    int32_t vertex_0_x_08;
+    int32_t vertex_0_y_0c;
+    int32_t vertex_0_z_10;
+    int32_t vertex_1_x_14;
+    int32_t vertex_1_y_18;
+    int32_t vertex_1_z_1c;
+    int32_t vertex_2_x_20;
+    int32_t vertex_2_y_24;
+    int32_t vertex_2_z_28;
+    int32_t vertex_3_x_2c;
+    int32_t vertex_3_y_30;
+    int32_t vertex_3_z_34;
+    int32_t polygon_0_type_38;
+    int32_t polygon_0_index_0_3c;
+    int32_t polygon_0_index_1_40;
+    int32_t polygon_0_index_2_44;
+    int32_t polygon_0_value_0_48;
+    int32_t polygon_0_value_1_4c;
+    int32_t polygon_0_value_2_50;
+    int32_t polygon_0_value_3_54;
+    int32_t polygon_0_value_4_58;
+    int32_t polygon_0_value_5_5c;
+    int32_t polygon_0_field_60;
+    int32_t polygon_1_type_64;
+    int32_t polygon_1_index_0_68;
+    int32_t polygon_1_index_1_6c;
+    int32_t polygon_1_index_2_70;
+    int32_t polygon_1_value_0_74;
+    int32_t polygon_1_value_1_78;
+    int32_t polygon_1_value_2_7c;
+    int32_t polygon_1_value_3_80;
+    int32_t polygon_1_value_4_84;
+    int32_t polygon_1_value_5_88;
+    int32_t polygon_1_field_8c;
     unsigned char tail[FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x90]; /* Non lu par ces routines. */
 } FtDynamicMeshBoundsPartial;
 #pragma pack(pop)
@@ -763,10 +761,10 @@ typedef struct FtDynamicMeshBoundsPartial {
 
 /* update dynamic world object type10 views. */
 #pragma pack(push, 4)
-typedef union FtType10DoubleWords { double value; long words[2]; } FtType10DoubleWords;
+typedef union FtType10DoubleWords { double value; int32_t words[2]; } FtType10DoubleWords;
 
 typedef struct FtType10WorldObjectPartial {
-    long type, x, y, z, car_index, phase, lifetime;
+    int32_t type, x, y, z, car_index, phase, lifetime;
 } FtType10WorldObjectPartial;
 
 #pragma pack(pop)
@@ -774,7 +772,7 @@ typedef struct FtType10WorldObjectPartial {
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA (*(FtAddress32 *)(void *)&g_race_car_body_transforms)
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*18508)
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
+#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 
 
 
@@ -822,21 +820,21 @@ typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 #pragma pack(pop)
 
 
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS ((FtSimCar *)(unsigned long)g_car_state_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_CARS ((FtSimCar *)(uint32_t)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_GLOBAL_EFFECT_GATE g_game_debug_forces_car_effects
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE ((long *)&g_race_wheel_offsets_z[0])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE ((long *)&g_race_wheel_offsets_x[0])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE ((long *)(unsigned long)g_race_participant_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_X_TABLE ((int32_t *)&g_race_wheel_offsets_z[0])
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_LOCAL_Z_TABLE ((int32_t *)&g_race_wheel_offsets_x[0])
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET1_RACE_PARTICIPANT_INDEX_TABLE ((int32_t *)(uint32_t)g_race_participant_base)
 
 /* process active car effect set2 views. */
 #pragma pack(push, 4)
 #pragma pack(pop)
 
 
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS ((FtSimCar *)(unsigned long)g_car_state_base)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_CARS ((FtSimCar *)(uint32_t)g_car_state_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_DISTANCE_TABLE \
-    ((long *)(unsigned long)(g_sim_car_mesh_point_table))
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE ((long *)(unsigned long)g_race_participant_base)
+    ((int32_t *)(uintptr_t)(g_sim_car_mesh_point_table))
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_PARTICIPANT_TABLE ((int32_t *)(uint32_t)g_race_participant_base)
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET2_COMMAND g_sim_dynamic_effect_request
 
 /* active car surface effect views. */
@@ -861,8 +859,8 @@ enum FtSimDynamicWorldInsertConstants {
     FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE = 0x484C
 };
 extern double g_dynamic_world_object_distance_gate_value;
-extern long g_dynamic_world_object_type_priority[20];
-extern long g_dynamic_world_object_distance_gate_flag;
+extern int32_t g_dynamic_world_object_type_priority[20];
+extern int32_t g_dynamic_world_object_distance_gate_flag;
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS ((FtDynamicWorldObject *)((unsigned char *)g_dynamic_world_objects))
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_BYTES ((unsigned char *)(uintptr_t)g_car_state_base)
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX g_app_observed_car_index
@@ -876,7 +874,7 @@ extern int abs(int value);
 
 extern FtAddress32 g_level_shd_aligned_allocation;
 extern int g_race_speed_range_rule_mode;
-extern long g_sim_weather_phase;
+extern int32_t g_sim_weather_phase;
 extern double g_ghost_frame_time;
 extern int g_sim_participant0_speed_range_flag;
 extern uint8_t g_sim_weather_sound_handles[8];
@@ -930,11 +928,11 @@ extern double __cdecl fmod(double x, double y);
 #pragma pack(push, 4)
 #pragma pack(pop)
 extern int32_t g_app_simulation_threshold_reached;
-extern long g_race_result_row_count;
+extern int32_t g_race_result_row_count;
 extern double g_race_elapsed_seconds;
 extern unsigned char g_race_hud_slot_timers[80];
 extern int32_t g_race_results_screen_step;
-#define FT_WEATHER_SYSTEM_UPDATE_LONG_IN(bytes) (*(long *)(void *)(bytes))
+#define FT_WEATHER_SYSTEM_UPDATE_LONG_IN(bytes) (*(int32_t *)(void *)(bytes))
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtSimCar *)(void *)g_car_state_base)
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX g_app_active_race_participant_index
@@ -947,7 +945,7 @@ extern int32_t g_race_results_screen_step;
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_STAGE_INDEX g_race_result_reveal_row
 #define FT_WEATHER_SYSTEM_UPDATE_OBSERVED_FRAME_VALUE g_race_ghost_time_cs
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_ELAPSED_SECONDS g_race_elapsed_seconds
-#define FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS ((long *)(void *)g_race_hud_slot_timers)
+#define FT_WEATHER_SYSTEM_UPDATE_POST_FRAME_COUNTERS ((int32_t *)(void *)g_race_hud_slot_timers)
 #define FT_WEATHER_SYSTEM_UPDATE_RACE_SETUP_STATE g_race_results_screen_step
 /* Angle (0 à 1,57 rad, +0,1 par image à l'étape 7 de l'écran des résultats) dont le sinus fait
  * descendre un panneau de l'écran des résultats (race_presentation.c). */
@@ -958,7 +956,7 @@ extern int32_t g_race_results_screen_step;
    Declared here, in place of a former unused declaration: moving this name
    elsewhere in the header shifts the codegen of 0042E5A0, 00432BB0, 004307B0. */
 extern char g_sim_lightning_mesh[2032];
-extern int32_t g_app_quantized_curve_lookup[200];
+extern int32_t g_app_quantized_curve_lookup[294];
 
 /* animated object views. */
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_COUNT \
@@ -978,7 +976,7 @@ void ft_sim_accumulate_segment_intersection2d(
     double second_y2,
     FtSegmentIntersectionAccumulator *result);
 double ft_sim_compute_wrapped_clockwise_angle(double first, double second);
-long ft_sim_compute_collision_object_contact_response(
+int32_t ft_sim_compute_collision_object_contact_response(
     FtCollisionObjectContactPartial *object_a,
     FtCollisionObjectContactPartial *object_b);
 int ft_sim_compute_collision_object_orientation_response(
@@ -993,29 +991,29 @@ void ft_sim_update_dynamic_object_emitters(void);
 void ft_sim_update_track_effect_emitters(void);
 void ft_sim_process_active_car_effects_if_unblocked(void);
 void ft_sim_process_active_car_effect_set0(void);
-void ft_sim_update_transparent_sprite_object(void *object_record, long object_index);
+void ft_sim_update_transparent_sprite_object(void *object_record, int32_t object_index);
 void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index);
-void ft_sim_update_plot_object(FtPlotMoveState *state, long object_index);
+void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index);
 void ft_sim_update_super_plot_object(
     FtSuperPlotMoveState *state,
-    long object_index);
-void ft_sim_update_dynamic_world_object_type3(void *object_record, long object_index);
+    int32_t object_index);
+void ft_sim_update_dynamic_world_object_type3(void *object_record, int32_t object_index);
 void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t object_index);
 void ft_sim_update_lightning_object(void *object_arg, int32_t index);
 void ft_sim_update_dynamic_world_objects(void);
-void ft_sim_update_dynamic_world_object_type7(void *object_record, long object_index);
+void ft_sim_update_dynamic_world_object_type7(void *object_record, int32_t object_index);
 void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
-    long object_index);
-void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_index);
+    int32_t object_index);
+void ft_sim_update_dynamic_world_object_type10(void *object_record, int32_t object_index);
 void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t slot);
 void ft_sim_spawn_weather_dynamic_objects(void);
 void ft_sim_process_active_car_effect_set1(void);
 void ft_sim_process_active_car_effect_set2(void);
 void ft_sim_process_active_car_effect_set3(void);
-long ft_sim_insert_dynamic_world_object(const long *record);
+int32_t ft_sim_insert_dynamic_world_object(const int32_t *record);
 void ft_sim_update_weather_object(void);
 void ft_sim_update_weather_system(void);
 double ft_sim_evaluate_quantized_curve(double value);

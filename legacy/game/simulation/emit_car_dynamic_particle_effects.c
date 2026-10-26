@@ -132,7 +132,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
 /* Update filtered input and the active car motion response.
  * Parameter: signed control input. Returns: nothing.
  * Preserve separate index/base reads and the original floating operation order. */
-void ft_sim_update_active_car_drive_response(long control_value)
+void ft_sim_update_active_car_drive_response(int32_t control_value)
 {
     /* Separate input/output lifetimes allow the original three double slots. */
     double divisor;
@@ -142,7 +142,7 @@ void ft_sim_update_active_car_drive_response(long control_value)
     double ratio;
     double control;
     FtSimRaceParticipant *participant;
-    long parameter_index;
+    int32_t parameter_index;
     int car_offset;
 
     car = &FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_CARS[FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX];

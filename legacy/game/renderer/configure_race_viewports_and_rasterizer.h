@@ -11,7 +11,7 @@ int32_t ft_gfx_initialize_software_rasterizer_for_frame(
     uint32_t width,
     uint32_t height,
     FtAddress32 context);
-long ft_gfx_present_frame(void);
+int32_t ft_gfx_present_frame(void);
 void ft_gfx_submit_empty_software_render_command_stream(void);
 
 #endif

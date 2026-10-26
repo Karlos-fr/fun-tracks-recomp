@@ -45,8 +45,8 @@
  */
 typedef struct FtL3dMaterial {
     FtAddress32 name;               /**< Nom (bloc 0x8001), alloué. */
-    long id;                        /**< Identifiant (bloc 0x3110) ; remis à 0 au début de chaque fichier. */
-    long texture_index;             /**< Ressource de texture chargée, 0 si aucune. */
+    int32_t id;                        /**< Identifiant (bloc 0x3110) ; remis à 0 au début de chaque fichier. */
+    int32_t texture_index;             /**< Ressource de texture chargée, 0 si aucune. */
     float scalar_3140;              /**< Valeur du bloc 0x3140 (1.0 par défaut), recopiée dans la texture. */
     float vector_3150[4];           /**< Valeurs du bloc 0x3150 (0 par défaut), recopiées dans la texture. */
     FtAddress32 next;               /**< +0x20 : matériau suivant. */
@@ -54,15 +54,15 @@ typedef struct FtL3dMaterial {
 
 /** Un maillage ou une lumière lu dans la section 0x4000 : identifiant et ressource créée. */
 typedef struct FtL3dObjectNode {
-    long id;                        /**< Identifiant du fichier (blocs 0x4110 ou 0x4210). */
+    int32_t id;                        /**< Identifiant du fichier (blocs 0x4110 ou 0x4210). */
     FtAddress32 resource;           /**< Ressource du rendu créée pour cet objet. */
     FtAddress32 next;               /**< Objet suivant ; liste libérée en fin de fichier. */
 } FtL3dObjectNode;
 
 /** Une face triangulaire d'un maillage : nombre de sommets (toujours 3) et leurs indices. */
 typedef struct FtL3dFace {
-    long vertex_count;
-    long vertices[3];
+    int32_t vertex_count;
+    int32_t vertices[3];
 } FtL3dFace;
 
 /** Coordonnées de texture des trois sommets d'une face. */
@@ -75,10 +75,10 @@ typedef struct FtL3dFaceUvs {
  * FtResourceRecordVariant1SizedPayload (renderer/resource_memory.h).
  */
 typedef struct FtL3dMeshPayload {
-    long vertex_count;
+    int32_t vertex_count;
     FtAddress32 vertices;           /**< float[3] par sommet. */
     unsigned char transient_08[4];
-    long face_count;
+    int32_t face_count;
     FtAddress32 faces;              /**< FtL3dFace par face. */
     FtAddress32 face_uvs;           /**< FtL3dFaceUvs par face. */
     unsigned char transient_18[4];
@@ -90,8 +90,8 @@ typedef struct FtL3dMeshPayload {
  * FtResourceRecordVariant3Payload (renderer/resource_memory.h).
  */
 typedef struct FtL3dLightPayload {
-    long header_word;               /**< Non écrit par le parseur. */
-    long color[3];                  /**< Rouge, vert, bleu : bloc 0x8002 (0 à 1) multiplié par 255. */
+    int32_t header_word;               /**< Non écrit par le parseur. */
+    int32_t color[3];                  /**< Rouge, vert, bleu : bloc 0x8002 (0 à 1) multiplié par 255. */
     unsigned char unused_10[4];
     float range_start;              /**< Bloc 0x4230 ; FLT_MAX par défaut. */
     float range_end;
@@ -101,17 +101,17 @@ typedef struct FtL3dLightPayload {
 /** Enregistrement de ressource du rendu (60 octets, voir resource_memory.h). */
 typedef struct FtL3dResourceRecord {
     FtAddress32 name;
-    unsigned long fields_04_to_30[12];
-    long kind;                      /**< +0x34 : 1 maillage, 3 lumière. */
+    uint32_t fields_04_to_30[12];
+    int32_t kind;                      /**< +0x34 : 1 maillage, 3 lumière. */
     FtAddress32 payload;            /**< +0x38 */
 } FtL3dResourceRecord;
 
 /** Un enregistrement d'instance du rendu (FtResourceLookupRecord, 44 octets). */
 typedef struct FtL3dInstanceRecord {
     double position[3];             /**< Bloc 0x5120. */
-    long angles[3];                 /**< Bloc 0x5130 : angles convertis en entiers. */
-    long resource;                  /**< +0x24 : ressource de l'objet du bloc 0x5110. */
-    unsigned long copied_word;      /**< Recopié par la lecture du lookup, non écrit par le parseur. */
+    int32_t angles[3];                 /**< Bloc 0x5130 : angles convertis en entiers. */
+    int32_t resource;                  /**< +0x24 : ressource de l'objet du bloc 0x5110. */
+    uint32_t copied_word;      /**< Recopié par la lecture du lookup, non écrit par le parseur. */
 } FtL3dInstanceRecord;
 #pragma pack(pop)
 
@@ -120,11 +120,10 @@ typedef struct FtL3dResultArrays {
     FtAddress32 arrays[5];
 } FtL3dResultArrays;
 typedef struct FtL3dResultCounts {
-    long counts[5];
+    int32_t counts[5];
 } FtL3dResultCounts;
 
-unsigned long *ft_l3d_parse_l3d_resource_file(
-    unsigned long *arrays_out,
+FtL3dResultArrays ft_l3d_parse_l3d_resource_file(
     FtAddress32 stream_cursor,
     FtAddress32 texture_path_prefix,
     FtAddress32 position_offset,
@@ -135,7 +134,7 @@ void ft_l3d_parse_l3d_resource_chunk_stream(void);
 /** Un bloc ouvert : début, taille et bloc englobé (pile des blocs en cours de lecture). */
 typedef struct FtResourceChunkScope {
     FtAddress32 start;
-    unsigned long size;
+    uint32_t size;
     FtAddress32 next;
 } FtResourceChunkScope;
 
@@ -145,9 +144,9 @@ extern FtAddress32 g_resource_chunk_cursor;
 
 unsigned short ft_l3d_begin_next_resource_chunk(void);
 void ft_l3d_end_current_resource_chunk(void);
-long ft_l3d_current_resource_chunk_has_remaining_data(void);
+int32_t ft_l3d_current_resource_chunk_has_remaining_data(void);
 unsigned short ft_l3d_read_next_resource_chunk_word(void);
-unsigned long ft_l3d_read_next_resource_chunk_dword(void);
+uint32_t ft_l3d_read_next_resource_chunk_dword(void);
 float ft_l3d_read_next_resource_chunk_float(void);
 
 #endif

@@ -9,7 +9,7 @@
 
 /** Côté client : joueur DirectPlay de l'hôte, le premier à envoyer le message 1 ; -1 avant. */
 /* Origine : 0x005C31AC g_FtSessionSelectedEntry5C31AC. */
-long g_net_session_host_player_index;
+int32_t g_net_session_host_player_index;
 /** Appels de l'échange de session depuis le dernier envoi ; envoi tous les six appels. */
 /* Origine : 0x005C3228 g_FtSessionCounter5C3228. */
 int32_t g_net_session_poll_tick_count[1];

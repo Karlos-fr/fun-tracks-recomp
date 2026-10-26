@@ -113,7 +113,7 @@ int32_t ft_gfx_initialize_software_rasterizer_for_frame(
 /* Frame presentation through the active graphics backend. */
 /* Origine : 0x0043E7E0 PresentFrame. */
 /* Parameters: none. Returns: the backend presentation result. */
-long ft_gfx_present_frame(void)
+int32_t ft_gfx_present_frame(void)
 {
     return ft_gfx_present_frame_impl();
 }

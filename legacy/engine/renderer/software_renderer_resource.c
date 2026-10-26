@@ -21,7 +21,7 @@
     g_software_renderer_resource_free_slot_cursor
 
 /* Origine : 0x0045C920 InitializeSoftwareRendererResourceHandlePool. */
-long ft_render_initialize_software_renderer_resource_handle_pool(void)
+int32_t ft_render_initialize_software_renderer_resource_handle_pool(void)
 {
     FtAddress32 *free_slot;
     FtSoftwareRendererResourceHandle *record;
@@ -44,7 +44,7 @@ long ft_render_initialize_software_renderer_resource_handle_pool(void)
 
 /* Origine : 0x0045C960 ManageSoftwareRendererResourceHandle. */
 FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
-    const unsigned long *descriptor,
+    const uint32_t *descriptor,
     FtSoftwareRendererResourceHandle *handle)
 {
     if (handle == 0) {
@@ -67,7 +67,7 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
         if (descriptor == 0) {
             (void)ft_render_manage_renderer_resource_descriptor(
                 0,
-                (long)handle->resource_id);
+                (int32_t)handle->resource_id);
             handle->resource_id = 0;
             *(FtAddress32 *)(uintptr_t)FT_RESOURCE_FREE_SLOT_CURSOR =
                 (FtAddress32)(uintptr_t)handle;
@@ -82,9 +82,9 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
     FT_RESOURCE_DESCRIPTOR_SCRATCH[3] = descriptor[3];
     FT_RESOURCE_DESCRIPTOR_SCRATCH[4] = descriptor[4];
     FT_RESOURCE_DESCRIPTOR_SCRATCH[5] = descriptor[5];
-    handle->resource_id = (unsigned long)ft_render_manage_renderer_resource_descriptor(
+    handle->resource_id = (uint32_t)ft_render_manage_renderer_resource_descriptor(
         FT_RESOURCE_DESCRIPTOR_SCRATCH,
-        (long)handle->resource_id);
+        (int32_t)handle->resource_id);
     handle->descriptor_word_6 = descriptor[6];
     handle->descriptor_word_7 = descriptor[7];
     return handle;
@@ -95,28 +95,29 @@ int ft_render_manage_software_renderer_resource_descriptor(
     const void *descriptor,
     int index)
 {
+    return ft_render_manage_renderer_resource_descriptor(descriptor, index);
 }
 
 /* Origine : 0x0045CA50 CopySoftwareRendererResourceDescriptorDeep. */
-long ft_render_copy_software_renderer_resource_descriptor_deep(
+int32_t ft_render_copy_software_renderer_resource_descriptor_deep(
     void *destination,
-    long index)
+    int32_t index)
 {
     ft_render_copy_renderer_resource_descriptor_deep_by_index(destination, index);
     return 1;
 }
 
 /* Origine : 0x0045CA70 ReleaseSoftwareRendererResourceDescriptorCopy. */
-long ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor)
+int32_t ft_render_release_software_renderer_resource_descriptor_copy(void *descriptor)
 {
     ft_render_release_copied_renderer_resource_descriptor_allocations(descriptor);
     return 1;
 }
 
 /* Origine : 0x0045CA90 CopySoftwareRendererResourceDescriptor. */
-long ft_render_copy_software_renderer_resource_descriptor(
-    unsigned long *destination,
-    long index)
+int32_t ft_render_copy_software_renderer_resource_descriptor(
+    uint32_t *destination,
+    int32_t index)
 {
     ft_render_copy_renderer_resource_descriptor_by_index(destination, index);
     return 1;
@@ -156,16 +157,16 @@ FtAddress32 g_render_sample_long_edge;
 FtAddress32 g_render_sample_lower_edge;
 
 /* Defined by software_lookup_rasterization.c (0x004BACDC). */
-extern long g_render_lookup_edges_allocated;
+extern int32_t g_render_lookup_edges_allocated;
 
 /* Defined by software_sample_rasterization.c (0x004BACE0). */
 extern int32_t g_render_sample_edges_allocated;
 
 /* Origine : 0x0051A9CC g_FtRendererScratchStateByOffset51A9CC. */
-long g_render_lookup_cleared_word;
+int32_t g_render_lookup_cleared_word;
 
 /* Origine : 0x0051AA50 g_FtRendererScratchStateByOffset51AA50. */
-long g_render_sample_cleared_word;
+int32_t g_render_sample_cleared_word;
 
 /* The free-slot table ends where the descriptor scratch begins (the pool
  * initializer loops up to it), then the 2000 handle records follow: one
@@ -177,7 +178,7 @@ FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000];
 uint32_t g_software_renderer_resource_descriptor_scratch_anchor[16];
 
 /* Origine : 0x00514BD8 g_FtSoftwareRendererResourceHandlePoolAnchor. */
-unsigned long g_software_renderer_resource_handle_pool_anchor[6000];
+uint32_t g_software_renderer_resource_handle_pool_anchor[6000];
 
 /* Origine : 0x0051A998 g_FtSoftwareRendererResourceFreeSlotCursor. */
 FtAddress32 g_software_renderer_resource_free_slot_cursor;

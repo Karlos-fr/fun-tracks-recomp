@@ -27,10 +27,10 @@
 /* Car (18508 bytes) and race participant (76 bytes) records by index and
  * byte offset, and the per-font horizontal alignment (1600-byte stride). */
 #define FT_BYTE_PTR(value) ((unsigned char *)(uintptr_t)(value))
-#define FT_CAR_LONG(index,offset) (*(long *)(void *)(FT_BYTE_PTR(g_car_state_base)+(index)*18508L+(offset)))
+#define FT_CAR_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(g_car_state_base)+(index)*18508L+(offset)))
 #define FT_CAR_DOUBLE(index,offset) (*(double *)(void *)(FT_BYTE_PTR(g_car_state_base)+(index)*18508L+(offset)))
-#define FT_PARTICIPANT_LONG(index,offset) (*(long *)(void *)(FT_BYTE_PTR(g_race_participant_base)+(index)*76L+(offset)))
-#define FT_FONT_ALIGNMENT(index) (*(long *)(void *)((unsigned char *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4))+(index)*1600L))
+#define FT_PARTICIPANT_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(g_race_participant_base)+(index)*76L+(offset)))
+#define FT_FONT_ALIGNMENT(index) (*(int32_t *)(void *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4))+(index)*1600L))
 
 /* Initialized data of this file, 0x00494958-0x004949CF in the original: the
  * game version, then the game-wide state the other files declare extern
@@ -429,23 +429,23 @@ int32_t g_frame_rate_sample_count = 0;
 int32_t g_game_paused = 0;
 /* Origine : 0x00494974 g_FtObservedAbsoluteData_00494974. */
 /** Mot lu par aucun code, après g_game_paused. */
-long g_game_unused_after_paused_flag = 0;
+int32_t g_game_unused_after_paused_flag = 0;
 /* Origine : 0x00494978 g_FtObservedAbsoluteData_00494978. */
 /** Mot lu par aucun code, avant g_app_selected_menu_repeat. */
-long g_game_unused_before_menu_repeat = 0;
+int32_t g_game_unused_before_menu_repeat = 0;
 /* Origine : 0x0049497C g_FtSelectedMenuRepeat. */
-long g_app_selected_menu_repeat = 0;
+int32_t g_app_selected_menu_repeat = 0;
 /* Origine : 0x00494980 g_FtObservedAbsoluteData_00494980. */
 /** Dernière vérification de la musique du CD, en secondes de course : la piste est relancée toutes
  *  les 5 secondes si elle s'est arrêtée. */
-long g_game_last_cd_music_check_s = 0;
+int32_t g_game_last_cd_music_check_s = 0;
 /* Origine : 0x00494984 g_FtObservedCarIndex. */
 int32_t g_app_observed_car_index = 0;
 /* Origine : 0x00494988 g_FtObservedCarSwitchDelay. */
-long g_app_observed_car_switch_delay = 0;
+int32_t g_app_observed_car_switch_delay = 0;
 /* Origine : 0x0049498C g_FtObservedAbsoluteData_0049498C. */
 /** Mot (1) lu par aucun code, après g_app_observed_car_switch_delay. */
-long g_game_unused_after_observed_car_delay = 1;
+int32_t g_game_unused_after_observed_car_delay = 1;
 /* Origine : 0x00494990 g_FtObservedAbsoluteData_00494990. */
 /** Réglage de mise au point (0 dans l'original) : à 1, le second jeu d'effets de voiture est
  *  émis sur toutes les cases de piste. */
@@ -461,36 +461,36 @@ int32_t g_car_coordinate_debug_overlay_enabled = 0;
 /* Origine : 0x004949A0 g_FtObservedAbsoluteData_004949A0. */
 /** Bonus de puissance des voitures des joueurs selon leur place, recalculé toutes les 182 unités
  *  d'horloge hors mode de jeu 2 (toujours 1). */
-long g_game_is_player_catch_up_enabled = 1;
+int32_t g_game_is_player_catch_up_enabled = 1;
 /* Origine : 0x004949A4 g_FtFramePresentationModeByOffset4949A4. */
 /** Mode de copie de l'image vers l'écran (1 : copie directe par le pilote graphique, sinon
  *  conversion de palette). */
-long g_game_frame_presentation_mode = 0;
+int32_t g_game_frame_presentation_mode = 0;
 /* Origine : 0x004949A8 g_FtScreenshotSequenceNumber. */
 int32_t g_app_screenshot_sequence_number = 0;
 /* Origine : 0x004949AC g_FtMenuHorizontalIntent. */
-long g_menu_horizontal_intent = 0;
+int32_t g_menu_horizontal_intent = 0;
 /* Origine : 0x004949B0 g_FtMenuVerticalIntent. */
-long g_menu_vertical_intent = 0;
+int32_t g_menu_vertical_intent = 0;
 /* Origine : 0x004949B4 g_FtMenuPreviousHorizontalIntent. */
-long g_menu_previous_horizontal_intent = 0;
+int32_t g_menu_previous_horizontal_intent = 0;
 /* Origine : 0x004949B8 g_FtMenuPreviousVerticalIntent. */
-long g_menu_previous_vertical_intent = 0;
+int32_t g_menu_previous_vertical_intent = 0;
 /* Origine : 0x004949BC g_FtRecordingOverlayEnabled. */
-long g_app_recording_overlay_enabled = 0;
+int32_t g_app_recording_overlay_enabled = 0;
 /* Origine : 0x004949C0 g_FtGameStateByOffset4949C0. */
 /** Copie d'un mot de l'état du CD audio (+0x38C) à la fin de l'initialisation, remise à 0 par la
  *  physique des voitures et lue par aucun code. */
-long g_game_unread_cd_audio_word = 0;
+int32_t g_game_unread_cd_audio_word = 0;
 /* Origine : 0x004949C4 g_FtObservedAbsoluteData_004949C4. */
 /** Mot lu par aucun code, avant g_race_view_scale_pairs. */
-long g_game_unused_before_view_scales_0 = 0;
+int32_t g_game_unused_before_view_scales_0 = 0;
 /* Origine : 0x004949C8 g_FtObservedAbsoluteData_004949C8. */
 /** Mot lu par aucun code, avant g_race_view_scale_pairs. */
-long g_game_unused_before_view_scales_1 = 0;
+int32_t g_game_unused_before_view_scales_1 = 0;
 /* Origine : 0x004949CC g_FtObservedAbsoluteData_004949CC. */
 /** Mot lu par aucun code, avant g_race_view_scale_pairs. */
-long g_game_unused_before_view_scales_2 = 0;
+int32_t g_game_unused_before_view_scales_2 = 0;
 /* Origine : 0x004949D0 g_FtRaceViewScalePairs. */
 double g_race_view_scale_pairs[8] = {
     1.0, 1.0,
@@ -944,7 +944,7 @@ int32_t g_car_effect_state_configuration[68] = {
     0, 15000, 0, 0
 };
 /* Origine : 0x004974B0 g_FtCarSoundRouteValues. */
-long g_car_sound_route_values[10] = {
+int32_t g_car_sound_route_values[10] = {
     16384, 24576, 0, 24576, 0, 0, 0, 16384, 0, 0
 };
 /* Origine : 0x004974D8 g_FtObservedAbsoluteData_004974D8. */
@@ -1073,7 +1073,7 @@ int32_t g_sim_type7_object_sprite_frames[44] = {
 /* Origine : 0x00497FD8 g_FtActiveCarSurfaceEffectResourceAnchor. */
 /** Cadres de sprite des effets de surface sous les voitures (poussière, eau), passés aux commandes
  *  d'effet. */
-long g_sim_car_surface_effect_frames[36] = {
+int32_t g_sim_car_surface_effect_frames[36] = {
     0, 0, 64, 64, 64, 0,
     128, 64, 128, 0, 192, 64,
     192, 0, 256, 64, 0, 64,
@@ -1196,7 +1196,7 @@ FtSimTrackCamera g_car_sound_track_references[21] = {
     { 21943.0f, 475.0f, 24885.0f, 0.839999974f, 6.11999989f }
 };
 /* Origine : 0x004986C0 g_FtDynamicWorldObjectTypePriority. */
-long g_dynamic_world_object_type_priority[20] = {
+int32_t g_dynamic_world_object_type_priority[20] = {
     0, 5, 2, 90, 20, 10, 10, 90, 2, 50,
     90, 10, 238, 171, 209, 113, 252, 236, 215, 0
 };
@@ -1211,7 +1211,7 @@ int32_t g_game_is_race_running;
 
 /* Origine : 0x0054F9C8 g_FtObservedAbsoluteData_0054F9C8. */
 /** Mis à 1 au retour aux menus après une course, à 0 au lancement d'une course ; lu par aucun code. */
-long g_game_is_back_from_race;
+int32_t g_game_is_back_from_race;
 
 /* Origine : 0x00553290 g_FtGameStateByOffset553290. */
 /** Étape du chargement de course : 1 mémoire et niveau, 2 objets du monde, 3 surface ; 0 hors
@@ -1273,17 +1273,17 @@ static FtMenuNetworkSession race_network_session_view(void)
 
 /* Origine : 0x004171F0 RunGameFrame. */
 /* No parameters; all three original returns leave EAX zero. */
-long ft_app_run_game_frame(void)
+int32_t ft_app_run_game_frame(void)
 {
     FtMenuNetworkSession race_session;
-    long participant_offset;
-    long frontend_result, placement_index, offset, index;
-    long remaining, now;
+    int32_t participant_offset;
+    int32_t frontend_result, placement_index, offset, index;
+    int32_t remaining, now;
     unsigned char *car_cursor;
     unsigned char *motion;
     double frame_delta;
     char text[100];
-    long row, column;
+    int32_t row, column;
 
     if (g_game_lifecycle_state == 2)
         ft_app_update_insert_cd_loading_screen();
@@ -1305,7 +1305,7 @@ long ft_app_run_game_frame(void)
         }
     } else {
         /* Original reads this uninitialized shared buffer slot in this path. */
-        frontend_result = *(long *)(void *)text;
+        frontend_result = *(int32_t *)(void *)text;
     }
     if (g_game_is_frontend_done == 1 && ft_gfx_shutdown_game_runtime_resources() != 0) {
         if (frontend_result == 2) {
@@ -1350,14 +1350,14 @@ long ft_app_run_game_frame(void)
             g_ghost_frame_time += frame_delta;
             ft_app_update_frame_and_race_timers();
             if (g_app_host_quit_notification_age > 0) {
-                g_app_host_quit_notification_age = (long)((double)g_app_host_quit_notification_age+g_app_simulation_frame_delta);
+                g_app_host_quit_notification_age = (int32_t)((double)g_app_host_quit_notification_age+g_app_simulation_frame_delta);
                 if (g_app_host_quit_notification_age > 30) {
                     g_race_end_request = 1;
                     g_game_mode7_output_flag = 0;
                 }
             }
             if (g_app_host_restart_notification_age > 0) {
-                g_app_host_restart_notification_age = (long)((double)g_app_host_restart_notification_age+g_app_simulation_frame_delta);
+                g_app_host_restart_notification_age = (int32_t)((double)g_app_host_restart_notification_age+g_app_simulation_frame_delta);
                 if (g_app_host_restart_notification_age > 30) {
                     g_race_end_request = 1;
                     g_game_mode7_output_flag = 1;
@@ -1373,7 +1373,7 @@ long ft_app_run_game_frame(void)
                         offset = 0;
                         participant_offset = 0;
                         do {
-                            if (*(long *)(void *)(FT_BYTE_PTR(g_race_participant_base)+participant_offset+4) == 1)
+                            if (*(int32_t *)(void *)(FT_BYTE_PTR(g_race_participant_base)+participant_offset+4) == 1)
                                 *(double *)(void *)(FT_BYTE_PTR(g_car_state_base)+offset+0x614) = g_ghost_frame_time;
                             offset += 18508;
                             participant_offset += 76;
@@ -1384,7 +1384,7 @@ long ft_app_run_game_frame(void)
                 race_session = race_network_session_view();
                 ft_app_broadcast_multiplayer_session_state(&race_session,(FtSimCar *)(uintptr_t)g_car_state_base,(FtSimCarBody *)(uintptr_t)g_car_motion_base);
                 ft_app_update_multiplayer_sync_state_machine(&race_session,(FtSimCar *)(uintptr_t)g_car_state_base,(FtSimCarBody *)(uintptr_t)g_car_motion_base,
-                    ((long *)(void *)&g_ghost_frame_time)[0],((long *)(void *)&g_ghost_frame_time)[1]);
+                    ((int32_t *)(void *)&g_ghost_frame_time)[0],((int32_t *)(void *)&g_ghost_frame_time)[1]);
                 if (g_app_pending_multiplayer_event_code != 0)
                     ft_app_process_pending_multiplayer_notification();
                 index = 0;
@@ -1392,9 +1392,9 @@ long ft_app_run_game_frame(void)
                 if (remaining > 0) {
                     car_cursor = FT_BYTE_PTR(g_car_state_base)+0x528;
                     do {
-                        if (*(long *)(void *)car_cursor == 1)
+                        if (*(int32_t *)(void *)car_cursor == 1)
                             ++index;
-                        if (*(long *)(void *)(car_cursor+0x431c) == 10 && g_race_timing_state == 0)
+                        if (*(int32_t *)(void *)(car_cursor+0x431c) == 10 && g_race_timing_state == 0)
                             g_race_timing_state = 1;
                         car_cursor += 18508;
                         --remaining;
@@ -1424,7 +1424,7 @@ long ft_app_run_game_frame(void)
                         FT_CAR_DOUBLE(g_app_active_race_participant_index,0x118) = 0.0;
                         if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index != 0) {
                             motion = ((unsigned char *)(uintptr_t)(g_race_car_name_objects))+g_app_active_race_participant_index*32;
-                            if (*(long *)(void *)(motion+28) == 1 && ft_scene_remove_world_spatial_object(motion) != 0)
+                            if (*(int32_t *)(void *)(motion+28) == 1 && ft_scene_remove_world_spatial_object(motion) != 0)
                                 ft_diag_debug_log("FEL VID LI_HIDEOBJECT HANDLE CAR NAME\n");
                         }
                     }
@@ -1485,7 +1485,7 @@ long ft_app_run_game_frame(void)
                     ft_sim_update_active_car_input_and_audio();
             }
         }
-        now = (long)g_race_elapsed_seconds;
+        now = (int32_t)g_race_elapsed_seconds;
         if (g_game_last_cd_music_check_s+5 < now && g_settings_race.is_cd_music_enabled != 0) {
             g_game_last_cd_music_check_s = now;
             if (ft_audio_is_cd_audio_playing() == 0)
@@ -1493,17 +1493,17 @@ long ft_app_run_game_frame(void)
         }
         if (g_race_session_stage == 2) {
             row = 0;
-            if (g_frame_height > row) {
+            if (((int32_t)g_frame_height) > row) {
                 do {
                     column = 0;
-                    if (g_frame_width > column) {
+                    if (((int32_t)g_frame_width) > column) {
                         do {
-                            FT_BYTE_PTR(g_frame_buffer)[g_frame_width*row+column] = 0;
+                            FT_BYTE_PTR(g_frame_buffer)[((int32_t)g_frame_width)*row+column] = 0;
                             ++column;
-                        } while (g_frame_width > column);
+                        } while (((int32_t)g_frame_width) > column);
                     }
                     ++row;
-                } while (row < g_frame_height);
+                } while (row < ((int32_t)g_frame_height));
             }
             if (g_settings_race.language == 0) sprintf(text,"WAITING FOR OTHER PLAYERS");
             else if (g_settings_race.language == 1) sprintf(text,"WARTE AUF WEITERE SPIELER");
@@ -1512,7 +1512,7 @@ long ft_app_run_game_frame(void)
             else if (g_settings_race.language == 4) sprintf(text,"VbNTAR Pa ANDRA SPELARE");
             else if (g_settings_race.language == 5) sprintf(text,"ATTENTE DES AUTRES JOUEURS");
             FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 1;
-            ft_render_lft_text(text,g_app_system_font_handles[7],(long)((double)g_frame_width*0.5),(long)((double)g_frame_height*0.45));
+            ft_render_lft_text(text,g_app_system_font_handles[7],(int32_t)((double)((int32_t)g_frame_width)*0.5),(int32_t)((double)((int32_t)g_frame_height)*0.45));
             FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 0;
             if (g_game_paused == 0)
                 ft_gfx_present_frame();
@@ -1542,10 +1542,11 @@ long ft_app_run_game_frame(void)
                 ft_app_render_race_frame(0.0);
                 if (g_dynamic_world_object_distance_gate_flag != 1) {
                     if (g_ui_confirmation_prompt_mode == 0) ft_app_render_pause_menu_overlay();
+                    else ft_app_render_confirmation_prompt_overlay();
                 }
                 ft_gfx_present_frame();
                 if (g_race_pause_restart_ticks > 0) {
-                    g_race_pause_restart_ticks = (long)((double)g_race_pause_restart_ticks+frame_delta);
+                    g_race_pause_restart_ticks = (int32_t)((double)g_race_pause_restart_ticks+frame_delta);
                     if (g_race_pause_restart_ticks > 20)
                         g_race_end_request = 1;
                 }
@@ -1687,9 +1688,7 @@ int ft_app_initialize_game_core(void)
     g_frame_buffer += 800;
 
     /* Preserve the original address calculation instead of folding it. */
-    lookup_address = (FtAddress32)g_app_lookup_alignment_anchor;
-    lookup_address += 65536u;
-    lookup_address &= 0xFFFF0000u;
+    lookup_address = (FtAddress32)(((uintptr_t)g_app_lookup_alignment_anchor + 65536u) & ~(uintptr_t)0xFFFFu);
     g_race_color_lookup_table = lookup_address;
     column = 0;
     row_offset = 0;
@@ -1706,7 +1705,7 @@ int ft_app_initialize_game_core(void)
     } while (row_offset < 65536);
 
     g_render_active_color_lookup_table = g_race_color_lookup_table;
-    (*(int *)&g_gfx_byte_band_lookup_arena_index) = ft_platform_create_named_memory_arena(0);
+    g_gfx_byte_band_lookup_arena_index = ft_platform_create_named_memory_arena(0);
 
     g_graphics_width = 640;
     g_graphics_height = 480;
@@ -1738,7 +1737,7 @@ int ft_app_initialize_game_core(void)
     ft_render_configure_software_render_target(g_frame_buffer, 320, 320, 200, 8);
     /* Default render target descriptor: the 16-byte record at 0x00497B98,
        last entry of the observed block starting at 0x00497958. */
-    (*(volatile FtAddress32 *)&g_race_render_target_descriptor) =
+    g_race_render_target_descriptor =
         (FtAddress32)(uintptr_t)((uint8_t *)&g_race_default_render_target_descriptor[0]);
 
     ft_diag_initialize_debug_log();
@@ -1755,15 +1754,14 @@ int ft_app_initialize_game_core(void)
         command[6] = 0;
         command[7] = 0;
         descriptor_value = target_descriptor[3];
-        target_descriptor = (int *)((*(volatile FtAddress32 *)&g_race_render_target_descriptor));
+        target_descriptor = (int *)(g_race_render_target_descriptor);
         source_offset = descriptor_value * index;
         descriptor_height = target_descriptor[1];
         source_offset += descriptor_height;
         source_offset <<= 8;
         source_offset += target_descriptor[0];
-        source_offset += g_app_system_graphics_data;
-        source_offset += 846;
-        command[4] = source_offset;
+        /* Mot de commande du rastériseur logiciel : adresse sur 32 bits (32 bits seulement). */
+        command[4] = (int32_t)(uintptr_t)(g_app_system_graphics_data + source_offset + 846);
         g_app_shutdown_renderer_handles[index] = ft_render_manage_software_resource_handle((void *)command, 0);
     }
 
@@ -1796,8 +1794,8 @@ void ft_app_load_system_graphics_and_fonts(void)
 {
     char color_file_name[52];
     int32_t font_index;
-    long font_offset;
-    long font_handle;
+    int32_t font_offset;
+    int32_t font_handle;
 
     g_app_system_graphics_data =
         ft_file_load_file_into_tracked_allocation("n_Sysgfx.pic");
@@ -1834,8 +1832,8 @@ void ft_app_load_system_graphics_and_fonts(void)
          ++font_index) {
         font_handle = g_app_system_font_handles[font_index];
         font_offset = font_handle * 0x640;
-        *(long *)(((uint8_t *)&g_render_lft_font_slots[3]) + font_offset) = 1;
-        *(long *)(((uint8_t *)&g_render_lft_font_slots[4]) + font_offset) = 1;
+        *(int32_t *)(((uint8_t *)&g_render_lft_font_slots[3]) + font_offset) = 1;
+        *(int32_t *)(((uint8_t *)&g_render_lft_font_slots[4]) + font_offset) = 1;
         if (font_handle == -1) {
             ft_diag_debug_log(
                 (const char *)g_graphics_error_buffer_anchor,

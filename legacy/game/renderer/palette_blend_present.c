@@ -12,8 +12,8 @@
 
 
 #define FT_FRAME_PRESENTATION_MODE g_game_frame_presentation_mode
-#define FT_PRIMARY_SURFACE_RECORD ((unsigned long)&g_graphics_surface_records.primary)
-#define FT_SOFTWARE_SURFACE_STATE ((unsigned long)g_graphics_surface_records.back_buffers)
+#define FT_PRIMARY_SURFACE_RECORD ((uint32_t)&g_graphics_surface_records.primary)
+#define FT_SOFTWARE_SURFACE_STATE ((uint32_t)g_graphics_surface_records.back_buffers)
 #define FT_FRAME_WIDTH g_frame_width
 #define FT_FRAME_HEIGHT g_frame_height
 #define FT_FRAME_BUFFER g_frame_buffer
@@ -22,12 +22,22 @@
 /* Copy the frame to the primary surface in mode 1; otherwise copy to the
  * software surface and present it. Parameters: none. Returns: backend result.
  */
-long ft_gfx_present_frame_impl(void)
+int32_t ft_gfx_present_frame_impl(void)
 {
-    long presentation_mode;
+    int32_t presentation_mode;
 
     presentation_mode = FT_FRAME_PRESENTATION_MODE;
     if (presentation_mode == 1) {
+        return ft_render_copy_pixels_to_graphics_surface(
+            FT_FRAME_BUFFER,
+            FT_FRAME_WIDTH,
+            0,
+            0,
+            FT_FRAME_WIDTH,
+            FT_FRAME_HEIGHT,
+            FT_PRIMARY_SURFACE_RECORD,
+            0,
+            0);
     }
     (void)ft_render_copy_pixels_to_graphics_surface(
         FT_FRAME_BUFFER,
@@ -39,6 +49,7 @@ long ft_gfx_present_frame_impl(void)
         FT_SOFTWARE_SURFACE_STATE,
         0,
         0);
+    return ft_render_flip_graphics_surface(FT_SOFTWARE_SURFACE_STATE);
 }
 
 /* Origine : 0x004465B0 ClampRgbPaletteDifference. */
@@ -48,21 +59,21 @@ long ft_gfx_present_frame_impl(void)
  */
 void __cdecl ft_gfx_clamp_rgb_palette_difference(
     const unsigned char *source_a, const unsigned char *source_b,
-    unsigned char *destination, long threshold)
+    unsigned char *destination, int32_t threshold)
 {
-    long i;
+    int32_t i;
     unsigned char a;
     /* The union preserves the proven four-byte stack slot for this byte. */
-    union BLocal { unsigned char b; long align; } bslot;
-    long ai;
+    union BLocal { unsigned char b; int32_t align; } bslot;
+    int32_t ai;
     i = 0;
     do {
         a = source_a[i];
-        ai = (long)a;
+        ai = (int32_t)a;
         bslot.b = source_b[i];
-        if (abs(ai - (long)bslot.b) <= threshold) {
+        if (abs(ai - (int32_t)bslot.b) <= threshold) {
             destination[i] = bslot.b;
-        } else if ((long)bslot.b - ai < 0) {
+        } else if ((int32_t)bslot.b - ai < 0) {
             destination[i] = (unsigned char)(a - threshold);
         } else {
             destination[i] = (unsigned char)(a + threshold);
@@ -78,11 +89,11 @@ void __cdecl ft_gfx_clamp_rgb_palette_difference(
  */
 void __cdecl ft_gfx_blend_rgb_palette_bytes(
     const unsigned char *source_a, const unsigned char *source_b,
-    unsigned char *destination, long factor)
+    unsigned char *destination, int32_t factor)
 {
     if (factor >= 256) {
         {
-            long i_fast;
+            int32_t i_fast;
             const unsigned char *b = source_b;
             unsigned char *d = destination;
             /* Recomp (étape 3) : copie indexée simple ; le decomp employait un pointeur __based
@@ -99,12 +110,12 @@ void __cdecl ft_gfx_blend_rgb_palette_bytes(
         const unsigned char *a = source_a;
         const unsigned char *b2 = source_b;
         unsigned char *d2 = destination;
-        long i_blend;
+        int32_t i_blend;
         i_blend = 0;
         do {
-            long delta;
-            delta = (long)b2[i_blend] - (long)((const FtByteOne *)a)[i_blend].v;
-            d2[i_blend] = (unsigned char)((long)((const FtByteOne *)a)[i_blend].v + (delta * factor) / 256);
+            int32_t delta;
+            delta = (int32_t)b2[i_blend] - (int32_t)((const FtByteOne *)a)[i_blend].v;
+            d2[i_blend] = (unsigned char)((int32_t)((const FtByteOne *)a)[i_blend].v + (delta * factor) / 256);
             ++i_blend;
         } while (i_blend < 768);
     }

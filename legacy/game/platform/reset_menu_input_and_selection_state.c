@@ -21,7 +21,7 @@
 /* Double view of input rate B (low dword symbol at 0x004BE8A0). */
 
 /* Origine : 0x004045C0 SetInputCounterAndRateBOnCode6. */
-void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char code)
+void ft_sys_set_input_counter_and_rate_b_on_code6(int32_t unused, unsigned char code)
 {
     (void)unused;
     if (code == 6u) {
@@ -41,7 +41,7 @@ void ft_sys_set_input_counter_and_rate_b_on_code6(long unused, unsigned char cod
  * Returns: nothing.
  */
 void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
-    long unused,
+    int32_t unused,
     unsigned char code)
 {
     (void)unused;
@@ -77,12 +77,12 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
 
 /* Origine : 0x00404720 ResetInputDefaultsPreservingSelectedFieldsOnCode6. */
 void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
-    unsigned long unused,
+    uint32_t unused,
     unsigned char code)
 {
-    long saved_field_0b;
-    long saved_field_07;
-    long saved_field_13;
+    int32_t saved_field_0b;
+    int32_t saved_field_07;
+    int32_t saved_field_13;
 
     (void)unused;
     if (code == 6u) {
@@ -99,7 +99,7 @@ void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
 
 /* Origine : 0x00404770 DeleteBundledGhostFilesOnCode6. */
 void ft_sys_delete_bundled_ghost_files_on_code6(
-    unsigned long unused,
+    uint32_t unused,
     unsigned char code)
 {
     unsigned char *input_state;

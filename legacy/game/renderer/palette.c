@@ -28,8 +28,8 @@ void ft_gfx_build_rgb_midpoint_palette_index_grid(
     const void *unused_context)
 {
     FtPaletteWord midpoint_rgb[3];
-    long row;
-    long column;
+    int32_t row;
+    int32_t column;
     FtPaletteByte nearest;
 
     ft_app_initialize_secondary_signed_square_lookup_table();
@@ -66,8 +66,8 @@ void ft_gfx_build_rgb_midpoint_fast_palette_index_grid(
     const void *search_context)
 {
     FtPaletteWord midpoint_rgb[3];
-    long row;
-    long column;
+    int32_t row;
+    int32_t column;
     FtPaletteByte nearest;
 
     ft_gfx_build_rgb_palette_search_tables(palette_rgb);
@@ -91,11 +91,11 @@ void ft_gfx_build_rgb_midpoint_fast_palette_index_grid(
 void ft_gfx_build_rgb_blend_palette_index_grid(
     const unsigned char *palette_rgb,
     unsigned char *palette_blend_index_table,
-    long blend_weight_256)
+    int32_t blend_weight_256)
 {
-    long first_color_rgb_index;
-    long remaining_second_color_rgbs;
-    long blended_rgb[3];
+    int32_t first_color_rgb_index;
+    int32_t remaining_second_color_rgbs;
+    int32_t blended_rgb[3];
     const unsigned char *first_color_rgb;
     const unsigned char *second_color_rgb;
     unsigned char *blend_table_cursor;
@@ -373,11 +373,11 @@ FtPaletteWord ft_gfx_find_nearest_rgb_palette_index(
 /* Initializes 65536 bytes: entry[row * 256 + column] selects row when
  * nonzero, otherwise column. The table is passed as an address and the
  * final cursor is returned, as its caller expects. */
-unsigned long ft_gfx_initialize_byte_selection_lookup_table(unsigned long table)
+uint32_t ft_gfx_initialize_byte_selection_lookup_table(uint32_t table)
 {
     unsigned char *entry;
-    long row;
-    long column;
+    int32_t row;
+    int32_t column;
 
     column = 0;
     do {
@@ -394,5 +394,5 @@ unsigned long ft_gfx_initialize_byte_selection_lookup_table(unsigned long table)
         ++column;
     } while (column < 256);
 
-    return (unsigned long)entry;
+    return (uint32_t)entry;
 }

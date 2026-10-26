@@ -6,7 +6,7 @@
 /* Original non-FPO kernel: EAX carries decoder; the wrapper owns the stack
  * argument. This is a register ABI, not an ordinary callable C function.
  */
-extern long ft_gfx_decode_cdp_frame_kernel(FtCdpDecoder *decoder);
+extern int32_t ft_gfx_decode_cdp_frame_kernel(FtCdpDecoder *decoder);
 
 /* Opcode handlers of the kernel (0x00499AD0..0x00499B8D). They share the
  * kernel's register state and are only reached through the dispatch table. */

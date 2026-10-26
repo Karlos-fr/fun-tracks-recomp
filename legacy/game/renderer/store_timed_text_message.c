@@ -22,7 +22,7 @@ char g_gfx_timed_text_slot_buffers[2560];
 /* Origine : 0x004042F0 StoreTimedTextMessage. */
 void ft_gfx_store_timed_text_message(const char *text, double countdown)
 {
-    long slot_index;
+    int32_t slot_index;
 
     slot_index = 0;
     do {

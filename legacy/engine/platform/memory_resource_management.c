@@ -26,12 +26,12 @@ int __cdecl ft_platform_initialize_default_profile_state(void)
 
 
 /* Origine : 0x0045AEB0 CreateNamedMemoryArena. */
-long __cdecl ft_platform_create_named_memory_arena(const char *name)
+int32_t __cdecl ft_platform_create_named_memory_arena(const char *name)
 {
     FtMemoryArena *arena;
     FtAddress32 *slot;
-    long index;
-    long length;
+    int32_t index;
+    int32_t length;
 
     slot = g_memory_arena_table;
     index = 0;
@@ -70,17 +70,17 @@ long __cdecl ft_platform_create_named_memory_arena(const char *name)
 }
 
 /* Origine : 0x0045AF40 AllocateNamedMemoryArenaBlock. */
-FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(long arena_index, unsigned long size)
+FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_index, uint32_t size)
 {
     FtMemoryArena *arena;
     FtMemoryArenaAllocationTable *table;
     FtMemoryArenaAllocationPage *page;
-    long table_index, record_index, page_index;
+    int32_t table_index, record_index, page_index;
     FtMemoryArenaAllocationRecord *record;
     void *allocation;
     FtMemoryArenaAllocationTable **table_slot;
     FtMemoryArenaAllocationPage **page_slot;
-    unsigned long *record_size;
+    uint32_t *record_size;
 
 
     arena = (FtMemoryArena *)g_memory_arena_table[arena_index];
@@ -126,8 +126,8 @@ FtAddress32 __cdecl ft_platform_allocate_named_memory_arena_block(long arena_ind
             }
             table->pages[page_index] = page;
             {
-                long clear_count;
-                unsigned long *clear_ptr;
+                int32_t clear_count;
+                uint32_t *clear_ptr;
                 clear_ptr = &page->records[1].size;
                 clear_count = 15;
                 do {
@@ -202,15 +202,15 @@ FtAddress32 __cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, 
  * address to find. Returns 1 after free and size reset, or 0 when absent.
  * The address field is deliberately left unchanged, as in the original.
  */
-long __cdecl ft_platform_release_tracked_allocation(unsigned long arena_index, FtAddress32 allocation)
+int32_t __cdecl ft_platform_release_tracked_allocation(uint32_t arena_index, FtAddress32 allocation)
 {
     FtMemoryArenaAllocationPage **page_slot;
     FtMemoryArenaAllocationRecord *record;
-    long table_index = 0;
+    int32_t table_index = 0;
     FtMemoryArenaAllocationPage *page;
-    long page_index;
+    int32_t page_index;
     FtMemoryArenaAllocationTable **table_slot;
-    long record_index;
+    int32_t record_index;
 
     table_slot = ((FtMemoryArena *)g_memory_arena_table[arena_index])->allocation_tables;
     do {
@@ -244,14 +244,14 @@ long __cdecl ft_platform_release_tracked_allocation(unsigned long arena_index, F
 }
 
 /* Origine : 0x0045B1B0 ReleaseNamedMemoryArena. */
-long __cdecl ft_platform_release_named_memory_arena(long arena_index)
+int32_t __cdecl ft_platform_release_named_memory_arena(int32_t arena_index)
 {
     FtMemoryArena *arena;
     FtMemoryArenaAllocationTable *table;
     FtMemoryArenaAllocationPage *page;
-    long table_index;
-    long page_index;
-    long record_index;
+    int32_t table_index;
+    int32_t page_index;
+    int32_t record_index;
 
     arena = (FtMemoryArena *)g_memory_arena_table[arena_index];
     for (table_index = 0; table_index < 64; ++table_index) {
@@ -279,9 +279,9 @@ long __cdecl ft_platform_release_named_memory_arena(long arena_index)
 }
 
 /* Origine : 0x0045B270 ReleaseAllNamedMemoryArenas. */
-long __cdecl ft_platform_release_all_named_memory_arenas(void)
+int32_t __cdecl ft_platform_release_all_named_memory_arenas(void)
 {
-    long index;
+    int32_t index;
 
     for (index = 0; index < 256; ++index) {
         if (g_memory_arena_table[index] != 0) {
@@ -304,7 +304,7 @@ int ft_platform_prepare_application_subsystems(void)
 }
 
 /* Origine : 0x0045B2D0 ShutdownMemorySubsystem. */
-long __cdecl ft_platform_shutdown_memory_subsystem(void)
+int32_t __cdecl ft_platform_shutdown_memory_subsystem(void)
 {
     ft_platform_release_registered_memory_resources();
     ft_platform_release_all_named_memory_arenas();
@@ -312,10 +312,10 @@ long __cdecl ft_platform_shutdown_memory_subsystem(void)
 }
 
 /* Origine : 0x0045B2E0 AcquireRegisteredMemoryResourceHandle. */
-long __cdecl ft_platform_acquire_registered_memory_resource_handle(void)
+int32_t __cdecl ft_platform_acquire_registered_memory_resource_handle(void)
 {
     short cursor;
-    long index;
+    int32_t index;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return -1;
@@ -332,9 +332,9 @@ long __cdecl ft_platform_acquire_registered_memory_resource_handle(void)
 }
 
 /* Origine : 0x0045B320 InitializeIndexedResourceState. */
-long __cdecl ft_platform_initialize_indexed_resource_state(void)
+int32_t __cdecl ft_platform_initialize_indexed_resource_state(void)
 {
-    long index;
+    int32_t index;
     unsigned short free_index;
 
     if (g_diag_registered_memory_resources_initialized[0] == 1) {
@@ -342,7 +342,7 @@ long __cdecl ft_platform_initialize_indexed_resource_state(void)
     }
 
     g_diag_registered_memory_resources_initialized[0] = 1;
-    memset(g_sys_registered_memory_resource_active, 0, 200 * sizeof(long));
+    memset(g_sys_registered_memory_resource_active, 0, 200 * sizeof(int32_t));
 
     index = 0;
     while (index < 200) {
@@ -358,10 +358,10 @@ long __cdecl ft_platform_initialize_indexed_resource_state(void)
 }
 
 /* Origine : 0x0045B370 ReleaseRegisteredMemoryResources. */
-long __cdecl ft_platform_release_registered_memory_resources(void)
+int32_t __cdecl ft_platform_release_registered_memory_resources(void)
 {
-    long byte_offset;
-    unsigned long category;
+    int32_t byte_offset;
+    uint32_t category;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 1;
@@ -371,18 +371,18 @@ long __cdecl ft_platform_release_registered_memory_resources(void)
     category = 0x10000;
     g_diag_registered_memory_resources_initialized[0] = 0;
     do {
-        if (*(long *)((unsigned char *)
+        if (*(int32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_active + byte_offset) == 1 &&
-            *(unsigned long *)((unsigned char *)
+            *(uint32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_flags + byte_offset) ==
                     category) {
-            *(long *)((unsigned char *)
+            *(int32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_active + byte_offset) = 0;
             ((FtRegisteredMemoryResourceReleaseCallback)
                 *(FtCodePtr32 *)((unsigned char *)
                     g_sys_registered_memory_resource_release_callback +
                     byte_offset))(
-                        *(unsigned long *)((unsigned char *)
+                        *(uint32_t *)((unsigned char *)
                             g_sys_registered_memory_resource_value +
                             byte_offset));
         }
@@ -392,18 +392,18 @@ long __cdecl ft_platform_release_registered_memory_resources(void)
     byte_offset = 0;
     category = 0x20000;
     do {
-        if (*(long *)((unsigned char *)
+        if (*(int32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_active + byte_offset) == 1 &&
-            *(unsigned long *)((unsigned char *)
+            *(uint32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_flags + byte_offset) ==
                     category) {
-            *(long *)((unsigned char *)
+            *(int32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_active + byte_offset) = 0;
             ((FtRegisteredMemoryResourceReleaseCallback)
                 *(FtCodePtr32 *)((unsigned char *)
                     g_sys_registered_memory_resource_release_callback +
                     byte_offset))(
-                        *(unsigned long *)((unsigned char *)
+                        *(uint32_t *)((unsigned char *)
                             g_sys_registered_memory_resource_value +
                             byte_offset));
         }
@@ -414,10 +414,10 @@ long __cdecl ft_platform_release_registered_memory_resources(void)
 }
 
 /* Origine : 0x0045B410 RegisterLftFontCleanupResourceFlag20000. */
-long __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(unsigned long owner)
+int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(uint32_t owner)
 {
-    long slot_index;
-    long inactive;
+    int32_t slot_index;
+    int32_t inactive;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
@@ -448,10 +448,10 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag20000(unsigned l
 }
 
 /* Origine : 0x0045B490 RegisterLftFontCleanupResourceFlag10000. */
-long __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(unsigned long owner)
+int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner)
 {
-    long slot_index;
-    long inactive;
+    int32_t slot_index;
+    int32_t inactive;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
@@ -482,7 +482,7 @@ long __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(unsigned l
 }
 
 /* Origine : 0x0045B510 ClearRegisteredMemoryResourceSlot. */
-long __cdecl ft_platform_clear_registered_memory_resource_slot(unsigned long slot_index)
+int32_t __cdecl ft_platform_clear_registered_memory_resource_slot(uint32_t slot_index)
 {
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
@@ -493,9 +493,9 @@ long __cdecl ft_platform_clear_registered_memory_resource_slot(unsigned long slo
 
 
 /* Origine : 0x0045B540 DeactivateRegisteredMemoryResourcesByOwner. */
-long __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(unsigned long owner)
+int32_t __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner)
 {
-    long byte_offset;
+    int32_t byte_offset;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
@@ -503,9 +503,9 @@ long __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(unsigne
 
     byte_offset = 0;
     do {
-        if (*(long *)((unsigned char *)g_sys_registered_memory_resource_active + byte_offset) == 1 &&
-            *(unsigned long *)((unsigned char *)g_sys_registered_memory_resource_owner + byte_offset) == owner) {
-            *(long *)((unsigned char *)g_sys_registered_memory_resource_active + byte_offset) = 0;
+        if (*(int32_t *)((unsigned char *)g_sys_registered_memory_resource_active + byte_offset) == 1 &&
+            *(uint32_t *)((unsigned char *)g_sys_registered_memory_resource_owner + byte_offset) == owner) {
+            *(int32_t *)((unsigned char *)g_sys_registered_memory_resource_active + byte_offset) = 0;
         }
         byte_offset += 4;
     } while (byte_offset < 800);
@@ -514,7 +514,7 @@ long __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(unsigne
 }
 
 /* Origine : 0x0045B580 ReleaseRegisteredMemoryResourceSlot. */
-long __cdecl ft_platform_release_registered_memory_resource_slot(unsigned long slot_index)
+int32_t __cdecl ft_platform_release_registered_memory_resource_slot(uint32_t slot_index)
 {
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
@@ -527,9 +527,9 @@ long __cdecl ft_platform_release_registered_memory_resource_slot(unsigned long s
 }
 
 /* Origine : 0x0045B5C0 ReleaseRegisteredMemoryResourcesByOwner. */
-long __cdecl ft_platform_release_registered_memory_resources_by_owner(unsigned long owner)
+int32_t __cdecl ft_platform_release_registered_memory_resources_by_owner(uint32_t owner)
 {
-    long byte_offset;
+    int32_t byte_offset;
 
     if (g_diag_registered_memory_resources_initialized[0] == 0) {
         return 0;
@@ -537,17 +537,17 @@ long __cdecl ft_platform_release_registered_memory_resources_by_owner(unsigned l
 
     byte_offset = 0;
     do {
-        if (*(long *)((unsigned char *)
+        if (*(int32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_active + byte_offset) == 1 &&
-            *(unsigned long *)((unsigned char *)
+            *(uint32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_owner + byte_offset) == owner) {
-            *(long *)((unsigned char *)
+            *(int32_t *)((unsigned char *)
                 g_sys_registered_memory_resource_active + byte_offset) = 0;
             ((FtRegisteredMemoryResourceReleaseCallback)
                 *(FtCodePtr32 *)((unsigned char *)
                     g_sys_registered_memory_resource_release_callback +
                     byte_offset))(
-                        *(unsigned long *)((unsigned char *)
+                        *(uint32_t *)((unsigned char *)
                             g_sys_registered_memory_resource_value +
                             byte_offset));
         }

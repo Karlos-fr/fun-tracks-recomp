@@ -16,12 +16,15 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LEGACY = ROOT / "legacy"
 PROJECTS = ("common", "game", "world", "raster", "engine")
+# Début d'instruction : jamais un type de retour.
+NOT_STATEMENT = r"(?!(?:return|else|do|case|goto)\b)"
 SOURCES = sorted(list(LEGACY.rglob("*.c")) + list(LEGACY.rglob("*.cpp")) + list(LEGACY.rglob("*.h")))
 
 
 def prototype_pattern(name):
     # Déclaration sans corps : type de retour, nom, paramètres sur une ou plusieurs lignes, « ; ».
-    return re.compile(r"^[ \t]*(?:extern[ \t]+(?:\"C\"[ \t]+)?)?(?:[A-Za-z_][\w \t\*]*?[\s\*])"
+    # Un mot-clé d'instruction (« return f(x); », « else f(x); ») n'est jamais un type de retour.
+    return re.compile(r"^[ \t]*(?:extern[ \t]+(?:\"C\"[ \t]+)?)?" + NOT_STATEMENT + r"(?:[A-Za-z_][\w \t\*]*?[\s\*])"
                       + re.escape(name) + r"[ \t]*\([^;{}()]*(?:\([^;{}()]*\)[^;{}()]*)*\)[ \t]*;[ \t]*(?:/\*[^\n]*\*/)?\n",
                       re.MULTILINE)
 
@@ -106,9 +109,31 @@ def dedupe(name, header):
     return True
 
 
+def dedupe_within_files():
+    """Dans un même fichier, garde la première déclaration de chaque fonction."""
+    decl = re.compile(r"^[ \t]*(?:extern[ \t]+(?:\"C\"[ \t]+)?)?" + NOT_STATEMENT + r"[A-Za-z_][\w \t\*]*?[\s\*](ft_\w+)[ \t]*"
+                      r"\([^;{}()]*(?:\([^;{}()]*\)[^;{}()]*)*\)[ \t]*;[ \t]*(?:/\*[^\n]*\*/)?\n", re.MULTILINE)
+    total = 0
+    for path in SOURCES:
+        text, crlf = read(path)
+        seen = set()
+        pieces = []
+        last = 0
+        for m in decl.finditer(text):
+            if m.group(1) in seen:
+                pieces.append(text[last:m.start()])
+                last = m.end()
+                total += 1
+            seen.add(m.group(1))
+        if pieces:
+            pieces.append(text[last:])
+            write(path, "".join(pieces), crlf)
+    print(f"{total} redéclaration(s) retirée(s) à l'intérieur des fichiers")
+
+
 def list_duplicates():
     counts = {}
-    decl = re.compile(r"^[ \t]*(?:extern[ \t]+)?[A-Za-z_][\w \t\*]*?[\s\*](ft_\w+)[ \t]*\([^;{}]*\)[ \t]*;", re.MULTILINE)
+    decl = re.compile(r"^[ \t]*(?:extern[ \t]+)?" + NOT_STATEMENT + r"[A-Za-z_][\w \t\*]*?[\s\*](ft_\w+)[ \t]*\([^;{}]*\)[ \t]*;", re.MULTILINE)
     for path in SOURCES:
         text, _ = read(path)
         for m in decl.finditer(text):
@@ -123,9 +148,13 @@ def main():
     parser.add_argument("names", nargs="*")
     parser.add_argument("--header", type=pathlib.Path)
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--within", action="store_true", help="redéclarations dans un même fichier")
     args = parser.parse_args()
     if args.list:
         list_duplicates()
+        return 0
+    if args.within:
+        dedupe_within_files()
         return 0
     header = (ROOT / args.header).resolve() if args.header else None
     ok = all([dedupe(name, header) for name in args.names])

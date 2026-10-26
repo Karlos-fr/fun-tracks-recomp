@@ -4,7 +4,7 @@
 #include "application/main_menu_runtime.h"
 
 extern FtAddress32 g_menu_blend_palette;
-extern long g_menu_selector_spin_time;
+extern int32_t g_menu_selector_spin_time;
 
 void ft_app_update_and_render_main_menu(void);
 int32_t ft_app_draw_software_resource_at_pixel_position(

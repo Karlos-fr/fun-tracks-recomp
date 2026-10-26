@@ -17,4 +17,4 @@ uint32_t g_sim_car_mesh_buffers[22000];
 
 /** Images à attendre avant de pouvoir rejouer le son de bosse (15 après chaque son). */
 /* Origine : 0x005A20D0 g_FtObservedAbsoluteData_005A20D0. */
-long g_sim_bump_sound_cooldown;
+int32_t g_sim_bump_sound_cooldown;

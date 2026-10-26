@@ -246,21 +246,21 @@ static __inline void begin_sample_triangle(void)
 void ft_render_rasterize_software_sample_triangle(
     const FtRasterSampleTriangle *triangle)
 {
-    long swap_x;
+    int32_t swap_x;
     int rows;
-    long offset;
-    long carried_offset;
-    long x;
-    long second_rows;
+    int32_t offset;
+    int32_t carried_offset;
+    int32_t x;
+    int32_t second_rows;
     FtRasterSampleEdgeEntry *blend;
-    long short_slope;
+    int32_t short_slope;
     FtRasterSampleEdgeEntry *sample;
-    long coordinate;
-    long min_x;
-    long long_slope;
-    long swap_y;
-    long swap_a;
-    long swap_b;
+    int32_t coordinate;
+    int32_t min_x;
+    int32_t long_slope;
+    int32_t swap_y;
+    int32_t swap_a;
+    int32_t swap_b;
 
     FT_V0_X = triangle->x0_04;
     FT_V0_Y = triangle->y0_08;
@@ -333,19 +333,19 @@ void ft_render_rasterize_software_sample_triangle(
         FT_V2_A = swap_a;
     }
 
-    if ((long)FT_VIEW_TOP > FT_V0_Y) {
+    if ((int32_t)FT_VIEW_TOP > FT_V0_Y) {
         ft_render_rasterize_clipped_software_sample_triangle(triangle);
         return;
     }
-    if ((long)FT_VIEW_BOTTOM < FT_V2_Y) {
+    if ((int32_t)FT_VIEW_BOTTOM < FT_V2_Y) {
         ft_render_rasterize_clipped_software_sample_triangle(triangle);
         return;
     }
-    if ((long)FT_VIEW_RIGHT < FT_MAX_X) {
+    if ((int32_t)FT_VIEW_RIGHT < FT_MAX_X) {
         ft_render_rasterize_clipped_software_sample_triangle(triangle);
         return;
     }
-    if (FT_MIN_X < (long)FT_VIEW_LEFT) {
+    if (FT_MIN_X < (int32_t)FT_VIEW_LEFT) {
         ft_render_rasterize_clipped_software_sample_triangle(triangle);
         return;
     }
@@ -398,8 +398,8 @@ void ft_render_rasterize_software_sample_triangle(
             ft_render_draw_software_rasterizer_blended_sample_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
                 sample->x - x - 1,
-                (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
-                (unsigned long)(coordinate >> 8), (FtAddress32)blend);
+                (sample->sample & 0xFFFFu) + ((uint32_t)coordinate << 24),
+                (uint32_t)(coordinate >> 8), (FtAddress32)blend);
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
             rows++;
         }
@@ -412,8 +412,8 @@ void ft_render_rasterize_software_sample_triangle(
             ft_render_draw_software_rasterizer_blended_sample_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
                 sample->x - x - 1,
-                (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
-                (unsigned long)(coordinate >> 8), (FtAddress32)blend);
+                (sample->sample & 0xFFFFu) + ((uint32_t)coordinate << 24),
+                (uint32_t)(coordinate >> 8), (FtAddress32)blend);
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
             rows++;
             second_rows++;
@@ -449,8 +449,8 @@ void ft_render_rasterize_software_sample_triangle(
             ft_render_draw_software_rasterizer_blended_sample_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
                 sample->x - x - 1,
-                (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
-                (unsigned long)(coordinate >> 8), (FtAddress32)blend);
+                (sample->sample & 0xFFFFu) + ((uint32_t)coordinate << 24),
+                (uint32_t)(coordinate >> 8), (FtAddress32)blend);
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
             ++offset;
             rows++;
@@ -465,8 +465,8 @@ void ft_render_rasterize_software_sample_triangle(
             ft_render_draw_software_rasterizer_blended_sample_span(
                 FT_FRAMEBUFFER_CURSOR + x + 1,
                 sample->x - x - 1,
-                (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
-                (unsigned long)(coordinate >> 8), (FtAddress32)blend);
+                (sample->sample & 0xFFFFu) + ((uint32_t)coordinate << 24),
+                (uint32_t)(coordinate >> 8), (FtAddress32)blend);
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
             rows++;
             ++offset;
@@ -536,7 +536,7 @@ void ft_render_rasterize_software_sample_triangle(
 #define FT_VIEW_LEFT g_render_mirror_viewport_left_fixed8
 #define FT_VIEW_RIGHT g_render_mirror_viewport_right_fixed8
 #define FT_PITCH g_render_mirror_pitch
-#define FT_CLIP_LEFT ((long)g_render_mirror_viewport_left)
+#define FT_CLIP_LEFT ((int32_t)g_render_mirror_viewport_left)
 static __inline void run_clipped_sample_sampled_edge_upper(void)
 {
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -638,39 +638,39 @@ static __inline void begin_clipped_sample_triangle(void)
 #undef FT_BUFFER_A
 #define FT_BUFFER_A g_render_sample_upper_edge
 #undef FT_EDGE_X0
-#define FT_EDGE_X0 (*(long *)(g_render_sample_edge_state + 0))
+#define FT_EDGE_X0 (*(int32_t *)(g_render_sample_edge_state + 0))
 #undef FT_EDGE_Y0
-#define FT_EDGE_Y0 (*(long *)(g_render_sample_edge_state + 4))
+#define FT_EDGE_Y0 (*(int32_t *)(g_render_sample_edge_state + 4))
 #undef FT_EDGE_X1
-#define FT_EDGE_X1 (*(long *)(g_render_sample_edge_state + 8))
+#define FT_EDGE_X1 (*(int32_t *)(g_render_sample_edge_state + 8))
 #undef FT_EDGE_Y1
-#define FT_EDGE_Y1 (*(long *)(g_render_sample_edge_state + 12))
+#define FT_EDGE_Y1 (*(int32_t *)(g_render_sample_edge_state + 12))
 #undef FT_EDGE_A0
-#define FT_EDGE_A0 (*(long *)(g_render_sample_edge_state + 16))
+#define FT_EDGE_A0 (*(int32_t *)(g_render_sample_edge_state + 16))
 #undef FT_EDGE_B0
-#define FT_EDGE_B0 (*(long *)(g_render_sample_edge_state + 20))
+#define FT_EDGE_B0 (*(int32_t *)(g_render_sample_edge_state + 20))
 #undef FT_EDGE_A1
-#define FT_EDGE_A1 (*(long *)(g_render_sample_edge_state + 24))
+#define FT_EDGE_A1 (*(int32_t *)(g_render_sample_edge_state + 24))
 #undef FT_EDGE_B1
-#define FT_EDGE_B1 (*(long *)(g_render_sample_edge_state + 28))
+#define FT_EDGE_B1 (*(int32_t *)(g_render_sample_edge_state + 28))
 void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRasterSampleTriangle *triangle)
 {
     int short_slope;
     /* Byte offsets retain the original 32-bit address arithmetic. */
-    unsigned long offset;
-    long rows;
-    long x;
+    uint32_t offset;
+    int32_t rows;
+    int32_t x;
     FtRasterSampleEdgeEntry *blend;
-    long second_rows;
+    int32_t second_rows;
     FtRasterSampleEdgeEntry *sample;
     int long_slope;
-    long coordinate;
+    int32_t coordinate;
     unsigned int carried_offset;
 
-    if (FT_V2_Y < (long)FT_VIEW_TOP) return;
-    if (FT_V0_Y > (long)FT_VIEW_BOTTOM) return;
-    if (FT_MIN_X > (long)FT_VIEW_RIGHT) return;
-    if ((long)FT_VIEW_LEFT > FT_MAX_X) return;
+    if (FT_V2_Y < (int32_t)FT_VIEW_TOP) return;
+    if (FT_V0_Y > (int32_t)FT_VIEW_BOTTOM) return;
+    if (FT_MIN_X > (int32_t)FT_VIEW_RIGHT) return;
+    if ((int32_t)FT_VIEW_LEFT > FT_MAX_X) return;
 
     (void)triangle;
     begin_clipped_sample_triangle();
@@ -722,15 +722,15 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
                 ft_render_draw_software_rasterizer_sample_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
                     sample->x - FT_CLIP_LEFT,
-                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
-                    (unsigned long)(sample->source_coordinate >> 8));
+                    (sample->sample & 0xFFFFu) + ((uint32_t)sample->source_coordinate << 24),
+                    (uint32_t)(sample->source_coordinate >> 8));
             } else {
                 sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
                 ft_render_draw_software_rasterizer_blended_sample_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->x - x - 1,
-                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
-                    (unsigned long)(sample->source_coordinate >> 8),
+                    (sample->sample & 0xFFFFu) + ((uint32_t)sample->source_coordinate << 24),
+                    (uint32_t)(sample->source_coordinate >> 8),
                     (FtAddress32)blend);
             }
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
@@ -747,15 +747,15 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
                 ft_render_draw_software_rasterizer_sample_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
                     sample->x - FT_CLIP_LEFT,
-                    (sample->sample & 0xFFFFu) + ((unsigned long)coordinate << 24),
-                    (unsigned long)(coordinate >> 8));
+                    (sample->sample & 0xFFFFu) + ((uint32_t)coordinate << 24),
+                    (uint32_t)(coordinate >> 8));
             } else {
                 sample = ft_raster_edge_entry(FT_BUFFER_B, rows);
                 ft_render_draw_software_rasterizer_blended_sample_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->x - x - 1,
-                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
-                    (unsigned long)(sample->source_coordinate >> 8),
+                    (sample->sample & 0xFFFFu) + ((uint32_t)sample->source_coordinate << 24),
+                    (uint32_t)(sample->source_coordinate >> 8),
                     (FtAddress32)blend);
             }
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
@@ -801,15 +801,15 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
                 ft_render_draw_software_rasterizer_sample_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
                     sample->x - FT_CLIP_LEFT,
-                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
-                    (unsigned long)(sample->source_coordinate >> 8));
+                    (sample->sample & 0xFFFFu) + ((uint32_t)sample->source_coordinate << 24),
+                    (uint32_t)(sample->source_coordinate >> 8));
             } else {
                 sample = ft_raster_edge_entry(FT_BUFFER_A, offset);
                 ft_render_draw_software_rasterizer_blended_sample_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->x - x - 1,
-                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
-                    (unsigned long)(sample->source_coordinate >> 8),
+                    (sample->sample & 0xFFFFu) + ((uint32_t)sample->source_coordinate << 24),
+                    (uint32_t)(sample->source_coordinate >> 8),
                     (FtAddress32)blend);
             }
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
@@ -826,15 +826,15 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
                 ft_render_draw_software_rasterizer_sample_span(
                     FT_FRAMEBUFFER_CURSOR + FT_CLIP_LEFT,
                     sample->x - FT_CLIP_LEFT,
-                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
-                    (unsigned long)(sample->source_coordinate >> 8));
+                    (sample->sample & 0xFFFFu) + ((uint32_t)sample->source_coordinate << 24),
+                    (uint32_t)(sample->source_coordinate >> 8));
             } else {
                 sample = ft_raster_edge_entry(FT_BUFFER_C, offset);
                 ft_render_draw_software_rasterizer_blended_sample_span(
                     FT_FRAMEBUFFER_CURSOR + x + 1,
                     sample->x - x - 1,
-                    (sample->sample & 0xFFFFu) + ((unsigned long)sample->source_coordinate << 24),
-                    (unsigned long)(sample->source_coordinate >> 8),
+                    (sample->sample & 0xFFFFu) + ((uint32_t)sample->source_coordinate << 24),
+                    (uint32_t)(sample->source_coordinate >> 8),
                     (FtAddress32)blend);
             }
             FT_FRAMEBUFFER_CURSOR += FT_PITCH;
@@ -885,8 +885,8 @@ void __cdecl ft_render_rasterize_clipped_software_sample_triangle(const FtRaster
 int32_t ft_render_compute_raster_sample_edge_slope_q8(int32_t x0,int32_t y0,int32_t x1,int32_t y1)
 {
     if (y1 == y0) {
-        if (x0 > x1) return (long)0x80010000u;
-        return (long)0x7FFF0000u;
+        if (x0 > x1) return (int32_t)0x80010000u;
+        return (int32_t)0x7FFF0000u;
     }
     return ((x0-x1)<<8)/(y0-y1);
 }

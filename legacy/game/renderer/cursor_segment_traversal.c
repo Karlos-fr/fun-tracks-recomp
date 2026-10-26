@@ -1,3 +1,4 @@
+#include "base_types.h"
 /* Audit 2026-10-17: reconstructed bodies 0x004022B0-0x0040231F inclusive; 1 physical run(s).
  * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
 /*
@@ -20,7 +21,7 @@ enum FtCursorSegmentGeometry {
  * 0x07, doublement des lignes par CRTC 0x09. */
 /** Registres VGA du mode 320×240 (480 lignes doublées). */
 /* Origine : 0x0047C050 g_FtVgaRegisterTable_0047C050. */
-long g_gfx_vga_mode_320x240_registers[76] = {
+int32_t g_gfx_vga_mode_320x240_registers[76] = {
     0x3C2, 0x00, 0xE3,
     0x3D4, 0x00, 0x5F,
     0x3D4, 0x01, 0x4F,
@@ -51,7 +52,7 @@ long g_gfx_vga_mode_320x240_registers[76] = {
 
 /** Registres VGA du mode 320×400. */
 /* Origine : 0x0047C180 g_FtVgaRegisterTable_0047C180. */
-long g_gfx_vga_mode_320x400_registers[76] = {
+int32_t g_gfx_vga_mode_320x400_registers[76] = {
     0x3C2, 0x00, 0x63,
     0x3D4, 0x00, 0x5F,
     0x3D4, 0x01, 0x4F,
@@ -82,7 +83,7 @@ long g_gfx_vga_mode_320x400_registers[76] = {
 
 /** Registres VGA du mode 360×270 (540 lignes doublées). */
 /* Origine : 0x0047C2B0 g_FtVgaRegisterTable_0047C2B0. */
-long g_gfx_vga_mode_360x270_registers[76] = {
+int32_t g_gfx_vga_mode_360x270_registers[76] = {
     0x3C2, 0x00, 0xE7,
     0x3D4, 0x00, 0x6B,
     0x3D4, 0x01, 0x59,
@@ -113,7 +114,7 @@ long g_gfx_vga_mode_360x270_registers[76] = {
 
 /** Registres VGA du mode 360×360. */
 /* Origine : 0x0047C3E0 g_FtVgaRegisterTable_0047C3E0. */
-long g_gfx_vga_mode_360x360_registers[76] = {
+int32_t g_gfx_vga_mode_360x360_registers[76] = {
     0x3C2, 0x00, 0x67,
     0x3D4, 0x00, 0x6B,
     0x3D4, 0x01, 0x59,
@@ -144,7 +145,7 @@ long g_gfx_vga_mode_360x360_registers[76] = {
 
 /** Registres VGA du mode 400×300. */
 /* Origine : 0x0047C510 g_FtVgaRegisterTable_0047C510. */
-long g_gfx_vga_mode_400x300_registers[91] = {
+int32_t g_gfx_vga_mode_400x300_registers[91] = {
     0x3C2, 0x00, 0xA7,
     0x3D4, 0x00, 0x71,
     0x3D4, 0x01, 0x63,
@@ -184,14 +185,14 @@ long g_gfx_vga_mode_400x300_registers[91] = {
  * divisor sets the integer phase segments. Returns: nothing.
  */
 void ft_gfx_traverse_320x240_cursor_segments(
-    long unused,
-    long cursor,
-    long divisor)
+    int32_t unused,
+    int32_t cursor,
+    int32_t divisor)
 {
-    long phase;
-    long remaining;
-    long segment_index;
-    long rows;
+    int32_t phase;
+    int32_t remaining;
+    int32_t segment_index;
+    int32_t rows;
 
     phase = 0;
     remaining = FT_CURSOR_ROW_COUNT;

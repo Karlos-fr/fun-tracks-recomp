@@ -19,27 +19,27 @@
  *   object_index: caller supplied object index, currently kept for ABI shape.
  * Returns: nothing.
  */
-void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_index)
+void ft_sim_update_dynamic_world_object_type10(void *object_record, int32_t object_index)
 {
     FtType10WorldObjectPartial *record;
-    long lifetime;
-    long z_value;
-    long x_value;
-    long mode;
-    long y_value;
-    long car_index;
+    int32_t lifetime;
+    int32_t z_value;
+    int32_t x_value;
+    int32_t mode;
+    int32_t y_value;
+    int32_t car_index;
     unsigned char *car;
-    long sum_x, sum_y, sum_z, vertex_count;
-    long direction, magnitude, geometry_id, steps;
-    long origin_x, origin_y, origin_z, remaining;
-    long a, b, c, blocked, i;
-    long *geometry, *mesh, *face;
+    int32_t sum_x, sum_y, sum_z, vertex_count;
+    int32_t direction, magnitude, geometry_id, steps;
+    int32_t origin_x, origin_y, origin_z, remaining;
+    int32_t a, b, c, blocked, i;
+    int32_t *geometry, *mesh, *face;
     const FtSimTrackSegment *segments;
     const FtSimTrackSegment *reverse_slot;
     unsigned char *track, *other;
     int loop_count;
     double motion_step, heading, selected_heading, alternate_heading, curve_input, curve;
-    long *command;
+    int32_t *command;
     void *handle_record;
 
 
@@ -103,8 +103,8 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
         if ((double)ft_math_draw_random_unit() == 1.0) {
             car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
             ft_sound_start_positional_sound(0, 2, 1, 0, 65536, 22000, 0,
-                (float)(long)((FtSimCar *)(void *)car)->position_x,
-                (float)(long)((FtSimCar *)(void *)car)->position_z);
+                (float)(int32_t)((FtSimCar *)(void *)car)->position_x,
+                (float)(int32_t)((FtSimCar *)(void *)car)->position_z);
         }
         if (30 == mode) {
             if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(g_car_world_object_base +
@@ -137,7 +137,7 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
                 ft_scene_remove_world_spatial_object((void *)(uintptr_t)
                     (g_race_car_object_transforms + (car_index << 5)));
             }
-            if (((long *)(uintptr_t)g_race_participant_base)[
+            if (((int32_t *)(uintptr_t)g_race_participant_base)[
                     car_index + car_index * 18] == 7 &&
                     FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
                 if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA +
@@ -156,9 +156,9 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
             command[0] = 11;
             command[1] = car_index;
             command[2] = 0;
-            command[3] = (long)(((double)ft_math_draw_random_unit() *
+            command[3] = (int32_t)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
-            command[4] = (long)(((double)ft_math_draw_random_unit() *
+            command[4] = (int32_t)(((double)ft_math_draw_random_unit() *
                 359.0) * 1024.0);
             command[5] = 0;
             command[6] = 0;
@@ -169,7 +169,7 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
         } while (--loop_count != 0);
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
         ft_sound_start_positional_sound(0, 4, 3, 0, 57344, 0, 0,
-            (float)(long)((FtSimCar *)(void *)car)->position_x, (float)(long)((FtSimCar *)(void *)car)->position_z);
+            (float)(int32_t)((FtSimCar *)(void *)car)->position_x, (float)(int32_t)((FtSimCar *)(void *)car)->position_z);
     }
     if (lifetime - 40 < mode) {
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
@@ -214,11 +214,11 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
             if (heading < 0.0) heading += 6.2831853071796;
         }
         /* Observed stride is 20, including the Z read at offset 20. */
-        geometry = (long *)(uintptr_t)g_sim_level_placements + geometry_id * 5;
+        geometry = (int32_t *)(uintptr_t)g_sim_level_placements + geometry_id * 5;
         origin_x = geometry[3] + 25600;
         origin_y = geometry[4];
         origin_z = geometry[5] + 25600;
-        mesh = (long *)(uintptr_t)g_level_mesh_data + geometry[1];
+        mesh = (int32_t *)(uintptr_t)g_level_mesh_data + geometry[1];
         face = mesh + 2 + mesh[0] * 3;
         remaining = mesh[1];
         if (remaining > 0) {
@@ -226,7 +226,7 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
                 b = face[2] * 3;
                 a = face[1] * 3;
                 c = face[3] * 3;
-                if (((unsigned long)face[0] & 0xffff0000UL) < 0x00280000UL) {
+                if (((uint32_t)face[0] & 0xffff0000UL) < 0x00280000UL) {
                     sum_x += (origin_x + mesh[a + 2]);
                     sum_x += origin_x + mesh[b + 2];
                     sum_x += (origin_x + mesh[c + 2]);
@@ -323,7 +323,7 @@ void ft_sim_update_dynamic_world_object_type10(void *object_record, long object_
                 ft_scene_insert_world_spatial_object((void *)(uintptr_t)
                     (g_race_car_object_transforms + (car_index << 5)));
             }
-            if (((long *)(uintptr_t)g_race_participant_base)[
+            if (((int32_t *)(uintptr_t)g_race_participant_base)[
                     car_index + car_index * 18] == 7 &&
                     FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE == 0) {
                 if (FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040((void *)(uintptr_t)(FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_OWNER_EXTRA +

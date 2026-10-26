@@ -10,7 +10,7 @@
 
 /** GUID au format de Windows (16 octets). */
 typedef struct FtGuid {
-    unsigned long data1;
+    uint32_t data1;
     unsigned short data2;
     unsigned short data3;
     unsigned char data4[8];
@@ -27,11 +27,11 @@ typedef struct FtGuid {
  * GetPlayerCaps) : cinq des dix mots de la structure DirectPlay.
  */
 typedef struct FtNetConnectionCaps {
-    long is_host;                   /**< 1 si DPCAPS_ISHOST (bit 0x2 de dwFlags) est levé. */
-    unsigned long max_buffer_size;  /**< dwMaxBufferSize, en octets. */
-    unsigned long hundred_baud;     /**< dwHundredBaud : débit en centaines de bauds. */
-    unsigned long latency_ms;       /**< dwLatency, en millisecondes. */
-    unsigned long timeout_ms;       /**< dwTimeout, en millisecondes. */
+    int32_t is_host;                   /**< 1 si DPCAPS_ISHOST (bit 0x2 de dwFlags) est levé. */
+    uint32_t max_buffer_size;  /**< dwMaxBufferSize, en octets. */
+    uint32_t hundred_baud;     /**< dwHundredBaud : débit en centaines de bauds. */
+    uint32_t latency_ms;       /**< dwLatency, en millisecondes. */
+    uint32_t timeout_ms;       /**< dwTimeout, en millisecondes. */
 } FtNetConnectionCaps;
 
 /** Un joueur dans les listes de 23 places : enregistrement d'origine de 100 octets. */
@@ -55,13 +55,13 @@ enum FtNetSystemMessage {
     FT_NET_DPSYS_HOST = 0x0101          /**< Ce poste devient l'hôte. */
 };
 
-extern long g_net_active_direct_play_player_flags[FT_NET_MAX_PLAYERS];
+extern int32_t g_net_active_direct_play_player_flags[FT_NET_MAX_PLAYERS];
 
-extern unsigned long g_direct_play_local_player_id;
+extern uint32_t g_direct_play_local_player_id;
 
-extern unsigned long g_net_active_direct_play_player_ids[FT_NET_MAX_PLAYERS];
+extern uint32_t g_net_active_direct_play_player_ids[FT_NET_MAX_PLAYERS];
 
-extern long g_diag_last_diagnostic_line;
+extern int32_t g_diag_last_diagnostic_line;
 
 /** Mode réseau choisi (FT_NET_MODE_*) ; remis à zéro à la fermeture de la session. Origine : 0x0050F9E4. */
 extern int32_t g_net_session_mode;
@@ -70,15 +70,15 @@ extern int32_t g_net_session_mode;
  * Session ouverte : 1 à l'initialisation, 0 à la fermeture ou à la réception de
  * DPSYS_SESSIONLOST ou DPSYS_HOST. Aucune routine ne le lit. Origine : 0x004BAAF8.
  */
-extern long g_net_is_session_active;
+extern int32_t g_net_is_session_active;
 
-extern long g_app_enumerated_direct_play_player_count;
+extern int32_t g_app_enumerated_direct_play_player_count;
 
 extern unsigned char g_app_enumerated_direct_play_player_names[FT_NET_MAX_PLAYERS * 100];
 
-extern long g_app_enumerated_direct_play_player_active[FT_NET_MAX_PLAYERS];
+extern int32_t g_app_enumerated_direct_play_player_active[FT_NET_MAX_PLAYERS];
 
-extern unsigned long g_app_enumerated_direct_play_player_ids[FT_NET_MAX_PLAYERS];
+extern uint32_t g_app_enumerated_direct_play_player_ids[FT_NET_MAX_PLAYERS];
 
 /** Noms et capacités des joueurs actifs, en face de g_net_active_direct_play_player_ids. Origine : 0x005102F0. */
 extern FtNetPlayerRecord g_net_active_direct_play_player_records[FT_NET_MAX_PLAYERS];
@@ -87,53 +87,53 @@ extern FtNetPlayerRecord g_net_active_direct_play_player_records[FT_NET_MAX_PLAY
 extern FtNetConnectionCaps g_net_session_caps;
 
 /** 1 quand la liste active a atteint ses 23 joueurs lors du dernier rafraîchissement. Origine : 0x0050F80C. */
-extern long g_net_is_player_list_full;
+extern int32_t g_net_is_player_list_full;
 
-extern long g_net_active_direct_play_player_count;
+extern int32_t g_net_active_direct_play_player_count;
 
 extern const FtGuid *g_direct_play_application_guid_pointer;
 
 extern FtAddress32 g_application_instance_handle;
 
 /** Mot remis à zéro par ft_net_initialize_direct_play_state_and_open_configuration_dialog ; aucune routine ne le lit. Origine : 0x004BAAF4. */
-extern long g_net_unused_state_b;
+extern int32_t g_net_unused_state_b;
 
 /** Mot remis à zéro par ft_net_initialize_direct_play_state_and_open_configuration_dialog ; aucune routine ne le lit. Origine : 0x004BAAF0. */
-extern long g_net_unused_state_a;
+extern int32_t g_net_unused_state_a;
 
 /** Nom du joueur local, saisi en rejoignant une session. Origine : 0x0050F810. */
 extern char g_direct_play_player_name_buffer[];
 
-long ft_net_send_direct_play_message(
-    long destination_player_index,
+int32_t ft_net_send_direct_play_message(
+    int32_t destination_player_index,
     const void *message_buffer,
-    unsigned long message_size);
+    uint32_t message_size);
 
-long ft_net_receive_direct_play_message(
-    long *player_index,
+int32_t ft_net_receive_direct_play_message(
+    int32_t *player_index,
     void *message_buffer,
-    unsigned long *message_size,
-    long receive_mode);
+    uint32_t *message_size,
+    int32_t receive_mode);
 
-long ft_net_shutdown_direct_play_session(void);
+int32_t ft_net_shutdown_direct_play_session(void);
 
-long ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
+int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
 
-long ft_net_refresh_direct_play_player_list(void);
+int32_t ft_net_refresh_direct_play_player_list(void);
 
 /** Renvoie 2. Aucun appelant connu ; rôle inconnu. Origine : 0x0045A260. */
-long ft_net_return_two(void);
+int32_t ft_net_return_two(void);
 
-long ft_net_classify_direct_play_receive_result(
-    const unsigned long *message_type,
-    unsigned long unused_message_size,
+int32_t ft_net_classify_direct_play_receive_result(
+    const uint32_t *message_type,
+    uint32_t unused_message_size,
     FtNetResult receive_result);
 
-long ft_net_classify_direct_play_receive_player_result(
-    long *player_index_out,
+int32_t ft_net_classify_direct_play_receive_player_result(
+    int32_t *player_index_out,
     const void *message_buffer,
-    unsigned long message_size,
+    uint32_t message_size,
     FtNetResult receive_result,
-    unsigned long player_id);
+    uint32_t player_id);
 
 #endif

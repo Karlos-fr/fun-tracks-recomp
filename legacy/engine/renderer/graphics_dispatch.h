@@ -10,55 +10,10 @@
 #include "renderer/software_renderer.h"
 #include "platform/graphics_backend.h"
 
-typedef long (*FtFn1)(unsigned long);
-typedef long (*FtFn2)(unsigned long, unsigned long);
-typedef long (*FtFn3)(unsigned long, unsigned long, unsigned long);
-typedef long (*FtFn4)(unsigned long, unsigned long, unsigned long, unsigned long);
-typedef long (*FtFn5)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
-typedef long (*FtFn8)(
-    unsigned long, unsigned long, unsigned long, unsigned long,
-    unsigned long, unsigned long, unsigned long, unsigned long);
-typedef long (*FtFn9)(
-    unsigned long, unsigned long, unsigned long, unsigned long, unsigned long,
-    unsigned long, unsigned long, unsigned long, unsigned long);
-typedef long (*FtNoArgInt32Fn)(void);
-typedef int (*FtNoArgIntFn)(void);
-typedef long (*FtConfigureTargetFn)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
-
-
-extern FtNoArgInt32Fn g_graphics_backend_slot08_by_offset;
-extern FtFn9 g_graphics_backend_slot18_by_offset;
-extern FtFn1 g_graphics_backend_slot1c_by_offset;
-extern FtFn1 g_graphics_backend_slot20_by_offset;
-extern FtFn1 g_graphics_backend_palette_or_upload;
-extern FtNoArgIntFn g_graphics_backend_initialize;
-extern FtNoArgIntFn g_graphics_backend_slot0c_by_offset;
-extern FtNoArgIntFn g_graphics_backend_restore_surfaces;
-extern FtNoArgIntFn g_software_renderer_post_initialize;
-extern FtNoArgIntFn g_software_renderer_slot04_by_offset;
-extern FtNoArgInt32Fn g_software_renderer_slot08_by_offset;
-extern FtFn1 g_software_renderer_slot0c_by_offset;
-extern FtConfigureTargetFn g_software_renderer_configure_target;
-extern FtFn4 g_software_renderer_set_viewport;
-extern FtFn1 g_software_renderer_slot18_by_offset;
-extern FtFn3 g_software_renderer_slot1c_by_offset;
-extern FtFn2 g_software_renderer_slot20_by_offset;
-extern FtFn2 g_software_renderer_slot24_by_offset;
-extern FtFn1 g_software_renderer_slot28_by_offset;
-extern FtFn2 g_software_renderer_slot2c_by_offset;
-extern FtFn1 g_software_renderer_slot30_by_offset;
-extern FtFn2 g_software_renderer_slot34_by_offset;
-extern FtFn2 g_software_renderer_slot38_by_offset;
-extern FtFn1 g_software_renderer_slot3c_by_offset;
-extern FtFn2 g_software_renderer_slot40_by_offset;
-extern FtFn1 g_software_renderer_slot44_by_offset;
-extern FtFn1 g_software_renderer_apply_config;
-extern FtFn1 g_software_renderer_get_config;
-
 /* Vide un enregistrement de surface et le range dans la réserve pool. */
 static __inline void initialize_direct_draw_surface_record(
     FtGraphicsSurfaceRecord *record,
-    unsigned long pool)
+    uint32_t pool)
 {
     record->active = 0;
     record->restore_pending = 0;
@@ -75,69 +30,68 @@ static __inline void initialize_direct_draw_surface_record(
 }
 
 
-long ft_render_initialize_direct_draw_surface_record_pools(void);
+int32_t ft_render_initialize_direct_draw_surface_record_pools(void);
+/* Types nommés par leur étiquette : en-têtes qui s'incluent mutuellement. */
+struct FtSoftwareRendererTransform;
+struct FtRendererResourceDescriptor;
+struct FtSoftwareRendererConfig;
 int ft_render_configure_graphics_backend(int backend);
 /** Copie des pixels 8 bits de la mémoire vers une surface (case 0x18). */
-long ft_render_copy_pixels_to_graphics_surface(
-    unsigned long a0,
-    unsigned long a1,
-    unsigned long a2,
-    unsigned long a3,
-    unsigned long a4,
-    unsigned long a5,
-    unsigned long a6,
-    unsigned long a7,
-    unsigned long a8);
+int32_t ft_render_copy_pixels_to_graphics_surface(
+    unsigned char *source,
+    int32_t source_pitch,
+    int32_t source_x,
+    int32_t source_y,
+    int32_t width,
+    int32_t height,
+    FtGraphicsSurfaceRecord *surface,
+    int32_t destination_x,
+    int32_t destination_y);
 /** Efface une surface (case 0x1C). */
-long ft_render_clear_graphics_surface(unsigned long a0);
+int32_t ft_render_clear_graphics_surface(FtGraphicsSurfaceRecord *surface);
 int ft_render_initialize_graphics_backend(void);
 /** Recrée les surfaces et la palette du dorsal graphique (case 0x08 : ft_platform_reinitialize_graphics_display). */
-long ft_render_reinitialize_graphics_backend(void);
+int32_t ft_render_reinitialize_graphics_backend(void);
 int ft_render_shutdown_graphics_backend(void);
 /** Envoie une palette de 256 couleurs RGB au dorsal (case 0x30). */
-long ft_render_upload_graphics_palette(unsigned long a0);
+int32_t ft_render_upload_graphics_palette(const uint8_t *palette_rgb);
 int ft_render_restore_graphics_surfaces(void);
 /** Affiche un tampon arrière (case 0x20). */
-long ft_render_flip_graphics_surface(unsigned long a0);
-long ft_render_software_renderer_dispatch08(void);
-long ft_render_software_renderer_dispatch0c(unsigned long a0);
-long ft_render_configure_software_render_target(
-    unsigned long target,
-    unsigned long width,
-    unsigned long height,
-    unsigned long parameter4,
-    unsigned long parameter5);
+int32_t ft_render_flip_graphics_surface(FtGraphicsSurfaceRecord *surface);
+/** Image où trace le rendu logiciel (case 0x10). */
+int32_t ft_render_configure_software_render_target(
+    FtAddress32 buffer,
+    uint32_t pitch,
+    uint32_t width,
+    uint32_t height,
+    uint32_t bits_per_pixel);
 /** Fixe la fenêtre de tracé du rendu logiciel (case 0x14). */
-long ft_render_set_software_viewport(
-    unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3);
+int32_t ft_render_set_software_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom);
 /** Trace une liste de commandes du rendu logiciel (case 0x18). */
-long ft_render_process_software_list(unsigned long a0);
-/** Trace une image du rendu logiciel à une position, avec une transformation facultative (case 0x1C). */
-long ft_render_draw_software_resource(
-    unsigned long a0, unsigned long a1, unsigned long a2);
-/** Crée, met à jour ou libère une poignée d'image du rendu logiciel (case 0x20). */
-long ft_render_manage_software_resource_handle(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch24(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch28(unsigned long a0);
-long ft_render_software_renderer_dispatch2c(unsigned long a0, unsigned long a1);
-long ft_render_software_renderer_dispatch30(unsigned long a0);
+int32_t ft_render_process_software_list(FtAddress32 list);
+/** Trace une image du rendu logiciel à une position (x, y en 256e de pixel), avec une
+ *  transformation facultative (case 0x1C). */
+int32_t ft_render_draw_software_resource(FtAddress32 resource, const int32_t *position,
+                                         const struct FtSoftwareRendererTransform *transform);
+/** Crée, met à jour ou libère une poignée d'image du rendu logiciel (case 0x20) ; rend la poignée. */
+FtAddress32 ft_render_manage_software_resource_handle(const void *descriptor, FtAddress32 handle);
 /** Enregistre, remplace ou retire un descripteur de ressource (case 0x38). */
-long ft_render_manage_software_descriptor(unsigned long a0, unsigned long a1);
+int32_t ft_render_manage_software_descriptor(const struct FtRendererResourceDescriptor *descriptor, int32_t index);
 /** Copie complète d'un descripteur de ressource (case 0x34). */
-long ft_render_copy_software_descriptor_deep(unsigned long a0, unsigned long a1);
+int32_t ft_render_copy_software_descriptor_deep(void *destination, int32_t index);
 /** Libère une copie de descripteur (case 0x3C). */
-long ft_render_release_software_descriptor_copy(unsigned long a0);
+int32_t ft_render_release_software_descriptor_copy(void *descriptor);
 /** Copie simple d'un descripteur de ressource (case 0x40). */
-long ft_render_copy_software_descriptor(unsigned long a0, unsigned long a1);
+int32_t ft_render_copy_software_descriptor(uint32_t *destination, int32_t index);
 /** Appelle le rappel de ressource du rendu logiciel, qui renvoie 0 (case 0x44). */
-long ft_render_call_software_resource_callback(unsigned long a0);
-long ft_render_software_renderer_get_config_dispatch(unsigned long a0);
-long ft_render_software_renderer_apply_config_dispatch(unsigned long a0);
+int32_t ft_render_call_software_resource_callback(uint32_t value);
+int32_t ft_render_software_renderer_get_config_dispatch(struct FtSoftwareRendererConfig *out);
+int32_t ft_render_software_renderer_apply_config_dispatch(const struct FtSoftwareRendererConfig *config);
 
 extern int32_t g_graphics_width;
 extern int32_t g_graphics_height;
 extern int32_t g_graphics_color_depth;
 /** Nombre de tampons arrière demandés à DirectDraw en plein écran (1 à 4). Origine : 0x004BA6E4. */
 extern int32_t g_graphics_back_buffer_count;
-extern long g_game_frame_presentation_mode;
+extern int32_t g_game_frame_presentation_mode;
 #endif

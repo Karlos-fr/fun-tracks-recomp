@@ -2,24 +2,11 @@
 #define FUNTRACKS_SOFTWARE_SAMPLE_RASTERIZATION_H
 
 #include "base_types.h"
+#include <stdlib.h>
+#include "renderer/renderer.h"
 #include "renderer/resource_memory.h"
 
-typedef struct FtRasterSampleTriangle {
-    uint32_t reserved_00;
-    int32_t x0_04;
-    int32_t y0_08;
-    int32_t x1_0c;
-    int32_t y1_10;
-    int32_t x2_14;
-    int32_t y2_18;
-    int32_t sample0_a_1c;
-    int32_t sample0_b_20;
-    int32_t sample1_a_24;
-    int32_t sample1_b_28;
-    int32_t sample2_a_2c;
-    int32_t sample2_b_30;
-    FtAddress32 source_34;
-} FtRasterSampleTriangle;
+/* FtRasterSampleTriangle : renderer/renderer.h. */
 
 /** Une ligne d'une arête : valeurs d'échantillonnage et abscisse à cette ligne (12 octets). */
 typedef struct FtRasterSampleEdgeEntry {
@@ -36,7 +23,7 @@ typedef struct FtRasterSampleEdgeBuffer {
 } FtRasterSampleEdgeBuffer;
 
 /* Ligne row d'un tampon d'arête. */
-static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(FtAddress32 buffer, long row)
+static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(FtAddress32 buffer, int32_t row)
 {
     return ((FtRasterSampleEdgeBuffer *)(uintptr_t)buffer)->rows + row;
 }
@@ -114,7 +101,6 @@ extern void ft_raster_walk_blend_edge_kernel(void);
 extern void ft_raster_walk_clipped_sampled_edge_kernel(void);
 extern void ft_raster_walk_clipped_blend_edge_kernel(void);
 
-extern FtAddress32 malloc(uint32_t size);
 
 extern int32_t g_render_sample_cleared_word;
 extern int32_t g_render_sample_edges_allocated;
@@ -155,7 +141,7 @@ extern FtAddress32 g_render_mirror_buffer;
 
 
 extern unsigned char g_render_sample_span_carry;
-extern unsigned long g_render_sample_span_step;
+extern uint32_t g_render_sample_span_step;
 extern FtAddress32 g_render_sample_span_source;
 
 #endif

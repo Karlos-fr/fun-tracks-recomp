@@ -67,16 +67,16 @@ typedef char FtViewRecordSizeCheck[(sizeof(FtViewRecord)==0x4c)?1:-1];
 extern int32_t g_race_render_configuration_group;
 extern double g_race_view_scale_pairs[8];
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern int32_t g_race_view_width_scale;
 extern FtAddress32 g_race_participant_base;
@@ -101,19 +101,19 @@ extern int32_t g_app_screenshot_sequence_number;
 
 
 
-extern long g_game_frame_presentation_mode;
+extern int32_t g_game_frame_presentation_mode;
 #include "platform/graphics.h"
 
-long ft_gfx_present_frame_impl(void);
+int32_t ft_gfx_present_frame_impl(void);
 
 
 
 typedef struct FtByteOne { unsigned char v; } FtByteOne;
 
 void __cdecl ft_gfx_clamp_rgb_palette_difference(const unsigned char *source_a,
-    const unsigned char *source_b, unsigned char *destination, long threshold);
+    const unsigned char *source_b, unsigned char *destination, int32_t threshold);
 void __cdecl ft_gfx_blend_rgb_palette_bytes(const unsigned char *source_a,
-    const unsigned char *source_b, unsigned char *destination, long factor);
+    const unsigned char *source_b, unsigned char *destination, int32_t factor);
 
 
 
@@ -133,25 +133,11 @@ void ft_gfx_submit_software_render_command1(
     int32_t y,
     uint32_t value);
 
-uint8_t *ft_gfx_blend_rgb_palette_toward_color(
-    const uint8_t *source_arg,
-    int32_t red,
-    int32_t green,
-    int32_t blue,
-    double amount,
-    const int32_t *preserve_mask);
 
 void ft_gfx_save_indexed_framebuffer_screenshot(void);
 
 
-long ft_gfx_present_frame_impl(void);
 
-void __cdecl ft_gfx_clamp_rgb_palette_difference(
-    const unsigned char *source_a, const unsigned char *source_b,
-    unsigned char *destination, long threshold);
 
-void __cdecl ft_gfx_blend_rgb_palette_bytes(
-    const unsigned char *source_a, const unsigned char *source_b,
-    unsigned char *destination, long factor);
 
 #endif

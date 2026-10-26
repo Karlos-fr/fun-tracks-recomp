@@ -8,12 +8,6 @@
 #define FT_LI02_CHUNK 0x3230696Cu
 #define FT_LI03_CHUNK 0x3330696Cu
 
-typedef struct FtLiChunkHeader {
-    uint32_t tag;
-    int32_t payload_size;
-    uint8_t payload[1];
-} FtLiChunkHeader;
-
 
 
 extern int32_t g_app_max_sixfold_li00_chunk_size;
@@ -36,7 +30,7 @@ FtAddress32 g_app_li00_quarter_scratch_buffer;
 /* Origine : 0x004C4C60 g_FtLi01ScratchBuffer. */
 FtAddress32 g_app_li01_scratch_buffer;
 /* Origine : 0x004C4C68 g_FtLi03SecondaryLookupTable. */
-uint32_t g_app_li03_secondary_lookup_table[16];
+FtAddress32 g_app_li03_secondary_lookup_table[16];
 /* Origine : 0x004C4CAC g_FtLi00ScratchBuffer. */
 FtAddress32 g_app_li00_scratch_buffer;
 

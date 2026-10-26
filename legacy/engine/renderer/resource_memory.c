@@ -16,6 +16,7 @@
 #include "renderer/resource_memory.h"
 #include <math.h>
 #include <string.h>
+#include "formats/l3d_resource_parser.h"
 #include "platform/ft_fs.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -65,7 +66,7 @@ void ft_render_resource_lookup_entries(
     FtResourceLookupRecord lookup;
     FtRendererResourceRecord resource;
     FtStoredResourceLookupRecord *stored;
-    const unsigned long *payload;
+    const uint32_t *payload;
     int32_t index;
 
     if (g_render_quantized_palette_initialization_pending == 1) {
@@ -80,7 +81,7 @@ void ft_render_resource_lookup_entries(
 
     ft_render_get_resource_lookup_record_by_index(&lookup, lookup_index);
     ft_render_initialize_resource_record_by_variant(&resource, lookup.resource_index);
-    payload = (const unsigned long *)resource.payload_38;
+    payload = (const uint32_t *)resource.payload_38;
     if (g_render_quantized_palette_initialization_pending == 1) {
         ft_render_prepare_renderer_resources_for_lookup(&lookup);
     }
@@ -104,7 +105,7 @@ void ft_render_resource_lookup_entries(
 void ft_render_resource_with_packed_angle_transform(
     FtStoredResourceLookupRecord stored,
     FtResourceLookupRecord lookup,
-    unsigned long render_target)
+    uint32_t render_target)
 {
     FtPackedAngleVector3 negative_angles;
     float projected_z;
@@ -118,9 +119,9 @@ void ft_render_resource_with_packed_angle_transform(
     double delta_z;
     FtAddress32 workspace_cursor;
 
-    negative_angles.angle_0 = (unsigned long)-(long)lookup.secondary.values[0];
-    negative_angles.angle_1 = (unsigned long)-(long)lookup.secondary.values[1];
-    negative_angles.angle_2 = (unsigned long)-(long)lookup.secondary.values[2];
+    negative_angles.angle_0 = (uint32_t)-(int32_t)lookup.secondary.values[0];
+    negative_angles.angle_1 = (uint32_t)-(int32_t)lookup.secondary.values[1];
+    negative_angles.angle_2 = (uint32_t)-(int32_t)lookup.secondary.values[2];
 
     ft_render_build_packed_angle_rotation_matrix_3x3(&base_matrix, negative_angles);
 
@@ -304,11 +305,11 @@ void ft_render_transform_renderer_vertices_to_workspace(
     float tz)
 {
     const FtFloatVector3 *vertex;
-    long remaining;
+    int32_t remaining;
     float scale_x;
-    long center_x;
+    int32_t center_x;
     float scale_y;
-    long center_y;
+    int32_t center_y;
     float transformed_x;
     float transformed_y;
     float transformed_z;
@@ -373,8 +374,8 @@ void ft_render_no_op_before_renderer_resource_state_reset(void)
  * Returns: nothing; advances the command, node and payload cursors. */
 void ft_render_build_renderer_buckets_from_resource(
     FtAddress32 source_address,
-    unsigned long unread_camera_payload,
-    unsigned long unread_render_target,
+    uint32_t unread_camera_payload,
+    uint32_t unread_render_target,
     FtAddress32 vertex_table_address)
 {
     FtRendererBucketSourcePartial *source;
@@ -386,22 +387,22 @@ void ft_render_build_renderer_buckets_from_resource(
     FtCopiedResourceRecordPartial resource_record;
     FtRendererResourceDescriptorPartial descriptor;
     FtRendererBucketNodePartial *node;
-    unsigned long resource_offset;
-    unsigned long face_offset;
-    long coordinate_offset;
-    long remaining_faces;
-    long x1;
-    long y1;
-    long cross_a;
-    long cross_b;
-    long depth_key;
-    unsigned long table_offset;
-    unsigned long packed;
-    unsigned long red;
-    unsigned long green;
-    unsigned long blue;
+    uint32_t resource_offset;
+    uint32_t face_offset;
+    int32_t coordinate_offset;
+    int32_t remaining_faces;
+    int32_t x1;
+    int32_t y1;
+    int32_t cross_a;
+    int32_t cross_b;
+    int32_t depth_key;
+    uint32_t table_offset;
+    uint32_t packed;
+    uint32_t red;
+    uint32_t green;
+    uint32_t blue;
     const float *uv;
-    unsigned long *workspace;
+    uint32_t *workspace;
 
     source = (FtRendererBucketSourcePartial *)source_address;
     face_offset = 0;
@@ -430,21 +431,21 @@ void ft_render_build_renderer_buckets_from_resource(
             vertex0->depth_08 > 0 && vertex1->depth_08 > 0 && vertex2->depth_08 > 0 &&
             source->resource_index_table_1c != 0) {
             ft_render_copy_resource_record_deep_by_index(&resource_record,
-                *(long *)(source->resource_index_table_1c + resource_offset));
+                *(int32_t *)(source->resource_index_table_1c + resource_offset));
 
             if (resource_record.payload_21 != 0 &&
-                *(long *)(resource_record.payload_21 + 4) == 1) {
+                *(int32_t *)(resource_record.payload_21 + 4) == 1) {
                 /* The copy may change the face records: read them again. */
                 table_offset = g_render_resource_table_offset;
                 face = (FtRendererFaceIndexRecordPartial *)(source->face_records_10 + face_offset);
-                (&g_render_command_source)[table_offset + 0] = (unsigned long)(vertices + face->index0_04);
-                (&g_render_command_source)[table_offset + 1] = (unsigned long)(vertices + face->index1_08);
-                (&g_render_command_source)[table_offset + 2] = (unsigned long)(vertices + face->index2_0c);
+                (&g_render_command_source)[table_offset + 0] = (uint32_t)(vertices + face->index0_04);
+                (&g_render_command_source)[table_offset + 1] = (uint32_t)(vertices + face->index1_08);
+                (&g_render_command_source)[table_offset + 2] = (uint32_t)(vertices + face->index2_0c);
 
                 depth_key = ((vertices + face->index1_08)->depth_08 +
                              (vertices + face->index0_04)->depth_08 +
                              (vertices + face->index2_0c)->depth_08) >> 7;
-                if ((depth_key & (long)0xFFFFFE00u) != 0) {
+                if ((depth_key & (int32_t)0xFFFFFE00u) != 0) {
                     if (depth_key < 0) {
                         depth_key = 0;
                     } else {
@@ -462,7 +463,7 @@ void ft_render_build_renderer_buckets_from_resource(
                 (&g_render_command_source_field3)[table_offset] = g_render_workspace_cursor_b;
 
                 ft_render_copy_renderer_resource_descriptor_by_index(&descriptor,
-                    *(long *)(resource_record.payload_21 + 8));
+                    *(int32_t *)(resource_record.payload_21 + 8));
 
                 /* One packed DWORD supplies the three color components. */
                 packed = descriptor.pixels_or_color;
@@ -471,15 +472,15 @@ void ft_render_build_renderer_buckets_from_resource(
                 blue = packed & 0xFFFF0000u;
 
                 uv = (const float *)(source->float_values_14 + coordinate_offset);
-                workspace = (unsigned long *)g_render_workspace_cursor_b;
+                workspace = (uint32_t *)g_render_workspace_cursor_b;
                 workspace[0] = blue;
                 workspace[1] = 0;
-                workspace[2] = (long)(uv[0] * descriptor.scale_x_04 * 256.0f) + red;
-                workspace[3] = (long)(uv[1] * descriptor.scale_y_08 * 256.0f) + green;
-                workspace[4] = (long)(uv[2] * descriptor.scale_x_04 * 256.0f) + red;
-                workspace[5] = (long)(uv[3] * descriptor.scale_y_08 * 256.0f) + green;
-                workspace[6] = (long)(uv[4] * descriptor.scale_x_04 * 256.0f) + red;
-                workspace[7] = (long)(uv[5] * descriptor.scale_y_08 * 256.0f) + green;
+                workspace[2] = (int32_t)(uv[0] * descriptor.scale_x_04 * 256.0f) + red;
+                workspace[3] = (int32_t)(uv[1] * descriptor.scale_y_08 * 256.0f) + green;
+                workspace[4] = (int32_t)(uv[2] * descriptor.scale_x_04 * 256.0f) + red;
+                workspace[5] = (int32_t)(uv[3] * descriptor.scale_y_08 * 256.0f) + green;
+                workspace[6] = (int32_t)(uv[4] * descriptor.scale_x_04 * 256.0f) + red;
+                workspace[7] = (int32_t)(uv[5] * descriptor.scale_y_08 * 256.0f) + green;
                 g_render_workspace_cursor_b += 32;
             }
             ft_render_release_copied_resource_record_allocations(&resource_record);
@@ -587,23 +588,24 @@ FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size)
 
 
 /* Origine : 0x0045F5F0 AllocatePointerTableMemory. */
-FtAddress32 ft_render_allocate_pointer_table_memory(unsigned long size)
+FtAddress32 ft_render_allocate_pointer_table_memory(uint32_t size)
 {
-    long slot;
-    long entry_offset;
+    int32_t slot;
+    int32_t entry_offset;
     FtAddress32 *entry;
 
     if (size == 0) {
         return 0;
     }
 
-    slot = (*(long *)&g_render_allocation_table.free_slot_hint);
+    slot = (*(int32_t *)&g_render_allocation_table.free_slot_hint);
     if (slot >= g_render_allocation_table.capacity) {
         ft_render_grow_pointer_table_capacity((&g_render_allocation_table));
+        return ft_render_allocate_memory_if_nonzero(size);
     }
 
-    if ((*(int32_t *)&g_render_allocation_table.scan_hint) < (*(long *)&g_render_allocation_table.free_slot_hint)) {
-        (*(int32_t *)&g_render_allocation_table.scan_hint) = (*(long *)&g_render_allocation_table.free_slot_hint) - 1;
+    if ((*(int32_t *)&g_render_allocation_table.scan_hint) < (*(int32_t *)&g_render_allocation_table.free_slot_hint)) {
+        (*(int32_t *)&g_render_allocation_table.scan_hint) = (*(int32_t *)&g_render_allocation_table.free_slot_hint) - 1;
     }
 
     entry_offset = slot * 4;
@@ -622,7 +624,7 @@ FtAddress32 ft_render_allocate_pointer_table_memory(unsigned long size)
         }
     }
 
-    (*(long *)&g_render_allocation_table.free_slot_hint) = slot;
+    (*(int32_t *)&g_render_allocation_table.free_slot_hint) = slot;
     return *(FtAddress32 *)((unsigned char *)g_render_allocation_table.entries + entry_offset);
 }
 
@@ -630,11 +632,11 @@ FtAddress32 ft_render_allocate_pointer_table_memory(unsigned long size)
 void ft_render_grow_pointer_table_capacity(FtPointerTableState *table)
 {
     FtAddress32 *old_entries;
-    long index;
+    int32_t index;
 
     old_entries = table->entries;
     table->entries = (FtAddress32 *)malloc(
-        (unsigned long)(table->capacity + 1000) * sizeof(FtAddress32));
+        (uint32_t)(table->capacity + 1000) * sizeof(FtAddress32));
     for (index = 0; index < table->capacity; ++index) {
         table->entries[index] = old_entries[index];
     }
@@ -651,8 +653,8 @@ void ft_render_grow_pointer_table_capacity(FtPointerTableState *table)
 void ft_render_release_pointer_table_allocation(FtAddress32 allocation)
 {
     FtAddress32 *entry;
-    long *capacity;
-    long index;
+    int32_t *capacity;
+    int32_t index;
 
     if (allocation == 0) {
         return;
@@ -675,8 +677,8 @@ void ft_render_release_pointer_table_allocation(FtAddress32 allocation)
 
     g_render_allocation_table.entries[index] = 0;
     free((void *)allocation);
-    if (index < (*(long *)&g_render_allocation_table.free_slot_hint)) {
-        (*(long *)&g_render_allocation_table.free_slot_hint) = index;
+    if (index < (*(int32_t *)&g_render_allocation_table.free_slot_hint)) {
+        (*(int32_t *)&g_render_allocation_table.free_slot_hint) = index;
     }
 }
 
@@ -717,29 +719,41 @@ void ft_render_get_resource_lookup_record_by_index(
 }
 
 /* Origine : 0x0045F820 FindNextOccupiedResourceLookupSlot. */
-long ft_render_find_next_occupied_resource_lookup_slot(long current_index)
+int32_t ft_render_find_next_occupied_resource_lookup_slot(int32_t current_index)
 {
+    return ft_render_find_next_occupied_pointer_table_slot(
+        current_index,
+        (&g_render_resource_lookup_table));
 }
 
 /* Origine : 0x0045F840 FindNextOccupiedRendererStateSlot. */
-long ft_render_find_next_occupied_renderer_state_slot(long current_index)
+int32_t ft_render_find_next_occupied_renderer_state_slot(int32_t current_index)
 {
+    return ft_render_find_next_occupied_pointer_table_slot(
+        current_index,
+        (&g_render_variant_table));
 }
 
 /* Origine : 0x0045F860 FindNextOccupiedResourceRecordSlot. */
-long ft_render_find_next_occupied_resource_record_slot(long current_index)
+int32_t ft_render_find_next_occupied_resource_record_slot(int32_t current_index)
 {
+    return ft_render_find_next_occupied_pointer_table_slot(
+        current_index,
+        (&g_render_resource_record_table));
 }
 
 /* Origine : 0x0045F880 FindNextOccupiedRendererResourceSlot. */
-long ft_render_find_next_occupied_renderer_resource_slot(long current_index)
+int32_t ft_render_find_next_occupied_renderer_resource_slot(int32_t current_index)
 {
+    return ft_render_find_next_occupied_pointer_table_slot(
+        current_index,
+        (&g_render_resource_next_slot));
 }
 
 
 /* Origine : 0x0045F8A0 FindNextOccupiedPointerTableSlot. */
-long ft_render_find_next_occupied_pointer_table_slot(
-    long current_index,
+int32_t ft_render_find_next_occupied_pointer_table_slot(
+    int32_t current_index,
     const FtPointerTableState *table)
 {
     FtAddress32 *entry;
@@ -781,12 +795,12 @@ exhausted:
  *          explicit slot index, strictly between zero and capacity.
  * Returns: the stored slot index, or zero for deletion or an invalid index.
  */
-long ft_render_update_resource_lookup_record_slot(
+int32_t ft_render_update_resource_lookup_record_slot(
     const FtResourceLookupRecord *record,
-    long index)
+    int32_t index)
 {
-    long next_index;
-    long entry_offset;
+    int32_t next_index;
+    int32_t entry_offset;
     FtAddress32 *entry;
 
     /* Keep the null-first nesting: a combined retry condition changes MSVC's
@@ -796,19 +810,19 @@ long ft_render_update_resource_lookup_record_slot(
             if (index > 0 && index < g_render_resource_lookup_table.capacity) {
                 ft_render_free_memory_if_nonzero(g_render_resource_lookup_table.entries[index]);
                 g_render_resource_lookup_table.entries[index] = 0;
-                if (index < (long)g_render_resource_lookup_table.free_slot_hint) {
-                    g_render_resource_lookup_table.free_slot_hint = (unsigned long)index;
+                if (index < (int32_t)g_render_resource_lookup_table.free_slot_hint) {
+                    g_render_resource_lookup_table.free_slot_hint = (uint32_t)index;
                 }
             }
             return 0;
         } else {
             if (index == 0) {
-                if ((long)g_render_resource_lookup_table.free_slot_hint >= g_render_resource_lookup_table.capacity) {
+                if ((int32_t)g_render_resource_lookup_table.free_slot_hint >= g_render_resource_lookup_table.capacity) {
                     ft_render_grow_pointer_table_capacity(&g_render_resource_lookup_table);
                     continue;
                 }
 
-                index = (long)g_render_resource_lookup_table.free_slot_hint;
+                index = (int32_t)g_render_resource_lookup_table.free_slot_hint;
                 next_index = index + 1;
                 if (next_index < g_render_resource_lookup_table.capacity) {
                     entry = &g_render_resource_lookup_table.entries[next_index];
@@ -820,7 +834,7 @@ long ft_render_update_resource_lookup_record_slot(
                         }
                     }
                 }
-                g_render_resource_lookup_table.free_slot_hint = (unsigned long)next_index;
+                g_render_resource_lookup_table.free_slot_hint = (uint32_t)next_index;
             } else {
                 if (index < 0 || index >= g_render_resource_lookup_table.capacity) {
                     return 0;
@@ -828,12 +842,12 @@ long ft_render_update_resource_lookup_record_slot(
             }
 
             /* Separate byte offset preserves the original SIB operands. */
-            entry_offset = index * (long)sizeof(FtAddress32);
+            entry_offset = index * (int32_t)sizeof(FtAddress32);
             entry = (FtAddress32 *)((unsigned char *)g_render_resource_lookup_table.entries +
                                    entry_offset);
             if (*entry == 0) {
                 *entry = ft_render_allocate_memory_if_nonzero(
-                    (unsigned long)sizeof(FtStoredResourceLookupRecord));
+                    (uint32_t)sizeof(FtStoredResourceLookupRecord));
             }
             ft_render_store_resource_lookup_record(
                 (FtStoredResourceLookupRecord *)
@@ -876,14 +890,14 @@ void ft_render_load_resource_lookup_record(
 }
 
 /* Origine : 0x0045FA80 ClearResourceLookupSlotSelectedByFlag. */
-void ft_render_clear_resource_lookup_slot_selected_by_flag(long select_free_slot)
+void ft_render_clear_resource_lookup_slot_selected_by_flag(int32_t select_free_slot)
 {
     /* Shared scan/growth cleanup preserves the unit context; structured trials
      * regress the exact variant dispatcher and linked-allocation copy. */
-    long index;
-    long scan_index;
-    long copy_index;
-    long clear_index;
+    int32_t index;
+    int32_t scan_index;
+    int32_t copy_index;
+    int32_t clear_index;
     FtAddress32 *scan_entry;
     FtAddress32 new_entries_address;
     FtAddress32 *new_entries;
@@ -891,13 +905,13 @@ void ft_render_clear_resource_lookup_slot_selected_by_flag(long select_free_slot
 
     index = select_free_slot;
     if (index != 0) {
-        index = (*(long *)&g_render_resource_lookup_table.scan_hint);
+        index = (*(int32_t *)&g_render_resource_lookup_table.scan_hint);
         scan_index = index;
         if (index < g_render_resource_lookup_table.capacity) {
             scan_entry = &g_render_resource_lookup_table.entries[index];
 scan_next_entry:
             if (*scan_entry == 0) {
-                (*(long *)&g_render_resource_lookup_table.scan_hint) = scan_index;
+                (*(int32_t *)&g_render_resource_lookup_table.scan_hint) = scan_index;
                 goto scan_complete;
             }
             ++scan_entry;
@@ -910,7 +924,7 @@ scan_complete:
             /* Initialize before allocation: MSVC 4.2 then clears EDI before
              * forming the allocation size, matching the original scheduling. */
             copy_index = 0;
-            new_entries_address = ft_render_allocate_memory_if_nonzero((unsigned long)(g_render_resource_lookup_table.capacity + 1000) * (unsigned long)sizeof(FtAddress32));
+            new_entries_address = ft_render_allocate_memory_if_nonzero((uint32_t)(g_render_resource_lookup_table.capacity + 1000) * (uint32_t)sizeof(FtAddress32));
             new_entries = (FtAddress32 *)new_entries_address;
             if (g_render_resource_lookup_table.capacity > 0) {
 copy_next_entry:
@@ -926,7 +940,7 @@ copy_complete:
             }
             scan_index = g_render_resource_lookup_table.capacity;
             g_render_resource_lookup_table.capacity += 1000;
-            (*(long *)&g_render_resource_lookup_table.scan_hint) = scan_index;
+            (*(int32_t *)&g_render_resource_lookup_table.scan_hint) = scan_index;
         }
     }
 release_slot:
@@ -942,14 +956,14 @@ void ft_render_reserve_builtin_resource_record_slots(void)
 }
 
 /* Origine : 0x0045FB90 InitializeResourceRecordVariant1. */
-void ft_render_initialize_resource_record_variant1(unsigned long *record)
+void ft_render_initialize_resource_record_variant1(uint32_t *record)
 {
     /* Constant locals preserve the following exact initializers in MSVC 4.2.
      * Replacing them with direct zeros regresses FE30 and the chain copy. */
-    unsigned long *target;
-    unsigned long zero;
+    uint32_t *target;
+    uint32_t zero;
     FtResourceRecordVariant1Payload *payload;
-    unsigned long alias;
+    uint32_t alias;
 
     target = record;
     zero = 0;
@@ -971,7 +985,7 @@ void ft_render_initialize_resource_record_variant1(unsigned long *record)
     payload->fields_00_to_20[8] = zero;
 
     alias = target[0];
-    target[14] = (unsigned long)payload;
+    target[14] = (uint32_t)payload;
     target[3] = alias;
     target[4] = target[14];
     payload = (FtResourceRecordVariant1Payload *)target[14];
@@ -989,12 +1003,12 @@ void ft_render_initialize_resource_record_variant1(unsigned long *record)
 }
 
 /* Origine : 0x0045FC20 InitializeResourceRecordVariant2. */
-void ft_render_initialize_resource_record_variant2(unsigned long *record)
+void ft_render_initialize_resource_record_variant2(uint32_t *record)
 {
-    unsigned long *target;
-    unsigned long zero;
+    uint32_t *target;
+    uint32_t zero;
     FtResourceRecordVariant2Payload *payload;
-    long fixed_dimension;
+    int32_t fixed_dimension;
     double angle;
 
     target = record;
@@ -1016,7 +1030,7 @@ void ft_render_initialize_resource_record_variant2(unsigned long *record)
     payload->zeroed_words[1] = zero;
     payload->zeroed_words[2] = zero;
     payload->allocation_chain_38 = zero;
-    target[14] = (unsigned long)payload;
+    target[14] = (uint32_t)payload;
 
     /* Degrees to radians in separate steps: MSVC 4.2 keeps the three
      * multiplications (2.0f, 3.141596, 1/360) and their constants. */
@@ -1041,12 +1055,12 @@ void ft_render_initialize_resource_record_variant2(unsigned long *record)
 }
 
 /* Origine : 0x0045FD10 InitializeResourceRecordVariant3. */
-void ft_render_initialize_resource_record_variant3(unsigned long *record)
+void ft_render_initialize_resource_record_variant3(uint32_t *record)
 {
-    unsigned long *target;
+    uint32_t *target;
     FtResourceRecordVariant3Payload *payload;
-    unsigned long scale;
-    unsigned long alias;
+    uint32_t scale;
+    uint32_t alias;
 
     target = record;
     ((float *)target)[1] = 1.0f;
@@ -1066,18 +1080,18 @@ void ft_render_initialize_resource_record_variant3(unsigned long *record)
     payload->allocation_chain = 0;
 
     alias = target[0];
-    target[14] = (unsigned long)payload;
+    target[14] = (uint32_t)payload;
     target[3] = alias;
     target[4] = target[14];
 }
 
 /* Origine : 0x0045FD80 InitializeResourceRecordVariant4. */
-void ft_render_initialize_resource_record_variant4(unsigned long *record)
+void ft_render_initialize_resource_record_variant4(uint32_t *record)
 {
-    unsigned long *target;
-    unsigned long zero;
+    uint32_t *target;
+    uint32_t zero;
     FtResourceRecordVariant4Payload *payload;
-    unsigned long alias;
+    uint32_t alias;
 
     target = record;
     zero = 0;
@@ -1102,18 +1116,18 @@ void ft_render_initialize_resource_record_variant4(unsigned long *record)
     payload->allocation_chain_29 = zero;
 
     alias = target[0];
-    target[14] = (unsigned long)payload;
+    target[14] = (uint32_t)payload;
     target[3] = alias;
     target[4] = target[14];
 }
 
 /* Origine : 0x0045FDE0 InitializeResourceRecordVariant5. */
-void ft_render_initialize_resource_record_variant5(unsigned long *record)
+void ft_render_initialize_resource_record_variant5(uint32_t *record)
 {
-    unsigned long *target;
-    unsigned long zero;
-    unsigned long *payload;
-    unsigned long alias;
+    uint32_t *target;
+    uint32_t zero;
+    uint32_t *payload;
+    uint32_t alias;
 
     target = record;
     zero = 0;
@@ -1122,7 +1136,7 @@ void ft_render_initialize_resource_record_variant5(unsigned long *record)
     target[13] = 5;
     ((float *)target)[2] = 0.0f;
 
-    payload = (unsigned long *)ft_render_allocate_memory_if_nonzero(20);
+    payload = (uint32_t *)ft_render_allocate_memory_if_nonzero(20);
     payload[0] = zero;
     payload[1] = zero;
     payload[2] = zero;
@@ -1130,25 +1144,25 @@ void ft_render_initialize_resource_record_variant5(unsigned long *record)
     payload[4] = zero;
 
     alias = target[0];
-    target[14] = (unsigned long)payload;
+    target[14] = (uint32_t)payload;
     target[3] = alias;
     target[4] = target[14];
-    payload = (unsigned long *)target[14];
+    payload = (uint32_t *)target[14];
     target[5] = payload[4];
 }
 
 /* Origine : 0x0045FE30 InitializeSizedResourceRecordVariant1. */
 void ft_render_initialize_sized_resource_record_variant1(
-    unsigned long *record,
-    long count)
+    uint32_t *record,
+    int32_t count)
 {
-    unsigned long *target;
-    long zero;
+    uint32_t *target;
+    int32_t zero;
     FtResourceRecordVariant1SizedPayload *payload;
     FtResourceRecordVariant1SizedEntry *entry;
-    unsigned long *values;
-    long index;
-    unsigned long alias;
+    uint32_t *values;
+    int32_t index;
+    uint32_t alias;
 
     target = record;
     target[0] = (zero = 0);
@@ -1160,18 +1174,18 @@ void ft_render_initialize_sized_resource_record_variant1(
         ft_render_allocate_memory_if_nonzero(sizeof(FtResourceRecordVariant1SizedPayload));
     payload->entry_count_00 = count;
     payload->entries_04_stride_0c =
-        ft_render_allocate_memory_if_nonzero((unsigned long)count * 0x0cu);
+        ft_render_allocate_memory_if_nonzero((uint32_t)count * 0x0cu);
     payload->transient_08 =
-        ft_render_allocate_memory_if_nonzero((unsigned long)payload->entry_count_00 * 8);
+        ft_render_allocate_memory_if_nonzero((uint32_t)payload->entry_count_00 * 8);
     payload->group_count_0c = count;
     payload->compact_groups_10 =
-        ft_render_allocate_memory_if_nonzero((unsigned long)count * 16);
+        ft_render_allocate_memory_if_nonzero((uint32_t)count * 16);
     payload->group_pairs_14 =
-        ft_render_allocate_memory_if_nonzero((unsigned long)payload->group_count_0c * 16);
+        ft_render_allocate_memory_if_nonzero((uint32_t)payload->group_count_0c * 16);
     payload->transient_18 =
-        ft_render_allocate_memory_if_nonzero((unsigned long)payload->group_count_0c * 8);
+        ft_render_allocate_memory_if_nonzero((uint32_t)payload->group_count_0c * 8);
     payload->group_values_1c =
-        ft_render_allocate_memory_if_nonzero((unsigned long)payload->group_count_0c * 4);
+        ft_render_allocate_memory_if_nonzero((uint32_t)payload->group_count_0c * 4);
     payload->allocation_chain_20 = zero;
 
     entry = (FtResourceRecordVariant1SizedEntry *)
@@ -1185,7 +1199,7 @@ void ft_render_initialize_sized_resource_record_variant1(
         ++zero;
     }
 
-    values = (unsigned long *)payload->group_values_1c;
+    values = (uint32_t *)payload->group_values_1c;
     index = 0;
     while (index < payload->group_count_0c) {
         *values = 0;
@@ -1194,7 +1208,7 @@ void ft_render_initialize_sized_resource_record_variant1(
     }
 
     alias = target[0];
-    target[14] = (unsigned long)payload;
+    target[14] = (uint32_t)payload;
     target[3] = alias;
     target[4] = target[14];
     payload = (FtResourceRecordVariant1SizedPayload *)target[14];
@@ -1214,10 +1228,10 @@ void ft_render_initialize_sized_resource_record_variant1(
 /* Origine : 0x0045FF60 InitializeResourceRecordByVariant. */
 void ft_render_initialize_resource_record_by_variant(
     FtResourceRecordPayloadOwners *record,
-    long variant)
+    int32_t variant)
 {
     FtResourceRecordPayloadOwners *source;
-    long payload_count;
+    int32_t payload_count;
     FtAddress32 *payload_out;
 
     if (variant > 7 && g_render_variant_table.capacity <= variant) {
@@ -1230,28 +1244,28 @@ void ft_render_initialize_resource_record_by_variant(
     if (variant >= 0 && variant <= 7) {
         switch (variant) {
         case 0:
-            ft_render_initialize_resource_record_variant1((unsigned long *)record);
+            ft_render_initialize_resource_record_variant1((uint32_t *)record);
             return;
         case 1:
-            ft_render_initialize_resource_record_variant2((unsigned long *)record);
+            ft_render_initialize_resource_record_variant2((uint32_t *)record);
             return;
         case 2:
-            ft_render_initialize_resource_record_variant3((unsigned long *)record);
+            ft_render_initialize_resource_record_variant3((uint32_t *)record);
             return;
         case 3:
-            ft_render_initialize_resource_record_variant4((unsigned long *)record);
+            ft_render_initialize_resource_record_variant4((uint32_t *)record);
             return;
         case 4:
-            ft_render_initialize_resource_record_variant5((unsigned long *)record);
+            ft_render_initialize_resource_record_variant5((uint32_t *)record);
             return;
         case 5:
-            ft_render_initialize_sized_resource_record_variant1((unsigned long *)record, 100);
+            ft_render_initialize_sized_resource_record_variant1((uint32_t *)record, 100);
             return;
         case 6:
-            ft_render_initialize_sized_resource_record_variant1((unsigned long *)record, 10000);
+            ft_render_initialize_sized_resource_record_variant1((uint32_t *)record, 10000);
             return;
         case 7:
-            ft_render_initialize_sized_resource_record_variant1((unsigned long *)record, 100000);
+            ft_render_initialize_sized_resource_record_variant1((uint32_t *)record, 100000);
             return;
         default:
             return;
@@ -1274,12 +1288,12 @@ void ft_render_initialize_resource_record_by_variant(
             payload_out = &record->payload_38;
             /* Reload the owner after each output store, as in the original. */
             record->fields_04_to_30[3] = *payload_out;
-            record->fields_04_to_30[4] = ((unsigned long *)*payload_out)[1];
-            record->fields_04_to_30[5] = ((unsigned long *)*payload_out)[2];
-            record->fields_04_to_30[6] = ((unsigned long *)*payload_out)[4];
-            record->fields_04_to_30[7] = ((unsigned long *)*payload_out)[5];
-            record->fields_04_to_30[8] = ((unsigned long *)*payload_out)[6];
-            record->fields_04_to_30[9] = ((unsigned long *)*payload_out)[7];
+            record->fields_04_to_30[4] = ((uint32_t *)*payload_out)[1];
+            record->fields_04_to_30[5] = ((uint32_t *)*payload_out)[2];
+            record->fields_04_to_30[6] = ((uint32_t *)*payload_out)[4];
+            record->fields_04_to_30[7] = ((uint32_t *)*payload_out)[5];
+            record->fields_04_to_30[8] = ((uint32_t *)*payload_out)[6];
+            record->fields_04_to_30[9] = ((uint32_t *)*payload_out)[7];
             payload_count = 8;
         }
         if (source->variant_34 == 2) {
@@ -1287,20 +1301,20 @@ void ft_render_initialize_resource_record_by_variant(
                 (const void *)source->payload_38,
                 (FtAddress32 *)&record->payload_38);
             /* Postincrement keeps the original increment inside call setup. */
-            ((unsigned long *)record)[payload_count++ + 3] = record->payload_38;
+            ((uint32_t *)record)[payload_count++ + 3] = record->payload_38;
         }
         if (source->variant_34 == 3) {
             ft_render_copy_nine_dword_resource_record_deep(
                 (const void *)source->payload_38,
                 (FtNineDwordResourceRecord **)&source->payload_38);
             /* Postincrement keeps the original increment inside call setup. */
-            ((unsigned long *)record)[payload_count++ + 3] = record->payload_38;
+            ((uint32_t *)record)[payload_count++ + 3] = record->payload_38;
         }
         if (source->variant_34 == 4) {
             ft_render_copy_resource_record_variant4_payload_deep(
                 (const void *)source->payload_38,
                 (FtResourceRecordVariant4Payload **)&record->payload_38);
-            ((unsigned long *)record)[payload_count + 3] = record->payload_38;
+            ((uint32_t *)record)[payload_count + 3] = record->payload_38;
         }
     }
 }
@@ -1310,7 +1324,7 @@ void ft_render_release_resource_record_payload_allocations(
     FtResourceRecordPayloadAllocationView *record)
 {
     FtAddress32 *allocation;
-    long remaining;
+    int32_t remaining;
 
     ft_render_free_memory_if_nonzero(record->common_allocation_0c);
     ft_render_free_memory_if_nonzero(record->common_allocation_10);
@@ -1381,7 +1395,7 @@ int32_t ft_render_store_renderer_resource_record(
 {
     FtRendererResourceRecord *target;
     FtAddress32 *scan;
-    long next_slot;
+    int32_t next_slot;
 
     for (;;) {
         if (source_address == 0) {
@@ -1472,7 +1486,7 @@ void ft_render_copy_resource_record_variant2_payload_deep(
     FtAddress32 *copy_out)
 {
     FtResourceRecordVariant2Payload *copy;
-    long fixed_dimension;
+    int32_t fixed_dimension;
     double angle;
 
     if (source != 0) {
@@ -1572,7 +1586,7 @@ void ft_render_duplicate_string_allocation(
     }
     ++length;
 
-    *copy_out = (char *)ft_render_allocate_memory_if_nonzero((unsigned long)length);
+    *copy_out = (char *)ft_render_allocate_memory_if_nonzero((uint32_t)length);
     copy = *copy_out;
 
     for (index = 0; index < length; ++index) {
@@ -1592,11 +1606,11 @@ void ft_render_copy_sized_resource_record_variant1_payload_deep(
     const FtResourceRecordVariant1SizedPayload *source,
     FtResourceRecordVariant1SizedPayload **copy_out)
 {
-    long byte_offset;
-    long group_count;
-    long expanded_count;
-    long remaining;
-    long index;
+    int32_t byte_offset;
+    int32_t group_count;
+    int32_t expanded_count;
+    int32_t remaining;
+    int32_t index;
 
     if (source != 0) {
         *copy_out = (FtResourceRecordVariant1SizedPayload *)
@@ -1607,7 +1621,7 @@ void ft_render_copy_sized_resource_record_variant1_payload_deep(
         remaining = source->entry_count_00;
         if (source->entries_04_stride_0c != 0) {
             (*copy_out)->entries_04_stride_0c = ft_render_allocate_memory_if_nonzero(
-                (unsigned long)remaining * sizeof(FtThreeDwordEntry));
+                (uint32_t)remaining * sizeof(FtThreeDwordEntry));
             if (remaining > 0) {
                 byte_offset = 0;
                 do {
@@ -1630,27 +1644,27 @@ void ft_render_copy_sized_resource_record_variant1_payload_deep(
         group_count = source->group_count_0c;
         /* Reuse the finished entry offset for the compact-table address.
          * MSVC 4.2 then saves group_count before loading that address. */
-        byte_offset = (long)source->compact_groups_10;
+        byte_offset = (int32_t)source->compact_groups_10;
         if (byte_offset != 0) {
             expanded_count = 0;
             if (group_count > 0) {
                 remaining = group_count;
                 do {
-                    expanded_count += (long)((unsigned long *)
+                    expanded_count += (int32_t)((uint32_t *)
                         byte_offset)[expanded_count];
                     ++expanded_count;
                 } while (--remaining != 0);
             }
 
             (*copy_out)->compact_groups_10 = ft_render_allocate_memory_if_nonzero(
-                (unsigned long)expanded_count * sizeof(unsigned long));
+                (uint32_t)expanded_count * sizeof(uint32_t));
             if (expanded_count > 0) {
                 byte_offset = 0;
                 index = expanded_count;
                 do {
-                    *(unsigned long *)((unsigned char *)
+                    *(uint32_t *)((unsigned char *)
                         (*copy_out)->compact_groups_10 + byte_offset) =
-                        *(unsigned long *)((unsigned char *)
+                        *(uint32_t *)((unsigned char *)
                             source->compact_groups_10 + byte_offset);
                     byte_offset += 4;
                 } while (--index != 0);
@@ -1658,7 +1672,7 @@ void ft_render_copy_sized_resource_record_variant1_payload_deep(
 
             if (source->group_pairs_14 != 0) {
                 (*copy_out)->group_pairs_14 = ft_render_allocate_memory_if_nonzero(
-                    (unsigned long)(expanded_count - source->group_count_0c) *
+                    (uint32_t)(expanded_count - source->group_count_0c) *
                     sizeof(FtTwoDwordEntry));
                 index = 0;
                 byte_offset = 0;
@@ -1666,15 +1680,15 @@ void ft_render_copy_sized_resource_record_variant1_payload_deep(
                     do {
                         /* Integer byte addresses keep the second store before
                          * the next bound calculation under MSVC 4.2. */
-                        *(unsigned long *)((*copy_out)->group_pairs_14 +
+                        *(uint32_t *)((*copy_out)->group_pairs_14 +
                             byte_offset) =
-                            *(unsigned long *)(source->group_pairs_14 +
+                            *(uint32_t *)(source->group_pairs_14 +
                                 byte_offset);
                         byte_offset += 8;
                         ++index;
-                        *(unsigned long *)((*copy_out)->group_pairs_14 +
+                        *(uint32_t *)((*copy_out)->group_pairs_14 +
                             byte_offset - 4) =
-                            *(unsigned long *)(source->group_pairs_14 +
+                            *(uint32_t *)(source->group_pairs_14 +
                                 byte_offset - 4);
                     } while (index <
                              expanded_count - source->group_count_0c);
@@ -1688,28 +1702,28 @@ void ft_render_copy_sized_resource_record_variant1_payload_deep(
 
         if (source->group_values_1c != 0) {
             (*copy_out)->group_values_1c = ft_render_allocate_memory_if_nonzero(
-                (unsigned long)group_count * sizeof(unsigned long));
+                (uint32_t)group_count * sizeof(uint32_t));
             if (group_count > 0) {
                 byte_offset = 0;
                 remaining = group_count;
                 do {
-                    *(unsigned long *)((unsigned char *)
+                    *(uint32_t *)((unsigned char *)
                         (*copy_out)->group_values_1c + byte_offset) =
-                        *(unsigned long *)((unsigned char *)
+                        *(uint32_t *)((unsigned char *)
                             source->group_values_1c + byte_offset);
                     byte_offset += 4;
                 } while (--remaining != 0);
             }
         } else {
             (*copy_out)->group_values_1c = ft_render_allocate_memory_if_nonzero(
-                (unsigned long)group_count * sizeof(unsigned long));
+                (uint32_t)group_count * sizeof(uint32_t));
             if (group_count > 0) {
                 /* The finished copy counter now carries the byte offset;
                  * byte_offset counts down, preserving the original EDX/ECX. */
                 remaining = 0;
                 byte_offset = group_count;
                 do {
-                    *(unsigned long *)((unsigned char *)
+                    *(uint32_t *)((unsigned char *)
                         (*copy_out)->group_values_1c + remaining) = 0;
                     remaining += 4;
                 } while (--byte_offset != 0);
@@ -1737,8 +1751,8 @@ void ft_render_copy_linked_sized_allocations(FtAddress32 source, FtAddress32 *co
 {
     FtSizedAllocationCopySlotPartial *copy_cursor;
     unsigned char *copy;
-    long size;
-    long index;
+    int32_t size;
+    int32_t index;
     FtLinkedSizedAllocationPartial *source_node;
 
     source_node = (FtLinkedSizedAllocationPartial *)source;
@@ -1752,7 +1766,7 @@ copy_node:
         do {
             size = source_node->size_00;
             /* Publish before reloading: the original keeps the copy in ECX. */
-            copy_cursor->allocation_00 = ft_render_allocate_memory_if_nonzero((unsigned long)size);
+            copy_cursor->allocation_00 = ft_render_allocate_memory_if_nonzero((uint32_t)size);
             copy = (unsigned char *)copy_cursor->allocation_00;
             index = 0;
             if (size > 0) {
@@ -1780,7 +1794,7 @@ void ft_render_free_memory_if_nonzero_forwarder(FtAddress32 allocation)
 /* ---- Packed-angle sine table, 0x00460870..0x004608D0. */
 
 /* Origine : 0x0051BB5C g_FtPackedAngleSineWriteBias. */
-long g_render_packed_angle_sine_write_bias;
+int32_t g_render_packed_angle_sine_write_bias;
 
 /* Origine : 0x0051BB60 g_FtPackedAngleSineTable. */
 int32_t g_render_packed_angle_sine_table[4096];
@@ -1795,14 +1809,14 @@ int32_t g_render_packed_angle_sine_table[4096];
  */
 void ft_render_initialize_packed_angle_sine_table(void)
 {
-    long index;
+    int32_t index;
     double angle;
 
     /* Separate steps keep the 1/4096 and 6.283192 multiplications apart. */
     for (index = 0; index < 4096; ++index) {
         angle = index / 4096.0;
         angle = angle * 6.283192;
-        g_render_packed_angle_sine_table[index] = (long)(sin(angle) * 2147418112.0);
+        g_render_packed_angle_sine_table[index] = (int32_t)(sin(angle) * 2147418112.0);
     }
 }
 
@@ -1811,11 +1825,11 @@ void ft_render_initialize_packed_angle_sine_table(void)
  * Parameters: packed_index: angle bits; low fractional bits are masked.
  * Returns: the signed table sample.
  */
-long ft_render_lookup_packed_angle_sine(unsigned long packed_index)
+int32_t ft_render_lookup_packed_angle_sine(uint32_t packed_index)
 {
     packed_index &= 0xfff3ffffu;
     packed_index >>= 18;
-    return *(const long *)(
+    return *(const int32_t *)(
         (const unsigned char *)g_render_packed_angle_sine_table + packed_index);
 }
 
@@ -1824,12 +1838,12 @@ long ft_render_lookup_packed_angle_sine(unsigned long packed_index)
  * Parameters: packed_index: angle bits; low fractional bits are masked.
  * Returns: the signed table sample.
  */
-long ft_render_lookup_packed_angle_cosine(unsigned long packed_index)
+int32_t ft_render_lookup_packed_angle_cosine(uint32_t packed_index)
 {
     packed_index += 0x40000000u;
     packed_index &= 0xfff3ffffu;
     packed_index >>= 18;
-    return *(const long *)(
+    return *(const int32_t *)(
         (const unsigned char *)g_render_packed_angle_sine_table + packed_index);
 }
 
@@ -1840,9 +1854,9 @@ long ft_render_lookup_packed_angle_cosine(unsigned long packed_index)
 #define FT_RESOURCE_INDEX_CHAIN_STATE (&g_render_resource_index_chain)
 #define FT_RESOURCE_INDEX_CHAIN_CURSOR (*(int32_t *)&g_render_resource_index_chain.free_slot_hint)
 #define FT_RESOURCE_INDEX_CHAIN_CAPACITY g_render_resource_index_chain.capacity
-#define FT_RESOURCE_INDEX_CHAIN_ENTRIES ((unsigned long *)(*(unsigned long *)&g_render_resource_index_chain.entries))
+#define FT_RESOURCE_INDEX_CHAIN_ENTRIES ((uint32_t *)(*(uint32_t *)&g_render_resource_index_chain.entries))
 #define FT_RESOURCE_RECORD_CAPACITY g_render_resource_record_table.capacity
-#define FT_RESOURCE_RECORD_ENTRIES ((unsigned long *)(*(unsigned long *)&g_render_resource_record_table.entries))
+#define FT_RESOURCE_RECORD_ENTRIES ((uint32_t *)(*(uint32_t *)&g_render_resource_record_table.entries))
 
 /* Origine : 0x004608F0 InitializeRendererStateByOffset51FE98. */
 /* Start automatic chain slot selection at index one.
@@ -1861,16 +1875,16 @@ void ft_render_reset_resource_index_chain_cursor(void)
  */
 void ft_render_build_resource_index_chain_name(
     char *destination,
-    long chain_index)
+    int32_t chain_index)
 {
     /* Original +0x1B tests an uninitialized stack slot, not the loaded chain.
      * Preserve this observed defect; a null-chain test would change behavior.
      */
-    long original_uninitialized_guard;
-    const FtAddress32 *chain;
+    int32_t original_uninitialized_guard;
+    const uint32_t *chain;
     const FtResourceRecordReferenceHeader *record;
     const char *name;
-    long output_index;
+    int32_t output_index;
     char character;
 
     if (chain_index >= FT_RESOURCE_INDEX_CHAIN_CAPACITY ||
@@ -1879,7 +1893,7 @@ void ft_render_build_resource_index_chain_name(
         return;
     }
 
-    chain = (const FtAddress32 *)
+    chain = (const uint32_t *)
         FT_RESOURCE_INDEX_CHAIN_ENTRIES[chain_index];
     if (original_uninitialized_guard == 0) {
         destination[0] = '\0';
@@ -1920,22 +1934,22 @@ void ft_render_build_resource_index_chain_name(
  * Parameters: name: writable dotted name, or null to remove; index: slot, zero for automatic selection.
  * Returns: the selected slot, or zero for removal or invalid bounds.
  */
-long ft_render_store_or_remove_resource_index_chain_by_name(
+int32_t ft_render_store_or_remove_resource_index_chain_by_name(
     char *name,
-    long index)
+    int32_t index)
 {
     int component_count = 0;
     /* These declaration positions retain the slot bounds and record-name
      * character load order in MSVC 4.2. */
-    long next_index;
+    int32_t next_index;
     const char *record_name;
     FtDefaultResourceRecord copied_record;
-    long component_indices[100];
+    int32_t component_indices[100];
     FtDefaultResourceRecord *record;
     FtAddress32 *slot;
     int record_index;
-    long character_index;
-    long component_length;
+    int32_t character_index;
+    int32_t component_length;
     char *component_end;
     char saved_character;
     FtAddress32 allocation;
@@ -2059,11 +2073,11 @@ return_zero:
 
     /* publish a zero-terminated index chain. */
     allocation = ft_render_allocate_memory_if_nonzero(
-        (unsigned long)(component_count + 1) * sizeof(long));
+        (uint32_t)(component_count + 1) * sizeof(int32_t));
     slot = (FtAddress32 *)allocation;
     if (component_count > 0) {
         memcpy(slot, component_indices,
-               (unsigned long)component_count * sizeof(long));
+               (uint32_t)component_count * sizeof(int32_t));
     }
     slot[component_count] = 0;
     ft_render_free_memory_if_nonzero(FT_RESOURCE_INDEX_CHAIN_ENTRIES[index]);
@@ -2078,9 +2092,9 @@ return_index:
  * Parameters: unused: original argument is not read.
  * Returns: nothing.
  */
-void ft_render_release_leading_unchained_resource_references(long unused)
+void ft_render_release_leading_unchained_resource_references(int32_t unused)
 {
-    long index;
+    int32_t index;
     FtResourceRecordReferenceHeader *record;
 
     (void)unused;
@@ -2107,7 +2121,7 @@ void ft_render_release_leading_unchained_resource_references(long unused)
 /* ---- Resource records, renderer descriptors and their registry, 0x00460C80..0x00461B90. */
 
 #define FT_RECORD_STATE ((FtRendererPointerTableView *)&g_render_resource_record_table)
-#define FT_RECORD_ENTRIES ((unsigned long *)(*(unsigned long *)&g_render_resource_record_table.entries))
+#define FT_RECORD_ENTRIES ((uint32_t *)(*(uint32_t *)&g_render_resource_record_table.entries))
 #define FT_RENDERER_STATE ((FtRendererResourceTableState *)&g_render_resource_next_slot)
 
 
@@ -2131,7 +2145,7 @@ void ft_render_initialize_resource_record_registry(void)
     record->shading_coefficient_a = 0.1;
     {
         /* Keep the pointer local: direct field writes add three reloads. */
-        long *serialized_block = (long *)ft_render_allocate_memory_if_nonzero(16);
+        int32_t *serialized_block = (int32_t *)ft_render_allocate_memory_if_nonzero(16);
 
         record->serialized_block = serialized_block;
         serialized_block[0] = 12;
@@ -2152,10 +2166,10 @@ void ft_render_copy_resource_record_by_base_name(
     const char *name)
 {
     const char *selected_name;
-    long name_length;
-    long index;
+    int32_t name_length;
+    int32_t index;
     const FtResourceRecordNameView *record;
-    long offset;
+    int32_t offset;
     char current;
 
     selected_name = name;
@@ -2215,10 +2229,11 @@ void ft_render_copy_resource_record_by_base_name(
  * Parameters: resource name.
  * Returns: the stored table value, or zero.
  */
-unsigned long ft_render_find_resource_record_by_name(const char *name)
+uint32_t ft_render_find_resource_record_by_name(const char *name)
 {
-    unsigned long hash = ft_render_compute_string_hash(name);
-    long slot;
+    uint32_t hash = ft_render_compute_string_hash(name);
+    int32_t slot;
+    return ft_render_find_hash_table_value(hash, &g_render_resource_name_hash_table, &slot);
 }
 
 /* Origine : 0x00460DE0 InitializeDefaultResourceRecord. */
@@ -2246,7 +2261,7 @@ void ft_render_initialize_default_resource_record(FtDefaultResourceRecord *recor
  */
 void ft_render_copy_resource_record_deep_by_index(
     FtDefaultResourceRecord *destination,
-    long index)
+    int32_t index)
 {
     const FtDefaultResourceRecord *source;
 
@@ -2278,21 +2293,21 @@ void ft_render_copy_resource_record_deep_by_index(
  * Parameters: source bytes, output allocation pointer.
  * Returns: last scanned span or copied byte count; callers ignore it.
  */
-long ft_render_duplicate_serialized_resource_block(const unsigned char *source, unsigned char **out_copy)
+int32_t ft_render_duplicate_serialized_resource_block(const unsigned char *source, unsigned char **out_copy)
 {
     unsigned char *copy;
-    long span;
-    long total;
+    int32_t span;
+    int32_t total;
     span = 1;
     if (source != 0) {
         total = 0;
         while (span != 0) {
-            span = *(const long *)(source + total);
+            span = *(const int32_t *)(source + total);
             total += span;
             if (span > 30 || span < 0) { *out_copy = 0; return span; }
         }
         total += 4;
-        copy = (*out_copy = (unsigned char *)ft_render_allocate_memory_if_nonzero((unsigned long)total));
+        copy = (*out_copy = (unsigned char *)ft_render_allocate_memory_if_nonzero((uint32_t)total));
         span = 0;
         if (total > 0) {
             do {
@@ -2311,14 +2326,14 @@ long ft_render_duplicate_serialized_resource_block(const unsigned char *source, 
  * Parameters: source record or null, index; zero selects a free slot.
  * Returns: selected index, or zero.
  */
-long ft_render_store_or_remove_resource_record_by_index(
+int32_t ft_render_store_or_remove_resource_record_by_index(
     const FtStoredResourceRecord *source,
-    long index)
+    int32_t index)
 {
     FtStoredResourceRecord *record;
-    long next_index;
-    unsigned long *slot;
-    unsigned long hash;
+    int32_t next_index;
+    uint32_t *slot;
+    uint32_t hash;
 
     /* Keep forward exits: fully nesting these paths changes the exact 419 bytes. */
     for (;;) {
@@ -2346,9 +2361,9 @@ long ft_render_store_or_remove_resource_record_by_index(
         if (record != 0) {
             hash = ft_render_compute_string_hash(record->name);
             ft_render_remove_hash_table_value_and_compact_cluster(
-                hash, (unsigned long)index, &g_render_resource_name_hash_table);
-            ft_render_free_memory_if_nonzero((unsigned long)record->name);
-            ft_render_free_memory_if_nonzero((unsigned long)record->serialized_block);
+                hash, (uint32_t)index, &g_render_resource_name_hash_table);
+            ft_render_free_memory_if_nonzero((uint32_t)record->name);
+            ft_render_free_memory_if_nonzero((uint32_t)record->serialized_block);
         }
         ft_render_free_memory_if_nonzero(FT_RECORD_ENTRIES[index]);
         FT_RECORD_ENTRIES[index] = 0;
@@ -2381,9 +2396,9 @@ store_record:
     } else {
         hash = ft_render_compute_string_hash(record->name);
         ft_render_remove_hash_table_value_and_compact_cluster(
-            hash, (unsigned long)index, &g_render_resource_name_hash_table);
-        ft_render_free_memory_if_nonzero((unsigned long)record->name);
-        ft_render_free_memory_if_nonzero((unsigned long)record->serialized_block);
+            hash, (uint32_t)index, &g_render_resource_name_hash_table);
+        ft_render_free_memory_if_nonzero((uint32_t)record->name);
+        ft_render_free_memory_if_nonzero((uint32_t)record->serialized_block);
     }
 
     record = (FtStoredResourceRecord *)
@@ -2394,7 +2409,7 @@ store_record:
         (char **)&record->name);
     hash = ft_render_compute_string_hash(record->name);
     ft_render_insert_hash_table_entry(
-        hash, (unsigned long)index, &g_render_resource_name_hash_table);
+        hash, (uint32_t)index, &g_render_resource_name_hash_table);
     ft_render_duplicate_serialized_resource_block(
         record->serialized_block,
         &record->serialized_block);
@@ -2407,29 +2422,29 @@ store_record:
  * Parameters: source record or null, requested index.
  * Returns: selected index, or zero.
  */
-long ft_render_store_resource_record_by_name_or_index(
+int32_t ft_render_store_resource_record_by_name_or_index(
     const FtNamedResourceRecord *source,
-    long index)
+    int32_t index)
 {
     FtNamedResourceRecord *record;
-    unsigned long *slot;
+    uint32_t *slot;
     const unsigned char *name;
-    long found;
-    long scan;
-    long length;
-    long character;
+    int32_t found;
+    int32_t scan;
+    int32_t length;
+    int32_t character;
     const unsigned char *existing_name;
-    long next_index;
+    int32_t next_index;
 
     if (source == 0) {
         if (index > 0 || FT_RECORD_STATE->capacity_08 > index) {
             record = (FtNamedResourceRecord *)
-                ((unsigned long *)FT_RECORD_STATE->entries_0c)[index];
-            ft_render_free_memory_if_nonzero((unsigned long)record->name_00);
-            ft_render_free_memory_if_nonzero((unsigned long)record->serialized_block_21);
+                ((uint32_t *)FT_RECORD_STATE->entries_0c)[index];
+            ft_render_free_memory_if_nonzero((uint32_t)record->name_00);
+            ft_render_free_memory_if_nonzero((uint32_t)record->serialized_block_21);
             record = (FtNamedResourceRecord *)
-                ((unsigned long *)FT_RECORD_STATE->entries_0c)[index];
-            ft_render_free_memory_if_nonzero((unsigned long)record);
+                ((uint32_t *)FT_RECORD_STATE->entries_0c)[index];
+            ft_render_free_memory_if_nonzero((uint32_t)record);
             FT_RECORD_STATE->entries_0c = 0;
             if (FT_RECORD_STATE->cursor_00 > index) {
                 FT_RECORD_STATE->cursor_00 = index;
@@ -2442,6 +2457,7 @@ long ft_render_store_resource_record_by_name_or_index(
         if (FT_RECORD_STATE->capacity_08
             <= FT_RECORD_STATE->cursor_00) {
             ft_render_grow_pointer_table_capacity(FT_RECORD_STATE);
+            return ft_render_store_or_remove_resource_record_by_index((const FtStoredResourceRecord *)source, index);
         }
 
         name = (const unsigned char *)source->name_00;
@@ -2457,7 +2473,7 @@ long ft_render_store_resource_record_by_name_or_index(
             if (length != 0) {
                 scan = 0;
                 if (FT_RECORD_STATE->capacity_08 > 0) {
-                    slot = ((unsigned long *)FT_RECORD_STATE->entries_0c);
+                    slot = ((uint32_t *)FT_RECORD_STATE->entries_0c);
                     do {
                         record = (FtNamedResourceRecord *)
                             *slot;
@@ -2489,7 +2505,7 @@ long ft_render_store_resource_record_by_name_or_index(
             index = FT_RECORD_STATE->cursor_00;
             next_index = index + 1;
             while (next_index < FT_RECORD_STATE->capacity_08
-                   && ((unsigned long *)FT_RECORD_STATE->entries_0c)[next_index] != 0) {
+                   && ((uint32_t *)FT_RECORD_STATE->entries_0c)[next_index] != 0) {
                 ++next_index;
             }
             FT_RECORD_STATE->cursor_00 = next_index;
@@ -2498,20 +2514,20 @@ long ft_render_store_resource_record_by_name_or_index(
         return 0;
     }
 
-    slot = ((unsigned long *)FT_RECORD_STATE->entries_0c);
+    slot = ((uint32_t *)FT_RECORD_STATE->entries_0c);
     slot += index;
     record = (FtNamedResourceRecord *)*slot;
     if (record == 0) {
         *slot = ft_render_allocate_memory_if_nonzero(sizeof(FtNamedResourceRecord));
     } else {
-        ft_render_free_memory_if_nonzero((unsigned long)record->name_00);
+        ft_render_free_memory_if_nonzero((uint32_t)record->name_00);
         record->name_00 = 0;
-        ft_render_free_memory_if_nonzero((unsigned long)record->serialized_block_21);
+        ft_render_free_memory_if_nonzero((uint32_t)record->serialized_block_21);
         record->serialized_block_21 = 0;
     }
 
     record = (FtNamedResourceRecord *)
-        ((unsigned long *)FT_RECORD_STATE->entries_0c)[index];
+        ((uint32_t *)FT_RECORD_STATE->entries_0c)[index];
     *record = *source;
     ft_render_duplicate_string_allocation(
         record->name_00,
@@ -2529,8 +2545,8 @@ long ft_render_store_resource_record_by_name_or_index(
  */
 void ft_render_release_copied_resource_record_allocations(FtDefaultResourceRecord *record)
 {
-    ft_render_free_memory_if_nonzero((unsigned long)record->owned_name_copy);
-    ft_render_free_memory_if_nonzero((unsigned long)record->owned_blob_copy);
+    ft_render_free_memory_if_nonzero((uint32_t)record->owned_name_copy);
+    ft_render_free_memory_if_nonzero((uint32_t)record->owned_blob_copy);
 }
 
 /* Origine : 0x00461300 InitializeDefaultRendererResourceDescriptor. */
@@ -2547,7 +2563,7 @@ void ft_render_initialize_default_renderer_resource_descriptor(void)
     g_render_default_renderer_resource_name_pointer.data = 0;
     g_render_default_renderer_resource_name_pointer.row_stride = 0;
     g_render_default_renderer_resource_name_pointer.owned_name_copy = 0;
-    (*(long *)&g_render_resource_next_slot.free_slot_hint) = 1;
+    (*(int32_t *)&g_render_resource_next_slot.free_slot_hint) = 1;
 }
 
 
@@ -2558,15 +2574,15 @@ void ft_render_initialize_default_renderer_resource_descriptor(void)
  */
 void ft_render_copy_renderer_resource_descriptor_deep_by_index(
     FtCopiedRendererResourceDescriptor *destination,
-    long index)
+    int32_t index)
 {
     const FtCopiedRendererResourceDescriptor *source;
 
     if (index >= 0 && index < g_render_resource_next_slot.capacity) {
-        if ((*(unsigned long * *)&g_render_resource_next_slot.entries)[index] == 0)
+        if ((*(uint32_t * *)&g_render_resource_next_slot.entries)[index] == 0)
             index = 0;
         source = (const FtCopiedRendererResourceDescriptor *)
-            (*(unsigned long * *)&g_render_resource_next_slot.entries)[index];
+            (*(uint32_t * *)&g_render_resource_next_slot.entries)[index];
     } else {
         index = 0;
     }
@@ -2579,7 +2595,7 @@ void ft_render_copy_renderer_resource_descriptor_deep_by_index(
         (char **)&destination->name);
     destination->owned_name_copy = destination->name;
     destination->data = (unsigned char *)ft_render_allocate_memory_if_nonzero(
-        (unsigned long)(destination->row_count * destination->row_bytes));
+        (uint32_t)(destination->row_count * destination->row_bytes));
     destination->row_stride = destination->row_bytes;
     ft_render_copy_renderer_resource_descriptor_data(source, destination);
     destination->owned_data_copy = destination->data;
@@ -2593,8 +2609,8 @@ void ft_render_copy_renderer_resource_descriptor_deep_by_index(
  */
 void ft_render_copy_renderer_resource_descriptor_data(const FtCopiedRendererResourceDescriptor *source, FtCopiedRendererResourceDescriptor *destination)
 {
-    long column;
-    long row;
+    int32_t column;
+    int32_t row;
     unsigned char *source_row;
     unsigned char *destination_row;
 
@@ -2617,7 +2633,7 @@ void ft_render_copy_renderer_resource_descriptor_data(const FtCopiedRendererReso
  */
 void ft_render_copy_renderer_resource_descriptor_by_index(
     FtRendererResourceDescriptor *destination,
-    long index)
+    int32_t index)
 {
     const FtRendererResourceDescriptor *source;
 
@@ -2631,7 +2647,7 @@ void ft_render_copy_renderer_resource_descriptor_by_index(
     }
 
     source = (const FtRendererResourceDescriptor *)
-        (*(unsigned long * *)&g_render_resource_next_slot.entries)[index];
+        (*(uint32_t * *)&g_render_resource_next_slot.entries)[index];
     if (source == 0) {
         *destination = (*(const FtRendererResourceDescriptor *)&g_render_default_renderer_resource_name_pointer);
         return;
@@ -2647,30 +2663,30 @@ void ft_render_copy_renderer_resource_descriptor_by_index(
  * Parameters: source descriptor or null, requested index.
  * Returns: selected index, or zero.
  */
-long ft_render_manage_renderer_resource_descriptor(
+int32_t ft_render_manage_renderer_resource_descriptor(
     const FtRendererResourceDescriptor *descriptor,
-    long index)
+    int32_t index)
 {
     FtRendererResourceDescriptor *destination;
-    long next;
+    int32_t next;
     FtRendererResourceDescriptor **slot;
 
     for (;;) {
         if (descriptor == 0) {
             if (index > 0 && index < g_render_resource_next_slot.capacity) {
-                if ((*(unsigned long * *)&g_render_resource_next_slot.entries)[index] != 0) {
-                    ft_render_free_memory_if_nonzero((unsigned long)
+                if ((*(uint32_t * *)&g_render_resource_next_slot.entries)[index] != 0) {
+                    ft_render_free_memory_if_nonzero((uint32_t)
                         ((FtRendererResourceDescriptor *)
-                            (*(unsigned long * *)&g_render_resource_next_slot.entries)[index])->fields[0]);
+                            (*(uint32_t * *)&g_render_resource_next_slot.entries)[index])->fields[0]);
                     ft_render_release_renderer_registry_allocation(
                         (FtRendererResourceDescriptor *)
-                            (*(unsigned long * *)&g_render_resource_next_slot.entries)[index]);
+                            (*(uint32_t * *)&g_render_resource_next_slot.entries)[index]);
                 }
-                if ((*(long *)&g_render_resource_next_slot.free_slot_hint) > index) {
-                    (*(long *)&g_render_resource_next_slot.free_slot_hint) = index;
+                if ((*(int32_t *)&g_render_resource_next_slot.free_slot_hint) > index) {
+                    (*(int32_t *)&g_render_resource_next_slot.free_slot_hint) = index;
                 }
-                ft_render_free_memory_if_nonzero((*(unsigned long * *)&g_render_resource_next_slot.entries)[index]);
-                (*(unsigned long * *)&g_render_resource_next_slot.entries)[index] = 0;
+                ft_render_free_memory_if_nonzero((*(uint32_t * *)&g_render_resource_next_slot.entries)[index]);
+                (*(uint32_t * *)&g_render_resource_next_slot.entries)[index] = 0;
             }
             return 0;
         }
@@ -2682,10 +2698,10 @@ long ft_render_manage_renderer_resource_descriptor(
                 ft_render_grow_pointer_table_capacity(FT_RENDERER_STATE);
                 continue;
             }
-            index = (*(long *)&g_render_resource_next_slot.free_slot_hint);
+            index = (*(int32_t *)&g_render_resource_next_slot.free_slot_hint);
             next = index + 1;
             if (next < FT_RENDERER_STATE->capacity_08) {
-                slot = (FtRendererResourceDescriptor **)((*(unsigned long * *)&g_render_resource_next_slot.entries) + next);
+                slot = (FtRendererResourceDescriptor **)((*(uint32_t * *)&g_render_resource_next_slot.entries) + next);
                 while (*slot != 0) {
                     ++slot;
                     ++next;
@@ -2694,14 +2710,14 @@ long ft_render_manage_renderer_resource_descriptor(
                     }
                 }
             }
-            (*(long *)&g_render_resource_next_slot.free_slot_hint) = next;
+            (*(int32_t *)&g_render_resource_next_slot.free_slot_hint) = next;
         } else if (index < 0 || index >= g_render_resource_next_slot.capacity) {
             return 0;
         }
         break;
     }
     slot = (FtRendererResourceDescriptor **)
-        &(*(unsigned long * *)&g_render_resource_next_slot.entries)[index];
+        &(*(uint32_t * *)&g_render_resource_next_slot.entries)[index];
     if (*slot == 0) {
         *slot = (FtRendererResourceDescriptor *)
             ft_render_allocate_memory_if_nonzero(sizeof(FtRendererResourceDescriptor));
@@ -2711,11 +2727,11 @@ long ft_render_manage_renderer_resource_descriptor(
         ft_render_free_memory_if_nonzero(destination->fields[0]);
         ft_render_release_renderer_registry_allocation(
             (FtRendererResourceDescriptor *)
-                (*(unsigned long * *)&g_render_resource_next_slot.entries)[index]);
+                (*(uint32_t * *)&g_render_resource_next_slot.entries)[index]);
     }
 
     destination = (FtRendererResourceDescriptor *)
-        (*(unsigned long * *)&g_render_resource_next_slot.entries)[index];
+        (*(uint32_t * *)&g_render_resource_next_slot.entries)[index];
     /* Sixteen forward DWORD copies; duplicate the name read from that copy. */
     *destination = *descriptor;
     ft_render_duplicate_string_allocation(
@@ -2733,8 +2749,8 @@ long ft_render_manage_renderer_resource_descriptor(
  */
 void ft_render_release_copied_renderer_resource_descriptor_allocations(FtCopiedRendererResourceDescriptor *descriptor)
 {
-    ft_render_free_memory_if_nonzero((unsigned long)descriptor->owned_name_copy);
-    ft_render_free_memory_if_nonzero((unsigned long)descriptor->owned_data_copy);
+    ft_render_free_memory_if_nonzero((uint32_t)descriptor->owned_name_copy);
+    ft_render_free_memory_if_nonzero((uint32_t)descriptor->owned_data_copy);
 }
 
 
@@ -2750,13 +2766,13 @@ void ft_render_initialize_renderer_registry_state(void)
     g_render_image_page_block_template.range_start = 0;
     g_render_image_page_block_template.range_end = 0;
     g_render_image_page_block_template.aligned_storage = 0;
-    memset(g_render_registry_row_buckets, 0, FT_RENDER_REGISTRY_ROW_BUCKETS * sizeof(unsigned long));
+    memset(g_render_registry_row_buckets, 0, FT_RENDER_REGISTRY_ROW_BUCKETS * sizeof(uint32_t));
     g_render_image_page_list_head = 0;
 }
 
 /* Origine : 0x00461640 ReturnZeroRendererRegistryArguments. */
 /* Registry callback: both arguments are unused; returns zero. */
-long ft_render_return_zero_renderer_registry_arguments(unsigned long unused_first, unsigned long unused_second)
+int32_t ft_render_return_zero_renderer_registry_arguments(uint32_t unused_first, uint32_t unused_second)
 {
     (void)unused_first;
     (void)unused_second;
@@ -2765,7 +2781,7 @@ long ft_render_return_zero_renderer_registry_arguments(unsigned long unused_firs
 
 /* Origine : 0x00461650 NoOpRendererRegistryArguments. */
 /* Registry callback: both arguments are unused; returns nothing. */
-void ft_render_no_op_renderer_registry_arguments(unsigned long unused_first, unsigned long unused_second)
+void ft_render_no_op_renderer_registry_arguments(uint32_t unused_first, uint32_t unused_second)
 {
     (void)unused_first;
     (void)unused_second;
@@ -2876,7 +2892,7 @@ void ft_render_link_renderer_registry_block_between(
  * Returns: nothing.
  */
 void ft_render_ensure_renderer_registry_row_bucket(
-    long row_count,
+    int32_t row_count,
     FtRendererRegistryBlock *head)
 {
     FtRendererRegistryBucketNode *bucket;
@@ -2959,20 +2975,20 @@ void ft_render_create_renderer_registry_block(void)
         ((FtRendererRegistryBlock *)g_render_image_page_list_head)
             ->previous = block;
     }
-    g_render_image_page_list_head = (unsigned long)block;
+    g_render_image_page_list_head = (uint32_t)block;
 }
 
 /* Origine : 0x00461970 AllocateAlignedMemory. */
 /* Allocate aligned storage; keep the raw allocation in the preceding word. */
-unsigned long ft_render_allocate_aligned_memory(unsigned long size, unsigned long alignment)
+uint32_t ft_render_allocate_aligned_memory(uint32_t size, uint32_t alignment)
 {
-    unsigned long raw_allocation;
-    unsigned long result;
+    uint32_t raw_allocation;
+    uint32_t result;
 
     raw_allocation = ft_render_allocate_memory_if_nonzero(size + alignment + 4);
     result = raw_allocation + alignment + 4;
     result -= (raw_allocation + 4) % alignment;
-    *(unsigned long *)(result - 4) = raw_allocation;
+    *(uint32_t *)(result - 4) = raw_allocation;
     return result;
 }
 
@@ -2982,11 +2998,11 @@ unsigned long ft_render_allocate_aligned_memory(unsigned long size, unsigned lon
  * Returns: insertion block, -1 for the leading gap, or null when full.
  */
 FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(
-    long width,
+    int32_t width,
     FtRendererRegistryBlock *block)
 {
     FtRendererRegistryBlock *next;
-    long next_start;
+    int32_t next_start;
 
     if (block == 0) {
         return (FtRendererRegistryBlock *)-1;
@@ -3022,13 +3038,13 @@ void ft_render_release_renderer_registry_allocation(
     FtRendererRegistryNode *outer;
     FtRendererRegistryNode *middle;
     FtRendererRegistryNode *leaf;
-    long address;
+    int32_t address;
     FtRendererRegistryBucketLink *link;
     FtRendererRegistryBucketLink *previous_link;
-    long outer_key;
-    long middle_key;
-    long bucket_index;
-    long range_width;
+    int32_t outer_key;
+    int32_t middle_key;
+    int32_t bucket_index;
+    int32_t range_width;
 
     bucket_index = allocation->row_count;
     if (bucket_index <= 0 || bucket_index > 256) {
@@ -3039,7 +3055,7 @@ void ft_render_release_renderer_registry_allocation(
         return;
     }
 
-    address = (long)allocation->data;
+    address = (int32_t)allocation->data;
     outer = (FtRendererRegistryNode *)g_render_image_page_list_head;
     outer_key = address & 0xFFFF0000;
     middle_key = address & 0xFFFFFF00;
@@ -3086,13 +3102,13 @@ void ft_render_release_renderer_registry_allocation(
                 outer->previous_10
                     ->next_14 = outer->next_14;
             } else {
-                g_render_image_page_list_head = (unsigned long)outer->next_14;
+                g_render_image_page_list_head = (uint32_t)outer->next_14;
             }
             if (outer->next_14 != 0) {
                 outer->next_14
                     ->previous_10 = outer->previous_10;
             }
-            ft_render_free_memory_if_nonzero((unsigned long)outer);
+            ft_render_free_memory_if_nonzero((uint32_t)outer);
         } else {
             if (middle->previous_10 != 0) {
                 middle->previous_10
@@ -3112,8 +3128,8 @@ void ft_render_release_renderer_registry_allocation(
             /* Reload after the free calls, as in the original. */
             ((FtRendererRegistryBucketLink **)g_render_registry_row_buckets)[allocation->row_count] = link->next_00;
         }
-        ft_render_free_memory_if_nonzero((unsigned long)link);
-        ft_render_free_memory_if_nonzero((unsigned long)middle);
+        ft_render_free_memory_if_nonzero((uint32_t)link);
+        ft_render_free_memory_if_nonzero((uint32_t)middle);
     } else {
         if (leaf->previous_10 != 0) {
             leaf->previous_10
@@ -3127,7 +3143,7 @@ void ft_render_release_renderer_registry_allocation(
         }
     }
 
-    ft_render_free_memory_if_nonzero((unsigned long)leaf);
+    ft_render_free_memory_if_nonzero((uint32_t)leaf);
 }
 
 /* Origine : 0x0051FF58 g_FtRendererRegistryLookupByOffset51FF58. */
@@ -3156,14 +3172,14 @@ FtCopiedRendererResourceDescriptor g_render_default_renderer_resource_name_point
 
 /* Origine : 0x00461B90 FreeAlignedMemory. */
 /* Free the allocation base stored immediately before the aligned pointer. */
-void ft_render_free_aligned_memory(unsigned long aligned_allocation)
+void ft_render_free_aligned_memory(uint32_t aligned_allocation)
 {
-    unsigned long *allocation = (unsigned long *)aligned_allocation;
+    uint32_t *allocation = (uint32_t *)aligned_allocation;
     ft_render_free_memory_if_nonzero(allocation[-1]);
 }
 
 /* Origine : 0x00461BB0 RendererResourceCallbackImplByOffset461BB0. */
-long ft_render_resource_callback_returns_zero(unsigned long value)
+int32_t ft_render_resource_callback_returns_zero(uint32_t value)
 {
     (void)value;
     return 0;
@@ -3188,17 +3204,17 @@ long ft_render_resource_callback_returns_zero(unsigned long value)
 FtFiveAllocationRecord *ft_render_load_renderer_resource_file_by_extension(
     FtFiveAllocationRecord *out_allocations,
     const char *file_name,
-    unsigned long renderer_arg_a,
-    unsigned long renderer_arg_b,
-    unsigned long renderer_arg_c)
+    uint32_t renderer_arg_a,
+    uint32_t renderer_arg_b,
+    uint32_t renderer_arg_c)
 {
     FtAddress32 loaded_file;
     FtFiveAllocationRecord result;
     FtFiveAllocationRecord fallback;
     FtFiveAllocationRecord parsed;
-    unsigned long format;
-    long index;
-    long extension_offset;
+    uint32_t format;
+    int32_t index;
+    int32_t extension_offset;
     const char *extension;
 
     format = 0;
@@ -3245,11 +3261,11 @@ FtFiveAllocationRecord *ft_render_load_renderer_resource_file_by_extension(
  * Returns: output pointer. Transform receives arg_a and arg_b in every case. */
 FtFiveAllocationRecord *ft_render_parse_renderer_resource_by_format(
     FtFiveAllocationRecord *out_allocations,
-    unsigned long format,
-    unsigned long source,
-    unsigned long arg_a,
-    unsigned long arg_b,
-    unsigned long arg_c)
+    uint32_t format,
+    uint32_t source,
+    uint32_t arg_a,
+    uint32_t arg_b,
+    uint32_t arg_c)
 {
     FtFiveAllocationRecord allocations;
     FtFiveAllocationRecord counts;
@@ -3272,7 +3288,11 @@ FtFiveAllocationRecord *ft_render_parse_renderer_resource_by_format(
         *out_allocations = allocations;
         return out_allocations;
     case 5:
-        allocations = ft_l3d_parse_l3d_resource_file(source, arg_c, arg_a, arg_b);
+        {
+            FtL3dResultArrays l3d_arrays = ft_l3d_parse_l3d_resource_file(source, arg_c, arg_a, arg_b);
+
+            memcpy(&allocations, &l3d_arrays, sizeof(allocations));
+        }
         ft_render_transform_resource_lookup_index_lists((FtResourceIndexArraySet *)&allocations, (FtResourceIndexCountSet *)&counts, (const FtDoubleVector3 *)arg_a, (const FtIntVector3 *)arg_b);
         *out_allocations = allocations;
         return out_allocations;
@@ -3291,15 +3311,15 @@ void ft_render_transform_resource_lookup_index_lists(
     const FtDoubleVector3 *double_offset,
     const FtIntVector3 *integer_offset)
 {
-    long *primary_indices;
-    long *secondary_indices;
+    int32_t *primary_indices;
+    int32_t *secondary_indices;
     FtResourceLookupRecord record;
     FtIntVector3 *record_position;
     FtDoubleVector3 *record_origin;
-    long new_index;
+    int32_t new_index;
 
-    primary_indices = (long *)array_set->arrays[2];
-    secondary_indices = (long *)array_set->arrays[3];
+    primary_indices = (int32_t *)array_set->arrays[2];
+    secondary_indices = (int32_t *)array_set->arrays[3];
     if (double_offset == 0) return;
 
     /* The record holds three doubles at +0 and three integers at +0x18. */
@@ -3409,10 +3429,10 @@ FtFiveAllocationRecord ft_render_parse_renderer_resource_text_block(
 
     renderer_slot = ft_render_store_renderer_resource_record((FtAddress32)&record, 0);
     if (renderer_slot != 0) {
-        ft_render_append_dword_to_growable_array(&allocations.allocations[3], (long *)&counts.allocations[3],
+        ft_render_append_dword_to_growable_array(&allocations.allocations[3], (int32_t *)&counts.allocations[3],
                                    (uint32_t)renderer_slot);
     }
-    ft_render_append_dword_to_growable_array(&allocations.allocations[3], (long *)&counts.allocations[3], 0);
+    ft_render_append_dword_to_growable_array(&allocations.allocations[3], (int32_t *)&counts.allocations[3], 0);
 
     ft_render_release_resource_record_payload_allocations(&record);
     return allocations;
@@ -3448,7 +3468,7 @@ char *ft_render_find_next_text_line(char *text)
 /* Read the binary mesh records of a resource stream: per object a vertex
  * count, a face count, the vertices with their texture coordinates, then the
  * faces with their texture name. Returns the five allocation lists. */
-FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *input, unsigned long arg3, unsigned long arg4, unsigned long context)
+FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *input, uint32_t arg3, uint32_t arg4, uint32_t context)
 {
     FtFiveAllocationRecord allocations;
     FtFiveAllocationRecord counts;
@@ -3458,25 +3478,25 @@ FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *input,
     FtUvPair *uv_entry;
     float *face_uv;
     const unsigned char *stream;
-    long object_count;
-    long object_index;
-    long vertex_count;
-    long face_count;
-    long index;
-    long first;
-    long second;
-    long third;
-    long handle;
+    int32_t object_count;
+    int32_t object_index;
+    int32_t vertex_count;
+    int32_t face_count;
+    int32_t index;
+    int32_t first;
+    int32_t second;
+    int32_t third;
+    int32_t handle;
 
     stream = (const unsigned char *)input;
     ft_render_initialize_five_allocation_records(&allocations, &counts);
-    object_count = *(const long *)stream;
+    object_count = *(const int32_t *)stream;
     stream += 4;
 
     for (object_index = 0; object_index < object_count; ++object_index) {
-        vertex_count = *(const long *)stream;
+        vertex_count = *(const int32_t *)stream;
         stream += 4;
-        face_count = *(const long *)stream;
+        face_count = *(const int32_t *)stream;
         stream += 4;
 
         if (vertex_count < 50) {
@@ -3495,23 +3515,23 @@ FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *input,
         /* Vertices: three integer coordinates, then U and V (V flipped),
          * kept as 16.16 fixed point until the faces are read. */
         for (index = 0; index < vertex_count; ++index) {
-            mesh->float_triples_04[index].x = (float)*(const long *)stream;
+            mesh->float_triples_04[index].x = (float)*(const int32_t *)stream;
             stream += 4;
-            mesh->float_triples_04[index].y = (float)*(const long *)stream;
+            mesh->float_triples_04[index].y = (float)*(const int32_t *)stream;
             stream += 4;
-            mesh->float_triples_04[index].z = (float)*(const long *)stream;
+            mesh->float_triples_04[index].z = (float)*(const int32_t *)stream;
             stream += 4;
-            uv_pairs[index].u = (long)(*(const float *)stream * 65535.0f);
+            uv_pairs[index].u = (int32_t)(*(const float *)stream * 65535.0f);
             stream += 4;
-            uv_pairs[index].v = (long)((1.0f - *(const float *)stream) * 65535.0f);
+            uv_pairs[index].v = (int32_t)((1.0f - *(const float *)stream) * 65535.0f);
             stream += 4;
         }
 
         mesh->count_00 = vertex_count;
         for (index = 0; index < face_count; ++index) {
-            first = *(const long *)stream;
-            second = *(const long *)(stream + 4);
-            third = *(const long *)(stream + 8);
+            first = *(const int32_t *)stream;
+            second = *(const int32_t *)(stream + 4);
+            third = *(const int32_t *)(stream + 8);
             stream += 12;
 
             mesh->entries_10[index].kind = 3;
@@ -3536,7 +3556,7 @@ FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *input,
                 handle = ft_render_load_and_register_texture_resource((const char *)stream, (void *)context,
                                                         &allocations, &counts);
             }
-            ((long *)mesh->array_1c)[index] = handle;
+            ((int32_t *)mesh->array_1c)[index] = handle;
             while (*stream != 0) ++stream;
             ++stream;
         }
@@ -3545,14 +3565,14 @@ FtFiveAllocationRecord ft_render_deserialize_indexed_mesh_resources(void *input,
         mesh->count_0c = face_count;
         handle = ft_render_store_renderer_resource_record((FtAddress32)&resource, 0);
         if (handle != 0) {
-            ft_render_append_dword_to_growable_array(&allocations.allocations[3], (long *)&counts.allocations[3], handle);
+            ft_render_append_dword_to_growable_array(&allocations.allocations[3], (int32_t *)&counts.allocations[3], handle);
         }
         ft_render_release_resource_record_payload_allocations(&resource);
     }
 
-    ft_render_append_dword_to_growable_array(&allocations.allocations[1], (long *)&counts.allocations[1], 0);
-    ft_render_append_dword_to_growable_array(&allocations.allocations[4], (long *)&counts.allocations[4], 0);
-    ft_render_append_dword_to_growable_array(&allocations.allocations[3], (long *)&counts.allocations[3], 0);
+    ft_render_append_dword_to_growable_array(&allocations.allocations[1], (int32_t *)&counts.allocations[1], 0);
+    ft_render_append_dword_to_growable_array(&allocations.allocations[4], (int32_t *)&counts.allocations[4], 0);
+    ft_render_append_dword_to_growable_array(&allocations.allocations[3], (int32_t *)&counts.allocations[3], 0);
     return allocations;
 }
 
@@ -3569,18 +3589,18 @@ Ft3dsInstanceLookup g_fmt_ds_instance_lookup;
 
 
 /* Origine : 0x0051AAD8 g_FtObservedAbsoluteData_0051AAD8. */
-long g_fmt_ds_loop_index;
+int32_t g_fmt_ds_loop_index;
 
 /* Origine : 0x0051AB3C g_FtObservedAbsoluteData_0051AB3C. */
 float g_fmt_ds_mesh_matrix_21;
 /* Origine : 0x0051AB40 g_FtObservedAbsoluteData_0051AB3C. */
-long g_fmt_ds_lookup_result;
+int32_t g_fmt_ds_lookup_result;
 
 /* Origine : 0x0051FB68 g_FtObservedAbsoluteData_0051FB68. */
 float g_fmt_ds_mesh_matrix_20;
 
 /* Origine : 0x0051FB78 g_FtObservedAbsoluteData_0051FB78. */
-long g_fmt_ds_current_handle;
+int32_t g_fmt_ds_current_handle;
 
 /* Origine : 0x0051FB80 g_FtObservedAbsoluteData_0051FB80. */
 float g_fmt_ds_pivot_y;
@@ -3588,7 +3608,7 @@ float g_fmt_ds_pivot_y;
 /* Origine : 0x0051FBF4 g_FtObservedAbsoluteData_0051FBF4. */
 float g_fmt_ds_mesh_matrix_02;
 /* Origine : 0x0051FBF8 g_FtObservedAbsoluteData_0051FBF4. */
-long g_fmt_ds_read_value;
+int32_t g_fmt_ds_read_value;
 
 /* Origine : 0x0051FCD4 g_Ft3dsChunkCursor. */
 FtAddress32 g_render_ds_chunk_cursor;
@@ -3693,10 +3713,10 @@ FtFiveAllocationRecord ft_render_parse_ds_chunk_stream(
 
 extern FtAddress32 g_render_ds_chunk_cursor;
 extern FtAddress32 g_fmt_ds_chunk_end;
-extern long g_fmt_ds_loop_index;
+extern int32_t g_fmt_ds_loop_index;
 extern float g_fmt_ds_mesh_matrix_02;
-extern long g_fmt_ds_read_value;
-extern long g_fmt_ds_current_handle;
+extern int32_t g_fmt_ds_read_value;
+extern int32_t g_fmt_ds_current_handle;
 extern FtAddress32 g_fmt_ds_primary_list_insert_cursor;
 extern FtAddress32 g_fmt_ds_secondary_list_insert_cursor;
 extern FtAddress32 g_fmt_ds_primary_list_head;
@@ -3713,7 +3733,7 @@ extern float g_fmt_ds_mesh_matrix_11;
 extern float g_fmt_ds_mesh_matrix_12;
 extern float g_fmt_ds_mesh_matrix_20;
 extern float g_fmt_ds_mesh_matrix_21;
-extern long g_fmt_ds_lookup_result;
+extern int32_t g_fmt_ds_lookup_result;
 extern float g_fmt_ds_mesh_matrix_22;
 extern float g_fmt_ds_pivot_y;
 extern uint8_t g_render_sample_edge_state[36];
@@ -3733,10 +3753,10 @@ extern Ft3dsInstanceLookup g_fmt_ds_instance_lookup;
 /* Native pointer at command-buffer +16; storage remains in its existing owner. */
 extern Ft3dsMesh *g_gfx_ds_current_mesh;
 #define FT_MESH g_gfx_ds_current_mesh
-#define FT_TEXCOORDS (*(unsigned long * *)(void *)((unsigned char *)&g_render_command_buffer + 48))
+#define FT_TEXCOORDS (*(uint32_t * *)(void *)((unsigned char *)&g_render_command_buffer + 48))
 #define FT_FACTOR (*(float *)(void *)((unsigned char *)&g_render_command_buffer + 20))
-#define FT_MATERIAL (*(long *)(void *)((unsigned char *)&g_render_mesh_scratch + 92))
-#define FT_FACE_INDEX (*(long *)(void *)((unsigned char *)&g_render_mesh_scratch + 100))
+#define FT_MATERIAL (*(int32_t *)(void *)((unsigned char *)&g_render_mesh_scratch + 92))
+#define FT_FACE_INDEX (*(int32_t *)(void *)((unsigned char *)&g_render_mesh_scratch + 100))
 #define FT_NAME (g_fmt_ds_name_buffer)
 #define FT_RESOURCE (*(Ft3dsResourceScratch *)(void *)((unsigned char *)&g_fmt_ds_parser_resource_scratch + 0))
 #define FT_RESULT (*(Ft3dsWords5 *)(void *)((unsigned char *)&g_fmt_ds_parse_result_values + 0))
@@ -3771,13 +3791,13 @@ void ft_render_parse_ds_chunks(void)
 {
     /* Local order preserves EDI=start and ESI=size in the original prologue.
      * Inline chunk bounds keep the container cases after the mesh/name cases. */
-    unsigned long size;
+    uint32_t size;
     unsigned char *start;
     unsigned char *texture_name;
     unsigned short kind;
     /* Retained declaration preserves the following texture-loader codegen. */
     char byte_value;
-    long converted;
+    int32_t converted;
 
     start=FT_CURSOR;
     kind=ft_render_read_next_ds_word();
@@ -3796,21 +3816,21 @@ void ft_render_parse_ds_chunks(void)
         FT_MESH=(Ft3dsMesh *)(uintptr_t)FT_RESOURCE.words[14];
         FT_MESH->face_count=0;
         FT_MESH->vertex_count=0;
-        *(unsigned long *)(void *)&FT_MATRIX_00=0x3F800000UL;
-        *(unsigned long *)(void *)&FT_MATRIX_01=0;
-        *(unsigned long *)(void *)&FT_MATRIX_02=0;
-        *(unsigned long *)(void *)&FT_MATRIX_10=0;
-        *(unsigned long *)(void *)&FT_MATRIX_11=0x3F800000UL;
-        *(unsigned long *)(void *)&FT_MATRIX_12=0;
-        *(unsigned long *)(void *)&FT_MATRIX_20=0;
-        *(unsigned long *)(void *)&FT_MATRIX_21=0;
-        *(unsigned long *)(void *)&FT_MATRIX_22=0x3F800000UL;
+        *(uint32_t *)(void *)&FT_MATRIX_00=0x3F800000UL;
+        *(uint32_t *)(void *)&FT_MATRIX_01=0;
+        *(uint32_t *)(void *)&FT_MATRIX_02=0;
+        *(uint32_t *)(void *)&FT_MATRIX_10=0;
+        *(uint32_t *)(void *)&FT_MATRIX_11=0x3F800000UL;
+        *(uint32_t *)(void *)&FT_MATRIX_12=0;
+        *(uint32_t *)(void *)&FT_MATRIX_20=0;
+        *(uint32_t *)(void *)&FT_MATRIX_21=0;
+        *(uint32_t *)(void *)&FT_MATRIX_22=0x3F800000UL;
         FT_TEXCOORDS=0;
         while (FT_CURSOR<start+size) ft_render_parse_ds_chunks();
         if (FT_MESH->face_count==0 || FT_MESH->vertex_count==0) break;
         FT_HANDLE=ft_render_store_renderer_resource_record((FtAddress32)(uintptr_t)&FT_RESOURCE,0);
         if (FT_HANDLE==0) break;
-        ft_render_append_dword_to_growable_array(&FT_RESULT[3],(long *)&FT_COUNTS[3],FT_HANDLE);
+        ft_render_append_dword_to_growable_array(&FT_RESULT[3],(int32_t *)&FT_COUNTS[3],FT_HANDLE);
         *FT_PRIMARY_CURSOR=(Ft3dsMeshNode *)calloc(48,1);
         FT_INDEX=0;
         while (FT_NAME[FT_INDEX]!=0) ++FT_INDEX;
@@ -3820,15 +3840,15 @@ void ft_render_parse_ds_chunks(void)
             --FT_INDEX;
         }
         (*FT_PRIMARY_CURSOR)->handle=FT_HANDLE;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[0]=*(unsigned long *)(void *)&FT_MATRIX_00;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[1]=*(unsigned long *)(void *)&FT_MATRIX_01;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[2]=*(unsigned long *)(void *)&FT_MATRIX_02;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[3]=*(unsigned long *)(void *)&FT_MATRIX_10;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[4]=*(unsigned long *)(void *)&FT_MATRIX_11;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[5]=*(unsigned long *)(void *)&FT_MATRIX_12;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[6]=*(unsigned long *)(void *)&FT_MATRIX_20;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[7]=*(unsigned long *)(void *)&FT_MATRIX_21;
-        *(unsigned long *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[8]=*(unsigned long *)(void *)&FT_MATRIX_22;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[0]=*(uint32_t *)(void *)&FT_MATRIX_00;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[1]=*(uint32_t *)(void *)&FT_MATRIX_01;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[2]=*(uint32_t *)(void *)&FT_MATRIX_02;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[3]=*(uint32_t *)(void *)&FT_MATRIX_10;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[4]=*(uint32_t *)(void *)&FT_MATRIX_11;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[5]=*(uint32_t *)(void *)&FT_MATRIX_12;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[6]=*(uint32_t *)(void *)&FT_MATRIX_20;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[7]=*(uint32_t *)(void *)&FT_MATRIX_21;
+        *(uint32_t *)(void *)&(*FT_PRIMARY_CURSOR)->matrix[8]=*(uint32_t *)(void *)&FT_MATRIX_22;
         (*FT_PRIMARY_CURSOR)->next=0;
         FT_PRIMARY_CURSOR=&(*FT_PRIMARY_CURSOR)->next;
         break;
@@ -3877,7 +3897,7 @@ void ft_render_parse_ds_chunks(void)
         while (FT_SECONDARY_WALK!=0) {
             if (strcmp(FT_SECONDARY_WALK->name,(char *)FT_CURSOR)==0) {
                 FT_MATERIAL=FT_SECONDARY_WALK->handle;
-                *(unsigned long *)(void *)&FT_FACTOR=*(unsigned long *)(void *)&FT_SECONDARY_WALK->factor;
+                *(uint32_t *)(void *)&FT_FACTOR=*(uint32_t *)(void *)&FT_SECONDARY_WALK->factor;
                 break;
             }
             FT_SECONDARY_WALK=FT_SECONDARY_WALK->next;
@@ -3894,7 +3914,7 @@ void ft_render_parse_ds_chunks(void)
         break;
     case 0x4140:
         ft_render_read_next_ds_word();
-        FT_TEXCOORDS=(unsigned long *)FT_CURSOR;
+        FT_TEXCOORDS=(uint32_t *)FT_CURSOR;
         break;
     case 0x4160:
         FT_MATRIX_00=ft_render_read_next_ds_float();
@@ -3927,13 +3947,13 @@ void ft_render_parse_ds_chunks(void)
         FT_CURSOR[FT_INDEX+1]='T';
         texture_name[FT_INDEX+2]='G';
         texture_name[FT_INDEX+3]='A';
-        FT_HANDLE=ft_render_load_and_register_indexed_texture_resource((char *)FT_CURSOR,FT_CHUNK_END,FT_RESULT,(long *)FT_COUNTS);
+        FT_HANDLE=ft_render_load_and_register_indexed_texture_resource((char *)FT_CURSOR,FT_CHUNK_END,FT_RESULT,(int32_t *)FT_COUNTS);
         break;
     case 0xA35C:
         FT_FACTOR=(float)(ft_render_read_next_ds_float()*3.14159265/180.0);
         break;
     case 0xAFFF:
-        *(unsigned long *)(void *)&FT_FACTOR=0;
+        *(uint32_t *)(void *)&FT_FACTOR=0;
         FT_HANDLE=0;
         while (FT_CURSOR<start+size) ft_render_parse_ds_chunks();
         if (FT_HANDLE==0) break;
@@ -3946,7 +3966,7 @@ void ft_render_parse_ds_chunks(void)
             --FT_INDEX;
         }
         (*FT_SECONDARY_CURSOR)->handle=FT_HANDLE;
-        *(unsigned long *)(void *)&(*FT_SECONDARY_CURSOR)->factor=*(unsigned long *)(void *)&FT_FACTOR;
+        *(uint32_t *)(void *)&(*FT_SECONDARY_CURSOR)->factor=*(uint32_t *)(void *)&FT_FACTOR;
         (*FT_SECONDARY_CURSOR)->next=0;
         FT_SECONDARY_CURSOR=&(*FT_SECONDARY_CURSOR)->next;
         break;
@@ -3976,18 +3996,18 @@ void ft_render_parse_ds_chunks(void)
         FT_Z=ft_render_read_next_ds_float();
         ft_render_get_resource_lookup_record_by_index(&g_fmt_ds_instance_lookup.record,0);
         FT_LOOKUP_HANDLE=FT_HANDLE;
-        converted=(long)-(FT_PRIMARY_WALK->matrix[2]*FT_Z+FT_PRIMARY_WALK->matrix[0]*FT_X+FT_PRIMARY_WALK->matrix[1]*FT_Y);
+        converted=(int32_t)-(FT_PRIMARY_WALK->matrix[2]*FT_Z+FT_PRIMARY_WALK->matrix[0]*FT_X+FT_PRIMARY_WALK->matrix[1]*FT_Y);
         FT_LOOKUP_X=(double)converted;
-        converted=(long)-(FT_PRIMARY_WALK->matrix[3]*FT_X+FT_PRIMARY_WALK->matrix[4]*FT_Y+FT_PRIMARY_WALK->matrix[5]*FT_Z);
+        converted=(int32_t)-(FT_PRIMARY_WALK->matrix[3]*FT_X+FT_PRIMARY_WALK->matrix[4]*FT_Y+FT_PRIMARY_WALK->matrix[5]*FT_Z);
         FT_LOOKUP_Y=(double)converted;
-        converted=(long)-(FT_PRIMARY_WALK->matrix[6]*FT_X+FT_PRIMARY_WALK->matrix[7]*FT_Y+FT_PRIMARY_WALK->matrix[8]*FT_Z);
+        converted=(int32_t)-(FT_PRIMARY_WALK->matrix[6]*FT_X+FT_PRIMARY_WALK->matrix[7]*FT_Y+FT_PRIMARY_WALK->matrix[8]*FT_Z);
         FT_LOOKUP_18=0;
         FT_LOOKUP_1C=0;
         FT_LOOKUP_20=0;
         FT_LOOKUP_Z=(double)converted;
         FT_LOOKUP_RESULT=ft_render_update_resource_lookup_record_slot(&g_fmt_ds_instance_lookup.record,0);
         if (FT_LOOKUP_RESULT!=0)
-            ft_render_append_dword_to_growable_array(&FT_RESULT[2],(long *)&FT_COUNTS[2],FT_LOOKUP_RESULT);
+            ft_render_append_dword_to_growable_array(&FT_RESULT[2],(int32_t *)&FT_COUNTS[2],FT_LOOKUP_RESULT);
         break;
     case 0x3D3D:
         while (FT_CURSOR<start+size) ft_render_parse_ds_chunks();
@@ -4117,7 +4137,7 @@ int32_t ft_render_load_and_register_indexed_texture_resource(
     uint8_t *file_data;
     FtTextureRendererDescriptorView descriptor;
     FtCopiedResourceRecord resource_record;
-    long header_span;
+    int32_t header_span;
     int32_t plane_count;
     int32_t packed_row_width;
     int32_t renderer_resource_index;
@@ -4265,16 +4285,16 @@ void ft_render_append_dword_to_growable_array(
 {
     FtAddress32 old_allocation;
     FtAddress32 new_allocation;
-    long index;
-    unsigned long *old_entries;
-    unsigned long *new_entries;
+    int32_t index;
+    uint32_t *old_entries;
+    uint32_t *new_entries;
 
     old_allocation = *allocation;
     if ((*count % 50) == 0) {
         new_allocation = ft_render_allocate_memory_if_nonzero(
-            (unsigned long)(*count + 50) * sizeof(unsigned long));
-        old_entries = (unsigned long *)(uintptr_t)old_allocation;
-        new_entries = (unsigned long *)(uintptr_t)new_allocation;
+            (uint32_t)(*count + 50) * sizeof(uint32_t));
+        old_entries = (uint32_t *)(uintptr_t)old_allocation;
+        new_entries = (uint32_t *)(uintptr_t)new_allocation;
         index = 0;
         while (index < *count) {
             new_entries[index] = old_entries[index];
@@ -4284,15 +4304,15 @@ void ft_render_append_dword_to_growable_array(
         *allocation = new_allocation;
     }
 
-    ((unsigned long *)(uintptr_t)*allocation)[*count] = value;
+    ((uint32_t *)(uintptr_t)*allocation)[*count] = value;
     ++*count;
 }
 
 /* Origine : 0x00463850 NoOpRecordStorageArguments. */
 /* Parameters: two unused words. Returns: nothing. Original body is RET. */
 void ft_render_no_op_record_storage_arguments(
-    unsigned long unused_first,
-    unsigned long unused_second)
+    uint32_t unused_first,
+    uint32_t unused_second)
 {
     (void)unused_first;
     (void)unused_second;
@@ -4313,13 +4333,13 @@ void ft_render_no_op_record_storage_arguments(
  *   unused: fourth argument, not read by the original routine.
  * Returns: existing payload address or the new allocation address.
  */
-unsigned long ft_render_find_or_allocate_record_storage(
-    unsigned long key,
-    unsigned long *records,
-    unsigned long payload_size,
-    unsigned long unused)
+uint32_t ft_render_find_or_allocate_record_storage(
+    uint32_t key,
+    uint32_t *records,
+    uint32_t payload_size,
+    uint32_t unused)
 {
-    unsigned long storage;
+    uint32_t storage;
 
     storage = ft_render_find_record_payload_by_key(*records, key);
     if (storage == 0u) {
@@ -4338,19 +4358,19 @@ unsigned long ft_render_find_or_allocate_record_storage(
  *   key: key compared with each record's first word.
  * Returns: address twelve bytes after the matching record, or zero if absent.
  */
-unsigned long ft_render_find_record_payload_by_key(unsigned long records, unsigned long key)
+uint32_t ft_render_find_record_payload_by_key(uint32_t records, uint32_t key)
 {
-    unsigned long *record;
+    uint32_t *record;
 
     if (records == 0u) {
         return 0u;
     }
-    record = (unsigned long *)(unsigned long)(records + 4u);
+    record = (uint32_t *)(uintptr_t)(records + 4u);
     while (record != 0) {
         if (record[0] == key) {
-            return (unsigned long)(record + 3);
+            return (uint32_t)(record + 3);
         }
-        record = (unsigned long *)(unsigned long)record[1];
+        record = (uint32_t *)(uint32_t)record[1];
     }
     return 0u;
 }
@@ -4363,10 +4383,10 @@ unsigned long ft_render_find_record_payload_by_key(unsigned long records, unsign
  *   text: zero-terminated input string.
  * Returns: accumulated hash bits, or zero for an empty string.
  */
-unsigned long ft_render_compute_string_hash(const char *text)
+uint32_t ft_render_compute_string_hash(const char *text)
 {
     const signed char *cursor;
-    long hash;
+    int32_t hash;
     signed char character;
 
     cursor = (const signed char *)text;
@@ -4374,21 +4394,21 @@ unsigned long ft_render_compute_string_hash(const char *text)
     for (;;) {
         character = *cursor;
         if (character == 0) {
-            return (unsigned long)hash;
+            return (uint32_t)hash;
         }
         hash = hash * 257 + character;
         ++cursor;
 
         character = *cursor;
         if (character == 0) {
-            return (unsigned long)hash;
+            return (uint32_t)hash;
         }
         hash = hash * 257 + character;
         ++cursor;
 
         character = *cursor;
         if (character == 0) {
-            return (unsigned long)hash;
+            return (uint32_t)hash;
         }
         hash = hash * 33 + character;
         ++cursor;
@@ -4405,24 +4425,24 @@ unsigned long ft_render_compute_string_hash(const char *text)
  *   slot_out: receives the matching slot; unchanged if no match is found.
  * Returns: stored value, or zero when an empty slot ends the search.
  */
-unsigned long ft_render_find_hash_table_value(
-    unsigned long hash,
+uint32_t ft_render_find_hash_table_value(
+    uint32_t hash,
     const void *table_data,
-    long *slot_out)
+    int32_t *slot_out)
 {
     const FtHashTableState *table;
-    long slot;
+    int32_t slot;
 
     table = (const FtHashTableState *)table_data;
-    slot = (long)(hash & table->mask);
+    slot = (int32_t)(hash & table->mask);
 
     if (slot < table->capacity) {
         while (slot < table->capacity) {
-            if (((const FtHashTableEntry *)(unsigned long)table->entries)[slot].hash == hash) {
+            if (((const FtHashTableEntry *)(uint32_t)table->entries)[slot].hash == hash) {
                 *slot_out = slot;
-                return ((const FtHashTableEntry *)(unsigned long)table->entries)[slot].value;
+                return ((const FtHashTableEntry *)(uint32_t)table->entries)[slot].value;
             }
-            if (((const FtHashTableEntry *)(unsigned long)table->entries)[slot].value == 0) {
+            if (((const FtHashTableEntry *)(uint32_t)table->entries)[slot].value == 0) {
                 return 0;
             }
             ++slot;
@@ -4431,11 +4451,11 @@ unsigned long ft_render_find_hash_table_value(
 
     slot = 0;
     for (;;) {
-        if (((const FtHashTableEntry *)(unsigned long)table->entries)[slot].hash == hash) {
+        if (((const FtHashTableEntry *)(uint32_t)table->entries)[slot].hash == hash) {
             *slot_out = slot;
-            return ((const FtHashTableEntry *)(unsigned long)table->entries)[slot].value;
+            return ((const FtHashTableEntry *)(uint32_t)table->entries)[slot].value;
         }
-        if (((const FtHashTableEntry *)(unsigned long)table->entries)[slot].value == 0) {
+        if (((const FtHashTableEntry *)(uint32_t)table->entries)[slot].value == 0) {
             return 0;
         }
         ++slot;
@@ -4454,19 +4474,19 @@ unsigned long ft_render_find_hash_table_value(
  * Returns: nothing.
  */
 void ft_render_remove_hash_table_value_and_compact_cluster(
-    unsigned long hash,
-    unsigned long value,
+    uint32_t hash,
+    uint32_t value,
     FtHashTableState *table)
 {
     FtHashTableEntry *entries;
-    long mask;
-    long hole;
-    long slot;
+    int32_t mask;
+    int32_t hole;
+    int32_t slot;
 
     hole = -1;
-    entries = (FtHashTableEntry *)(unsigned long)table->entries;
-    mask = (long)table->mask;
-    slot = (long)hash;
+    entries = (FtHashTableEntry *)(uint32_t)table->entries;
+    mask = (int32_t)table->mask;
+    slot = (int32_t)hash;
     slot &= mask;
 
     if (entries[slot].value != 0) {
@@ -4488,14 +4508,14 @@ void ft_render_remove_hash_table_value_and_compact_cluster(
     }
 
     if (hole != -1) {
-        long no_move;
+        int32_t no_move;
 
         do {
-            long ideal;
-            long scan;
+            int32_t ideal;
+            int32_t scan;
 
             no_move = 1;
-            mask = (long)table->mask;
+            mask = (int32_t)table->mask;
             scan = (hole + 1) & mask;
             while (entries[scan].value != 0) {
                 ++scan;
@@ -4506,7 +4526,7 @@ void ft_render_remove_hash_table_value_and_compact_cluster(
 
             while (hole != scan) {
                 if (hole > scan) {
-                    ideal = (long)entries[scan].hash;
+                    ideal = (int32_t)entries[scan].hash;
                     ideal &= mask;
                     if (hole > ideal && scan < ideal) {
                         entries[hole] = entries[scan];
@@ -4517,7 +4537,7 @@ void ft_render_remove_hash_table_value_and_compact_cluster(
                         break;
                     }
                 } else {
-                    ideal = (long)entries[scan].hash;
+                    ideal = (int32_t)entries[scan].hash;
                     ideal &= mask;
                     if (ideal < hole) {
                         entries[hole] = entries[scan];
@@ -4553,13 +4573,13 @@ void ft_render_remove_hash_table_value_and_compact_cluster(
  * Returns: nothing.
  */
 void ft_render_insert_hash_table_entry(
-    unsigned long hash,
-    unsigned long value,
+    uint32_t hash,
+    uint32_t value,
     FtHashTableState *table)
 {
-    unsigned long mask;
+    uint32_t mask;
     FtHashTableEntry *entries;
-    unsigned long slot;
+    uint32_t slot;
 
     mask = table->mask;
     slot = hash & mask;
@@ -4592,13 +4612,13 @@ void ft_render_grow_hash_table_and_reinsert_entries(FtHashTableState *table)
 {
     FtHashTableEntry *old_entries;
     FtHashTableEntry *new_entries;
-    long old_slot_count;
-    long index;
+    int32_t old_slot_count;
+    int32_t index;
 
     old_entries = (FtHashTableEntry *)table->entries;
     old_slot_count = table->capacity;
     new_entries = (FtHashTableEntry *)malloc(old_slot_count * 16);
-    table->entries = (unsigned long)new_entries;
+    table->entries = (uint32_t)new_entries;
     /* Two new entries per old slot. */
     for (index = 0; index < old_slot_count; ++index) {
         new_entries[2 * index].hash = 0;
@@ -4631,20 +4651,20 @@ void ft_render_shrink_hash_table_and_reinsert_entries(FtHashTableState *table)
 {
     FtHashTableEntry *old_entries;
     FtHashTableEntry *new_entries;
-    long old_slot_count;
-    long index;
+    int32_t old_slot_count;
+    int32_t index;
 
     old_entries = (FtHashTableEntry *)table->entries;
     old_slot_count = table->capacity;
-    new_entries = (FtHashTableEntry *)malloc(((unsigned long)old_slot_count * 8) / 2);
-    table->entries = (unsigned long)new_entries;
+    new_entries = (FtHashTableEntry *)malloc(((uint32_t)old_slot_count * 8) / 2);
+    table->entries = (uint32_t)new_entries;
     for (index = 0; index < old_slot_count / 2; ++index) {
         new_entries[index].hash = 0;
         new_entries[index].value = 0;
     }
 
     /* The mask is halved as a signed long. */
-    table->mask = (long)table->mask / 2;
+    table->mask = (int32_t)table->mask / 2;
     table->capacity /= 2;
 
     for (index = 0; index < old_slot_count; ++index) {
@@ -4666,7 +4686,7 @@ void ft_render_shrink_hash_table_and_reinsert_entries(FtHashTableState *table)
  */
 void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *state)
 {
-    long index;
+    int32_t index;
 
     state->entries = ft_render_allocate_memory_if_nonzero(128u);
     for (index = 0; index < 16; ++index) {
@@ -4681,21 +4701,21 @@ void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *sta
 
 /* ---- RGB textures, palettes and mesh geometry preparation, 0x00463C30..0x00465CA0. */
 
-#define FT_PENDING (*(long *)(void *)((unsigned char *)&g_render_resource_conversion_pending + 0))
+#define FT_PENDING (*(int32_t *)(void *)((unsigned char *)&g_render_resource_conversion_pending + 0))
 #define FT_PALETTE (*(unsigned char * *)(void *)((unsigned char *)&g_render_rgb_palette_for_quantized_index_table + 0))
 #define FT_QUANTIZED (*(unsigned char * *)(void *)((unsigned char *)&g_render_quantized_rgb_palette_index_table + 0))
 #define FT_RGB_SCRATCH (g_render_rgb_scratch)
 #define FT_GEOMETRY (g_render_face_geometry_vertices)
 #define FT_CORNERS ((FtMeshVertex *)(void *)((unsigned char *)&g_render_mesh_scratch + 8))
-extern long g_mesh_light_lookup_indices[2];
+extern int32_t g_mesh_light_lookup_indices[2];
 #define FT_SIGNED_SQUARE_CENTER_POINTER g_render_signed_square_lookup_center_pointer
 #define FT_SIGNED_SQUARE_CENTER g_render_signed_square_lookup_table[299]
-#define FT_SIGNED_SQUARES ((const long *)(unsigned long)g_render_signed_square_lookup_center_pointer)
+#define FT_SIGNED_SQUARES ((const int32_t *)(uint32_t)g_render_signed_square_lookup_center_pointer)
 
 /* Arithmetic helpers are expanded into their callers; the original ASM
  * contains these operations directly, without separate helper calls. */
 
-static __inline long fixed16_to_integer(long value)
+static __inline int32_t fixed16_to_integer(int32_t value)
 {
     /* Signed division gives the original CDQ/AND/ADD/SAR truncation. */
     return value / 65536;
@@ -4723,10 +4743,10 @@ void ft_render_build_quantized_rgb_palette_index_table(
     const unsigned char *palette,
     unsigned char *output)
 {
-    long rgb[3];
-    long red;
-    long green;
-    long blue;
+    int32_t rgb[3];
+    int32_t red;
+    int32_t green;
+    int32_t blue;
 
     ft_render_initialize_signed_square_lookup_table();
     red = 0;
@@ -4757,22 +4777,22 @@ void ft_render_build_quantized_rgb_palette_index_table(
  */
 void ft_render_initialize_signed_square_lookup_table(void)
 {
-    unsigned long byte_offset;
-    long index;
-    unsigned long center_address;
+    uint32_t byte_offset;
+    int32_t index;
+    uint32_t center_address;
 
-    center_address = (unsigned long)&FT_SIGNED_SQUARE_CENTER;
+    center_address = (uint32_t)&FT_SIGNED_SQUARE_CENTER;
     if (FT_SIGNED_SQUARE_CENTER_POINTER != center_address) {
         index = 0;
         FT_SIGNED_SQUARE_CENTER_POINTER = center_address;
         do {
-            byte_offset = (unsigned long)index * sizeof(long);
-            *(long *)(unsigned long)(
+            byte_offset = (uint32_t)index * sizeof(int32_t);
+            *(int32_t *)(uintptr_t)(
                 FT_SIGNED_SQUARE_CENTER_POINTER + byte_offset) =
                     index * index;
-            *(long *)(unsigned long)(
+            *(int32_t *)(uintptr_t)(
                 FT_SIGNED_SQUARE_CENTER_POINTER - byte_offset) =
-                    *(long *)(unsigned long)(
+                    *(int32_t *)(uintptr_t)(
                         FT_SIGNED_SQUARE_CENTER_POINTER + byte_offset);
             ++index;
         } while (index < 300);
@@ -4789,17 +4809,17 @@ void ft_render_initialize_signed_square_lookup_table(void)
  *   unused_output_cursor: parametre non utilise.
  * Returns: indice de palette entre 0 et 255.
  */
-long ft_render_find_nearest_palette_index(
-    const long *rgb,
+int32_t ft_render_find_nearest_palette_index(
+    const int32_t *rgb,
     const unsigned char *palette,
     unsigned char *unused_output_cursor)
 {
-    long best_index;
+    int32_t best_index;
     const unsigned char *candidate;
-    long best_distance;
-    long candidate_index;
-    long palette_offset;
-    long distance;
+    int32_t best_distance;
+    int32_t candidate_index;
+    int32_t palette_offset;
+    int32_t distance;
     const unsigned char *bytes;
 
     (void)unused_output_cursor;
@@ -4844,15 +4864,15 @@ long ft_render_find_nearest_palette_index(
  */
 void ft_render_convert_rgb24_rows_to_rgb565(
     const unsigned char *source,
-    long width,
-    long height,
-    long source_stride,
+    int32_t width,
+    int32_t height,
+    int32_t source_stride,
     unsigned short *destination,
-    long destination_stride,
+    int32_t destination_stride,
     const void *unused_table)
 {
-    long row;
-    long column;
+    int32_t row;
+    int32_t column;
     unsigned short *destination_pixel;
     const unsigned char *source_pixel;
 
@@ -4885,18 +4905,18 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
 {
     FtMeshResourceLocals l;
     FtPreparedMesh *mesh;
-    long index;
-    long *light_cursor;
-    long width,height;
-    long multiplier;
-    long exponent;
-    long remaining;
+    int32_t index;
+    int32_t *light_cursor;
+    int32_t width,height;
+    int32_t multiplier;
+    int32_t exponent;
+    int32_t remaining;
     unsigned char *segment1,*segment2;
     FtVec3d *direction;
     FtMeshVertex *vertex;
     float *length;
     float *uv;
-    long uv_count;
+    int32_t uv_count;
     float delta_x,delta_y,delta_z,delta_u,delta_v;
     float fraction_a,fraction_b;
     double distance;
@@ -4977,8 +4997,8 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
                     l.point3.z=FT_CORNERS[3].z;
                     l.distance_a.real=(float)ft_render_distance_vec3d(&l.point0,&l.point1);
                     l.distance_b.real=(float)ft_render_distance_vec3d(&l.point0,&l.point3);
-                    width=(long)(l.distance_a.real/30.0f+1.0);
-                    height=(long)(l.distance_b.real/30.0f+1.0);
+                    width=(int32_t)(l.distance_a.real/30.0f+1.0);
+                    height=(int32_t)(l.distance_b.real/30.0f+1.0);
                     fraction_a=(width*30.0f)/l.distance_a.real;
                     fraction_b=(height*30.0f)/l.distance_b.real;
                     multiplier=1;
@@ -5031,23 +5051,23 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
                     l.scale=(float)(pow(2.0,(double)exponent)*l.wide_temp.denominator);
                     l.wide_temp.real=l.control[11]*l.distance_a.real;
                     l.fraction_a.real=l.control[11]*l.distance_b.real;
-                    width=(long)(l.wide_temp.real/(l.scale*256.0f)+1.0);
-                    height=(long)(l.fraction_a.real/(l.scale*256.0f)+1.0);
+                    width=(int32_t)(l.wide_temp.real/(l.scale*256.0f)+1.0);
+                    height=(int32_t)(l.fraction_a.real/(l.scale*256.0f)+1.0);
                     if (height==0) height=1;
                     if (width==0) width=1;
                     while ((height|width)>=128) {
                         l.scale*=2.0f;
-                        width=(long)(l.wide_temp.real/(l.scale*256.0f)+1.0);
-                        height=(long)(l.fraction_a.real/(l.scale*256.0f)+1.0);
+                        width=(int32_t)(l.wide_temp.real/(l.scale*256.0f)+1.0);
+                        height=(int32_t)(l.fraction_a.real/(l.scale*256.0f)+1.0);
                     }
                     /* FIDIVR at +0x7AA/+0x7B4 puts the integer extent in the numerator. */
                     fraction_a=(float)width/(l.wide_temp.real/(l.scale*256.0f));
                     fraction_b=(float)height/(l.fraction_a.real/(l.scale*256.0f));
-                    *(unsigned long *)(void *)&l.mapping[0].x=*(unsigned long *)(void *)&FT_CORNERS[0].x;
-                    *(unsigned long *)(void *)&l.mapping[0].y=*(unsigned long *)(void *)&FT_CORNERS[0].y;
-                    *(unsigned long *)(void *)&l.mapping[0].z=*(unsigned long *)(void *)&FT_CORNERS[0].z;
-                    *(unsigned long *)(void *)&l.mapping[0].u=*(unsigned long *)(void *)&FT_CORNERS[0].u;
-                    *(unsigned long *)(void *)&l.mapping[0].v=*(unsigned long *)(void *)&FT_CORNERS[0].v;
+                    *(uint32_t *)(void *)&l.mapping[0].x=*(uint32_t *)(void *)&FT_CORNERS[0].x;
+                    *(uint32_t *)(void *)&l.mapping[0].y=*(uint32_t *)(void *)&FT_CORNERS[0].y;
+                    *(uint32_t *)(void *)&l.mapping[0].z=*(uint32_t *)(void *)&FT_CORNERS[0].z;
+                    *(uint32_t *)(void *)&l.mapping[0].u=*(uint32_t *)(void *)&FT_CORNERS[0].u;
+                    *(uint32_t *)(void *)&l.mapping[0].v=*(uint32_t *)(void *)&FT_CORNERS[0].v;
                     delta_x=(FT_CORNERS[1].x-FT_CORNERS[0].x)*fraction_a;
                     l.mapping[1].x=FT_CORNERS[0].x+delta_x;
                     delta_y=(FT_CORNERS[1].y-FT_CORNERS[0].y)*fraction_a;
@@ -5068,7 +5088,7 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
                     l.mapping[2].z=delta_z+l.mapping[3].z;
                     l.mapping[2].u=delta_u+l.mapping[3].u;
                     l.mapping[2].v=delta_v+l.mapping[3].v;
-                    ft_render_copy_resource_record_deep_by_index(&l.material,*(long *)((unsigned char *)mesh->materials+l.material_offset));
+                    ft_render_copy_resource_record_deep_by_index(&l.material,*(int32_t *)((unsigned char *)mesh->materials+l.material_offset));
                     if (l.material.serialized!=0 && l.material.serialized[1]==1)
                         ft_render_copy_renderer_resource_descriptor_deep_by_index(&l.descriptor,l.material.serialized[2]);
                     else
@@ -5091,7 +5111,7 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
                     l.descriptor.data=segment1;
                     l.descriptor.stride=256;
                     segment2=FT_RGB_SCRATCH+(l.descriptor.height+height)*768;
-                    ft_render_multiply_wrapped_rgb24_rectangle((long)segment1,0,0,l.descriptor.width,l.descriptor.height,768,
+                    ft_render_multiply_wrapped_rgb24_rectangle((int32_t)segment1,0,0,l.descriptor.width,l.descriptor.height,768,
                         FT_RGB_SCRATCH,0,0,width,height,768,segment2,width,height,768,l.mapping,&l.descriptor);
                     l.distance_a.integer=width;
                     l.distance_b.integer=height;
@@ -5143,15 +5163,15 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
                         ++uv;
                     } while (--uv_count!=0);
                     l.texture_reference.index=l.wide_temp.integer;
-                    l.material.serialized=(unsigned long *)&l.texture_reference;
-                    *(long *)((unsigned char *)mesh->materials+l.material_offset)=ft_render_store_or_remove_resource_record_by_index(&l.material,0);
+                    l.material.serialized=(uint32_t *)&l.texture_reference;
+                    *(int32_t *)((unsigned char *)mesh->materials+l.material_offset)=ft_render_store_or_remove_resource_record_by_index(&l.material,0);
                     ft_render_release_copied_resource_record_allocations(&l.material);
                     ++l.face_index;
                     l.uv_offset+=24;
                     l.material_offset+=4;
                 } while (*l.face_count>l.face_index);
             }
-            l.lookup.resource_index=ft_render_store_renderer_resource_record((unsigned long)&l.resource,0);
+            l.lookup.resource_index=ft_render_store_renderer_resource_record((uint32_t)&l.resource,0);
             ft_render_update_resource_lookup_record_slot(&l.lookup,l.lookup_index);
         }
         ft_render_release_resource_record_payload_allocations(&l.resource);
@@ -5174,15 +5194,15 @@ void ft_render_prepare_renderer_resources_for_lookup(FtResourceLookupRecord *inp
  */
 void ft_render_convert_rgb24_rows_to_palette_indices(
     const unsigned char *source,
-    long width,
-    long height,
-    long source_stride,
+    int32_t width,
+    int32_t height,
+    int32_t source_stride,
     unsigned char *destination,
-    long destination_stride,
+    int32_t destination_stride,
     const unsigned char *quantized_palette_indices)
 {
-    long row;
-    long column;
+    int32_t row;
+    int32_t column;
     unsigned char *destination_pixel;
     const unsigned char *source_pixel;
 
@@ -5191,9 +5211,9 @@ void ft_render_convert_rgb24_rows_to_palette_indices(
         destination_pixel = destination;
         for (column = 0; column < width; ++column) {
             *destination_pixel++ = quantized_palette_indices[
-                ((unsigned long)(source_pixel[0] & 0xF8u) << 7) +
-                ((unsigned long)(source_pixel[1] & 0xF8u) << 2) +
-                ((unsigned long)source_pixel[2] >> 3)];
+                ((uint32_t)(source_pixel[0] & 0xF8u) << 7) +
+                ((uint32_t)(source_pixel[1] & 0xF8u) << 2) +
+                ((uint32_t)source_pixel[2] >> 3)];
             source_pixel += 3;
         }
         source += source_stride;
@@ -5227,22 +5247,22 @@ void ft_render_convert_rgb24_rows_to_palette_indices(
  * Returns: nothing.
  */
 void ft_render_multiply_wrapped_rgb24_rectangle(
-    long unused_01,
-    long unused_02,
-    long unused_03,
-    long unused_04,
-    long unused_05,
-    long unused_06,
+    int32_t unused_01,
+    int32_t unused_02,
+    int32_t unused_03,
+    int32_t unused_04,
+    int32_t unused_05,
+    int32_t unused_06,
     const unsigned char *source_pixels,
-    long source_x,
-    long source_y,
-    long source_x_end,
-    long source_y_end,
-    long source_stride,
+    int32_t source_x,
+    int32_t source_y,
+    int32_t source_x_end,
+    int32_t source_y_end,
+    int32_t source_stride,
     unsigned char *destination_pixels,
-    long width,
-    long height,
-    long destination_stride,
+    int32_t width,
+    int32_t height,
+    int32_t destination_stride,
     const FtRgb24MappingCorners *mapping,
     const FtRgb24ImageDescriptor *mapped_image)
 {
@@ -5251,16 +5271,16 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
     float product;
     FtScalarTemp width_temp;
     FtScalarTemp height_temp;
-    long mapped_width_fixed;
-    long mapped_v_dx;
+    int32_t mapped_width_fixed;
+    int32_t mapped_v_dx;
     int mapped_u_dx;
-    long mapped_u;
-    long mapped_v_dy;
-    long mapped_u_dy;
-    long source_y_dy;
-    long source_x_dx;
-    long mapped_height_fixed;
-    long mapped_v;
+    int32_t mapped_u;
+    int32_t mapped_v_dy;
+    int32_t mapped_u_dy;
+    int32_t source_y_dy;
+    int32_t source_x_dx;
+    int32_t mapped_height_fixed;
+    int32_t mapped_v;
     int mapped_stride;
     int row;
     int current_source_y;
@@ -5277,17 +5297,17 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
     /* Separate assignments retain the original multiply-before-divide order. */
     product = mapping->u1 - mapping->u0;
     product *= width_temp.real;
-    mapped_u_dx = (long)((product / (float)width) * 65536.0f);
+    mapped_u_dx = (int32_t)((product / (float)width) * 65536.0f);
     height_temp.real = (float)mapped_image->height_08;
     product = mapping->u3 - mapping->u0;
     product *= height_temp.real;
-    mapped_u_dy = (long)((product / (float)height) * 65536.0f);
+    mapped_u_dy = (int32_t)((product / (float)height) * 65536.0f);
     product = mapping->v1 - mapping->v0;
     product *= width_temp.real;
-    mapped_v_dx = (long)((product / (float)width) * 65536.0f);
+    mapped_v_dx = (int32_t)((product / (float)width) * 65536.0f);
     product = mapping->v3 - mapping->v0;
     product *= height_temp.real;
-    mapped_v_dy = (long)((product / (float)height) * 65536.0f);
+    mapped_v_dy = (int32_t)((product / (float)height) * 65536.0f);
 
     source_x_dx = ((source_x_end << 16) - source_x) / width;
     source_y_dy = ((source_y_end << 16) - source_y) / height;
@@ -5320,9 +5340,9 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
         mapped_v_dy += mapped_height_fixed;
     }
 
-    mapped_u = (long)(mapping->u0 * width_temp.real *
+    mapped_u = (int32_t)(mapping->u0 * width_temp.real *
                          65536.0f);
-    mapped_v = (long)(mapping->v0 * height_temp.real *
+    mapped_v = (int32_t)(mapping->v0 * height_temp.real *
                          65536.0f);
     while (mapped_u > mapped_width_fixed) {
         mapped_u %= mapped_width_fixed;
@@ -5345,18 +5365,18 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
 
     row = height;
     do {
-        long current_source_x;
-        long current_u;
-        long current_v;
+        int32_t current_source_x;
+        int32_t current_u;
+        int32_t current_v;
         unsigned char *destination;
-        long column;
+        int32_t column;
 
         current_source_x = source_x;
         current_u = mapped_u;
         current_v = mapped_v;
         destination = destination_pixels;
         /* On the original x86 target this word now holds the source row. */
-        width_temp.integer = (long)source_pixels +
+        width_temp.integer = (int32_t)source_pixels +
                              fixed16_to_integer(current_source_y) * source_stride;
 
         if (width > 0) {
@@ -5364,10 +5384,10 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
             do {
                 const unsigned char *source;
                 /* This order reduces the measured RGB allocation mismatch. */
-                long blue;
+                int32_t blue;
                 int green;
-                long red;
-                unsigned long mapped_blue;
+                int32_t red;
+                uint32_t mapped_blue;
 
                 /* The consumed height word successively holds the X byte
                  * offset, mapped pixel address and zero-extended blue byte. */
@@ -5375,18 +5395,18 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
                 source = (const unsigned char *)(width_temp.integer +
                                                 height_temp.integer);
                 /* The mapped stride counts pixels; RGB triples follow the sum. */
-                height_temp.integer = (long)mapped_pixels +
+                height_temp.integer = (int32_t)mapped_pixels +
                          (fixed16_to_integer(current_v) * mapped_stride +
                           fixed16_to_integer(current_u)) * 3;
 
-                red = ((unsigned long)source[0] *
-                       (unsigned long)((const unsigned char *)height_temp.integer)[0]) >> 7;
-                green = ((unsigned long)source[1] *
-                         (unsigned long)((const unsigned char *)height_temp.integer)[1]) >> 7;
+                red = ((uint32_t)source[0] *
+                       (uint32_t)((const unsigned char *)height_temp.integer)[0]) >> 7;
+                green = ((uint32_t)source[1] *
+                         (uint32_t)((const unsigned char *)height_temp.integer)[1]) >> 7;
                 mapped_blue = ((const unsigned char *)height_temp.integer)[2];
                 height_temp.integer = 0;
                 *(unsigned char *)&height_temp.integer = source[2];
-                blue = (mapped_blue * (unsigned long)height_temp.integer) >> 7;
+                blue = (mapped_blue * (uint32_t)height_temp.integer) >> 7;
                 if (red < 256) {
                     destination[0] = (unsigned char)red;
                 } else {
@@ -5443,12 +5463,12 @@ void ft_render_multiply_wrapped_rgb24_rectangle(
  */
 void ft_render_fill_rgb24_rectangle_with12(
     unsigned char *destination,
-    long width,
-    long height,
-    long row_stride)
+    int32_t width,
+    int32_t height,
+    int32_t row_stride)
 {
-    long remaining;
-    long gap;
+    int32_t remaining;
+    int32_t gap;
 
     if (height <= 0) {
         return;
@@ -5489,18 +5509,18 @@ void ft_render_fill_rgb24_rectangle_with12(
  */
 void ft_render_convert_palette_index_rows_to_rgb24(
     const unsigned char *source,
-    long width,
-    long height,
-    long source_stride,
+    int32_t width,
+    int32_t height,
+    int32_t source_stride,
     unsigned char *destination,
-    long destination_stride,
+    int32_t destination_stride,
     const unsigned char *palette)
 {
-    unsigned long palette_offset;
-    long row;
-    long column;
-    long source_row_skip;
-    long destination_row_skip;
+    uint32_t palette_offset;
+    int32_t row;
+    int32_t column;
+    int32_t source_row_skip;
+    int32_t destination_row_skip;
 
     if (height > 0) {
         source_row_skip = source_stride - width;
@@ -5510,7 +5530,7 @@ void ft_render_convert_palette_index_rows_to_rgb24(
             if (width > 0) {
                 column = width;
                 do {
-                    palette_offset = (unsigned long)*source;
+                    palette_offset = (uint32_t)*source;
                     destination += 3;
                     ++source;
                     palette_offset *= 3;
@@ -5537,19 +5557,19 @@ void ft_render_convert_palette_index_rows_to_rgb24(
  * Returns: nothing.
  */
 void ft_render_compute_triangle_geometry_basis(const FtResourceLookupRecord *lookup,
-    const FtPreparedMesh *mesh, long face_index)
+    const FtPreparedMesh *mesh, int32_t face_index)
 {
     double x=lookup->position.x, y=lookup->position.y, z=lookup->position.z;
     float distance, maximum;
     FtVec3d *point_b;
     /* Keep this remainder before the first vector call: ordinary storage
      * lets MSVC defer it, changing subsequent vector and scalar slots. */
-    long index_b;
-    long index_c,index_a;
+    int32_t index_b;
+    int32_t index_c,index_a;
     FtVec3d work_a,work_b,points[3],point_d,point_e;
     FtVec3d *destination;
     FtMeshVertex *vertex;
-    long edge;
+    int32_t edge;
     double delta_u,delta_v;
     FT_GEOMETRY[0].x=(float)(mesh->vertices[mesh->faces[face_index].vertices[0]*3+0]+x);
     FT_GEOMETRY[0].y=(float)(mesh->vertices[mesh->faces[face_index].vertices[0]*3+1]+y);
@@ -5560,12 +5580,12 @@ void ft_render_compute_triangle_geometry_basis(const FtResourceLookupRecord *loo
     FT_GEOMETRY[2].x=(float)(mesh->vertices[mesh->faces[face_index].vertices[2]*3+0]+x);
     FT_GEOMETRY[2].y=(float)(mesh->vertices[mesh->faces[face_index].vertices[2]*3+1]+y);
     FT_GEOMETRY[2].z=(float)(mesh->vertices[mesh->faces[face_index].vertices[2]*3+2]+z);
-    *(unsigned long *)(void *)&FT_GEOMETRY[0].u=((unsigned long *)(void *)mesh->uv)[face_index*6+0];
-    *(unsigned long *)(void *)&FT_GEOMETRY[0].v=((unsigned long *)(void *)mesh->uv)[face_index*6+1];
-    *(unsigned long *)(void *)&FT_GEOMETRY[1].u=((unsigned long *)(void *)mesh->uv)[face_index*6+2];
-    *(unsigned long *)(void *)&FT_GEOMETRY[1].v=((unsigned long *)(void *)mesh->uv)[face_index*6+3];
-    *(unsigned long *)(void *)&FT_GEOMETRY[2].u=((unsigned long *)(void *)mesh->uv)[face_index*6+4];
-    *(unsigned long *)(void *)&FT_GEOMETRY[2].v=((unsigned long *)(void *)mesh->uv)[face_index*6+5];
+    *(uint32_t *)(void *)&FT_GEOMETRY[0].u=((uint32_t *)(void *)mesh->uv)[face_index*6+0];
+    *(uint32_t *)(void *)&FT_GEOMETRY[0].v=((uint32_t *)(void *)mesh->uv)[face_index*6+1];
+    *(uint32_t *)(void *)&FT_GEOMETRY[1].u=((uint32_t *)(void *)mesh->uv)[face_index*6+2];
+    *(uint32_t *)(void *)&FT_GEOMETRY[1].v=((uint32_t *)(void *)mesh->uv)[face_index*6+3];
+    *(uint32_t *)(void *)&FT_GEOMETRY[2].u=((uint32_t *)(void *)mesh->uv)[face_index*6+4];
+    *(uint32_t *)(void *)&FT_GEOMETRY[2].v=((uint32_t *)(void *)mesh->uv)[face_index*6+5];
     destination=points;
     vertex=FT_GEOMETRY;
     do {
@@ -5616,13 +5636,13 @@ void ft_render_compute_triangle_geometry_basis(const FtResourceLookupRecord *loo
     FT_CORNERS[0].x=(float)points[index_c].x;
     FT_CORNERS[0].y=(float)points[index_c].y;
     FT_CORNERS[0].z=(float)points[index_c].z;
-    *(unsigned long *)(void *)&FT_CORNERS[0].u=*(unsigned long *)(void *)&FT_GEOMETRY[index_c].u;
-    *(unsigned long *)(void *)&FT_CORNERS[0].v=*(unsigned long *)(void *)&FT_GEOMETRY[index_c].v;
+    *(uint32_t *)(void *)&FT_CORNERS[0].u=*(uint32_t *)(void *)&FT_GEOMETRY[index_c].u;
+    *(uint32_t *)(void *)&FT_CORNERS[0].v=*(uint32_t *)(void *)&FT_GEOMETRY[index_c].v;
     FT_CORNERS[1].x=(float)points[index_a].x;
     FT_CORNERS[1].y=(float)points[index_a].y;
     FT_CORNERS[1].z=(float)points[index_a].z;
-    *(unsigned long *)(void *)&FT_CORNERS[1].u=*(unsigned long *)(void *)&FT_GEOMETRY[index_a].u;
-    *(unsigned long *)(void *)&FT_CORNERS[1].v=*(unsigned long *)(void *)&FT_GEOMETRY[index_a].v;
+    *(uint32_t *)(void *)&FT_CORNERS[1].u=*(uint32_t *)(void *)&FT_GEOMETRY[index_a].u;
+    *(uint32_t *)(void *)&FT_CORNERS[1].v=*(uint32_t *)(void *)&FT_GEOMETRY[index_a].v;
     /* The UV residual uses vertex B; capture its index once for both channels. */
     edge=index_b;
     delta_u=FT_GEOMETRY[edge].u-((FT_CORNERS[0].u-FT_CORNERS[1].u)*distance+FT_CORNERS[1].u);
@@ -5658,8 +5678,8 @@ void ft_render_compute_triangle_geometry_basis(const FtResourceLookupRecord *loo
  * Returns: nothing.
  */
 void ft_render_generate_rgb24_texture_from_geometry(
-    long inner_count,
-    long outer_count,
+    int32_t inner_count,
+    int32_t outer_count,
     unsigned char *output_rgb,
     const FtVec3d *vector_a,
     const FtVec3d *vector_d,
@@ -5673,17 +5693,17 @@ void ft_render_generate_rgb24_texture_from_geometry(
     /* Separate scalar lifetimes let MSVC reuse its conversion slot; an
      * aggregate frame reserves four extra bytes and changes every offset. */
     float dot_product;
-    long pixel_value;
-    long green_value, output_offset;
+    int32_t pixel_value;
+    int32_t green_value, output_offset;
     float red_scale, green_scale, blue_scale;
-    long inner_remaining, outer_remaining;
+    int32_t inner_remaining, outer_remaining;
     FtVec3d work_delta, work_point, outer_delta_a, outer_point_a,
         outer_delta_c, outer_point_c;
     float distance_factor;
-    long pixel_offset;
+    int32_t pixel_offset;
     unsigned char *pixel;
-    long red_value;
-    long blue_value;
+    int32_t red_value;
+    int32_t blue_value;
     dot_product = (float)ft_render_dot_vec3d_with_normalized_difference(
         dot_reference,
         vector_a,
@@ -5741,14 +5761,14 @@ void ft_render_generate_rgb24_texture_from_geometry(
                             distance_factor = 300.0f / (distance_factor + 1.0f);
                             distance_factor = distance_factor * dot_product;
                             pixel = output_rgb + pixel_offset;
-                            pixel_value = (long)pixel[0];
-                            red_value = (long)(red_scale * distance_factor +
+                            pixel_value = (int32_t)pixel[0];
+                            red_value = (int32_t)(red_scale * distance_factor +
                                 pixel_value);
-                            pixel_value = (long)pixel[1];
-                            green_value = (long)(green_scale * distance_factor +
+                            pixel_value = (int32_t)pixel[1];
+                            green_value = (int32_t)(green_scale * distance_factor +
                                 pixel_value);
-                            pixel_value = (long)pixel[2];
-                            blue_value = (long)(blue_scale * distance_factor +
+                            pixel_value = (int32_t)pixel[2];
+                            blue_value = (int32_t)(blue_scale * distance_factor +
                                 pixel_value);
 
                             /* Keep the stores in both arms for the original
@@ -5807,6 +5827,7 @@ double ft_render_dot_vec3d_with_normalized_difference(
     difference = *minuend;
     ft_render_subtract_vec3d_in_place(&difference, subtrahend);
     ft_render_normalize_vec3d_in_place(&difference);
+    return ft_render_dot_vec3d(&difference, reference);
 }
 
 /* Origine : 0x00465A90 DotVec3d. */
@@ -6018,13 +6039,13 @@ void ft_render_add_vec3d_in_place(
 /* Origine : 0x0051AEB4 g_FtSignedSquareLookupTable. */
 /* Signed squares of -299..+299; ft_render_initialize_signed_square_lookup_table fills it
  * around its centre, entry 299 at 0x0051B360 (0x0051AEB4..0x0051B80F). */
-long g_render_signed_square_lookup_table[810];
+int32_t g_render_signed_square_lookup_table[810];
 
 /* Origine : 0x0051FB70 g_FtOpaqueZeroFillRegion_0051FB70. */
 uint8_t g_render_rgb_scratch[8];
 
 /* Origine : 0x0051FCD8 g_FtMeshLightLookupIndices. */
-long g_mesh_light_lookup_indices[2];
+int32_t g_mesh_light_lookup_indices[2];
 
 /* Origine : 0x0051FEB0 g_FtObservedAbsoluteData_0051FEB0. */
 FtMeshVertex g_render_face_geometry_vertices[3];

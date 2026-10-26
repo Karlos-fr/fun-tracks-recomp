@@ -34,11 +34,11 @@ void ft_raster_initialize_textured_triangle_edge_rows(void)
  * The vertices are sorted, the triangle is clipped against the renderer
  * rectangle in one of two orientations, then the setup kernel and the two
  * half-triangle edge and span kernels run. */
-void ft_raster_rasterize_textured_triangle(long *vertex)
+void ft_raster_rasterize_textured_triangle(int32_t *vertex)
 {
-    long a = 1, b = 3, c = 5;
-    long yc, ya;
-    long *uv;
+    int32_t a = 1, b = 3, c = 5;
+    int32_t yc, ya;
+    int32_t *uv;
 
     if (vertex[1] > vertex[3]) {
         g_raster_triangle_max_x = vertex[1];
@@ -79,7 +79,7 @@ void ft_raster_rasterize_textured_triangle(long *vertex)
         g_raster_triangle_b_y = vertex[b + 1];
         g_raster_triangle_c_x = vertex[c];
         g_raster_triangle_c_y = vertex[c + 1];
-        uv = (long *)vertex[7];
+        uv = (int32_t *)vertex[7];
         g_raster_triangle_a_u = (uv[a - 1] & 0x3FFF) << 2;
         g_raster_triangle_a_v = (uv[a] & 0x3FFF) << 2;
         g_raster_triangle_b_u = (uv[b - 1] & 0x3FFF) << 2;
@@ -257,7 +257,7 @@ void ft_raster_rasterize_textured_triangle(long *vertex)
         g_raster_triangle_b_y = vertex[b + 1];
         g_raster_triangle_c_x = vertex[c];
         g_raster_triangle_c_y = vertex[c + 1];
-        uv = (long *)vertex[7];
+        uv = (int32_t *)vertex[7];
         g_raster_triangle_a_u = (uv[a - 1] & 0x3FFF) << 2;
         g_raster_triangle_a_v = (uv[a] & 0x3FFF) << 2;
         g_raster_triangle_b_u = (uv[b - 1] & 0x3FFF) << 2;

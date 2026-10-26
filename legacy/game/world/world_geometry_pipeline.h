@@ -19,15 +19,15 @@ typedef struct FtWorldGeometryState {
     FtAddress32 list_a_allocation;   /* +0x00 SRF pointer table */
     FtAddress32 record_base;         /* +0x04 24-byte geometry records */
     FtAddress32 record_cursor;       /* +0x08 */
-    long row_count;                  /* +0x0C */
-    long view_width;                 /* +0x10 SRF header word 0 */
-    long cell_width;                 /* +0x14 SRF header word 3 */
+    int32_t row_count;                  /* +0x0C */
+    int32_t view_width;                 /* +0x10 SRF header word 0 */
+    int32_t cell_width;                 /* +0x14 SRF header word 3 */
     FtAddress32 list_a_cursor;       /* +0x18 */
     FtAddress32 list_b_allocation;   /* +0x1C SRF second pointer list */
     FtAddress32 list_b_cursor;       /* +0x20 */
-    long cell_height;                /* +0x24 SRF header word 2 */
-    long column_count;               /* +0x28 */
-    long view_height;                /* +0x2C SRF header word 1 */
+    int32_t cell_height;                /* +0x24 SRF header word 2 */
+    int32_t column_count;               /* +0x28 */
+    int32_t view_height;                /* +0x2C SRF header word 1 */
     FtAddress32 grid_allocation;     /* +0x30 12-byte cell submissions */
 } FtWorldGeometryState;
 
@@ -70,14 +70,14 @@ extern FtWorldGeometryState g_world_geometry_collection_state;
 int32_t ft_track_compute_signed_q16_ratio(int32_t numerator, int32_t denominator);
 int32_t ft_track_load_srf_level_data(const char *file_name, int32_t pointer_bias);
 void ft_track_release_loaded_srf_buffer(void);
-long ft_track_build_world_geometry_submission_lists(
+int32_t ft_track_build_world_geometry_submission_lists(
     FtAddress32 *spatial_objects,
-    long view_height,
-    long view_width,
-    long span,
-    long cell_width,
-    long cell_height);
-long ft_track_serialize_world_geometry_to_file(const char *file_name, FtAddress32 owner_base);
+    int32_t view_height,
+    int32_t view_width,
+    int32_t span,
+    int32_t cell_width,
+    int32_t cell_height);
+int32_t ft_track_serialize_world_geometry_to_file(const char *file_name, FtAddress32 owner_base);
 void ft_track_collect_visible_world_geometry_records(
     FtWorldGeometryCellSubmission *output,
     int32_t min_x,

@@ -3,16 +3,16 @@
 /* Shared car/track records and declarations live in car_track_debug.h. */
 #include "simulation/car_track_debug.h"
 
-long ft_sim_average_indexed_triplet_value_with_bias(
+int32_t ft_sim_average_indexed_triplet_value_with_bias(
     const FtIndexedTripletContext *context,
-    unsigned long unused_1,
-    unsigned long unused_2);
+    uint32_t unused_1,
+    uint32_t unused_2);
 void ft_sim_draw_bitmap_font_text_to_8bit_surface(
-    long x,
-    long y,
+    int32_t x,
+    int32_t y,
     const char *text,
     unsigned char *surface,
-    long stride,
+    int32_t stride,
     const void *font_data,
     int color_bias);
 void ft_sim_update_car_track_interaction(char car_index);

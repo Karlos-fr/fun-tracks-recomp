@@ -7,8 +7,8 @@ FtAddress32 g_ghost_object_transforms;
 /* Origine : 0x00552E60 g_FtGhostWheelMeshTableAnchor. */
 FtAddress32 g_ghost_wheel_mesh_table_anchor[44];
 /* Origine : 0x00563D30 g_FtGhostPlaybackCarIndex. */
-long g_ghost_playback_car_index;
+int32_t g_ghost_playback_car_index;
 /* Ghost body mesh copy: vertex count, polygon count, then the mesh data
  * (shades from word 6). The block keeps the name of its first word. */
 /* Origine : 0x0058A470 g_FtGhostBodyMeshVertexCount. */
-long g_ghost_body_mesh_vertex_count[2000];
+int32_t g_ghost_body_mesh_vertex_count[2000];

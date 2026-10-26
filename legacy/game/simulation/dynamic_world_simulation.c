@@ -189,19 +189,19 @@ void ft_sim_update_dynamic_world_objects(void)
 /* Insert a complete 100-byte record, respecting proximity and type priority.
  * Parameters: record points to 25 words. Returns: slot index, or -1.
  */
-long ft_sim_insert_dynamic_world_object(const long *record)
+int32_t ft_sim_insert_dynamic_world_object(const int32_t *record)
 {
-    long selection;
-    long chosen_slot;
-    long priority;
-    long record_x;
-    long record_priority;
-    long index;
-    long observed_delta;
-    long remaining;
+    int32_t selection;
+    int32_t chosen_slot;
+    int32_t priority;
+    int32_t record_x;
+    int32_t record_priority;
+    int32_t index;
+    int32_t observed_delta;
+    int32_t remaining;
     unsigned char *observed_car;
     FtDynamicWorldObject *cursor;
-    long *destination;
+    int32_t *destination;
 
     selection = 1;
     if (record[0] == 1 || record[0] == 2 || record[0] == 8) {
@@ -209,9 +209,9 @@ long ft_sim_insert_dynamic_world_object(const long *record)
         record_x = record[1] / 1024;
         observed_car = (unsigned char *)g_car_state_base +
             FT_DYNAMIC_WORLD_OBJECT_INSERT_OBSERVED_CAR_INDEX * FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE;
-        observed_delta = record_x - (long)*(double *)observed_car;
+        observed_delta = record_x - (int32_t)*(double *)observed_car;
         if (abs(observed_delta) < 3500) {
-            observed_delta = record[3] / 1024 - (long)*(double *)(observed_car + 16);
+            observed_delta = record[3] / 1024 - (int32_t)*(double *)(observed_car + 16);
             if (abs(observed_delta) < 3500) {
                 selection = 1;
                 goto observed_gate_done;
@@ -223,9 +223,9 @@ long ft_sim_insert_dynamic_world_object(const long *record)
             selection = 1;
     observed_gate_done:
         if (FT_DYNAMIC_WORLD_OBJECT_INSERT_RACE_MODE == 1) {
-            if ((abs(record_x - (long)*(double *)((unsigned char *)g_car_state_base +
+            if ((abs(record_x - (int32_t)*(double *)((unsigned char *)g_car_state_base +
                         FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE)) < 2500 &&
-                 abs(record[3] / 1024 - (long)*(double *)((unsigned char *)g_car_state_base +
+                 abs(record[3] / 1024 - (int32_t)*(double *)((unsigned char *)g_car_state_base +
                         FT_DYNAMIC_WORLD_OBJECT_INSERT_CAR_STATE_STRIDE + 16)) < 2500) ||
                 FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_VALUE >= 120.0)
                 selection = 1;
@@ -239,7 +239,7 @@ long ft_sim_insert_dynamic_world_object(const long *record)
                 break;
             ++cursor;
             ++index;
-        } while ((unsigned long)cursor < (unsigned long)(FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT));
+        } while ((uint32_t)cursor < (uint32_t)(FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT));
         if (index >= FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT) {
             /* Table full: replace the first slot of lowest priority, if the
              * new record ranks above it. chosen_slot is only set when a slot
@@ -257,12 +257,12 @@ long ft_sim_insert_dynamic_world_object(const long *record)
                 }
                 ++cursor;
                 ++index;
-            } while ((unsigned long)cursor < (unsigned long)(FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT));
+            } while ((uint32_t)cursor < (uint32_t)(FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT));
             if (record_priority > selection)
                 index = chosen_slot;
         }
         if (index < FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT) {
-            destination = (long *)&FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS[index];
+            destination = (int32_t *)&FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS[index];
             remaining = FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_DWORDS;
             do {
                 *destination = *record;

@@ -27,7 +27,7 @@ char g_diag_build_compilation_label[] = "Compilation 0.91.0";
 /* Origine : 0x004BAB2C g_FtLastDiagnosticLine. */
 int32_t g_diag_last_diagnostic_line = 0;
 /* Origine : 0x004BAB30 g_FtRegisteredMemoryResourcesInitialized. */
-long g_diag_registered_memory_resources_initialized[1] = { 0 };
+int32_t g_diag_registered_memory_resources_initialized[1] = { 0 };
 
 /* Origine : 0x005C5458 g_FtDebugLogStream. */
 FtFsFile *g_diag_debug_log_stream;

@@ -25,22 +25,22 @@
 void ft_sim_emit_active_car_particle_effects(void)
 {
     FtSimCar *car;
-    long remaining;
-    long burst_remaining;
-    long frame_offset;
-    long counter;
+    int32_t remaining;
+    int32_t burst_remaining;
+    int32_t frame_offset;
+    int32_t counter;
 
     /* Count upward: MSVC reverses this loop and restores the original registers. */
     remaining = 0;
     do {
         car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request[0] = 1;
-        g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
-        g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 512.0);
+        g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
+        g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 512.0);
         g_sim_dynamic_effect_request[5] = 1024;
-        g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 512.0);
+        g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 512.0);
         g_sim_dynamic_effect_request[7] = 1024;
         g_sim_dynamic_effect_request[8] = 0;
         g_sim_dynamic_effect_request[10] = 0;
@@ -48,14 +48,14 @@ void ft_sim_emit_active_car_particle_effects(void)
         g_sim_dynamic_effect_request[13] = 1024;
         g_sim_dynamic_effect_request[9] = 2;
         g_sim_dynamic_effect_request[12] = 153600;
-        g_sim_dynamic_effect_request[14] = (long)((uint8_t *)&g_sim_single_particle_frame[0]);
-        g_sim_dynamic_effect_request[15] = (long)((double)ft_math_draw_random_unit() * 10.0 + FT_SIM_ACTIVE_CAR->body_min_x);
+        g_sim_dynamic_effect_request[14] = (int32_t)((uint8_t *)&g_sim_single_particle_frame[0]);
+        g_sim_dynamic_effect_request[15] = (int32_t)((double)ft_math_draw_random_unit() * 10.0 + FT_SIM_ACTIVE_CAR->body_min_x);
         g_sim_dynamic_effect_request[16] = 0;
-        g_sim_dynamic_effect_request[17] = (long)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
+        g_sim_dynamic_effect_request[17] = (int32_t)((double)ft_math_draw_random_unit() * 30.0 - 15.0);
         car = FT_SIM_ACTIVE_CAR;
-        g_sim_dynamic_effect_request[18] = (long)(car->roll_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[19] = (long)(car->heading_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[20] = (long)(car->pitch_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[18] = (int32_t)(car->roll_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[19] = (int32_t)(car->heading_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[20] = (int32_t)(car->pitch_rad * 572.957795130822);
         g_sim_dynamic_effect_request[22] = 26;
         g_sim_dynamic_effect_request[21] = 0;
         ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
@@ -68,27 +68,27 @@ void ft_sim_emit_active_car_particle_effects(void)
         do {
             car = FT_SIM_ACTIVE_CAR;
             g_sim_dynamic_effect_request[0] = 1;
-            g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-            g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-            g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
-            g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
-            g_sim_dynamic_effect_request[5] = (long)((double)ft_math_draw_random_unit() * 1024.0);
-            g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
+            g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+            g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+            g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
+            g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
+            g_sim_dynamic_effect_request[5] = (int32_t)((double)ft_math_draw_random_unit() * 1024.0);
+            g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 4.0 - 2.0) * 1024.0);
             g_sim_dynamic_effect_request[8] = 0;
             g_sim_dynamic_effect_request[7] = 1024;
             g_sim_dynamic_effect_request[9] = 4;
             g_sim_dynamic_effect_request[11] = 153;
             g_sim_dynamic_effect_request[12] = 204800;
             g_sim_dynamic_effect_request[13] = 2048;
-            g_sim_dynamic_effect_request[14] = (long)(void *)g_app_active_car_particle_resource_grid;
+            g_sim_dynamic_effect_request[14] = (int32_t)(void *)g_app_active_car_particle_resource_grid;
             g_sim_dynamic_effect_request[10] = 0;
-            g_sim_dynamic_effect_request[15] = (long)((double)ft_math_draw_random_unit() * 20.0 + FT_SIM_ACTIVE_CAR->body_min_x);
+            g_sim_dynamic_effect_request[15] = (int32_t)((double)ft_math_draw_random_unit() * 20.0 + FT_SIM_ACTIVE_CAR->body_min_x);
             g_sim_dynamic_effect_request[16] = 0;
-            g_sim_dynamic_effect_request[17] = (long)((double)ft_math_draw_random_unit() * 60.0 - 30.0);
+            g_sim_dynamic_effect_request[17] = (int32_t)((double)ft_math_draw_random_unit() * 60.0 - 30.0);
             car = FT_SIM_ACTIVE_CAR;
-            g_sim_dynamic_effect_request[18] = (long)(car->roll_rad * 572.957795130822);
-            g_sim_dynamic_effect_request[19] = (long)(car->heading_rad * 572.957795130822);
-            g_sim_dynamic_effect_request[20] = (long)(car->pitch_rad * 572.957795130822);
+            g_sim_dynamic_effect_request[18] = (int32_t)(car->roll_rad * 572.957795130822);
+            g_sim_dynamic_effect_request[19] = (int32_t)(car->heading_rad * 572.957795130822);
+            g_sim_dynamic_effect_request[20] = (int32_t)(car->pitch_rad * 572.957795130822);
             g_sim_dynamic_effect_request[22] = 50;
             g_sim_dynamic_effect_request[21] = 0;
             ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
@@ -98,13 +98,13 @@ void ft_sim_emit_active_car_particle_effects(void)
     if (FT_SIM_ACTIVE_PARTICIPANT->vehicle_model == 3) {
         car = FT_SIM_ACTIVE_CAR;
         counter = car->turbo_frames;
-        frame_offset = (long)(fmod((double)counter,8.0) * 0.5) * 4;
+        frame_offset = (int32_t)(fmod((double)counter,8.0) * 0.5) * 4;
         /* Only the low byte selects the side; counter then carries style 2. */
         if ((unsigned char)counter & 8) {
             g_sim_dynamic_effect_request[0] = 1;
-            g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-            g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-            g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
+            g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+            g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+            g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
             /* Reuse the finished loop counter for zero through the angle conversions. */
             remaining = 0;
             g_sim_dynamic_effect_request[4] = remaining;
@@ -118,15 +118,15 @@ void ft_sim_emit_active_car_particle_effects(void)
             g_sim_dynamic_effect_request[11] = remaining;
             g_sim_dynamic_effect_request[12] = 307200;
             g_sim_dynamic_effect_request[13] = remaining;
-            g_sim_dynamic_effect_request[14] = (long)(void *)(((uint8_t *)&g_sim_car_particle_frames[1][0]) + frame_offset * 4);
+            g_sim_dynamic_effect_request[14] = (int32_t)(void *)(((uint8_t *)&g_sim_car_particle_frames[1][0]) + frame_offset * 4);
             g_sim_dynamic_effect_request[15] = remaining;
             g_sim_dynamic_effect_request[16] = -25;
             g_sim_dynamic_effect_request[17] = 12;
         } else {
             g_sim_dynamic_effect_request[0] = 1;
-            g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-            g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-            g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
+            g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+            g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+            g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
             /* Reuse the finished loop counter for zero through the angle conversions. */
             remaining = 0;
             g_sim_dynamic_effect_request[4] = remaining;
@@ -140,14 +140,14 @@ void ft_sim_emit_active_car_particle_effects(void)
             g_sim_dynamic_effect_request[11] = remaining;
             g_sim_dynamic_effect_request[12] = 307200;
             g_sim_dynamic_effect_request[13] = remaining;
-            g_sim_dynamic_effect_request[14] = (long)(void *)(((uint8_t *)&g_sim_car_particle_frames[0][0]) + frame_offset * 4);
+            g_sim_dynamic_effect_request[14] = (int32_t)(void *)(((uint8_t *)&g_sim_car_particle_frames[0][0]) + frame_offset * 4);
             g_sim_dynamic_effect_request[15] = remaining;
             g_sim_dynamic_effect_request[16] = -25;
             g_sim_dynamic_effect_request[17] = -12;
         }
-        g_sim_dynamic_effect_request[18] = (long)(car->roll_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[19] = (long)(car->heading_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[20] = (long)(car->pitch_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[18] = (int32_t)(car->roll_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[19] = (int32_t)(car->heading_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[20] = (int32_t)(car->pitch_rad * 572.957795130822);
         g_sim_dynamic_effect_request[21] = remaining;
         g_sim_dynamic_effect_request[22] = counter;
         ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
@@ -158,12 +158,12 @@ void ft_sim_emit_active_car_particle_effects(void)
     if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_SIM_ACTIVE_CAR->turbo_charge)) {
         car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request[0] = 1;
-        g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
-        g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
+        g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
+        g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
         g_sim_dynamic_effect_request[5] = 1024;
-        g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
+        g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
         g_sim_dynamic_effect_request[7] = 1024;
         g_sim_dynamic_effect_request[8] = 0;
         g_sim_dynamic_effect_request[10] = 4096;
@@ -171,14 +171,14 @@ void ft_sim_emit_active_car_particle_effects(void)
         g_sim_dynamic_effect_request[9] = 5;
         g_sim_dynamic_effect_request[11] = 61;
         g_sim_dynamic_effect_request[12] = 102400;
-        g_sim_dynamic_effect_request[14] = (long)(void *)g_app_flying_parts_smoke_frames;
+        g_sim_dynamic_effect_request[14] = (int32_t)(void *)g_app_flying_parts_smoke_frames;
         g_sim_dynamic_effect_request[15] = -25;
         g_sim_dynamic_effect_request[16] = -50;
         g_sim_dynamic_effect_request[17] = 22;
         car = FT_SIM_ACTIVE_CAR;
-        g_sim_dynamic_effect_request[18] = (long)(car->roll_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[19] = (long)(car->heading_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[20] = (long)(car->pitch_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[18] = (int32_t)(car->roll_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[19] = (int32_t)(car->heading_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[20] = (int32_t)(car->pitch_rad * 572.957795130822);
         g_sim_dynamic_effect_request[22] = 50;
         g_sim_dynamic_effect_request[21] = 0;
         ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
@@ -187,12 +187,12 @@ void ft_sim_emit_active_car_particle_effects(void)
     if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_SIM_ACTIVE_CAR->turbo_charge)) {
         car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request[0] = 1;
-        g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
-        g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
+        g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
+        g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
         g_sim_dynamic_effect_request[5] = 1024;
-        g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
+        g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
         g_sim_dynamic_effect_request[7] = 1024;
         g_sim_dynamic_effect_request[8] = 0;
         g_sim_dynamic_effect_request[10] = 4096;
@@ -200,14 +200,14 @@ void ft_sim_emit_active_car_particle_effects(void)
         g_sim_dynamic_effect_request[9] = 5;
         g_sim_dynamic_effect_request[11] = 61;
         g_sim_dynamic_effect_request[12] = 102400;
-        g_sim_dynamic_effect_request[14] = (long)(void *)g_app_flying_parts_smoke_frames;
+        g_sim_dynamic_effect_request[14] = (int32_t)(void *)g_app_flying_parts_smoke_frames;
         g_sim_dynamic_effect_request[15] = -25;
         g_sim_dynamic_effect_request[16] = -50;
         g_sim_dynamic_effect_request[17] = -22;
         car = FT_SIM_ACTIVE_CAR;
-        g_sim_dynamic_effect_request[18] = (long)(car->roll_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[19] = (long)(car->heading_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[20] = (long)(car->pitch_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[18] = (int32_t)(car->roll_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[19] = (int32_t)(car->heading_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[20] = (int32_t)(car->pitch_rad * 572.957795130822);
         g_sim_dynamic_effect_request[22] = 50;
         g_sim_dynamic_effect_request[21] = 0;
         ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
@@ -216,12 +216,12 @@ void ft_sim_emit_active_car_particle_effects(void)
     if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_SIM_ACTIVE_CAR->turbo_charge)) {
         car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request[0] = 1;
-        g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
-        g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
+        g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
+        g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
         g_sim_dynamic_effect_request[5] = 1024;
-        g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
+        g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
         g_sim_dynamic_effect_request[7] = 1024;
         g_sim_dynamic_effect_request[8] = 0;
         g_sim_dynamic_effect_request[10] = 4096;
@@ -229,14 +229,14 @@ void ft_sim_emit_active_car_particle_effects(void)
         g_sim_dynamic_effect_request[9] = 5;
         g_sim_dynamic_effect_request[11] = 61;
         g_sim_dynamic_effect_request[12] = 102400;
-        g_sim_dynamic_effect_request[14] = (long)(void *)g_app_flying_parts_smoke_frames;
+        g_sim_dynamic_effect_request[14] = (int32_t)(void *)g_app_flying_parts_smoke_frames;
         g_sim_dynamic_effect_request[15] = -25;
         g_sim_dynamic_effect_request[16] = -50;
         g_sim_dynamic_effect_request[17] = 22;
         car = FT_SIM_ACTIVE_CAR;
-        g_sim_dynamic_effect_request[18] = (long)(car->roll_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[19] = (long)(car->heading_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[20] = (long)(car->pitch_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[18] = (int32_t)(car->roll_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[19] = (int32_t)(car->heading_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[20] = (int32_t)(car->pitch_rad * 572.957795130822);
         g_sim_dynamic_effect_request[22] = 50;
         g_sim_dynamic_effect_request[21] = 0;
         ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);
@@ -245,12 +245,12 @@ void ft_sim_emit_active_car_particle_effects(void)
     if (!((double)ft_math_draw_random_unit() * 100.0 >= FT_SIM_ACTIVE_CAR->turbo_charge)) {
         car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request[0] = 1;
-        g_sim_dynamic_effect_request[1] = (long)(car->position_x * 1024.0);
-        g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-        g_sim_dynamic_effect_request[3] = (long)(car->position_z * 1024.0);
-        g_sim_dynamic_effect_request[4] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
+        g_sim_dynamic_effect_request[1] = (int32_t)(car->position_x * 1024.0);
+        g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+        g_sim_dynamic_effect_request[3] = (int32_t)(car->position_z * 1024.0);
+        g_sim_dynamic_effect_request[4] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + car->velocity_x * 921.6);
         g_sim_dynamic_effect_request[5] = 1024;
-        g_sim_dynamic_effect_request[6] = (long)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
+        g_sim_dynamic_effect_request[6] = (int32_t)(((double)ft_math_draw_random_unit() * 1024.0 - 512.0) + FT_SIM_ACTIVE_CAR->velocity_z * 921.6);
         g_sim_dynamic_effect_request[7] = 1024;
         g_sim_dynamic_effect_request[8] = 0;
         g_sim_dynamic_effect_request[10] = 4096;
@@ -258,14 +258,14 @@ void ft_sim_emit_active_car_particle_effects(void)
         g_sim_dynamic_effect_request[9] = 5;
         g_sim_dynamic_effect_request[11] = 61;
         g_sim_dynamic_effect_request[12] = 102400;
-        g_sim_dynamic_effect_request[14] = (long)(void *)g_app_flying_parts_smoke_frames;
+        g_sim_dynamic_effect_request[14] = (int32_t)(void *)g_app_flying_parts_smoke_frames;
         g_sim_dynamic_effect_request[15] = -25;
         g_sim_dynamic_effect_request[16] = -50;
         g_sim_dynamic_effect_request[17] = -22;
         car = FT_SIM_ACTIVE_CAR;
-        g_sim_dynamic_effect_request[18] = (long)(car->roll_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[19] = (long)(car->heading_rad * 572.957795130822);
-        g_sim_dynamic_effect_request[20] = (long)(car->pitch_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[18] = (int32_t)(car->roll_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[19] = (int32_t)(car->heading_rad * 572.957795130822);
+        g_sim_dynamic_effect_request[20] = (int32_t)(car->pitch_rad * 572.957795130822);
         g_sim_dynamic_effect_request[22] = 50;
         g_sim_dynamic_effect_request[21] = 0;
         ft_sim_insert_dynamic_world_object(g_sim_dynamic_effect_request);

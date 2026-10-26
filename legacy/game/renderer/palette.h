@@ -1,8 +1,9 @@
 #ifndef FUNTRACKS_PALETTE_H
 #define FUNTRACKS_PALETTE_H
+#include "base_types.h"
 
 /* Palette arithmetic works on longs and RGB bytes. */
-typedef long FtPaletteWord;
+typedef int32_t FtPaletteWord;
 typedef unsigned char FtPaletteByte;
 
 extern FtPaletteWord g_palette_indices_by_luma_band[4][256];
@@ -25,7 +26,7 @@ void ft_gfx_build_rgb_midpoint_fast_palette_index_grid(
     const void *search_context);
 void ft_gfx_build_rgb_blend_palette_index_grid(
     const unsigned char *palette_rgb, unsigned char *palette_blend_index_table,
-    long blend_weight_256);
+    int32_t blend_weight_256);
 void ft_gfx_build_rgb_palette_search_tables(const FtPaletteByte *palette_rgb);
 FtPaletteWord ft_gfx_compute_rgb_mean_intensity(const FtPaletteByte *rgb);
 FtPaletteWord ft_gfx_find_nearest_rgb_palette_index_fast(
@@ -41,6 +42,6 @@ FtPaletteWord ft_gfx_find_nearest_rgb_palette_index(
     const FtPaletteWord *rgb, const FtPaletteByte *palette_rgb,
     const void *unused_context);
 
-unsigned long ft_gfx_initialize_byte_selection_lookup_table(unsigned long table);
+uint32_t ft_gfx_initialize_byte_selection_lookup_table(uint32_t table);
 
 #endif

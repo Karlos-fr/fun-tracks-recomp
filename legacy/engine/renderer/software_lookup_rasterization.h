@@ -2,52 +2,54 @@
 #define FUNTRACKS_SOFTWARE_LOOKUP_RASTERIZATION_H
 
 #include "base_types.h"
+#include <stdlib.h>
+#include "renderer/software_sample_rasterization.h"
 
 /**
  * Entrée des noyaux d'arête (lue par ESI) : extrémités d'une arête et valeurs d'échantillonnage
  * (A, B) de ses deux sommets, en virgule fixe.
  */
 typedef struct FtRasterEdgeInput {
-    long x0;
-    long y0;
-    long x1;
-    long y1;
-    long a0;
-    long b0;
-    long a1;
-    long b1;
+    int32_t x0;
+    int32_t y0;
+    int32_t x1;
+    int32_t y1;
+    int32_t a0;
+    int32_t b0;
+    int32_t a1;
+    int32_t b1;
 } FtRasterEdgeInput;
 
 /** Entrée des noyaux d'arête du tracé découpé ; les deux derniers mots n'ont pas de lecteur connu. */
 typedef struct FtRasterClippedEdgeInput {
     FtRasterEdgeInput edge;
-    long unread_tail[2];
+    int32_t unread_tail[2];
 } FtRasterClippedEdgeInput;
 
 /** Position d'écriture du triangle en cours : ligne courante du tampon et abscisse minimale. */
 typedef struct FtRasterSpanCursor {
-    unsigned long framebuffer_cursor;
-    long minimum_x;
+    uint32_t framebuffer_cursor;
+    int32_t minimum_x;
 } FtRasterSpanCursor;
 
 void ft_render_configure_software_rasterizer_lookup_sampling(
-    long first_delta,
-    long second_delta,
+    int32_t first_delta,
+    int32_t second_delta,
     FtAddress32 source,
     FtAddress32 lookup_table);
 
 void ft_render_draw_software_rasterizer_blended_span(
     FtAddress32 destination,
-    long pixel_count,
-    unsigned long lookup_accumulator,
-    unsigned long source_coordinate,
+    int32_t pixel_count,
+    uint32_t lookup_accumulator,
+    uint32_t source_coordinate,
     FtAddress32 blend_edge_state);
 
 void ft_render_draw_software_rasterizer_lookup_span(
     FtAddress32 destination,
-    long pixel_count,
-    unsigned long lookup_accumulator,
-    unsigned long source_coordinate);
+    int32_t pixel_count,
+    uint32_t lookup_accumulator,
+    uint32_t source_coordinate);
 
 void ft_render_initialize_lookup_edge_buffers(void);
 
@@ -55,24 +57,23 @@ extern void ft_raster_configure_lookup_sampling_kernel(void);
 
 extern void ft_raster_draw_blended_span_kernel(
     FtAddress32 destination,
-    long pixel_count,
-    unsigned long lookup_accumulator,
-    unsigned long source_coordinate,
+    int32_t pixel_count,
+    uint32_t lookup_accumulator,
+    uint32_t source_coordinate,
     FtAddress32 blend_edge_state);
 
 extern void ft_raster_draw_lookup_span_kernel(
     FtAddress32 destination,
-    long pixel_count,
-    unsigned long lookup_accumulator,
-    unsigned long source_coordinate);
+    int32_t pixel_count,
+    uint32_t lookup_accumulator,
+    uint32_t source_coordinate);
 
-extern FtAddress32 malloc(unsigned long size);
 
 /** Remis à zéro par ft_render_initialize_lookup_edge_buffers ; aucune routine ne le lit. Origine : 0x0051A9CC. */
-extern long g_render_lookup_cleared_word;
+extern int32_t g_render_lookup_cleared_word;
 
 /** 1 une fois les trois tampons d'arête alloués. Origine : 0x004BACDC. */
-extern long g_render_lookup_edges_allocated;
+extern int32_t g_render_lookup_edges_allocated;
 
 /**
  * Tampons d'arête du triangle en cours (FtRasterSampleEdgeBuffer, 700 lignes chacun) : arête du
@@ -103,33 +104,14 @@ typedef struct FtRasterLookupTriangle {
     FtAddress32 lookup_38;
 } FtRasterLookupTriangle;
 
-/** Une ligne d'une arête : valeurs d'échantillonnage et abscisse à cette ligne (12 octets). */
-typedef struct FtRasterSampleEdgeEntry {
-    uint32_t sample;                /**< Mot bas : valeur d'échantillonnage en virgule fixe. */
-    int32_t source_coordinate;      /**< Coordonnée dans l'image source (octet bas ajouté à sample). */
-    int32_t x;                      /**< Abscisse de l'arête sur cette ligne. */
-} FtRasterSampleEdgeEntry;
-
-/** Une arête rendue ligne par ligne par les noyaux d'arête : première ligne, nombre de lignes, lignes. */
-typedef struct FtRasterSampleEdgeBuffer {
-    int32_t first_row;
-    int32_t row_count;
-    FtRasterSampleEdgeEntry rows[1]; /**< Tableau ouvert : jusqu'à 700 lignes (0x20D8 octets alloués). */
-} FtRasterSampleEdgeBuffer;
-
-/* Ligne row d'un tampon d'arête. */
-static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(FtAddress32 buffer, long row)
-{
-    return ((FtRasterSampleEdgeBuffer *)(uintptr_t)buffer)->rows + row;
-}
+/* FtRasterSampleEdgeEntry, FtRasterSampleEdgeBuffer et ft_raster_edge_entry :
+ * renderer/software_sample_rasterization.h. */
 
 extern void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle);
 
 extern int32_t __cdecl ft_render_compute_raster_edge_slope_q8(int32_t x0,int32_t y0,int32_t x1,int32_t y1);
 
-extern void __cdecl ft_render_configure_software_rasterizer_lookup_sampling(long first_delta,long second_delta,FtAddress32 source,FtAddress32 lookup_table);
 
-extern void __cdecl ft_render_draw_software_rasterizer_blended_span(FtAddress32 destination,long pixel_count,unsigned long lookup_accumulator,unsigned long source_coordinate,FtAddress32 blend_edge_state);
 
 extern void __cdecl ft_raster_begin_sample_triangle_kernel(void);
 
@@ -146,7 +128,7 @@ extern int32_t g_raster_sample_vertex0_x;
 extern int32_t g_raster_sample_vertex2_y;
 
 /** Abscisse maximale du triangle en cours. Origine : 0x0051A9F8. */
-extern long g_render_lookup_maximum_x;
+extern int32_t g_render_lookup_maximum_x;
 
 extern int32_t g_raster_sample_vertex0_y;
 
@@ -167,7 +149,7 @@ extern int32_t g_raster_sample_delta_a;
 extern int32_t g_raster_sample_delta_b;
 
 /** Image source du triangle en cours. Origine : 0x0051A9C4. */
-extern unsigned long g_render_lookup_triangle_source;
+extern uint32_t g_render_lookup_triangle_source;
 
 extern int32_t g_raster_sample_vertex2_x;
 
@@ -201,14 +183,7 @@ extern FtRasterClippedEdgeInput g_render_lookup_clipped_edge_input;
 
 extern int32_t g_render_mirror_viewport_left;
 
-extern void __cdecl ft_render_draw_software_rasterizer_lookup_span(FtAddress32 destination,long pixel_count,unsigned long lookup_accumulator,unsigned long source_coordinate);
 
-void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle);
 
-int32_t ft_render_compute_raster_edge_slope_q8(
-    int32_t x0,
-    int32_t y0,
-    int32_t x1,
-    int32_t y1);
 
 #endif /* FUNTRACKS_SOFTWARE_LOOKUP_RASTERIZATION_H */

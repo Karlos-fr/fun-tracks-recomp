@@ -19,7 +19,7 @@
 #define FT_CAR_BASE ((unsigned char *)(uintptr_t)g_car_state_base)
 #define FT_BODY_BASE ((unsigned char *)(uintptr_t)g_car_motion_base)
 #define FT_PARTICIPANT_BASE ((unsigned char *)(uintptr_t)g_race_participant_base)
-#define FT_L(ptr, off) (*(long *)(void *)((ptr) + (off)))
+#define FT_L(ptr, off) (*(int32_t *)(void *)((ptr) + (off)))
 #define FT_D(ptr, off) (*(double *)(void *)((ptr) + (off)))
 
 /* Origine : 0x00422680 UpdateRaceCars. */
@@ -34,9 +34,9 @@ void ft_app_update_race_cars(double delta)
 {
     /* Local order and adjacent read-only captures retain closer MSVC scheduling. */
     unsigned char *car;
-    long other_body_offset;
+    int32_t other_body_offset;
     int car_offset;
-    long transient_value;
+    int32_t transient_value;
     double front_x;
     int body_offset;
     int other_index;
@@ -45,16 +45,16 @@ void ft_app_update_race_cars(double delta)
     unsigned char *body;
     unsigned char *other_car;
     double rear_x;
-    long participant_type;
+    int32_t participant_type;
     unsigned char *renderer;
-    long car_index;
-    long other_car_offset;
-    long participant_offset;
+    int32_t car_index;
+    int32_t other_car_offset;
+    int32_t participant_offset;
     double rear_z;
     int sound_value;
     int other_participant_offset;
     double collision_scale;
-    long auxiliary_offset;
+    int32_t auxiliary_offset;
 
     delta += g_race_car_update_accumulator;
     g_race_car_update_accumulator = delta;
@@ -84,9 +84,9 @@ void ft_app_update_race_cars(double delta)
                     car = FT_CAR_BASE + car_offset;
                     if (FT_L(car, 0x278) > 0) {
                         if (FT_L(car, 0x278) == 1) {
-                            sound_value = (long)(fabs(FT_D(car, 0x20) * 8192.0) + 4096.0);
+                            sound_value = (int32_t)(fabs(FT_D(car, 0x20) * 8192.0) + 4096.0);
                             if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
-                            ft_sound_start_positional_sound(0, 2, 9, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
+                            ft_sound_start_positional_sound(0, 2, 9, 0, sound_value, 0x55f0, 0, (float)(int32_t)FT_D(car, 0), (float)(int32_t)FT_D(car, 0x10));
                         }
                         car = FT_CAR_BASE + car_offset;
                         FT_L(car, 0x278)++;
@@ -172,7 +172,7 @@ void ft_app_update_race_cars(double delta)
                         /* Original reload after the X gate: do not retain the
                          * first base or its X separation across this read. */
                         other_car = FT_CAR_BASE + other_car_offset;
-                        car = (unsigned char *)(uintptr_t)(*(FtAddress32 *)&g_car_state_base) + car_offset;
+                        car = (unsigned char *)(uintptr_t)g_car_state_base + car_offset;
                         collision_scale = fabs(FT_D(car, 0x10) - FT_D(other_car, 0x10));
                         if (collision_scale < 200.0 &&
                             FT_L(car, 0x354) == 0 && FT_L(car, 0x358) == 0 &&
@@ -212,11 +212,11 @@ void ft_app_update_race_cars(double delta)
                                         0.5 > 15.0) {
                                     ft_sim_emit_car_impact_sound_and_particles(car_index, other_index);
                                 }
-                                sound_value = (long)fabs((FT_D(FT_BODY_BASE, body_offset + 0x1b8) +
+                                sound_value = (int32_t)fabs((FT_D(FT_BODY_BASE, body_offset + 0x1b8) +
                                      FT_D(FT_BODY_BASE, other_body_offset + 0x1b8)) * 400.0);
                                 if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
                                 car = FT_CAR_BASE + car_offset;
-                                ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
+                                ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(int32_t)FT_D(car, 0), (float)(int32_t)FT_D(car, 0x10));
                             }
                         }
                     }
@@ -277,15 +277,15 @@ void ft_app_update_race_cars(double delta)
                     FT_L(g_world_renderer_state, 0x7c) = 0;
                     FT_L(g_world_renderer_state, 0x80) = FT_L(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x58);
                     FT_L(g_world_renderer_state, 0x84) = FT_L(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x5c);
-                    FT_L(g_world_renderer_state, 0x88) = (long)FT_D(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x60);
+                    FT_L(g_world_renderer_state, 0x88) = (int32_t)FT_D(((unsigned char *)(uintptr_t)g_sim_car_camera_base), auxiliary_offset + 0x60);
                     ft_scene_collect_nearby_world_spatial_objects();
                     car = FT_CAR_BASE + car_offset;
                     if (fabs(FT_D(car, 0) - FT_D(car, 0x4834)) > 150.0 ||
                             fabs(FT_D(car, 0x10) - FT_D(car, 0x483c)) > 150.0) {
-                        transient_value = ft_sim_collect_nearby_track_collision_geometry((long)(car + 0x9b0),
-                                                        (long)FT_D(car, 0),
-                                                        (long)FT_D(car, 8),
-                                                        (long)FT_D(car, 0x10),
+                        transient_value = ft_sim_collect_nearby_track_collision_geometry((int32_t)(car + 0x9b0),
+                                                        (int32_t)FT_D(car, 0),
+                                                        (int32_t)FT_D(car, 8),
+                                                        (int32_t)FT_D(car, 0x10),
                                                         FT_L(car, 0x274));
                         FT_L(car, 0x4830) = transient_value;
                         car = FT_CAR_BASE + car_offset;
@@ -306,10 +306,10 @@ void ft_app_update_race_cars(double delta)
                                  transient_value);
                 }
                 if (FT_D(FT_BODY_BASE, body_offset + 0x1b8) > 5.0) {
-                    sound_value = (long)((FT_D(FT_BODY_BASE, body_offset + 0x1b8) - 5.0) * 2500.0);
+                    sound_value = (int32_t)((FT_D(FT_BODY_BASE, body_offset + 0x1b8) - 5.0) * 2500.0);
                     if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
                     car = FT_CAR_BASE + car_offset;
-                    ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(long)FT_D(car, 0), (float)(long)FT_D(car, 0x10));
+                    ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(int32_t)FT_D(car, 0), (float)(int32_t)FT_D(car, 0x10));
                 }
                 body = FT_BODY_BASE + body_offset;
                 FT_L(body, 0x1b8) = 0;

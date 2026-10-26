@@ -18,8 +18,8 @@ void ft_sim_spawn_weather_dynamic_objects(void)
     double heading_cos;
     double shifted_x;
     int selected_slot;
-    long emit_count;
-    long command_z;
+    int32_t emit_count;
+    int32_t command_z;
     double heading_sin;
     double velocity_x;
     int command_x;
@@ -45,7 +45,7 @@ void ft_sim_spawn_weather_dynamic_objects(void)
     }
     car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
     if (car->weather_effect_frames > 0) {
-        selected_slot = (long)(ft_math_draw_random_unit() * 20.0);
+        selected_slot = (int32_t)(ft_math_draw_random_unit() * 20.0);
         car = FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR;
         if (car->weather_saved_surface_codes[0] == 90) {
             heading_cos = cos(car->heading_rad);
@@ -74,11 +74,11 @@ void ft_sim_spawn_weather_dynamic_objects(void)
             world_z = sin(car->heading_rad) * shifted_x + cos(car->heading_rad) * car->body_corner_z[3] + car->position_z;
         }
         /* Select the count directly so MSVC keeps CMP/ADC before the guard. */
-        emit_count = ((long *)(uintptr_t)g_race_participant_base)
+        emit_count = ((int32_t *)(uintptr_t)g_race_participant_base)
             [g_app_active_race_participant_index * 19 + 1] == 0 ? 2 : 1;
         if (emit_count > 0) {
-            command_x = (long)(world_x * 1024.0);
-            command_z = (long)(world_z * 1024.0);
+            command_x = (int32_t)(world_x * 1024.0);
+            command_z = (int32_t)(world_z * 1024.0);
             do {
                 /* These random locals reuse the dead coordinate slots in the 16-byte frame. */
                 random_x = ft_math_draw_random_unit() * 2.0 - 1.0;
@@ -88,14 +88,14 @@ void ft_sim_spawn_weather_dynamic_objects(void)
                 velocity_z = sin(car->heading_rad) * car->speed_kmh * 0.1 + random_z;
                 g_sim_dynamic_effect_request[0] = 2;
                 g_sim_dynamic_effect_request[1] = command_x;
-                g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
+                g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
                 g_sim_dynamic_effect_request[3] = command_z;
-                g_sim_dynamic_effect_request[4] = (long)(velocity_x * 1024.0);
+                g_sim_dynamic_effect_request[4] = (int32_t)(velocity_x * 1024.0);
                 g_sim_dynamic_effect_request[5] = 1228;
-                g_sim_dynamic_effect_request[6] = (long)(velocity_z * 1024.0);
+                g_sim_dynamic_effect_request[6] = (int32_t)(velocity_z * 1024.0);
                 g_sim_dynamic_effect_request[7] = 993;
                 g_sim_dynamic_effect_request[8] = -153;
-                g_sim_dynamic_effect_request[9] = (long)((ft_math_draw_random_unit() * (-5.0) + 15.0) * 1024.0);
+                g_sim_dynamic_effect_request[9] = (int32_t)((ft_math_draw_random_unit() * (-5.0) + 15.0) * 1024.0);
                 g_sim_dynamic_effect_request[10] = -614;
                 g_sim_dynamic_effect_request[11] = 1;
                 g_sim_dynamic_effect_request[12] = 0;
@@ -107,8 +107,8 @@ void ft_sim_spawn_weather_dynamic_objects(void)
     }
     /* Fixed X is finished. Reuse its x86 address-sized slot for the fresh
      * counter address: this keeps the original LEA of the field itself. */
-    command_x = (long)&FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR->weather_effect_frames;
-    if (*(long *)command_x > 0) {
-        --*(long *)command_x;
+    command_x = (int32_t)&FT_SPAWN_WEATHER_DYNAMIC_OBJECTS_ACTIVE_CAR->weather_effect_frames;
+    if (*(int32_t *)command_x > 0) {
+        --*(int32_t *)command_x;
     }
 }

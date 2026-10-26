@@ -14,7 +14,7 @@
 #define FT_ELIMINATION_PARTICIPANTS ((FtRaceParticipant *)(uintptr_t)g_race_participant_base)
 /* Les deux mots du double g_dynamic_world_object_distance_gate_value, remis à zéro un par un
  * autour d'une autre écriture, comme dans l'original. */
-#define FT_ELIMINATION_DISTANCE_WORD(i) (((long *)(void *)&g_dynamic_world_object_distance_gate_value)[i])
+#define FT_ELIMINATION_DISTANCE_WORD(i) (((int32_t *)(void *)&g_dynamic_world_object_distance_gate_value)[i])
 
 /* Origine : 0x00423620 HandleRaceElimination. */
 /*
@@ -26,10 +26,10 @@
  */
 void ft_app_handle_race_elimination(void)
 {
-    long best_laps;
-    long car_index;
-    long eligible_count;
-    long selected_index;
+    int32_t best_laps;
+    int32_t car_index;
+    int32_t eligible_count;
+    int32_t selected_index;
     FtSimCar *cars;
     FtSimCar *car;
     char message[100];
@@ -72,9 +72,9 @@ void ft_app_handle_race_elimination(void)
 
     car->is_recovering_fall = 1;
     g_sim_dynamic_effect_request[0] = 3;
-    g_sim_dynamic_effect_request[1] = (long)(car->rear_axle_x * 1024.0);
-    g_sim_dynamic_effect_request[2] = (long)(car->position_y * 1024.0);
-    g_sim_dynamic_effect_request[3] = (long)(car->rear_axle_z * 1024.0);
+    g_sim_dynamic_effect_request[1] = (int32_t)(car->rear_axle_x * 1024.0);
+    g_sim_dynamic_effect_request[2] = (int32_t)(car->position_y * 1024.0);
+    g_sim_dynamic_effect_request[3] = (int32_t)(car->rear_axle_z * 1024.0);
     g_sim_dynamic_effect_request[4] = selected_index;
     g_sim_dynamic_effect_request[5] = 0;
     g_sim_dynamic_effect_request[6] = 0x50;

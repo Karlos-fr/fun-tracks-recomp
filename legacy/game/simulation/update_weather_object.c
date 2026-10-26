@@ -18,16 +18,16 @@ void ft_sim_update_weather_object(void)
     int temp_10;
     /* Camera index, later reused for the random effect offset (same slot as the original). */
     int camera_index_14;
-    long owner_index_1c;
-    long list_18;
+    int32_t owner_index_1c;
+    int32_t list_18;
     int loop_20;
     int car_offset_28;
     int ptr_24;
     int esi_value;
     int eax_value;
-    long edi_value;
-    long ebx_value;
-    long edx_value;
+    int32_t edi_value;
+    int32_t ebx_value;
+    int32_t edx_value;
     int ebp_value;
     int *list_words;
     void *voice;
@@ -352,7 +352,7 @@ weather_motion:
 
     voice = ft_audio_resolve_sound_voice_handle(((int *)g_sim_weather_sound_handles)[camera_index_14]);
     if (voice != 0) {
-        ((long *)voice)[3] =
+        ((int32_t *)voice)[3] =
             (int)(((double)FT_WEATHER_OBJECT_UPDATE_I(list_18) * 0.01) * 65536.0);
     }
 
@@ -416,18 +416,18 @@ finish_sound_fade:
                 if (voice != 0) {
                     eax_value = *(int *)((char *)&g_sim_participant0_speed_range_flag + esi_value);
                     if (eax_value == 1) {
-                        edx_value = ((long *)voice)[3];
+                        edx_value = ((int32_t *)voice)[3];
                         if (edx_value < 30000) {
                             edx_value += 2500;
-                            ((long *)voice)[3] = edx_value;
+                            ((int32_t *)voice)[3] = edx_value;
                         }
                     } else if (eax_value == 0) {
-                        eax_value = ((long *)voice)[3];
+                        eax_value = ((int32_t *)voice)[3];
                         if (eax_value > 0) {
                             eax_value -= 2500;
-                            ((long *)voice)[3] = eax_value;
+                            ((int32_t *)voice)[3] = eax_value;
                             if (eax_value < 0) {
-                                ((long *)voice)[3] = 0;
+                                ((int32_t *)voice)[3] = 0;
                             }
                         }
                     }

@@ -18,13 +18,13 @@
  */
 void ft_app_initialize_race_session_state(void)
 {
-    long zero;
-    long missing_value;
-    long active_car_count;
-    long race_mode;
+    int32_t zero;
+    int32_t missing_value;
+    int32_t active_car_count;
+    int32_t race_mode;
     unsigned char *allocation;
-    long *limit_cursor;
-    long *clear_cursor;
+    int32_t *limit_cursor;
+    int32_t *clear_cursor;
 
     missing_value = -1;
     g_race_result_row_count = 0;
@@ -34,7 +34,7 @@ void ft_app_initialize_race_session_state(void)
     g_dynamic_world_object_distance_gate_value = -1.0;
 
     /* This cursor view keeps the track read after both range stores in MSVC 4.2. */
-    clear_cursor = (long *)&g_race_finish_banner_timers[0];
+    clear_cursor = (int32_t *)&g_race_finish_banner_timers[0];
     clear_cursor[0] = missing_value;
     clear_cursor[1] = missing_value;
 
@@ -76,7 +76,7 @@ void ft_app_initialize_race_session_state(void)
     if (g_race_game_mode == 0 &&
         g_settings_race.track_index == 0 &&
         g_sim_active_car_count > 0) {
-        clear_cursor = (long *)&g_race_track_scores[0];
+        clear_cursor = (int32_t *)&g_race_track_scores[0];
         /* A word-count loop emits REP STOSD without byte-count shifts. */
         for (active_car_count = g_sim_active_car_count;
              active_car_count > 0;
@@ -85,10 +85,10 @@ void ft_app_initialize_race_session_state(void)
         }
     }
 
-    memset(g_participant_quit_handled, 0, 8u * sizeof(long));
+    memset(g_participant_quit_handled, 0, 8u * sizeof(int32_t));
 
-    clear_cursor = ((long *)g_race_is_best_time_recorded);
-    memset(clear_cursor, 0, 8u * sizeof(long));
+    clear_cursor = ((int32_t *)g_race_is_best_time_recorded);
+    memset(clear_cursor, 0, 8u * sizeof(int32_t));
 
     zero = 0;
     active_car_count = g_sim_active_car_count;
@@ -118,19 +118,19 @@ void ft_app_initialize_race_session_state(void)
         g_race_result_reveal_row = g_sim_active_car_count - 1;
     }
 
-    limit_cursor = (long *)(void *)g_race_hud_slot_timers;
+    limit_cursor = (int32_t *)(void *)g_race_hud_slot_timers;
     do {
         limit_cursor[0] = 100;
         ++limit_cursor;
         limit_cursor[9] = 100;
-    } while (limit_cursor < ((long *)(void *)(g_race_hud_slot_timers + 40)));
+    } while (limit_cursor < ((int32_t *)(void *)(g_race_hud_slot_timers + 40)));
 
     /* Form the field addresses before converting them to pointers: MSVC 4.2
      * then reloads the participant base for the second record, as in the ASM. */
-    if (*(long *)(g_race_participant_base + 8) == 1 ||
-        *(long *)(g_race_participant_base + 8) == 3) {
-        if (*(long *)(g_race_participant_base + 84) == 1 ||
-            *(long *)(g_race_participant_base + 84) == 3) {
+    if (*(int32_t *)(g_race_participant_base + 8) == 1 ||
+        *(int32_t *)(g_race_participant_base + 8) == 3) {
+        if (*(int32_t *)(g_race_participant_base + 84) == 1 ||
+            *(int32_t *)(g_race_participant_base + 84) == 3) {
             g_joystick_devices.joysticks[0].is_enabled = 1;
             g_joystick_devices.joysticks[1].is_enabled = 1;
             return;

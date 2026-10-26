@@ -1,5 +1,8 @@
 #ifndef FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H
 #define FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H
+#include "application/menu_object_records.h"
+#include "renderer/sprite_descriptor.h"
+#include "renderer/cdp_types.h"
 
 #include "application/main_menu_runtime.h"
 #include "application/menu_pages.h"
@@ -652,7 +655,7 @@ extern unsigned char g_menu_es_track_label_loaded_groups;
 extern unsigned char g_menu_sv_track_label_loaded_groups;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 
-int ft_app_initialize_track_label_record_banks(void);
+FtAddress32 ft_app_initialize_track_label_record_banks(void);
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
 void ft_app_process_keyboard_cheat_codes(void);
 

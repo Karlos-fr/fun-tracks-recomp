@@ -12,7 +12,7 @@
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
-extern long g_graphics_mode_selection;
+extern int32_t g_graphics_mode_selection;
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
@@ -21,7 +21,7 @@ extern long g_graphics_mode_selection;
 /* Race frame; MSVC4.2 /O2, original 0x00436990. */
 
 
-#define FT_FRAME_LONG(p,o) (*(long *)(void *)((unsigned char *)(p)+(o)))
+#define FT_FRAME_LONG(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 #define FT_FRAME_DOUBLE(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 #define FT_FRAME_FLOAT(p,o) (*(float *)(void *)((unsigned char *)(p)+(o)))
 #define FT_FRAME_PTR(a) ((unsigned char *)(uintptr_t)(a))
@@ -31,8 +31,8 @@ extern long g_graphics_mode_selection;
 #define FT_FRAME_PART(i) (((FtRaceParticipant *)(uintptr_t)g_race_participant_base)+(i))
 #define FT_FRAME_RENDERER FT_FRAME_PTR(g_world_renderer_state)
 #define FT_FRAME_PIXEL_BUFFER FT_FRAME_PTR(g_frame_buffer)
-#define FT_FRAME_WIDTH ((long)g_frame_width)
-#define FT_FRAME_HEIGHT ((long)g_frame_height)
+#define FT_FRAME_WIDTH ((int32_t)g_frame_width)
+#define FT_FRAME_HEIGHT ((int32_t)g_frame_height)
 #define FT_FRAME_SINGLE g_race_is_single_view
 #define FT_FRAME_COUNTDOWN g_race_end_fade_countdown
 #define FT_FRAME_PULSE g_race_presentation_pulse
@@ -48,8 +48,8 @@ extern long g_graphics_mode_selection;
 #define FT_FRAME_EDITOR g_dynamic_world_object_distance_gate_flag
 #define FT_FRAME_EDITOR_MODE g_race_editor_mode
 #define FT_FRAME_EDITOR_CAR g_race_editor_car_index
-#define FT_FRAME_MARKER_DESCRIPTOR ((unsigned char *)(uintptr_t)((*(long *)&g_race_render_target_descriptor)))
-#define FT_FRAME_EXTRA_OBJECT(i) (((unsigned char *)(uintptr_t)((*(long *)&g_race_car_name_objects)))+(i)*32)
+#define FT_FRAME_MARKER_DESCRIPTOR ((unsigned char *)(uintptr_t)(g_race_render_target_descriptor))
+#define FT_FRAME_EXTRA_OBJECT(i) (((unsigned char *)(uintptr_t)(g_race_car_name_objects))+(i)*32)
 #define FT_FRAME_FILTER g_render_world_object_filter
 #define FT_FRAME_SELECTION g_race_observed_car_index
 /* Camera records: 20-byte entries indexed by track*3 + cycle. */
@@ -102,7 +102,7 @@ extern long g_graphics_mode_selection;
 #define FT_PAUSE_CD_TRACK_CHOICE g_settings_race.cd_track
 #define FT_PAUSE_LANGUAGE_INDEX g_settings_race.language
 #define FT_PAUSE_ACTIVE_COLOR_LOOKUP g_render_active_color_lookup_table
-#define FT_PAUSE_FONT_ALIGNMENT_BASE (*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4))
+#define FT_PAUSE_FONT_ALIGNMENT_BASE (*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4))
 
 #define FT_PAUSE_LOCALIZED(base) ((const char *)(base) + FT_PAUSE_LANGUAGE_INDEX * 210)
 
@@ -121,7 +121,7 @@ extern long g_graphics_mode_selection;
 #define FT_PROMPT_ACTIVE_COLOR_LOOKUP_TABLE \
     g_render_active_color_lookup_table
 #define FT_PROMPT_FONT_ALIGNMENT_BASE \
-    ((uint8_t *)&(*(unsigned long *)((unsigned char *)g_render_lft_font_slots + 0x4)))
+    ((uint8_t *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)))
 
 #define FT_PROMPT_FONT_HORIZONTAL_ALIGNMENT(slot) \
     (*(int32_t *)(FT_PROMPT_FONT_ALIGNMENT_BASE + (slot) * FT_PROMPT_FONT_SLOT_STRIDE))
@@ -252,7 +252,7 @@ extern long g_graphics_mode_selection;
 #define FT_RESULTS_LOCALIZED70(base) ((base) + g_settings_race.language * 70)
 #define FT_RESULTS_LOCALIZED40(base) ((base) + g_settings_race.language * 40)
 #define FT_RESULTS_LEAGUE_NAME(base, tier) ((base) + g_settings_race.language * 120 + (tier) * 30)
-#define FT_RESULTS_FONT_ALIGN(slot) (*(long *)((unsigned char *)&g_render_lft_font_slots[1] + (slot) * 0x640))
+#define FT_RESULTS_FONT_ALIGN(slot) (*(int32_t *)((unsigned char *)&g_render_lft_font_slots[1] + (slot) * 0x640))
 
 
 /* Ligne d'un tableau de meilleurs temps (FtSettingsRecordTable), numérotée de 1 à 5 comme dans
@@ -270,8 +270,8 @@ extern long g_graphics_mode_selection;
         do { \
             if (FT_RESULTS_RECORD_TIME_AT((table), car_index) > \
                 FT_RESULTS_RECORD_TIME_AT((table), car_index + 1)) { \
-                local.car_map[1] = (long)FT_RESULTS_RECORD_WORD_AT((table), car_index, 1); \
-                local.car_map[0] = (long)FT_RESULTS_RECORD_WORD_AT((table), car_index, 0); \
+                local.car_map[1] = (int32_t)FT_RESULTS_RECORD_WORD_AT((table), car_index, 1); \
+                local.car_map[0] = (int32_t)FT_RESULTS_RECORD_WORD_AT((table), car_index, 0); \
                 sprintf(local.swap_name, "%s", \
                     FT_RESULTS_RECORD_NAME_AT((table), car_index)); \
                 FT_RESULTS_RECORD_WORD_AT((table), car_index, 1) = \
@@ -282,9 +282,9 @@ extern long g_graphics_mode_selection;
                     "%s", \
                     FT_RESULTS_RECORD_NAME_AT((table), car_index + 1)); \
                 FT_RESULTS_RECORD_WORD_AT((table), car_index + 1, 1) = \
-                    (unsigned long)local.car_map[1]; \
+                    (uint32_t)local.car_map[1]; \
                 FT_RESULTS_RECORD_WORD_AT((table), car_index + 1, 0) = \
-                    (unsigned long)local.car_map[0]; \
+                    (uint32_t)local.car_map[0]; \
                 sprintf(FT_RESULTS_RECORD_NAME_AT((table), car_index + 1), \
                     "%s", local.swap_name); \
             } \
@@ -404,11 +404,11 @@ double g_race_editor_camera_offset_z;
 static void draw_world_commands(void)
 {
     if (ft_render_is_scene_3d()) {
-        long row;
+        int32_t row;
 
         for (row = g_software_render_parameters.viewport_top; row <= g_software_render_parameters.viewport_bottom;
              ++row) {
-            memset((unsigned char *)(uintptr_t)g_frame_buffer + row * (long)g_frame_width +
+            memset((unsigned char *)(uintptr_t)g_frame_buffer + row * (int32_t)g_frame_width +
                        g_software_render_parameters.viewport_left,
                    0, (size_t)(g_software_render_parameters.viewport_right - g_software_render_parameters.viewport_left + 1));
         }
@@ -436,9 +436,9 @@ void ft_app_render_race_frame(double delta)
     double camera_x, camera_y, camera_z, camera_pitch, camera_yaw;
     double secondary_x, secondary_y, secondary_z, secondary_pitch, secondary_yaw;
     double pulse, bob, scratch_x, scratch_y, scratch_z, scratch_pitch, scratch_yaw;
-    long x, y, state, record, right, bottom;
+    int32_t x, y, state, record, right, bottom;
     /* Renderer position has a third word, left untouched by this caller. */
-    long position[3];
+    int32_t position[3];
     unsigned char *car, *auxiliary, *object;
 
     if (FT_FRAME_CHEAT_PULSE == 1) {
@@ -575,17 +575,17 @@ void ft_app_render_race_frame(double delta)
             while (secondary_yaw > 3599.0) secondary_yaw -= 3600.0;
         }
     }
-    if (FT_FRAME_ELIM(0) >= 0 && FT_FRAME_ELIM(0) < 120) FT_FRAME_ELIM(0) = (long)((double)FT_FRAME_ELIM(0) + delta);
-    if (FT_FRAME_ELIM(1) >= 0 && FT_FRAME_ELIM(1) < 120) FT_FRAME_ELIM(1) = (long)((double)FT_FRAME_ELIM(1) + delta);
+    if (FT_FRAME_ELIM(0) >= 0 && FT_FRAME_ELIM(0) < 120) FT_FRAME_ELIM(0) = (int32_t)((double)FT_FRAME_ELIM(0) + delta);
+    if (FT_FRAME_ELIM(1) >= 0 && FT_FRAME_ELIM(1) < 120) FT_FRAME_ELIM(1) = (int32_t)((double)FT_FRAME_ELIM(1) + delta);
 
     if ((!(0.0 > FT_FRAME_TIMER) && !(FT_FRAME_TIMER >= 120.0)) || g_race_results_screen_step == 7) {
         FT_FRAME_TIMER += delta;
         car = FT_FRAME_CAR(0);
         if (FT_FRAME_LONG(car, 0x528) == 1 && FT_FRAME_LONG(car, 0x5d4) < 25)
-            FT_FRAME_LONG(car, 0x5d4) = (long)((double)FT_FRAME_LONG(car, 0x5d4) + delta);
+            FT_FRAME_LONG(car, 0x5d4) = (int32_t)((double)FT_FRAME_LONG(car, 0x5d4) + delta);
         car = FT_FRAME_CAR(1);
         if (FT_FRAME_LONG(car, 0x528) == 1 && FT_FRAME_LONG(car, 0x5d4) < 25)
-            FT_FRAME_LONG(car, 0x5d4) = (long)((double)FT_FRAME_LONG(car, 0x5d4) + delta);
+            FT_FRAME_LONG(car, 0x5d4) = (int32_t)((double)FT_FRAME_LONG(car, 0x5d4) + delta);
     } else if (FT_FRAME_TIMER >= 120.0 &&
                ((FT_FRAME_VARIANT == 0 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1) ||
                 (FT_FRAME_VARIANT == 1 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1 && FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 1))) {
@@ -652,7 +652,7 @@ void ft_app_render_race_frame(double delta)
     FT_FRAME_LONG(FT_FRAME_RENDERER, 0x7c) = 0;
     FT_FRAME_LONG(FT_FRAME_RENDERER, 0x80) = FT_FRAME_LONG(FT_FRAME_AUX(FT_FRAME_VIEWED), 0x58);
     FT_FRAME_LONG(FT_FRAME_RENDERER, 0x84) = FT_FRAME_LONG(FT_FRAME_AUX(FT_FRAME_VIEWED), 0x5c);
-    FT_FRAME_LONG(FT_FRAME_RENDERER, 0x88) = (long)FT_FRAME_DOUBLE(FT_FRAME_AUX(FT_FRAME_VIEWED), 0x60);
+    FT_FRAME_LONG(FT_FRAME_RENDERER, 0x88) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_AUX(FT_FRAME_VIEWED), 0x60);
     if (FT_FRAME_VARIANT == 0)
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x9c) = FT_FRAME_WIDTH / (FT_FRAME_VARIANT * 2 + 2);
     else if (FT_FRAME_VARIANT == 1)
@@ -662,9 +662,9 @@ void ft_app_render_race_frame(double delta)
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x7c) = g_race_editor_camera_roll;
         if (FT_FRAME_EDITOR_MODE == 1) {
             FT_FRAME_LONG(FT_FRAME_RENDERER, 0x38) = 1;
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (long)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0);
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (long)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 8);
-            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (long)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0x10);
+            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0);
+            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 8);
+            FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0x10);
         }
         if (FT_FRAME_EDITOR_MODE == 2) {
             car = FT_FRAME_CAR(FT_FRAME_EDITOR_CAR);
@@ -676,12 +676,12 @@ void ft_app_render_race_frame(double delta)
                 g_dynamic_world_reference_position1 = FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8);
                 FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10) = FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0x10) + g_race_editor_camera_offset_z;
                 g_dynamic_world_reference_position0 = FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10);
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (long)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0);
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (long)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 8);
-                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (long)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0x10);
-                g_race_editor_saved_camera_position[0] = (long)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0);
-                g_race_editor_saved_camera_position[1] = (long)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8);
-                g_race_editor_saved_camera_position[2] = (long)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10);
+                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0);
+                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x74) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 8);
+                FT_FRAME_LONG(FT_FRAME_RENDERER, 0x78) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_CAR(FT_FRAME_EDITOR_CAR), 0x10);
+                g_race_editor_saved_camera_position[0] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0);
+                g_race_editor_saved_camera_position[1] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 8);
+                g_race_editor_saved_camera_position[2] = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x10);
                 /* The original stores renderer70 in all three cached words. */
                 g_race_editor_saved_camera_angles[0] = FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70);
                 g_race_editor_saved_camera_angles[2] = FT_FRAME_LONG(FT_FRAME_RENDERER, 0x70);
@@ -700,7 +700,7 @@ void ft_app_render_race_frame(double delta)
     }
 
     if (FT_FRAME_CONTROL_TIME >= 60.0 && !(FT_FRAME_CONTROL_TIME >= 130.0) &&
-        (long)(FT_FRAME_CONTROL_TIME * 0.125) % 2 == 0) {
+        (int32_t)(FT_FRAME_CONTROL_TIME * 0.125) % 2 == 0) {
         object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count);
         if (FT_FRAME_LONG(object, 0x1c) == 0) ft_scene_insert_world_spatial_object(object);
     }
@@ -737,7 +737,7 @@ void ft_app_render_race_frame(double delta)
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x7c) = 0;
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x80) = FT_FRAME_LONG(FT_FRAME_AUX(1), 0x58);
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x84) = FT_FRAME_LONG(FT_FRAME_AUX(1), 0x5c);
-        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x88) = (long)FT_FRAME_DOUBLE(FT_FRAME_AUX(1), 0x60);
+        FT_FRAME_LONG(FT_FRAME_RENDERER, 0x88) = (int32_t)FT_FRAME_DOUBLE(FT_FRAME_AUX(1), 0x60);
         FT_FRAME_LONG(FT_FRAME_RENDERER, 0x9c) = FT_FRAME_WIDTH / (FT_FRAME_VARIANT * 2 + 2);
         g_software_render_parameters.world_record_pool_base = g_world_record_pool_base;
         g_software_render_parameters.level_shadow_data = g_level_shadow_data;
@@ -748,7 +748,7 @@ void ft_app_render_race_frame(double delta)
         g_software_render_parameters.viewport_right = FT_FRAME_PART(1)->view_right - 1;
         g_software_render_parameters.viewport_bottom = FT_FRAME_PART(1)->view_bottom - 1;
         if (FT_FRAME_CONTROL_TIME >= 60.0 && !(FT_FRAME_CONTROL_TIME >= 130.0) &&
-            (long)(FT_FRAME_CONTROL_TIME * 0.125) % 2 == 0) {
+            (int32_t)(FT_FRAME_CONTROL_TIME * 0.125) % 2 == 0) {
             object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count + 1);
             if (FT_FRAME_LONG(object, 0x1c) == 0) ft_scene_insert_world_spatial_object(object);
         }
@@ -766,7 +766,7 @@ void ft_app_render_race_frame(double delta)
     }
     ft_app_draw_car_coordinate_debug_overlay();
     if (!(0.0 > FT_FRAME_CONTROL_TIME) && !(FT_FRAME_CONTROL_TIME >= 100.0))
-        ft_app_apply_framebuffer_warp_blend((long)FT_FRAME_CONTROL_TIME);
+        ft_app_apply_framebuffer_warp_blend((int32_t)FT_FRAME_CONTROL_TIME);
     if (((FT_FRAME_VARIANT == 0 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1) ||
          (FT_FRAME_VARIANT == 1 && FT_FRAME_LONG(FT_FRAME_CAR(0), 0x528) == 1 && FT_FRAME_LONG(FT_FRAME_CAR(1), 0x528) == 1)) &&
         FT_FRAME_TIMER >= 120.0 && g_app_simulation_threshold_reached == 0 && FT_FRAME_EDITOR == 0)
@@ -788,7 +788,7 @@ void ft_app_render_race_frame(double delta)
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[3], position, 0);
     }
     if (g_app_simulation_threshold_reached == 1) {
-        FT_FRAME_COUNTDOWN = (long)((double)FT_FRAME_COUNTDOWN - delta);
+        FT_FRAME_COUNTDOWN = (int32_t)((double)FT_FRAME_COUNTDOWN - delta);
         if (FT_FRAME_COUNTDOWN <= 0) {
             ft_app_save_ghost_car_recording();
             g_race_end_request = 2;
@@ -813,15 +813,16 @@ void ft_app_render_race_frame(double delta)
  * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
 int ft_app_process_software_render_command_stream(void *state)
 {
+    return ft_raster_draw_command_list(state, 0);
 }
 
 /* Origine : 0x004380F0 UpdateObservedCarSelection. */
-long ft_app_update_observed_car_selection(void)
+int32_t ft_app_update_observed_car_selection(void)
 {
-    long selected_index;
-    long best_order;
+    int32_t selected_index;
+    int32_t best_order;
     FtSimCar *cars;
-    long car_index;
+    int32_t car_index;
 
     /* The original leaves selected_index untouched when no car qualifies. */
     if (g_race_game_mode != 3) {
@@ -868,21 +869,21 @@ long ft_app_update_observed_car_selection(void)
  * Parameters: participant_index selects a 76-byte render-region record.
  * Returns: nothing. Right and bottom bounds are exclusive.
  */
-void ft_app_mirror_race_participant_framebuffer_region(long participant_index)
+void ft_app_mirror_race_participant_framebuffer_region(int32_t participant_index)
 {
-    long participant_offset;
-    long row;
-    long bottom;
+    int32_t participant_offset;
+    int32_t row;
+    int32_t bottom;
 
     participant_offset =
-        participant_index * (long)sizeof(FtRaceParticipant);
+        participant_index * (int32_t)sizeof(FtRaceParticipant);
     row = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_top;
     bottom = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_bottom;
     while (row < bottom) {
-        long offset;
-        long left;
-        long right;
-        long half_width;
+        int32_t offset;
+        int32_t left;
+        int32_t right;
+        int32_t half_width;
 
         offset = 0;
         right = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right;
@@ -890,7 +891,7 @@ void ft_app_mirror_race_participant_framebuffer_region(long participant_index)
         half_width = (right - left) / 2;
         while (offset < half_width) {
             /* Integer temporary preserves the original zero extension. */
-            long saved_pixel;
+            int32_t saved_pixel;
             unsigned char *pixel;
 
             left = FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_left + offset;
@@ -898,11 +899,11 @@ void ft_app_mirror_race_participant_framebuffer_region(long participant_index)
             /* Keep the byte-pointer addition here: casting the whole sum
              * exchanges two ADD operands under MSVC 4.2. The existing frame
              * aliases preserve its global-load order (same storage). */
-            pixel = (unsigned char *)left + g_frame_buffer + row * (*(long *)(unsigned char *)&g_frame_width);
+            pixel = g_frame_buffer + left + row * (*(int32_t *)(unsigned char *)&g_frame_width);
             saved_pixel = *pixel;
-            *pixel = *(unsigned char *)(right + g_frame_buffer + row * (*(long *)(unsigned char *)&g_frame_width) - 1);
+            *pixel = *(unsigned char *)(right + g_frame_buffer + row * (*(int32_t *)(unsigned char *)&g_frame_width) - 1);
             *(unsigned char *)(
-                g_frame_buffer + row * (*(long *)(unsigned char *)&g_frame_width) +
+                g_frame_buffer + row * (*(int32_t *)(unsigned char *)&g_frame_width) +
                 FT_MIRROR_RACE_PARTICIPANT_AT(participant_offset).view_right -
                 offset - 1) = saved_pixel;
             ++offset;
@@ -921,7 +922,7 @@ void ft_app_mirror_race_participant_framebuffer_region(long participant_index)
 
 /* Keep the isolated pointer/height-box declarations for the proven O2 profile.
  * The CU refers to the same existing 32-bit storage through narrow views. */
-#define g_frame_width (*(long *)&g_frame_width)
+#define g_frame_width (*(int32_t *)&g_frame_width)
 #define HVAL (((FtHeightBox *)&g_frame_height)->value)
 /* Origine : 0x004382F0 ApplyFramebufferWarpBlend. */
 void ft_app_apply_framebuffer_warp_blend(int32_t amount)
@@ -984,19 +985,19 @@ void ft_app_apply_framebuffer_warp_blend(int32_t amount)
  */
 void ft_app_render_pause_menu_overlay(void)
 {
-    unsigned long *temporary;
-    long i;
-    long normal_restart_font_index;
-    long selected_restart_font_index;
-    long text_width;
-    long cd_label_width;
+    uint32_t *temporary;
+    int32_t i;
+    int32_t normal_restart_font_index;
+    int32_t selected_restart_font_index;
+    int32_t text_width;
+    int32_t cd_label_width;
     /* L original stocke la largeur puis la recharge avant ft_gfx_append_region_node. */
-    long cd_value_width;
-    long race_mode;
-    long position[3];
+    int32_t cd_value_width;
+    int32_t race_mode;
+    int32_t position[3];
     char cd_value[12];
 
-    temporary = (unsigned long *)(unsigned long)(FT_PAUSE_RACE_WORK_BUFFER + 153600u);
+    temporary = (uint32_t *)(uintptr_t)(FT_PAUSE_RACE_WORK_BUFFER + 153600u);
     ft_render_configure_software_render_target((FtAddress32)temporary, 320, 320, 480, 8);
     FT_PAUSE_ACTIVE_COLOR_LOOKUP = FT_PAUSE_COLOR_LOOKUP;
     for (i = 0; i < 8000; ++i) {
@@ -1075,7 +1076,7 @@ void ft_app_render_pause_menu_overlay(void)
          * Keep this slot index in the x86 address expression: a pointer
          * addition makes MSVC prepare sprintf's destination too early. */
         sprintf(cd_value, FT_PAUSE_PERCENT_STRING_FORMAT,
-                 (const char *)((unsigned long)FT_PAUSE_RESTART_BASE +
+                 (const char *)((uint32_t)FT_PAUSE_RESTART_BASE +
                      (FT_PAUSE_LANGUAGE_INDEX * 7 + 4) * 30));
     } else if (FT_PAUSE_CD_TRACK_CHOICE == -1) {
         sprintf(cd_value, FT_PAUSE_PERCENT_STRING_FORMAT,
@@ -1084,13 +1085,13 @@ void ft_app_render_pause_menu_overlay(void)
         sprintf(cd_value, FT_PAUSE_DECIMAL_INTEGER_FORMAT,
                  FT_PAUSE_SELECTED_CD_TRACK_NUMBER);
     }
-    *(long *)((unsigned char *)&FT_PAUSE_FONT_ALIGNMENT_BASE + FT_PAUSE_BLUE_LIGHT_FONT * 1600) = 1;
+    *(int32_t *)((unsigned char *)&FT_PAUSE_FONT_ALIGNMENT_BASE + FT_PAUSE_BLUE_LIGHT_FONT * 1600) = 1;
     ft_render_lft_text(cd_value, FT_PAUSE_BLUE_LIGHT_FONT,
                  cd_value_width / 2 + cd_label_width + 100, 69);
-    *(long *)((unsigned char *)&FT_PAUSE_FONT_ALIGNMENT_BASE + FT_PAUSE_BLUE_LIGHT_FONT * 1600) = 0;
+    *(int32_t *)((unsigned char *)&FT_PAUSE_FONT_ALIGNMENT_BASE + FT_PAUSE_BLUE_LIGHT_FONT * 1600) = 0;
 
     if (FT_PAUSE_CD_TRACK_SELECTION == 0) {
-        long marker_x;
+        int32_t marker_x;
 
         marker_x = ft_render_measure_lft_text_width(
             FT_PAUSE_LOCALIZED(FT_PAUSE_RESTART_BASE), FT_PAUSE_PROMPT_FONT);
@@ -1112,14 +1113,14 @@ void ft_app_render_pause_menu_overlay(void)
     /* Same width at 0x00553000: the existing alias preserves the original
      * independent reads for the destination stride and centered X. */
     ft_gfx_composite_indexed_rect_with_lookup((FtAddress32)temporary, 0, 0, 320, 100, g_frame_buffer,
-                 (long)g_frame_width / 2 - 160,
-                 (long)g_frame_height / 2 - 50,
-                 FT_PAUSE_RENDERER_STATE, 320, (*(long *)(unsigned char *)&g_frame_width));
+                 (int32_t)g_frame_width / 2 - 160,
+                 (int32_t)g_frame_height / 2 - 50,
+                 FT_PAUSE_RENDERER_STATE, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
     ft_render_configure_software_render_target(
         g_frame_buffer,
-        (long)g_frame_width,
-        (long)g_frame_width,
-        (long)g_frame_height,
+        (int32_t)g_frame_width,
+        (int32_t)g_frame_width,
+        (int32_t)g_frame_height,
         8);
     FT_PAUSE_ACTIVE_COLOR_LOOKUP = FT_PAUSE_RENDERER_STATE;
 }
@@ -1130,9 +1131,9 @@ void ft_app_render_pause_menu_overlay(void)
 void ft_app_render_confirmation_prompt_overlay(void)
 {
     FtAddress32 overlay_buffer;
-    long prompt_width;
-    long font_slot;
-    long prompt_mode;
+    int32_t prompt_width;
+    int32_t font_slot;
+    int32_t prompt_mode;
 
     overlay_buffer = (FtAddress32)(
         FT_PROMPT_RACE_LARGE_WORK_BUFFER + FT_PROMPT_OVERLAY_BUFFER_OFFSET);
@@ -1144,7 +1145,7 @@ void ft_app_render_confirmation_prompt_overlay(void)
         8);
 
     FT_PROMPT_ACTIVE_COLOR_LOOKUP_TABLE = FT_PROMPT_COLOR_LOOKUP_TABLE;
-    memset((void *)(unsigned long)overlay_buffer, 0, FT_PROMPT_OVERLAY_WIDTH * FT_PROMPT_OVERLAY_HEIGHT);
+    memset((void *)(uint32_t)overlay_buffer, 0, FT_PROMPT_OVERLAY_WIDTH * FT_PROMPT_OVERLAY_HEIGHT);
 
     prompt_mode = FT_PROMPT_CONFIRMATION_PROMPT_MODE;
     if (prompt_mode == FT_PROMPT_PROMPT_RESTART) {
@@ -1170,7 +1171,7 @@ void ft_app_render_confirmation_prompt_overlay(void)
      * carries the font byte offset; its evaluated capture retains EAX. */
     prompt_mode = FT_PROMPT_PROMPT_MODE_READ;
     prompt_width = FT_PROMPT_PROMPT_FONT_SLOT_READ * FT_PROMPT_FONT_SLOT_STRIDE;
-    *(long *)(FT_PROMPT_FONT_ALIGNMENT_BASE + prompt_width) = 1;
+    *(int32_t *)(FT_PROMPT_FONT_ALIGNMENT_BASE + prompt_width) = 1;
     if (prompt_mode == FT_PROMPT_PROMPT_RESTART) {
         ft_render_lft_text(
             FT_PROMPT_LOCALIZED_TEXT(FT_PROMPT_RESTART_PROMPT_TEXTS),
@@ -1216,18 +1217,18 @@ void ft_app_render_confirmation_prompt_overlay(void)
  * Parameters: none. Returns: none.
  * Stack/codegen reconciliation and the complete ASM audit remain in progress.
  */
-long ft_app_update_race_results_presentation(void)
+int32_t ft_app_update_race_results_presentation(void)
 {
     /* Local widths and independent store order retain the measured MSVC schedule. */
-    long i;
+    int32_t i;
     int frame_pad;
     int car_index;
     FtResultsLocals local;
-    long tail_y;
-    long other_car;
+    int32_t tail_y;
+    int32_t other_car;
     /* Not reset between the two state-8 lookups: an unmatched car keeps
      * the previous position, as in the original. */
-    long order_pos;
+    int32_t order_pos;
 
     if (g_race_render_configuration_group != 0) {
         g_race_render_configuration_group = 0;
@@ -1237,9 +1238,9 @@ long ft_app_update_race_results_presentation(void)
     car_index = 0;
     if (g_sim_active_car_count > car_index) {
         unsigned char *car_flag = (unsigned char *)(unsigned int)g_car_state_base + 0x528;
-        unsigned char *participant_field = (unsigned char *)(unsigned long)g_race_participant_base + 4;
+        unsigned char *participant_field = (unsigned char *)(uint32_t)g_race_participant_base + 4;
         do {
-            if (*(long *)car_flag == 0 && *(long *)participant_field == 0)
+            if (*(int32_t *)car_flag == 0 && *(int32_t *)participant_field == 0)
                 return 0;
             participant_field += 0x4c;
             car_flag += 0x484c;
@@ -1250,14 +1251,14 @@ long ft_app_update_race_results_presentation(void)
     for (i = 0; i < 8; ++i)
         local.car_map[i] = 100;
 
-    ft_render_set_software_viewport(0, 0, (unsigned long)(*(long *)(unsigned char *)&g_frame_width), (unsigned long)(*(long *)(unsigned char *)&g_frame_height));
+    ft_render_set_software_viewport(0, 0, (uint32_t)(*(int32_t *)(unsigned char *)&g_frame_width), (uint32_t)(*(int32_t *)(unsigned char *)&g_frame_height));
 
     if (g_race_results_screen_step == 0) {
-        long text_width;
-        long row;
-        long marker_y;
-        long marker_x;
-        long marker_resource_index;
+        int32_t text_width;
+        int32_t row;
+        int32_t marker_y;
+        int32_t marker_x;
+        int32_t marker_resource_index;
 
         g_race_results_screen_step = 1;
 
@@ -1265,7 +1266,7 @@ long ft_app_update_race_results_presentation(void)
         row = 0;
         while (g_race_result_row_count > row) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
-                long value = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                int32_t value = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                     car_index * 0x484c + 0x3a0);
                 if (value - row == 1)
                     break;
@@ -1278,7 +1279,7 @@ long ft_app_update_race_results_presentation(void)
         text_width = ft_render_measure_lft_text_width(FT_RESULTS_LOCALIZED30(g_app_track_results_title_by_language), g_app_system_font_handles[1]);
 
         for (i = 0; i < 0x25800; ++i)
-            ((unsigned char *)(unsigned long)g_race_large_work_buffer)[i] = 0;
+            ((unsigned char *)(uint32_t)g_race_large_work_buffer)[i] = 0;
 
         ft_render_configure_software_render_target(g_race_large_work_buffer, 0x140, 0x140, 0x1e0, 8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
@@ -1326,7 +1327,7 @@ long ft_app_update_race_results_presentation(void)
         marker_x = 0x3400;
         marker_y = 0x3000;
         for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
-            long region_y;
+            int32_t region_y;
             region_y = 40 + car_index * 60;
 
             /* Mode 3 is the second arm: its region tail is shared by MSVC. */
@@ -1372,21 +1373,21 @@ long ft_app_update_race_results_presentation(void)
             marker_resource_index++;
         }
 
-        ft_render_configure_software_render_target(g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+        ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
         g_render_active_color_lookup_table = g_race_color_blend_table;
     }
     if (g_race_results_screen_step == 2) {
         int text_width;
-        long row;
-        long marker_x;
+        int32_t row;
+        int32_t marker_x;
         int marker_y;
-        long marker_resource_index;
+        int32_t marker_resource_index;
 
         g_race_results_screen_step = 3;
         row = 0;
         while (row < g_race_result_row_count) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
-                long value = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                int32_t value = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                     car_index * 0x484c + 0x3a0);
                 if (value - row == 1)
                     break;
@@ -1398,7 +1399,7 @@ long ft_app_update_race_results_presentation(void)
 
         text_width = ft_render_measure_lft_text_width(FT_RESULTS_LOCALIZED30(g_app_track_score_title_by_language), g_app_system_font_handles[1]);
         for (i = 0; i < 0x25800; ++i)
-            ((unsigned char *)(unsigned long)g_race_large_work_buffer)[i] = 0;
+            ((unsigned char *)(uint32_t)g_race_large_work_buffer)[i] = 0;
 
         ft_render_configure_software_render_target(g_race_large_work_buffer, 0x140, 0x140, 0x1e0, 8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
@@ -1437,21 +1438,21 @@ long ft_app_update_race_results_presentation(void)
             ft_gfx_reset_region_node_chain();
         }
 
-        ft_render_configure_software_render_target(g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+        ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
         g_render_active_color_lookup_table = g_race_color_blend_table;
     }
     if (4 == g_race_results_screen_step) {
-        long row;
-        long text_width;
-        long marker_y;
-        long marker_resource_index;
-        long qualifies;
+        int32_t row;
+        int32_t text_width;
+        int32_t marker_y;
+        int32_t marker_resource_index;
+        int32_t qualifies;
 
         g_race_results_screen_step = 5;
         row = 0;
         while (row < g_race_result_row_count) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
-                long value = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                int32_t value = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                     car_index * 0x484c + 0x3a0);
                 if (value - row == 1)
                     break;
@@ -1463,7 +1464,7 @@ long ft_app_update_race_results_presentation(void)
 
         text_width = ft_render_measure_lft_text_width(FT_RESULTS_LOCALIZED30(g_app_total_score_title_by_language), g_app_system_font_handles[1]);
         for (i = 0; i < 0x25800; ++i)
-            ((unsigned char *)(unsigned long)g_race_large_work_buffer)[i] = 0;
+            ((unsigned char *)(uint32_t)g_race_large_work_buffer)[i] = 0;
         ft_render_configure_software_render_target(g_race_large_work_buffer, 0x140, 0x140, 0x1e0, 8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
         ft_gfx_append_region_node(147 - text_width / 2, 0, text_width, 1, 0);
@@ -1476,10 +1477,10 @@ long ft_app_update_race_results_presentation(void)
         qualifies = 0;
         if (g_sim_active_car_count > 0) {
             int32_t repeat = g_sim_active_car_count;
-            long first_rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0);
+            int32_t first_rank = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x3a0);
             do {
                 if (first_rank < 4 ||
-                    (*(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x4bec) < 4 &&
+                    (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x4bec) < 4 &&
                      g_race_is_two_players == 1)) {
                     qualifies = 1;
                 }
@@ -1550,16 +1551,16 @@ long ft_app_update_race_results_presentation(void)
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
             ft_gfx_reset_region_node_chain();
         }
-        ft_render_configure_software_render_target(g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+        ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
         g_render_active_color_lookup_table = g_race_color_blend_table;
     }
     if (g_race_results_screen_step == 6) {
-        long qualifies;
-        long score_index;
-        long pass;
+        int32_t qualifies;
+        int32_t score_index;
+        int32_t pass;
 
         for (i = 0; i < 0x25800; ++i)
-            ((unsigned char *)(unsigned long)g_race_large_work_buffer)[i] = 0;
+            ((unsigned char *)(uint32_t)g_race_large_work_buffer)[i] = 0;
 
         g_race_results_screen_step = 7;
         g_game_mode7_confirm_enabled = 1;
@@ -1567,10 +1568,10 @@ long ft_app_update_race_results_presentation(void)
         qualifies = 0;
         if (g_sim_active_car_count > 0) {
             int32_t repeat = g_sim_active_car_count;
-            long first_rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0);
+            int32_t first_rank = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x3a0);
             do {
                 if (first_rank < 4 ||
-                    (*(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x4bec) < 4 &&
+                    (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x4bec) < 4 &&
                      g_race_is_two_players == 1)) {
                     qualifies = 1;
                 }
@@ -1578,30 +1579,30 @@ long ft_app_update_race_results_presentation(void)
         }
 
         if (qualifies == 1) {
-            *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x5d4) = 0;
-            *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x4e20) = 0;
+            *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) = 0;
+            *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x4e20) = 0;
             g_game_mode7_confirm_enabled = 0;
             g_race_observed_car_index = 0;
             g_app_observed_car_index = 0;
-            *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x604) = qualifies;
+            *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x604) = qualifies;
             if (g_race_is_two_players == qualifies)
-                *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x4e50) = qualifies;
+                *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x4e50) = qualifies;
 
             /* Reset the first six thresholds of both tiers; the original
              * walks the [2][10] table with one pointer and a pointer test. */
             {
-                long *threshold;
-                threshold = ((long (*)[10])g_race_hud_slot_timers)[0];
+                int32_t *threshold;
+                threshold = ((int32_t (*)[10])g_race_hud_slot_timers)[0];
                 do {
                     threshold[0] = 100;
                     threshold[10] = 100;
                     threshold++;
-                } while (threshold < ((long (*)[10])g_race_hud_slot_timers)[0] + 6);
+                } while (threshold < ((int32_t (*)[10])g_race_hud_slot_timers)[0] + 6);
             }
 
             /* Original stores scores one DWORD after the nominal base. */
             for (score_index = 0; score_index < g_sim_active_car_count; ++score_index) {
-                int rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base + score_index * 0x484c + 0x3a0);
+                int rank = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + score_index * 0x484c + 0x3a0);
                 g_race_result_order[score_index] = score_index;
                 g_race_result_scores[score_index] =
                     g_race_points_by_place[rank - 1] + g_race_track_scores[score_index];
@@ -1611,11 +1612,11 @@ long ft_app_update_race_results_presentation(void)
             pass = g_sim_active_car_count;
             while (pass >= 0) {
                 if (g_sim_active_car_count > 1) {
-                    long j;
+                    int32_t j;
                     for (j = 1; g_sim_active_car_count > j; ++j) {
                         if (g_race_result_scores[j - 1] < g_race_result_scores[j]) {
                             int tmp_score = g_race_result_scores[j - 1];
-                            long tmp_order = g_race_result_order[j];
+                            int32_t tmp_order = g_race_result_order[j];
                             g_race_result_scores[j - 1] = g_race_result_scores[j];
                             g_race_result_scores[j] = tmp_score;
                             g_race_result_order[j] = g_race_result_order[j - 1];
@@ -1651,12 +1652,12 @@ long ft_app_update_race_results_presentation(void)
 
     /* Odd presentation states render newly available participant rows. */
     if (g_race_results_screen_step > 0 && g_race_result_row_count > g_race_revealed_result_rows) {
-        long row;
-        long score_index;
+        int32_t row;
+        int32_t score_index;
 
         /* Build local score/order arrays. */
         for (score_index = 0; score_index < g_sim_active_car_count; ++score_index) {
-            long rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
+            int32_t rank = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                 score_index * 0x484c + 0x3a0);
             local.scores[score_index] =
                 g_race_points_by_place[rank - 1] + g_race_track_scores[score_index];
@@ -1664,27 +1665,27 @@ long ft_app_update_race_results_presentation(void)
         }
 
         if (g_race_result_row_count > g_race_revealed_result_rows && g_race_results_screen_step == 5) {
-            long pass;
+            int32_t pass;
             pass = g_sim_active_car_count;
             while (pass >= 0) {
                 if (g_sim_active_car_count > 1) {
-                    long byte_offset;
-                    long inner;
+                    int32_t byte_offset;
+                    int32_t inner;
                     byte_offset = 4;
                     inner = g_sim_active_car_count - 1;
                     do {
-                        if (*(long *)((unsigned char *)local.scores + byte_offset - 4) <
-                            *(long *)((unsigned char *)local.scores + byte_offset)) {
+                        if (*(int32_t *)((unsigned char *)local.scores + byte_offset - 4) <
+                            *(int32_t *)((unsigned char *)local.scores + byte_offset)) {
                             int score_tmp;
-                            long car_tmp;
-                            score_tmp = *(long *)((unsigned char *)local.scores + byte_offset - 4);
-                            car_tmp = *(long *)((unsigned char *)local.car_map + byte_offset);
-                            *(long *)((unsigned char *)local.scores + byte_offset - 4) =
-                                *(long *)((unsigned char *)local.scores + byte_offset);
-                            *(long *)((unsigned char *)local.scores + byte_offset) = score_tmp;
-                            *(long *)((unsigned char *)local.car_map + byte_offset) =
-                                *(long *)((unsigned char *)local.car_map + byte_offset - 4);
-                            *(long *)((unsigned char *)local.car_map + byte_offset - 4) = car_tmp;
+                            int32_t car_tmp;
+                            score_tmp = *(int32_t *)((unsigned char *)local.scores + byte_offset - 4);
+                            car_tmp = *(int32_t *)((unsigned char *)local.car_map + byte_offset);
+                            *(int32_t *)((unsigned char *)local.scores + byte_offset - 4) =
+                                *(int32_t *)((unsigned char *)local.scores + byte_offset);
+                            *(int32_t *)((unsigned char *)local.scores + byte_offset) = score_tmp;
+                            *(int32_t *)((unsigned char *)local.car_map + byte_offset) =
+                                *(int32_t *)((unsigned char *)local.car_map + byte_offset - 4);
+                            *(int32_t *)((unsigned char *)local.car_map + byte_offset - 4) = car_tmp;
                         }
                         byte_offset += 4;
                         --inner;
@@ -1697,13 +1698,13 @@ long ft_app_update_race_results_presentation(void)
         row = 0;
         while (row < g_sim_active_car_count) {
             int y;
-            long participant_offset;
-            long selected_car;
+            int32_t participant_offset;
+            int32_t selected_car;
 
             /* A failed search leaves selected_car == g_sim_active_car_count. */
             if (g_race_game_mode != 3) {
                 for (selected_car = 0; selected_car < g_sim_active_car_count; ++selected_car) {
-                    long order = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                    int32_t order = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                         selected_car * 0x484c + 0x3a0);
                     if (order - row == 1)
                         break;
@@ -1724,18 +1725,18 @@ long ft_app_update_race_results_presentation(void)
                     if (row & 1) local.position_x = 68864;
                     local.position_y = row * 0x3c00 + 0x2500;
                     ft_render_draw_software_resource(
-                        g_race_resource_handles[*(long *)((unsigned char *)(unsigned long)
+                        g_race_resource_handles[*(int32_t *)((unsigned char *)(uint32_t)
                             g_race_participant_base + participant_offset) + 75],
                         &local.position_x, 0);
                     sprintf(local.message, "%s",
-                        (char *)(unsigned long)g_race_participant_base +
+                        (char *)(uint32_t)g_race_participant_base +
                         participant_offset + 0x3c);
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     y = row * 60 + 52;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 113, y);
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                     sprintf(local.message, "%s",
-                        ft_app_format_race_time(*(double *)((unsigned char *)(unsigned long)
+                        ft_app_format_race_time(*(double *)((unsigned char *)(uint32_t)
                             g_car_state_base + selected_car * 0x484c + 0x3a4)));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
@@ -1744,7 +1745,7 @@ long ft_app_update_race_results_presentation(void)
                      * the row itself as the 0/1 ordering decision. */
                     row = 0;
                     if ((double)(g_race_ghost_time_cs) * 0.01 <=
-                        *(double *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a4))
+                        *(double *)((unsigned char *)(uint32_t)g_car_state_base + 0x3a4))
                         row = 1;
 
                     local.position_x = 0x100;
@@ -1752,16 +1753,16 @@ long ft_app_update_race_results_presentation(void)
                         local.position_x = 0x10d00;
                     local.position_y = row * 0x3c00 + 0x2500;
                     ft_render_draw_software_resource(
-                        g_race_resource_handles[*(long *)(unsigned long)
+                        g_race_resource_handles[*(int32_t *)(uint32_t)
                             g_race_participant_base + 75], &local.position_x, 0);
                     sprintf(local.message, "%s",
-                        (char *)(unsigned long)g_race_participant_base + 0x3c);
+                        (char *)(uint32_t)g_race_participant_base + 0x3c);
                     y = row * 60 + 52;
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 113, y);
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                     sprintf(local.message, "%s",
-                        ft_app_format_race_time(*(double *)((unsigned char *)(unsigned long)
+                        ft_app_format_race_time(*(double *)((unsigned char *)(uint32_t)
                             g_car_state_base + 0x3a4)));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
@@ -1792,36 +1793,36 @@ long ft_app_update_race_results_presentation(void)
                  * if/else keeps this ft_render_lft_text call distinct from the
                  * one shared by states 3/5 and the selection path. */
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
-                ft_render_configure_software_render_target(g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width),
-                    (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+                ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width),
+                    (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
                 g_render_active_color_lookup_table = g_race_color_blend_table;
             } else if (g_race_results_screen_step == 3) {
-                long rank;
+                int32_t rank;
                 local.position_x = 0x2200;
                 if (row & 1)
                     local.position_x = 0xeb00;
                 local.position_y = row * 0x3c00 + 0x2500;
                 participant_offset = 0x4c * selected_car;
                 ft_render_draw_software_resource(
-                    g_race_resource_handles[*(long *)((unsigned char *)(unsigned long)g_race_participant_base + participant_offset) + 75],
+                    g_race_resource_handles[*(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + participant_offset) + 75],
                     &local.position_x, 0);
                 sprintf(local.message, "%s",
-                    (char *)(unsigned long)g_race_participant_base + participant_offset + 0x3c);
+                    (char *)(uint32_t)g_race_participant_base + participant_offset + 0x3c);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                 y = row * 60 + 52;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 147, y);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
-                rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                rank = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                     selected_car * 0x484c + 0x3a0);
                 sprintf(local.message, "%d", g_race_points_by_place[rank - 1]);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 207, y);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
-                ft_render_configure_software_render_target(g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width),
-                    (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+                ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width),
+                    (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
                 g_render_active_color_lookup_table = g_race_color_blend_table;
             } else if (g_race_results_screen_step == 5) {
-                long mapped_car;
+                int32_t mapped_car;
                 local.position_x = 0x2200;
                 if (row & 1)
                     local.position_x = 0xeb00;
@@ -1829,10 +1830,10 @@ long ft_app_update_race_results_presentation(void)
                 mapped_car = local.car_map[row];
                 participant_offset = mapped_car * 0x4c;
                 ft_render_draw_software_resource(
-                    g_race_resource_handles[*(long *)((unsigned char *)(unsigned long)g_race_participant_base + participant_offset) + 75],
+                    g_race_resource_handles[*(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + participant_offset) + 75],
                     &local.position_x, 0);
                 sprintf(local.message, "%s",
-                    (char *)(unsigned long)g_race_participant_base + participant_offset + 0x3c);
+                    (char *)(uint32_t)g_race_participant_base + participant_offset + 0x3c);
                 y = row * 60 + 52;
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 147, y);
@@ -1841,13 +1842,13 @@ long ft_app_update_race_results_presentation(void)
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 207, y);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
-                ft_render_configure_software_render_target(g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width),
-                    (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+                ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width),
+                    (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
                 g_render_active_color_lookup_table = g_race_color_blend_table;
             }
             } else {
                 for (selected_car = 0; selected_car < g_sim_active_car_count; ++selected_car) {
-                    long order = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                    int32_t order = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                         selected_car * 0x484c + 0x3a0);
                     if (order + row == 6)
                         break;
@@ -1866,18 +1867,18 @@ long ft_app_update_race_results_presentation(void)
                 local.position_y = 0x15100 - row * 0x3c00;
                 participant_offset = selected_car * 0x4c;
                 ft_render_draw_software_resource(
-                    g_race_resource_handles[*(long *)((unsigned char *)(unsigned long)
+                    g_race_resource_handles[*(int32_t *)((unsigned char *)(uint32_t)
                         g_race_participant_base + participant_offset) + 75],
                     &local.position_x, 0);
                 sprintf(local.message, "%s",
-                    (char *)(unsigned long)g_race_participant_base +
+                    (char *)(uint32_t)g_race_participant_base +
                     participant_offset + 0x3c);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1],
                     0xad, 0x160 - row * 60);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
-                ft_render_configure_software_render_target(g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width),
-                    (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+                ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width),
+                    (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
                 g_render_active_color_lookup_table = g_race_color_blend_table;
             }
 
@@ -1891,24 +1892,24 @@ long ft_app_update_race_results_presentation(void)
     local.scores[0] = 0;
     i = 0; /* car byte offset, held in a in the original */
     while (local.scores[0] < g_sim_active_car_count) {
-        long record_car = local.scores[0];
-        if (*(long *)((unsigned char *)(unsigned long)g_car_state_base + i + 0x528) == 1 &&
+        int32_t record_car = local.scores[0];
+        if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + i + 0x528) == 1 &&
             0 == g_race_is_best_time_recorded[record_car] &&
-            *(long *)((unsigned char *)(unsigned long)g_race_participant_base + 4) == 0 &&
+            *(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 4) == 0 &&
             (record_car == 0 || (record_car == 1 && g_race_is_two_players == 1))) {
             char *record_name = ((char *)&g_settings_race.participant_names[0][0]) + record_car * 15;
             g_race_is_best_time_recorded[record_car] = 1;
             FT_RESULTS_INSERT_RECORD_DIRECT(
-                *(double *)((unsigned char *)(unsigned long)g_car_state_base + i + 0x3a4),
+                *(double *)((unsigned char *)(uint32_t)g_car_state_base + i + 0x3a4),
                 &g_settings_race.track_records[g_app_selected_track_index].race, record_name);
             FT_RESULTS_INSERT_RECORD_DIRECT(
-                *(double *)((unsigned char *)(unsigned long)g_car_state_base + i + 0x3bc),
+                *(double *)((unsigned char *)(uint32_t)g_car_state_base + i + 0x3bc),
                 &g_settings_race.track_records[g_app_selected_track_index].lap, record_name);
             FT_RESULTS_INSERT_RECORD_DIRECT(
-                *(double *)((unsigned char *)(unsigned long)g_car_state_base + i + 0x3c4),
+                *(double *)((unsigned char *)(uint32_t)g_car_state_base + i + 0x3c4),
                 &g_settings_race.track_records[g_app_selected_track_index].lap, record_name);
             FT_RESULTS_INSERT_RECORD_DIRECT(
-                *(double *)((unsigned char *)(unsigned long)g_car_state_base + i + 0x3cc),
+                *(double *)((unsigned char *)(uint32_t)g_car_state_base + i + 0x3cc),
                 &g_settings_race.track_records[g_app_selected_track_index].lap, record_name);
         }
         ++local.scores[0];
@@ -1929,21 +1930,21 @@ long ft_app_update_race_results_presentation(void)
         g_race_is_score_table_visible == 1) {
         ft_gfx_composite_indexed_rect_with_lookup(
             g_race_large_work_buffer, 0, 8, 320, 37,
-            g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width) / 2 - 160, 0,
-            g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+            g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 160, 0,
+            g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
 
         if (g_graphics_mode_selection == 0) {
             ft_gfx_composite_indexed_rect_with_lookup(
                 g_race_large_work_buffer, 0, 412, 320, 420,
-                g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width) / 2 - 160,
-                (*(long *)(unsigned char *)&g_frame_height) - 8,
-                g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 160,
+                (*(int32_t *)(unsigned char *)&g_frame_height) - 8,
+                g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
         } else {
             ft_gfx_composite_indexed_rect_with_lookup(
                 g_race_large_work_buffer, 0, 211, 640, 227,
-                g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width) / 2 - 320,
-                (*(long *)(unsigned char *)&g_frame_height) - 16,
-                g_race_color_blend_table, 640, (*(long *)(unsigned char *)&g_frame_width));
+                g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 320,
+                (*(int32_t *)(unsigned char *)&g_frame_height) - 16,
+                g_race_color_blend_table, 640, (*(int32_t *)(unsigned char *)&g_frame_width));
         }
     }
 
@@ -1951,17 +1952,17 @@ long ft_app_update_race_results_presentation(void)
         /* State 7: qualification/championship transition.  A rank >= 4 takes
          * the retry/quit path; a top-three result continues into the
          * championship celebration path. */
-        long top_three;
+        int32_t top_three;
 
         top_three = 0;
-        if (*(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0) < 4)
+        if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x3a0) < 4)
             top_three = 1;
         if (top_three == 0) {
             if (0 >= g_race_championship_retries_left &&
                 g_app_simulation_threshold_reached == 0 && g_race_is_results_retry_taken == 0) {
-                local.position_x = ((*(long *)(unsigned char *)&g_frame_width) / 2 - 76) << 8;
-                local.position_y = (long)(
-                    (sin(g_race_results_panel_angle_rad) * (double)(*(long *)(unsigned char *)&g_frame_height) * 0.6 - 51.0) *
+                local.position_x = ((*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 76) << 8;
+                local.position_y = (int32_t)(
+                    (sin(g_race_results_panel_angle_rad) * (double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.6 - 51.0) *
                     256.0);
                 ft_render_draw_software_resource(
                     g_race_resource_handles[109], &local.position_x, 0);
@@ -1974,14 +1975,14 @@ long ft_app_update_race_results_presentation(void)
                 while (i < 0xaf00) {
                     car_index = 0;
                     while (car_index < 0x140) {
-                        ((unsigned char *)(unsigned long)g_race_large_work_buffer)[i + car_index] = 0;
+                        ((unsigned char *)(uint32_t)g_race_large_work_buffer)[i + car_index] = 0;
                         ++car_index;
                     }
                     i += 0x140;
                 }
 
                 ft_render_configure_software_render_target(
-                    g_race_large_work_buffer, 0x140, 0x140, (*(long *)(unsigned char *)&g_frame_height), 8);
+                    g_race_large_work_buffer, 0x140, 0x140, (*(int32_t *)(unsigned char *)&g_frame_height), 8);
                 g_render_active_color_lookup_table = g_race_color_lookup_table;
 
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 1;
@@ -2021,21 +2022,21 @@ long ft_app_update_race_results_presentation(void)
                 }
 
                 ft_render_configure_software_render_target(
-                    g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+                    g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
                 g_render_active_color_lookup_table = g_race_color_blend_table;
                 ft_gfx_composite_indexed_rect_with_lookup(
                     g_race_large_work_buffer, 0, 30, 319, 140,
                     g_frame_buffer,
-                    (*(long *)(unsigned char *)&g_frame_width) / 2 - 160,
-                    (*(long *)(unsigned char *)&g_frame_height) / 2 - 70,
-                    g_race_color_blend_table, 0x140, (*(long *)(unsigned char *)&g_frame_width));
+                    (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 160,
+                    (*(int32_t *)(unsigned char *)&g_frame_height) / 2 - 70,
+                    g_race_color_blend_table, 0x140, (*(int32_t *)(unsigned char *)&g_frame_width));
             }
         } else if (top_three == 1) {
             /* Top-three qualification / championship celebration. */
-            local.position_x = ((*(long *)(unsigned char *)&g_frame_width) / 2 - 108) << 8;
-            local.position_y = (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 102.4);
+            local.position_x = ((*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 108) << 8;
+            local.position_y = (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 102.4);
             g_race_sprite_scale = (float)(
-                *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x5d4) * 0.04);
+                *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) * 0.04);
             g_race_sprite_rotation = 0.0f;
 
             if (g_race_render_configuration_index_table[24] == 0) {
@@ -2045,7 +2046,7 @@ long ft_app_update_race_results_presentation(void)
 
             if (g_race_result_order[0] == 0 ||
                 (g_race_result_order[0] == 1 && g_race_is_two_players == 1)) {
-                if (*(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x5d4) < 25) {
+                if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 118],
                         &local.position_x, &g_race_sprite_scale);
@@ -2056,7 +2057,7 @@ long ft_app_update_race_results_presentation(void)
                 }
             } else if (g_race_result_order[1] == 0 ||
                 (g_race_result_order[1] == 1 && g_race_is_two_players == 1)) {
-                if (*(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x5d4) < 25) {
+                if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 119],
                         &local.position_x, &g_race_sprite_scale);
@@ -2067,7 +2068,7 @@ long ft_app_update_race_results_presentation(void)
                 }
             } else if (g_race_result_order[2] == 0 ||
                 (g_race_result_order[2] == 1 && g_race_is_two_players == 1)) {
-                if (*(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x5d4) < 25) {
+                if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 120],
                         &local.position_x, &g_race_sprite_scale);
@@ -2080,22 +2081,22 @@ long ft_app_update_race_results_presentation(void)
 
             sprintf(local.message, FT_RESULTS_LOCALIZED245(g_app_championship_completed_text_by_language[0][0]));
             ft_render_lft_text(local.message, g_app_system_font_handles[7],
-                (*(long *)(unsigned char *)&g_frame_width) / 2 - 68,
-                (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 - 45.0));
+                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 68,
+                (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 - 45.0));
 
             sprintf(local.message, FT_RESULTS_LOCALIZED245(g_app_championship_completed_text_by_language[0][1]));
             ft_render_lft_text(local.message, g_app_system_font_handles[7],
-                (*(long *)(unsigned char *)&g_frame_width) / 2 - 68,
-                (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 - 22.0));
+                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 68,
+                (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 - 22.0));
 
             sprintf(local.message,
                 FT_RESULTS_LOCALIZED245(g_app_championship_completed_text_by_language[0][2]),
                 FT_RESULTS_LEAGUE_NAME(g_app_difficulty_names_by_language[0][0], g_sim_opponent_configuration_index));
             ft_render_lft_text(local.message, g_app_system_font_handles[7],
-                (*(long *)(unsigned char *)&g_frame_width) / 2 - 68,
-                (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 - 5.0));
+                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 68,
+                (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 - 5.0));
 
-            i = g_race_points_by_place[*(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0) - 1] +
+            i = g_race_points_by_place[*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x3a0) - 1] +
                 g_race_track_scores[0];
             if (g_race_result_order[0] == 0)
                 sprintf(local.message, FT_RESULTS_LOCALIZED245(g_app_championship_completed_text_by_language[0][3]), i);
@@ -2104,13 +2105,13 @@ long ft_app_update_race_results_presentation(void)
             else if (g_race_result_order[2] == 0)
                 sprintf(local.message, FT_RESULTS_LOCALIZED245(g_app_championship_completed_text_by_language[0][5]), i);
             ft_render_lft_text(local.message, g_app_system_font_handles[7],
-                (*(long *)(unsigned char *)&g_frame_width) / 2 - 68,
-                (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 + 15.0));
+                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 68,
+                (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 + 15.0));
 
             sprintf(local.message, FT_RESULTS_LOCALIZED245(g_app_championship_completed_text_by_language[0][6]), i);
             ft_render_lft_text(local.message, g_app_system_font_handles[7],
-                (*(long *)(unsigned char *)&g_frame_width) / 2 - 68,
-                (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 + 35.0));
+                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 68,
+                (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 + 35.0));
 
             if (g_race_is_two_players == 0) {
                 if (g_race_result_order[0] != 0 &&
@@ -2118,12 +2119,12 @@ long ft_app_update_race_results_presentation(void)
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 1;
                     sprintf(local.message, FT_RESULTS_LOCALIZED70(g_app_gold_statue_requirement_line1[0][0]));
                     ft_render_lft_text(local.message, g_app_system_font_handles[7],
-                        (*(long *)(unsigned char *)&g_frame_width) / 2,
-                        (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 + 65.0));
+                        (*(int32_t *)(unsigned char *)&g_frame_width) / 2,
+                        (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 + 65.0));
                     sprintf(local.message, FT_RESULTS_LOCALIZED70(g_app_gold_statue_requirement_line1[0][1]));
                     ft_render_lft_text(local.message, g_app_system_font_handles[7],
-                        (*(long *)(unsigned char *)&g_frame_width) / 2,
-                        (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 + 80.0));
+                        (*(int32_t *)(unsigned char *)&g_frame_width) / 2,
+                        (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 + 80.0));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 0;
                 } else if (g_sim_opponent_configuration_index < 3) {
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 1;
@@ -2131,8 +2132,8 @@ long ft_app_update_race_results_presentation(void)
                         FT_RESULTS_LOCALIZED40(g_app_try_league_message_format),
                         FT_RESULTS_LEAGUE_NAME(g_app_difficulty_names_by_language[0][1], g_sim_opponent_configuration_index));
                     ft_render_lft_text(local.message, g_app_system_font_handles[7],
-                        (*(long *)(unsigned char *)&g_frame_width) / 2,
-                        (long)((double)(*(long *)(unsigned char *)&g_frame_height) * 0.4 + 75.0));
+                        (*(int32_t *)(unsigned char *)&g_frame_width) / 2,
+                        (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 + 75.0));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 0;
                 }
             }
@@ -2140,12 +2141,12 @@ long ft_app_update_race_results_presentation(void)
             if (g_graphics_mode_selection == 0) {
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[6]) = 1;
                 ft_render_lft_text(FT_RESULTS_LOCALIZED50(g_app_press_return_to_continue_text[0]), g_app_system_font_handles[6],
-                    (*(long *)(unsigned char *)&g_frame_width) / 2, (*(long *)(unsigned char *)&g_frame_height) - 10);
+                    (*(int32_t *)(unsigned char *)&g_frame_width) / 2, (*(int32_t *)(unsigned char *)&g_frame_height) - 10);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[6]) = 0;
             } else {
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 1;
                 ft_render_lft_text(FT_RESULTS_LOCALIZED50(g_app_press_return_to_continue_text[0]), g_app_system_font_handles[7],
-                    (*(long *)(unsigned char *)&g_frame_width) / 2, (*(long *)(unsigned char *)&g_frame_height) - 20);
+                    (*(int32_t *)(unsigned char *)&g_frame_width) / 2, (*(int32_t *)(unsigned char *)&g_frame_height) - 20);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 0;
             }
 
@@ -2153,31 +2154,31 @@ long ft_app_update_race_results_presentation(void)
              * here but does not dispatch a draw call in this loop. */
             i = 0;
             while (i < 6) {
-                if (12 < ((long *)g_race_hud_slot_timers)[i] &&
-                    *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x5d4) < 20) {
+                if (12 < ((int32_t *)g_race_hud_slot_timers)[i] &&
+                    *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) < 20) {
                     local.car_map[0] =
-                        (*(long *)((unsigned char *)(unsigned long)g_race_participant_base + 0x34) -
-                         *(long *)((unsigned char *)(unsigned long)g_race_participant_base + 0x2c)) / 2 +
-                        *(long *)((unsigned char *)(unsigned long)g_race_participant_base + 0x2c);
-                    g_race_hud_slot_x[i] = (long)(
+                        (*(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 0x34) -
+                         *(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 0x2c)) / 2 +
+                        *(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 0x2c);
+                    g_race_hud_slot_x[i] = (int32_t)(
                         (ft_math_draw_random_unit() * 90.0 - 45.0) *
                         g_race_sprite_scale + (double)local.car_map[0]);
 
                     local.car_map[0] =
-                        (*(long *)((unsigned char *)(unsigned long)g_race_participant_base + 0x38) -
-                         *(long *)((unsigned char *)(unsigned long)g_race_participant_base + 0x30)) / 2;
-                    g_race_hud_slot_y[i] = (long)(
+                        (*(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 0x38) -
+                         *(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 0x30)) / 2;
+                    g_race_hud_slot_y[i] = (int32_t)(
                         (ft_math_draw_random_unit() * 90.0 - 45.0) *
                         g_race_sprite_scale + (double)local.car_map[0]);
 
-                    if (((long *)g_race_hud_slot_timers)[i] >= 100)
-                        ((long *)g_race_hud_slot_timers)[i] =
-                            (long)(ft_math_draw_random_unit() * 12.0);
+                    if (((int32_t *)g_race_hud_slot_timers)[i] >= 100)
+                        ((int32_t *)g_race_hud_slot_timers)[i] =
+                            (int32_t)(ft_math_draw_random_unit() * 12.0);
                     else
-                        ((long *)g_race_hud_slot_timers)[i] = 0;
+                        ((int32_t *)g_race_hud_slot_timers)[i] = 0;
                 }
 
-                if (13 > ((long *)g_race_hud_slot_timers)[i]) {
+                if (13 > ((int32_t *)g_race_hud_slot_timers)[i]) {
                     g_race_sprite_rotation = 0.0f;
                     local.position_x = g_race_hud_slot_x[i] << 8;
                     g_race_sprite_scale = 0.5f;
@@ -2193,7 +2194,7 @@ long ft_app_update_race_results_presentation(void)
          * path.  The original reuses the preinitialised car_map DWORDs as
          * scratch constants and geometry temporaries. */
         for (i = 0; i < 0x25800; ++i)
-            ((unsigned char *)(unsigned long)g_race_large_work_buffer)[i] = 0;
+            ((unsigned char *)(uint32_t)g_race_large_work_buffer)[i] = 0;
 
         ft_render_configure_software_render_target(g_race_large_work_buffer, 0x140, 0x140, 0x1e0, 8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
@@ -2209,8 +2210,8 @@ long ft_app_update_race_results_presentation(void)
         /* Build a score array and a parallel car-order array. */
         car_index = 0;
         while (car_index < g_sim_active_car_count) {
-            long rank;
-            rank = *(long *)((unsigned char *)(unsigned long)g_car_state_base +
+            int32_t rank;
+            rank = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                 car_index * 0x484c + 0x3a0);
             g_race_result_order[car_index] = car_index;
             g_race_result_scores[car_index] =
@@ -2224,22 +2225,22 @@ long ft_app_update_race_results_presentation(void)
         while (i >= 0) {
             car_index = g_sim_active_car_count;
             if (car_index > 1) {
-                long byte_offset;
+                int32_t byte_offset;
                 byte_offset = 4;
                 --car_index;
                 do {
-                    if (*(long *)((unsigned char *)g_race_result_scores + byte_offset - 4) <
-                        *(long *)((unsigned char *)g_race_result_scores + byte_offset)) {
-                        long score_tmp;
-                        long order_tmp;
-                        order_tmp = *(long *)((unsigned char *)g_race_result_order + byte_offset);
-                        score_tmp = *(long *)((unsigned char *)g_race_result_scores + byte_offset - 4);
-                        *(long *)((unsigned char *)g_race_result_scores + byte_offset - 4) =
-                            *(long *)((unsigned char *)g_race_result_scores + byte_offset);
-                        *(long *)((unsigned char *)g_race_result_scores + byte_offset) = score_tmp;
-                        *(long *)((unsigned char *)g_race_result_order + byte_offset) =
-                            *(long *)((unsigned char *)g_race_result_order + byte_offset - 4);
-                        *(long *)((unsigned char *)g_race_result_order + byte_offset - 4) = order_tmp;
+                    if (*(int32_t *)((unsigned char *)g_race_result_scores + byte_offset - 4) <
+                        *(int32_t *)((unsigned char *)g_race_result_scores + byte_offset)) {
+                        int32_t score_tmp;
+                        int32_t order_tmp;
+                        order_tmp = *(int32_t *)((unsigned char *)g_race_result_order + byte_offset);
+                        score_tmp = *(int32_t *)((unsigned char *)g_race_result_scores + byte_offset - 4);
+                        *(int32_t *)((unsigned char *)g_race_result_scores + byte_offset - 4) =
+                            *(int32_t *)((unsigned char *)g_race_result_scores + byte_offset);
+                        *(int32_t *)((unsigned char *)g_race_result_scores + byte_offset) = score_tmp;
+                        *(int32_t *)((unsigned char *)g_race_result_order + byte_offset) =
+                            *(int32_t *)((unsigned char *)g_race_result_order + byte_offset - 4);
+                        *(int32_t *)((unsigned char *)g_race_result_order + byte_offset - 4) = order_tmp;
                     }
                     byte_offset += 4;
                     --car_index;
@@ -2250,16 +2251,16 @@ long ft_app_update_race_results_presentation(void)
 
         /* Height-derived anchors are stored in the same scratch DWORDs used
          * by the original FPO frame. */
-        local.center_y = (*(long *)(unsigned char *)&g_frame_height) / 2;
-        *(long *)&local.swap_name[4] = (*(long *)(unsigned char *)&g_frame_height) / 8;
+        local.center_y = (*(int32_t *)(unsigned char *)&g_frame_height) / 2;
+        *(int32_t *)&local.swap_name[4] = (*(int32_t *)(unsigned char *)&g_frame_height) / 8;
 
         /* Choose which of cars 0/1 is displayed first from their current
          * score contribution; the other one is displayed second. */
         {
-            long rank0;
-            long rank1;
-            rank0 = *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x3a0);
-            rank1 = *(long *)((unsigned char *)(unsigned long)g_car_state_base + 0x484c + 0x3a0);
+            int32_t rank0;
+            int32_t rank1;
+            rank0 = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x3a0);
+            rank1 = *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x484c + 0x3a0);
             if (g_race_points_by_place[rank0 - 1] + g_race_track_scores[0] >=
                 g_race_points_by_place[rank1 - 1] + g_race_track_scores[1]) {
                 car_index = 0;
@@ -2273,9 +2274,9 @@ long ft_app_update_race_results_presentation(void)
         /* Original code contains two physical copies of this presentation
          * path; keep them separate to preserve branch/scheduling. */
         {
-            long display_car;
-            long participant_offset;
-            long text_width;
+            int32_t display_car;
+            int32_t participant_offset;
+            int32_t text_width;
             int y_anchor;
 
             display_car = car_index;
@@ -2286,7 +2287,7 @@ long ft_app_update_race_results_presentation(void)
             else if (g_race_result_order[4] == display_car) order_pos = 4;
             else if (g_race_result_order[5] == display_car) order_pos = 5;
 
-            y_anchor = local.center_y - *(long *)&local.swap_name[4];
+            y_anchor = local.center_y - *(int32_t *)&local.swap_name[4];
             local.position_x = 0x2800;
             local.position_y = (y_anchor - 13) << 8;
             g_race_sprite_scale = (g_graphics_mode_selection == 0) ? 0.5f : 1.0f;
@@ -2308,13 +2309,13 @@ long ft_app_update_race_results_presentation(void)
 
             participant_offset = display_car * 0x4c;
             sprintf(local.message, "%s",
-                (char *)(unsigned long)g_race_participant_base + participant_offset + 0x3c);
+                (char *)(uint32_t)g_race_participant_base + participant_offset + 0x3c);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
             ft_render_lft_text(local.message, g_app_system_font_handles[1], 135, y_anchor - 11);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
 
             sprintf(local.message, g_app_points_format_by_language,
-                g_race_points_by_place[*(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                g_race_points_by_place[*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                     display_car * 0x484c + 0x3a0) - 1] + g_race_track_scores[display_car]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
             ft_gfx_append_region_node(175, 0, text_width, y_anchor - 23, 0);
@@ -2328,8 +2329,8 @@ long ft_app_update_race_results_presentation(void)
 
         {
             int display_car;
-            long participant_offset;
-            long text_width;
+            int32_t participant_offset;
+            int32_t text_width;
 
             display_car = other_car;
             if (g_race_result_order[0] == display_car) order_pos = 0;
@@ -2340,7 +2341,7 @@ long ft_app_update_race_results_presentation(void)
             else if (g_race_result_order[5] == display_car) order_pos = 5;
 
             local.position_x = 0x2800;
-            local.position_y = (local.center_y + *(long *)&local.swap_name[4] + 25) << 8;
+            local.position_y = (local.center_y + *(int32_t *)&local.swap_name[4] + 25) << 8;
             g_race_sprite_scale = (g_graphics_mode_selection == 0) ? 0.5f : 1.0f;
             g_race_sprite_rotation = 0.0f;
             if (order_pos < 3) {
@@ -2349,51 +2350,51 @@ long ft_app_update_race_results_presentation(void)
                     &local.position_x, &g_race_sprite_scale);
             }
             local.position_x = 0x4600;
-            local.position_y = (local.center_y + *(long *)&local.swap_name[4] + 15) << 8;
+            local.position_y = (local.center_y + *(int32_t *)&local.swap_name[4] + 15) << 8;
             ft_render_draw_software_resource(
                 g_race_resource_handles[order_pos + 69], &local.position_x, 0);
 
-            ft_gfx_append_region_node(100, 0, 45, local.center_y + *(long *)&local.swap_name[4] + 7, 0);
+            ft_gfx_append_region_node(100, 0, 45, local.center_y + *(int32_t *)&local.swap_name[4] + 7, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
             ft_gfx_reset_region_node_chain();
 
             participant_offset = 0x4c * display_car;
             sprintf(local.message, "%s",
-                (char *)(unsigned long)g_race_participant_base + participant_offset + 0x3c);
+                (char *)(uint32_t)g_race_participant_base + participant_offset + 0x3c);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
-            ft_render_lft_text(local.message, g_app_system_font_handles[1], 135, local.center_y + *(long *)&local.swap_name[4] + 19);
+            ft_render_lft_text(local.message, g_app_system_font_handles[1], 135, local.center_y + *(int32_t *)&local.swap_name[4] + 19);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
 
             sprintf(local.message, g_app_points_format_by_language,
-                g_race_track_scores[display_car] + g_race_points_by_place[*(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                g_race_track_scores[display_car] + g_race_points_by_place[*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                     display_car * 0x484c + 0x3a0) - 1]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
-            ft_gfx_append_region_node(175, 0, text_width, local.center_y + *(long *)&local.swap_name[4] + 7, 0);
+            ft_gfx_append_region_node(175, 0, text_width, local.center_y + *(int32_t *)&local.swap_name[4] + 7, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
             ft_gfx_reset_region_node_chain();
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
             ft_render_lft_text(local.message, g_app_system_font_handles[1],
-                188 + text_width / 2, local.center_y + *(long *)&local.swap_name[4] + 19);
+                188 + text_width / 2, local.center_y + *(int32_t *)&local.swap_name[4] + 19);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
         }
 
-        ft_render_configure_software_render_target(g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width),
-            (*(long *)(unsigned char *)&g_frame_width), (*(long *)(unsigned char *)&g_frame_height), 8);
+        ft_render_configure_software_render_target(g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width),
+            (*(int32_t *)(unsigned char *)&g_frame_width), (*(int32_t *)(unsigned char *)&g_frame_height), 8);
         g_render_active_color_lookup_table = g_race_color_blend_table;
         ft_gfx_composite_indexed_rect_with_lookup(
-            g_race_large_work_buffer, 0, 0, 0x140, (*(long *)(unsigned char *)&g_frame_height),
-            g_frame_buffer, (*(long *)(unsigned char *)&g_frame_width) / 2 - 0xa0, 0,
-            g_race_color_blend_table, 0x140, (*(long *)(unsigned char *)&g_frame_width));
+            g_race_large_work_buffer, 0, 0, 0x140, (*(int32_t *)(unsigned char *)&g_frame_height),
+            g_frame_buffer, (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 0xa0, 0,
+            g_race_color_blend_table, 0x140, (*(int32_t *)(unsigned char *)&g_frame_width));
 
         if (g_graphics_mode_selection == 0) {
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[6]) = 1;
             ft_render_lft_text(FT_RESULTS_LOCALIZED50(g_app_press_return_to_continue_text[0]), g_app_system_font_handles[6],
-                160, (*(long *)(unsigned char *)&g_frame_height) - 10);
+                160, (*(int32_t *)(unsigned char *)&g_frame_height) - 10);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[6]) = 0;
         } else {
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 1;
             ft_render_lft_text(FT_RESULTS_LOCALIZED50(g_app_press_return_to_continue_text[0]), g_app_system_font_handles[7],
-                (*(long *)(unsigned char *)&g_frame_width) / 2, (*(long *)(unsigned char *)&g_frame_height) - 16);
+                (*(int32_t *)(unsigned char *)&g_frame_width) / 2, (*(int32_t *)(unsigned char *)&g_frame_height) - 16);
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[7]) = 0;
         }
     }
@@ -2418,7 +2419,7 @@ long ft_app_update_race_results_presentation(void)
             /* Locate the car whose race-order field is row+1. */
             local.car_map[0] = 0;
             while (local.car_map[0] < g_sim_active_car_count) {
-                if (*(long *)((unsigned char *)(unsigned long)g_car_state_base +
+                if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base +
                         local.car_map[0] * 0x484c + 0x3a0) - car_index == 1)
                     break;
                 ++local.car_map[0];
@@ -2440,11 +2441,11 @@ long ft_app_update_race_results_presentation(void)
                             g_race_result_reveal_width,
                             frame_pad,
                             g_frame_buffer,
-                            (*(long *)(unsigned char *)&g_frame_width) / 2 - 160,
+                            (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 160,
                             tail_y,
                             g_race_color_blend_table,
                             320,
-                            (*(long *)(unsigned char *)&g_frame_width));
+                            (*(int32_t *)(unsigned char *)&g_frame_width));
                     } else if (g_race_result_reveal_row > car_index) {
                         if (g_race_results_screen_step == 1) {
                             if ((car_index & 1) == 0) {
@@ -2452,22 +2453,22 @@ long ft_app_update_race_results_presentation(void)
                                     g_race_large_work_buffer, 0,
                                     frame_pad - 54, 50,
                                     frame_pad, g_frame_buffer,
-                                    (*(long *)(unsigned char *)&g_frame_width) / 2 - 160, tail_y,
-                                    g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                                    (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 160, tail_y,
+                                    g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                             } else {
                                 ft_gfx_composite_indexed_rect_with_lookup(
                                     g_race_large_work_buffer, 270,
                                     frame_pad - 54, 320,
                                     frame_pad, g_frame_buffer,
-                                    (*(long *)(unsigned char *)&g_frame_width) / 2 + 110, tail_y,
-                                    g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                                    (*(int32_t *)(unsigned char *)&g_frame_width) / 2 + 110, tail_y,
+                                    g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                             }
                             ft_gfx_composite_indexed_rect_with_lookup(
                                 g_race_large_work_buffer, 50,
                                 frame_pad - 39, 270,
                                 frame_pad - 15, g_frame_buffer,
-                                (*(long *)(unsigned char *)&g_frame_width) / 2 - 110, tail_y + 15,
-                                g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 110, tail_y + 15,
+                                g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                         } else if (3 == g_race_results_screen_step ||
                                    g_race_results_screen_step == 5) {
                             if ((car_index & 1) == 0) {
@@ -2475,22 +2476,22 @@ long ft_app_update_race_results_presentation(void)
                                     g_race_large_work_buffer, 30,
                                     frame_pad - 54, 80,
                                     frame_pad, g_frame_buffer,
-                                    (*(long *)(unsigned char *)&g_frame_width) / 2 - 130, tail_y,
-                                    g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                                    (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 130, tail_y,
+                                    g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                             } else {
                                 ft_gfx_composite_indexed_rect_with_lookup(
                                     g_race_large_work_buffer, 237,
                                     frame_pad - 54, 290,
                                     frame_pad, g_frame_buffer,
-                                    (*(long *)(unsigned char *)&g_frame_width) / 2 + 77, tail_y,
-                                    g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                                    (*(int32_t *)(unsigned char *)&g_frame_width) / 2 + 77, tail_y,
+                                    g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                             }
                             ft_gfx_composite_indexed_rect_with_lookup(
                                 g_race_large_work_buffer, 80,
                                 frame_pad - 39, 237,
                                 frame_pad - 15, g_frame_buffer,
-                                (*(long *)(unsigned char *)&g_frame_width) / 2 - 80, tail_y + 15,
-                                g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 80, tail_y + 15,
+                                g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                         }
                     }
                 } else {
@@ -2500,30 +2501,30 @@ long ft_app_update_race_results_presentation(void)
                             frame_pad - 54,
                             g_race_result_reveal_width,
                             frame_pad, g_frame_buffer,
-                            (*(long *)(unsigned char *)&g_frame_width) / 2 - 160, tail_y,
-                            g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                            (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 160, tail_y,
+                            g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                     } else if (g_race_result_reveal_row < car_index) {
                         if ((car_index & 1) == 0) {
                             ft_gfx_composite_indexed_rect_with_lookup(
                                 g_race_large_work_buffer, 55,
                                 frame_pad - 54, 115,
                                 frame_pad, g_frame_buffer,
-                                (*(long *)(unsigned char *)&g_frame_width) / 2 - 105, tail_y,
-                                g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 105, tail_y,
+                                g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                         } else {
                             ft_gfx_composite_indexed_rect_with_lookup(
                                 g_race_large_work_buffer, 205,
                                 frame_pad - 54, 265,
                                 frame_pad, g_frame_buffer,
-                                (*(long *)(unsigned char *)&g_frame_width) / 2 + 45, tail_y,
-                                g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                                (*(int32_t *)(unsigned char *)&g_frame_width) / 2 + 45, tail_y,
+                                g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                         }
                         ft_gfx_composite_indexed_rect_with_lookup(
                             g_race_large_work_buffer, 105,
                             frame_pad - 39, 215,
                             frame_pad - 15, g_frame_buffer,
-                            (*(long *)(unsigned char *)&g_frame_width) / 2 - 55, tail_y + 15,
-                            g_race_color_blend_table, 320, (*(long *)(unsigned char *)&g_frame_width));
+                            (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 55, tail_y + 15,
+                            g_race_color_blend_table, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
                     }
                 }
             }
@@ -2543,9 +2544,9 @@ long ft_app_update_race_results_presentation(void)
     g_software_render_parameters.workspace_a = g_frame_buffer;
     g_software_render_parameters.workspace_b = g_frame_buffer;
     g_software_render_parameters.viewport_left = 0;
-    g_software_render_parameters.viewport_right = (*(long *)(unsigned char *)&g_frame_width) - 1;
+    g_software_render_parameters.viewport_right = (*(int32_t *)(unsigned char *)&g_frame_width) - 1;
     g_software_render_parameters.viewport_top = 0;
-    g_software_render_parameters.viewport_bottom = (*(long *)(unsigned char *)&g_frame_height) - 1;
+    g_software_render_parameters.viewport_bottom = (*(int32_t *)(unsigned char *)&g_frame_height) - 1;
 
 }
 

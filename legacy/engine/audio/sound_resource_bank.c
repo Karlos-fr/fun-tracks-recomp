@@ -32,7 +32,7 @@ FtAddress32 g_sound_resource_bank_table_anchor[8];
  * Parameters: divisor: unsigned divisor; zero traps in the original, one returns zero.
  * Returns: low 32 bits of the quotient.
  */
-unsigned long ft_audio_compute_unsigned_q32_reciprocal(unsigned long divisor)
+uint32_t ft_audio_compute_unsigned_q32_reciprocal(uint32_t divisor)
 {
     /* Recomp (étape 8.1) : calcul en C (game/math/fixed_point.c). */
     return ft_math_q32_reciprocal(divisor);
@@ -47,7 +47,7 @@ unsigned long ft_audio_compute_unsigned_q32_reciprocal(unsigned long divisor)
  */
 FtAddress32 ft_audio_initialize_sound_resource_bank_table(void)
 {
-    long index;
+    int32_t index;
 
     for (index = 0; index < 8; ++index) {
         g_sound_resource_bank_table_anchor[index] = 0;
@@ -62,9 +62,9 @@ FtAddress32 ft_audio_initialize_sound_resource_bank_table(void)
  * Parameters: none.
  * Returns: one.
  */
-long ft_audio_release_all_sound_resource_banks(void)
+int32_t ft_audio_release_all_sound_resource_banks(void)
 {
-    long bank_index;
+    int32_t bank_index;
 
     for (bank_index = 0; bank_index < 8; ++bank_index) {
         if (g_sound_resource_bank_table_anchor[bank_index] != 0) {
@@ -81,17 +81,17 @@ long ft_audio_release_all_sound_resource_banks(void)
  * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
  * Returns: one on success, zero on an observed failure path.
  */
-long ft_audio_load_gf1_patch_sound_resource(
+int32_t ft_audio_load_gf1_patch_sound_resource(
     const char *file_name,
-    long bank_index,
-    long block_index,
-    long allocation_index)
+    int32_t bank_index,
+    int32_t block_index,
+    int32_t allocation_index)
 {
     char expected_signature[12];
     FtGf1PatchSampleHeader header;
     FtSoundSampleBuffer *sample;
     FILE *stream;
-    long data_byte_count;
+    int32_t data_byte_count;
 
     memcpy(expected_signature, "GF1PATCH110", sizeof(expected_signature));
     stream = fopen(file_name, "rb");
@@ -108,13 +108,13 @@ long ft_audio_load_gf1_patch_sound_resource(
         return 0;
     }
     data_byte_count = header.data_byte_count;
-    sample = ft_audio_allocate_sound_sample_buffer((unsigned long)data_byte_count);
+    sample = ft_audio_allocate_sound_sample_buffer((uint32_t)data_byte_count);
     if (sample == 0) {
         (void)fclose(stream);
         return 0;
     }
 
-    if (data_byte_count != (long)fread(sample->samples, 1, (unsigned long)data_byte_count, stream)) {
+    if (data_byte_count != (int32_t)fread(sample->samples, 1, (uint32_t)data_byte_count, stream)) {
         (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         (void)fclose(stream);
         return 0;
@@ -156,18 +156,18 @@ long ft_audio_load_gf1_patch_sound_resource(
  * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
  * Returns: one on success, zero on an observed failure path.
  */
-long ft_audio_load_xi_sound_resource(
+int32_t ft_audio_load_xi_sound_resource(
     const char *file_name,
-    long bank_index,
-    long block_index,
-    long allocation_index)
+    int32_t bank_index,
+    int32_t block_index,
+    int32_t allocation_index)
 {
     FtXiSampleHeader header;
     FtSoundSampleBuffer *sample;
     FILE *stream;
-    long data_byte_count;
-    long bytes_read;
-    long index;
+    int32_t data_byte_count;
+    int32_t bytes_read;
+    int32_t index;
 
     stream = fopen(file_name, "rb");
     if (stream == 0) {
@@ -185,7 +185,7 @@ long ft_audio_load_xi_sound_resource(
     }
 
     data_byte_count = header.data_byte_count;
-    sample = ft_audio_allocate_sound_sample_buffer((unsigned long)data_byte_count);
+    sample = ft_audio_allocate_sound_sample_buffer((uint32_t)data_byte_count);
     if (sample == 0) {
         (void)fclose(stream);
         return 0;
@@ -194,7 +194,7 @@ long ft_audio_load_xi_sound_resource(
     bytes_read = fread(
         sample->samples,
         1,
-        (unsigned long)data_byte_count,
+        (uint32_t)data_byte_count,
         stream);
     if (data_byte_count != bytes_read) {
         (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
@@ -266,17 +266,17 @@ long ft_audio_load_xi_sound_resource(
  * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
  * Returns: one on success, zero on an observed failure path.
  */
-long ft_audio_load_raw8_sound_resource(
+int32_t ft_audio_load_raw8_sound_resource(
     const char *file_name,
-    long bank_index,
-    long block_index,
-    long allocation_index)
+    int32_t bank_index,
+    int32_t block_index,
+    int32_t allocation_index)
 {
     FtSoundSampleBuffer *sample;
     FILE *stream;
-    long file_handle;
-    long data_byte_count;
-    long bytes_read;
+    int32_t file_handle;
+    int32_t data_byte_count;
+    int32_t bytes_read;
 
     file_handle = open(file_name, 0x8000);
     if (file_handle == -1) {
@@ -289,7 +289,7 @@ long ft_audio_load_raw8_sound_resource(
         return 0;
     }
 
-    sample = ft_audio_allocate_sound_sample_buffer((unsigned long)data_byte_count);
+    sample = ft_audio_allocate_sound_sample_buffer((uint32_t)data_byte_count);
     if (sample == 0) {
         return 0;
     }
@@ -300,7 +300,7 @@ long ft_audio_load_raw8_sound_resource(
         return 0;
     }
 
-    bytes_read = (long)fread(sample->samples, 1, (unsigned long)data_byte_count, stream);
+    bytes_read = (int32_t)fread(sample->samples, 1, (uint32_t)data_byte_count, stream);
     if (data_byte_count != bytes_read) {
         (void)ft_audio_free_memory_and_return_success((FtAddress32)sample);
         (void)fclose(stream);
@@ -345,22 +345,22 @@ long ft_audio_load_raw8_sound_resource(
  * Parameters: file_name and bank/block/allocation slot indices.
  * Returns: 1 on successful publication, 0 on the observed failure paths.
  */
-long ft_audio_load_wave_sound_resource(const char *file_name,
-    long bank_index, long block_index, long allocation_index)
+int32_t ft_audio_load_wave_sound_resource(const char *file_name,
+    int32_t bank_index, int32_t block_index, int32_t allocation_index)
 {
     FtWaveChunkHeader chunk;
     FtWaveRiffHeader riff;
     FtWaveFormatChunk format;
     FtWaveFactChunk fact;
     FtWaveSamplerChunk sampler;
-    long consumed;
+    int32_t consumed;
     FtSoundSampleBuffer *sample;
-    long data_size;
+    int32_t data_size;
     FILE *stream;
-    long retained_size;
-    long rounded_bits;
-    long *loop_start;
-    long *loop_length;
+    int32_t retained_size;
+    int32_t rounded_bits;
+    int32_t *loop_start;
+    int32_t *loop_length;
 
     /* data_size is only assigned by the data chunk (no sample without it). */
     consumed = 0;
@@ -380,7 +380,7 @@ long ft_audio_load_wave_sound_resource(const char *file_name,
     while (riff.riff_size - 4 > consumed) {
         FT_WAVE_CLOSE_IF(fread(&chunk, 8, 1, stream) != 1);
         consumed += 8;
-        switch ((long)chunk.id) {
+        switch ((int32_t)chunk.id) {
         default:
             FT_WAVE_CLOSE_IF(fseek(stream, chunk.size, 1));
             break;
@@ -396,7 +396,7 @@ long ft_audio_load_wave_sound_resource(const char *file_name,
             /* Allocation failure has no fclose in the original. */
             if (!sample) return 0;
             FT_WAVE_FREE_CLOSE_IF(fread(sample->samples, 1, data_size, stream) !=
-                                  (unsigned long)data_size);
+                                  (uint32_t)data_size);
             break;
         case FT_SMPL_ID:
             sampler.header.id = chunk.id;
@@ -469,10 +469,10 @@ invalid_riff:
  * Parameters: bank_index: bank from 0 to 7.
  * Returns: one if a bank was released, otherwise zero.
  */
-long ft_audio_release_sound_resource_bank(long bank_index)
+int32_t ft_audio_release_sound_resource_bank(int32_t bank_index)
 {
     FtAddress32 *bank_slot;
-    long remaining;
+    int32_t remaining;
     FtAddress32 *block;
     FtAddress32 *bank;
 
@@ -507,9 +507,9 @@ long ft_audio_release_sound_resource_bank(long bank_index)
  * Parameters: bank_index: 0 to 7; block_index: 0 to 127.
  * Returns: one if released, otherwise zero.
  */
-long ft_audio_release_sound_resource_block_by_index(
-    long bank_index,
-    long block_index)
+int32_t ft_audio_release_sound_resource_block_by_index(
+    int32_t bank_index,
+    int32_t block_index)
 {
     FtAddress32 *block_slot;
     FtAddress32 bank;
@@ -543,10 +543,10 @@ long ft_audio_release_sound_resource_block_by_index(
  * Parameters: bank_index: 0 to 7; block_index: 0 to 127; allocation_index: 0 to 15.
  * Returns: one if released, otherwise zero.
  */
-long ft_audio_release_sound_resource_allocation_by_index(
-    long bank_index,
-    long block_index,
-    long allocation_index)
+int32_t ft_audio_release_sound_resource_allocation_by_index(
+    int32_t bank_index,
+    int32_t block_index,
+    int32_t allocation_index)
 {
     FtAddress32 *allocation_slot;
     FtAddress32 block;
@@ -586,22 +586,22 @@ long ft_audio_release_sound_resource_allocation_by_index(
  * Returns: zero for invalid indices or a failed loader; otherwise one, including an
  * empty/failed directory search. Loader failure returns without closing.
  */
-long ft_audio_load_sound_resource_directory_slot(
+int32_t ft_audio_load_sound_resource_directory_slot(
     const char *directory_path,
-    long bank_index,
-    long resource_index)
+    int32_t bank_index,
+    int32_t resource_index)
 {
     char wildcard_suffix[5];
     char extension[20];
     char path[256];
     struct _finddata_t find_data;
-    long search_handle;
-    long find_status;
-    long allocation_index;
-    long name_index;
-    long dot_index;
-    long bank;
-    long path_length;
+    int32_t search_handle;
+    int32_t find_status;
+    int32_t allocation_index;
+    int32_t name_index;
+    int32_t dot_index;
+    int32_t bank;
+    int32_t path_length;
 
 
     memcpy(wildcard_suffix, "\\*.*", 5);
@@ -693,18 +693,18 @@ long ft_audio_load_sound_resource_directory_slot(
  * Returns: zero for an invalid bank, otherwise one, including failed/empty searches.
  * Individual directory loader return values are ignored, as in the original.
  */
-long ft_audio_load_sound_resource_bank_directory(
+int32_t ft_audio_load_sound_resource_bank_directory(
     const char *base_path,
-    long bank_index)
+    int32_t bank_index)
 {
     char wildcard_suffix[5];
     char path[256];
     struct _finddata_t find_data;
-    long search_handle;
-    long find_status;
-    long name_index;
-    long resource_index;
-    long path_length;
+    int32_t search_handle;
+    int32_t find_status;
+    int32_t name_index;
+    int32_t resource_index;
+    int32_t path_length;
 
     memcpy(wildcard_suffix, "\\*.*", 5);
     if (bank_index < 0 || bank_index > 7)
@@ -767,9 +767,9 @@ long ft_audio_load_sound_resource_bank_directory(
  * Returns: allocation address, or zero for an absent parent.
  */
 FtAddress32 ft_audio_resolve_sound_resource(
-    unsigned long bank_index,
-    unsigned long block_index,
-    unsigned long resource_index)
+    uint32_t bank_index,
+    uint32_t block_index,
+    uint32_t resource_index)
 {
     FtAddress32 bank;
     FtAddress32 block;
@@ -794,7 +794,7 @@ FtAddress32 ft_audio_resolve_sound_resource(
  * Parameters: data_size: requested PCM byte count.
  * Returns: descriptor; original immediately dereferences the allocation result.
  */
-FtSoundSampleBuffer *ft_audio_allocate_sound_sample_buffer(unsigned long data_size)
+FtSoundSampleBuffer *ft_audio_allocate_sound_sample_buffer(uint32_t data_size)
 {
     FtSoundSampleBuffer *sample;
 
@@ -813,10 +813,10 @@ FtSoundSampleBuffer *ft_audio_allocate_sound_sample_buffer(unsigned long data_si
  * allocation is the new 32-bit allocation address. Returns: 1, or 0 if a
  * parent-table allocation fails.
  */
-long ft_audio_store_sound_resource_allocation(
-    long bank_index,
-    long block_index,
-    long allocation_index,
+int32_t ft_audio_store_sound_resource_allocation(
+    int32_t bank_index,
+    int32_t block_index,
+    int32_t allocation_index,
     FtAddress32 allocation)
 {
     FtAddress32 *slot;
@@ -852,10 +852,10 @@ long ft_audio_store_sound_resource_allocation(
  * Parameters: bank_index: valid bank index supplied by caller.
  * Returns: one on success, zero on allocation failure.
  */
-long ft_audio_reset_sound_resource_bank(long bank_index)
+int32_t ft_audio_reset_sound_resource_bank(int32_t bank_index)
 {
     FtAddress32 **bank_slot;
-    long remaining;
+    int32_t remaining;
     FtAddress32 *block;
 
     bank_slot = (FtAddress32 **)g_sound_resource_bank_table_anchor + bank_index;
@@ -891,12 +891,12 @@ long ft_audio_reset_sound_resource_bank(long bank_index)
  * Parameters: first_index: valid bank; second_index: valid block index.
  * Returns: one on success, zero on allocation failure.
  */
-long ft_audio_reset_sound_resource_block(long first_index, long second_index)
+int32_t ft_audio_reset_sound_resource_block(int32_t first_index, int32_t second_index)
 {
     void **parent;
     void * block;
     void **slot;
-    long count;
+    int32_t count;
     void **entry;
 
     slot = (void **)&g_sound_resource_bank_table_anchor[first_index];
@@ -941,10 +941,10 @@ long ft_audio_reset_sound_resource_block(long first_index, long second_index)
  * Parameters: block: address of a populated allocation table.
  * Returns: one.
  */
-long ft_audio_release_sound_resource_block(FtAddress32 block)
+int32_t ft_audio_release_sound_resource_block(FtAddress32 block)
 {
     FtAddress32 *block_start;
-    long remaining;
+    int32_t remaining;
     FtAddress32 *allocation;
 
     block_start = (FtAddress32 *)block;
@@ -968,7 +968,7 @@ long ft_audio_release_sound_resource_block(FtAddress32 block)
  * Parameters: allocation: allocation address accepted by free.
  * Returns: one.
  */
-long ft_audio_free_memory_and_return_success(FtAddress32 allocation)
+int32_t ft_audio_free_memory_and_return_success(FtAddress32 allocation)
 {
     free((void *)allocation);
     return 1;
@@ -981,13 +981,13 @@ long ft_audio_free_memory_and_return_success(FtAddress32 allocation)
  * Parameters: buffer: descriptor and writable PCM storage.
  * Returns: one for supported bit depth, otherwise zero.
  */
-long ft_audio_toggle_pcm_sample_sign_bits(FtSoundSampleBuffer *buffer)
+int32_t ft_audio_toggle_pcm_sample_sign_bits(FtSoundSampleBuffer *buffer)
 {
     switch (buffer->bits_per_sample) {
     case 8:
     {
         unsigned char *samples;
-        long index;
+        int32_t index;
 
         samples = (unsigned char *)buffer->samples;
         index = 0;
@@ -1003,7 +1003,7 @@ long ft_audio_toggle_pcm_sample_sign_bits(FtSoundSampleBuffer *buffer)
     case 16:
     {
         short *sample;
-        long index;
+        int32_t index;
 
         sample = (short *)buffer->samples;
         index = 0;
@@ -1031,24 +1031,24 @@ success:
  * Returns: one; writes reciprocal, magnitude bit count and 64-byte table.
  * Original divides by block_size; preserve its caller constraint (nonzero).
  */
-long ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample)
+int32_t ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample)
 {
-    long block_magnitudes[64];
-    long block_size;
-    long block_index;
-    long sample_index;
-    long difference;
-    long magnitude_sum;
-    long maximum_magnitude;
-    long magnitude_shift;
+    int32_t block_magnitudes[64];
+    int32_t block_size;
+    int32_t block_index;
+    int32_t sample_index;
+    int32_t difference;
+    int32_t magnitude_sum;
+    int32_t maximum_magnitude;
+    int32_t magnitude_shift;
 
     block_size = (sample->sample_count - 1) / 64;
     sample->block_size_q32_reciprocal =
-        ft_audio_compute_unsigned_q32_reciprocal((unsigned long)block_size);
+        ft_audio_compute_unsigned_q32_reciprocal((uint32_t)block_size);
 
     if (sample->bits_per_sample == 8) {
         const char *samples;
-        long *output;
+        int32_t *output;
 
         samples = (const char *)sample->samples;
         output = block_magnitudes;
@@ -1057,8 +1057,8 @@ long ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample)
             if (block_size > 0) {
                 sample_index = block_size;
                 do {
-                    difference = (long)samples[0];
-                    difference -= (long)samples[1];
+                    difference = (int32_t)samples[0];
+                    difference -= (int32_t)samples[1];
                 ++samples;
                     magnitude_sum += difference < 0 ? -difference : difference;
                 } while (--sample_index != 0);
@@ -1069,7 +1069,7 @@ long ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample)
         } while (output < block_magnitudes + 64);
     } else {
         const short *samples;
-        long *output;
+        int32_t *output;
 
         samples = (const short *)sample->samples;
         output = block_magnitudes;

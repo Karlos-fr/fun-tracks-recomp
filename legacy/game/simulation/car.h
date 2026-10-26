@@ -26,26 +26,26 @@
  * normal[] la position de l'objet, que les lecteurs utilisent pourtant comme une normale.
  */
 typedef struct FtSimTrackContact {
-    long surface_code;   /**< Code de surface du triangle (mot haut de sa face) ; -1 : aucun. */
-    long normal[3];      /**< Normale (x, y, z) non normée ; normal[1] sert de diviseur. */
-    long vertices[3][3]; /**< Les trois sommets (x, y, z) dans le monde. */
-    long object_id;      /**< Premier mot de l'objet de piste. */
-    long track_segment;  /**< Segment de piste de l'objet ; 10000 : aucun. */
-    long object_kind;    /**< Genre de l'objet : moins de 100 piste, 300 à 349 objet spécial. */
+    int32_t surface_code;   /**< Code de surface du triangle (mot haut de sa face) ; -1 : aucun. */
+    int32_t normal[3];      /**< Normale (x, y, z) non normée ; normal[1] sert de diviseur. */
+    int32_t vertices[3][3]; /**< Les trois sommets (x, y, z) dans le monde. */
+    int32_t object_id;      /**< Premier mot de l'objet de piste. */
+    int32_t track_segment;  /**< Segment de piste de l'objet ; 10000 : aucun. */
+    int32_t object_kind;    /**< Genre de l'objet : moins de 100 piste, 300 à 349 objet spécial. */
 } FtSimTrackContact;
 
 /** Un objet placé sur le circuit (fichier de placement du niveau ou des voitures), 20 octets. */
 typedef struct FtSimPlacement {
-    long mesh_index;   /**< +0x00, Index du maillage dans les données de maillage chargées. */
-    long kind;         /**< +0x04, Genre de l'objet (piste, objet animé 150 à 199, son 400 à 499...). */
-    long x;            /**< +0x08, Position, à décaler de 25600 pour le monde. */
-    long y;            /**< +0x0C, Hauteur, mesurée vers le bas. */
-    long z;            /**< +0x10, Position, à décaler de 25600 pour le monde. */
+    int32_t mesh_index;   /**< +0x00, Index du maillage dans les données de maillage chargées. */
+    int32_t kind;         /**< +0x04, Genre de l'objet (piste, objet animé 150 à 199, son 400 à 499...). */
+    int32_t x;            /**< +0x08, Position, à décaler de 25600 pour le monde. */
+    int32_t y;            /**< +0x0C, Hauteur, mesurée vers le bas. */
+    int32_t z;            /**< +0x10, Position, à décaler de 25600 pour le monde. */
 } FtSimPlacement;
 
 /** Table de placement : nombre d'objets puis les objets. */
 typedef struct FtSimPlacementTable {
-    long count;
+    int32_t count;
     FtSimPlacement records[1]; /**< count enregistrements en réalité. */
 } FtSimPlacementTable;
 
@@ -57,9 +57,9 @@ typedef struct FtSimPlacementTable {
  * du circuit ; un par segment (g_sim_track_segment_count segments).
  */
 typedef struct FtSimTrackSegment {
-    long forward_placement;      /**< +0x00, Objet de piste du sens normal (index de placement). */
+    int32_t forward_placement;      /**< +0x00, Objet de piste du sens normal (index de placement). */
     double forward_heading_rad;  /**< +0x04, Direction de la route dans le sens normal (+ pi/2). */
-    long reverse_placement;      /**< +0x0C, Objet de piste du sens inverse ; égal au précédent sur une route sans voies séparées. */
+    int32_t reverse_placement;      /**< +0x0C, Objet de piste du sens inverse ; égal au précédent sur une route sans voies séparées. */
     double reverse_heading_rad;  /**< +0x10, Direction de la route dans le sens inverse (+ pi/2). */
 } FtSimTrackSegment;
 
@@ -77,6 +77,22 @@ typedef struct FtSimTrackCamera {
     float pitch_rad; /**< Inclinaison. */
     float yaw_rad;   /**< Cap. */
 } FtSimTrackCamera;
+
+#pragma pack(push, 2)
+/** Image enregistrée du fantôme (14 octets). */
+typedef struct FtGhostCarFrame {
+    int16_t position_x; /**< Position - 25600. */
+    int16_t position_y; /**< Hauteur, + 5000 pendant une remise en piste après une sortie. */
+    int16_t position_z; /**< Position - 25600. */
+    int16_t angle_x;    /**< Roulis en radians x 1024. */
+    int16_t angle_y;    /**< Cap en radians x 1024. */
+    int16_t angle_z;    /**< Tangage en radians x 1024. */
+    int16_t state;      /**< Progression : tours x (segments + 10) + segment. */
+} FtGhostCarFrame;
+#pragma pack(pop)
+
+/** Taille d'un enregistrement de voiture (FtSimCar) dans l'original. */
+enum { FT_CAR_STATE_STRIDE = 0x484C };
 
 /** Une voiture de la course : enregistrement d'origine de 0x484C octets. */
 typedef struct FtSimCar {
@@ -121,127 +137,127 @@ typedef struct FtSimCar {
     double airborne_pitch_rate_rad;                  /**< +0x0130, En l'air, pas de tangage ajouté tant qu'il reste sous pi/4 (0,01). */
     uint8_t unidentified_after_airborne_pitch_rate_rad[16]; /**< +0x0138, Jamais lu ni écrit par le code connu. */
     double grip;                                     /**< +0x0148, Adhérence : moyenne des poids des quatre surfaces sous les coins (0,4 au départ). */
-    long wheel_surface_codes[4];                     /**< +0x0150, Code de surface sous chaque coin (-1 : rien ; <30 : sol roulable). */
-    long previous_wheel_surface_codes[4];            /**< +0x0160, wheel_surface_codes du pas précédent. */
+    int32_t wheel_surface_codes[4];                     /**< +0x0150, Code de surface sous chaque coin (-1 : rien ; <30 : sol roulable). */
+    int32_t previous_wheel_surface_codes[4];            /**< +0x0160, wheel_surface_codes du pas précédent. */
     FtSimTrackContact wheel_contacts[4];             /**< +0x0170, Dernier triangle de piste trouvé sous chaque coin. */
-    long is_airborne;                                /**< +0x0270, 1 en l'air (saut, chute), 0 au sol. */
-    long is_on_upper_level;                          /**< +0x0274, 1 sur une surface de code 10 à 19 (niveau supérieur, pont) ; élargit la recherche du sol. */
-    long landing_frames;                             /**< +0x0278, Pas depuis l'atterrissage (1 à 4, son au premier), 0 sinon. */
-    long gear;                                       /**< +0x027C, Rapport engagé : 0 marche arrière, 1 et 2 marche avant. */
+    int32_t is_airborne;                                /**< +0x0270, 1 en l'air (saut, chute), 0 au sol. */
+    int32_t is_on_upper_level;                          /**< +0x0274, 1 sur une surface de code 10 à 19 (niveau supérieur, pont) ; élargit la recherche du sol. */
+    int32_t landing_frames;                             /**< +0x0278, Pas depuis l'atterrissage (1 à 4, son au premier), 0 sinon. */
+    int32_t gear;                                       /**< +0x027C, Rapport engagé : 0 marche arrière, 1 et 2 marche avant. */
     double gear_display;                             /**< +0x0280, Position de l'aiguille du rapport au tableau de bord (5 x rapport - 5, lissée). */
     double engine_rpm_percent;                       /**< +0x0288, Régime moteur affiché et entendu, 0 à 100. */
     double unused_cleared_at_start_a;                /**< +0x0290, 0 au départ, jamais lu par le code connu. */
-    long is_rear_skidding;                           /**< +0x0298, 1 tant que l'arrière dérape (trace et son de dérapage). */
-    long is_front_skidding;                          /**< +0x029C, 1 tant que l'avant dérape. */
-    long rear_skid_end_x[4];                         /**< +0x02A0, Bord de la dernière trace arrière : X des quatre coins. */
-    long rear_skid_end_y;                            /**< +0x02B0, Hauteur de la dernière trace arrière. */
-    long rear_skid_end_z[4];                         /**< +0x02B4, Bord de la dernière trace arrière : Z des quatre coins. */
-    long rear_skid_last_x;                           /**< +0x02C4, Point arrière à la dernière trace posée. */
-    long rear_skid_last_z;                           /**< +0x02C8, Point arrière à la dernière trace posée. */
-    long front_skid_end_x[4];                        /**< +0x02CC, Bord de la dernière trace avant : X des quatre coins. */
-    long front_skid_end_y;                           /**< +0x02DC, Hauteur de la dernière trace avant. */
-    long front_skid_end_z[4];                        /**< +0x02E0, Bord de la dernière trace avant : Z des quatre coins. */
-    long front_skid_last_x;                          /**< +0x02F0, Point avant à la dernière trace posée. */
-    long front_skid_last_z;                          /**< +0x02F4, Point avant à la dernière trace posée. */
-    long forced_skid_frames;                         /**< +0x02F8, Pas de dérapage forcé restants (patinage, choc), décompté à chaque pas. */
+    int32_t is_rear_skidding;                           /**< +0x0298, 1 tant que l'arrière dérape (trace et son de dérapage). */
+    int32_t is_front_skidding;                          /**< +0x029C, 1 tant que l'avant dérape. */
+    int32_t rear_skid_end_x[4];                         /**< +0x02A0, Bord de la dernière trace arrière : X des quatre coins. */
+    int32_t rear_skid_end_y;                            /**< +0x02B0, Hauteur de la dernière trace arrière. */
+    int32_t rear_skid_end_z[4];                         /**< +0x02B4, Bord de la dernière trace arrière : Z des quatre coins. */
+    int32_t rear_skid_last_x;                           /**< +0x02C4, Point arrière à la dernière trace posée. */
+    int32_t rear_skid_last_z;                           /**< +0x02C8, Point arrière à la dernière trace posée. */
+    int32_t front_skid_end_x[4];                        /**< +0x02CC, Bord de la dernière trace avant : X des quatre coins. */
+    int32_t front_skid_end_y;                           /**< +0x02DC, Hauteur de la dernière trace avant. */
+    int32_t front_skid_end_z[4];                        /**< +0x02E0, Bord de la dernière trace avant : Z des quatre coins. */
+    int32_t front_skid_last_x;                          /**< +0x02F0, Point avant à la dernière trace posée. */
+    int32_t front_skid_last_z;                          /**< +0x02F4, Point avant à la dernière trace posée. */
+    int32_t forced_skid_frames;                         /**< +0x02F8, Pas de dérapage forcé restants (patinage, choc), décompté à chaque pas. */
     double body_corner_x[4];                         /**< +0x02FC, Coins de la caisse dans le repère de la voiture (boîte du maillage x 1,1). */
     double body_corner_z[4];                         /**< +0x031C, Coins de la caisse dans le repère de la voiture. */
-    long weather_effect_frames;                      /**< +0x033C, Pas restants de l'effet météo sur la voiture (6 à l'entrée). */
-    long unused_cleared_at_start_b;                  /**< +0x0340, 0 au départ, jamais lu par le code connu. */
-    long keyboard_steering;                          /**< +0x0344, Braquage demandé au clavier : -100, 0 ou 100. */
-    long unused_cleared_at_restart_a;                /**< +0x0348, Remis à 0 au départ et au redémarrage, jamais lu par le code connu. */
-    long unused_cleared_at_restart_b;                /**< +0x034C, Remis à 0 au départ et au redémarrage, jamais lu par le code connu. */
-    long is_just_recovered;                          /**< +0x0350, 1 juste après une remise en piste : le segment courant est gardé. */
-    long is_recovering_fall;                         /**< +0x0354, Remise en piste après une sortie (objet dynamique de type 3). */
-    long is_recovering_crash;                        /**< +0x0358, Remise en piste de type 7. */
-    long is_recovering_drowned;                      /**< +0x035C, Remise en piste de type 10 (surface de code 304). */
-    long is_surface_sound_playing;                   /**< +0x0360, 1 tant que le son de la surface (jeu d'effets 1) joue. */
-    long track_segment;                              /**< +0x0364, Segment de piste sous la voiture ; négatif dans l'autre sens de parcours. */
-    long previous_track_segment;                     /**< +0x0368, Segment avant le dernier changement. */
-    long track_segment_kind;                         /**< +0x036C, Genre du segment (3 : deux directions à moyenner). */
-    long sampled_track_segment;                      /**< +0x0370, Segment du dernier coin échantillonné, pour le passage de la ligne. */
-    long laps_completed;                             /**< +0x0374, Tours terminés. */
-    long lap_quarter;                                /**< +0x0378, Quart de tour atteint (0 à 3) ; 3 autorise le passage de la ligne. */
+    int32_t weather_effect_frames;                      /**< +0x033C, Pas restants de l'effet météo sur la voiture (6 à l'entrée). */
+    int32_t unused_cleared_at_start_b;                  /**< +0x0340, 0 au départ, jamais lu par le code connu. */
+    int32_t keyboard_steering;                          /**< +0x0344, Braquage demandé au clavier : -100, 0 ou 100. */
+    int32_t unused_cleared_at_restart_a;                /**< +0x0348, Remis à 0 au départ et au redémarrage, jamais lu par le code connu. */
+    int32_t unused_cleared_at_restart_b;                /**< +0x034C, Remis à 0 au départ et au redémarrage, jamais lu par le code connu. */
+    int32_t is_just_recovered;                          /**< +0x0350, 1 juste après une remise en piste : le segment courant est gardé. */
+    int32_t is_recovering_fall;                         /**< +0x0354, Remise en piste après une sortie (objet dynamique de type 3). */
+    int32_t is_recovering_crash;                        /**< +0x0358, Remise en piste de type 7. */
+    int32_t is_recovering_drowned;                      /**< +0x035C, Remise en piste de type 10 (surface de code 304). */
+    int32_t is_surface_sound_playing;                   /**< +0x0360, 1 tant que le son de la surface (jeu d'effets 1) joue. */
+    int32_t track_segment;                              /**< +0x0364, Segment de piste sous la voiture ; négatif dans l'autre sens de parcours. */
+    int32_t previous_track_segment;                     /**< +0x0368, Segment avant le dernier changement. */
+    int32_t track_segment_kind;                         /**< +0x036C, Genre du segment (3 : deux directions à moyenner). */
+    int32_t sampled_track_segment;                      /**< +0x0370, Segment du dernier coin échantillonné, pour le passage de la ligne. */
+    int32_t laps_completed;                             /**< +0x0374, Tours terminés. */
+    int32_t lap_quarter;                                /**< +0x0378, Quart de tour atteint (0 à 3) ; 3 autorise le passage de la ligne. */
     double recovery_start_heading_rad;               /**< +0x037C, Cap au début de la remise en piste. */
     double recovery_start_x;                         /**< +0x0384, Position au début de la remise en piste. */
     double recovery_start_y;                         /**< +0x038C, Position au début de la remise en piste. */
     double recovery_start_z;                         /**< +0x0394, Position au début de la remise en piste. */
-    long race_position;                              /**< +0x039C, Place courante (1 en tête). */
-    long finish_position;                            /**< +0x03A0, Place à l'arrivée, 0 avant. */
+    int32_t race_position;                              /**< +0x039C, Place courante (1 en tête). */
+    int32_t finish_position;                            /**< +0x03A0, Place à l'arrivée, 0 avant. */
     double race_time_s;                              /**< +0x03A4, Temps de course, figé à l'arrivée. */
     double lap_time_s;                               /**< +0x03AC, Temps du tour en cours. */
     double lap_times_s[4];                           /**< +0x03B4, [0] dernier tour, [n] tour n (1 à 3). */
     double lap_start_race_time_s;                    /**< +0x03D4, Temps de course au début du tour en cours. */
     FtAddress32 probe_contact_objects[4][10];        /**< +0x03DC, Par sonde : objets de piste touchés (liste terminée par 0). */
     FtAddress32 probe_contact_faces[4][10];          /**< +0x047C, Par sonde : face touchée de chacun de ces objets. */
-    long engine_overrev_bonus;                       /**< +0x051C, Bonus de couple gagné en restant en haut du régime ; divisé par deux sinon. */
-    long engine_overrev_frames;                      /**< +0x0520, Pas passés en haut du régime depuis le dernier bonus. */
-    long engine_torque_bonus;                        /**< +0x0524, Bonus de couple fixe, ajouté à la courbe. */
-    long has_finished;                               /**< +0x0528, 1 après la ligne d'arrivée du dernier tour. */
-    long turbo_request;                              /**< +0x052C, Demande de turbo : 1 bouton tenu, 2 départ du turbo. */
-    long previous_turbo_request;                     /**< +0x0530, turbo_request du pas précédent. */
+    int32_t engine_overrev_bonus;                       /**< +0x051C, Bonus de couple gagné en restant en haut du régime ; divisé par deux sinon. */
+    int32_t engine_overrev_frames;                      /**< +0x0520, Pas passés en haut du régime depuis le dernier bonus. */
+    int32_t engine_torque_bonus;                        /**< +0x0524, Bonus de couple fixe, ajouté à la courbe. */
+    int32_t has_finished;                               /**< +0x0528, 1 après la ligne d'arrivée du dernier tour. */
+    int32_t turbo_request;                              /**< +0x052C, Demande de turbo : 1 bouton tenu, 2 départ du turbo. */
+    int32_t previous_turbo_request;                     /**< +0x0530, turbo_request du pas précédent. */
     double turbo_charge;                             /**< +0x0534, Réserve de turbo, 0 à 100. */
-    long turbo_mode;                                 /**< +0x053C, 0 rien, 1 turbo en cours, 2 turbo forcé. */
-    long hud_blink_frame;                            /**< +0x0540, Compteur de clignotement d'un voyant du tableau de bord. */
-    long turbo_sound_handle;                         /**< +0x0544, Son du turbo. */
-    long turbo_sound_delay;                          /**< +0x0548, Pas avant de rejouer le son du turbo. */
-    long turbo_frames;                               /**< +0x054C, Pas depuis le départ du turbo (flammes). */
-    long turbo_burst_request;                        /**< +0x0550, 1 : départ de turbo demandé hors commande (réseau). */
-    long flip_frames;                                /**< +0x0554, Pas depuis le début d'un saut périlleux sur une surface 301 (fin à 80), 0 sinon. */
-    long flattened_frames;                           /**< +0x0558, Pas depuis l'écrasement (maillage aplati), 0 sinon. */
-    long is_flattened;                               /**< +0x055C, 1 tant que le maillage aplati est en place. */
-    long is_flattening_locked;                       /**< +0x0560, 1 : la voiture reste aplatie tant qu'une autre est dessus. */
-    long unused_cleared_at_start_c;                  /**< +0x0564, 0 au départ, jamais lu par le code connu. */
-    long start_track_segment;                        /**< +0x0568, Segment de départ (0). */
+    int32_t turbo_mode;                                 /**< +0x053C, 0 rien, 1 turbo en cours, 2 turbo forcé. */
+    int32_t hud_blink_frame;                            /**< +0x0540, Compteur de clignotement d'un voyant du tableau de bord. */
+    int32_t turbo_sound_handle;                         /**< +0x0544, Son du turbo. */
+    int32_t turbo_sound_delay;                          /**< +0x0548, Pas avant de rejouer le son du turbo. */
+    int32_t turbo_frames;                               /**< +0x054C, Pas depuis le départ du turbo (flammes). */
+    int32_t turbo_burst_request;                        /**< +0x0550, 1 : départ de turbo demandé hors commande (réseau). */
+    int32_t flip_frames;                                /**< +0x0554, Pas depuis le début d'un saut périlleux sur une surface 301 (fin à 80), 0 sinon. */
+    int32_t flattened_frames;                           /**< +0x0558, Pas depuis l'écrasement (maillage aplati), 0 sinon. */
+    int32_t is_flattened;                               /**< +0x055C, 1 tant que le maillage aplati est en place. */
+    int32_t is_flattening_locked;                       /**< +0x0560, 1 : la voiture reste aplatie tant qu'une autre est dessus. */
+    int32_t unused_cleared_at_start_c;                  /**< +0x0564, 0 au départ, jamais lu par le code connu. */
+    int32_t start_track_segment;                        /**< +0x0568, Segment de départ (0). */
     uint8_t unidentified_after_start_track_segment[16]; /**< +0x056C, Jamais lu ni écrit par le code connu. */
-    long has_wall_contact;                           /**< +0x057C, 1 après un contact avec une surface de mur (codes 80 à 141). */
-    long wrong_way_frames;                           /**< +0x0580, Compteur de marche à contresens (borne 120). */
+    int32_t has_wall_contact;                           /**< +0x057C, 1 après un contact avec une surface de mur (codes 80 à 141). */
+    int32_t wrong_way_frames;                           /**< +0x0580, Compteur de marche à contresens (borne 120). */
     double body_roll_tenth_deg;                      /**< +0x0584, Roulis affiché de la caisse (roulis + inclinaison), en dixièmes de degré. */
     double body_pitch_tenth_deg;                     /**< +0x058C, Tangage affiché de la caisse (tangage + inclinaison), en dixièmes de degré. */
     double catch_up_bonus;                           /**< +0x0594, Bonus de rattrapage du joueur humain : (place - 1) x 1,5. */
     double catch_up_update_time;                     /**< +0x059C, Temps du fantôme au dernier calcul du bonus de rattrapage. */
-    long is_second_button_held;                      /**< +0x05A4, Second bouton d'action tenu. */
-    long is_full_throttle;                           /**< +0x05A8, 1 quand l'accélération dépasse 50. */
-    long front_axle_distance;                        /**< +0x05AC, Distance du centre à l'essieu avant (roue 0). */
-    long rear_axle_distance;                         /**< +0x05B0, Distance du centre à l'essieu arrière (roue 2). */
-    long body_max_x;                                 /**< +0x05B4, Boîte du maillage de la caisse. */
-    long body_min_x;                                 /**< +0x05B8, Boîte du maillage de la caisse (arrière : sortie des fumées). */
-    long body_max_z;                                 /**< +0x05BC, Boîte du maillage de la caisse. */
-    long body_min_z;                                 /**< +0x05C0, Boîte du maillage de la caisse. */
-    long burst_sound_handle;                         /**< +0x05C4, Son de la gerbe d'étincelles. */
-    long stuck_frames;                               /**< +0x05C8, Pas consécutifs avec les quatre coins sur des codes > 40. */
+    int32_t is_second_button_held;                      /**< +0x05A4, Second bouton d'action tenu. */
+    int32_t is_full_throttle;                           /**< +0x05A8, 1 quand l'accélération dépasse 50. */
+    int32_t front_axle_distance;                        /**< +0x05AC, Distance du centre à l'essieu avant (roue 0). */
+    int32_t rear_axle_distance;                         /**< +0x05B0, Distance du centre à l'essieu arrière (roue 2). */
+    int32_t body_max_x;                                 /**< +0x05B4, Boîte du maillage de la caisse. */
+    int32_t body_min_x;                                 /**< +0x05B8, Boîte du maillage de la caisse (arrière : sortie des fumées). */
+    int32_t body_max_z;                                 /**< +0x05BC, Boîte du maillage de la caisse. */
+    int32_t body_min_z;                                 /**< +0x05C0, Boîte du maillage de la caisse. */
+    int32_t burst_sound_handle;                         /**< +0x05C4, Son de la gerbe d'étincelles. */
+    int32_t stuck_frames;                               /**< +0x05C8, Pas consécutifs avec les quatre coins sur des codes > 40. */
     double probe_spread;                             /**< +0x05CC, Écartement des sondes autour de la voiture : vitesse x 0,0045 + 1. */
-    long finish_banner_frames;                       /**< +0x05D4, Pas d'apparition du panneau d'arrivée (borne 25). */
-    long probe_surface_codes[4];                     /**< +0x05D8, Code de surface trouvé par chaque sonde. */
-    long weather_saved_surface_codes[4];             /**< +0x05E8, Codes de surface mis de côté par la météo. */
-    long hud_flash_frames;                           /**< +0x05F8, Compteur de clignotement d'un message du tableau de bord. */
-    long uses_close_probes;                          /**< +0x05FC, 1 : les sondes ont été reprises à mi-distance. */
-    long previous_uses_close_probes;                 /**< +0x0600, uses_close_probes du pas précédent. */
-    long is_qualified;                               /**< +0x0604, 1 : qualifié pour la suite du championnat, la voiture continue de rouler. */
-    long frames_on_segment;                          /**< +0x0608, Pas depuis le dernier changement de segment (borne 29). */
+    int32_t finish_banner_frames;                       /**< +0x05D4, Pas d'apparition du panneau d'arrivée (borne 25). */
+    int32_t probe_surface_codes[4];                     /**< +0x05D8, Code de surface trouvé par chaque sonde. */
+    int32_t weather_saved_surface_codes[4];             /**< +0x05E8, Codes de surface mis de côté par la météo. */
+    int32_t hud_flash_frames;                           /**< +0x05F8, Compteur de clignotement d'un message du tableau de bord. */
+    int32_t uses_close_probes;                          /**< +0x05FC, 1 : les sondes ont été reprises à mi-distance. */
+    int32_t previous_uses_close_probes;                 /**< +0x0600, uses_close_probes du pas précédent. */
+    int32_t is_qualified;                               /**< +0x0604, 1 : qualifié pour la suite du championnat, la voiture continue de rouler. */
+    int32_t frames_on_segment;                          /**< +0x0608, Pas depuis le dernier changement de segment (borne 29). */
     double weather_values[5];                        /**< +0x060C, Valeurs de l'effet météo sur la voiture (0 au départ). */
     float collision_mass;                            /**< +0x0634, Masse dans les chocs avec les objets (10). */
     float collision_inertia;                         /**< +0x0638, Inertie de rotation dans les chocs (4000). */
     float collision_impulse;                         /**< +0x063C, Troisième grandeur du calcul de choc, écrite par lui. */
     double mean_axle_velocity_x;                     /**< +0x0640, Moyenne des vitesses des deux essieux. */
     double mean_axle_velocity_z;                     /**< +0x0648, Moyenne des vitesses des deux essieux. */
-    long engine_voice_handles[2];                    /**< +0x0650, Les deux sons de moteur en boucle. */
+    int32_t engine_voice_handles[2];                    /**< +0x0650, Les deux sons de moteur en boucle. */
     signed char engine_pitch_table_a[200];           /**< +0x0658, Hauteur du premier son de moteur par régime (x 2). */
     signed char engine_volume_table_a[200];          /**< +0x0720, Volume du premier son de moteur par régime. */
     signed char engine_pitch_table_b[200];           /**< +0x07E8, Hauteur du second son de moteur par régime. */
     signed char engine_volume_table_b[200];          /**< +0x08B0, Volume du second son de moteur par régime. */
-    long response_sound_handles[2];                  /**< +0x0978, Sons de réponse de la voiture (voir update_active_car_sound_response.c). */
+    int32_t response_sound_handles[2];                  /**< +0x0978, Sons de réponse de la voiture (voir update_active_car_sound_response.c). */
     uint8_t unidentified_after_response_sound_handles[28]; /**< +0x0980, Jamais lu ni écrit par le code connu. */
-    long rear_skid_sound_handle;                     /**< +0x099C, Son du dérapage arrière. */
-    long front_skid_sound_handle;                    /**< +0x09A0, Son du dérapage avant. */
-    long keyboard_steering_hold;                     /**< +0x09A4, Maintien du braquage clavier : ±50, ramené vers 0 touche relâchée. */
+    int32_t rear_skid_sound_handle;                     /**< +0x099C, Son du dérapage arrière. */
+    int32_t front_skid_sound_handle;                    /**< +0x09A0, Son du dérapage avant. */
+    int32_t keyboard_steering_hold;                     /**< +0x09A4, Maintien du braquage clavier : ±50, ramené vers 0 touche relâchée. */
     double keyboard_steering_target_rad;             /**< +0x09A8, Direction de la piste à l'appui de la touche de braquage. */
     double nearby_border_edges[2000];                /**< +0x09B0, Bords de piste proches : arêtes (x0, z0, x1, z1) non partagées par deux triangles, recueillies quand la voiture s'est éloignée de 150. */
-    long nearby_border_edge_count;                   /**< +0x4830, Nombre d'arêtes dans nearby_border_edges. */
+    int32_t nearby_border_edge_count;                   /**< +0x4830, Nombre d'arêtes dans nearby_border_edges. */
     double nearby_border_origin_x;                   /**< +0x4834, Position au dernier recueil des bords proches. */
     double nearby_border_origin_z;                   /**< +0x483C, Position au dernier recueil des bords proches. */
-    long network_event;                              /**< +0x4844, Événement à transmettre aux autres joueurs (sortie, choc, surface), 0 après envoi. */
-    long is_network_driven;                          /**< +0x4848, Remis à 0 à chaque pas ; non nul, la position n'est pas intégrée. */
+    int32_t network_event;                              /**< +0x4844, Événement à transmettre aux autres joueurs (sortie, choc, surface), 0 après envoi. */
+    int32_t is_network_driven;                          /**< +0x4848, Remis à 0 à chaque pas ; non nul, la position n'est pas intégrée. */
 } FtSimCar;
 
 
@@ -287,13 +303,13 @@ typedef struct FtSimCarBody {
     double unused_cleared_b;           /**< +0x090, Remis à 0 au départ, jamais lu par le code connu. */
     double forward_speed_mps;          /**< +0x098, Vitesse dans l'axe du cap (signée). */
     double lateral_speed_mps;          /**< +0x0A0, Vitesse perpendiculaire au cap. */
-    long is_drive_limited;             /**< +0x0A8, 1 quand la poussée dépasse l'adhérence (patinage). */
+    int32_t is_drive_limited;             /**< +0x0A8, 1 quand la poussée dépasse l'adhérence (patinage). */
     double steering_rad;               /**< +0x0AC, Braquage des roues avant. */
     double slope_forward_rad;          /**< +0x0B4, Pente dans l'axe de la voiture (tangage du FtSimCar). */
     double slope_side_rad;             /**< +0x0BC, Pente latérale (roulis du FtSimCar). */
     double grip_coefficient;           /**< +0x0C4, Adhérence : adhérence de la voiture x poids du sol. */
     double friction_coefficient;       /**< +0x0CC, Frottement latéral, même calcul. */
-    long is_sliding;                   /**< +0x0D4, 1 : la voiture glisse (frein à main, turbo, poussée forte). */
+    int32_t is_sliding;                   /**< +0x0D4, 1 : la voiture glisse (frein à main, turbo, poussée forte). */
     double drive_force;                /**< +0x0D8, Poussée du moteur (négative pour freiner). */
     double grip_force;                 /**< +0x0E0, Adhérence disponible : coefficient x masse x g x pente. */
     double friction_force;             /**< +0x0E8, Frottement disponible. */
@@ -324,10 +340,10 @@ typedef struct FtSimCarCamera {
     double extra_height;               /**< +0x038, Ajouté à la hauteur au rendu (0). */
     double base_pitch_tenth_deg;       /**< +0x040, Inclinaison de base (420). */
     double pitch_tenth_deg;            /**< +0x048, Inclinaison suivant la pente et la hauteur (450 au départ). */
-    long height_above_car;             /**< +0x050, Hauteur visée au-dessus de la voiture (400). */
-    long distance;                     /**< +0x054, Distance derrière la voiture, raccourcie dans les virages. */
-    long projection_scale_x;           /**< +0x058, Échelle de projection horizontale du rendu (200). */
-    long projection_scale_y;           /**< +0x05C, Échelle de projection verticale du rendu (164). */
+    int32_t height_above_car;             /**< +0x050, Hauteur visée au-dessus de la voiture (400). */
+    int32_t distance;                     /**< +0x054, Distance derrière la voiture, raccourcie dans les virages. */
+    int32_t projection_scale_x;           /**< +0x058, Échelle de projection horizontale du rendu (200). */
+    int32_t projection_scale_y;           /**< +0x05C, Échelle de projection verticale du rendu (164). */
     double depth_bias;                 /**< +0x060, Décalage de profondeur du rendu (25). */
     double yaw_tenth_deg;              /**< +0x068, yaw_rad converti pour le rendu. */
     double rear_yaw_tenth_deg;         /**< +0x070, rear_yaw_rad converti pour le rendu. */
@@ -350,20 +366,20 @@ typedef struct FtSimCarCamera {
  * de la course d'après les réglages (FtSettings) ; même index que la voiture.
  */
 typedef struct FtSimRaceParticipant {
-    long vehicle_model;                /**< +0x00, Modèle de voiture, 0 à 10. */
-    long driver_kind;                  /**< +0x04, 0 joueur sur cette machine, 1 ordinateur, 2 joueur distant. */
-    long control_device;               /**< +0x08, 0 clavier, 1 et 2 manette analogique, 3 boutons. */
-    long is_automatic_gearbox;         /**< +0x0C, 1 : boîte automatique. */
-    long gear_change_frames;           /**< +0x10, Boîte automatique : pas passés dans l'état voulu. */
-    long gear_change_delay;            /**< +0x14, Boîte automatique : pas à attendre avant de changer. */
-    long has_auto_accelerate;          /**< +0x18, 1 : accélération automatique sans frein. */
+    int32_t vehicle_model;                /**< +0x00, Modèle de voiture, 0 à 10. */
+    int32_t driver_kind;                  /**< +0x04, 0 joueur sur cette machine, 1 ordinateur, 2 joueur distant. */
+    int32_t control_device;               /**< +0x08, 0 clavier, 1 et 2 manette analogique, 3 boutons. */
+    int32_t is_automatic_gearbox;         /**< +0x0C, 1 : boîte automatique. */
+    int32_t gear_change_frames;           /**< +0x10, Boîte automatique : pas passés dans l'état voulu. */
+    int32_t gear_change_delay;            /**< +0x14, Boîte automatique : pas à attendre avant de changer. */
+    int32_t has_auto_accelerate;          /**< +0x18, 1 : accélération automatique sans frein. */
     unsigned char key_bindings[8];     /**< +0x1C, Touches du joueur, dans l'ordre des réglages. */
-    long last_key;                     /**< +0x24, Dernière touche de braquage appuyée. */
-    long previous_last_key;            /**< +0x28, Dernière touche au pas précédent. */
-    long viewport_left;                /**< +0x2C, Fenêtre d'affichage du joueur. */
-    long viewport_top;                 /**< +0x30, Fenêtre d'affichage du joueur. */
-    long viewport_right;               /**< +0x34, Fenêtre d'affichage du joueur. */
-    long viewport_bottom;              /**< +0x38, Fenêtre d'affichage du joueur. */
+    int32_t last_key;                     /**< +0x24, Dernière touche de braquage appuyée. */
+    int32_t previous_last_key;            /**< +0x28, Dernière touche au pas précédent. */
+    int32_t viewport_left;                /**< +0x2C, Fenêtre d'affichage du joueur. */
+    int32_t viewport_top;                 /**< +0x30, Fenêtre d'affichage du joueur. */
+    int32_t viewport_right;               /**< +0x34, Fenêtre d'affichage du joueur. */
+    int32_t viewport_bottom;              /**< +0x38, Fenêtre d'affichage du joueur. */
     char name[16];                     /**< +0x3C, Nom affiché. */
 } FtSimRaceParticipant;
 

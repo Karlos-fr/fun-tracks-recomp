@@ -23,26 +23,26 @@
  * Parameters: command_value: signed control; mode_flag: caller's control mode.
  * Returns: nothing.
  */
-void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
+void ft_sim_integrate_active_car_dynamics(int32_t command_value, int32_t mode_flag)
 {
     /* Local declaration order preserves measured MSVC 4.2 codegen. */
     FtSimCar *car;
     FtSimRaceParticipant *participant;
     short *scratch_words;
     double work_value;
-    long converted_index;
+    int32_t converted_index;
     double *response;
-    long adjusted_command;
-    long scratch_index;
-    long abs_motion;
-    long *counter;
-    long active_index;
+    int32_t adjusted_command;
+    int32_t scratch_index;
+    int32_t abs_motion;
+    int32_t *counter;
+    int32_t active_index;
 
     car = FT_SIM_ACTIVE_CAR;
     participant = FT_SIM_ACTIVE_PARTICIPANT;
     scratch_index = (car->gear + participant->vehicle_model * 3) * 25;
     scratch_words = (short *)(void *)(g_sim_car_direction_tables + scratch_index * 16);
-    abs_motion = abs((long)(FT_SIM_ACTIVE_CAR_BODY->forward_speed_mps * 3.6));
+    abs_motion = abs((int32_t)(FT_SIM_ACTIVE_CAR_BODY->forward_speed_mps * 3.6));
     if (participant->control_device == 2) {
         if (mode_flag == 1) {
             if (command_value < 50) adjusted_command = 0;
@@ -59,7 +59,7 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
             adjusted_command = 0;
         }
     }
-    converted_index = (long)((double)abs_motion / FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CONFIG_DIVISOR);
+    converted_index = (int32_t)((double)abs_motion / FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CONFIG_DIVISOR);
     if (converted_index > 199) converted_index = 199;
     if (car->rear_slip_angle_rad > 1.5707963267949 &&
             !(car->rear_slip_angle_rad >= 4.7123889803847) &&
@@ -159,4 +159,4 @@ void ft_sim_integrate_active_car_dynamics(long command_value, long mode_flag)
 }
 
 /* Defined by game_lifecycle_graphics.c (0x004949A0). */
-extern long g_game_is_player_catch_up_enabled;
+extern int32_t g_game_is_player_catch_up_enabled;

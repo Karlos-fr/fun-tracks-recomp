@@ -133,7 +133,7 @@ double ft_sim_compute_wrapped_clockwise_angle(double first, double second)
  *   object_b: second collision/contact object.
  * Returns: 1 when a response is applied, 0 when the sign tests reject it.
  */
-long ft_sim_compute_collision_object_contact_response(
+int32_t ft_sim_compute_collision_object_contact_response(
     FtCollisionObjectContactPartial *object_a,
     FtCollisionObjectContactPartial *object_b)
 {
@@ -163,11 +163,11 @@ long ft_sim_compute_collision_object_contact_response(
     double temp_c;
     double temp_b;
     float sign_call_value;
-    long sign_b;
-    long sign_a;
+    int32_t sign_b;
+    int32_t sign_a;
     float sign_input_b;
     double sine_global;
-    long magnitude;
+    int32_t magnitude;
     double scratch_0c;
     double cosine_global;
     double correction_b;
@@ -237,7 +237,7 @@ long ft_sim_compute_collision_object_contact_response(
     temp_c =
         (((double)local_2c * sine_global) - ((double)local_30 * cosine_global)) -
         (((double)local_34 * sine_global) - ((double)local_38 * cosine_global));
-    magnitude = abs((long)temp_c);
+    magnitude = abs((int32_t)temp_c);
     object_a->magnitude_30 = (float)magnitude;
     object_b->magnitude_30 = (float)magnitude;
 
@@ -319,13 +319,13 @@ int ft_sim_compute_collision_object_orientation_response(
     float local_20;
     float local_24;
     /* Disjoint roles: integer sign, then the saved second-segment Y delta bits. */
-    long sign_or_delta_y;
+    int32_t sign_or_delta_y;
     float local_2c;
     float first_current_x;
     float second_current_x;
     FtPoint2f *first_cursor;
     float second_current_y;
-    long first_next_index;
+    int32_t first_next_index;
     float first_delta_x;
     int first_index;
     float first_delta_y;
@@ -336,17 +336,17 @@ int ft_sim_compute_collision_object_orientation_response(
     float first_next_y;
     float first_current_y;
     int second_index;
-    long second_next_index;
+    int32_t second_next_index;
     float local_6c;
     int best_inner_index;
     FtPoint2f *second_cursor;
     int output_byte_offset;
-    long outer_index;
+    int32_t outer_index;
     float denominator;
     int inner_index;
-    long outer_byte_offset;
-    long sign_b;
-    long last_outer;
+    int32_t outer_byte_offset;
+    int32_t sign_b;
+    int32_t last_outer;
     double delta_a;
     int inner_byte_offset;
     float delta_b;
@@ -400,9 +400,9 @@ second_segment_loop:
     local_24 = first_current_x - local_14;
     local_20 = first_current_y - local_10;
 
-    sign_or_delta_y = (long)ft_math_classify_sign(
+    sign_or_delta_y = (int32_t)ft_math_classify_sign(
         (double)(local_1c * first_delta_x - local_6c * first_delta_y));
-    sign_b = (long)ft_math_classify_sign(
+    sign_b = (int32_t)ft_math_classify_sign(
         (double)(local_20 * first_delta_x - local_24 * first_delta_y));
     if (sign_b == sign_or_delta_y) {
         goto advance_second_segment;
@@ -417,25 +417,25 @@ second_segment_loop:
     local_24 = second_current_x - first_next_x;
     local_20 = second_current_y - first_next_y;
 
-    sign_or_delta_y = (long)ft_math_classify_sign(
+    sign_or_delta_y = (int32_t)ft_math_classify_sign(
         (double)(delta_b - delta_a));
-    sign_b = (long)ft_math_classify_sign(
+    sign_b = (int32_t)ft_math_classify_sign(
         (double)(local_20 * local_2c - local_24 * local_14));
     if (sign_b == sign_or_delta_y) {
         goto advance_second_segment;
     }
 
-    sign_or_delta_y = *(long *)&local_14;
+    sign_or_delta_y = *(int32_t *)&local_14;
     /* Preserve the word copies between the reused float slots. */
-    *(long *)&local_10 = *(long *)&first_delta_x;
+    *(int32_t *)&local_10 = *(int32_t *)&first_delta_x;
     /* These two narrow reads keep the saved delta load before the next copy. */
     product_a = *(float *)&sign_or_delta_y * local_10;
-    *(long *)&local_14 = *(volatile long *)&local_2c;
-    *(long *)&local_2c = *(long *)&first_delta_y;
+    *(int32_t *)&local_14 = *(volatile int32_t *)&local_2c;
+    *(int32_t *)&local_2c = *(int32_t *)&first_delta_y;
     product_b = local_14 * local_2c;
 
-    *(long *)&local_24 = *(long *)&product_a;
-    *(long *)&local_20 = *(long *)&product_b;
+    *(int32_t *)&local_24 = *(int32_t *)&product_a;
+    *(int32_t *)&local_20 = *(int32_t *)&product_b;
     denominator = local_24 - local_20;
     if (denominator == 0.0f) {
         goto advance_second_segment;
@@ -552,7 +552,7 @@ compute_angle:
  * compiler still emits is pooled with the one of
  * ft_sim_compute_collision_object_orientation_response (0x00479E68). */
 /* Origine : 0x00429A10 GetFloatSign. */
-long ft_sim_get_float_sign(float value)
+int32_t ft_sim_get_float_sign(float value)
 {
     if (value < 0.0f) {
         return -1;

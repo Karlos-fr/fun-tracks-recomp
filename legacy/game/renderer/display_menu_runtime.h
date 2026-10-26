@@ -1,5 +1,6 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
+#include "renderer/display_modes.h"
 #include "base_types.h"
 #include "renderer/store_timed_text_message.h"
 #include "renderer/initialize_menu_resources_and_state.h"
@@ -29,10 +30,6 @@
 #include "audio/audio.h"
 #include "application/record_bank_initialization.h"
 #include "renderer/menu_frontend_state.h"
-typedef struct FtDisplayMenuRuntimeDimensions {
-    long width;
-    long height;
-} FtDisplayMenuRuntimeDimensions;
 
 /** Vue partielle de l'état du rendu 3D des menus (g_game_main_render_state_address) : seuls
  *  les champs écrits par les menus sont nommés, le reste est l'état du rendu non décrit ici. */
@@ -41,15 +38,15 @@ typedef struct FtDisplayMenuRenderStatePartial {
     unsigned char other_state_a[0x18];     /**< +0x18, non lu par les menus. */
     double projection_scale_30;            /**< +0x30, 1.0 aux menus. */
     unsigned char other_state_b[0x64];     /**< +0x38, non lu par les menus. */
-    long viewport_center_x_9c;             /**< +0x9C, demi-largeur de l'affichage. */
-    long viewport_center_y_a0;             /**< +0xA0. */
-    unsigned long other_state_c;           /**< +0xA4, non lu par les menus. */
+    int32_t viewport_center_x_9c;             /**< +0x9C, demi-largeur de l'affichage. */
+    int32_t viewport_center_y_a0;             /**< +0xA0. */
+    uint32_t other_state_c;           /**< +0xA4, non lu par les menus. */
 } FtDisplayMenuRenderStatePartial;
 
 
 typedef struct FtLongPairPartial {
-    long low;
-    long high;
+    int32_t low;
+    int32_t high;
 } FtLongPairPartial;
 
 #define FT_MENU_FRAMEBUFFER_BYTE_COUNT 64000u
@@ -71,76 +68,74 @@ extern double g_menu_start_race_fade_time;
 extern double g_menu_frame_time_step;
 extern FtAddress32 g_menu_white_palette;
 extern FtAddress32 g_menu_last_voice;
-extern long g_menu_network_ready_state;
+extern int32_t g_menu_network_ready_state;
 extern FtAddress32 g_menu_snapshot_page;
 #include "platform/joystick_devices.h"
-extern long g_menu_is_ambient_sound_pending;
-extern long g_menu_is_first_frontend_entry;
+extern int32_t g_menu_is_ambient_sound_pending;
+extern int32_t g_menu_is_first_frontend_entry;
 extern double g_menu_intro_frame_time;
-extern long g_menu_page_entry_frame_count;
-extern long g_menu_intro_frame_index;
-extern long g_menu_needs_redraw;
-extern long g_menu_local_ready_state;
+extern int32_t g_menu_page_entry_frame_count;
+extern int32_t g_menu_intro_frame_index;
+extern int32_t g_menu_needs_redraw;
+extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
-extern long g_menu_frontend_result;
+extern int32_t g_menu_frontend_result;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
-extern long g_menu_sound_output_level;
+extern int32_t g_menu_sound_output_level;
 extern FtCdpDecoder g_menu_intro_decoder;
-extern long g_menu_sound_available;
+extern int32_t g_menu_sound_available;
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
-extern long g_menu_car_carousel_direction;
-extern long g_menu_skip_frontend_update;
+extern int32_t g_menu_car_carousel_direction;
+extern int32_t g_menu_skip_frontend_update;
 extern FtAddress32 g_menu_car_placement_file;
-extern long g_menu_cd_check_timer;
-extern long g_menu_language_index;
-extern long g_menu_pending_network_role_selection;
+extern int32_t g_menu_cd_check_timer;
+extern int32_t g_menu_language_index;
+extern int32_t g_menu_pending_network_role_selection;
 extern FtAddress32 g_menu_blend_palette;
-extern long g_menu_selector_spin_time;
-extern long g_menu_is_track_picture_refresh_requested;
+extern int32_t g_menu_selector_spin_time;
+extern int32_t g_menu_is_track_picture_refresh_requested;
 extern FtAddress32 g_menu_track_sprites;
 extern FtAddress32 g_menu_credits_first_sprite;
-extern long g_menu_is_settings_saved;
+extern int32_t g_menu_is_settings_saved;
 extern FtAddress32 g_gfx_software_framebuffer;
 extern FtAddress32 g_menu_credits_second_sprite;
-extern long g_menu_car_picture_sprite;
+extern FtAddress32 g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
 extern double g_menu_voice_timer;
 extern int32_t g_gfx_is_sound_queue_enabled;
-extern long g_menu_frame_tick;
-extern long g_menu_car_spin_time;
+extern int32_t g_menu_frame_tick;
+extern int32_t g_menu_car_spin_time;
 extern FtAddress32 g_menu_intro_videos[6];
-extern long g_menu_voice_first_handle;
-extern long g_menu_voice_second_handle;
+extern int32_t g_menu_voice_first_handle;
+extern int32_t g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
-extern long g_menu_applied_cd_volume;
+extern int32_t g_menu_applied_cd_volume;
 extern double g_menu_quit_fade_time;
 extern FtAddress32 g_game_active_palette_buffer_address;
 extern double g_frame_delta_time;
-extern long g_menu_is_loaded;
-extern long g_menu_is_track_picture_dirty;
+extern int32_t g_menu_is_loaded;
+extern int32_t g_menu_is_track_picture_dirty;
 extern FtAddress32 g_menu_title_sprite;
-extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
-extern long g_menu_is_key_conflict_shown;
+extern int32_t g_menu_is_key_conflict_shown;
 extern FtAddress32 g_input_state_byte_table_base;
-extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);
 
 #include "reconstruction/absolute_symbols.h"
 
 /* Menu scene, display, sound and shutdown state. */
-extern FtDisplayMenuRuntimeDimensions g_display_dimensions[3];
-extern long g_game_skip_display_mode_prepass_once;
+extern int32_t g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_render_state_address;
 extern FtAddress32 g_game_active_palette_buffer_address;
 extern uint32_t g_gfx_display_mode_index;
 #include "platform/graphics.h"
 extern FtAddress32 g_gfx_software_framebuffer;
 extern FtAddress32 g_gfx_active_level_shadow_data;
-extern long g_sound_card_warning_acknowledged;
-extern long g_menu_sound_output_level;
-extern long g_menu_sound_available;
+extern int32_t g_sound_card_warning_acknowledged;
+extern int32_t g_menu_sound_output_level;
+extern int32_t g_menu_sound_available;
 extern int32_t g_render_lft_font_slots[13093];
 extern FtAddress32 g_gfx_byte_band_lookup_base;
 extern FtAudioSoundRequest g_gfx_non_positional_sound_request;
@@ -149,54 +144,54 @@ extern double g_app_timed_text_slot_countdowns[10];
 extern char g_gfx_timed_text_slot_buffers[2560];
 extern double g_frame_delta_time;
 extern char g_menu_table_path[23];
-extern long g_app_system_font_handles[8];
+extern int32_t g_app_system_font_handles[8];
 
-extern long g_menu_local_ready_state;
+extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
-extern long g_menu_frontend_result;
+extern int32_t g_menu_frontend_result;
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
-extern long g_menu_car_carousel_direction;
-extern long g_menu_skip_frontend_update;
+extern int32_t g_menu_car_carousel_direction;
+extern int32_t g_menu_skip_frontend_update;
 extern FtAddress32 g_menu_car_placement_file;
-extern long g_menu_cd_check_timer;
-extern long g_menu_language_index;
-extern long g_menu_pending_network_role_selection;
+extern int32_t g_menu_cd_check_timer;
+extern int32_t g_menu_language_index;
+extern int32_t g_menu_pending_network_role_selection;
 extern FtAddress32 g_menu_track_sprites;
 extern FtAddress32 g_menu_credits_first_sprite;
-extern long g_menu_is_settings_saved;
+extern int32_t g_menu_is_settings_saved;
 extern double g_menu_frame_time_step;
 extern FtAddress32 g_menu_white_palette;
 extern FtAddress32 g_menu_last_voice;
-extern long g_menu_network_ready_state;
+extern int32_t g_menu_network_ready_state;
 extern FtAddress32 g_menu_blend_palette;
-extern long g_menu_selector_spin_time;
-extern long g_menu_voice_first_handle;
-extern long g_menu_voice_second_handle;
+extern int32_t g_menu_selector_spin_time;
+extern int32_t g_menu_voice_first_handle;
+extern int32_t g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
-extern long g_menu_applied_cd_volume;
-extern long g_menu_is_loaded;
-extern long g_menu_is_track_picture_dirty;
+extern int32_t g_menu_applied_cd_volume;
+extern int32_t g_menu_is_loaded;
+extern int32_t g_menu_is_track_picture_dirty;
 extern FtAddress32 g_menu_title_sprite;
-extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
-extern long g_menu_is_key_conflict_shown;
+extern int32_t g_menu_is_key_conflict_shown;
 extern FtAddress32 g_menu_credits_second_sprite;
-extern long g_menu_car_picture_sprite;
+extern FtAddress32 g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
 extern double g_menu_voice_timer;
 extern double g_menu_intro_frame_time;
-extern long g_menu_page_entry_frame_count;
-extern long g_menu_intro_frame_index;
-extern long g_menu_resource_page_command_seen;
+extern int32_t g_menu_page_entry_frame_count;
+extern int32_t g_menu_intro_frame_index;
+extern int32_t g_menu_resource_page_command_seen;
 extern FtAddress32 g_menu_car_select_sprite;
-extern long g_menu_frame_tick;
-extern long g_menu_car_spin_time;
+extern int32_t g_menu_frame_tick;
+extern int32_t g_menu_car_spin_time;
 extern FtAddress32 g_menu_intro_videos[6];
 extern FtAddress32 g_menu_car_icons[12];
-extern long g_menu_is_track_picture_refresh_requested;
+extern int32_t g_menu_is_track_picture_refresh_requested;
 extern FtAddress32 g_software_render_shared_workspace;
 extern char g_menu_color_file_path[23];
 extern FtAddress32 g_app_system_graphics_data;
@@ -208,7 +203,6 @@ extern double cos(double value);
 
 /* Front-end dependencies re-declared with their parameter names, as the
  * proven build declares them. */
-extern void ft_gfx_blend_rgb_palette_bytes(FtAddress32 source_a, FtAddress32 source_b, FtAddress32 destination, long blend);
 
 /* Shutdown and scene initialization dependencies. */
 extern FtAddress32 g_render_sequence_record_table;
@@ -218,7 +212,7 @@ extern FtAddress32 g_menu_car_texture_allocation;
 extern unsigned char g_graphics_backend_config_block[768];
 extern FtAddress32 g_render_active_color_lookup_table;
 extern FtAddress32 g_menu_world_object_records;
-extern void ft_raster_initialize_kernels(unsigned long width, unsigned long height, FtAddress32 context);
+extern void ft_raster_initialize_kernels(uint32_t width, uint32_t height, FtAddress32 context);
 extern int abs(int value);
 
 

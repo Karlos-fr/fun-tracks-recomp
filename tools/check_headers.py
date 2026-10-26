@@ -80,13 +80,23 @@ def main():
                 if not errors or not args.fix:
                     break
                 changed = False
-                for name in sorted(set(re.findall(r"unknown type name '(\w+)'|use of undeclared identifier '(\w+)'|"
-                                                  r"variable has incomplete type '(?:struct )?(\w+)'",
-                                                  "\n".join(errors)))):
-                    name = next(n for n in name if n)
+                for line in errors:
+                    m = re.search(r"unknown type name '(\w+)'|use of undeclared identifier '(\w+)'|"
+                                  r"variable has incomplete type '(?:struct )?(\w+)'", line)
+                    if not m:
+                        continue
+                    name = next(n for n in m.groups() if n)
+                    # L'inclusion manque dans le fichier où l'erreur est signalée.
+                    where = pathlib.Path(line.split("(")[0]).resolve()
+                    if not where.is_relative_to(LEGACY) or where.suffix != ".h":
+                        where = header
+                    if name in ("int8_t", "uint8_t", "int16_t", "uint16_t", "int32_t", "uint32_t", "int64_t",
+                                "uint64_t", "intptr_t", "uintptr_t", "size_t", "FtAddress32", "FtCodePtr32"):
+                        changed |= add_include(where, "base_types.h")
+                        continue
                     owner = types.get(name)
-                    if owner is not None and owner != header:
-                        changed |= add_include(header, include_name(owner))
+                    if owner is not None and owner != where:
+                        changed |= add_include(where, include_name(owner))
                 if not changed:
                     break
             if errors:

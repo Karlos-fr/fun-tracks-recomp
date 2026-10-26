@@ -64,13 +64,13 @@ extern FtAddress32 g_menu_transition_callbacks;
 extern FtAddress32 g_menu_assignable_keys;
 extern FtAddress32 g_menu_screens;
 extern FtAddress32 g_menu_transitions;
-extern unsigned long g_menu_transition_count;
+extern uint32_t g_menu_transition_count;
 extern FtAddress32 g_menu_font_table;
-extern unsigned long g_menu_view_scale;
-extern unsigned long g_menu_is_coordinate_scaling;
-extern unsigned long g_menu_is_entry_selection_kept;
-extern unsigned long g_menu_display_width;
-extern unsigned long g_menu_display_height;
+extern uint32_t g_menu_view_scale;
+extern uint32_t g_menu_is_coordinate_scaling;
+extern uint32_t g_menu_is_entry_selection_kept;
+extern uint32_t g_menu_display_width;
+extern uint32_t g_menu_display_height;
 
 
 extern FtAddress32 g_input_state_byte_table_base;
@@ -113,11 +113,11 @@ extern uint8_t g_menu_key_commands[256];
  */
 #include "base_types.h"
 
-extern void (__cdecl *g_menu_default_transition_callbacks[5])(long unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, unsigned char code);
 extern int16_t g_render_default_transitions[25][32];
 
-#define g_display_dimensions ((unsigned long (*)[2])&g_display_dimensions)
-#define g_gfx_software_framebuffer (*(unsigned long *)&g_gfx_software_framebuffer)
+#define g_display_dimensions ((uint32_t (*)[2])&g_display_dimensions)
+#define g_gfx_software_framebuffer (*(uint32_t *)&g_gfx_software_framebuffer)
 
 #undef g_display_dimensions
 #undef g_gfx_software_framebuffer
@@ -141,16 +141,16 @@ extern int16_t g_render_default_transitions[25][32];
  * Repeated stores and independent label reloads preserve MSVC 4.2 codegen.
  * The final record in each group keeps its preinitialized trailing fields.
  */
-#define U32_AT(address) (*(volatile unsigned long *)(unsigned long)(address))
+#define U32_AT(address) (*(volatile uint32_t *)(uintptr_t)(address))
 /* Origine : 0x00404A40 InitializeTrackLabelRecordBanks. */
-int ft_app_initialize_track_label_record_banks(void)
+FtAddress32 ft_app_initialize_track_label_record_banks(void)
 {
-    long configuration_version = 0;
-    long bank_byte_offset;
-    unsigned long entry_byte_offset;
-    unsigned long configuration_word_index;
-    unsigned long *selection_cursor;
-    unsigned long menu_object_address;
+    int32_t configuration_version = 0;
+    int32_t bank_byte_offset;
+    uint32_t entry_byte_offset;
+    uint32_t configuration_word_index;
+    uint32_t *selection_cursor;
+    uint32_t menu_object_address;
     unsigned char initialized_groups;
 
     /* Inside each initialised group the field assignments are written in
@@ -2819,31 +2819,31 @@ int ft_app_initialize_track_label_record_banks(void)
     }
 
     /* Original menu ordering, including the default object at slot 21. */
-    ((unsigned long *)g_menu_pages)[0] = FT_INITIAL_MENU_OBJECT0_ADDRESS;
-    ((unsigned long *)g_menu_pages)[1] = FT_INITIAL_MENU_OBJECT1_ADDRESS;
-    ((unsigned long *)g_menu_pages)[2] = FT_INITIAL_MENU_OBJECT2_ADDRESS;
-    ((unsigned long *)g_menu_pages)[3] = FT_INITIAL_MENU_OBJECT3_ADDRESS;
-    ((unsigned long *)g_menu_pages)[4] = FT_INITIAL_MENU_OBJECT4_ADDRESS;
-    ((unsigned long *)g_menu_pages)[5] = FT_INITIAL_MENU_OBJECT5_ADDRESS;
-    ((unsigned long *)g_menu_pages)[6] = FT_INITIAL_MENU_OBJECT6_ADDRESS;
-    ((unsigned long *)g_menu_pages)[7] = FT_INITIAL_MENU_OBJECT7_ADDRESS;
-    ((unsigned long *)g_menu_pages)[8] = FT_INITIAL_MENU_OBJECT8_ADDRESS;
-    ((unsigned long *)g_menu_pages)[9] = FT_INITIAL_MENU_OBJECT9_ADDRESS;
-    ((unsigned long *)g_menu_pages)[10] = FT_INITIAL_MENU_OBJECT10_ADDRESS;
-    ((unsigned long *)g_menu_pages)[11] = FT_INITIAL_MENU_OBJECT11_ADDRESS;
-    ((unsigned long *)g_menu_pages)[12] = FT_INITIAL_MENU_OBJECT12_ADDRESS;
-    ((unsigned long *)g_menu_pages)[13] = FT_INITIAL_MENU_OBJECT13_ADDRESS;
-    ((unsigned long *)g_menu_pages)[14] = FT_INITIAL_MENU_OBJECT14_ADDRESS;
-    ((unsigned long *)g_menu_pages)[15] = FT_INITIAL_MENU_OBJECT15_ADDRESS;
-    ((unsigned long *)g_menu_pages)[16] = FT_INITIAL_MENU_OBJECT16_ADDRESS;
-    ((unsigned long *)g_menu_pages)[17] = FT_INITIAL_MENU_OBJECT17_ADDRESS;
-    ((unsigned long *)g_menu_pages)[18] = FT_INITIAL_MENU_OBJECT18_ADDRESS;
-    ((unsigned long *)g_menu_pages)[19] = FT_INITIAL_MENU_OBJECT19_ADDRESS;
-    ((unsigned long *)g_menu_pages)[20] = FT_INITIAL_MENU_OBJECT20_ADDRESS;
-    ((unsigned long *)g_menu_pages)[21] = FT_DEFAULT_MENU_OBJECT_ADDRESS;
-    ((unsigned long *)g_menu_pages)[22] = FT_INITIAL_MENU_OBJECT22_ADDRESS;
-    ((unsigned long *)g_menu_pages)[23] = FT_INITIAL_MENU_OBJECT23_ADDRESS;
-    ((unsigned long *)g_menu_pages)[24] = FT_INITIAL_MENU_OBJECT24_ADDRESS;
+    g_menu_pages[0] = FT_INITIAL_MENU_OBJECT0_ADDRESS;
+    g_menu_pages[1] = FT_INITIAL_MENU_OBJECT1_ADDRESS;
+    g_menu_pages[2] = FT_INITIAL_MENU_OBJECT2_ADDRESS;
+    g_menu_pages[3] = FT_INITIAL_MENU_OBJECT3_ADDRESS;
+    g_menu_pages[4] = FT_INITIAL_MENU_OBJECT4_ADDRESS;
+    g_menu_pages[5] = FT_INITIAL_MENU_OBJECT5_ADDRESS;
+    g_menu_pages[6] = FT_INITIAL_MENU_OBJECT6_ADDRESS;
+    g_menu_pages[7] = FT_INITIAL_MENU_OBJECT7_ADDRESS;
+    g_menu_pages[8] = FT_INITIAL_MENU_OBJECT8_ADDRESS;
+    g_menu_pages[9] = FT_INITIAL_MENU_OBJECT9_ADDRESS;
+    g_menu_pages[10] = FT_INITIAL_MENU_OBJECT10_ADDRESS;
+    g_menu_pages[11] = FT_INITIAL_MENU_OBJECT11_ADDRESS;
+    g_menu_pages[12] = FT_INITIAL_MENU_OBJECT12_ADDRESS;
+    g_menu_pages[13] = FT_INITIAL_MENU_OBJECT13_ADDRESS;
+    g_menu_pages[14] = FT_INITIAL_MENU_OBJECT14_ADDRESS;
+    g_menu_pages[15] = FT_INITIAL_MENU_OBJECT15_ADDRESS;
+    g_menu_pages[16] = FT_INITIAL_MENU_OBJECT16_ADDRESS;
+    g_menu_pages[17] = FT_INITIAL_MENU_OBJECT17_ADDRESS;
+    g_menu_pages[18] = FT_INITIAL_MENU_OBJECT18_ADDRESS;
+    g_menu_pages[19] = FT_INITIAL_MENU_OBJECT19_ADDRESS;
+    g_menu_pages[20] = FT_INITIAL_MENU_OBJECT20_ADDRESS;
+    g_menu_pages[21] = FT_DEFAULT_MENU_OBJECT_ADDRESS;
+    g_menu_pages[22] = FT_INITIAL_MENU_OBJECT22_ADDRESS;
+    g_menu_pages[23] = FT_INITIAL_MENU_OBJECT23_ADDRESS;
+    g_menu_pages[24] = FT_INITIAL_MENU_OBJECT24_ADDRESS;
     ft_app_initialize_input_defaults();
 
     bank_byte_offset = 0;
@@ -2854,7 +2854,7 @@ int ft_app_initialize_track_label_record_banks(void)
     } while (bank_byte_offset < 100);
 
     for (configuration_word_index = 0; configuration_word_index < 210; ++configuration_word_index) {
-        ((unsigned long *)&g_settings_menu.track_records[0].race.names[0][0])[configuration_word_index] = ((unsigned long *)g_app_default_configuration_word_storage)[configuration_word_index];
+        ((uint32_t *)&g_settings_menu.track_records[0].race.names[0][0])[configuration_word_index] = ((uint32_t *)g_app_default_configuration_word_storage)[configuration_word_index];
     }
     if (ft_file_check_readable_file("fun_win.btz") != 0) {
         ft_file_read_exact_file_slice_at_offset("fun_win.btz", &configuration_version, 4, 0);
@@ -2864,7 +2864,7 @@ int ft_app_initialize_track_label_record_banks(void)
     }
 
     (*(uint32_t *)&g_settings_menu.screen_size) = 3 - (*(uint32_t *)&g_settings_menu.view_size_index);
-    if ((long)(*(uint32_t *)&g_settings_menu.unlocked_bonus_car_count) < (long)(*(uint32_t *)&g_settings_menu.difficulty)) {
+    if ((int32_t)(*(uint32_t *)&g_settings_menu.unlocked_bonus_car_count) < (int32_t)(*(uint32_t *)&g_settings_menu.difficulty)) {
         (*(uint32_t *)&g_settings_menu.difficulty) = (*(uint32_t *)&g_settings_menu.unlocked_bonus_car_count);
     }
 
@@ -2878,7 +2878,7 @@ int ft_app_initialize_track_label_record_banks(void)
             menu_object_address = U32_AT(FT_ORIGINAL_MENU_OBJECT_TABLE_BYTES + entry_byte_offset);
             {
                 /* Preserve the source snapshot across the table write. */
-                const unsigned long saved_selection_index = *selection_cursor;
+                const uint32_t saved_selection_index = *selection_cursor;
                 U32_AT(FT_MENU_OBJECT_POINTER_BANK_BYTES + entry_byte_offset) = menu_object_address;
                 selection_cursor += 1;
                 entry_byte_offset += 4;
@@ -2898,20 +2898,20 @@ int ft_app_initialize_track_label_record_banks(void)
     g_menu_screens_by_language[0] = FT_MENU_OBJECT_BANK_STORAGE0_ADDRESS;
     g_menu_screens_by_language[3] = FT_MENU_OBJECT_BANK_STORAGE3_ADDRESS;
 
-    g_menu_display_width = ((FtDisplayDimensions *)g_display_dimensions)[(*(unsigned long *)&g_gfx_display_mode_index)].width;
-    g_menu_display_height = ((FtDisplayDimensions *)g_display_dimensions)[(*(unsigned long *)&g_gfx_display_mode_index)].height;
+    g_menu_display_width = ((FtDisplayDimensions *)g_display_dimensions)[(*(uint32_t *)&g_gfx_display_mode_index)].width;
+    g_menu_display_height = ((FtDisplayDimensions *)g_display_dimensions)[(*(uint32_t *)&g_gfx_display_mode_index)].height;
     g_menu_screens_by_language[4] = FT_MENU_OBJECT_BANK_STORAGE4_ADDRESS;
     g_menu_screens_by_language[5] = FT_MENU_OBJECT_BANK_STORAGE5_ADDRESS;
     /* Typed pointer stores: a second integer copy of the same address makes
      * MSVC 4.2 hoist it into EBX/EDX for the whole routine; the original
      * keeps the immediates in place. */
     *(struct FtMenuObjectRecord **)&g_menu_root_page = &g_menu_language_page;
-    (*(unsigned long *)&g_menu_transition_callbacks) = FT_RENDERER_DEFAULT_TRANSITION_CALLBACKS_ADDRESS;
+    g_menu_transition_callbacks = FT_RENDERER_DEFAULT_TRANSITION_CALLBACKS_ADDRESS;
     g_input_state_byte_table_base = FT_INPUT_STATE_BYTES_ADDRESS;
     g_menu_assignable_keys = FT_RENDERER_DEFAULT_AUXILIARY_TABLE_ADDRESS;
     g_menu_transitions = FT_RENDERER_DEFAULT_TRANSITIONS_ADDRESS;
     g_menu_transition_count = 25;
-    (*(unsigned long *)&g_menu_sound_queue_flag_address) = (*(unsigned long *)&g_gfx_is_sound_queue_enabled);
+    (*(uint32_t *)&g_menu_sound_queue_flag_address) = (*(uint32_t *)&g_gfx_is_sound_queue_enabled);
     *(struct FtMenuObjectRecord ***)&g_menu_screens = g_menu_en_screens;
     g_menu_font_table = FT_SYSTEM_FONT_HANDLES_ADDRESS;
     g_menu_view_scale = 1;
@@ -2982,11 +2982,11 @@ int ft_app_initialize_track_label_record_banks(void)
 void *memcpy(void *, const void *, unsigned int);
 void *memset(void *, int, unsigned int);
 
-extern long g_menu_local_ready_state;
+extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
-extern long g_menu_frontend_result;
+extern int32_t g_menu_frontend_result;
 extern FtAddress32 g_menu_credits_second_sprite;
-extern long g_menu_car_picture_sprite;
+extern FtAddress32 g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
 extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
@@ -3001,48 +3001,48 @@ extern FtAddress32 g_menu_palette;
  * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
 extern unsigned char * g_gfx_software_framebuffer;
-extern unsigned short g_menu_snapshot_player_mode;
+extern int16_t g_menu_snapshot_player_mode;
 
 extern double g_menu_frame_time_step;
 extern FtAddress32 g_menu_white_palette;
 extern FtAddress32 g_menu_last_voice;
-extern long g_menu_network_ready_state;
-extern long g_menu_voice_first_handle;
-extern long g_menu_voice_second_handle;
+extern int32_t g_menu_network_ready_state;
+extern int32_t g_menu_voice_first_handle;
+extern int32_t g_menu_voice_second_handle;
 extern FtAddress32 g_menu_back_buffer;
-extern long g_menu_applied_cd_volume;
-extern long g_net_active_direct_play_player_count;
+extern int32_t g_menu_applied_cd_volume;
+extern int32_t g_net_active_direct_play_player_count;
 extern int g_menu_snapshot_entry_index;
-extern long g_menu_resource_page_command_seen;
+extern int32_t g_menu_resource_page_command_seen;
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
-extern long g_menu_car_carousel_direction;
-extern long g_menu_skip_frontend_update;
+extern int32_t g_menu_car_carousel_direction;
+extern int32_t g_menu_skip_frontend_update;
 extern FtAddress32 g_menu_car_placement_file;
-extern long g_menu_cd_check_timer;
-extern long g_menu_language_index;
+extern int32_t g_menu_cd_check_timer;
+extern int32_t g_menu_language_index;
 
-extern long g_menu_is_first_frontend_entry;
+extern int32_t g_menu_is_first_frontend_entry;
 /* 0x004BE560 is the frontend decoder time, a double (fld/fstp qword in
  * 0x00402BB0); 0x004BE56C is its frame counter. The double store gives the
  * original scheduling of the framebuffer clear. */
 extern double g_menu_intro_frame_time;
-extern long g_menu_page_entry_frame_count;
-extern long g_menu_intro_frame_index;
+extern int32_t g_menu_page_entry_frame_count;
+extern int32_t g_menu_intro_frame_index;
 extern int32_t g_app_system_font_handles[8];
 extern FtCdpDecoder g_menu_intro_decoder;
-extern long g_menu_frame_tick;
-extern long g_menu_car_spin_time;
+extern int32_t g_menu_frame_tick;
+extern int32_t g_menu_car_spin_time;
 extern FtAddress32 g_menu_intro_videos[6];
 extern FtAddress32 g_menu_blend_palette;
-extern long g_menu_selector_spin_time;
+extern int32_t g_menu_selector_spin_time;
 
-extern long g_menu_is_loaded;
-extern long g_menu_is_track_picture_dirty;
+extern int32_t g_menu_is_loaded;
+extern int32_t g_menu_is_track_picture_dirty;
 extern FtAddress32 g_menu_title_sprite;
-extern long g_menu_track_picture_sprite;
+extern FtAddress32 g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
-extern long g_menu_is_key_conflict_shown;
+extern int32_t g_menu_is_key_conflict_shown;
 
  /* 00403D10 */
 
@@ -3099,17 +3099,17 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     /* A second timer terminates an audio/voice sequence. */
     if (0.0 < g_menu_voice_timer) {
         if (g_menu_voice_timer < 1278.0) {
-            (*(long *)&g_menu_voice_timer) = 0;
-            ((((long *)&g_menu_voice_timer))[1]) = 0x4093F800;
-            ft_render_upload_graphics_palette((*(long *)&g_menu_white_palette));
+            (*(int32_t *)&g_menu_voice_timer) = 0;
+            ((((int32_t *)&g_menu_voice_timer))[1]) = 0x4093F800;
+            ft_render_upload_graphics_palette(g_menu_white_palette);
 
-            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
+            voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
             (*(unsigned char **)&g_menu_last_voice) = voice;
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
             }
 
-            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
+            voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
             (*(unsigned char **)&g_menu_last_voice) = voice;
             if (voice != NULL) {
                 *(int *)(voice + 0x10) = 0;
@@ -3138,7 +3138,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     if (abs_command != 0) {
         g_menu_needs_redraw = 1;
     } else {
-        if (g_menu_snapshot_player_mode != 0) {
+        if (((uint16_t)g_menu_snapshot_player_mode) != 0) {
             g_menu_needs_redraw = 1;
         }
     }
@@ -3200,7 +3200,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             {
             g_settings_menu.language = 5;
             g_menu_language_index = 5;
-            (*(int *)&g_menu_screens) = (*(int *)&g_menu_screens_by_language[5]);
+            g_menu_screens = g_menu_screens_by_language[5];
             candidate_output = (int *)g_menu_available_car_indices;
             /* Pages françaises (langue 5). */
             memcpy(g_menu_pages, g_menu_language_pages[5], sizeof(g_menu_pages));
@@ -3261,7 +3261,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                 memset(g_gfx_software_framebuffer, 0, 0xFA00);
                 ft_gfx_present_software_framebuffer();
                 g_menu_intro_decoder.file_data = g_menu_intro_videos[0];
-                g_menu_intro_decoder.output_pixels = (int)g_gfx_software_framebuffer;
+                g_menu_intro_decoder.output_pixels = g_gfx_software_framebuffer;
                 ft_gfx_initialize_cdp_decoder_from_file_data(&g_menu_intro_decoder);
             } else {
                 g_menu_ripple_in_time = 0.01;
@@ -3304,7 +3304,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     {
     unsigned char *list_record;
     list_record = (*(unsigned char **)&g_menu_snapshot_page);
-    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]) == list_record && g_menu_snapshot_player_mode == 3) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]) == list_record && ((uint16_t)g_menu_snapshot_player_mode) == 3) {
         int count;
         int selected_index;
         i = 0;
@@ -3338,7 +3338,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     }
     }
 
-    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]) == (*(unsigned char **)&g_menu_snapshot_page) && g_menu_snapshot_player_mode == 3) {
+    if ((*(unsigned char * *)&g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]) == (*(unsigned char **)&g_menu_snapshot_page) && ((uint16_t)g_menu_snapshot_player_mode) == 3) {
         int count;
         int selected_index;
         i = 0;

@@ -7,7 +7,5 @@
 
 /* Keep the original bootstrap translation-unit layout while ownership lives
  * in the corresponding subsystem source files. */
-#include "../platform/graphics_backend_slots.c"
-#include "../renderer/software_renderer_slots.c"
 #include "../application/graphics_mode_alias.c"
 #include "../renderer/lft_font_glyph_resource_alias.c"

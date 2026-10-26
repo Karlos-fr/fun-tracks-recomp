@@ -5,12 +5,12 @@
 #define FT_ARENA_ALLOCATED_BYTE_COUNT \
     g_game_arena_allocated_byte_count
 #define FT_DYNAMIC_WORLD_BOUNDS_BASE \
-    ((unsigned long)(uintptr_t)&g_dynamic_world_object_bounds_storage[0])
+    ((uint32_t)(uintptr_t)&g_dynamic_world_object_bounds_storage[0])
 #define FT_DYNAMIC_WORLD_OWNER_SLOTS \
     g_sim_dynamic_world_owner_slots
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 #define FT_DYNAMIC_WORLD_OBJECTS \
-    ((unsigned long)(uintptr_t)&g_dynamic_world_objects[0])
+    ((uint32_t)(uintptr_t)&g_dynamic_world_objects[0])
 #define FT_DYNAMIC_WORLD_OBJECTS_END \
     ((FtDynamicWorldObject *)&g_dynamic_world_objects[20000])
 
@@ -22,9 +22,9 @@
 void ft_sim_initialize_dynamic_world_object_pool(void)
 {
     FtDynamicWorldObject *object;
-    unsigned long bounds;
-    long owner_offset;
-    unsigned long allocation;
+    uint32_t bounds;
+    int32_t owner_offset;
+    uint32_t allocation;
 
     ft_sim_initialize_skid_mark_pool();
 
@@ -41,7 +41,7 @@ void ft_sim_initialize_dynamic_world_object_pool(void)
     bounds = FT_DYNAMIC_WORLD_BOUNDS_BASE;
     object = (FtDynamicWorldObject *)FT_DYNAMIC_WORLD_OBJECTS;
     do {
-        memset(object, 0, sizeof(long));
+        memset(object, 0, sizeof(int32_t));
         if (ft_scene_allocate_world_spatial_object(
                 FT_DYNAMIC_WORLD_OWNER_SLOTS + owner_offset,
                 bounds,

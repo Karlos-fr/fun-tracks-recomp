@@ -13,20 +13,6 @@
 #include "render/ft_render.h"
 #include "tests/harness/ft_harness.h"
 
-/* Origine : 0x0045B7C0 RegisterDirectDrawBackendCallbacks. */
-int32_t ft_platform_register_graphics_backend_callbacks(void)
-{
-    g_graphics_backend_initialize = (FtCodePtr32)ft_platform_initialize_graphics_display;
-    g_graphics_backend_slot08_by_offset = (FtCodePtr32)ft_platform_reinitialize_graphics_display;
-    g_graphics_backend_slot0c_by_offset = (FtCodePtr32)ft_platform_shutdown_graphics_display;
-    g_graphics_backend_slot18_by_offset = (FtCodePtr32)ft_platform_copy_pixels_to_surface;
-    g_graphics_backend_slot1c_by_offset = (FtCodePtr32)ft_platform_clear_surface;
-    g_graphics_backend_slot20_by_offset = (FtCodePtr32)ft_platform_flip_surface;
-    g_graphics_backend_palette_or_upload = (FtCodePtr32)ft_platform_upload_rgb_palette;
-    g_graphics_backend_restore_surfaces = (FtCodePtr32)ft_platform_restore_surfaces;
-    return 1;
-}
-
 /* Marque une surface créée, à la taille du mode graphique courant. */
 static void mark_surface_created(FtGraphicsSurfaceRecord *record)
 {

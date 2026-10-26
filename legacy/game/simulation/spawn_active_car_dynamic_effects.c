@@ -36,7 +36,7 @@ void ft_sim_spawn_active_car_dynamic_effects(void)
     FtSimCarBody *motion;
     FtSimCar *car;
 
-    initial_gate = (long)fmod(g_ghost_frame_time, 3.0);
+    initial_gate = (int32_t)fmod(g_ghost_frame_time, 3.0);
     if (initial_gate != 0) {
         return;
     }
@@ -55,11 +55,11 @@ void ft_sim_spawn_active_car_dynamic_effects(void)
 
     command = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND;
     command->type = 1;
-    command->position_x = (long)(car->position_x * 1024.0);
-    command->position_y = (long)(car->position_y * 1024.0);
-    command->position_z = (long)(car->position_z * 1024.0);
+    command->position_x = (int32_t)(car->position_x * 1024.0);
+    command->position_y = (int32_t)(car->position_y * 1024.0);
+    command->position_z = (int32_t)(car->position_z * 1024.0);
 
-    command->velocity_x = (long)(((double)ft_math_draw_random_unit() *
+    command->velocity_x = (int32_t)(((double)ft_math_draw_random_unit() *
         1024.0 - 512.0) + car->velocity_x * 921.6);
     scale_400 = 0x400;
     command->velocity_y = scale_400;
@@ -68,7 +68,7 @@ void ft_sim_spawn_active_car_dynamic_effects(void)
     current_value = current_value - (((512.0)));
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
-    command->velocity_z = (long)(current_value + car->velocity_z * 921.6);
+    command->velocity_z = (int32_t)(current_value + car->velocity_z * 921.6);
     command->horizontal_damping = scale_400;
 
     command->vertical_acceleration = 0;
@@ -86,12 +86,12 @@ void ft_sim_spawn_active_car_dynamic_effects(void)
      * differently with the final car-address calculation. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_z = 22;
-    command->angle_x = (long)(car->roll_rad * 572.957795130822);
-    command->angle_y = (long)(car->heading_rad * 572.957795130822);
-    command->angle_z = (long)(car->pitch_rad * 572.957795130822);
+    command->angle_x = (int32_t)(car->roll_rad * 572.957795130822);
+    command->angle_y = (int32_t)(car->heading_rad * 572.957795130822);
+    command->angle_z = (int32_t)(car->pitch_rad * 572.957795130822);
     command->age = 0;
     command->lifetime = 50;
-    ft_sim_insert_dynamic_world_object((const long *)command);
+    ft_sim_insert_dynamic_world_object((const int32_t *)command);
 
 second_effect_path:
     if (initial_gate != 0) {
@@ -112,11 +112,11 @@ second_effect_path:
 
     command = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND;
     command->type = 1;
-    command->position_x = (long)(car->position_x * 1024.0);
-    command->position_y = (long)(car->position_y * 1024.0);
-    command->position_z = (long)(car->position_z * 1024.0);
+    command->position_x = (int32_t)(car->position_x * 1024.0);
+    command->position_y = (int32_t)(car->position_y * 1024.0);
+    command->position_z = (int32_t)(car->position_z * 1024.0);
 
-    command->velocity_x = (long)(((double)ft_math_draw_random_unit() *
+    command->velocity_x = (int32_t)(((double)ft_math_draw_random_unit() *
         1024.0 - 512.0) + car->velocity_x * 921.6);
     scale_400 = 0x400;
     command->velocity_y = scale_400;
@@ -125,7 +125,7 @@ second_effect_path:
     active_index = g_app_active_race_participant_index;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[active_index];
     current_value -= (((512.0)));
-    command->velocity_z = (long)(current_value + car->velocity_z * 921.6);
+    command->velocity_z = (int32_t)(current_value + car->velocity_z * 921.6);
     command->horizontal_damping = scale_400;
 
     command->vertical_acceleration = 0;
@@ -142,10 +142,10 @@ second_effect_path:
     /* Same fixed-command stores as the first path. */
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_z = -22;
-    command->angle_x = (long)(car->roll_rad * 572.957795130822);
-    command->angle_y = (long)(car->heading_rad * 572.957795130822);
-    command->angle_z = (long)(car->pitch_rad * 572.957795130822);
+    command->angle_x = (int32_t)(car->roll_rad * 572.957795130822);
+    command->angle_y = (int32_t)(car->heading_rad * 572.957795130822);
+    command->angle_z = (int32_t)(car->pitch_rad * 572.957795130822);
     command->age = 0;
     command->lifetime = 50;
-    ft_sim_insert_dynamic_world_object((const long *)command);
+    ft_sim_insert_dynamic_world_object((const int32_t *)command);
 }

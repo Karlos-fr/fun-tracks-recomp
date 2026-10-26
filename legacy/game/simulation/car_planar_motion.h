@@ -7,6 +7,6 @@
 #pragma pack(push, 4)
 #pragma pack(pop)
 
-void ft_sim_update_car_planar_motion(FtSimCarBody *motion, long bypass_forces, double gravity_scale);
+void ft_sim_update_car_planar_motion(FtSimCarBody *motion, int32_t bypass_forces, double gravity_scale);
 
 #endif

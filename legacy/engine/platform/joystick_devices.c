@@ -37,14 +37,14 @@ static unsigned int query_joystick_caps(unsigned int joystick_id, FtWinmmJoyCaps
     capabilities->r_min = capabilities->u_min = capabilities->v_min = caps.axis_min;
     capabilities->x_max = capabilities->y_max = capabilities->z_max = caps.axis_max;
     capabilities->r_max = capabilities->u_max = capabilities->v_max = caps.axis_max;
-    capabilities->caps = (unsigned long)caps.optional_axes;
-    capabilities->button_count = (unsigned long)caps.button_count;
-    capabilities->max_buttons = (unsigned long)caps.button_count;
+    capabilities->caps = (uint32_t)caps.optional_axes;
+    capabilities->button_count = (uint32_t)caps.button_count;
+    capabilities->max_buttons = (uint32_t)caps.button_count;
     return 0;
 }
 
 /** Position d'une manette au format de joyGetPosEx ; renvoie 0, ou FT_JOYERR_UNPLUGGED. */
-static unsigned long query_joystick_position(unsigned int joystick_id, FtWinmmJoyInfoEx *position)
+static uint32_t query_joystick_position(unsigned int joystick_id, FtWinmmJoyInfoEx *position)
 {
     FtInputJoystickPosition state;
 
@@ -65,7 +65,7 @@ static unsigned long query_joystick_position(unsigned int joystick_id, FtWinmmJo
 /* Origine : 0x004597D0 InitializeJoystickInputDevices. */
 /* Prépare les tampons et l'état des deux manettes, puis interroge les manettes 0 et 1.
  * Renvoie 1, même si une interrogation échoue ; la première manette est activée en sortie. */
-long __cdecl ft_platform_initialize_joystick_input_devices(void)
+int32_t __cdecl ft_platform_initialize_joystick_input_devices(void)
 {
     FtWinmmJoyInfoEx *query;
     FtJoystickState *state;
@@ -135,13 +135,13 @@ long __cdecl ft_platform_initialize_joystick_input_devices(void)
 }
 
 /* Un axe brut converti en pourcentage centré, borné à [-100, 100]. */
-static short convert_axis(unsigned long raw_position, double scale)
+static short convert_axis(uint32_t raw_position, double scale)
 {
     __int64 raw_axis;
     short axis;
 
     raw_axis = raw_position;
-    axis = (short)(long)((double)raw_axis * scale - g_joystick_axis_constants.center_percent);
+    axis = (short)(int32_t)((double)raw_axis * scale - g_joystick_axis_constants.center_percent);
     if (axis < FT_AXIS_MINIMUM_PERCENT) {
         axis = FT_AXIS_MINIMUM_PERCENT;
     } else if (axis > FT_AXIS_MAXIMUM_PERCENT) {
@@ -156,15 +156,15 @@ static short convert_axis(unsigned long raw_position, double scale)
  * convertis et l'état de chaque bouton dans g_joystick_devices.
  * Renvoie 1, 2 pour un identifiant de manette inattendu, ou 5000, 5010, 5020 pour une erreur WinMM.
  */
-long ft_platform_poll_joystick_input_state(void)
+int32_t ft_platform_poll_joystick_input_state(void)
 {
-    long joystick_index;
+    int32_t joystick_index;
     FtJoystickState *state;
     FtWinmmJoyInfoEx *position;
-    unsigned long *button_mask;
-    long *button_limit;
-    long button_index;
-    unsigned long poll_result;
+    uint32_t *button_mask;
+    int32_t *button_limit;
+    int32_t button_index;
+    uint32_t poll_result;
     unsigned int joystick_id;
 
     for (joystick_index = 0; joystick_index < FT_JOYSTICK_COUNT; ++joystick_index) {
@@ -230,7 +230,7 @@ long ft_platform_poll_joystick_input_state(void)
             button_mask = g_joystick_devices.button_masks;
             while (button_mask < g_joystick_devices.button_masks + FT_JOYSTICK_BUTTON_COUNT) {
                 state->buttons[button_index] = ((position->buttons & *button_mask) >= 1);
-                button_limit = (long *)((unsigned char *)button_limit + sizeof(FtJoystickState));
+                button_limit = (int32_t *)((unsigned char *)button_limit + sizeof(FtJoystickState));
                 ++button_mask;
                 ++button_index;
                 if (*button_limit <= button_index) {

@@ -25,8 +25,8 @@ typedef struct FtLi03Record {
     uint32_t value_0c;
     uint32_t value_10;
     uint32_t value_14;
-    uint32_t primary_lookup_value_18;
-    uint32_t secondary_lookup_value_1c;
+    FtAddress32 primary_lookup_value_18;
+    FtAddress32 secondary_lookup_value_1c;
 } FtLi03Record;
 
 

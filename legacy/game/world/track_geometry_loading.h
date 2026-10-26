@@ -26,16 +26,16 @@ enum FtTrackNodeKind {
 typedef struct FtTrackRoadNode {
     unsigned char node_kind;          /**< +0x00, FT_TRACK_NODE_ROAD. */
     signed char surface_code;         /**< +0x01, octet 0 de l'enregistrement .TRI ; index de g_car_motion_slot_weights. */
-    long edge_a_x;                    /**< +0x02, bord A (premier sommet nommé par le .TRI). */
-    long edge_a_y;                    /**< +0x06, hauteur du bord A. */
-    long edge_a_z;                    /**< +0x0A */
-    long edge_b_x;                    /**< +0x0E, bord B (second sommet). */
-    long edge_b_y;                    /**< +0x12 */
-    long edge_b_z;                    /**< +0x16 */
-    long inner_a_x;                   /**< +0x1A, point à 18 unités du bord A vers B. */
-    long inner_a_z;                   /**< +0x1E */
-    long inner_b_x;                   /**< +0x22, point à 18 unités du bord B vers A. */
-    long inner_b_z;                   /**< +0x26 */
+    int32_t edge_a_x;                    /**< +0x02, bord A (premier sommet nommé par le .TRI). */
+    int32_t edge_a_y;                    /**< +0x06, hauteur du bord A. */
+    int32_t edge_a_z;                    /**< +0x0A */
+    int32_t edge_b_x;                    /**< +0x0E, bord B (second sommet). */
+    int32_t edge_b_y;                    /**< +0x12 */
+    int32_t edge_b_z;                    /**< +0x16 */
+    int32_t inner_a_x;                   /**< +0x1A, point à 18 unités du bord A vers B. */
+    int32_t inner_a_z;                   /**< +0x1E */
+    int32_t inner_b_x;                   /**< +0x22, point à 18 unités du bord B vers A. */
+    int32_t inner_b_z;                   /**< +0x26 */
     float edge_a_heading_rad;         /**< +0x2A, direction du bord A vers celui du nœud suivant. */
     float heading_rad;                /**< +0x2E, direction du milieu de la route vers le nœud suivant. */
     float edge_b_heading_rad;         /**< +0x32 */
@@ -81,16 +81,16 @@ typedef struct FtTrackOpponentState {
     unsigned char unwritten_30[8];    /**< +0x30, jamais écrit. */
     double curve_caution;             /**< +0x38, coefficient 6 : poids des virages à venir. */
     double slope_caution;             /**< +0x40, coefficient 7 : poids de la pente à venir. */
-    long tuning_integer;              /**< +0x48, coefficient 8 converti en entier, jamais relu. */
+    int32_t tuning_integer;              /**< +0x48, coefficient 8 converti en entier, jamais relu. */
     unsigned char unwritten_4c[8];    /**< +0x4C, jamais écrit. */
-    long throttle_command;            /**< +0x54, dernière commande d'accélération (0 à 100), barre de mise au point. */
+    int32_t throttle_command;            /**< +0x54, dernière commande d'accélération (0 à 100), barre de mise au point. */
     /** +0x58, rapport des distances aux deux bords, ramené hors de ]-1, 1[ : négatif quand la
      * voiture est plus près du bord A. */
     double edge_distance_ratio;
-    long stuck_timer;                 /**< +0x60, avance du nombre de voitures à chaque image de blocage ; manœuvre de dégagement de 43,2 à 108. */
+    int32_t stuck_timer;                 /**< +0x60, avance du nombre de voitures à chaque image de blocage ; manœuvre de dégagement de 43,2 à 108. */
     short preferred_side;             /**< +0x64, nœud choisi aux fourches (0 sens normal, 1 inverse). */
     short is_side_forced;             /**< +0x66, non nul : preferred_side s'impose, sinon le côté suit edge_distance_ratio. */
-    long last_segment;                /**< +0x68, dernier segment de piste suivi. */
+    int32_t last_segment;                /**< +0x68, dernier segment de piste suivi. */
     double fork_random;               /**< +0x6C, tirage 0 à 1 fait à l'entrée d'une fourche. */
     double steering_command;          /**< +0x74, commande de direction (-100 à 100). */
 } FtTrackOpponentState;
@@ -104,16 +104,16 @@ typedef struct FtTrackMeshScan {
     FtAddress32 mesh;                /**< +0x04, maillage : nombre de sommets, nombre de faces. */
     FtAddress32 retained_cursor;     /**< +0x08, écriture dans g_track_retained_triangle_indices. */
     FtAddress32 placement_position;  /**< +0x0C, position (x, y, z) du placement de l'objet. */
-    long edge_center_z;              /**< +0x10, copie de edge_center_z du dernier segment, jamais relue. */
+    int32_t edge_center_z;              /**< +0x10, copie de edge_center_z du dernier segment, jamais relue. */
 } FtTrackMeshScan;
 
 /** Fichier .TRI chargé et centre du bord du segment balayé. */
 typedef struct FtTrackTriangleScan {
     FtAddress32 row_table;           /**< +0x00, une ligne de 500 octets par placement. */
     FtAddress32 file_buffer;         /**< +0x04, contenu du fichier .TRI. */
-    long edge_center_x;              /**< +0x08, moyenne en x des sommets de bord retenus. */
-    long edge_vertex_count;          /**< +0x0C, sommets de bord retenus (au plus 50). */
-    long edge_center_z;              /**< +0x10, moyenne en z. */
+    int32_t edge_center_x;              /**< +0x08, moyenne en x des sommets de bord retenus. */
+    int32_t edge_vertex_count;          /**< +0x0C, sommets de bord retenus (au plus 50). */
+    int32_t edge_center_z;              /**< +0x10, moyenne en z. */
 } FtTrackTriangleScan;
 
 /** Résultat de ft_track_find_next_road_node. */
@@ -128,7 +128,7 @@ typedef struct FtTrackNodeSearch {
 #pragma pack(push, 4)
 /** Un sens d'un segment de piste vu par ft_track_build_track_surface_geometry (FtSimTrackSegment). */
 typedef struct FtSurfaceDirectionHalf {
-    long placement;
+    int32_t placement;
     double heading;
 } FtSurfaceDirectionHalf;
 
@@ -139,7 +139,7 @@ typedef struct FtSurfaceDirection {
 } FtSurfaceDirection;
 #pragma pack(pop)
 
-long ft_track_load_opponent_track_data(void);
+int32_t ft_track_load_opponent_track_data(void);
 int32_t ft_track_release_opponent_track_data(void);
 void ft_track_find_mesh_edge_center(void);
 void ft_track_draw_debug_pixel_no_op(
@@ -148,8 +148,8 @@ void ft_track_draw_debug_pixel_no_op(
     int8_t color);
 void ft_track_find_next_road_node(short entry_index, short side,
     short step);
-void ft_track_dump_segment_node_lists(long environment_count);
-long ft_track_build_track_surface_geometry(void);
+void ft_track_dump_segment_node_lists(int32_t environment_count);
+int32_t ft_track_build_track_surface_geometry(void);
 
 extern int32_t g_sim_active_car_count;
 extern int32_t g_sim_track_segment_count;
@@ -170,27 +170,27 @@ extern FtAddress32 g_track_mesh_faces;
 extern FtAddress32 g_level_mesh_data;
 extern FtAddress32 g_sim_level_placements;
 extern char g_track_region_name[12];
-extern long g_race_end_fade_countdown;
-extern long g_race_view_height;
-extern long g_ghost_frame_cursor;
-extern long g_race_is_single_view;
-extern long g_race_view_height_scale;
+extern int32_t g_race_end_fade_countdown;
+extern int32_t g_race_view_height;
+extern int32_t g_ghost_frame_cursor;
+extern int32_t g_race_is_single_view;
+extern int32_t g_race_view_height_scale;
 extern FtAddress32 g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAddress32 g_race_car_body_transforms;
-extern long g_race_track_effect_emitter_count;
-extern long g_race_car_arrow_bounds[14];
+extern int32_t g_race_track_effect_emitter_count;
+extern int32_t g_race_car_arrow_bounds[14];
 extern FtAddress32 g_race_car_wheel_transforms;
 extern char g_track_directory_prefix[64];
 extern FtTrackMeshScan g_track_mesh_scan;
 extern FtTrackTriangleScan g_track_triangle_scan;
-extern long g_track_triangle_file_size;
-extern long g_track_last_segment_edge_center_x;
+extern int32_t g_track_triangle_file_size;
+extern int32_t g_track_last_segment_edge_center_x;
 extern FtAddress32 g_track_marker_cursor;
 extern int g_track_retained_triangle_indices[50];
 extern int g_track_selected_vertex_indices[50];
 extern FtAddress32 g_track_edge_vertex_cursor;
-extern volatile long g_track_retained_triangle_count;
+extern volatile int32_t g_track_retained_triangle_count;
 extern int32_t g_app_selected_track_index;
 extern FtAddress32 g_race_memory_arena;
 #endif /* FUNTRACKS_TRACK_GEOMETRY_LOADING_H */

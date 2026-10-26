@@ -11,7 +11,7 @@
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 #include "math/game_math.h"
-extern long g_graphics_mode_selection;
+extern int32_t g_graphics_mode_selection;
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,13 +27,13 @@ extern long g_graphics_mode_selection;
  */
 void ft_app_process_race_frame_input_and_state(void)
 {
-    long handled;
-    long participant_offset;
-    long cursor_key;
+    int32_t handled;
+    int32_t participant_offset;
+    int32_t cursor_key;
     FtSimCar *car;
-    long byte_index;
-    long *participant_flag;
-    long participant_index;
+    int32_t byte_index;
+    int32_t *participant_flag;
+    int32_t participant_index;
 
     handled = 0;
 
@@ -49,7 +49,7 @@ void ft_app_process_race_frame_input_and_state(void)
             g_race_pause_menu_selection = 0;
             g_ui_confirmation_prompt_mode = 0;
             if (g_game_paused == 0 && g_race_render_configuration_group != 0) {
-                for (byte_index = 0; byte_index < g_frame_width * g_frame_height; ++byte_index) {
+                for (byte_index = 0; byte_index < ((int32_t)g_frame_width) * ((int32_t)g_frame_height); ++byte_index) {
                     FT_FRAME_BUFFER_BYTES[byte_index] = 0;
                 }
             }
@@ -150,7 +150,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 }
                 ft_app_compute_frame_delta();
                 if (g_game_paused == 0 && g_race_render_configuration_group != 0) {
-                    for (byte_index = 0; byte_index < g_frame_width * g_frame_height; ++byte_index) {
+                    for (byte_index = 0; byte_index < ((int32_t)g_frame_width) * ((int32_t)g_frame_height); ++byte_index) {
                         FT_FRAME_BUFFER_BYTES[byte_index] = 0;
                     }
                 }
@@ -171,7 +171,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 if (g_race_pause_menu_selection == 0) {
                     g_game_paused = 0;
                     if (g_race_render_configuration_group != 0) {
-                        for (byte_index = 0; byte_index < g_frame_width * g_frame_height; ++byte_index) {
+                        for (byte_index = 0; byte_index < ((int32_t)g_frame_width) * ((int32_t)g_frame_height); ++byte_index) {
                             FT_FRAME_BUFFER_BYTES[byte_index] = 0;
                         }
                     }
@@ -347,7 +347,7 @@ void ft_app_process_race_frame_input_and_state(void)
                                         g_race_cd_track_number = g_audio_cd_state.track_count;
                                     }
                                 } else if (g_settings_race.cd_track == -1) {
-                                    g_race_cd_track_number = (long)(ft_math_draw_random_unit() *
+                                    g_race_cd_track_number = (int32_t)(ft_math_draw_random_unit() *
                                         g_audio_cd_state.track_count + 1.0);
                                 } else {
                                     g_race_cd_track_number = g_settings_race.cd_track;
@@ -375,7 +375,7 @@ void ft_app_process_race_frame_input_and_state(void)
                                             g_race_cd_track_number = g_audio_cd_state.track_count;
                                         }
                                     } else if (g_settings_race.cd_track == -1) {
-                                        g_race_cd_track_number = (long)(ft_math_draw_random_unit() *
+                                        g_race_cd_track_number = (int32_t)(ft_math_draw_random_unit() *
                                             g_audio_cd_state.track_count + 1.0);
                                     } else {
                                         g_race_cd_track_number = g_settings_race.cd_track;
@@ -513,10 +513,10 @@ void ft_app_process_active_car_keyboard_controls(void)
      * Keep these declarations local: the shared header still has the wider
      * keyboard view. Unnamed parameters preserve the exact CU neighbors. */
     FtSimCar *car;
-    long *centering_value;
-    long right_value;
-    long left_value;
-    long heading_index;
+    int32_t *centering_value;
+    int32_t right_value;
+    int32_t left_value;
+    int32_t heading_index;
     double field_as_double;
 
     /* Les bases et l index sont recharges apres appels et ecritures. */
@@ -564,7 +564,7 @@ void ft_app_process_active_car_keyboard_controls(void)
                 ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT]) == 0) {
             centering_value = &FT_ACTIVE_CAR21BC0->keyboard_steering_hold;
             field_as_double = (double)*centering_value;
-            *centering_value = (long)(field_as_double - ft_math_classify_sign(field_as_double));
+            *centering_value = (int32_t)(field_as_double - ft_math_classify_sign(field_as_double));
             FT_ACTIVE_CAR21BC0->keyboard_steering = 0;
         }
 
@@ -643,13 +643,13 @@ void ft_app_process_active_car_keyboard_controls(void)
 #define FT_NEXT_TRACK_RESULT g_race_next_track_index
 #define FT_SELECTED_TRACK_FOR_GHOST g_app_selected_track_index
 #define FT_PARTICIPANT_BASE_FOR_GHOST g_race_participant_base
-#define FT_TRACK_SCORE_BASE ((long *)&g_race_track_scores[0])
+#define FT_TRACK_SCORE_BASE ((int32_t *)&g_race_track_scores[0])
 #define FT_CAMPAIGN_CODE g_settings_race.track_index
-#define FT_RESULT_POSITION_BASE ((long *)&g_settings_race.participant_order[0])
+#define FT_RESULT_POSITION_BASE ((int32_t *)&g_settings_race.participant_order[0])
 #define FT_PRIMARY_CAR_STATE ((FtSimCar *)g_car_state_base)
 /* Every word copy reloads these globals in the original. */
-#define FT_SAVE_FRAME_BYTES ((unsigned char *)(*(FtAddress32 *)&g_ghost_frame_buffer))
-#define FT_SAVE_FRAME_INDEX (*(long *)&g_ghost_frame_cursor)
+#define FT_SAVE_FRAME_BYTES ((unsigned char *)g_ghost_frame_buffer)
+#define FT_SAVE_FRAME_INDEX (*(int32_t *)&g_ghost_frame_cursor)
 
 /* Origine : 0x004222B0 SaveGhostCarRecording. */
 /*
@@ -665,17 +665,17 @@ void ft_app_save_ghost_car_recording(void)
     char file_name[52];
     FtAddress32 arena;
     unsigned char *recording;
-    long frame_offset;
-    long cursor;
-    long active_count;
-    long *score_cursor;
+    int32_t frame_offset;
+    int32_t cursor;
+    int32_t active_count;
+    int32_t *score_cursor;
     int source_index;
     short word;
-    long remaining;
+    int32_t remaining;
     unsigned char *destination;
-    long score;
+    int32_t score;
     unsigned char *participant;
-    long car_state;
+    int32_t car_state;
 
     if (FT_RACE_MODE == 2 && FT_GHOST_BUFFER_FULL == 0) {
         if ((double)FT_GHOST_TIME_SOURCE * 0.01 >
@@ -706,7 +706,7 @@ void ft_app_save_ghost_car_recording(void)
             recording = (unsigned char *)(uintptr_t)ft_platform_allocate_from_memory_arena(
                 arena, 0x49D4C);
             *(short *)(void *)(recording + 0) =
-                (short)*(long *)(uintptr_t)FT_PARTICIPANT_BASE_FOR_GHOST;
+                (short)*(int32_t *)(uintptr_t)FT_PARTICIPANT_BASE_FOR_GHOST;
             *(short *)(void *)(recording + 2) = (short)FT_SELECTED_TRACK_FOR_GHOST;
             *(short *)(void *)(recording + 4) =
                 (short)((double)(*(double *)(void *)((unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A4)) *
@@ -760,7 +760,7 @@ void ft_app_save_ghost_car_recording(void)
                  * capture and ECX loop counter without reloading the global. */
                 cursor = remaining;
                 do {
-                    car_state = *(long *)participant;
+                    car_state = *(int32_t *)participant;
                     participant += FT_CAR_STATE_STRIDE;
                     *score_cursor += g_race_points_by_place[car_state - 1];
                     ++score_cursor;
@@ -775,7 +775,7 @@ void ft_app_save_ghost_car_recording(void)
                 score_cursor = FT_RESULT_POSITION_BASE;
                 active_count = FT_ACTIVE_CAR_COUNT_FOR_GHOST;
                 do {
-                    car_state = *(long *)recording;
+                    car_state = *(int32_t *)recording;
                     score = 6 - car_state;
                     recording += FT_CAR_STATE_STRIDE;
                     *score_cursor = score;
