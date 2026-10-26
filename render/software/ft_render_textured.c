@@ -2,7 +2,8 @@
  * @file ft_render_textured.c
  * @brief Triangles texturés sans perspective en C, à l'identique des noyaux d'origine.
  *
- * Origine : FUN_WIN.EXE 0x00452930 (commande de type 17), 0x00450090 (type 18), 0x00455778 (type 7,
+ * Origine : FUN_WIN.EXE 0x00452930 (commande de type 17), 0x00452180 (type 22, coordonnées sur
+ * 14 bits), 0x00450090 (type 18), 0x00455778 (type 7,
  * sprite tourné fait de deux triangles de type 18), 0x005D7000-0x005D7A7D
  * (gradients et bords), 0x00455AD8 (lignes opaques) et 0x004559F0 (lignes mélangées). Vérifié contre l'assembleur d'origine dans le jeu 32 bits
  * (FT_RASTER_VERIFY, software_rasterizer_command_list.c).
@@ -743,6 +744,26 @@ void ft_render_draw_blended_triangle(const FtRenderFlatTarget *target, const int
                                      const uint8_t *texture_page, const uint8_t *blend_table)
 {
     draw_triangle(target, xy, uv, texture_page, blend_table);
+}
+
+/**
+ * @brief Trace un triangle texturé opaque à coordonnées sur 14 bits (commande de type 22).
+ * @param target Image et rectangle de découpe.
+ * @param xy Sommets en 256e de pixel : x0, y0, x1, y1, x2, y2.
+ * @param uv Coordonnées de texture des sommets ; seuls leurs 14 bits bas comptent, en 64e de texel.
+ * @param texture_page Page de texture (seuls les 16 bits hauts de l'adresse comptent).
+ * @note Origine : 0x00452180. Comme le type 17 avec (uv & 0x3FFF) << 2.
+ */
+void ft_render_draw_masked_textured_triangle(const FtRenderFlatTarget *target, const int32_t xy[6],
+                                             const int32_t uv[6], const uint8_t *texture_page)
+{
+    int32_t scaled[6];
+    int k;
+
+    for (k = 0; k < 6; ++k) {
+        scaled[k] = (uv[k] & 0x3FFF) << 2;
+    }
+    draw_triangle(target, xy, scaled, texture_page, NULL);
 }
 
 /**

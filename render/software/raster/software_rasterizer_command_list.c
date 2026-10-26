@@ -16,6 +16,7 @@
 #include "render/software/ft_render_flat.h"
 #include "render/software/ft_render_textured.h"
 #include "render/software/ft_render_tint.h"
+#include "render/software/raster/software_triangle_rasterizer.h"
 
 #include <float.h>
 #include <stdint.h>
@@ -108,6 +109,31 @@ static int draw_command_in_c(const FtRenderCommandList *list, const FtRenderFlat
                                    source->blend_table);
         return 1;
     }
+    case FT_RENDER_COMMAND_MASKED_TEXTURED_TRIANGLE: {
+        const FtRenderCommandTexturedTriangle *triangle = (const FtRenderCommandTexturedTriangle *)record;
+
+        for (vertex = 0; vertex < 3; ++vertex) {
+            xy[vertex * 2] = triangle->vertices[vertex].x_fixed8;
+            xy[vertex * 2 + 1] = triangle->vertices[vertex].y_fixed8;
+        }
+        ft_render_draw_masked_textured_triangle(target, xy, &triangle->texture_coordinates->u0,
+                                                triangle->texture_page);
+        return 1;
+    }
+    case FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE: {
+        const FtRenderCommandPerspectiveTriangle *triangle = (const FtRenderCommandPerspectiveTriangle *)record;
+
+        ft_raster_draw_perspective_triangle(target, &triangle->vertices[0].x_fixed8, triangle->texture_page, NULL);
+        return 1;
+    }
+    case FT_RENDER_COMMAND_BLENDED_PERSPECTIVE_TRIANGLE: {
+        const FtRenderCommandBlendedPerspectiveTriangle *blended =
+            (const FtRenderCommandBlendedPerspectiveTriangle *)record;
+
+        ft_raster_draw_perspective_triangle(target, &blended->triangle.vertices[0].x_fixed8,
+                                            blended->triangle.texture_page, blended->blend_table);
+        return 1;
+    }
     case FT_RENDER_COMMAND_TINT_TRIANGLE: {
         const FtRenderCommandTintTriangle *triangle = (const FtRenderCommandTintTriangle *)record;
 
@@ -131,6 +157,10 @@ static int s_verify_state = -1;
 /** Commandes comparées et commandes avec écart, par type. */
 static unsigned long s_verify_counts[32];
 static unsigned long s_verify_mismatches[32];
+/** Commandes vues par type, comparées ou non. */
+static unsigned long s_verify_seen[32];
+/** Table de mélange de la dernière commande de type 18 (pour la variante de type 21). */
+static const uint8_t *s_verify_blend_table;
 
 /** Chemin du bilan de la vérification (journal suivi de « .bilan »). */
 static char s_verify_report_path[512];
@@ -148,6 +178,8 @@ static void verify_report(void)
         if (s_verify_counts[type] != 0) {
             fprintf(report, "type %u : %lu commandes, %lu avec écart\n", type, s_verify_counts[type],
                     s_verify_mismatches[type]);
+        } else if (s_verify_seen[type] != 0) {
+            fprintf(report, "type %u : %lu commandes, non comparées\n", type, s_verify_seen[type]);
         }
     }
     fclose(report);
@@ -194,12 +226,17 @@ static int verify_command(const FtRenderCommandList *list, const FtRenderCommand
         drawn = (uint8_t *)malloc(size);
         capacity = size;
     }
+    /* Le noyau d'origine du type 20 laisse le coprocesseur en précision étendue : les deux tracés
+     * partent ici de la double précision, celle du C. */
+    _controlfp(_PC_53, _MCW_PC);
     memcpy(saved, target->pixels + first, size);
     draw_command_in_c(list, target, record);
     memcpy(drawn, target->pixels + first, size);
     memcpy(target->pixels + first, saved, size);
     single[0] = record;
+    _controlfp(_PC_53, _MCW_PC);
     result = dispatch_with_kernel(single_list);
+    _controlfp(_PC_53, _MCW_PC);
     ++s_verify_counts[type];
     for (index = 0; index < size; ++index) {
         if (drawn[index] != target->pixels[first + index]) {
@@ -219,6 +256,44 @@ static int verify_command(const FtRenderCommandList *list, const FtRenderCommand
         }
     }
     return result;
+}
+
+/**
+ * Types que le harnais ne rencontre pas : chaque type 17 est aussi comparé en type 22 et chaque
+ * type 20 en type 21, sur une copie de la commande ; l'image est remise ensuite.
+ */
+static void verify_variants(const FtRenderCommandList *list, const FtRenderCommandList *single_list,
+                            const uint32_t **single, const FtRenderFlatTarget *target, const uint32_t *record)
+{
+    static uint8_t *before;
+    static size_t capacity;
+    size_t first = (size_t)target->clip_min_y * (size_t)target->pitch;
+    size_t size = (size_t)(target->clip_max_y - target->clip_min_y + 1) * (size_t)target->pitch;
+
+    if (record[0] == FT_RENDER_COMMAND_BLENDED_TRIANGLE) {
+        s_verify_blend_table = ((const FtRenderCommandBlendedTriangle *)record)->blend_table;
+        return;
+    }
+    if (size > capacity) {
+        free(before);
+        before = (uint8_t *)malloc(size);
+        capacity = size;
+    }
+    memcpy(before, target->pixels + first, size);
+    if (record[0] == FT_RENDER_COMMAND_TEXTURED_TRIANGLE) {
+        FtRenderCommandTexturedTriangle masked = *(const FtRenderCommandTexturedTriangle *)record;
+
+        masked.type = FT_RENDER_COMMAND_MASKED_TEXTURED_TRIANGLE;
+        verify_command(list, single_list, single, target, (const uint32_t *)&masked);
+    } else if (record[0] == FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE && s_verify_blend_table != NULL) {
+        FtRenderCommandBlendedPerspectiveTriangle blended;
+
+        blended.triangle = *(const FtRenderCommandPerspectiveTriangle *)record;
+        blended.triangle.type = FT_RENDER_COMMAND_BLENDED_PERSPECTIVE_TRIANGLE;
+        blended.blend_table = s_verify_blend_table;
+        verify_command(list, single_list, single, target, (const uint32_t *)&blended);
+    }
+    memcpy(target->pixels + first, before, size);
 }
 #endif
 
@@ -246,6 +321,10 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
     target.clip_min_y = list->clip_min_y;
     target.clip_max_x = list->clip_max_x;
     target.clip_max_y = list->clip_max_y;
+#if defined(_M_IX86)
+    /* La table d'une liste précédente peut avoir été libérée. */
+    s_verify_blend_table = NULL;
+#endif
     for (command = list->commands; *command != 0; ++command) {
         const uint32_t *record = *command;
 
@@ -260,11 +339,18 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
             continue;
         }
 #if defined(_M_IX86)
+        if (verify_enabled()) {
+            ++s_verify_seen[record[0] & 31u];
+            verified = 1;
+        }
         /* Types portés en 8.6, comparés à l'assembleur sur demande. */
         if ((record[0] == FT_RENDER_COMMAND_TINT_PIXEL || record[0] == FT_RENDER_COMMAND_TINT_TRIANGLE ||
              record[0] == FT_RENDER_COMMAND_TEXTURED_TRIANGLE || record[0] == FT_RENDER_COMMAND_BLENDED_TRIANGLE ||
-             record[0] == FT_RENDER_COMMAND_SPRITE_QUAD) &&
+             record[0] == FT_RENDER_COMMAND_SPRITE_QUAD || record[0] == FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE ||
+             record[0] == FT_RENDER_COMMAND_BLENDED_PERSPECTIVE_TRIANGLE ||
+             record[0] == FT_RENDER_COMMAND_MASKED_TEXTURED_TRIANGLE) &&
             verify_enabled()) {
+            verify_variants(list, &single_list, single, &target, record);
             if (verify_command(list, &single_list, single, &target, record) != 0) {
                 return -1;
             }

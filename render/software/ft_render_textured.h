@@ -45,6 +45,17 @@ void ft_render_draw_blended_triangle(const FtRenderFlatTarget *target, const int
                                      const uint8_t *texture_page, const uint8_t *blend_table);
 
 /**
+ * @brief Trace un triangle texturé opaque à coordonnées sur 14 bits (commande de type 22).
+ * @param target Image et rectangle de découpe.
+ * @param xy Sommets en 256e de pixel : x0, y0, x1, y1, x2, y2.
+ * @param uv Coordonnées de texture des sommets ; seuls leurs 14 bits bas comptent, en 64e de texel.
+ * @param texture_page Page de texture (seuls les 16 bits hauts de l'adresse comptent).
+ * @note Origine : 0x00452180. Comme le type 17 avec (uv & 0x3FFF) << 2.
+ */
+void ft_render_draw_masked_textured_triangle(const FtRenderFlatTarget *target, const int32_t xy[6],
+                                             const int32_t uv[6], const uint8_t *texture_page);
+
+/**
  * @brief Trace un sprite tourné et mis à l'échelle (commande de type 7) : deux triangles de type 18.
  * @param target Image et rectangle de découpe.
  * @param half_delta Demi-largeur et demi-hauteur du sprite, avant la matrice.

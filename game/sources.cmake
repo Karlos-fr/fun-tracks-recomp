@@ -173,6 +173,7 @@ set(FT_LEGACY_RASTER_SOURCES
     render/software/raster/software_rasterizer_scratch_init.c
     render/software/raster/software_rasterizer_dispatch_entries_asm.asm
     render/software/raster/software_triangle_rasterizer.c
+    render/software/raster/software_perspective_scan.c
     render/software/raster/software_triangle_rasterizer_block_asm.asm
     render/software/raster/software_textured_triangle.c
     render/software/raster/software_rasterizer_branch_tables_init.c
@@ -189,6 +190,8 @@ set(FT_LEGACY_RASTER_SOURCES_64
     render/software/raster/software_rasterizer_buffers.c
     render/software/raster/software_rasterizer_scratch_init.c
     render/software/raster/software_rasterizer_state64.c
+    render/software/raster/software_triangle_rasterizer.c
+    render/software/raster/software_perspective_scan.c
 )
 
 set(FT_LEGACY_ENGINE_SOURCES

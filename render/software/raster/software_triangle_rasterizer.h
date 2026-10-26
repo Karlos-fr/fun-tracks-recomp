@@ -8,6 +8,7 @@
 #include "game/base_types.h"
 #include "platform/engine/directinput_backend.h"
 #include "render/software/raster/software_rasterizer_buffers.h"
+#include "render/software/ft_render_flat.h"
 
 /** Triangle remis au rasteriseur logiciel (enregistrement d'origine, au moins 72 octets). */
 typedef struct FtSoftwareTrianglePrimitive {
@@ -29,12 +30,20 @@ typedef struct FtRasterUnitConstant {
 void ft_raster_prepare_software_triangle_edges(void);
 /** Trie les sommets du triangle et recopie leurs coordonnées dans l'état
  *  du rastériseur. */
-void ft_raster_sort_software_triangle_vertices(const FtSoftwareTrianglePrimitive *primitive);
+void ft_raster_sort_software_triangle_vertices(const int32_t *vertex_words);
 /** Découpe le triangle en lignes visibles et les passe au
  *  noyau de lignes. */
 void ft_raster_prepare_software_triangle_scan_conversion(void);
-/** Trace un triangle : tri des sommets, bords puis lignes. */
+/** Trace un triangle par le noyau assembleur d'origine (appelé par le distributeur d'origine). */
 void ft_raster_rasterize_software_triangle(const FtSoftwareTrianglePrimitive *primitive);
+/**
+ * Trace un triangle texturé avec perspective (commandes de type 20 et 21) en C : tri des sommets,
+ * bords, découpe en lignes (0x00451820), puis lignes par ft_raster_scan_perspective_rows.
+ * vertex_words : x, y, z des trois sommets puis u, v des trois sommets ; blend_table : NULL pour
+ * un triangle opaque (type 20).
+ */
+void ft_raster_draw_perspective_triangle(const FtRenderFlatTarget *target, const int32_t *vertex_words,
+                                         const uint8_t *texture_page, const uint8_t *blend_table);
 
 /* Existing second-span word; storage stays in the previous-span block. */
 /** Noyau assembleur de préparation des lignes (calcul flottant). */
