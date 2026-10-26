@@ -16,7 +16,7 @@
 #include "renderer/software_render_parameters.h"
 #include "application/record_bank_initialization.h"
 #include "application/menu_object_records.h"
-extern FtAddress32 g_menu_language_pages[6][25];
+extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 /* File reads and default initialization cover this complete serialized block.
  * Individual fields remain byte views: this is not a recovered full schema. */
 typedef struct FtInputDefaultsSerializedBlock {
@@ -123,7 +123,6 @@ extern FtAddress32 g_race_color_lookup_table;
 extern uint32_t g_gfx_display_mode_index;
 extern double g_frame_delta_time;
 extern double g_menu_start_race_fade_time;
-extern FtAddress32 g_input_state_byte_table_base;
 extern int32_t g_net_session_mode;
 #include "platform/joystick_devices.h"
 extern double g_menu_intro_frame_time;
@@ -175,7 +174,6 @@ extern uint8_t g_menu_key_commands[256];
 extern uint8_t g_menu_credits_phases[128];
 extern int32_t g_menu_renderer_offsets[8];
 extern FtAddress32 g_menu_car_icons[12];
-extern FtAddress32 g_menu_snapshot_page;
 extern int16_t g_menu_snapshot_player_mode;
 extern uint32_t g_app_shutdown_renderer_handles[4];
 extern unsigned char * g_gfx_software_framebuffer;
@@ -195,18 +193,13 @@ extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 extern int g_menu_snapshot_entry_index;
 extern int32_t g_menu_resource_page_command_seen;
-extern FtAddress32 g_menu_assignable_keys;
-extern FtAddress32 g_menu_screens;
-extern FtAddress32 g_menu_transitions;
 extern uint32_t g_menu_transition_count;
-extern FtAddress32 g_menu_screens_by_language[6];
 extern int32_t g_menu_is_first_frontend_entry;
 extern FtCdpDecoder g_menu_intro_decoder;
 extern uint8_t *g_keyboard_scan_code_names[256];
 extern int32_t g_render_lft_font_slots[13093];
-extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, unsigned char code);
+extern FtMenuTransitionCallback g_menu_default_transition_callbacks[5];
 extern uint8_t g_menu_default_assignable_keys[256];
-extern int16_t g_render_default_transitions[25][32];
 extern FtAddress32 g_world_record_pool_base;
 extern FtAddress32 g_menu_world_object_records;
 extern FtAddress32 g_game_main_render_state_address;

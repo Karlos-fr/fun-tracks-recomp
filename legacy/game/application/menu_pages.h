@@ -2,6 +2,7 @@
 #define FUNTRACKS_MENU_PAGES_H
 
 #include "base_types.h"
+#include "application/menu_object_records.h"
 
 /* Rang d'une page dans la table des pages du menu (g_menu_pages) : l'ordre des tables d'origine
  * de 0x00490788, une table de 25 pages par langue. */
@@ -35,6 +36,6 @@ enum FtMenuPage {
 };
 
 /* Pages de la langue courante (enregistrements FtMenuObjectRecord), par rang FtMenuPage. */
-extern FtAddress32 g_menu_pages[FT_MENU_PAGE_COUNT];
+extern FtMenuObjectRecord *g_menu_pages[FT_MENU_PAGE_COUNT];
 
 #endif

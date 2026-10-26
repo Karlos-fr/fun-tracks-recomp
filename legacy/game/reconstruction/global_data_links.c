@@ -94,7 +94,7 @@ uint32_t g_menu_display_height;
 
 /** Polices du système données au lecteur de pages. */
 /* Origine : 0x004C50F8 g_FtObservedDataBlock_00404A40_004C50F8+0x0. */
-FtAddress32 g_menu_font_table;
+int32_t *g_menu_font_table;
 /** Échelle de l'affichage des pages (1 dans le jeu). */
 /* Origine : 0x004C50FC g_FtObservedDataBlock_00404A40_004C50F8+0x4. */
 uint32_t g_menu_view_scale;
@@ -784,25 +784,25 @@ int32_t g_menu_is_key_conflict_shown;
 double g_menu_script_step_fraction;
 /** Table des états d'entrée (un octet par commande) que le lecteur de script donne aux pages. */
 /* Origine : 0x004C4E54 g_FtObservedAbsoluteData_004C4E54+0x0. */
-FtAddress32 g_menu_script_input_states;
+uint8_t *g_menu_script_input_states;
 /* Origine : 0x004C4E5C g_FtInputCounterByOffset4C4E5C. */
 int32_t g_menu_input_lock_time;
 /** Texte saisi dans le menu (nom du joueur…), terminé par 0 ; sa longueur est g_menu_text_input_length. */
 /* Origine : 0x004C4FC8 g_FtObservedAbsoluteData_004C4FC7+0x1. */
 char g_menu_text_input[260];
 /* Origine : 0x004C50DC g_FtObservedDataBlock_00404A40_004C50DC. */
-FtAddress32 g_menu_transition_callbacks;
+FtMenuTransitionCallback *g_menu_transition_callbacks;
 /* Origine : 0x004C50E0 g_FtInputStateByteTableBase. */
-FtAddress32 g_input_state_byte_table_base;
+uint8_t *g_input_state_byte_table_base;
 /** Table de 256 octets indexée par code de touche DirectInput : non nul si la touche peut être affectée à une commande. */
 /* Origine : 0x004C50E4 g_FtObservedDataBlock_00404A40_004C50E4+0x0. */
-FtAddress32 g_menu_assignable_keys;
+uint8_t *g_menu_assignable_keys;
 /** Table des écrans de la langue courante (128 pages, l'indice est le numéro d'écran). */
 /* Origine : 0x004C50E8 g_FtObservedDataBlock_00404A40_004C50E4+0x4. */
-FtAddress32 g_menu_screens;
+FtMenuObjectRecord **g_menu_screens;
 /** Table des transitions entre pages (FtRendererTransitionRecord par page). */
 /* Origine : 0x004C50EC g_FtObservedDataBlock_00404A40_004C50E4+0x8. */
-FtAddress32 g_menu_transitions;
+FtMenuTransition *g_menu_transitions;
 /** Nombre de pages de la table des transitions (25). */
 /* Origine : 0x004C50F0 g_FtObservedDataBlock_00404A40_004C50E4+0xc. */
 uint32_t g_menu_transition_count;
@@ -822,7 +822,7 @@ double g_menu_script_frame_delta;
 /* src/game/application/process_main_menu_input_and_state.cpp */
 /** Table des écrans de chaque langue (0 anglais à 5 français). */
 /* Origine : 0x004BEB20 g_FtObservedDataBlock_00404A40_004BEB20+0x0. */
-FtAddress32 g_menu_screens_by_language[6];
+FtMenuObjectRecord **g_menu_screens_by_language[6];
 /** Groupes de libellés de pistes déjà construits pour la banque française (un bit par groupe). */
 /* Origine : 0x004BFB18 g_FtObservedDataBlock_00404A40_004BFB18+0x0. */
 unsigned char g_menu_fr_track_label_loaded_groups;

@@ -2,6 +2,7 @@
 #define FUNTRACKS_RECORD_BANK_INITIALIZATION_SYMBOLS_H
 
 #include "renderer/display_modes.h"
+#include "application/menu_object_records.h"
 #include "record_bank_initialization.h"
 #include "application/script_player_runtime.h"
 #include "application/render_main_menu_screen.h"
@@ -22,9 +23,9 @@
  * routine). The renderer default tables (0x0047DF68, 0x0047DE68, 0x004909E0)
  * have no owner in src/ yet and keep their original numbers. */
 struct FtMenuObjectRecord;
-extern FtAddress32 g_menu_default_language_pages[150];
+extern FtMenuObjectRecord *g_menu_default_language_pages[150];
 extern unsigned char g_direct_input_state_bytes[256];
-extern FtAddress32 g_menu_language_pages[6][25];
+extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 extern struct FtMenuObjectRecord g_menu_en_main;
 extern struct FtMenuObjectRecord g_menu_en_options;
 extern struct FtMenuObjectRecord g_menu_en_multiplayer;

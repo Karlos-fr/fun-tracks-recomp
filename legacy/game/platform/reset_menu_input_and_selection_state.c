@@ -77,7 +77,7 @@ void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
 
 /* Origine : 0x00404720 ResetInputDefaultsPreservingSelectedFieldsOnCode6. */
 void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
-    uint32_t unused,
+    int32_t unused,
     unsigned char code)
 {
     int32_t saved_field_0b;
@@ -99,7 +99,7 @@ void ft_sys_reset_input_defaults_preserving_selected_fields_on_code6(
 
 /* Origine : 0x00404770 DeleteBundledGhostFilesOnCode6. */
 void ft_sys_delete_bundled_ghost_files_on_code6(
-    uint32_t unused,
+    int32_t unused,
     unsigned char code)
 {
     unsigned char *input_state;

@@ -8,6 +8,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/update_and_render_main_menu.h"
+#include "application/menu_object_records.h"
 #include "application/multiplayer_sync.h"
 #include "renderer/configure_current_display_mode.h"
 #include "renderer/indexed_rect_composite.h"
@@ -112,7 +113,6 @@ extern void ft_gfx_append_region_node(int x, int logical_row, int width,
 extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base,
     int row_stride_bytes);
 
-extern FtAddress32 g_menu_snapshot_page;
 
 extern double g_frame_delta_time;
 
@@ -161,7 +161,6 @@ extern int32_t g_menu_intro_frame_index;
 extern uint8_t g_menu_track_display_names[32];
 
 extern double g_menu_start_race_fade_time;
-extern FtAddress32 g_input_state_byte_table_base;
 extern int32_t g_net_session_mode;
 extern FtAddress32 g_race_color_lookup_table;
 

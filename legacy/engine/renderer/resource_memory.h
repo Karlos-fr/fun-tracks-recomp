@@ -1414,7 +1414,7 @@ extern uint32_t g_render_command_source_field1;
 extern uint32_t g_render_command_source_field2;
 extern uint32_t g_render_command_source_field3;
 extern unsigned char g_render_mesh_scratch[104];
-extern uint32_t g_render_unread_hash_table[4];
+extern FtHashTableState g_render_unread_hash_table;
 
 /* ---- External routines ---------------------------------------------- */
 

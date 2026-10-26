@@ -2,6 +2,7 @@
 #define FUNTRACKS_INPUT_MODE_SWITCH_H
 
 #include "application/record_bank_storage.h"
+#include "application/menu_object_records.h"
 #include "runtime/file_utility.h"
 #include "application/multiplayer_sync.h"
 #include "platform/directinput_backend.h"
@@ -43,7 +44,6 @@ extern FtAddress32 g_game_main_window;
 extern int32_t g_net_session_mode;
 extern double g_menu_quit_fade_time;
 extern double g_menu_start_race_fade_time;
-extern FtAddress32 g_input_state_byte_table_base;
 
 typedef struct FtOptionRecord {
     unsigned char reserved[0x14];

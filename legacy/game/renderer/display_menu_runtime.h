@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #include "renderer/display_modes.h"
+#include "application/menu_object_records.h"
 #include "base_types.h"
 #include "renderer/store_timed_text_message.h"
 #include "renderer/initialize_menu_resources_and_state.h"
@@ -69,7 +70,6 @@ extern double g_menu_frame_time_step;
 extern FtAddress32 g_menu_white_palette;
 extern FtAddress32 g_menu_last_voice;
 extern int32_t g_menu_network_ready_state;
-extern FtAddress32 g_menu_snapshot_page;
 #include "platform/joystick_devices.h"
 extern int32_t g_menu_is_ambient_sound_pending;
 extern int32_t g_menu_is_first_frontend_entry;
@@ -121,7 +121,6 @@ extern FtAddress32 g_menu_title_sprite;
 extern FtAddress32 g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
 extern int32_t g_menu_is_key_conflict_shown;
-extern FtAddress32 g_input_state_byte_table_base;
 
 #include "reconstruction/absolute_symbols.h"
 

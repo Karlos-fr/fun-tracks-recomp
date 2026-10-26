@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/render_main_menu_screen.h"
+#include "application/menu_object_records.h"
 #include "application/script_player_runtime.h"
 #include "renderer/world_scene.h"
 #include "renderer/lft_font.h"
@@ -53,7 +54,6 @@ extern void ft_gfx_append_region_node(int x, int logical_row, int width,
 extern void ft_gfx_render_region_node_chain_to_buffer(unsigned char *target_base,
     int row_stride_bytes);
 
-extern FtAddress32 g_menu_snapshot_page;
 
 
 extern FtAddress32 g_menu_car_mesh_file;

@@ -4,6 +4,7 @@
 /* Script player: LI chunk loading, renderer menu state and placements. */
 
 #include "base_types.h"
+#include "application/menu_object_records.h"
 #include "renderer/resource_memory.h"
 #include "application/multiplayer_sync.h"
 #include "platform/directinput_backend.h"
@@ -95,70 +96,8 @@ typedef struct FtLi03Record {
     FtAddress32 secondary_lookup_value_1c; /**< Table d'ombrage. */
 } FtLi03Record;
 
-typedef struct FtRendererResourcePair {
-    FtAddress32 first;
-    FtAddress32 second;
-} FtRendererResourcePair;
-
-#pragma pack(push, 1)
-typedef struct FtRenderPlacementRecord {
-    FtAddress32 primary_00;
-    short x0_04;
-    short y0_06;
-    short image_width_08;   /* Même disposition que FtMenuTextElement. */
-    short image_height_0a;
-    short image_pitch_0c;
-    FtAddress32 secondary_0e;
-    short x1_12;
-    short y1_14;
-    short table_index_16;
-} FtRenderPlacementRecord;
-#pragma pack(pop)
-
-typedef struct FtRendererResourcePairForScriptPlayer {
-    FtAddress32 primary_00;
-    FtAddress32 secondary_04;
-} FtRendererResourcePairForScriptPlayer;
-
 typedef void (*FtInputPollHook)(void);
 typedef int32_t (FT_STDCALL *FtDestroyWindowProc)(FtAddress32 window);
-typedef int32_t (*FtMenuObjectCallback)(int32_t input_index, unsigned char input_value);
-typedef void (*FtMenuEntryCallback)(FtAddress32 entry_context, int32_t input_value);
-
-#pragma pack(push, 1)
-typedef struct FtRendererEntryDetail {
-    uint8_t reserved_00[4];
-    FtAddress32 label_04;
-    uint8_t reserved_08[12];
-    int16_t type_14;
-} FtRendererEntryDetail;
-
-typedef struct FtRendererEntry {
-    uint8_t reserved_00[0x16];
-    FtAddress32 detail_16;
-    int16_t forward_available_1A;
-} FtRendererEntry;
-#pragma pack(pop)
-
-/* Page vue par le lecteur de pages : même disposition que FtMenuObjectRecord. */
-typedef struct FtRendererObject {
-    uint32_t callbacks[2];       /* Mise à jour et traitement des entrées de la page. */
-    FtAddress32 key_commands;    /* Commande de chaque code de touche (g_menu_key_commands). */
-    int32_t item_count;
-    FtAddress32 items;           /* FtMenuItem[item_count]. */
-    int32_t selected_item;
-} FtRendererObject;
-
-typedef struct FtRendererTransitionCell {
-    int16_t required_selection_plus_one_00;
-    int16_t target_02;
-} FtRendererTransitionCell;
-
-typedef struct FtRendererTransitionRecord {
-    FtRendererTransitionCell slot[16];
-} FtRendererTransitionRecord;
-
-typedef void (*FtRendererTransitionCallback)(int32_t, int32_t);
 
 #ifndef FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
 #define FUNTRACKS_FT_FIXED_SCREEN_POSITION_PARTIAL_DEFINED
@@ -184,55 +123,38 @@ extern FtAddress32 g_app_li01_scratch_buffer;
 extern FtAddress32 g_app_li03_secondary_lookup_table[16];
 extern FtAddress32 g_app_li00_scratch_buffer;
 
-extern FtRendererResourcePair g_menu_resource_pairs[50];
-extern FtRendererResourcePair g_menu_resource_pairs_end[1];
 extern double g_menu_script_step_fraction;
-extern FtAddress32 g_menu_script_input_states;
 extern int16_t g_menu_player_mode;
 extern int32_t g_menu_input_lock_time;
 extern int32_t g_menu_is_first_navigation_frame;
 extern int32_t g_menu_selection_by_slot[79];
 extern char g_menu_text_input[260];
 extern int32_t g_menu_active_entry_index;
-extern FtAddress32 g_menu_root_page;
-extern FtAddress32 g_menu_transition_callbacks;
-extern FtAddress32 g_menu_assignable_keys;
-extern FtAddress32 g_menu_screens;
-extern FtAddress32 g_menu_transitions;
 extern uint32_t g_menu_transition_count;
 extern int32_t g_menu_sound_queue_flag_address;
-extern FtAddress32 g_menu_font_table;
 extern uint32_t g_menu_view_scale;
 extern uint32_t g_menu_is_coordinate_scaling;
 extern uint32_t g_menu_is_entry_selection_kept;
-extern FtAddress32 g_menu_resource_pair_allocation[1];
 extern int32_t g_menu_transition_index;
 extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
 extern int32_t g_menu_is_exit_requested;
 extern int32_t g_menu_script_step_index;
 extern int32_t g_menu_text_input_length;
-extern FtAddress32 g_menu_entry_by_slot[16];
 extern double g_menu_script_frame_delta;
-extern FtAddress32 g_menu_active_page;
 extern int32_t g_menu_active_slot;
-extern FtAddress32 g_menu_snapshot_entry_by_slot[16];
 extern int32_t g_menu_snapshot_selection_by_slot[16];
-extern FtAddress32 g_menu_snapshot_page;
-extern FtAddress32 g_menu_snapshot_resource_value;
 extern int32_t g_menu_snapshot_slot;
 extern int32_t g_menu_snapshot_entry_index;
 extern int32_t g_menu_snapshot_selection_index;
 extern int16_t g_menu_snapshot_player_mode;
 extern int32_t g_menu_is_page_changed;
-extern FtAddress32 g_input_state_byte_table_base;
-extern uint32_t g_render_unread_hash_table[4];
 
 extern double g_gfx_previous_scaled_renderer_clock;
 
 extern int32_t g_application_clock_milliseconds;
 extern uint8_t *g_keyboard_scan_code_names[256];
 extern unsigned char g_keyboard_scan_code_to_character[84];
-extern uint8_t g_keyboard_key_name_storage[1976]; /* 0x00492AF0; +1720 = default empty title */
+extern uint8_t g_keyboard_key_name_storage[1720]; /* 0x00492AF0 */
 
 extern int32_t g_app_fullscreen_graphics_mode_enabled;
 extern int32_t g_graphics_mode_switch_in_progress;
@@ -281,7 +203,7 @@ uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index);
 double ft_app_read_renderer_frame_delta(void);
 int32_t ft_app_process_sound_queue_if_enabled(void);
 int32_t ft_app_move_renderer_selection(int16_t direction);
-void ft_app_submit_render_placement_record(FtRenderPlacementRecord *record, FtAddress32 context);
+void ft_app_submit_render_placement_record(const FtMenuTextElement *element, FtAddress32 resource);
 int32_t ft_app_draw_page_resource_at_pixel_position(
     FtAddress32 resource,
     int32_t x,

@@ -554,7 +554,7 @@ void ft_render_submit_renderer_bucket_links(void)
 /* Origine : 0x0045F5C0 InitializeRendererStateByOffset51FC20. */
 void ft_render_initialize_spare_hash_table(void)
 {
-    ft_render_initialize_state_record_with128_byte_buffer(g_render_unread_hash_table);
+    ft_render_initialize_state_record_with128_byte_buffer(&g_render_unread_hash_table);
 }
 
 /* Origine : 0x0051FD00 g_51FD00. */

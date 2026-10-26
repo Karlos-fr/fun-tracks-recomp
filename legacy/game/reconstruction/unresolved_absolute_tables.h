@@ -22,7 +22,7 @@ extern uint8_t g_sim_weather_sound_handles[8];
 extern uint8_t g_race_ghost_wheel_meshes[8328];
 extern uint8_t g_sim_car_direction_tables[13200];
 extern uint8_t g_race_hud_slot_timers[80];
-extern uint8_t g_keyboard_key_name_storage[1976];
+extern uint8_t g_keyboard_key_name_storage[1720];
 extern uint8_t * g_keyboard_scan_code_names[256];
 extern unsigned char g_sim_car_special_bounds[1600];
 extern unsigned char g_sim_car_wheel_meshes[66560];
