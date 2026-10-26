@@ -184,7 +184,7 @@ extern int32_t g_app_system_font_handles[8];
 /* Screen, result formatting and render-state dependencies. Definitions remain
  * in the single storage owners recorded by reconstruction/units/main_menu_runtime.json. */
 extern char g_race_result_time_text_buffer[32];
-extern FtAddress32 g_keyboard_cheat_code_table[7];
+extern const char *g_keyboard_cheat_code_table[7];
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 extern int32_t g_raster_clip_max_x_fixed;
 extern int32_t g_render_sequence_record_index;

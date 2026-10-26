@@ -187,10 +187,10 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
     }
 
     text_width = ft_render_measure_lft_text_width(
-        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
+        g_menu_texts_by_language.texts[g_menu_language_index][46],
         g_app_system_font_handles[7]);
     ft_render_lft_text(
-        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
+        g_menu_texts_by_language.texts[g_menu_language_index][46],
         g_app_system_font_handles[7],
         160 - text_width / 2,
         94);

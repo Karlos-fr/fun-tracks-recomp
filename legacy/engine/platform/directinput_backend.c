@@ -223,11 +223,12 @@ void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
 }
 
 /* Origine : 0x00456250 FindAndConsumeKeyboardCheatCode. */
-char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code)
+char *ft_platform_find_and_consume_keyboard_cheat_code(const char *cheat_code)
 {
     char *match;
 
-    match = strstr((const char *)g_keyboard_text_ring, strupr(cheat_code));
+    /* L'original passait le code par strupr ; les sept codes sont déjà en majuscules. */
+    match = strstr((const char *)g_keyboard_text_ring, cheat_code);
     if (match != 0) {
         memset(g_keyboard_text_ring, 0xff, 64);
     }

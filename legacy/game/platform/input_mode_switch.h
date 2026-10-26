@@ -51,7 +51,7 @@ typedef struct FtOptionRecord {
 } FtOptionRecord;
 
 extern int32_t g_menu_available_car_indices[11];
-extern FtAddress32 g_menu_car_short_names[12];
+extern const char *g_menu_car_short_names[12];
 
 /* Command handlers; the first argument is ignored by the byte-code handlers. */
 

@@ -31,7 +31,7 @@ int32_t ft_platform_clear_input_state_byte_by_index(unsigned char state_index);
 int32_t ft_platform_clear_input_repeat_state_byte_by_index(unsigned char state_index);
 void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_code);
 void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code);
-char *ft_platform_find_and_consume_keyboard_cheat_code(char *cheat_code);
+char *ft_platform_find_and_consume_keyboard_cheat_code(const char *cheat_code);
 
 
 extern unsigned char g_direct_input_state_bytes[256];

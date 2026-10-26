@@ -162,7 +162,7 @@ void ft_sys_reset_menu_input_and_selection_state(void)
         selection = &g_settings_menu.participant_cars[1];
         label = g_settings_menu.participant_names[1];
         do {
-            strcpy(label, ((const char * *)g_menu_car_short_names)[*selection]);
+            strcpy(label, g_menu_car_short_names[*selection]);
             ++selection;
             label += 15;
         } while (label < ((char *)&g_settings_menu.player2_name[0]));

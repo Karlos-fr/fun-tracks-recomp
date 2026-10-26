@@ -2994,7 +2994,7 @@ extern double g_menu_voice_timer;
  * routine: each new name here is balanced by a removed unused one or by a
  * parameter of FtRaceResultsCompilationContext (see the unit manifest). */
 extern FtAddress32 g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
-extern FtAddress32 g_menu_intro_video_files;
+extern const char *g_menu_intro_video_files[6];
 extern double g_menu_ripple_in_time;
 extern FtAddress32 g_menu_palette;
 /* This declaration order restores the menu-gate loads and the secondary-list
@@ -3238,23 +3238,21 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                 {
                     int text_width;
                     text_width = ft_render_measure_lft_text_width(
-                        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
+                        g_menu_texts_by_language.texts[g_menu_language_index][46],
                         g_app_system_font_handles[7]);
                     ft_render_lft_text(
-                        (const char *)g_menu_texts_by_language.texts[g_menu_language_index][46],
+                        g_menu_texts_by_language.texts[g_menu_language_index][46],
                         g_app_system_font_handles[7], 160 - (text_width / 2), 94);
                     ft_gfx_present_software_framebuffer();
                 }
 
-                /* Original loop uses a byte offset 0,4,...,20. */
-                for (i = 0; i < 24; i += 4) {
-                    const char *path = *(const char **)((unsigned char *)&g_menu_intro_video_files + i);
+                /* Les six animations CDP d'introduction, lues en entier. */
+                for (i = 0; i < 6; ++i) {
+                    const char *path = g_menu_intro_video_files[i];
                     void *allocation;
                     file_size = ft_file_get_file_size_by_path(path);
                     allocation = operator new((unsigned int)file_size);
-                    path = *(const char **)((unsigned char *)&g_menu_intro_video_files + i);
-                    /* Les six animations CDP d'introduction, 4 octets par entrée (i avance de 4). */
-                    *(void **)((unsigned char *)g_menu_intro_videos + i) = allocation;
+                    g_menu_intro_videos[i] = (uint8_t *)allocation;
                     ft_file_read_exact_file_slice_at_offset(path, allocation, file_size, 0);
                 }
 
@@ -3383,7 +3381,6 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
 #undef g_menu_available_car_count
 #undef g_menu_is_track_picture_refresh_requested
 
-extern FtAddress32 g_keyboard_cheat_code_table[7];
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 extern int32_t g_menu_needs_redraw;
 extern int32_t g_menu_available_car_indices[11];
@@ -3413,24 +3410,18 @@ static __inline FtMenuItem *first_page_item(FtAddress32 page)
 /* Origine : 0x00409ED0 ProcessKeyboardCheatCodes. */
 void ft_app_process_keyboard_cheat_codes(void)
 {
-    int32_t byte_offset;
     int32_t index;
     int32_t toggle;
 
-    byte_offset = 0;
+    /* Chaque code tapé inverse son drapeau (sept codes). */
+    index = 0;
     do {
-        if (ft_platform_find_and_consume_keyboard_cheat_code(
-                (char *)(uintptr_t)*(FtAddress32 *)(
-                    (uint8_t *)FT_CHEAT_CODE_TABLE + byte_offset)) != 0) {
-            toggle = *(int32_t *)(
-                (uint8_t *)FT_CHEAT_TOGGLE_FLAGS + byte_offset);
-            toggle ^= 1;
-            *(int32_t *)((uint8_t *)FT_CHEAT_TOGGLE_FLAGS + byte_offset) =
-                toggle;
+        if (ft_platform_find_and_consume_keyboard_cheat_code(FT_CHEAT_CODE_TABLE[index]) != 0) {
+            FT_CHEAT_TOGGLE_FLAGS[index] ^= 1;
             ft_gfx_start_non_positional_sound(0, 0, 0x0000FDE8u, 0x000055F0u);
         }
-        byte_offset += 4;
-    } while (byte_offset < 28);
+        ++index;
+    } while (index < 7);
 
     toggle = FT_CHEAT_TOGGLE_FLAGS[1];
     if (toggle != 0) {
