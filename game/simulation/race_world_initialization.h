@@ -60,10 +60,6 @@ uint8_t *ft_sim_initialize_renderer_byte_lookup(void);
  * L'appelant (0x00418BD0) ignore le résultat. */
 void ft_sim_create_world_objects(void);
 
-extern int32_t g_sim_lens_flare_count;
-extern FtAnimatedObjectTransform *g_sim_lens_flare_objects;
-extern int32_t g_sim_unread_world_reset_word;
-extern FtSimCarNameSprite g_sim_car_name_sprites[8];
 extern int sprintf(char *, const char *, ...);
 /** Disposition de la réserve des objets dynamiques (world_object_pools.c). */
 enum FtSimDynamicWorldPoolLayout {

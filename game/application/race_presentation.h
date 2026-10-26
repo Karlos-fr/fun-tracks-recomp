@@ -195,16 +195,6 @@ void ft_app_render_timed_messages(void);
  * were once also declared as two separate six-entry tables.  Declared last on
  * purpose: moving this name earlier changes the register allocation of
  * ft_app_format_race_time (0x004408E0) and makes it non-exact. */
-extern double g_race_editor_camera_offset_x;
-extern double g_race_editor_camera_offset_y;
-extern double g_race_editor_camera_offset_z;
-/** Roulis de la caméra du mode éditeur, en dixièmes de degré. */
-extern int32_t g_race_editor_camera_roll;
-extern int32_t g_race_editor_saved_camera_angles[3];
-/** Position et angles de caméra mémorisés par le mode éditeur. */
-extern int32_t g_race_editor_saved_camera_position[3];
-/** Score de chaque place du classement d'arrivée, trié avec g_race_result_order. */
-extern int32_t g_race_result_scores[9];
 /** Lignes du tableau des résultats déjà affichées. */
 extern int32_t g_race_revealed_result_rows;
 /** Table des sons des objets du monde, allouée à la création du monde. */

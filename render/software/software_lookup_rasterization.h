@@ -70,8 +70,6 @@ extern void ft_raster_draw_lookup_span_kernel(
 
 
 
-/** 1 une fois les trois tampons d'arête alloués. Origine : 0x004BACDC. */
-extern int32_t g_render_lookup_edges_allocated;
 
 
 
@@ -117,8 +115,6 @@ extern int32_t g_raster_sample_vertex0_x;
 
 extern int32_t g_raster_sample_vertex2_y;
 
-/** Abscisse maximale du triangle en cours. Origine : 0x0051A9F8. */
-extern int32_t g_render_lookup_maximum_x;
 
 extern int32_t g_raster_sample_vertex0_y;
 
@@ -138,13 +134,9 @@ extern int32_t g_raster_sample_delta_a;
 
 extern int32_t g_raster_sample_delta_b;
 
-/** Image source du triangle en cours. Origine : 0x0051A9C4. */
-extern const uint8_t *g_render_lookup_triangle_source;
 
 extern int32_t g_raster_sample_vertex2_x;
 
-/** Origine : 0x0051A9D0. */
-extern FtRasterSpanCursor g_render_lookup_span_cursor;
 
 
 
@@ -152,8 +144,6 @@ extern FtRasterSpanCursor g_render_lookup_span_cursor;
 
 
 
-/** Entrée des noyaux d'arête du tracé non découpé. Origine : 0x0051A9A0. */
-extern FtRasterEdgeInput g_render_lookup_edge_input;
 
 void ft_render_rasterize_software_triangle_lookup(
     const FtRasterLookupTriangle *triangle);

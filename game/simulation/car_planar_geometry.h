@@ -14,7 +14,6 @@
 #pragma pack(pop)
 
 
-extern const double g_sim_zero_double_constant;
 
 void ft_sim_transform_car_planar_points(FtSimCarBody *motion, double scale);
 int32_t ft_sim_compare_double_to_zero(double value);

@@ -6,7 +6,6 @@
 #include "render/software/sprite_descriptor.h"
 #include "game/world/world.h"
 
-extern char g_menu_table_path[23];
 /** Chemin du fichier des couleurs des menus (palette au décalage 8). */
 extern char g_menu_color_file_path[23];
 

@@ -22,9 +22,6 @@ extern char g_app_canada_texture_file_names[8 * 50];
 /** Arêtes des contours de voiture : paires d'indices des quatre points (deux suites de quatre
  *  paires, pour le contour complet et le contour réduit). */
 extern int32_t g_app_car_outline_edges[16];
-extern double g_app_car_pair_contact_x[8];
-/** Points de contact entre les contours de deux voitures (Z puis X), huit au plus. */
-extern double g_app_car_pair_contact_z[8];
 extern double g_app_drive_response_divisors[11];
 extern double g_app_drive_response_mode_one_divisor;
 extern double g_app_drive_response_mode_one_threshold;

@@ -24,7 +24,6 @@
 
 /** segment intersection views. */
 
-extern const double g_sim_segment_degenerate_offset;
 
 /* clockwise angle views. */
 
@@ -224,7 +223,6 @@ enum FtSimSpriteAltSlotStrides {
 #pragma pack(pop)
 
 
-extern const double g_sim_transparent_sprite_one_over_1024;
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_TRANSPARENT_SPRITE_BOUNDS \
     ((FtSimSpriteMesh *)&((uint8_t *)g_dynamic_world_object_bounds_storage)[0])
 /* Native aliases preserve MSVC 4.2 reloads and address-register allocation.

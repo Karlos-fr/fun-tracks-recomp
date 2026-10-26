@@ -22,8 +22,6 @@ typedef struct FtDebugLogSwitches {
     unsigned char file_output;
 } FtDebugLogSwitches;
 #endif
-/** Fichier du journal (Default.fil), ouvert à la première écriture. */
-extern FtFsFile *g_diag_debug_log_stream;
 
 extern int32_t g_diag_last_diagnostic_line;
 extern int32_t g_diag_registered_memory_resources_initialized[1];

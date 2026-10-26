@@ -1,11 +1,11 @@
-/*
- * Track label record banks, main-menu input and cheat codes (0x00404A40-0x00409F89).
+/**
+ * @file process_main_menu_input_and_state.cpp
+ * @brief Pages du menu principal des six langues (0x0047EAE0-0x004920EF), initialisation des
+ * libellés des circuits, traitement des entrées du menu et codes secrets (0x00404A40-0x00409F89).
  *
- * Original file proven by its constant pool, 0x00479188-0x004791AF
- * (0.0, 1080.0, 1278.0, 0.01, 200.0): the preceding file keeps its own 0.01
- * (0x00479180) and the next one its own 0.0, 1080.0 and 1278.0. 00404A40 and
- * 00409ED0 use no constant and stay with 004095F0.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+ * Fichier d'origine établi par sa réserve de constantes, 0x00479188-0x004791AF (0,0, 1080,0,
+ * 1278,0, 0,01, 200,0) : le fichier précédent garde son propre 0,01 (0x00479180) et le suivant
+ * ses propres 0,0, 1080,0 et 1278,0. Profil du compilateur : MSVC 4.2 /O2 /G5.
  */
 #include <math.h>
 #include "render/software/sprite_descriptor.h"
@@ -14,8 +14,8 @@
 #include <stdio.h>
 #include <string.h>
 
-/* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
- * called by the original routines); every name keeps C linkage. */
+/* Compilé en C++ pour les opérateurs new et delete (0x004695E0, 0x004695F0,
+ * appelés par les routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
 #include "game/renderer/display_menu_runtime.h"
 #include "platform/engine/directinput_backend.h"
@@ -35,3312 +35,16 @@ extern "C" {
 #include "game/data/global_data_links.h"
 #include "game/renderer/renderer_state_initialization.h"
 #include "game/renderer/renderer_state_snapshot.h"
-#include "platform/engine/directinput_backend.h"
 #include "platform/engine/directplay_state_initialization.h"
 
-#include "game/application/process_main_menu_input_and_state.h"
-#include "game/application/update_and_render_main_menu.h"
 #include "game/application/render_main_menu_screen.h"
-#include "game/application/menu_text_tables.h"
 
 #include "game/base_types.h"
 #include "game/application/menu_pages.h"
 #include "game/application/menu_network_session.h"
 #include "game/renderer/cdp_types.h"
 
-#include "game/base_types.h"
-
-#include "game/base_types.h"
-
 #include "game/data/absolute_symbols.h"
-
-#include "game/base_types.h"
-
-
-
-
-
-
-#define g_menu_snapshot_player_mode (*(int16_t *)&g_menu_snapshot_player_mode)
-#define g_display_dimensions ((uint8_t *)&g_display_dimensions)
-/* Language text records: 200 bytes per language, base 0x0047DFE0. */
-
-#undef g_menu_snapshot_player_mode
-#undef g_gfx_software_framebuffer
-#undef g_display_dimensions
-
-/*
- * Rendu logiciel du menu principal, regions de legendes et textes animes.
- *
- * Original routine range: 0x0040B6F0-0x0040C0A1
- * Original compilation unit: not established.
- * Compiler profile: MSVC 4.2 /O2 /G5
- */
-
-#include "game/base_types.h"
-
-
-#define g_display_dimensions ((unsigned char *)&g_display_dimensions)
-#define g_gfx_software_framebuffer ((unsigned char *)&g_gfx_software_framebuffer)
-#define g_menu_snapshot_player_mode ((unsigned char *)&g_menu_snapshot_player_mode)
-
-#undef g_display_dimensions
-#undef g_gfx_software_framebuffer
-#undef g_menu_snapshot_player_mode
-
-/*
- * Draws the five race result rows into the software framebuffer.
- *
- * Probable original compilation unit: 0x0040C0B0-0x0040C3E3
- * Compiler profile: MSVC 4.2 /O2 /G5
- */
-#include "game/base_types.h"
-
-
-#define g_display_dimensions ((uint32_t (*)[2])&g_display_dimensions)
-#define g_gfx_software_framebuffer (*(uint32_t *)&g_gfx_software_framebuffer)
-
-#undef g_display_dimensions
-#undef g_gfx_software_framebuffer
-
-/*
- * Isolated menu world-object preview renderer.
- *
- * Probable original compilation unit: 0x0040C470-0x0040C5E2
- * Compiler profile: MSVC 4.2 /O2 /G5
- */
-#include "game/base_types.h"
-
-
-#undef g_gfx_software_framebuffer
-
-#include "game/application/record_bank_initialization.h"
-#include "game/application/record_bank_initialization_symbols.h"
-
-/* Libellés des circuits des six langues, pages du menu et réglages. Le dernier libellé de chaque
- * groupe garde ses champs de fin déjà initialisés. */
-/* Origine : 0x00404A40 InitializeTrackLabelRecordBanks. */
-FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
-{
-    int32_t language;
-    int32_t page_index;
-    unsigned char initialized_groups;
-
-    /* Inside each initialised group the field assignments are written in
-     * the order that reproduces the measured MSVC 4.2 store schedule and
-     * constant registers (search on the routine distance, 2026-10-19);
-     * the natural field order compiles to different registers there. */
-    /* Track-label bank 0. */
-    initialized_groups = g_menu_en_track_label_loaded_groups;
-    if ((initialized_groups & 1) == 0) {
-        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
-        /* record 0 */
-        g_menu_en_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
-        g_menu_en_track_moosejaw_falls_captions[0].x = -126;
-        g_menu_en_track_moosejaw_falls_captions[0].y = -37;
-        g_menu_en_track_moosejaw_falls_captions[0].font_index = 1;
-        g_menu_en_track_moosejaw_falls_captions[1].image_pixels = 0;
-        g_menu_en_track_moosejaw_falls_captions[1].image_x = -142;
-        g_menu_en_track_moosejaw_falls_captions[1].image_y = -37;
-        g_menu_en_track_moosejaw_falls_captions[1].image_width = 16;
-        g_menu_en_track_moosejaw_falls_captions[1].image_height = 16;
-        g_menu_en_track_moosejaw_falls_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_en_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
-        g_menu_en_track_moosejaw_falls_captions[1].x = -126;
-        g_menu_en_track_moosejaw_falls_captions[1].y = -37;
-        g_menu_en_track_moosejaw_falls_captions[1].font_index = 0;
-        g_menu_en_track_moosejaw_falls_captions[2].image_pixels = 0;
-        g_menu_en_track_moosejaw_falls_captions[2].image_x = -142;
-        g_menu_en_track_moosejaw_falls_captions[2].image_y = -37;
-        g_menu_en_track_moosejaw_falls_captions[2].image_width = 16;
-        g_menu_en_track_moosejaw_falls_captions[2].image_height = 16;
-        g_menu_en_track_moosejaw_falls_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_en_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
-        g_menu_en_track_moosejaw_falls_captions[2].x = -126;
-        g_menu_en_track_moosejaw_falls_captions[2].y = -37;
-        g_menu_en_track_moosejaw_falls_captions[2].font_index = 4;
-        g_menu_en_track_moosejaw_falls_captions[3].image_pixels = 0;
-        g_menu_en_track_moosejaw_falls_captions[3].image_x = -142;
-        g_menu_en_track_moosejaw_falls_captions[3].image_y = -37;
-        g_menu_en_track_moosejaw_falls_captions[3].image_width = 16;
-        g_menu_en_track_moosejaw_falls_captions[3].image_height = 16;
-        g_menu_en_track_moosejaw_falls_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_en_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
-        g_menu_en_track_moosejaw_falls_captions[3].x = -126;
-        g_menu_en_track_moosejaw_falls_captions[3].y = -37;
-        g_menu_en_track_moosejaw_falls_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_en_track_label_loaded_groups;
-    if ((initialized_groups & 2) == 0) {
-        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
-        /* record 0 */
-        g_menu_en_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
-        g_menu_en_track_gold_rush_captions[0].x = -126;
-        g_menu_en_track_gold_rush_captions[0].y = -18;
-        g_menu_en_track_gold_rush_captions[0].font_index = 1;
-        g_menu_en_track_gold_rush_captions[1].image_pixels = 0;
-        g_menu_en_track_gold_rush_captions[1].image_x = -142;
-        g_menu_en_track_gold_rush_captions[1].image_y = -18;
-        g_menu_en_track_gold_rush_captions[1].image_width = 16;
-        g_menu_en_track_gold_rush_captions[1].image_height = 16;
-        g_menu_en_track_gold_rush_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_en_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
-        g_menu_en_track_gold_rush_captions[1].x = -126;
-        g_menu_en_track_gold_rush_captions[1].y = -18;
-        g_menu_en_track_gold_rush_captions[1].font_index = 0;
-        g_menu_en_track_gold_rush_captions[2].image_pixels = 0;
-        g_menu_en_track_gold_rush_captions[2].image_x = -142;
-        g_menu_en_track_gold_rush_captions[2].image_y = -18;
-        g_menu_en_track_gold_rush_captions[2].image_width = 16;
-        g_menu_en_track_gold_rush_captions[2].image_height = 16;
-        g_menu_en_track_gold_rush_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_en_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
-        g_menu_en_track_gold_rush_captions[2].x = -126;
-        g_menu_en_track_gold_rush_captions[2].y = -18;
-        g_menu_en_track_gold_rush_captions[2].font_index = 4;
-        g_menu_en_track_gold_rush_captions[3].image_pixels = 0;
-        g_menu_en_track_gold_rush_captions[3].image_x = -142;
-        g_menu_en_track_gold_rush_captions[3].image_y = -18;
-        g_menu_en_track_gold_rush_captions[3].image_width = 16;
-        g_menu_en_track_gold_rush_captions[3].image_height = 16;
-        g_menu_en_track_gold_rush_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_en_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
-        g_menu_en_track_gold_rush_captions[3].x = -126;
-        g_menu_en_track_gold_rush_captions[3].y = -18;
-        g_menu_en_track_gold_rush_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_en_track_label_loaded_groups;
-    if ((initialized_groups & 4) == 0) {
-        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
-        /* record 0 */
-        g_menu_en_track_snake_island_captions[0].text = g_menu_track_display_names[2];
-        g_menu_en_track_snake_island_captions[0].x = -126;
-        g_menu_en_track_snake_island_captions[0].y = 1;
-        g_menu_en_track_snake_island_captions[0].font_index = 1;
-        g_menu_en_track_snake_island_captions[1].image_pixels = 0;
-        g_menu_en_track_snake_island_captions[1].image_x = -142;
-        g_menu_en_track_snake_island_captions[1].image_y = 1;
-        g_menu_en_track_snake_island_captions[1].image_width = 16;
-        g_menu_en_track_snake_island_captions[1].image_height = 16;
-        g_menu_en_track_snake_island_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_en_track_snake_island_captions[1].text = g_menu_track_display_names[2];
-        g_menu_en_track_snake_island_captions[1].x = -126;
-        g_menu_en_track_snake_island_captions[1].y = 1;
-        g_menu_en_track_snake_island_captions[1].font_index = 0;
-        g_menu_en_track_snake_island_captions[2].image_pixels = 0;
-        g_menu_en_track_snake_island_captions[2].image_x = -142;
-        g_menu_en_track_snake_island_captions[2].image_y = 1;
-        g_menu_en_track_snake_island_captions[2].image_width = 16;
-        g_menu_en_track_snake_island_captions[2].image_height = 16;
-        g_menu_en_track_snake_island_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_en_track_snake_island_captions[2].text = g_menu_track_display_names[2];
-        g_menu_en_track_snake_island_captions[2].x = -126;
-        g_menu_en_track_snake_island_captions[2].y = 1;
-        g_menu_en_track_snake_island_captions[2].font_index = 4;
-        g_menu_en_track_snake_island_captions[3].image_pixels = 0;
-        g_menu_en_track_snake_island_captions[3].image_x = -142;
-        g_menu_en_track_snake_island_captions[3].image_y = 1;
-        g_menu_en_track_snake_island_captions[3].image_width = 16;
-        g_menu_en_track_snake_island_captions[3].image_height = 16;
-        g_menu_en_track_snake_island_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_en_track_snake_island_captions[3].text = g_menu_track_display_names[2];
-        g_menu_en_track_snake_island_captions[3].x = -126;
-        g_menu_en_track_snake_island_captions[3].y = 1;
-        g_menu_en_track_snake_island_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_en_track_label_loaded_groups;
-    if ((initialized_groups & 8) == 0) {
-        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
-        g_menu_en_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
-        g_menu_en_track_lost_ruins_captions[0].x = -126;
-        g_menu_en_track_lost_ruins_captions[0].y = 20;
-        g_menu_en_track_lost_ruins_captions[1].x = -126;
-        g_menu_en_track_lost_ruins_captions[1].image_y = 20;
-        g_menu_en_track_lost_ruins_captions[1].image_width = 16;
-        g_menu_en_track_lost_ruins_captions[1].image_pitch = 128;
-        g_menu_en_track_lost_ruins_captions[1].image_pixels = 0;
-        g_menu_en_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
-        g_menu_en_track_lost_ruins_captions[0].font_index = 1;
-        g_menu_en_track_lost_ruins_captions[1].image_height = 16;
-        g_menu_en_track_lost_ruins_captions[1].image_x = -142;
-        g_menu_en_track_lost_ruins_captions[1].y = 20;
-        g_menu_en_track_lost_ruins_captions[1].font_index = 0;
-        g_menu_en_track_lost_ruins_captions[2].image_pixels = 0;
-        g_menu_en_track_lost_ruins_captions[2].image_x = -142;
-        g_menu_en_track_lost_ruins_captions[2].image_y = 20;
-        g_menu_en_track_lost_ruins_captions[2].image_width = 16;
-        g_menu_en_track_lost_ruins_captions[2].image_height = 16;
-        g_menu_en_track_lost_ruins_captions[2].image_pitch = 128;
-        g_menu_en_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
-        g_menu_en_track_lost_ruins_captions[2].x = -126;
-        g_menu_en_track_lost_ruins_captions[2].y = 20;
-        g_menu_en_track_lost_ruins_captions[2].font_index = 4;
-        g_menu_en_track_lost_ruins_captions[3].image_pixels = 0;
-        g_menu_en_track_lost_ruins_captions[3].image_x = -142;
-        g_menu_en_track_lost_ruins_captions[3].image_y = 20;
-        g_menu_en_track_lost_ruins_captions[3].image_width = 16;
-        g_menu_en_track_lost_ruins_captions[3].image_height = 16;
-        g_menu_en_track_lost_ruins_captions[3].image_pitch = 128;
-        g_menu_en_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
-        g_menu_en_track_lost_ruins_captions[3].x = -126;
-        g_menu_en_track_lost_ruins_captions[3].y = 20;
-        g_menu_en_track_lost_ruins_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_en_track_label_loaded_groups;
-    if ((initialized_groups & 16) == 0) {
-        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
-        /* record 0 */
-        g_menu_en_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
-        g_menu_en_track_yodel_peaks_captions[0].x = -126;
-        g_menu_en_track_yodel_peaks_captions[0].y = 39;
-        g_menu_en_track_yodel_peaks_captions[0].font_index = 1;
-        g_menu_en_track_yodel_peaks_captions[1].image_pixels = 0;
-        g_menu_en_track_yodel_peaks_captions[1].image_x = -142;
-        g_menu_en_track_yodel_peaks_captions[1].image_y = 39;
-        g_menu_en_track_yodel_peaks_captions[1].image_width = 16;
-        g_menu_en_track_yodel_peaks_captions[1].image_height = 16;
-        g_menu_en_track_yodel_peaks_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_en_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
-        g_menu_en_track_yodel_peaks_captions[1].x = -126;
-        g_menu_en_track_yodel_peaks_captions[1].y = 39;
-        g_menu_en_track_yodel_peaks_captions[1].font_index = 0;
-        g_menu_en_track_yodel_peaks_captions[2].image_pixels = 0;
-        g_menu_en_track_yodel_peaks_captions[2].image_x = -142;
-        g_menu_en_track_yodel_peaks_captions[2].image_y = 39;
-        g_menu_en_track_yodel_peaks_captions[2].image_width = 16;
-        g_menu_en_track_yodel_peaks_captions[2].image_height = 16;
-        g_menu_en_track_yodel_peaks_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_en_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
-        g_menu_en_track_yodel_peaks_captions[2].x = -126;
-        g_menu_en_track_yodel_peaks_captions[2].y = 39;
-        g_menu_en_track_yodel_peaks_captions[2].font_index = 4;
-        g_menu_en_track_yodel_peaks_captions[3].image_pixels = 0;
-        g_menu_en_track_yodel_peaks_captions[3].image_x = -142;
-        g_menu_en_track_yodel_peaks_captions[3].image_y = 39;
-        g_menu_en_track_yodel_peaks_captions[3].image_width = 16;
-        g_menu_en_track_yodel_peaks_captions[3].image_height = 16;
-        g_menu_en_track_yodel_peaks_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_en_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
-        g_menu_en_track_yodel_peaks_captions[3].x = -126;
-        g_menu_en_track_yodel_peaks_captions[3].y = 39;
-        g_menu_en_track_yodel_peaks_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_en_track_label_loaded_groups;
-    if ((initialized_groups & 32) == 0) {
-        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
-        /* record 0 */
-        g_menu_en_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
-        g_menu_en_track_cape_thor_captions[0].x = -126;
-        g_menu_en_track_cape_thor_captions[0].y = 58;
-        g_menu_en_track_cape_thor_captions[0].font_index = 1;
-        g_menu_en_track_cape_thor_captions[1].image_pixels = 0;
-        g_menu_en_track_cape_thor_captions[1].image_x = -142;
-        g_menu_en_track_cape_thor_captions[1].image_y = 58;
-        g_menu_en_track_cape_thor_captions[1].image_width = 16;
-        g_menu_en_track_cape_thor_captions[1].image_height = 16;
-        g_menu_en_track_cape_thor_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_en_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
-        g_menu_en_track_cape_thor_captions[1].x = -126;
-        g_menu_en_track_cape_thor_captions[1].y = 58;
-        g_menu_en_track_cape_thor_captions[1].font_index = 0;
-        g_menu_en_track_cape_thor_captions[2].image_pixels = 0;
-        g_menu_en_track_cape_thor_captions[2].image_x = -142;
-        g_menu_en_track_cape_thor_captions[2].image_y = 58;
-        g_menu_en_track_cape_thor_captions[2].image_width = 16;
-        g_menu_en_track_cape_thor_captions[2].image_height = 16;
-        g_menu_en_track_cape_thor_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_en_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
-        g_menu_en_track_cape_thor_captions[2].x = -126;
-        g_menu_en_track_cape_thor_captions[2].y = 58;
-        g_menu_en_track_cape_thor_captions[2].font_index = 4;
-        g_menu_en_track_cape_thor_captions[3].image_pixels = 0;
-        g_menu_en_track_cape_thor_captions[3].image_x = -142;
-        g_menu_en_track_cape_thor_captions[3].image_y = 58;
-        g_menu_en_track_cape_thor_captions[3].image_width = 16;
-        g_menu_en_track_cape_thor_captions[3].image_height = 16;
-        g_menu_en_track_cape_thor_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_en_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
-        g_menu_en_track_cape_thor_captions[3].x = -126;
-        g_menu_en_track_cape_thor_captions[3].y = 58;
-        g_menu_en_track_cape_thor_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_en_track_label_loaded_groups;
-    if ((initialized_groups & 64) == 0) {
-        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
-        /* record 0 */
-        g_menu_en_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
-        g_menu_en_track_tokyo_bullet_captions[0].x = -126;
-        g_menu_en_track_tokyo_bullet_captions[0].y = 77;
-        g_menu_en_track_tokyo_bullet_captions[0].font_index = 1;
-        g_menu_en_track_tokyo_bullet_captions[1].image_pixels = 0;
-        g_menu_en_track_tokyo_bullet_captions[1].image_x = -142;
-        g_menu_en_track_tokyo_bullet_captions[1].image_y = 77;
-        g_menu_en_track_tokyo_bullet_captions[1].image_width = 16;
-        g_menu_en_track_tokyo_bullet_captions[1].image_height = 16;
-        g_menu_en_track_tokyo_bullet_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_en_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
-        g_menu_en_track_tokyo_bullet_captions[1].x = -126;
-        g_menu_en_track_tokyo_bullet_captions[1].y = 77;
-        g_menu_en_track_tokyo_bullet_captions[1].font_index = 0;
-        g_menu_en_track_tokyo_bullet_captions[2].image_pixels = 0;
-        g_menu_en_track_tokyo_bullet_captions[2].image_x = -142;
-        g_menu_en_track_tokyo_bullet_captions[2].image_y = 77;
-        g_menu_en_track_tokyo_bullet_captions[2].image_width = 16;
-        g_menu_en_track_tokyo_bullet_captions[2].image_height = 16;
-        g_menu_en_track_tokyo_bullet_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_en_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
-        g_menu_en_track_tokyo_bullet_captions[2].x = -126;
-        g_menu_en_track_tokyo_bullet_captions[2].y = 77;
-        g_menu_en_track_tokyo_bullet_captions[2].font_index = 4;
-        g_menu_en_track_tokyo_bullet_captions[3].image_pixels = 0;
-        g_menu_en_track_tokyo_bullet_captions[3].image_x = -142;
-        g_menu_en_track_tokyo_bullet_captions[3].image_y = 77;
-        g_menu_en_track_tokyo_bullet_captions[3].image_width = 16;
-        g_menu_en_track_tokyo_bullet_captions[3].image_height = 16;
-        g_menu_en_track_tokyo_bullet_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_en_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
-        g_menu_en_track_tokyo_bullet_captions[3].x = -126;
-        g_menu_en_track_tokyo_bullet_captions[3].y = 77;
-        g_menu_en_track_tokyo_bullet_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_en_track_label_loaded_groups;
-    if ((initialized_groups & 128) == 0) {
-        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
-        /* record 0 */
-        g_menu_en_best_times_track_captions[2].text = g_menu_track_display_names[7];
-        g_menu_en_best_times_track_captions[2].x = -40;
-        g_menu_en_best_times_track_captions[2].y = -67;
-        g_menu_en_best_times_track_captions[2].font_index = 3;
-        g_menu_en_best_times_track_captions[3].image_pixels = 0;
-        g_menu_en_best_times_track_captions[3].image_x = -56;
-        g_menu_en_best_times_track_captions[3].image_y = -67;
-        g_menu_en_best_times_track_captions[3].image_width = 16;
-        g_menu_en_best_times_track_captions[3].image_height = 16;
-        g_menu_en_best_times_track_captions[3].image_pitch = 128;
-        /* record 1 */
-        g_menu_en_best_times_track_captions[3].text = g_menu_track_display_names[7];
-        g_menu_en_best_times_track_captions[3].x = -40;
-        g_menu_en_best_times_track_captions[3].y = -67;
-        g_menu_en_best_times_track_captions[3].font_index = 2;
-        g_menu_en_best_times_track_captions[4].image_pixels = 0;
-        g_menu_en_best_times_track_captions[4].image_x = -56;
-        g_menu_en_best_times_track_captions[4].image_y = -67;
-        g_menu_en_best_times_track_captions[4].image_width = 16;
-        g_menu_en_best_times_track_captions[4].image_height = 16;
-        g_menu_en_best_times_track_captions[4].image_pitch = 128;
-        /* record 2 */
-        g_menu_en_best_times_track_captions[4].text = g_menu_track_display_names[1];
-        g_menu_en_best_times_track_captions[4].x = -40;
-        g_menu_en_best_times_track_captions[4].y = -67;
-        g_menu_en_best_times_track_captions[4].font_index = 3;
-        g_menu_en_best_times_track_captions[5].image_pixels = 0;
-        g_menu_en_best_times_track_captions[5].image_x = -56;
-        g_menu_en_best_times_track_captions[5].image_y = -67;
-        g_menu_en_best_times_track_captions[5].image_width = 16;
-        g_menu_en_best_times_track_captions[5].image_height = 16;
-        g_menu_en_best_times_track_captions[5].image_pitch = 128;
-        /* record 3 */
-        g_menu_en_best_times_track_captions[5].text = g_menu_track_display_names[1];
-        g_menu_en_best_times_track_captions[5].x = -40;
-        g_menu_en_best_times_track_captions[5].y = -67;
-        g_menu_en_best_times_track_captions[5].font_index = 2;
-        g_menu_en_best_times_track_captions[6].image_pixels = 0;
-        g_menu_en_best_times_track_captions[6].image_x = -56;
-        g_menu_en_best_times_track_captions[6].image_y = -67;
-        g_menu_en_best_times_track_captions[6].image_width = 16;
-        g_menu_en_best_times_track_captions[6].image_height = 16;
-        g_menu_en_best_times_track_captions[6].image_pitch = 128;
-        /* record 4 */
-        g_menu_en_best_times_track_captions[6].text = g_menu_track_display_names[2];
-        g_menu_en_best_times_track_captions[6].x = -40;
-        g_menu_en_best_times_track_captions[6].y = -67;
-        g_menu_en_best_times_track_captions[6].font_index = 3;
-        g_menu_en_best_times_track_captions[7].image_pixels = 0;
-        g_menu_en_best_times_track_captions[7].image_x = -56;
-        g_menu_en_best_times_track_captions[7].image_y = -67;
-        g_menu_en_best_times_track_captions[7].image_width = 16;
-        g_menu_en_best_times_track_captions[7].image_height = 16;
-        g_menu_en_best_times_track_captions[7].image_pitch = 128;
-        /* record 5 */
-        g_menu_en_best_times_track_captions[7].text = g_menu_track_display_names[2];
-        g_menu_en_best_times_track_captions[7].x = -40;
-        g_menu_en_best_times_track_captions[7].y = -67;
-        g_menu_en_best_times_track_captions[7].font_index = 2;
-        g_menu_en_best_times_track_captions[8].image_pixels = 0;
-        g_menu_en_best_times_track_captions[8].image_x = -56;
-        g_menu_en_best_times_track_captions[8].image_y = -67;
-        g_menu_en_best_times_track_captions[8].image_width = 16;
-        g_menu_en_best_times_track_captions[8].image_height = 16;
-        g_menu_en_best_times_track_captions[8].image_pitch = 128;
-        /* record 6 */
-        g_menu_en_best_times_track_captions[8].text = g_menu_track_display_names[3];
-        g_menu_en_best_times_track_captions[8].x = -40;
-        g_menu_en_best_times_track_captions[8].y = -67;
-        g_menu_en_best_times_track_captions[8].font_index = 3;
-        g_menu_en_best_times_track_captions[9].image_pixels = 0;
-        g_menu_en_best_times_track_captions[9].image_x = -56;
-        g_menu_en_best_times_track_captions[9].image_y = -67;
-        g_menu_en_best_times_track_captions[9].image_width = 16;
-        g_menu_en_best_times_track_captions[9].image_height = 16;
-        g_menu_en_best_times_track_captions[9].image_pitch = 128;
-        /* record 7 */
-        g_menu_en_best_times_track_captions[9].text = g_menu_track_display_names[3];
-        g_menu_en_best_times_track_captions[9].x = -40;
-        g_menu_en_best_times_track_captions[9].y = -67;
-        g_menu_en_best_times_track_captions[9].font_index = 2;
-        g_menu_en_best_times_track_captions[10].image_pixels = 0;
-        g_menu_en_best_times_track_captions[10].image_x = -56;
-        g_menu_en_best_times_track_captions[10].image_y = -67;
-        g_menu_en_best_times_track_captions[10].image_width = 16;
-        g_menu_en_best_times_track_captions[10].image_height = 16;
-        g_menu_en_best_times_track_captions[10].image_pitch = 128;
-        /* record 8 */
-        g_menu_en_best_times_track_captions[10].text = g_menu_track_display_names[4];
-        g_menu_en_best_times_track_captions[10].x = -40;
-        g_menu_en_best_times_track_captions[10].y = -67;
-        g_menu_en_best_times_track_captions[10].font_index = 3;
-        g_menu_en_best_times_track_captions[11].image_pixels = 0;
-        g_menu_en_best_times_track_captions[11].image_x = -56;
-        g_menu_en_best_times_track_captions[11].image_y = -67;
-        g_menu_en_best_times_track_captions[11].image_width = 16;
-        g_menu_en_best_times_track_captions[11].image_height = 16;
-        g_menu_en_best_times_track_captions[11].image_pitch = 128;
-        /* record 9 */
-        g_menu_en_best_times_track_captions[11].text = g_menu_track_display_names[4];
-        g_menu_en_best_times_track_captions[11].x = -40;
-        g_menu_en_best_times_track_captions[11].y = -67;
-        g_menu_en_best_times_track_captions[11].font_index = 2;
-        g_menu_en_best_times_track_captions[12].image_pixels = 0;
-        g_menu_en_best_times_track_captions[12].image_x = -56;
-        g_menu_en_best_times_track_captions[12].image_y = -67;
-        g_menu_en_best_times_track_captions[12].image_width = 16;
-        g_menu_en_best_times_track_captions[12].image_height = 16;
-        g_menu_en_best_times_track_captions[12].image_pitch = 128;
-        /* record 10 */
-        g_menu_en_best_times_track_captions[12].text = g_menu_track_display_names[5];
-        g_menu_en_best_times_track_captions[12].x = -40;
-        g_menu_en_best_times_track_captions[12].y = -67;
-        g_menu_en_best_times_track_captions[12].font_index = 3;
-        g_menu_en_best_times_track_captions[13].image_pixels = 0;
-        g_menu_en_best_times_track_captions[13].image_x = -56;
-        g_menu_en_best_times_track_captions[13].image_y = -67;
-        g_menu_en_best_times_track_captions[13].image_width = 16;
-        g_menu_en_best_times_track_captions[13].image_height = 16;
-        g_menu_en_best_times_track_captions[13].image_pitch = 128;
-        /* record 11 */
-        g_menu_en_best_times_track_captions[13].text = g_menu_track_display_names[5];
-        g_menu_en_best_times_track_captions[13].x = -40;
-        g_menu_en_best_times_track_captions[13].y = -67;
-        g_menu_en_best_times_track_captions[13].font_index = 2;
-        g_menu_en_best_times_track_captions[14].image_pixels = 0;
-        g_menu_en_best_times_track_captions[14].image_x = -56;
-        g_menu_en_best_times_track_captions[14].image_y = -67;
-        g_menu_en_best_times_track_captions[14].image_width = 16;
-        g_menu_en_best_times_track_captions[14].image_height = 16;
-        g_menu_en_best_times_track_captions[14].image_pitch = 128;
-        /* record 12 */
-        g_menu_en_best_times_track_captions[14].text = g_menu_track_display_names[6];
-        g_menu_en_best_times_track_captions[14].x = -40;
-        g_menu_en_best_times_track_captions[14].y = -67;
-        g_menu_en_best_times_track_captions[14].font_index = 3;
-        g_menu_en_best_times_track_captions[15].image_pixels = 0;
-        g_menu_en_best_times_track_captions[15].image_x = -56;
-        g_menu_en_best_times_track_captions[15].image_y = -67;
-        g_menu_en_best_times_track_captions[15].image_width = 16;
-        g_menu_en_best_times_track_captions[15].image_height = 16;
-        g_menu_en_best_times_track_captions[15].image_pitch = 128;
-        /* record 13 */
-        g_menu_en_best_times_track_captions[15].text = g_menu_track_display_names[6];
-        g_menu_en_best_times_track_captions[15].x = -40;
-        g_menu_en_best_times_track_captions[15].y = -67;
-        g_menu_en_best_times_track_captions[15].font_index = 2;
-    }
-
-    /* Track-label bank 1. */
-    initialized_groups = g_menu_de_track_label_loaded_groups;
-    if ((initialized_groups & 1) == 0) {
-        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
-        /* record 0 */
-        g_menu_de_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
-        g_menu_de_track_moosejaw_falls_captions[0].x = -126;
-        g_menu_de_track_moosejaw_falls_captions[0].y = -37;
-        g_menu_de_track_moosejaw_falls_captions[0].font_index = 1;
-        g_menu_de_track_moosejaw_falls_captions[1].image_pixels = 0;
-        g_menu_de_track_moosejaw_falls_captions[1].image_x = -142;
-        g_menu_de_track_moosejaw_falls_captions[1].image_y = -37;
-        g_menu_de_track_moosejaw_falls_captions[1].image_width = 16;
-        g_menu_de_track_moosejaw_falls_captions[1].image_height = 16;
-        g_menu_de_track_moosejaw_falls_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_de_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
-        g_menu_de_track_moosejaw_falls_captions[1].x = -126;
-        g_menu_de_track_moosejaw_falls_captions[1].y = -37;
-        g_menu_de_track_moosejaw_falls_captions[1].font_index = 0;
-        g_menu_de_track_moosejaw_falls_captions[2].image_pixels = 0;
-        g_menu_de_track_moosejaw_falls_captions[2].image_x = -142;
-        g_menu_de_track_moosejaw_falls_captions[2].image_y = -37;
-        g_menu_de_track_moosejaw_falls_captions[2].image_width = 16;
-        g_menu_de_track_moosejaw_falls_captions[2].image_height = 16;
-        g_menu_de_track_moosejaw_falls_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_de_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
-        g_menu_de_track_moosejaw_falls_captions[2].x = -126;
-        g_menu_de_track_moosejaw_falls_captions[2].y = -37;
-        g_menu_de_track_moosejaw_falls_captions[2].font_index = 4;
-        g_menu_de_track_moosejaw_falls_captions[3].image_pixels = 0;
-        g_menu_de_track_moosejaw_falls_captions[3].image_x = -142;
-        g_menu_de_track_moosejaw_falls_captions[3].image_y = -37;
-        g_menu_de_track_moosejaw_falls_captions[3].image_width = 16;
-        g_menu_de_track_moosejaw_falls_captions[3].image_height = 16;
-        g_menu_de_track_moosejaw_falls_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_de_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
-        g_menu_de_track_moosejaw_falls_captions[3].x = -126;
-        g_menu_de_track_moosejaw_falls_captions[3].y = -37;
-        g_menu_de_track_moosejaw_falls_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_de_track_label_loaded_groups;
-    if ((initialized_groups & 2) == 0) {
-        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
-        /* record 0 */
-        g_menu_de_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
-        g_menu_de_track_gold_rush_captions[0].x = -126;
-        g_menu_de_track_gold_rush_captions[0].y = -18;
-        g_menu_de_track_gold_rush_captions[0].font_index = 1;
-        g_menu_de_track_gold_rush_captions[1].image_pixels = 0;
-        g_menu_de_track_gold_rush_captions[1].image_x = -142;
-        g_menu_de_track_gold_rush_captions[1].image_y = -18;
-        g_menu_de_track_gold_rush_captions[1].image_width = 16;
-        g_menu_de_track_gold_rush_captions[1].image_height = 16;
-        g_menu_de_track_gold_rush_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_de_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
-        g_menu_de_track_gold_rush_captions[1].x = -126;
-        g_menu_de_track_gold_rush_captions[1].y = -18;
-        g_menu_de_track_gold_rush_captions[1].font_index = 0;
-        g_menu_de_track_gold_rush_captions[2].image_pixels = 0;
-        g_menu_de_track_gold_rush_captions[2].image_x = -142;
-        g_menu_de_track_gold_rush_captions[2].image_y = -18;
-        g_menu_de_track_gold_rush_captions[2].image_width = 16;
-        g_menu_de_track_gold_rush_captions[2].image_height = 16;
-        g_menu_de_track_gold_rush_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_de_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
-        g_menu_de_track_gold_rush_captions[2].x = -126;
-        g_menu_de_track_gold_rush_captions[2].y = -18;
-        g_menu_de_track_gold_rush_captions[2].font_index = 4;
-        g_menu_de_track_gold_rush_captions[3].image_pixels = 0;
-        g_menu_de_track_gold_rush_captions[3].image_x = -142;
-        g_menu_de_track_gold_rush_captions[3].image_y = -18;
-        g_menu_de_track_gold_rush_captions[3].image_width = 16;
-        g_menu_de_track_gold_rush_captions[3].image_height = 16;
-        g_menu_de_track_gold_rush_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_de_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
-        g_menu_de_track_gold_rush_captions[3].x = -126;
-        g_menu_de_track_gold_rush_captions[3].y = -18;
-        g_menu_de_track_gold_rush_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_de_track_label_loaded_groups;
-    if ((initialized_groups & 4) == 0) {
-        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
-        /* record 0 */
-        g_menu_de_track_snake_island_captions[0].text = g_menu_track_display_names[2];
-        g_menu_de_track_snake_island_captions[0].x = -126;
-        g_menu_de_track_snake_island_captions[0].y = 1;
-        g_menu_de_track_snake_island_captions[0].font_index = 1;
-        g_menu_de_track_snake_island_captions[1].image_pixels = 0;
-        g_menu_de_track_snake_island_captions[1].image_x = -142;
-        g_menu_de_track_snake_island_captions[1].image_y = 1;
-        g_menu_de_track_snake_island_captions[1].image_width = 16;
-        g_menu_de_track_snake_island_captions[1].image_height = 16;
-        g_menu_de_track_snake_island_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_de_track_snake_island_captions[1].text = g_menu_track_display_names[2];
-        g_menu_de_track_snake_island_captions[1].x = -126;
-        g_menu_de_track_snake_island_captions[1].y = 1;
-        g_menu_de_track_snake_island_captions[1].font_index = 0;
-        g_menu_de_track_snake_island_captions[2].image_pixels = 0;
-        g_menu_de_track_snake_island_captions[2].image_x = -142;
-        g_menu_de_track_snake_island_captions[2].image_y = 1;
-        g_menu_de_track_snake_island_captions[2].image_width = 16;
-        g_menu_de_track_snake_island_captions[2].image_height = 16;
-        g_menu_de_track_snake_island_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_de_track_snake_island_captions[2].text = g_menu_track_display_names[2];
-        g_menu_de_track_snake_island_captions[2].x = -126;
-        g_menu_de_track_snake_island_captions[2].y = 1;
-        g_menu_de_track_snake_island_captions[2].font_index = 4;
-        g_menu_de_track_snake_island_captions[3].image_pixels = 0;
-        g_menu_de_track_snake_island_captions[3].image_x = -142;
-        g_menu_de_track_snake_island_captions[3].image_y = 1;
-        g_menu_de_track_snake_island_captions[3].image_width = 16;
-        g_menu_de_track_snake_island_captions[3].image_height = 16;
-        g_menu_de_track_snake_island_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_de_track_snake_island_captions[3].text = g_menu_track_display_names[2];
-        g_menu_de_track_snake_island_captions[3].x = -126;
-        g_menu_de_track_snake_island_captions[3].y = 1;
-        g_menu_de_track_snake_island_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_de_track_label_loaded_groups;
-    if ((initialized_groups & 8) == 0) {
-        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
-        /* record 0 */
-        g_menu_de_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
-        g_menu_de_track_lost_ruins_captions[0].x = -126;
-        g_menu_de_track_lost_ruins_captions[0].y = 20;
-        g_menu_de_track_lost_ruins_captions[0].font_index = 1;
-        g_menu_de_track_lost_ruins_captions[1].image_pixels = 0;
-        g_menu_de_track_lost_ruins_captions[1].image_x = -142;
-        g_menu_de_track_lost_ruins_captions[1].image_y = 20;
-        g_menu_de_track_lost_ruins_captions[1].image_width = 16;
-        g_menu_de_track_lost_ruins_captions[1].image_height = 16;
-        g_menu_de_track_lost_ruins_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_de_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
-        g_menu_de_track_lost_ruins_captions[1].x = -126;
-        g_menu_de_track_lost_ruins_captions[1].y = 20;
-        g_menu_de_track_lost_ruins_captions[1].font_index = 0;
-        g_menu_de_track_lost_ruins_captions[2].image_pixels = 0;
-        g_menu_de_track_lost_ruins_captions[2].image_x = -142;
-        g_menu_de_track_lost_ruins_captions[2].image_y = 20;
-        g_menu_de_track_lost_ruins_captions[2].image_width = 16;
-        g_menu_de_track_lost_ruins_captions[2].image_height = 16;
-        g_menu_de_track_lost_ruins_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_de_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
-        g_menu_de_track_lost_ruins_captions[2].x = -126;
-        g_menu_de_track_lost_ruins_captions[2].y = 20;
-        g_menu_de_track_lost_ruins_captions[2].font_index = 4;
-        g_menu_de_track_lost_ruins_captions[3].image_pixels = 0;
-        g_menu_de_track_lost_ruins_captions[3].image_x = -142;
-        g_menu_de_track_lost_ruins_captions[3].image_y = 20;
-        g_menu_de_track_lost_ruins_captions[3].image_width = 16;
-        g_menu_de_track_lost_ruins_captions[3].image_height = 16;
-        g_menu_de_track_lost_ruins_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_de_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
-        g_menu_de_track_lost_ruins_captions[3].x = -126;
-        g_menu_de_track_lost_ruins_captions[3].y = 20;
-        g_menu_de_track_lost_ruins_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_de_track_label_loaded_groups;
-    if ((initialized_groups & 16) == 0) {
-        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
-        g_menu_de_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
-        g_menu_de_track_yodel_peaks_captions[0].x = -126;
-        g_menu_de_track_yodel_peaks_captions[0].y = 39;
-        g_menu_de_track_yodel_peaks_captions[1].image_x = -142;
-        g_menu_de_track_yodel_peaks_captions[1].image_pixels = 0;
-        g_menu_de_track_yodel_peaks_captions[0].font_index = 1;
-        g_menu_de_track_yodel_peaks_captions[1].image_y = 39;
-        g_menu_de_track_yodel_peaks_captions[1].image_width = 16;
-        g_menu_de_track_yodel_peaks_captions[1].image_height = 16;
-        g_menu_de_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
-        g_menu_de_track_yodel_peaks_captions[1].image_pitch = 128;
-        g_menu_de_track_yodel_peaks_captions[1].x = -126;
-        g_menu_de_track_yodel_peaks_captions[1].y = 39;
-        g_menu_de_track_yodel_peaks_captions[2].image_pixels = 0;
-        g_menu_de_track_yodel_peaks_captions[1].font_index = 0;
-        g_menu_de_track_yodel_peaks_captions[2].image_pitch = 128;
-        g_menu_de_track_yodel_peaks_captions[2].image_y = 39;
-        g_menu_de_track_yodel_peaks_captions[2].image_width = 16;
-        g_menu_de_track_yodel_peaks_captions[2].image_height = 16;
-        g_menu_de_track_yodel_peaks_captions[2].image_x = -142;
-        g_menu_de_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
-        g_menu_de_track_yodel_peaks_captions[2].x = -126;
-        g_menu_de_track_yodel_peaks_captions[2].y = 39;
-        g_menu_de_track_yodel_peaks_captions[2].font_index = 4;
-        g_menu_de_track_yodel_peaks_captions[3].image_pixels = 0;
-        g_menu_de_track_yodel_peaks_captions[3].image_x = -142;
-        g_menu_de_track_yodel_peaks_captions[3].image_y = 39;
-        g_menu_de_track_yodel_peaks_captions[3].image_width = 16;
-        g_menu_de_track_yodel_peaks_captions[3].image_height = 16;
-        g_menu_de_track_yodel_peaks_captions[3].image_pitch = 128;
-        g_menu_de_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
-        g_menu_de_track_yodel_peaks_captions[3].x = -126;
-        g_menu_de_track_yodel_peaks_captions[3].y = 39;
-        g_menu_de_track_yodel_peaks_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_de_track_label_loaded_groups;
-    if ((initialized_groups & 32) == 0) {
-        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
-        /* record 0 */
-        g_menu_de_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
-        g_menu_de_track_cape_thor_captions[0].x = -126;
-        g_menu_de_track_cape_thor_captions[0].y = 58;
-        g_menu_de_track_cape_thor_captions[0].font_index = 1;
-        g_menu_de_track_cape_thor_captions[1].image_pixels = 0;
-        g_menu_de_track_cape_thor_captions[1].image_x = -142;
-        g_menu_de_track_cape_thor_captions[1].image_y = 58;
-        g_menu_de_track_cape_thor_captions[1].image_width = 16;
-        g_menu_de_track_cape_thor_captions[1].image_height = 16;
-        g_menu_de_track_cape_thor_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_de_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
-        g_menu_de_track_cape_thor_captions[1].x = -126;
-        g_menu_de_track_cape_thor_captions[1].y = 58;
-        g_menu_de_track_cape_thor_captions[1].font_index = 0;
-        g_menu_de_track_cape_thor_captions[2].image_pixels = 0;
-        g_menu_de_track_cape_thor_captions[2].image_x = -142;
-        g_menu_de_track_cape_thor_captions[2].image_y = 58;
-        g_menu_de_track_cape_thor_captions[2].image_width = 16;
-        g_menu_de_track_cape_thor_captions[2].image_height = 16;
-        g_menu_de_track_cape_thor_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_de_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
-        g_menu_de_track_cape_thor_captions[2].x = -126;
-        g_menu_de_track_cape_thor_captions[2].y = 58;
-        g_menu_de_track_cape_thor_captions[2].font_index = 4;
-        g_menu_de_track_cape_thor_captions[3].image_pixels = 0;
-        g_menu_de_track_cape_thor_captions[3].image_x = -142;
-        g_menu_de_track_cape_thor_captions[3].image_y = 58;
-        g_menu_de_track_cape_thor_captions[3].image_width = 16;
-        g_menu_de_track_cape_thor_captions[3].image_height = 16;
-        g_menu_de_track_cape_thor_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_de_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
-        g_menu_de_track_cape_thor_captions[3].x = -126;
-        g_menu_de_track_cape_thor_captions[3].y = 58;
-        g_menu_de_track_cape_thor_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_de_track_label_loaded_groups;
-    if ((initialized_groups & 64) == 0) {
-        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
-        /* record 0 */
-        g_menu_de_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
-        g_menu_de_track_tokyo_bullet_captions[0].x = -126;
-        g_menu_de_track_tokyo_bullet_captions[0].y = 77;
-        g_menu_de_track_tokyo_bullet_captions[0].font_index = 1;
-        g_menu_de_track_tokyo_bullet_captions[1].image_pixels = 0;
-        g_menu_de_track_tokyo_bullet_captions[1].image_x = -142;
-        g_menu_de_track_tokyo_bullet_captions[1].image_y = 77;
-        g_menu_de_track_tokyo_bullet_captions[1].image_width = 16;
-        g_menu_de_track_tokyo_bullet_captions[1].image_height = 16;
-        g_menu_de_track_tokyo_bullet_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_de_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
-        g_menu_de_track_tokyo_bullet_captions[1].x = -126;
-        g_menu_de_track_tokyo_bullet_captions[1].y = 77;
-        g_menu_de_track_tokyo_bullet_captions[1].font_index = 0;
-        g_menu_de_track_tokyo_bullet_captions[2].image_pixels = 0;
-        g_menu_de_track_tokyo_bullet_captions[2].image_x = -142;
-        g_menu_de_track_tokyo_bullet_captions[2].image_y = 77;
-        g_menu_de_track_tokyo_bullet_captions[2].image_width = 16;
-        g_menu_de_track_tokyo_bullet_captions[2].image_height = 16;
-        g_menu_de_track_tokyo_bullet_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_de_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
-        g_menu_de_track_tokyo_bullet_captions[2].x = -126;
-        g_menu_de_track_tokyo_bullet_captions[2].y = 77;
-        g_menu_de_track_tokyo_bullet_captions[2].font_index = 4;
-        g_menu_de_track_tokyo_bullet_captions[3].image_pixels = 0;
-        g_menu_de_track_tokyo_bullet_captions[3].image_x = -142;
-        g_menu_de_track_tokyo_bullet_captions[3].image_y = 77;
-        g_menu_de_track_tokyo_bullet_captions[3].image_width = 16;
-        g_menu_de_track_tokyo_bullet_captions[3].image_height = 16;
-        g_menu_de_track_tokyo_bullet_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_de_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
-        g_menu_de_track_tokyo_bullet_captions[3].x = -126;
-        g_menu_de_track_tokyo_bullet_captions[3].y = 77;
-        g_menu_de_track_tokyo_bullet_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_de_track_label_loaded_groups;
-    if ((initialized_groups & 128) == 0) {
-        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
-        /* record 0 */
-        g_menu_de_best_times_track_captions[2].text = g_menu_track_display_names[0];
-        g_menu_de_best_times_track_captions[2].x = -18;
-        g_menu_de_best_times_track_captions[2].y = -67;
-        g_menu_de_best_times_track_captions[2].font_index = 3;
-        g_menu_de_best_times_track_captions[3].image_pixels = 0;
-        g_menu_de_best_times_track_captions[3].image_x = -34;
-        g_menu_de_best_times_track_captions[3].image_y = -67;
-        g_menu_de_best_times_track_captions[3].image_width = 16;
-        g_menu_de_best_times_track_captions[3].image_height = 16;
-        g_menu_de_best_times_track_captions[3].image_pitch = 128;
-        /* record 1 */
-        g_menu_de_best_times_track_captions[3].text = g_menu_track_display_names[0];
-        g_menu_de_best_times_track_captions[3].x = -18;
-        g_menu_de_best_times_track_captions[3].y = -67;
-        g_menu_de_best_times_track_captions[3].font_index = 2;
-        g_menu_de_best_times_track_captions[4].image_pixels = 0;
-        g_menu_de_best_times_track_captions[4].image_x = -34;
-        g_menu_de_best_times_track_captions[4].image_y = -67;
-        g_menu_de_best_times_track_captions[4].image_width = 16;
-        g_menu_de_best_times_track_captions[4].image_height = 16;
-        g_menu_de_best_times_track_captions[4].image_pitch = 128;
-        /* record 2 */
-        g_menu_de_best_times_track_captions[4].text = g_menu_track_display_names[1];
-        g_menu_de_best_times_track_captions[4].x = -18;
-        g_menu_de_best_times_track_captions[4].y = -67;
-        g_menu_de_best_times_track_captions[4].font_index = 3;
-        g_menu_de_best_times_track_captions[5].image_pixels = 0;
-        g_menu_de_best_times_track_captions[5].image_x = -34;
-        g_menu_de_best_times_track_captions[5].image_y = -67;
-        g_menu_de_best_times_track_captions[5].image_width = 16;
-        g_menu_de_best_times_track_captions[5].image_height = 16;
-        g_menu_de_best_times_track_captions[5].image_pitch = 128;
-        /* record 3 */
-        g_menu_de_best_times_track_captions[5].text = g_menu_track_display_names[1];
-        g_menu_de_best_times_track_captions[5].x = -18;
-        g_menu_de_best_times_track_captions[5].y = -67;
-        g_menu_de_best_times_track_captions[5].font_index = 2;
-        g_menu_de_best_times_track_captions[6].image_pixels = 0;
-        g_menu_de_best_times_track_captions[6].image_x = -34;
-        g_menu_de_best_times_track_captions[6].image_y = -67;
-        g_menu_de_best_times_track_captions[6].image_width = 16;
-        g_menu_de_best_times_track_captions[6].image_height = 16;
-        g_menu_de_best_times_track_captions[6].image_pitch = 128;
-        /* record 4 */
-        g_menu_de_best_times_track_captions[6].text = g_menu_track_display_names[2];
-        g_menu_de_best_times_track_captions[6].x = -18;
-        g_menu_de_best_times_track_captions[6].y = -67;
-        g_menu_de_best_times_track_captions[6].font_index = 3;
-        g_menu_de_best_times_track_captions[7].image_pixels = 0;
-        g_menu_de_best_times_track_captions[7].image_x = -34;
-        g_menu_de_best_times_track_captions[7].image_y = -67;
-        g_menu_de_best_times_track_captions[7].image_width = 16;
-        g_menu_de_best_times_track_captions[7].image_height = 16;
-        g_menu_de_best_times_track_captions[7].image_pitch = 128;
-        /* record 5 */
-        g_menu_de_best_times_track_captions[7].text = g_menu_track_display_names[2];
-        g_menu_de_best_times_track_captions[7].x = -18;
-        g_menu_de_best_times_track_captions[7].y = -67;
-        g_menu_de_best_times_track_captions[7].font_index = 2;
-        g_menu_de_best_times_track_captions[8].image_pixels = 0;
-        g_menu_de_best_times_track_captions[8].image_x = -34;
-        g_menu_de_best_times_track_captions[8].image_y = -67;
-        g_menu_de_best_times_track_captions[8].image_width = 16;
-        g_menu_de_best_times_track_captions[8].image_height = 16;
-        g_menu_de_best_times_track_captions[8].image_pitch = 128;
-        /* record 6 */
-        g_menu_de_best_times_track_captions[8].text = g_menu_track_display_names[3];
-        g_menu_de_best_times_track_captions[8].x = -18;
-        g_menu_de_best_times_track_captions[8].y = -67;
-        g_menu_de_best_times_track_captions[8].font_index = 3;
-        g_menu_de_best_times_track_captions[9].image_pixels = 0;
-        g_menu_de_best_times_track_captions[9].image_x = -34;
-        g_menu_de_best_times_track_captions[9].image_y = -67;
-        g_menu_de_best_times_track_captions[9].image_width = 16;
-        g_menu_de_best_times_track_captions[9].image_height = 16;
-        g_menu_de_best_times_track_captions[9].image_pitch = 128;
-        /* record 7 */
-        g_menu_de_best_times_track_captions[9].text = g_menu_track_display_names[3];
-        g_menu_de_best_times_track_captions[9].x = -18;
-        g_menu_de_best_times_track_captions[9].y = -67;
-        g_menu_de_best_times_track_captions[9].font_index = 2;
-        g_menu_de_best_times_track_captions[10].image_pixels = 0;
-        g_menu_de_best_times_track_captions[10].image_x = -34;
-        g_menu_de_best_times_track_captions[10].image_y = -67;
-        g_menu_de_best_times_track_captions[10].image_width = 16;
-        g_menu_de_best_times_track_captions[10].image_height = 16;
-        g_menu_de_best_times_track_captions[10].image_pitch = 128;
-        /* record 8 */
-        g_menu_de_best_times_track_captions[10].text = g_menu_track_display_names[4];
-        g_menu_de_best_times_track_captions[10].x = -18;
-        g_menu_de_best_times_track_captions[10].y = -67;
-        g_menu_de_best_times_track_captions[10].font_index = 3;
-        g_menu_de_best_times_track_captions[11].image_pixels = 0;
-        g_menu_de_best_times_track_captions[11].image_x = -34;
-        g_menu_de_best_times_track_captions[11].image_y = -67;
-        g_menu_de_best_times_track_captions[11].image_width = 16;
-        g_menu_de_best_times_track_captions[11].image_height = 16;
-        g_menu_de_best_times_track_captions[11].image_pitch = 128;
-        /* record 9 */
-        g_menu_de_best_times_track_captions[11].text = g_menu_track_display_names[4];
-        g_menu_de_best_times_track_captions[11].x = -18;
-        g_menu_de_best_times_track_captions[11].y = -67;
-        g_menu_de_best_times_track_captions[11].font_index = 2;
-        g_menu_de_best_times_track_captions[12].image_pixels = 0;
-        g_menu_de_best_times_track_captions[12].image_x = -34;
-        g_menu_de_best_times_track_captions[12].image_y = -67;
-        g_menu_de_best_times_track_captions[12].image_width = 16;
-        g_menu_de_best_times_track_captions[12].image_height = 16;
-        g_menu_de_best_times_track_captions[12].image_pitch = 128;
-        /* record 10 */
-        g_menu_de_best_times_track_captions[12].text = g_menu_track_display_names[5];
-        g_menu_de_best_times_track_captions[12].x = -18;
-        g_menu_de_best_times_track_captions[12].y = -67;
-        g_menu_de_best_times_track_captions[12].font_index = 3;
-        g_menu_de_best_times_track_captions[13].image_pixels = 0;
-        g_menu_de_best_times_track_captions[13].image_x = -34;
-        g_menu_de_best_times_track_captions[13].image_y = -67;
-        g_menu_de_best_times_track_captions[13].image_width = 16;
-        g_menu_de_best_times_track_captions[13].image_height = 16;
-        g_menu_de_best_times_track_captions[13].image_pitch = 128;
-        /* record 11 */
-        g_menu_de_best_times_track_captions[13].text = g_menu_track_display_names[5];
-        g_menu_de_best_times_track_captions[13].x = -18;
-        g_menu_de_best_times_track_captions[13].y = -67;
-        g_menu_de_best_times_track_captions[13].font_index = 2;
-        g_menu_de_best_times_track_captions[14].image_pixels = 0;
-        g_menu_de_best_times_track_captions[14].image_x = -34;
-        g_menu_de_best_times_track_captions[14].image_y = -67;
-        g_menu_de_best_times_track_captions[14].image_width = 16;
-        g_menu_de_best_times_track_captions[14].image_height = 16;
-        g_menu_de_best_times_track_captions[14].image_pitch = 128;
-        /* record 12 */
-        g_menu_de_best_times_track_captions[14].text = g_menu_track_display_names[6];
-        g_menu_de_best_times_track_captions[14].x = -18;
-        g_menu_de_best_times_track_captions[14].y = -67;
-        g_menu_de_best_times_track_captions[14].font_index = 3;
-        g_menu_de_best_times_track_captions[15].image_pixels = 0;
-        g_menu_de_best_times_track_captions[15].image_x = -34;
-        g_menu_de_best_times_track_captions[15].image_y = -67;
-        g_menu_de_best_times_track_captions[15].image_width = 16;
-        g_menu_de_best_times_track_captions[15].image_height = 16;
-        g_menu_de_best_times_track_captions[15].image_pitch = 128;
-        /* record 13 */
-        g_menu_de_best_times_track_captions[15].text = g_menu_track_display_names[6];
-        g_menu_de_best_times_track_captions[15].x = -18;
-        g_menu_de_best_times_track_captions[15].y = -67;
-        g_menu_de_best_times_track_captions[15].font_index = 2;
-    }
-
-    /* Track-label bank 2. */
-    initialized_groups = g_menu_it_track_label_loaded_groups;
-    if ((initialized_groups & 1) == 0) {
-        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
-        /* Store order measured against the original /G5 scheduling of this group. */
-        g_menu_it_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
-        g_menu_it_track_moosejaw_falls_captions[1].image_width = 16;
-        g_menu_it_track_moosejaw_falls_captions[0].y = -37;
-        g_menu_it_track_moosejaw_falls_captions[1].image_y = -37;
-        g_menu_it_track_moosejaw_falls_captions[1].image_pixels = 0;
-        g_menu_it_track_moosejaw_falls_captions[1].image_x = -142;
-        g_menu_it_track_moosejaw_falls_captions[1].image_pitch = 128;
-        g_menu_it_track_moosejaw_falls_captions[1].image_height = 16;
-        g_menu_it_track_moosejaw_falls_captions[0].font_index = 1;
-        g_menu_it_track_moosejaw_falls_captions[0].x = -126;
-        g_menu_it_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
-        g_menu_it_track_moosejaw_falls_captions[1].x = -126;
-        g_menu_it_track_moosejaw_falls_captions[1].y = -37;
-        g_menu_it_track_moosejaw_falls_captions[2].image_pixels = 0;
-        g_menu_it_track_moosejaw_falls_captions[2].image_x = -142;
-        g_menu_it_track_moosejaw_falls_captions[2].image_pitch = 128;
-        g_menu_it_track_moosejaw_falls_captions[2].image_y = -37;
-        g_menu_it_track_moosejaw_falls_captions[2].image_width = 16;
-        g_menu_it_track_moosejaw_falls_captions[2].image_height = 16;
-        g_menu_it_track_moosejaw_falls_captions[1].font_index = 0;
-        g_menu_it_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
-        g_menu_it_track_moosejaw_falls_captions[2].x = -126;
-        g_menu_it_track_moosejaw_falls_captions[2].y = -37;
-        g_menu_it_track_moosejaw_falls_captions[2].font_index = 4;
-        g_menu_it_track_moosejaw_falls_captions[3].image_pixels = 0;
-        g_menu_it_track_moosejaw_falls_captions[3].image_x = -142;
-        g_menu_it_track_moosejaw_falls_captions[3].image_y = -37;
-        g_menu_it_track_moosejaw_falls_captions[3].image_width = 16;
-        g_menu_it_track_moosejaw_falls_captions[3].image_height = 16;
-        g_menu_it_track_moosejaw_falls_captions[3].image_pitch = 128;
-        g_menu_it_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
-        g_menu_it_track_moosejaw_falls_captions[3].x = -126;
-        g_menu_it_track_moosejaw_falls_captions[3].font_index = 4;
-        g_menu_it_track_moosejaw_falls_captions[3].y = -37;
-    }
-    initialized_groups = g_menu_it_track_label_loaded_groups;
-    if ((initialized_groups & 2) == 0) {
-        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
-        /* record 0 */
-        g_menu_it_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
-        g_menu_it_track_gold_rush_captions[0].x = -126;
-        g_menu_it_track_gold_rush_captions[0].y = -18;
-        g_menu_it_track_gold_rush_captions[0].font_index = 1;
-        g_menu_it_track_gold_rush_captions[1].image_pixels = 0;
-        g_menu_it_track_gold_rush_captions[1].image_x = -142;
-        g_menu_it_track_gold_rush_captions[1].image_y = -18;
-        g_menu_it_track_gold_rush_captions[1].image_width = 16;
-        g_menu_it_track_gold_rush_captions[1].image_height = 16;
-        g_menu_it_track_gold_rush_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_it_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
-        g_menu_it_track_gold_rush_captions[1].x = -126;
-        g_menu_it_track_gold_rush_captions[1].y = -18;
-        g_menu_it_track_gold_rush_captions[1].font_index = 0;
-        g_menu_it_track_gold_rush_captions[2].image_pixels = 0;
-        g_menu_it_track_gold_rush_captions[2].image_x = -142;
-        g_menu_it_track_gold_rush_captions[2].image_y = -18;
-        g_menu_it_track_gold_rush_captions[2].image_width = 16;
-        g_menu_it_track_gold_rush_captions[2].image_height = 16;
-        g_menu_it_track_gold_rush_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_it_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
-        g_menu_it_track_gold_rush_captions[2].x = -126;
-        g_menu_it_track_gold_rush_captions[2].y = -18;
-        g_menu_it_track_gold_rush_captions[2].font_index = 4;
-        g_menu_it_track_gold_rush_captions[3].image_pixels = 0;
-        g_menu_it_track_gold_rush_captions[3].image_x = -142;
-        g_menu_it_track_gold_rush_captions[3].image_y = -18;
-        g_menu_it_track_gold_rush_captions[3].image_width = 16;
-        g_menu_it_track_gold_rush_captions[3].image_height = 16;
-        g_menu_it_track_gold_rush_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_it_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
-        g_menu_it_track_gold_rush_captions[3].x = -126;
-        g_menu_it_track_gold_rush_captions[3].y = -18;
-        g_menu_it_track_gold_rush_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_it_track_label_loaded_groups;
-    if ((initialized_groups & 4) == 0) {
-        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
-        /* record 0 */
-        g_menu_it_track_snake_island_captions[0].text = g_menu_track_display_names[2];
-        g_menu_it_track_snake_island_captions[0].x = -126;
-        g_menu_it_track_snake_island_captions[0].y = 1;
-        g_menu_it_track_snake_island_captions[0].font_index = 1;
-        g_menu_it_track_snake_island_captions[1].image_pixels = 0;
-        g_menu_it_track_snake_island_captions[1].image_x = -142;
-        g_menu_it_track_snake_island_captions[1].image_y = 1;
-        g_menu_it_track_snake_island_captions[1].image_width = 16;
-        g_menu_it_track_snake_island_captions[1].image_height = 16;
-        g_menu_it_track_snake_island_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_it_track_snake_island_captions[1].text = g_menu_track_display_names[2];
-        g_menu_it_track_snake_island_captions[1].x = -126;
-        g_menu_it_track_snake_island_captions[1].y = 1;
-        g_menu_it_track_snake_island_captions[1].font_index = 0;
-        g_menu_it_track_snake_island_captions[2].image_pixels = 0;
-        g_menu_it_track_snake_island_captions[2].image_x = -142;
-        g_menu_it_track_snake_island_captions[2].image_y = 1;
-        g_menu_it_track_snake_island_captions[2].image_width = 16;
-        g_menu_it_track_snake_island_captions[2].image_height = 16;
-        g_menu_it_track_snake_island_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_it_track_snake_island_captions[2].text = g_menu_track_display_names[2];
-        g_menu_it_track_snake_island_captions[2].x = -126;
-        g_menu_it_track_snake_island_captions[2].y = 1;
-        g_menu_it_track_snake_island_captions[2].font_index = 4;
-        g_menu_it_track_snake_island_captions[3].image_pixels = 0;
-        g_menu_it_track_snake_island_captions[3].image_x = -142;
-        g_menu_it_track_snake_island_captions[3].image_y = 1;
-        g_menu_it_track_snake_island_captions[3].image_width = 16;
-        g_menu_it_track_snake_island_captions[3].image_height = 16;
-        g_menu_it_track_snake_island_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_it_track_snake_island_captions[3].text = g_menu_track_display_names[2];
-        g_menu_it_track_snake_island_captions[3].x = -126;
-        g_menu_it_track_snake_island_captions[3].y = 1;
-        g_menu_it_track_snake_island_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_it_track_label_loaded_groups;
-    if ((initialized_groups & 8) == 0) {
-        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
-        /* record 0 */
-        g_menu_it_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
-        g_menu_it_track_lost_ruins_captions[0].x = -126;
-        g_menu_it_track_lost_ruins_captions[0].y = 20;
-        g_menu_it_track_lost_ruins_captions[0].font_index = 1;
-        g_menu_it_track_lost_ruins_captions[1].image_pixels = 0;
-        g_menu_it_track_lost_ruins_captions[1].image_x = -142;
-        g_menu_it_track_lost_ruins_captions[1].image_y = 20;
-        g_menu_it_track_lost_ruins_captions[1].image_width = 16;
-        g_menu_it_track_lost_ruins_captions[1].image_height = 16;
-        g_menu_it_track_lost_ruins_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_it_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
-        g_menu_it_track_lost_ruins_captions[1].x = -126;
-        g_menu_it_track_lost_ruins_captions[1].y = 20;
-        g_menu_it_track_lost_ruins_captions[1].font_index = 0;
-        g_menu_it_track_lost_ruins_captions[2].image_pixels = 0;
-        g_menu_it_track_lost_ruins_captions[2].image_x = -142;
-        g_menu_it_track_lost_ruins_captions[2].image_y = 20;
-        g_menu_it_track_lost_ruins_captions[2].image_width = 16;
-        g_menu_it_track_lost_ruins_captions[2].image_height = 16;
-        g_menu_it_track_lost_ruins_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_it_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
-        g_menu_it_track_lost_ruins_captions[2].x = -126;
-        g_menu_it_track_lost_ruins_captions[2].y = 20;
-        g_menu_it_track_lost_ruins_captions[2].font_index = 4;
-        g_menu_it_track_lost_ruins_captions[3].image_pixels = 0;
-        g_menu_it_track_lost_ruins_captions[3].image_x = -142;
-        g_menu_it_track_lost_ruins_captions[3].image_y = 20;
-        g_menu_it_track_lost_ruins_captions[3].image_width = 16;
-        g_menu_it_track_lost_ruins_captions[3].image_height = 16;
-        g_menu_it_track_lost_ruins_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_it_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
-        g_menu_it_track_lost_ruins_captions[3].x = -126;
-        g_menu_it_track_lost_ruins_captions[3].y = 20;
-        g_menu_it_track_lost_ruins_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_it_track_label_loaded_groups;
-    if ((initialized_groups & 16) == 0) {
-        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
-        /* record 0 */
-        g_menu_it_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
-        g_menu_it_track_yodel_peaks_captions[0].x = -126;
-        g_menu_it_track_yodel_peaks_captions[0].y = 39;
-        g_menu_it_track_yodel_peaks_captions[0].font_index = 1;
-        g_menu_it_track_yodel_peaks_captions[1].image_pixels = 0;
-        g_menu_it_track_yodel_peaks_captions[1].image_x = -142;
-        g_menu_it_track_yodel_peaks_captions[1].image_y = 39;
-        g_menu_it_track_yodel_peaks_captions[1].image_width = 16;
-        g_menu_it_track_yodel_peaks_captions[1].image_height = 16;
-        g_menu_it_track_yodel_peaks_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_it_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
-        g_menu_it_track_yodel_peaks_captions[1].x = -126;
-        g_menu_it_track_yodel_peaks_captions[1].y = 39;
-        g_menu_it_track_yodel_peaks_captions[1].font_index = 0;
-        g_menu_it_track_yodel_peaks_captions[2].image_pixels = 0;
-        g_menu_it_track_yodel_peaks_captions[2].image_x = -142;
-        g_menu_it_track_yodel_peaks_captions[2].image_y = 39;
-        g_menu_it_track_yodel_peaks_captions[2].image_width = 16;
-        g_menu_it_track_yodel_peaks_captions[2].image_height = 16;
-        g_menu_it_track_yodel_peaks_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_it_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
-        g_menu_it_track_yodel_peaks_captions[2].x = -126;
-        g_menu_it_track_yodel_peaks_captions[2].y = 39;
-        g_menu_it_track_yodel_peaks_captions[2].font_index = 4;
-        g_menu_it_track_yodel_peaks_captions[3].image_pixels = 0;
-        g_menu_it_track_yodel_peaks_captions[3].image_x = -142;
-        g_menu_it_track_yodel_peaks_captions[3].image_y = 39;
-        g_menu_it_track_yodel_peaks_captions[3].image_width = 16;
-        g_menu_it_track_yodel_peaks_captions[3].image_height = 16;
-        g_menu_it_track_yodel_peaks_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_it_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
-        g_menu_it_track_yodel_peaks_captions[3].x = -126;
-        g_menu_it_track_yodel_peaks_captions[3].y = 39;
-        g_menu_it_track_yodel_peaks_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_it_track_label_loaded_groups;
-    if ((initialized_groups & 32) == 0) {
-        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
-        g_menu_it_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
-        g_menu_it_track_cape_thor_captions[0].x = -126;
-        g_menu_it_track_cape_thor_captions[0].y = 58;
-        g_menu_it_track_cape_thor_captions[1].image_y = 58;
-        g_menu_it_track_cape_thor_captions[1].image_pixels = 0;
-        g_menu_it_track_cape_thor_captions[1].image_pitch = 128;
-        g_menu_it_track_cape_thor_captions[1].image_width = 16;
-        g_menu_it_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
-        g_menu_it_track_cape_thor_captions[1].x = -126;
-        g_menu_it_track_cape_thor_captions[1].image_height = 16;
-        g_menu_it_track_cape_thor_captions[1].image_x = -142;
-        g_menu_it_track_cape_thor_captions[0].font_index = 1;
-        g_menu_it_track_cape_thor_captions[1].y = 58;
-        g_menu_it_track_cape_thor_captions[2].image_height = 16;
-        g_menu_it_track_cape_thor_captions[2].image_pixels = 0;
-        g_menu_it_track_cape_thor_captions[2].image_x = -142;
-        g_menu_it_track_cape_thor_captions[2].image_y = 58;
-        g_menu_it_track_cape_thor_captions[2].image_width = 16;
-        g_menu_it_track_cape_thor_captions[1].font_index = 0;
-        g_menu_it_track_cape_thor_captions[2].image_pitch = 128;
-        g_menu_it_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
-        g_menu_it_track_cape_thor_captions[2].x = -126;
-        g_menu_it_track_cape_thor_captions[2].y = 58;
-        g_menu_it_track_cape_thor_captions[2].font_index = 4;
-        g_menu_it_track_cape_thor_captions[3].image_pixels = 0;
-        g_menu_it_track_cape_thor_captions[3].image_x = -142;
-        g_menu_it_track_cape_thor_captions[3].image_y = 58;
-        g_menu_it_track_cape_thor_captions[3].image_width = 16;
-        g_menu_it_track_cape_thor_captions[3].image_height = 16;
-        g_menu_it_track_cape_thor_captions[3].image_pitch = 128;
-        g_menu_it_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
-        g_menu_it_track_cape_thor_captions[3].x = -126;
-        g_menu_it_track_cape_thor_captions[3].y = 58;
-        g_menu_it_track_cape_thor_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_it_track_label_loaded_groups;
-    if ((initialized_groups & 64) == 0) {
-        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
-        /* record 0 */
-        g_menu_it_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
-        g_menu_it_track_tokyo_bullet_captions[0].x = -126;
-        g_menu_it_track_tokyo_bullet_captions[0].y = 77;
-        g_menu_it_track_tokyo_bullet_captions[0].font_index = 1;
-        g_menu_it_track_tokyo_bullet_captions[1].image_pixels = 0;
-        g_menu_it_track_tokyo_bullet_captions[1].image_x = -142;
-        g_menu_it_track_tokyo_bullet_captions[1].image_y = 77;
-        g_menu_it_track_tokyo_bullet_captions[1].image_width = 16;
-        g_menu_it_track_tokyo_bullet_captions[1].image_height = 16;
-        g_menu_it_track_tokyo_bullet_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_it_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
-        g_menu_it_track_tokyo_bullet_captions[1].x = -126;
-        g_menu_it_track_tokyo_bullet_captions[1].y = 77;
-        g_menu_it_track_tokyo_bullet_captions[1].font_index = 0;
-        g_menu_it_track_tokyo_bullet_captions[2].image_pixels = 0;
-        g_menu_it_track_tokyo_bullet_captions[2].image_x = -142;
-        g_menu_it_track_tokyo_bullet_captions[2].image_y = 77;
-        g_menu_it_track_tokyo_bullet_captions[2].image_width = 16;
-        g_menu_it_track_tokyo_bullet_captions[2].image_height = 16;
-        g_menu_it_track_tokyo_bullet_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_it_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
-        g_menu_it_track_tokyo_bullet_captions[2].x = -126;
-        g_menu_it_track_tokyo_bullet_captions[2].y = 77;
-        g_menu_it_track_tokyo_bullet_captions[2].font_index = 4;
-        g_menu_it_track_tokyo_bullet_captions[3].image_pixels = 0;
-        g_menu_it_track_tokyo_bullet_captions[3].image_x = -142;
-        g_menu_it_track_tokyo_bullet_captions[3].image_y = 77;
-        g_menu_it_track_tokyo_bullet_captions[3].image_width = 16;
-        g_menu_it_track_tokyo_bullet_captions[3].image_height = 16;
-        g_menu_it_track_tokyo_bullet_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_it_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
-        g_menu_it_track_tokyo_bullet_captions[3].x = -126;
-        g_menu_it_track_tokyo_bullet_captions[3].y = 77;
-        g_menu_it_track_tokyo_bullet_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_it_track_label_loaded_groups;
-    if ((initialized_groups & 128) == 0) {
-        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
-        /* record 0 */
-        g_menu_it_best_times_track_captions[2].text = g_menu_track_display_names[7];
-        g_menu_it_best_times_track_captions[2].x = -40;
-        g_menu_it_best_times_track_captions[2].y = -67;
-        g_menu_it_best_times_track_captions[2].font_index = 3;
-        g_menu_it_best_times_track_captions[3].image_pixels = 0;
-        g_menu_it_best_times_track_captions[3].image_x = -56;
-        g_menu_it_best_times_track_captions[3].image_y = -67;
-        g_menu_it_best_times_track_captions[3].image_width = 16;
-        g_menu_it_best_times_track_captions[3].image_height = 16;
-        g_menu_it_best_times_track_captions[3].image_pitch = 128;
-        /* record 1 */
-        g_menu_it_best_times_track_captions[3].text = g_menu_track_display_names[7];
-        g_menu_it_best_times_track_captions[3].x = -40;
-        g_menu_it_best_times_track_captions[3].y = -67;
-        g_menu_it_best_times_track_captions[3].font_index = 2;
-        g_menu_it_best_times_track_captions[4].image_pixels = 0;
-        g_menu_it_best_times_track_captions[4].image_x = -56;
-        g_menu_it_best_times_track_captions[4].image_y = -67;
-        g_menu_it_best_times_track_captions[4].image_width = 16;
-        g_menu_it_best_times_track_captions[4].image_height = 16;
-        g_menu_it_best_times_track_captions[4].image_pitch = 128;
-        /* record 2 */
-        g_menu_it_best_times_track_captions[4].text = g_menu_track_display_names[1];
-        g_menu_it_best_times_track_captions[4].x = -40;
-        g_menu_it_best_times_track_captions[4].y = -67;
-        g_menu_it_best_times_track_captions[4].font_index = 3;
-        g_menu_it_best_times_track_captions[5].image_pixels = 0;
-        g_menu_it_best_times_track_captions[5].image_x = -56;
-        g_menu_it_best_times_track_captions[5].image_y = -67;
-        g_menu_it_best_times_track_captions[5].image_width = 16;
-        g_menu_it_best_times_track_captions[5].image_height = 16;
-        g_menu_it_best_times_track_captions[5].image_pitch = 128;
-        /* record 3 */
-        g_menu_it_best_times_track_captions[5].text = g_menu_track_display_names[1];
-        g_menu_it_best_times_track_captions[5].x = -40;
-        g_menu_it_best_times_track_captions[5].y = -67;
-        g_menu_it_best_times_track_captions[5].font_index = 2;
-        g_menu_it_best_times_track_captions[6].image_pixels = 0;
-        g_menu_it_best_times_track_captions[6].image_x = -56;
-        g_menu_it_best_times_track_captions[6].image_y = -67;
-        g_menu_it_best_times_track_captions[6].image_width = 16;
-        g_menu_it_best_times_track_captions[6].image_height = 16;
-        g_menu_it_best_times_track_captions[6].image_pitch = 128;
-        /* record 4 */
-        g_menu_it_best_times_track_captions[6].text = g_menu_track_display_names[2];
-        g_menu_it_best_times_track_captions[6].x = -40;
-        g_menu_it_best_times_track_captions[6].y = -67;
-        g_menu_it_best_times_track_captions[6].font_index = 3;
-        g_menu_it_best_times_track_captions[7].image_pixels = 0;
-        g_menu_it_best_times_track_captions[7].image_x = -56;
-        g_menu_it_best_times_track_captions[7].image_y = -67;
-        g_menu_it_best_times_track_captions[7].image_width = 16;
-        g_menu_it_best_times_track_captions[7].image_height = 16;
-        g_menu_it_best_times_track_captions[7].image_pitch = 128;
-        /* record 5 */
-        g_menu_it_best_times_track_captions[7].text = g_menu_track_display_names[2];
-        g_menu_it_best_times_track_captions[7].x = -40;
-        g_menu_it_best_times_track_captions[7].y = -67;
-        g_menu_it_best_times_track_captions[7].font_index = 2;
-        g_menu_it_best_times_track_captions[8].image_pixels = 0;
-        g_menu_it_best_times_track_captions[8].image_x = -56;
-        g_menu_it_best_times_track_captions[8].image_y = -67;
-        g_menu_it_best_times_track_captions[8].image_width = 16;
-        g_menu_it_best_times_track_captions[8].image_height = 16;
-        g_menu_it_best_times_track_captions[8].image_pitch = 128;
-        /* record 6 */
-        g_menu_it_best_times_track_captions[8].text = g_menu_track_display_names[3];
-        g_menu_it_best_times_track_captions[8].x = -40;
-        g_menu_it_best_times_track_captions[8].y = -67;
-        g_menu_it_best_times_track_captions[8].font_index = 3;
-        g_menu_it_best_times_track_captions[9].image_pixels = 0;
-        g_menu_it_best_times_track_captions[9].image_x = -56;
-        g_menu_it_best_times_track_captions[9].image_y = -67;
-        g_menu_it_best_times_track_captions[9].image_width = 16;
-        g_menu_it_best_times_track_captions[9].image_height = 16;
-        g_menu_it_best_times_track_captions[9].image_pitch = 128;
-        /* record 7 */
-        g_menu_it_best_times_track_captions[9].text = g_menu_track_display_names[3];
-        g_menu_it_best_times_track_captions[9].x = -40;
-        g_menu_it_best_times_track_captions[9].y = -67;
-        g_menu_it_best_times_track_captions[9].font_index = 2;
-        g_menu_it_best_times_track_captions[10].image_pixels = 0;
-        g_menu_it_best_times_track_captions[10].image_x = -56;
-        g_menu_it_best_times_track_captions[10].image_y = -67;
-        g_menu_it_best_times_track_captions[10].image_width = 16;
-        g_menu_it_best_times_track_captions[10].image_height = 16;
-        g_menu_it_best_times_track_captions[10].image_pitch = 128;
-        /* record 8 */
-        g_menu_it_best_times_track_captions[10].text = g_menu_track_display_names[4];
-        g_menu_it_best_times_track_captions[10].x = -40;
-        g_menu_it_best_times_track_captions[10].y = -67;
-        g_menu_it_best_times_track_captions[10].font_index = 3;
-        g_menu_it_best_times_track_captions[11].image_pixels = 0;
-        g_menu_it_best_times_track_captions[11].image_x = -56;
-        g_menu_it_best_times_track_captions[11].image_y = -67;
-        g_menu_it_best_times_track_captions[11].image_width = 16;
-        g_menu_it_best_times_track_captions[11].image_height = 16;
-        g_menu_it_best_times_track_captions[11].image_pitch = 128;
-        /* record 9 */
-        g_menu_it_best_times_track_captions[11].text = g_menu_track_display_names[4];
-        g_menu_it_best_times_track_captions[11].x = -40;
-        g_menu_it_best_times_track_captions[11].y = -67;
-        g_menu_it_best_times_track_captions[11].font_index = 2;
-        g_menu_it_best_times_track_captions[12].image_pixels = 0;
-        g_menu_it_best_times_track_captions[12].image_x = -56;
-        g_menu_it_best_times_track_captions[12].image_y = -67;
-        g_menu_it_best_times_track_captions[12].image_width = 16;
-        g_menu_it_best_times_track_captions[12].image_height = 16;
-        g_menu_it_best_times_track_captions[12].image_pitch = 128;
-        /* record 10 */
-        g_menu_it_best_times_track_captions[12].text = g_menu_track_display_names[5];
-        g_menu_it_best_times_track_captions[12].x = -40;
-        g_menu_it_best_times_track_captions[12].y = -67;
-        g_menu_it_best_times_track_captions[12].font_index = 3;
-        g_menu_it_best_times_track_captions[13].image_pixels = 0;
-        g_menu_it_best_times_track_captions[13].image_x = -56;
-        g_menu_it_best_times_track_captions[13].image_y = -67;
-        g_menu_it_best_times_track_captions[13].image_width = 16;
-        g_menu_it_best_times_track_captions[13].image_height = 16;
-        g_menu_it_best_times_track_captions[13].image_pitch = 128;
-        /* record 11 */
-        g_menu_it_best_times_track_captions[13].text = g_menu_track_display_names[5];
-        g_menu_it_best_times_track_captions[13].x = -40;
-        g_menu_it_best_times_track_captions[13].y = -67;
-        g_menu_it_best_times_track_captions[13].font_index = 2;
-        g_menu_it_best_times_track_captions[14].image_pixels = 0;
-        g_menu_it_best_times_track_captions[14].image_x = -56;
-        g_menu_it_best_times_track_captions[14].image_y = -67;
-        g_menu_it_best_times_track_captions[14].image_width = 16;
-        g_menu_it_best_times_track_captions[14].image_height = 16;
-        g_menu_it_best_times_track_captions[14].image_pitch = 128;
-        /* record 12 */
-        g_menu_it_best_times_track_captions[14].text = g_menu_track_display_names[6];
-        g_menu_it_best_times_track_captions[14].x = -40;
-        g_menu_it_best_times_track_captions[14].y = -67;
-        g_menu_it_best_times_track_captions[14].font_index = 3;
-        g_menu_it_best_times_track_captions[15].image_pixels = 0;
-        g_menu_it_best_times_track_captions[15].image_x = -56;
-        g_menu_it_best_times_track_captions[15].image_y = -67;
-        g_menu_it_best_times_track_captions[15].image_width = 16;
-        g_menu_it_best_times_track_captions[15].image_height = 16;
-        g_menu_it_best_times_track_captions[15].image_pitch = 128;
-        /* record 13 */
-        g_menu_it_best_times_track_captions[15].text = g_menu_track_display_names[6];
-        g_menu_it_best_times_track_captions[15].x = -40;
-        g_menu_it_best_times_track_captions[15].y = -67;
-        g_menu_it_best_times_track_captions[15].font_index = 2;
-    }
-
-    /* Track-label bank 3. */
-    initialized_groups = g_menu_es_track_label_loaded_groups;
-    if ((initialized_groups & 1) == 0) {
-        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
-        /* record 0 */
-        g_menu_es_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
-        g_menu_es_track_moosejaw_falls_captions[0].x = -126;
-        g_menu_es_track_moosejaw_falls_captions[0].y = -37;
-        g_menu_es_track_moosejaw_falls_captions[0].font_index = 1;
-        g_menu_es_track_moosejaw_falls_captions[1].image_pixels = 0;
-        g_menu_es_track_moosejaw_falls_captions[1].image_x = -142;
-        g_menu_es_track_moosejaw_falls_captions[1].image_y = -37;
-        g_menu_es_track_moosejaw_falls_captions[1].image_width = 16;
-        g_menu_es_track_moosejaw_falls_captions[1].image_height = 16;
-        g_menu_es_track_moosejaw_falls_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_es_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
-        g_menu_es_track_moosejaw_falls_captions[1].x = -126;
-        g_menu_es_track_moosejaw_falls_captions[1].y = -37;
-        g_menu_es_track_moosejaw_falls_captions[1].font_index = 0;
-        g_menu_es_track_moosejaw_falls_captions[2].image_pixels = 0;
-        g_menu_es_track_moosejaw_falls_captions[2].image_x = -142;
-        g_menu_es_track_moosejaw_falls_captions[2].image_y = -37;
-        g_menu_es_track_moosejaw_falls_captions[2].image_width = 16;
-        g_menu_es_track_moosejaw_falls_captions[2].image_height = 16;
-        g_menu_es_track_moosejaw_falls_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_es_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
-        g_menu_es_track_moosejaw_falls_captions[2].x = -126;
-        g_menu_es_track_moosejaw_falls_captions[2].y = -37;
-        g_menu_es_track_moosejaw_falls_captions[2].font_index = 4;
-        g_menu_es_track_moosejaw_falls_captions[3].image_pixels = 0;
-        g_menu_es_track_moosejaw_falls_captions[3].image_x = -142;
-        g_menu_es_track_moosejaw_falls_captions[3].image_y = -37;
-        g_menu_es_track_moosejaw_falls_captions[3].image_width = 16;
-        g_menu_es_track_moosejaw_falls_captions[3].image_height = 16;
-        g_menu_es_track_moosejaw_falls_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_es_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
-        g_menu_es_track_moosejaw_falls_captions[3].x = -126;
-        g_menu_es_track_moosejaw_falls_captions[3].y = -37;
-        g_menu_es_track_moosejaw_falls_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_es_track_label_loaded_groups;
-    if ((initialized_groups & 2) == 0) {
-        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
-        g_menu_es_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
-        g_menu_es_track_gold_rush_captions[0].x = -126;
-        g_menu_es_track_gold_rush_captions[0].font_index = 1;
-        g_menu_es_track_gold_rush_captions[1].image_width = 16;
-        g_menu_es_track_gold_rush_captions[0].y = -18;
-        g_menu_es_track_gold_rush_captions[1].image_pixels = 0;
-        g_menu_es_track_gold_rush_captions[1].image_x = -142;
-        g_menu_es_track_gold_rush_captions[1].image_y = -18;
-        g_menu_es_track_gold_rush_captions[1].y = -18;
-        g_menu_es_track_gold_rush_captions[1].image_pitch = 128;
-        g_menu_es_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
-        g_menu_es_track_gold_rush_captions[1].x = -126;
-        g_menu_es_track_gold_rush_captions[1].image_height = 16;
-        g_menu_es_track_gold_rush_captions[1].font_index = 0;
-        g_menu_es_track_gold_rush_captions[2].image_pixels = 0;
-        g_menu_es_track_gold_rush_captions[2].image_x = -142;
-        g_menu_es_track_gold_rush_captions[2].image_width = 16;
-        g_menu_es_track_gold_rush_captions[2].y = -18;
-        g_menu_es_track_gold_rush_captions[2].image_height = 16;
-        g_menu_es_track_gold_rush_captions[2].image_y = -18;
-        g_menu_es_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
-        g_menu_es_track_gold_rush_captions[2].image_pitch = 128;
-        g_menu_es_track_gold_rush_captions[2].x = -126;
-        g_menu_es_track_gold_rush_captions[3].y = -18;
-        g_menu_es_track_gold_rush_captions[3].image_x = -142;
-        g_menu_es_track_gold_rush_captions[3].image_pixels = 0;
-        g_menu_es_track_gold_rush_captions[3].image_y = -18;
-        g_menu_es_track_gold_rush_captions[3].image_height = 16;
-        g_menu_es_track_gold_rush_captions[2].font_index = 4;
-        g_menu_es_track_gold_rush_captions[3].image_pitch = 128;
-        g_menu_es_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
-        g_menu_es_track_gold_rush_captions[3].x = -126;
-        g_menu_es_track_gold_rush_captions[3].image_width = 16;
-        g_menu_es_track_gold_rush_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_es_track_label_loaded_groups;
-    if ((initialized_groups & 4) == 0) {
-        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
-        /* record 0 */
-        g_menu_es_track_snake_island_captions[0].text = g_menu_track_display_names[2];
-        g_menu_es_track_snake_island_captions[0].x = -126;
-        g_menu_es_track_snake_island_captions[0].y = 1;
-        g_menu_es_track_snake_island_captions[0].font_index = 1;
-        g_menu_es_track_snake_island_captions[1].image_pixels = 0;
-        g_menu_es_track_snake_island_captions[1].image_x = -142;
-        g_menu_es_track_snake_island_captions[1].image_y = 1;
-        g_menu_es_track_snake_island_captions[1].image_width = 16;
-        g_menu_es_track_snake_island_captions[1].image_height = 16;
-        g_menu_es_track_snake_island_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_es_track_snake_island_captions[1].text = g_menu_track_display_names[2];
-        g_menu_es_track_snake_island_captions[1].x = -126;
-        g_menu_es_track_snake_island_captions[1].y = 1;
-        g_menu_es_track_snake_island_captions[1].font_index = 0;
-        g_menu_es_track_snake_island_captions[2].image_pixels = 0;
-        g_menu_es_track_snake_island_captions[2].image_x = -142;
-        g_menu_es_track_snake_island_captions[2].image_y = 1;
-        g_menu_es_track_snake_island_captions[2].image_width = 16;
-        g_menu_es_track_snake_island_captions[2].image_height = 16;
-        g_menu_es_track_snake_island_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_es_track_snake_island_captions[2].text = g_menu_track_display_names[2];
-        g_menu_es_track_snake_island_captions[2].x = -126;
-        g_menu_es_track_snake_island_captions[2].y = 1;
-        g_menu_es_track_snake_island_captions[2].font_index = 4;
-        g_menu_es_track_snake_island_captions[3].image_pixels = 0;
-        g_menu_es_track_snake_island_captions[3].image_x = -142;
-        g_menu_es_track_snake_island_captions[3].image_y = 1;
-        g_menu_es_track_snake_island_captions[3].image_width = 16;
-        g_menu_es_track_snake_island_captions[3].image_height = 16;
-        g_menu_es_track_snake_island_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_es_track_snake_island_captions[3].text = g_menu_track_display_names[2];
-        g_menu_es_track_snake_island_captions[3].x = -126;
-        g_menu_es_track_snake_island_captions[3].y = 1;
-        g_menu_es_track_snake_island_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_es_track_label_loaded_groups;
-    if ((initialized_groups & 8) == 0) {
-        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
-        /* record 0 */
-        g_menu_es_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
-        g_menu_es_track_lost_ruins_captions[0].x = -126;
-        g_menu_es_track_lost_ruins_captions[0].y = 20;
-        g_menu_es_track_lost_ruins_captions[0].font_index = 1;
-        g_menu_es_track_lost_ruins_captions[1].image_pixels = 0;
-        g_menu_es_track_lost_ruins_captions[1].image_x = -142;
-        g_menu_es_track_lost_ruins_captions[1].image_y = 20;
-        g_menu_es_track_lost_ruins_captions[1].image_width = 16;
-        g_menu_es_track_lost_ruins_captions[1].image_height = 16;
-        g_menu_es_track_lost_ruins_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_es_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
-        g_menu_es_track_lost_ruins_captions[1].x = -126;
-        g_menu_es_track_lost_ruins_captions[1].y = 20;
-        g_menu_es_track_lost_ruins_captions[1].font_index = 0;
-        g_menu_es_track_lost_ruins_captions[2].image_pixels = 0;
-        g_menu_es_track_lost_ruins_captions[2].image_x = -142;
-        g_menu_es_track_lost_ruins_captions[2].image_y = 20;
-        g_menu_es_track_lost_ruins_captions[2].image_width = 16;
-        g_menu_es_track_lost_ruins_captions[2].image_height = 16;
-        g_menu_es_track_lost_ruins_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_es_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
-        g_menu_es_track_lost_ruins_captions[2].x = -126;
-        g_menu_es_track_lost_ruins_captions[2].y = 20;
-        g_menu_es_track_lost_ruins_captions[2].font_index = 4;
-        g_menu_es_track_lost_ruins_captions[3].image_pixels = 0;
-        g_menu_es_track_lost_ruins_captions[3].image_x = -142;
-        g_menu_es_track_lost_ruins_captions[3].image_y = 20;
-        g_menu_es_track_lost_ruins_captions[3].image_width = 16;
-        g_menu_es_track_lost_ruins_captions[3].image_height = 16;
-        g_menu_es_track_lost_ruins_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_es_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
-        g_menu_es_track_lost_ruins_captions[3].x = -126;
-        g_menu_es_track_lost_ruins_captions[3].y = 20;
-        g_menu_es_track_lost_ruins_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_es_track_label_loaded_groups;
-    if ((initialized_groups & 16) == 0) {
-        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
-        /* record 0 */
-        g_menu_es_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
-        g_menu_es_track_yodel_peaks_captions[0].x = -126;
-        g_menu_es_track_yodel_peaks_captions[0].y = 39;
-        g_menu_es_track_yodel_peaks_captions[0].font_index = 1;
-        g_menu_es_track_yodel_peaks_captions[1].image_pixels = 0;
-        g_menu_es_track_yodel_peaks_captions[1].image_x = -142;
-        g_menu_es_track_yodel_peaks_captions[1].image_y = 39;
-        g_menu_es_track_yodel_peaks_captions[1].image_width = 16;
-        g_menu_es_track_yodel_peaks_captions[1].image_height = 16;
-        g_menu_es_track_yodel_peaks_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_es_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
-        g_menu_es_track_yodel_peaks_captions[1].x = -126;
-        g_menu_es_track_yodel_peaks_captions[1].y = 39;
-        g_menu_es_track_yodel_peaks_captions[1].font_index = 0;
-        g_menu_es_track_yodel_peaks_captions[2].image_pixels = 0;
-        g_menu_es_track_yodel_peaks_captions[2].image_x = -142;
-        g_menu_es_track_yodel_peaks_captions[2].image_y = 39;
-        g_menu_es_track_yodel_peaks_captions[2].image_width = 16;
-        g_menu_es_track_yodel_peaks_captions[2].image_height = 16;
-        g_menu_es_track_yodel_peaks_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_es_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
-        g_menu_es_track_yodel_peaks_captions[2].x = -126;
-        g_menu_es_track_yodel_peaks_captions[2].y = 39;
-        g_menu_es_track_yodel_peaks_captions[2].font_index = 4;
-        g_menu_es_track_yodel_peaks_captions[3].image_pixels = 0;
-        g_menu_es_track_yodel_peaks_captions[3].image_x = -142;
-        g_menu_es_track_yodel_peaks_captions[3].image_y = 39;
-        g_menu_es_track_yodel_peaks_captions[3].image_width = 16;
-        g_menu_es_track_yodel_peaks_captions[3].image_height = 16;
-        g_menu_es_track_yodel_peaks_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_es_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
-        g_menu_es_track_yodel_peaks_captions[3].x = -126;
-        g_menu_es_track_yodel_peaks_captions[3].y = 39;
-        g_menu_es_track_yodel_peaks_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_es_track_label_loaded_groups;
-    if ((initialized_groups & 32) == 0) {
-        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
-        /* record 0 */
-        g_menu_es_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
-        g_menu_es_track_cape_thor_captions[0].x = -126;
-        g_menu_es_track_cape_thor_captions[0].y = 58;
-        g_menu_es_track_cape_thor_captions[0].font_index = 1;
-        g_menu_es_track_cape_thor_captions[1].image_pixels = 0;
-        g_menu_es_track_cape_thor_captions[1].image_x = -142;
-        g_menu_es_track_cape_thor_captions[1].image_y = 58;
-        g_menu_es_track_cape_thor_captions[1].image_width = 16;
-        g_menu_es_track_cape_thor_captions[1].image_height = 16;
-        g_menu_es_track_cape_thor_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_es_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
-        g_menu_es_track_cape_thor_captions[1].x = -126;
-        g_menu_es_track_cape_thor_captions[1].y = 58;
-        g_menu_es_track_cape_thor_captions[1].font_index = 0;
-        g_menu_es_track_cape_thor_captions[2].image_pixels = 0;
-        g_menu_es_track_cape_thor_captions[2].image_x = -142;
-        g_menu_es_track_cape_thor_captions[2].image_y = 58;
-        g_menu_es_track_cape_thor_captions[2].image_width = 16;
-        g_menu_es_track_cape_thor_captions[2].image_height = 16;
-        g_menu_es_track_cape_thor_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_es_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
-        g_menu_es_track_cape_thor_captions[2].x = -126;
-        g_menu_es_track_cape_thor_captions[2].y = 58;
-        g_menu_es_track_cape_thor_captions[2].font_index = 4;
-        g_menu_es_track_cape_thor_captions[3].image_pixels = 0;
-        g_menu_es_track_cape_thor_captions[3].image_x = -142;
-        g_menu_es_track_cape_thor_captions[3].image_y = 58;
-        g_menu_es_track_cape_thor_captions[3].image_width = 16;
-        g_menu_es_track_cape_thor_captions[3].image_height = 16;
-        g_menu_es_track_cape_thor_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_es_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
-        g_menu_es_track_cape_thor_captions[3].x = -126;
-        g_menu_es_track_cape_thor_captions[3].y = 58;
-        g_menu_es_track_cape_thor_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_es_track_label_loaded_groups;
-    if ((initialized_groups & 64) == 0) {
-        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
-        g_menu_es_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
-        g_menu_es_track_tokyo_bullet_captions[0].x = -126;
-        g_menu_es_track_tokyo_bullet_captions[0].y = 77;
-        g_menu_es_track_tokyo_bullet_captions[1].x = -126;
-        g_menu_es_track_tokyo_bullet_captions[1].image_y = 77;
-        g_menu_es_track_tokyo_bullet_captions[1].image_width = 16;
-        g_menu_es_track_tokyo_bullet_captions[1].image_pitch = 128;
-        g_menu_es_track_tokyo_bullet_captions[1].image_pixels = 0;
-        g_menu_es_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
-        g_menu_es_track_tokyo_bullet_captions[0].font_index = 1;
-        g_menu_es_track_tokyo_bullet_captions[1].image_height = 16;
-        g_menu_es_track_tokyo_bullet_captions[1].image_x = -142;
-        g_menu_es_track_tokyo_bullet_captions[1].y = 77;
-        g_menu_es_track_tokyo_bullet_captions[1].font_index = 0;
-        g_menu_es_track_tokyo_bullet_captions[2].image_pixels = 0;
-        g_menu_es_track_tokyo_bullet_captions[2].image_x = -142;
-        g_menu_es_track_tokyo_bullet_captions[2].image_y = 77;
-        g_menu_es_track_tokyo_bullet_captions[2].image_width = 16;
-        g_menu_es_track_tokyo_bullet_captions[2].image_height = 16;
-        g_menu_es_track_tokyo_bullet_captions[2].image_pitch = 128;
-        g_menu_es_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
-        g_menu_es_track_tokyo_bullet_captions[2].x = -126;
-        g_menu_es_track_tokyo_bullet_captions[2].y = 77;
-        g_menu_es_track_tokyo_bullet_captions[2].font_index = 4;
-        g_menu_es_track_tokyo_bullet_captions[3].image_pixels = 0;
-        g_menu_es_track_tokyo_bullet_captions[3].image_x = -142;
-        g_menu_es_track_tokyo_bullet_captions[3].image_y = 77;
-        g_menu_es_track_tokyo_bullet_captions[3].image_width = 16;
-        g_menu_es_track_tokyo_bullet_captions[3].image_height = 16;
-        g_menu_es_track_tokyo_bullet_captions[3].image_pitch = 128;
-        g_menu_es_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
-        g_menu_es_track_tokyo_bullet_captions[3].x = -126;
-        g_menu_es_track_tokyo_bullet_captions[3].y = 77;
-        g_menu_es_track_tokyo_bullet_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_es_track_label_loaded_groups;
-    if ((initialized_groups & 128) == 0) {
-        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
-        /* record 0 */
-        g_menu_es_best_times_track_captions[2].text = g_menu_track_display_names[0];
-        g_menu_es_best_times_track_captions[2].x = -26;
-        g_menu_es_best_times_track_captions[2].y = -67;
-        g_menu_es_best_times_track_captions[2].font_index = 3;
-        g_menu_es_best_times_track_captions[3].image_pixels = 0;
-        g_menu_es_best_times_track_captions[3].image_x = -42;
-        g_menu_es_best_times_track_captions[3].image_y = -67;
-        g_menu_es_best_times_track_captions[3].image_width = 16;
-        g_menu_es_best_times_track_captions[3].image_height = 16;
-        g_menu_es_best_times_track_captions[3].image_pitch = 128;
-        /* record 1 */
-        g_menu_es_best_times_track_captions[3].text = g_menu_track_display_names[0];
-        g_menu_es_best_times_track_captions[3].x = -26;
-        g_menu_es_best_times_track_captions[3].y = -67;
-        g_menu_es_best_times_track_captions[3].font_index = 2;
-        g_menu_es_best_times_track_captions[4].image_pixels = 0;
-        g_menu_es_best_times_track_captions[4].image_x = -42;
-        g_menu_es_best_times_track_captions[4].image_y = -67;
-        g_menu_es_best_times_track_captions[4].image_width = 16;
-        g_menu_es_best_times_track_captions[4].image_height = 16;
-        g_menu_es_best_times_track_captions[4].image_pitch = 128;
-        /* record 2 */
-        g_menu_es_best_times_track_captions[4].text = g_menu_track_display_names[1];
-        g_menu_es_best_times_track_captions[4].x = -26;
-        g_menu_es_best_times_track_captions[4].y = -67;
-        g_menu_es_best_times_track_captions[4].font_index = 3;
-        g_menu_es_best_times_track_captions[5].image_pixels = 0;
-        g_menu_es_best_times_track_captions[5].image_x = -42;
-        g_menu_es_best_times_track_captions[5].image_y = -67;
-        g_menu_es_best_times_track_captions[5].image_width = 16;
-        g_menu_es_best_times_track_captions[5].image_height = 16;
-        g_menu_es_best_times_track_captions[5].image_pitch = 128;
-        /* record 3 */
-        g_menu_es_best_times_track_captions[5].text = g_menu_track_display_names[1];
-        g_menu_es_best_times_track_captions[5].x = -26;
-        g_menu_es_best_times_track_captions[5].y = -67;
-        g_menu_es_best_times_track_captions[5].font_index = 2;
-        g_menu_es_best_times_track_captions[6].image_pixels = 0;
-        g_menu_es_best_times_track_captions[6].image_x = -42;
-        g_menu_es_best_times_track_captions[6].image_y = -67;
-        g_menu_es_best_times_track_captions[6].image_width = 16;
-        g_menu_es_best_times_track_captions[6].image_height = 16;
-        g_menu_es_best_times_track_captions[6].image_pitch = 128;
-        /* record 4 */
-        g_menu_es_best_times_track_captions[6].text = g_menu_track_display_names[2];
-        g_menu_es_best_times_track_captions[6].x = -26;
-        g_menu_es_best_times_track_captions[6].y = -67;
-        g_menu_es_best_times_track_captions[6].font_index = 3;
-        g_menu_es_best_times_track_captions[7].image_pixels = 0;
-        g_menu_es_best_times_track_captions[7].image_x = -42;
-        g_menu_es_best_times_track_captions[7].image_y = -67;
-        g_menu_es_best_times_track_captions[7].image_width = 16;
-        g_menu_es_best_times_track_captions[7].image_height = 16;
-        g_menu_es_best_times_track_captions[7].image_pitch = 128;
-        /* record 5 */
-        g_menu_es_best_times_track_captions[7].text = g_menu_track_display_names[2];
-        g_menu_es_best_times_track_captions[7].x = -26;
-        g_menu_es_best_times_track_captions[7].y = -67;
-        g_menu_es_best_times_track_captions[7].font_index = 2;
-        g_menu_es_best_times_track_captions[8].image_pixels = 0;
-        g_menu_es_best_times_track_captions[8].image_x = -42;
-        g_menu_es_best_times_track_captions[8].image_y = -67;
-        g_menu_es_best_times_track_captions[8].image_width = 16;
-        g_menu_es_best_times_track_captions[8].image_height = 16;
-        g_menu_es_best_times_track_captions[8].image_pitch = 128;
-        /* record 6 */
-        g_menu_es_best_times_track_captions[8].text = g_menu_track_display_names[3];
-        g_menu_es_best_times_track_captions[8].x = -26;
-        g_menu_es_best_times_track_captions[8].y = -67;
-        g_menu_es_best_times_track_captions[8].font_index = 3;
-        g_menu_es_best_times_track_captions[9].image_pixels = 0;
-        g_menu_es_best_times_track_captions[9].image_x = -42;
-        g_menu_es_best_times_track_captions[9].image_y = -67;
-        g_menu_es_best_times_track_captions[9].image_width = 16;
-        g_menu_es_best_times_track_captions[9].image_height = 16;
-        g_menu_es_best_times_track_captions[9].image_pitch = 128;
-        /* record 7 */
-        g_menu_es_best_times_track_captions[9].text = g_menu_track_display_names[3];
-        g_menu_es_best_times_track_captions[9].x = -26;
-        g_menu_es_best_times_track_captions[9].y = -67;
-        g_menu_es_best_times_track_captions[9].font_index = 2;
-        g_menu_es_best_times_track_captions[10].image_pixels = 0;
-        g_menu_es_best_times_track_captions[10].image_x = -42;
-        g_menu_es_best_times_track_captions[10].image_y = -67;
-        g_menu_es_best_times_track_captions[10].image_width = 16;
-        g_menu_es_best_times_track_captions[10].image_height = 16;
-        g_menu_es_best_times_track_captions[10].image_pitch = 128;
-        /* record 8 */
-        g_menu_es_best_times_track_captions[10].text = g_menu_track_display_names[4];
-        g_menu_es_best_times_track_captions[10].x = -26;
-        g_menu_es_best_times_track_captions[10].y = -67;
-        g_menu_es_best_times_track_captions[10].font_index = 3;
-        g_menu_es_best_times_track_captions[11].image_pixels = 0;
-        g_menu_es_best_times_track_captions[11].image_x = -42;
-        g_menu_es_best_times_track_captions[11].image_y = -67;
-        g_menu_es_best_times_track_captions[11].image_width = 16;
-        g_menu_es_best_times_track_captions[11].image_height = 16;
-        g_menu_es_best_times_track_captions[11].image_pitch = 128;
-        /* record 9 */
-        g_menu_es_best_times_track_captions[11].text = g_menu_track_display_names[4];
-        g_menu_es_best_times_track_captions[11].x = -26;
-        g_menu_es_best_times_track_captions[11].y = -67;
-        g_menu_es_best_times_track_captions[11].font_index = 2;
-        g_menu_es_best_times_track_captions[12].image_pixels = 0;
-        g_menu_es_best_times_track_captions[12].image_x = -42;
-        g_menu_es_best_times_track_captions[12].image_y = -67;
-        g_menu_es_best_times_track_captions[12].image_width = 16;
-        g_menu_es_best_times_track_captions[12].image_height = 16;
-        g_menu_es_best_times_track_captions[12].image_pitch = 128;
-        /* record 10 */
-        g_menu_es_best_times_track_captions[12].text = g_menu_track_display_names[5];
-        g_menu_es_best_times_track_captions[12].x = -26;
-        g_menu_es_best_times_track_captions[12].y = -67;
-        g_menu_es_best_times_track_captions[12].font_index = 3;
-        g_menu_es_best_times_track_captions[13].image_pixels = 0;
-        g_menu_es_best_times_track_captions[13].image_x = -42;
-        g_menu_es_best_times_track_captions[13].image_y = -67;
-        g_menu_es_best_times_track_captions[13].image_width = 16;
-        g_menu_es_best_times_track_captions[13].image_height = 16;
-        g_menu_es_best_times_track_captions[13].image_pitch = 128;
-        /* record 11 */
-        g_menu_es_best_times_track_captions[13].text = g_menu_track_display_names[5];
-        g_menu_es_best_times_track_captions[13].x = -26;
-        g_menu_es_best_times_track_captions[13].y = -67;
-        g_menu_es_best_times_track_captions[13].font_index = 2;
-        g_menu_es_best_times_track_captions[14].image_pixels = 0;
-        g_menu_es_best_times_track_captions[14].image_x = -42;
-        g_menu_es_best_times_track_captions[14].image_y = -67;
-        g_menu_es_best_times_track_captions[14].image_width = 16;
-        g_menu_es_best_times_track_captions[14].image_height = 16;
-        g_menu_es_best_times_track_captions[14].image_pitch = 128;
-        /* record 12 */
-        g_menu_es_best_times_track_captions[14].text = g_menu_track_display_names[6];
-        g_menu_es_best_times_track_captions[14].x = -26;
-        g_menu_es_best_times_track_captions[14].y = -67;
-        g_menu_es_best_times_track_captions[14].font_index = 3;
-        g_menu_es_best_times_track_captions[15].image_pixels = 0;
-        g_menu_es_best_times_track_captions[15].image_x = -42;
-        g_menu_es_best_times_track_captions[15].image_y = -67;
-        g_menu_es_best_times_track_captions[15].image_width = 16;
-        g_menu_es_best_times_track_captions[15].image_height = 16;
-        g_menu_es_best_times_track_captions[15].image_pitch = 128;
-        /* record 13 */
-        g_menu_es_best_times_track_captions[15].text = g_menu_track_display_names[6];
-        g_menu_es_best_times_track_captions[15].x = -26;
-        g_menu_es_best_times_track_captions[15].y = -67;
-        g_menu_es_best_times_track_captions[15].font_index = 2;
-    }
-
-    /* Track-label bank 4. */
-    initialized_groups = g_menu_sv_track_label_loaded_groups;
-    if ((initialized_groups & 1) == 0) {
-        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
-        /* record 0 */
-        g_menu_sv_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
-        g_menu_sv_track_moosejaw_falls_captions[0].x = -126;
-        g_menu_sv_track_moosejaw_falls_captions[0].y = -37;
-        g_menu_sv_track_moosejaw_falls_captions[0].font_index = 1;
-        g_menu_sv_track_moosejaw_falls_captions[1].image_pixels = 0;
-        g_menu_sv_track_moosejaw_falls_captions[1].image_x = -142;
-        g_menu_sv_track_moosejaw_falls_captions[1].image_y = -37;
-        g_menu_sv_track_moosejaw_falls_captions[1].image_width = 16;
-        g_menu_sv_track_moosejaw_falls_captions[1].image_height = 16;
-        g_menu_sv_track_moosejaw_falls_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_sv_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
-        g_menu_sv_track_moosejaw_falls_captions[1].x = -126;
-        g_menu_sv_track_moosejaw_falls_captions[1].y = -37;
-        g_menu_sv_track_moosejaw_falls_captions[1].font_index = 0;
-        g_menu_sv_track_moosejaw_falls_captions[2].image_pixels = 0;
-        g_menu_sv_track_moosejaw_falls_captions[2].image_x = -142;
-        g_menu_sv_track_moosejaw_falls_captions[2].image_y = -37;
-        g_menu_sv_track_moosejaw_falls_captions[2].image_width = 16;
-        g_menu_sv_track_moosejaw_falls_captions[2].image_height = 16;
-        g_menu_sv_track_moosejaw_falls_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_sv_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
-        g_menu_sv_track_moosejaw_falls_captions[2].x = -126;
-        g_menu_sv_track_moosejaw_falls_captions[2].y = -37;
-        g_menu_sv_track_moosejaw_falls_captions[2].font_index = 4;
-        g_menu_sv_track_moosejaw_falls_captions[3].image_pixels = 0;
-        g_menu_sv_track_moosejaw_falls_captions[3].image_x = -142;
-        g_menu_sv_track_moosejaw_falls_captions[3].image_y = -37;
-        g_menu_sv_track_moosejaw_falls_captions[3].image_width = 16;
-        g_menu_sv_track_moosejaw_falls_captions[3].image_height = 16;
-        g_menu_sv_track_moosejaw_falls_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_sv_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
-        g_menu_sv_track_moosejaw_falls_captions[3].x = -126;
-        g_menu_sv_track_moosejaw_falls_captions[3].y = -37;
-        g_menu_sv_track_moosejaw_falls_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_sv_track_label_loaded_groups;
-    if ((initialized_groups & 2) == 0) {
-        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
-        /* record 0 */
-        g_menu_sv_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
-        g_menu_sv_track_gold_rush_captions[0].x = -126;
-        g_menu_sv_track_gold_rush_captions[0].y = -18;
-        g_menu_sv_track_gold_rush_captions[0].font_index = 1;
-        g_menu_sv_track_gold_rush_captions[1].image_pixels = 0;
-        g_menu_sv_track_gold_rush_captions[1].image_x = -142;
-        g_menu_sv_track_gold_rush_captions[1].image_y = -18;
-        g_menu_sv_track_gold_rush_captions[1].image_width = 16;
-        g_menu_sv_track_gold_rush_captions[1].image_height = 16;
-        g_menu_sv_track_gold_rush_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_sv_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
-        g_menu_sv_track_gold_rush_captions[1].x = -126;
-        g_menu_sv_track_gold_rush_captions[1].y = -18;
-        g_menu_sv_track_gold_rush_captions[1].font_index = 0;
-        g_menu_sv_track_gold_rush_captions[2].image_pixels = 0;
-        g_menu_sv_track_gold_rush_captions[2].image_x = -142;
-        g_menu_sv_track_gold_rush_captions[2].image_y = -18;
-        g_menu_sv_track_gold_rush_captions[2].image_width = 16;
-        g_menu_sv_track_gold_rush_captions[2].image_height = 16;
-        g_menu_sv_track_gold_rush_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_sv_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
-        g_menu_sv_track_gold_rush_captions[2].x = -126;
-        g_menu_sv_track_gold_rush_captions[2].y = -18;
-        g_menu_sv_track_gold_rush_captions[2].font_index = 4;
-        g_menu_sv_track_gold_rush_captions[3].image_pixels = 0;
-        g_menu_sv_track_gold_rush_captions[3].image_x = -142;
-        g_menu_sv_track_gold_rush_captions[3].image_y = -18;
-        g_menu_sv_track_gold_rush_captions[3].image_width = 16;
-        g_menu_sv_track_gold_rush_captions[3].image_height = 16;
-        g_menu_sv_track_gold_rush_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_sv_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
-        g_menu_sv_track_gold_rush_captions[3].x = -126;
-        g_menu_sv_track_gold_rush_captions[3].y = -18;
-        g_menu_sv_track_gold_rush_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_sv_track_label_loaded_groups;
-    if ((initialized_groups & 4) == 0) {
-        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
-        /* record 0 */
-        g_menu_sv_track_snake_island_captions[0].text = g_menu_track_display_names[2];
-        g_menu_sv_track_snake_island_captions[0].x = -126;
-        g_menu_sv_track_snake_island_captions[0].y = 1;
-        g_menu_sv_track_snake_island_captions[0].font_index = 1;
-        g_menu_sv_track_snake_island_captions[1].image_pixels = 0;
-        g_menu_sv_track_snake_island_captions[1].image_y = 1;
-        g_menu_sv_track_snake_island_captions[1].image_width = 16;
-        g_menu_sv_track_snake_island_captions[1].image_x = -142;
-        g_menu_sv_track_snake_island_captions[1].image_height = 16;
-        g_menu_sv_track_snake_island_captions[1].text = g_menu_track_display_names[2];
-        g_menu_sv_track_snake_island_captions[1].image_pitch = 128;
-        g_menu_sv_track_snake_island_captions[1].x = -126;
-        g_menu_sv_track_snake_island_captions[1].y = 1;
-        g_menu_sv_track_snake_island_captions[2].image_width = 16;
-        g_menu_sv_track_snake_island_captions[2].image_pixels = 0;
-        g_menu_sv_track_snake_island_captions[2].image_x = -142;
-        g_menu_sv_track_snake_island_captions[2].image_y = 1;
-        g_menu_sv_track_snake_island_captions[1].font_index = 0;
-        g_menu_sv_track_snake_island_captions[2].image_height = 16;
-        g_menu_sv_track_snake_island_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_sv_track_snake_island_captions[2].text = g_menu_track_display_names[2];
-        g_menu_sv_track_snake_island_captions[2].x = -126;
-        g_menu_sv_track_snake_island_captions[2].y = 1;
-        g_menu_sv_track_snake_island_captions[2].font_index = 4;
-        g_menu_sv_track_snake_island_captions[3].image_pixels = 0;
-        g_menu_sv_track_snake_island_captions[3].image_x = -142;
-        g_menu_sv_track_snake_island_captions[3].image_y = 1;
-        g_menu_sv_track_snake_island_captions[3].image_width = 16;
-        g_menu_sv_track_snake_island_captions[3].image_height = 16;
-        g_menu_sv_track_snake_island_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_sv_track_snake_island_captions[3].text = g_menu_track_display_names[2];
-        g_menu_sv_track_snake_island_captions[3].x = -126;
-        g_menu_sv_track_snake_island_captions[3].y = 1;
-        g_menu_sv_track_snake_island_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_sv_track_label_loaded_groups;
-    if ((initialized_groups & 8) == 0) {
-        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
-        /* record 0 */
-        g_menu_sv_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
-        g_menu_sv_track_lost_ruins_captions[0].x = -126;
-        g_menu_sv_track_lost_ruins_captions[0].y = 20;
-        g_menu_sv_track_lost_ruins_captions[0].font_index = 1;
-        g_menu_sv_track_lost_ruins_captions[1].image_pixels = 0;
-        g_menu_sv_track_lost_ruins_captions[1].image_x = -142;
-        g_menu_sv_track_lost_ruins_captions[1].image_y = 20;
-        g_menu_sv_track_lost_ruins_captions[1].image_width = 16;
-        g_menu_sv_track_lost_ruins_captions[1].image_height = 16;
-        g_menu_sv_track_lost_ruins_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_sv_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
-        g_menu_sv_track_lost_ruins_captions[1].x = -126;
-        g_menu_sv_track_lost_ruins_captions[1].y = 20;
-        g_menu_sv_track_lost_ruins_captions[1].font_index = 0;
-        g_menu_sv_track_lost_ruins_captions[2].image_pixels = 0;
-        g_menu_sv_track_lost_ruins_captions[2].image_x = -142;
-        g_menu_sv_track_lost_ruins_captions[2].image_y = 20;
-        g_menu_sv_track_lost_ruins_captions[2].image_width = 16;
-        g_menu_sv_track_lost_ruins_captions[2].image_height = 16;
-        g_menu_sv_track_lost_ruins_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_sv_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
-        g_menu_sv_track_lost_ruins_captions[2].x = -126;
-        g_menu_sv_track_lost_ruins_captions[2].y = 20;
-        g_menu_sv_track_lost_ruins_captions[2].font_index = 4;
-        g_menu_sv_track_lost_ruins_captions[3].image_pixels = 0;
-        g_menu_sv_track_lost_ruins_captions[3].image_x = -142;
-        g_menu_sv_track_lost_ruins_captions[3].image_y = 20;
-        g_menu_sv_track_lost_ruins_captions[3].image_width = 16;
-        g_menu_sv_track_lost_ruins_captions[3].image_height = 16;
-        g_menu_sv_track_lost_ruins_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_sv_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
-        g_menu_sv_track_lost_ruins_captions[3].x = -126;
-        g_menu_sv_track_lost_ruins_captions[3].y = 20;
-        g_menu_sv_track_lost_ruins_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_sv_track_label_loaded_groups;
-    if ((initialized_groups & 16) == 0) {
-        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
-        /* record 0 */
-        g_menu_sv_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
-        g_menu_sv_track_yodel_peaks_captions[0].x = -126;
-        g_menu_sv_track_yodel_peaks_captions[0].y = 39;
-        g_menu_sv_track_yodel_peaks_captions[0].font_index = 1;
-        g_menu_sv_track_yodel_peaks_captions[1].image_pixels = 0;
-        g_menu_sv_track_yodel_peaks_captions[1].image_x = -142;
-        g_menu_sv_track_yodel_peaks_captions[1].image_y = 39;
-        g_menu_sv_track_yodel_peaks_captions[1].image_width = 16;
-        g_menu_sv_track_yodel_peaks_captions[1].image_height = 16;
-        g_menu_sv_track_yodel_peaks_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_sv_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
-        g_menu_sv_track_yodel_peaks_captions[1].x = -126;
-        g_menu_sv_track_yodel_peaks_captions[1].y = 39;
-        g_menu_sv_track_yodel_peaks_captions[1].font_index = 0;
-        g_menu_sv_track_yodel_peaks_captions[2].image_pixels = 0;
-        g_menu_sv_track_yodel_peaks_captions[2].image_x = -142;
-        g_menu_sv_track_yodel_peaks_captions[2].image_y = 39;
-        g_menu_sv_track_yodel_peaks_captions[2].image_width = 16;
-        g_menu_sv_track_yodel_peaks_captions[2].image_height = 16;
-        g_menu_sv_track_yodel_peaks_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_sv_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
-        g_menu_sv_track_yodel_peaks_captions[2].x = -126;
-        g_menu_sv_track_yodel_peaks_captions[2].y = 39;
-        g_menu_sv_track_yodel_peaks_captions[2].font_index = 4;
-        g_menu_sv_track_yodel_peaks_captions[3].image_pixels = 0;
-        g_menu_sv_track_yodel_peaks_captions[3].image_x = -142;
-        g_menu_sv_track_yodel_peaks_captions[3].image_y = 39;
-        g_menu_sv_track_yodel_peaks_captions[3].image_width = 16;
-        g_menu_sv_track_yodel_peaks_captions[3].image_height = 16;
-        g_menu_sv_track_yodel_peaks_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_sv_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
-        g_menu_sv_track_yodel_peaks_captions[3].x = -126;
-        g_menu_sv_track_yodel_peaks_captions[3].y = 39;
-        g_menu_sv_track_yodel_peaks_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_sv_track_label_loaded_groups;
-    if ((initialized_groups & 32) == 0) {
-        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
-        /* record 0 */
-        g_menu_sv_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
-        g_menu_sv_track_cape_thor_captions[0].x = -126;
-        g_menu_sv_track_cape_thor_captions[0].y = 58;
-        g_menu_sv_track_cape_thor_captions[0].font_index = 1;
-        g_menu_sv_track_cape_thor_captions[1].image_pixels = 0;
-        g_menu_sv_track_cape_thor_captions[1].image_x = -142;
-        g_menu_sv_track_cape_thor_captions[1].image_y = 58;
-        g_menu_sv_track_cape_thor_captions[1].image_width = 16;
-        g_menu_sv_track_cape_thor_captions[1].image_height = 16;
-        g_menu_sv_track_cape_thor_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_sv_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
-        g_menu_sv_track_cape_thor_captions[1].x = -126;
-        g_menu_sv_track_cape_thor_captions[1].y = 58;
-        g_menu_sv_track_cape_thor_captions[1].font_index = 0;
-        g_menu_sv_track_cape_thor_captions[2].image_pixels = 0;
-        g_menu_sv_track_cape_thor_captions[2].image_x = -142;
-        g_menu_sv_track_cape_thor_captions[2].image_y = 58;
-        g_menu_sv_track_cape_thor_captions[2].image_width = 16;
-        g_menu_sv_track_cape_thor_captions[2].image_height = 16;
-        g_menu_sv_track_cape_thor_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_sv_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
-        g_menu_sv_track_cape_thor_captions[2].x = -126;
-        g_menu_sv_track_cape_thor_captions[2].y = 58;
-        g_menu_sv_track_cape_thor_captions[2].font_index = 4;
-        g_menu_sv_track_cape_thor_captions[3].image_pixels = 0;
-        g_menu_sv_track_cape_thor_captions[3].image_x = -142;
-        g_menu_sv_track_cape_thor_captions[3].image_y = 58;
-        g_menu_sv_track_cape_thor_captions[3].image_width = 16;
-        g_menu_sv_track_cape_thor_captions[3].image_height = 16;
-        g_menu_sv_track_cape_thor_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_sv_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
-        g_menu_sv_track_cape_thor_captions[3].x = -126;
-        g_menu_sv_track_cape_thor_captions[3].y = 58;
-        g_menu_sv_track_cape_thor_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_sv_track_label_loaded_groups;
-    if ((initialized_groups & 64) == 0) {
-        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
-        /* record 0 */
-        g_menu_sv_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
-        g_menu_sv_track_tokyo_bullet_captions[0].x = -126;
-        g_menu_sv_track_tokyo_bullet_captions[0].y = 77;
-        g_menu_sv_track_tokyo_bullet_captions[0].font_index = 1;
-        g_menu_sv_track_tokyo_bullet_captions[1].image_pixels = 0;
-        g_menu_sv_track_tokyo_bullet_captions[1].image_x = -142;
-        g_menu_sv_track_tokyo_bullet_captions[1].image_y = 77;
-        g_menu_sv_track_tokyo_bullet_captions[1].image_width = 16;
-        g_menu_sv_track_tokyo_bullet_captions[1].image_height = 16;
-        g_menu_sv_track_tokyo_bullet_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_sv_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
-        g_menu_sv_track_tokyo_bullet_captions[1].x = -126;
-        g_menu_sv_track_tokyo_bullet_captions[1].y = 77;
-        g_menu_sv_track_tokyo_bullet_captions[1].font_index = 0;
-        g_menu_sv_track_tokyo_bullet_captions[2].image_pixels = 0;
-        g_menu_sv_track_tokyo_bullet_captions[2].image_x = -142;
-        g_menu_sv_track_tokyo_bullet_captions[2].image_y = 77;
-        g_menu_sv_track_tokyo_bullet_captions[2].image_width = 16;
-        g_menu_sv_track_tokyo_bullet_captions[2].image_height = 16;
-        g_menu_sv_track_tokyo_bullet_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_sv_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
-        g_menu_sv_track_tokyo_bullet_captions[2].x = -126;
-        g_menu_sv_track_tokyo_bullet_captions[2].y = 77;
-        g_menu_sv_track_tokyo_bullet_captions[2].font_index = 4;
-        g_menu_sv_track_tokyo_bullet_captions[3].image_pixels = 0;
-        g_menu_sv_track_tokyo_bullet_captions[3].image_x = -142;
-        g_menu_sv_track_tokyo_bullet_captions[3].image_y = 77;
-        g_menu_sv_track_tokyo_bullet_captions[3].image_width = 16;
-        g_menu_sv_track_tokyo_bullet_captions[3].image_height = 16;
-        g_menu_sv_track_tokyo_bullet_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_sv_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
-        g_menu_sv_track_tokyo_bullet_captions[3].x = -126;
-        g_menu_sv_track_tokyo_bullet_captions[3].y = 77;
-        g_menu_sv_track_tokyo_bullet_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_sv_track_label_loaded_groups;
-    if ((initialized_groups & 128) == 0) {
-        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
-        /* record 0 */
-        g_menu_sv_best_times_track_captions[2].text = g_menu_track_display_names[7];
-        g_menu_sv_best_times_track_captions[2].x = -40;
-        g_menu_sv_best_times_track_captions[2].y = -67;
-        g_menu_sv_best_times_track_captions[2].font_index = 3;
-        g_menu_sv_best_times_track_captions[3].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[3].image_x = -56;
-        g_menu_sv_best_times_track_captions[3].image_y = -67;
-        g_menu_sv_best_times_track_captions[3].image_width = 16;
-        g_menu_sv_best_times_track_captions[3].image_height = 16;
-        g_menu_sv_best_times_track_captions[3].image_pitch = 128;
-        /* record 1 */
-        g_menu_sv_best_times_track_captions[3].text = g_menu_track_display_names[7];
-        g_menu_sv_best_times_track_captions[3].x = -40;
-        g_menu_sv_best_times_track_captions[3].y = -67;
-        g_menu_sv_best_times_track_captions[3].font_index = 2;
-        g_menu_sv_best_times_track_captions[4].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[4].image_x = -56;
-        g_menu_sv_best_times_track_captions[4].image_y = -67;
-        g_menu_sv_best_times_track_captions[4].image_width = 16;
-        g_menu_sv_best_times_track_captions[4].image_height = 16;
-        g_menu_sv_best_times_track_captions[4].image_pitch = 128;
-        /* record 2 */
-        g_menu_sv_best_times_track_captions[4].text = g_menu_track_display_names[1];
-        g_menu_sv_best_times_track_captions[4].x = -40;
-        g_menu_sv_best_times_track_captions[4].y = -67;
-        g_menu_sv_best_times_track_captions[4].font_index = 3;
-        g_menu_sv_best_times_track_captions[5].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[5].image_x = -56;
-        g_menu_sv_best_times_track_captions[5].image_y = -67;
-        g_menu_sv_best_times_track_captions[5].image_width = 16;
-        g_menu_sv_best_times_track_captions[5].image_height = 16;
-        g_menu_sv_best_times_track_captions[5].image_pitch = 128;
-        /* record 3 */
-        g_menu_sv_best_times_track_captions[5].text = g_menu_track_display_names[1];
-        g_menu_sv_best_times_track_captions[5].x = -40;
-        g_menu_sv_best_times_track_captions[5].y = -67;
-        g_menu_sv_best_times_track_captions[5].font_index = 2;
-        g_menu_sv_best_times_track_captions[6].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[6].image_x = -56;
-        g_menu_sv_best_times_track_captions[6].image_y = -67;
-        g_menu_sv_best_times_track_captions[6].image_width = 16;
-        g_menu_sv_best_times_track_captions[6].image_height = 16;
-        g_menu_sv_best_times_track_captions[6].image_pitch = 128;
-        /* record 4 */
-        g_menu_sv_best_times_track_captions[6].text = g_menu_track_display_names[2];
-        g_menu_sv_best_times_track_captions[6].x = -40;
-        g_menu_sv_best_times_track_captions[6].y = -67;
-        g_menu_sv_best_times_track_captions[6].font_index = 3;
-        g_menu_sv_best_times_track_captions[7].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[7].image_x = -56;
-        g_menu_sv_best_times_track_captions[7].image_y = -67;
-        g_menu_sv_best_times_track_captions[7].image_width = 16;
-        g_menu_sv_best_times_track_captions[7].image_height = 16;
-        g_menu_sv_best_times_track_captions[7].image_pitch = 128;
-        /* record 5 */
-        g_menu_sv_best_times_track_captions[7].text = g_menu_track_display_names[2];
-        g_menu_sv_best_times_track_captions[7].x = -40;
-        g_menu_sv_best_times_track_captions[7].y = -67;
-        g_menu_sv_best_times_track_captions[7].font_index = 2;
-        g_menu_sv_best_times_track_captions[8].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[8].image_x = -56;
-        g_menu_sv_best_times_track_captions[8].image_y = -67;
-        g_menu_sv_best_times_track_captions[8].image_width = 16;
-        g_menu_sv_best_times_track_captions[8].image_height = 16;
-        g_menu_sv_best_times_track_captions[8].image_pitch = 128;
-        /* record 6 */
-        g_menu_sv_best_times_track_captions[8].text = g_menu_track_display_names[3];
-        g_menu_sv_best_times_track_captions[8].x = -40;
-        g_menu_sv_best_times_track_captions[8].y = -67;
-        g_menu_sv_best_times_track_captions[8].font_index = 3;
-        g_menu_sv_best_times_track_captions[9].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[9].image_x = -56;
-        g_menu_sv_best_times_track_captions[9].image_y = -67;
-        g_menu_sv_best_times_track_captions[9].image_width = 16;
-        g_menu_sv_best_times_track_captions[9].image_height = 16;
-        g_menu_sv_best_times_track_captions[9].image_pitch = 128;
-        /* record 7 */
-        g_menu_sv_best_times_track_captions[9].text = g_menu_track_display_names[3];
-        g_menu_sv_best_times_track_captions[9].x = -40;
-        g_menu_sv_best_times_track_captions[9].y = -67;
-        g_menu_sv_best_times_track_captions[9].font_index = 2;
-        g_menu_sv_best_times_track_captions[10].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[10].image_x = -56;
-        g_menu_sv_best_times_track_captions[10].image_y = -67;
-        g_menu_sv_best_times_track_captions[10].image_width = 16;
-        g_menu_sv_best_times_track_captions[10].image_height = 16;
-        g_menu_sv_best_times_track_captions[10].image_pitch = 128;
-        /* record 8 */
-        g_menu_sv_best_times_track_captions[10].text = g_menu_track_display_names[4];
-        g_menu_sv_best_times_track_captions[10].x = -40;
-        g_menu_sv_best_times_track_captions[10].y = -67;
-        g_menu_sv_best_times_track_captions[10].font_index = 3;
-        g_menu_sv_best_times_track_captions[11].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[11].image_x = -56;
-        g_menu_sv_best_times_track_captions[11].image_y = -67;
-        g_menu_sv_best_times_track_captions[11].image_width = 16;
-        g_menu_sv_best_times_track_captions[11].image_height = 16;
-        g_menu_sv_best_times_track_captions[11].image_pitch = 128;
-        /* record 9 */
-        g_menu_sv_best_times_track_captions[11].text = g_menu_track_display_names[4];
-        g_menu_sv_best_times_track_captions[11].x = -40;
-        g_menu_sv_best_times_track_captions[11].y = -67;
-        g_menu_sv_best_times_track_captions[11].font_index = 2;
-        g_menu_sv_best_times_track_captions[12].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[12].image_x = -56;
-        g_menu_sv_best_times_track_captions[12].image_y = -67;
-        g_menu_sv_best_times_track_captions[12].image_width = 16;
-        g_menu_sv_best_times_track_captions[12].image_height = 16;
-        g_menu_sv_best_times_track_captions[12].image_pitch = 128;
-        /* record 10 */
-        g_menu_sv_best_times_track_captions[12].text = g_menu_track_display_names[5];
-        g_menu_sv_best_times_track_captions[12].x = -40;
-        g_menu_sv_best_times_track_captions[12].y = -67;
-        g_menu_sv_best_times_track_captions[12].font_index = 3;
-        g_menu_sv_best_times_track_captions[13].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[13].image_x = -56;
-        g_menu_sv_best_times_track_captions[13].image_y = -67;
-        g_menu_sv_best_times_track_captions[13].image_width = 16;
-        g_menu_sv_best_times_track_captions[13].image_height = 16;
-        g_menu_sv_best_times_track_captions[13].image_pitch = 128;
-        /* record 11 */
-        g_menu_sv_best_times_track_captions[13].text = g_menu_track_display_names[5];
-        g_menu_sv_best_times_track_captions[13].x = -40;
-        g_menu_sv_best_times_track_captions[13].y = -67;
-        g_menu_sv_best_times_track_captions[13].font_index = 2;
-        g_menu_sv_best_times_track_captions[14].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[14].image_x = -56;
-        g_menu_sv_best_times_track_captions[14].image_y = -67;
-        g_menu_sv_best_times_track_captions[14].image_width = 16;
-        g_menu_sv_best_times_track_captions[14].image_height = 16;
-        g_menu_sv_best_times_track_captions[14].image_pitch = 128;
-        /* record 12 */
-        g_menu_sv_best_times_track_captions[14].text = g_menu_track_display_names[6];
-        g_menu_sv_best_times_track_captions[14].x = -40;
-        g_menu_sv_best_times_track_captions[14].y = -67;
-        g_menu_sv_best_times_track_captions[14].font_index = 3;
-        g_menu_sv_best_times_track_captions[15].image_pixels = 0;
-        g_menu_sv_best_times_track_captions[15].image_x = -56;
-        g_menu_sv_best_times_track_captions[15].image_y = -67;
-        g_menu_sv_best_times_track_captions[15].image_width = 16;
-        g_menu_sv_best_times_track_captions[15].image_height = 16;
-        g_menu_sv_best_times_track_captions[15].image_pitch = 128;
-        /* record 13 */
-        g_menu_sv_best_times_track_captions[15].text = g_menu_track_display_names[6];
-        g_menu_sv_best_times_track_captions[15].x = -40;
-        g_menu_sv_best_times_track_captions[15].y = -67;
-        g_menu_sv_best_times_track_captions[15].font_index = 2;
-    }
-
-    /* Track-label bank 5. */
-    initialized_groups = g_menu_fr_track_label_loaded_groups;
-    if ((initialized_groups & 1) == 0) {
-        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
-        /* record 0 */
-        g_menu_fr_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
-        g_menu_fr_track_moosejaw_falls_captions[0].x = -126;
-        g_menu_fr_track_moosejaw_falls_captions[0].y = -37;
-        g_menu_fr_track_moosejaw_falls_captions[0].font_index = 1;
-        g_menu_fr_track_moosejaw_falls_captions[1].image_pixels = 0;
-        g_menu_fr_track_moosejaw_falls_captions[1].image_x = -142;
-        g_menu_fr_track_moosejaw_falls_captions[1].image_y = -37;
-        g_menu_fr_track_moosejaw_falls_captions[1].image_width = 16;
-        g_menu_fr_track_moosejaw_falls_captions[1].image_height = 16;
-        g_menu_fr_track_moosejaw_falls_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_fr_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
-        g_menu_fr_track_moosejaw_falls_captions[1].x = -126;
-        g_menu_fr_track_moosejaw_falls_captions[1].y = -37;
-        g_menu_fr_track_moosejaw_falls_captions[1].font_index = 0;
-        g_menu_fr_track_moosejaw_falls_captions[2].image_pixels = 0;
-        g_menu_fr_track_moosejaw_falls_captions[2].image_x = -142;
-        g_menu_fr_track_moosejaw_falls_captions[2].image_y = -37;
-        g_menu_fr_track_moosejaw_falls_captions[2].image_width = 16;
-        g_menu_fr_track_moosejaw_falls_captions[2].image_height = 16;
-        g_menu_fr_track_moosejaw_falls_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_fr_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
-        g_menu_fr_track_moosejaw_falls_captions[2].x = -126;
-        g_menu_fr_track_moosejaw_falls_captions[2].y = -37;
-        g_menu_fr_track_moosejaw_falls_captions[2].font_index = 4;
-        g_menu_fr_track_moosejaw_falls_captions[3].image_pixels = 0;
-        g_menu_fr_track_moosejaw_falls_captions[3].image_x = -142;
-        g_menu_fr_track_moosejaw_falls_captions[3].image_y = -37;
-        g_menu_fr_track_moosejaw_falls_captions[3].image_width = 16;
-        g_menu_fr_track_moosejaw_falls_captions[3].image_height = 16;
-        g_menu_fr_track_moosejaw_falls_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_fr_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
-        g_menu_fr_track_moosejaw_falls_captions[3].x = -126;
-        g_menu_fr_track_moosejaw_falls_captions[3].y = -37;
-        g_menu_fr_track_moosejaw_falls_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_fr_track_label_loaded_groups;
-    if ((initialized_groups & 2) == 0) {
-        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
-        /* record 0 */
-        g_menu_fr_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
-        g_menu_fr_track_gold_rush_captions[0].x = -126;
-        g_menu_fr_track_gold_rush_captions[0].y = -18;
-        g_menu_fr_track_gold_rush_captions[0].font_index = 1;
-        g_menu_fr_track_gold_rush_captions[1].image_pixels = 0;
-        g_menu_fr_track_gold_rush_captions[1].image_x = -142;
-        g_menu_fr_track_gold_rush_captions[1].image_y = -18;
-        g_menu_fr_track_gold_rush_captions[1].image_width = 16;
-        g_menu_fr_track_gold_rush_captions[1].image_height = 16;
-        g_menu_fr_track_gold_rush_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_fr_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
-        g_menu_fr_track_gold_rush_captions[1].x = -126;
-        g_menu_fr_track_gold_rush_captions[1].y = -18;
-        g_menu_fr_track_gold_rush_captions[1].font_index = 0;
-        g_menu_fr_track_gold_rush_captions[2].image_pixels = 0;
-        g_menu_fr_track_gold_rush_captions[2].image_x = -142;
-        g_menu_fr_track_gold_rush_captions[2].image_y = -18;
-        g_menu_fr_track_gold_rush_captions[2].image_width = 16;
-        g_menu_fr_track_gold_rush_captions[2].image_height = 16;
-        g_menu_fr_track_gold_rush_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_fr_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
-        g_menu_fr_track_gold_rush_captions[2].x = -126;
-        g_menu_fr_track_gold_rush_captions[2].y = -18;
-        g_menu_fr_track_gold_rush_captions[2].font_index = 4;
-        g_menu_fr_track_gold_rush_captions[3].image_pixels = 0;
-        g_menu_fr_track_gold_rush_captions[3].image_x = -142;
-        g_menu_fr_track_gold_rush_captions[3].image_y = -18;
-        g_menu_fr_track_gold_rush_captions[3].image_width = 16;
-        g_menu_fr_track_gold_rush_captions[3].image_height = 16;
-        g_menu_fr_track_gold_rush_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_fr_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
-        g_menu_fr_track_gold_rush_captions[3].x = -126;
-        g_menu_fr_track_gold_rush_captions[3].y = -18;
-        g_menu_fr_track_gold_rush_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_fr_track_label_loaded_groups;
-    if ((initialized_groups & 4) == 0) {
-        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
-        /* record 0 */
-        g_menu_fr_track_snake_island_captions[0].text = g_menu_track_display_names[2];
-        g_menu_fr_track_snake_island_captions[0].x = -126;
-        g_menu_fr_track_snake_island_captions[0].y = 1;
-        g_menu_fr_track_snake_island_captions[0].font_index = 1;
-        g_menu_fr_track_snake_island_captions[1].image_pixels = 0;
-        g_menu_fr_track_snake_island_captions[1].image_x = -142;
-        g_menu_fr_track_snake_island_captions[1].image_y = 1;
-        g_menu_fr_track_snake_island_captions[1].image_width = 16;
-        g_menu_fr_track_snake_island_captions[1].image_height = 16;
-        g_menu_fr_track_snake_island_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_fr_track_snake_island_captions[1].text = g_menu_track_display_names[2];
-        g_menu_fr_track_snake_island_captions[1].x = -126;
-        g_menu_fr_track_snake_island_captions[1].y = 1;
-        g_menu_fr_track_snake_island_captions[1].font_index = 0;
-        g_menu_fr_track_snake_island_captions[2].image_pixels = 0;
-        g_menu_fr_track_snake_island_captions[2].image_x = -142;
-        g_menu_fr_track_snake_island_captions[2].image_y = 1;
-        g_menu_fr_track_snake_island_captions[2].image_width = 16;
-        g_menu_fr_track_snake_island_captions[2].image_height = 16;
-        g_menu_fr_track_snake_island_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_fr_track_snake_island_captions[2].text = g_menu_track_display_names[2];
-        g_menu_fr_track_snake_island_captions[2].x = -126;
-        g_menu_fr_track_snake_island_captions[2].y = 1;
-        g_menu_fr_track_snake_island_captions[2].font_index = 4;
-        g_menu_fr_track_snake_island_captions[3].image_pixels = 0;
-        g_menu_fr_track_snake_island_captions[3].image_x = -142;
-        g_menu_fr_track_snake_island_captions[3].image_y = 1;
-        g_menu_fr_track_snake_island_captions[3].image_width = 16;
-        g_menu_fr_track_snake_island_captions[3].image_height = 16;
-        g_menu_fr_track_snake_island_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_fr_track_snake_island_captions[3].text = g_menu_track_display_names[2];
-        g_menu_fr_track_snake_island_captions[3].x = -126;
-        g_menu_fr_track_snake_island_captions[3].y = 1;
-        g_menu_fr_track_snake_island_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_fr_track_label_loaded_groups;
-    if ((initialized_groups & 8) == 0) {
-        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
-        g_menu_fr_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
-        g_menu_fr_track_lost_ruins_captions[0].x = -126;
-        g_menu_fr_track_lost_ruins_captions[0].font_index = 1;
-        g_menu_fr_track_lost_ruins_captions[0].y = 20;
-        g_menu_fr_track_lost_ruins_captions[2].image_pixels = 0;
-        g_menu_fr_track_lost_ruins_captions[1].image_width = 16;
-        g_menu_fr_track_lost_ruins_captions[1].image_y = 20;
-        g_menu_fr_track_lost_ruins_captions[1].image_pixels = 0;
-        g_menu_fr_track_lost_ruins_captions[1].image_x = -142;
-        g_menu_fr_track_lost_ruins_captions[1].image_height = 16;
-        g_menu_fr_track_lost_ruins_captions[1].image_pitch = 128;
-        g_menu_fr_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
-        g_menu_fr_track_lost_ruins_captions[1].x = -126;
-        g_menu_fr_track_lost_ruins_captions[1].y = 20;
-        g_menu_fr_track_lost_ruins_captions[2].image_width = 16;
-        g_menu_fr_track_lost_ruins_captions[2].image_x = -142;
-        g_menu_fr_track_lost_ruins_captions[2].image_y = 20;
-        g_menu_fr_track_lost_ruins_captions[1].font_index = 0;
-        g_menu_fr_track_lost_ruins_captions[2].image_height = 16;
-        g_menu_fr_track_lost_ruins_captions[2].image_pitch = 128;
-        g_menu_fr_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
-        g_menu_fr_track_lost_ruins_captions[2].x = -126;
-        g_menu_fr_track_lost_ruins_captions[2].y = 20;
-        g_menu_fr_track_lost_ruins_captions[3].image_width = 16;
-        g_menu_fr_track_lost_ruins_captions[3].image_x = -142;
-        g_menu_fr_track_lost_ruins_captions[3].image_pixels = 0;
-        g_menu_fr_track_lost_ruins_captions[3].image_y = 20;
-        g_menu_fr_track_lost_ruins_captions[3].image_height = 16;
-        g_menu_fr_track_lost_ruins_captions[2].font_index = 4;
-        g_menu_fr_track_lost_ruins_captions[3].image_pitch = 128;
-        g_menu_fr_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
-        g_menu_fr_track_lost_ruins_captions[3].x = -126;
-        g_menu_fr_track_lost_ruins_captions[3].y = 20;
-        g_menu_fr_track_lost_ruins_captions[3].font_index = 4;
-
-    }
-    initialized_groups = g_menu_fr_track_label_loaded_groups;
-    if ((initialized_groups & 16) == 0) {
-        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
-        /* record 0 */
-        g_menu_fr_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
-        g_menu_fr_track_yodel_peaks_captions[0].x = -126;
-        g_menu_fr_track_yodel_peaks_captions[0].y = 39;
-        g_menu_fr_track_yodel_peaks_captions[0].font_index = 1;
-        g_menu_fr_track_yodel_peaks_captions[1].image_pixels = 0;
-        g_menu_fr_track_yodel_peaks_captions[1].image_x = -142;
-        g_menu_fr_track_yodel_peaks_captions[1].image_y = 39;
-        g_menu_fr_track_yodel_peaks_captions[1].image_width = 16;
-        g_menu_fr_track_yodel_peaks_captions[1].image_height = 16;
-        g_menu_fr_track_yodel_peaks_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_fr_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
-        g_menu_fr_track_yodel_peaks_captions[1].x = -126;
-        g_menu_fr_track_yodel_peaks_captions[1].y = 39;
-        g_menu_fr_track_yodel_peaks_captions[1].font_index = 0;
-        g_menu_fr_track_yodel_peaks_captions[2].image_pixels = 0;
-        g_menu_fr_track_yodel_peaks_captions[2].image_x = -142;
-        g_menu_fr_track_yodel_peaks_captions[2].image_y = 39;
-        g_menu_fr_track_yodel_peaks_captions[2].image_width = 16;
-        g_menu_fr_track_yodel_peaks_captions[2].image_height = 16;
-        g_menu_fr_track_yodel_peaks_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_fr_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
-        g_menu_fr_track_yodel_peaks_captions[2].x = -126;
-        g_menu_fr_track_yodel_peaks_captions[2].y = 39;
-        g_menu_fr_track_yodel_peaks_captions[2].font_index = 4;
-        g_menu_fr_track_yodel_peaks_captions[3].image_pixels = 0;
-        g_menu_fr_track_yodel_peaks_captions[3].image_x = -142;
-        g_menu_fr_track_yodel_peaks_captions[3].image_y = 39;
-        g_menu_fr_track_yodel_peaks_captions[3].image_width = 16;
-        g_menu_fr_track_yodel_peaks_captions[3].image_height = 16;
-        g_menu_fr_track_yodel_peaks_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_fr_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
-        g_menu_fr_track_yodel_peaks_captions[3].x = -126;
-        g_menu_fr_track_yodel_peaks_captions[3].y = 39;
-        g_menu_fr_track_yodel_peaks_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_fr_track_label_loaded_groups;
-    if ((initialized_groups & 32) == 0) {
-        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
-        /* record 0 */
-        g_menu_fr_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
-        g_menu_fr_track_cape_thor_captions[0].x = -126;
-        g_menu_fr_track_cape_thor_captions[0].y = 58;
-        g_menu_fr_track_cape_thor_captions[0].font_index = 1;
-        g_menu_fr_track_cape_thor_captions[1].image_pixels = 0;
-        g_menu_fr_track_cape_thor_captions[1].image_x = -142;
-        g_menu_fr_track_cape_thor_captions[1].image_y = 58;
-        g_menu_fr_track_cape_thor_captions[1].image_width = 16;
-        g_menu_fr_track_cape_thor_captions[1].image_height = 16;
-        g_menu_fr_track_cape_thor_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_fr_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
-        g_menu_fr_track_cape_thor_captions[1].x = -126;
-        g_menu_fr_track_cape_thor_captions[1].y = 58;
-        g_menu_fr_track_cape_thor_captions[1].font_index = 0;
-        g_menu_fr_track_cape_thor_captions[2].image_pixels = 0;
-        g_menu_fr_track_cape_thor_captions[2].image_x = -142;
-        g_menu_fr_track_cape_thor_captions[2].image_y = 58;
-        g_menu_fr_track_cape_thor_captions[2].image_width = 16;
-        g_menu_fr_track_cape_thor_captions[2].image_height = 16;
-        g_menu_fr_track_cape_thor_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_fr_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
-        g_menu_fr_track_cape_thor_captions[2].x = -126;
-        g_menu_fr_track_cape_thor_captions[2].y = 58;
-        g_menu_fr_track_cape_thor_captions[2].font_index = 4;
-        g_menu_fr_track_cape_thor_captions[3].image_pixels = 0;
-        g_menu_fr_track_cape_thor_captions[3].image_x = -142;
-        g_menu_fr_track_cape_thor_captions[3].image_y = 58;
-        g_menu_fr_track_cape_thor_captions[3].image_width = 16;
-        g_menu_fr_track_cape_thor_captions[3].image_height = 16;
-        g_menu_fr_track_cape_thor_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_fr_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
-        g_menu_fr_track_cape_thor_captions[3].x = -126;
-        g_menu_fr_track_cape_thor_captions[3].y = 58;
-        g_menu_fr_track_cape_thor_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_fr_track_label_loaded_groups;
-    if ((initialized_groups & 64) == 0) {
-        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
-        /* record 0 */
-        g_menu_fr_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
-        g_menu_fr_track_tokyo_bullet_captions[0].x = -126;
-        g_menu_fr_track_tokyo_bullet_captions[0].y = 77;
-        g_menu_fr_track_tokyo_bullet_captions[0].font_index = 1;
-        g_menu_fr_track_tokyo_bullet_captions[1].image_pixels = 0;
-        g_menu_fr_track_tokyo_bullet_captions[1].image_x = -142;
-        g_menu_fr_track_tokyo_bullet_captions[1].image_y = 77;
-        g_menu_fr_track_tokyo_bullet_captions[1].image_width = 16;
-        g_menu_fr_track_tokyo_bullet_captions[1].image_height = 16;
-        g_menu_fr_track_tokyo_bullet_captions[1].image_pitch = 128;
-        /* record 1 */
-        g_menu_fr_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
-        g_menu_fr_track_tokyo_bullet_captions[1].x = -126;
-        g_menu_fr_track_tokyo_bullet_captions[1].y = 77;
-        g_menu_fr_track_tokyo_bullet_captions[1].font_index = 0;
-        g_menu_fr_track_tokyo_bullet_captions[2].image_pixels = 0;
-        g_menu_fr_track_tokyo_bullet_captions[2].image_x = -142;
-        g_menu_fr_track_tokyo_bullet_captions[2].image_y = 77;
-        g_menu_fr_track_tokyo_bullet_captions[2].image_width = 16;
-        g_menu_fr_track_tokyo_bullet_captions[2].image_height = 16;
-        g_menu_fr_track_tokyo_bullet_captions[2].image_pitch = 128;
-        /* record 2 */
-        g_menu_fr_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
-        g_menu_fr_track_tokyo_bullet_captions[2].x = -126;
-        g_menu_fr_track_tokyo_bullet_captions[2].y = 77;
-        g_menu_fr_track_tokyo_bullet_captions[2].font_index = 4;
-        g_menu_fr_track_tokyo_bullet_captions[3].image_pixels = 0;
-        g_menu_fr_track_tokyo_bullet_captions[3].image_x = -142;
-        g_menu_fr_track_tokyo_bullet_captions[3].image_y = 77;
-        g_menu_fr_track_tokyo_bullet_captions[3].image_width = 16;
-        g_menu_fr_track_tokyo_bullet_captions[3].image_height = 16;
-        g_menu_fr_track_tokyo_bullet_captions[3].image_pitch = 128;
-        /* record 3 */
-        g_menu_fr_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
-        g_menu_fr_track_tokyo_bullet_captions[3].x = -126;
-        g_menu_fr_track_tokyo_bullet_captions[3].y = 77;
-        g_menu_fr_track_tokyo_bullet_captions[3].font_index = 4;
-    }
-    initialized_groups = g_menu_fr_track_label_loaded_groups;
-    if ((initialized_groups & 128) == 0) {
-        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
-        /* record 0 */
-        g_menu_fr_best_times_track_captions[2].text = g_menu_track_display_names[0];
-        g_menu_fr_best_times_track_captions[2].x = -27;
-        g_menu_fr_best_times_track_captions[2].y = -67;
-        g_menu_fr_best_times_track_captions[2].font_index = 3;
-        g_menu_fr_best_times_track_captions[3].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[3].image_x = -43;
-        g_menu_fr_best_times_track_captions[3].image_y = -67;
-        g_menu_fr_best_times_track_captions[3].image_width = 16;
-        g_menu_fr_best_times_track_captions[3].image_height = 16;
-        g_menu_fr_best_times_track_captions[3].image_pitch = 128;
-        /* record 1 */
-        g_menu_fr_best_times_track_captions[3].text = g_menu_track_display_names[0];
-        g_menu_fr_best_times_track_captions[3].x = -27;
-        g_menu_fr_best_times_track_captions[3].y = -67;
-        g_menu_fr_best_times_track_captions[3].font_index = 2;
-        g_menu_fr_best_times_track_captions[4].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[4].image_x = -43;
-        g_menu_fr_best_times_track_captions[4].image_y = -67;
-        g_menu_fr_best_times_track_captions[4].image_width = 16;
-        g_menu_fr_best_times_track_captions[4].image_height = 16;
-        g_menu_fr_best_times_track_captions[4].image_pitch = 128;
-        /* record 2 */
-        g_menu_fr_best_times_track_captions[4].text = g_menu_track_display_names[1];
-        g_menu_fr_best_times_track_captions[4].x = -27;
-        g_menu_fr_best_times_track_captions[4].y = -67;
-        g_menu_fr_best_times_track_captions[4].font_index = 3;
-        g_menu_fr_best_times_track_captions[5].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[5].image_x = -43;
-        g_menu_fr_best_times_track_captions[5].image_y = -67;
-        g_menu_fr_best_times_track_captions[5].image_width = 16;
-        g_menu_fr_best_times_track_captions[5].image_height = 16;
-        g_menu_fr_best_times_track_captions[5].image_pitch = 128;
-        /* record 3 */
-        g_menu_fr_best_times_track_captions[5].text = g_menu_track_display_names[1];
-        g_menu_fr_best_times_track_captions[5].x = -27;
-        g_menu_fr_best_times_track_captions[5].y = -67;
-        g_menu_fr_best_times_track_captions[5].font_index = 2;
-        g_menu_fr_best_times_track_captions[6].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[6].image_x = -43;
-        g_menu_fr_best_times_track_captions[6].image_y = -67;
-        g_menu_fr_best_times_track_captions[6].image_width = 16;
-        g_menu_fr_best_times_track_captions[6].image_height = 16;
-        g_menu_fr_best_times_track_captions[6].image_pitch = 128;
-        /* record 4 */
-        g_menu_fr_best_times_track_captions[6].text = g_menu_track_display_names[2];
-        g_menu_fr_best_times_track_captions[6].x = -27;
-        g_menu_fr_best_times_track_captions[6].y = -67;
-        g_menu_fr_best_times_track_captions[6].font_index = 3;
-        g_menu_fr_best_times_track_captions[7].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[7].image_x = -43;
-        g_menu_fr_best_times_track_captions[7].image_y = -67;
-        g_menu_fr_best_times_track_captions[7].image_width = 16;
-        g_menu_fr_best_times_track_captions[7].image_height = 16;
-        g_menu_fr_best_times_track_captions[7].image_pitch = 128;
-        /* record 5 */
-        g_menu_fr_best_times_track_captions[7].text = g_menu_track_display_names[2];
-        g_menu_fr_best_times_track_captions[7].x = -27;
-        g_menu_fr_best_times_track_captions[7].y = -67;
-        g_menu_fr_best_times_track_captions[7].font_index = 2;
-        g_menu_fr_best_times_track_captions[8].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[8].image_x = -43;
-        g_menu_fr_best_times_track_captions[8].image_y = -67;
-        g_menu_fr_best_times_track_captions[8].image_width = 16;
-        g_menu_fr_best_times_track_captions[8].image_height = 16;
-        g_menu_fr_best_times_track_captions[8].image_pitch = 128;
-        /* record 6 */
-        g_menu_fr_best_times_track_captions[8].text = g_menu_track_display_names[3];
-        g_menu_fr_best_times_track_captions[8].x = -27;
-        g_menu_fr_best_times_track_captions[8].y = -67;
-        g_menu_fr_best_times_track_captions[8].font_index = 3;
-        g_menu_fr_best_times_track_captions[9].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[9].image_x = -43;
-        g_menu_fr_best_times_track_captions[9].image_y = -67;
-        g_menu_fr_best_times_track_captions[9].image_width = 16;
-        g_menu_fr_best_times_track_captions[9].image_height = 16;
-        g_menu_fr_best_times_track_captions[9].image_pitch = 128;
-        /* record 7 */
-        g_menu_fr_best_times_track_captions[9].text = g_menu_track_display_names[3];
-        g_menu_fr_best_times_track_captions[9].x = -27;
-        g_menu_fr_best_times_track_captions[9].y = -67;
-        g_menu_fr_best_times_track_captions[9].font_index = 2;
-        g_menu_fr_best_times_track_captions[10].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[10].image_x = -43;
-        g_menu_fr_best_times_track_captions[10].image_y = -67;
-        g_menu_fr_best_times_track_captions[10].image_width = 16;
-        g_menu_fr_best_times_track_captions[10].image_height = 16;
-        g_menu_fr_best_times_track_captions[10].image_pitch = 128;
-        /* record 8 */
-        g_menu_fr_best_times_track_captions[10].text = g_menu_track_display_names[4];
-        g_menu_fr_best_times_track_captions[10].x = -27;
-        g_menu_fr_best_times_track_captions[10].y = -67;
-        g_menu_fr_best_times_track_captions[10].font_index = 3;
-        g_menu_fr_best_times_track_captions[11].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[11].image_x = -43;
-        g_menu_fr_best_times_track_captions[11].image_y = -67;
-        g_menu_fr_best_times_track_captions[11].image_width = 16;
-        g_menu_fr_best_times_track_captions[11].image_height = 16;
-        g_menu_fr_best_times_track_captions[11].image_pitch = 128;
-        /* record 9 */
-        g_menu_fr_best_times_track_captions[11].text = g_menu_track_display_names[4];
-        g_menu_fr_best_times_track_captions[11].x = -27;
-        g_menu_fr_best_times_track_captions[11].y = -67;
-        g_menu_fr_best_times_track_captions[11].font_index = 2;
-        g_menu_fr_best_times_track_captions[12].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[12].image_x = -43;
-        g_menu_fr_best_times_track_captions[12].image_y = -67;
-        g_menu_fr_best_times_track_captions[12].image_width = 16;
-        g_menu_fr_best_times_track_captions[12].image_height = 16;
-        g_menu_fr_best_times_track_captions[12].image_pitch = 128;
-        /* record 10 */
-        g_menu_fr_best_times_track_captions[12].text = g_menu_track_display_names[5];
-        g_menu_fr_best_times_track_captions[12].x = -27;
-        g_menu_fr_best_times_track_captions[12].y = -67;
-        g_menu_fr_best_times_track_captions[12].font_index = 3;
-        g_menu_fr_best_times_track_captions[13].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[13].image_x = -43;
-        g_menu_fr_best_times_track_captions[13].image_y = -67;
-        g_menu_fr_best_times_track_captions[13].image_width = 16;
-        g_menu_fr_best_times_track_captions[13].image_height = 16;
-        g_menu_fr_best_times_track_captions[13].image_pitch = 128;
-        /* record 11 */
-        g_menu_fr_best_times_track_captions[13].text = g_menu_track_display_names[5];
-        g_menu_fr_best_times_track_captions[13].x = -27;
-        g_menu_fr_best_times_track_captions[13].y = -67;
-        g_menu_fr_best_times_track_captions[13].font_index = 2;
-        g_menu_fr_best_times_track_captions[14].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[14].image_x = -43;
-        g_menu_fr_best_times_track_captions[14].image_y = -67;
-        g_menu_fr_best_times_track_captions[14].image_width = 16;
-        g_menu_fr_best_times_track_captions[14].image_height = 16;
-        g_menu_fr_best_times_track_captions[14].image_pitch = 128;
-        /* record 12 */
-        g_menu_fr_best_times_track_captions[14].text = g_menu_track_display_names[6];
-        g_menu_fr_best_times_track_captions[14].x = -27;
-        g_menu_fr_best_times_track_captions[14].y = -67;
-        g_menu_fr_best_times_track_captions[14].font_index = 3;
-        g_menu_fr_best_times_track_captions[15].image_pixels = 0;
-        g_menu_fr_best_times_track_captions[15].image_x = -43;
-        g_menu_fr_best_times_track_captions[15].image_y = -67;
-        g_menu_fr_best_times_track_captions[15].image_width = 16;
-        g_menu_fr_best_times_track_captions[15].image_height = 16;
-        g_menu_fr_best_times_track_captions[15].image_pitch = 128;
-        /* record 13 */
-        g_menu_fr_best_times_track_captions[15].text = g_menu_track_display_names[6];
-        g_menu_fr_best_times_track_captions[15].x = -27;
-        g_menu_fr_best_times_track_captions[15].y = -67;
-        g_menu_fr_best_times_track_captions[15].font_index = 2;
-    }
-
-    /* Pages anglaises, dans l'ordre des rangs FtMenuPage. */
-    g_menu_pages[0] = &g_menu_en_main;
-    g_menu_pages[1] = &g_menu_en_options;
-    g_menu_pages[2] = &g_menu_en_multiplayer;
-    g_menu_pages[3] = &g_menu_en_game_mode;
-    g_menu_pages[4] = &g_menu_en_player1_car;
-    g_menu_pages[5] = &g_menu_en_player2_car;
-    g_menu_pages[6] = &g_menu_en_track;
-    g_menu_pages[7] = &g_menu_en_network_role;
-    g_menu_pages[8] = &g_menu_en_network_session;
-    g_menu_pages[9] = &g_menu_en_display_options;
-    g_menu_pages[10] = &g_menu_en_sound_options;
-    g_menu_pages[11] = &g_menu_en_player1_options;
-    g_menu_pages[12] = &g_menu_en_player2_options;
-    g_menu_pages[13] = &g_menu_en_player1_keys;
-    g_menu_pages[14] = &g_menu_en_player2_keys;
-    g_menu_pages[15] = &g_menu_en_race_options;
-    g_menu_pages[16] = &g_menu_en_best_times;
-    g_menu_pages[17] = &g_menu_en_player1_joystick_calibration;
-    g_menu_pages[18] = &g_menu_en_player2_joystick_calibration;
-    g_menu_pages[19] = &g_menu_en_player1_pedals_calibration;
-    g_menu_pages[20] = &g_menu_en_player2_pedals_calibration;
-    g_menu_pages[21] = &g_menu_language_page;
-    g_menu_pages[22] = &g_menu_en_quit_confirmation;
-    g_menu_pages[23] = &g_menu_en_restore_settings_confirmation;
-    g_menu_pages[24] = &g_menu_en_reset_ghost_confirmation;
-    ft_app_initialize_input_defaults();
-
-    /* Réglages par défaut : choix initiaux des pages, meilleurs temps de la table d'origine ; puis
-     * ceux de fun_win.btz s'il est de la version 31. */
-    for (page_index = 0; page_index < FT_MENU_PAGE_COUNT; ++page_index) {
-        g_settings_menu.menu_option_values[page_index] = g_menu_pages[page_index]->selected_item;
-    }
-    memcpy(g_settings_menu.track_records, g_app_default_configuration_word_storage,
-           sizeof(g_app_default_configuration_word_storage));
-    if (ft_file_check_readable_file("fun_win.btz") != 0) {
-        /* Le fichier n'est repris que s'il est de la version 31 (premier mot). */
-        FtSettings saved = g_settings_menu;
-
-        if (ft_file_read_settings("fun_win.btz", &saved) != 0 && saved.version == 31) {
-            g_settings_menu = saved;
-        }
-    }
-
-    g_settings_menu.screen_size = 3 - g_settings_menu.view_size_index;
-    if (g_settings_menu.unlocked_bonus_car_count < g_settings_menu.difficulty) {
-        g_settings_menu.difficulty = g_settings_menu.unlocked_bonus_car_count;
-    }
-
-    /* Pages de chaque langue : choix des réglages, page principale sur sa première entrée, et autant
-     * de niveaux de difficulté que de voitures bonus gagnées (page des options de course). */
-    for (language = 0; language < 6; ++language) {
-        for (page_index = 0; page_index < FT_MENU_PAGE_COUNT; ++page_index) {
-            FtMenuObjectRecord *page = g_menu_default_language_pages[language * FT_MENU_PAGE_COUNT + page_index];
-
-            g_menu_language_pages[language][page_index] = page;
-            page->selected_item = g_settings_menu.menu_option_values[page_index];
-        }
-        g_menu_language_pages[language][FT_MENU_PAGE_MAIN]->selected_item = 0;
-        g_menu_language_pages[language][FT_MENU_PAGE_RACE_OPTIONS]->items[0].maximum =
-            g_settings_menu.unlocked_bonus_car_count;
-    }
-
-    g_menu_screens_by_language[0] = g_menu_en_screens;
-    g_menu_screens_by_language[1] = g_menu_de_screens;
-    g_menu_screens_by_language[2] = g_menu_it_screens;
-    g_menu_screens_by_language[3] = g_menu_es_screens;
-    g_menu_screens_by_language[4] = g_menu_sv_screens;
-    g_menu_screens_by_language[5] = g_menu_fr_screens;
-    g_menu_display_width = g_display_dimensions[g_gfx_display_mode_index].width;
-    g_menu_display_height = g_display_dimensions[g_gfx_display_mode_index].height;
-
-    /* Moteur des pages : ouverture sur la page des langues. */
-    g_menu_root_page = &g_menu_language_page;
-    g_menu_transition_callbacks = g_menu_default_transition_callbacks;
-    g_input_state_byte_table_base = g_direct_input_state_bytes;
-    g_menu_assignable_keys = g_menu_default_assignable_keys;
-    g_menu_transitions = g_render_default_transitions;
-    g_menu_transition_count = 25;
-    g_menu_sound_queue_flag_address = g_gfx_is_sound_queue_enabled;
-    g_menu_screens = g_menu_en_screens;
-    g_menu_font_table = g_app_system_font_handles;
-    g_menu_view_scale = 1;
-    g_menu_is_coordinate_scaling = 0;
-    g_menu_is_entry_selection_kept = 1;
-
-    ft_app_initialize_renderer_interaction_state();
-    return &g_menu_language_page;
-}
-
-#undef g_display_dimensions
-#undef g_input_state_byte_table_base
-#undef FT_INITIAL_MENU_OBJECT0_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT1_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT2_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT3_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT4_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT5_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT6_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT7_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT8_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT9_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT10_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT11_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT12_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT13_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT14_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT15_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT16_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT17_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT18_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT19_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT20_ADDRESS
-#undef FT_DEFAULT_MENU_OBJECT_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT22_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT23_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT24_ADDRESS
-#undef FT_INITIAL_MENU_OBJECT_TABLE_BYTES
-#undef FT_MENU_SELECTION_INDICES
-#undef FT_SERIALIZED_INPUT_CONFIGURATION_ADDRESS
-#undef FT_ORIGINAL_MENU_OBJECT_TABLE_BYTES
-#undef FT_MENU_OBJECT_POINTER_BANK_BYTES
-#undef FT_MENU_OBJECT_BANK_STORAGE1_ADDRESS
-#undef FT_MENU_OBJECT_BANK_STORAGE2_ADDRESS
-#undef FT_MENU_OBJECT_BANK_STORAGE0_ADDRESS
-#undef FT_MENU_OBJECT_BANK_STORAGE3_ADDRESS
-#undef FT_MENU_OBJECT_BANK_STORAGE4_ADDRESS
-#undef FT_MENU_OBJECT_BANK_STORAGE5_ADDRESS
-#undef FT_RENDERER_DEFAULT_TRANSITION_CALLBACKS_ADDRESS
-#undef FT_INPUT_STATE_BYTES_ADDRESS
-#undef FT_RENDERER_DEFAULT_AUXILIARY_TABLE_ADDRESS
-#undef FT_RENDERER_DEFAULT_TRANSITIONS_ADDRESS
-#undef FT_SYSTEM_FONT_HANDLES_ADDRESS
-
-/*
- * Advance the active render sequence and submit its software-render state.
- * Compiler profile: MSVC 4.2 /O2 /G5.
- */
-#include "game/data/absolute_symbols.h"
-
-/*
- * Processes runtime input for the main menu and related menu states.
- *
- * Probable original compilation unit: 0x004095F0-0x00409ED0
- * Compiler profile: MSVC 4.2 /O2
- */
-void *memcpy(void *, const void *, unsigned int);
-void *memset(void *, int, unsigned int);
-
-/* This declaration order restores the menu-gate loads and the secondary-list
- * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
-
-
-
-
-
- /* 00403D10 */
-
-
-#define g_menu_needs_redraw (*(int *)&g_menu_needs_redraw)
-#define g_menu_available_car_count (*(int *)&g_menu_available_car_count)
-#define g_menu_is_track_picture_refresh_requested (*(int *)&g_menu_is_track_picture_refresh_requested)
-/* Origine : 0x004095F0 ProcessMainMenuInputAndState. */
-/*
- *
- * Two byte-sized inputs are observed in the original ABI. `input_code` is used
- * when matching entries in the current menu/list records. `command` is the
- * navigation/action byte (notably 0xFA, 0xFD, 0x06 and 0x03).
- *
- * Names are functional reconstruction names derived from local usage and existing ledgers.
- *
- * Parameters:
- *   input_code: byte matched against menu entry keys.
- *   command: signed navigation or action command byte.
- * Returns: 0x441 when input was consumed by the menu state, otherwise 0.
- */
-int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command)
-{
-    int j;
-    int abs_command;
-    FtExclusionLocals exclusion;
-    int one = 1;
-    int candidate_count;
-    int file_size;
-    int width;
-    int *candidate_output;
-    signed char cmd;
-    FtAudioVoice *voice;
-    /* Local order preserves the closer MSVC 4.2 allocation in the list scans. */
-    int i;
-
-    exclusion.indices[0] = 10;
-    exclusion.indices[1] = 9;
-    exclusion.indices[2] = 6;
-    exclusion.indices[3] = (signed char)one;
-
-    ft_app_process_keyboard_cheat_codes();
-
-    /* Expired transient timer/state. */
-    if (g_menu_credits_time != 0.0) {
-        if (g_menu_credits_time >= 1080.0) {
-            g_menu_credits_time = 0.0;
-            g_menu_needs_redraw = one;
-            return 0x441;
-        }
-        g_menu_credits_time = 0.0;
-    }
-
-    /* A second timer terminates an audio/voice sequence. */
-    if (0.0 < g_menu_voice_timer) {
-        if (g_menu_voice_timer < 1278.0) {
-            g_menu_voice_timer = 1278.0;
-            ft_render_upload_graphics_palette(g_menu_white_palette);
-
-            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
-            g_menu_last_voice = voice;
-            if (voice != NULL) {
-                voice->playback_rate_hz = 0;
-            }
-
-            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
-            g_menu_last_voice = voice;
-            if (voice != NULL) {
-                voice->playback_rate_hz = 0;
-            }
-            ft_audio_clear_sound_output_buffer_forwarder();
-            return 0x441;
-        }
-    }
-
-    cmd = command;
-
-    /* Some menu contexts swallow the cmd immediately. */
-    if (g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] == g_menu_snapshot_page) {
-        if (cmd == (signed char)0xFA && g_menu_network_session.role == 4) {
-            return 0x441;
-        }
-        if (cmd == (signed char)0xFA && g_menu_network_session.role == 3) {
-            return 0x441;
-        }
-        if (cmd != 6 || g_menu_network_session.role != 3 || g_net_active_direct_play_player_count <= 0) {
-            return 0x441;
-        }
-    }
-
-    abs_command = cmd < 0 ? -(int)cmd : (int)cmd;
-    if (abs_command != 0) {
-        g_menu_needs_redraw = 1;
-    } else {
-        if (((uint16_t)g_menu_snapshot_player_mode) != 0) {
-            g_menu_needs_redraw = 1;
-        }
-    }
-
-    if (g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS] == g_menu_snapshot_page) {
-        if (g_menu_snapshot_entry_index == 0) {
-            if (g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]->items[0].maximum == 0) {
-                if (abs_command == 3) {
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
-                }
-            }
-        }
-    }
-
-    if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page) {
-        switch (abs_command) {
-        case 1: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 2: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 3: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 4: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 5: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 6: ft_gfx_start_non_positional_sound(0, 0, 0xC350, 0x55F0); break;
-        }
-    }
-
-    /* Paired state toggles. */
-    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_OPTIONS] == g_menu_snapshot_page && g_menu_snapshot_entry_index == 2 &&
-        (g_settings_menu.player_controls[1] == 1 || g_settings_menu.player_controls[1] == 2)) {
-        if (g_settings_menu.player_controls[0] == 0 && cmd == 3) {
-            g_settings_menu.player_controls[0] = 2;
-        } else if (g_settings_menu.player_controls[0] == 3 && cmd == (signed char)0xFD) {
-            g_settings_menu.player_controls[0] = 1;
-        }
-    }
-
-    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_OPTIONS] == g_menu_snapshot_page && g_menu_snapshot_entry_index == 2 &&
-        (g_settings_menu.player_controls[0] == 1 || g_settings_menu.player_controls[0] == 2)) {
-        if (g_settings_menu.player_controls[1] == 0 && cmd == 3) {
-            g_settings_menu.player_controls[1] = 2;
-        } else if (g_settings_menu.player_controls[1] == 3 && cmd == (signed char)0xFD) {
-            g_settings_menu.player_controls[1] = 1;
-        }
-    }
-
-    /* Resource-selection/menu page. */
-    if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] == g_menu_snapshot_page) {
-        if (cmd != 0) {
-            g_menu_resource_page_command_seen = 1;
-        }
-
-        if ((g_settings_menu.language == 0 && cmd == 3) ||
-            (g_settings_menu.language == 2 && cmd == (signed char)0xFD)) {
-            g_settings_menu.language = 1;
-        }
-
-        if (cmd == 6 && g_menu_voice_timer == 0.0) {
-            /* Rebuild option list, excluding a small local set. */
-            {
-            g_settings_menu.language = 5;
-            g_menu_language_index = 5;
-            g_menu_screens = g_menu_screens_by_language[5];
-            candidate_output = (int *)g_menu_available_car_indices;
-            /* Pages françaises (langue 5). */
-            memcpy(g_menu_pages, g_menu_language_pages[5], sizeof(g_menu_pages));
-            }
-
-            candidate_count = 0;
-            i = 0;
-            exclusion.count = 4 - g_settings_menu.unlocked_bonus_car_count;
-            for (; i < 11; ++i) {
-                int limit = exclusion.count;
-                if (g_settings_menu.is_last_bonus_car_unlocked != 0) --limit;
-                for (j = 0; j < limit; ++j) {
-                    if ((signed char)exclusion.indices[j] == i) break;
-                }
-                if (j == limit) { *candidate_output++ = i; ++candidate_count; }
-            }
-            g_menu_available_car_count = candidate_count;
-
-            g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]->items[0].maximum = g_menu_available_car_count - 1;
-            g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]->items[0].maximum = g_menu_available_car_count - 1;
-
-            width = g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]->items[0].maximum;
-            if (width < g_settings_menu.player_cars[0]) g_settings_menu.player_cars[0] = width;
-            width = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]->items[0].maximum;
-            if (width < g_settings_menu.player_cars[1]) g_settings_menu.player_cars[1] = width;
-
-            if (g_menu_is_first_frontend_entry != 0) {
-                /* Reset the frontend decoder time (double) and frame counter,
-                 * then clear the 320x200 8-bit framebuffer (16000 DWORDs). */
-                g_menu_intro_frame_time = 0.0;
-                g_menu_intro_frame_index = 0;
-                g_menu_voice_timer = 0.01;
-                memset(g_gfx_software_framebuffer, 0, 0xFA00);
-
-                {
-                    int text_width;
-                    text_width = ft_render_measure_lft_text_width(
-                        g_menu_texts_by_language.texts[g_menu_language_index][46],
-                        g_app_system_font_handles[7]);
-                    ft_render_lft_text(
-                        g_menu_texts_by_language.texts[g_menu_language_index][46],
-                        g_app_system_font_handles[7], 160 - (text_width / 2), 94);
-                    ft_gfx_present_software_framebuffer();
-                }
-
-                /* Les six animations CDP d'introduction, lues en entier. */
-                for (i = 0; i < 6; ++i) {
-                    const char *path = g_menu_intro_video_files[i];
-                    void *allocation;
-                    file_size = ft_file_get_file_size_by_path(path);
-                    allocation = operator new((unsigned int)file_size);
-                    g_menu_intro_videos[i] = (uint8_t *)allocation;
-                    ft_file_read_exact_file_slice_at_offset(path, allocation, file_size, 0);
-                }
-
-                memset(g_gfx_software_framebuffer, 0, 0xFA00);
-                ft_gfx_present_software_framebuffer();
-                g_menu_intro_decoder.file_data = g_menu_intro_videos[0];
-                g_menu_intro_decoder.output_pixels = g_gfx_software_framebuffer;
-                ft_gfx_initialize_cdp_decoder_from_file_data(&g_menu_intro_decoder);
-            } else {
-                g_menu_ripple_in_time = 0.01;
-                ft_audio_release_sound_resource_allocation_by_index(0, 0, 3);
-                ft_app_initialize_menu_canada_scene_resources();
-            }
-        }
-    }
-
-    if (g_menu_pages[FT_MENU_PAGE_MAIN] == g_menu_snapshot_page && cmd == (signed char)0xFA) {
-        return 0x441;
-    }
-    if (g_menu_pages[FT_MENU_PAGE_MAIN] == g_menu_snapshot_page && cmd == 6) {
-        g_menu_pages[FT_MENU_PAGE_GAME_MODE]->items[0].is_enabled = 1;
-    }
-
-    if (g_menu_pages[FT_MENU_PAGE_MULTIPLAYER] == g_menu_snapshot_page && cmd == 6) {
-        int toggled = g_menu_pages[FT_MENU_PAGE_MULTIPLAYER]->selected_item;
-        toggled ^= 1;
-        g_menu_pages[FT_MENU_PAGE_GAME_MODE]->items[0].is_enabled = (unsigned short)toggled;
-        if (g_menu_pages[FT_MENU_PAGE_GAME_MODE]->items[0].is_enabled == 0 &&
-            g_menu_pages[FT_MENU_PAGE_GAME_MODE]->selected_item == 0) {
-            g_menu_pages[FT_MENU_PAGE_GAME_MODE]->selected_item = 1;
-        }
-    }
-
-    if (g_menu_pages[FT_MENU_PAGE_TRACK] == g_menu_snapshot_page && (abs_command == 1 || abs_command == 2)) {
-        if (g_menu_selector_spin_time == 0 ||
-            (double)g_menu_selector_spin_time > 200.0) {
-            if (g_menu_selector_spin_time == 0) {
-                g_menu_selector_spin_time = 1;
-            } else {
-                g_menu_is_track_picture_refresh_requested = 1;
-            }
-        }
-    }
-
-    /* Search input_code in two paired entry lists; a hit triggers the same
-       feedback path but from a different owner list. */
-    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS] == g_menu_snapshot_page && ((uint16_t)g_menu_snapshot_player_mode) == 3) {
-        int count;
-        int selected_index;
-        i = 0;
-        if ((count = g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]->item_count) > i) {
-            selected_index = g_menu_snapshot_page->selected_item;
-            do {
-                if (selected_index != i && g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]->items[i].value_field->value[0] == input_code) {
-                    g_menu_is_key_conflict_shown = 1;
-                    ft_app_set_menu_input_lock_time(0x44C);
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
-                }
-                if (g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]->items[i].value_field->value[0] == input_code) {
-                    g_menu_is_key_conflict_shown = 1;
-                    ft_app_set_menu_input_lock_time(0x44C);
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
-                }
-                ++i;
-            } while (count > i);
-        }
-    }
-
-    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS] == g_menu_snapshot_page && ((uint16_t)g_menu_snapshot_player_mode) == 3) {
-        int count;
-        int selected_index;
-        i = 0;
-        if ((count = g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]->item_count) > i) {
-            selected_index = g_menu_snapshot_page->selected_item;
-            do {
-                if (selected_index != i && g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]->items[i].value_field->value[0] == input_code) {
-                    g_menu_is_key_conflict_shown = 1;
-                    ft_app_set_menu_input_lock_time(0x44C);
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
-                }
-                if (g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]->items[i].value_field->value[0] == input_code) {
-                    g_menu_is_key_conflict_shown = 1;
-                    ft_app_set_menu_input_lock_time(0x44C);
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
-                }
-                ++i;
-            } while (count > i);
-        }
-    }
-
-    {
-        const FtMenuObjectRecord *current_tail = g_menu_snapshot_page;
-        if ((g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == current_tail || g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == current_tail) &&
-            (abs_command == 3 || abs_command == 4)) {
-            g_menu_car_spin_time = 1;
-            ft_app_set_menu_input_lock_time(0x190);
-            if (cmd < 0) {
-                g_menu_car_carousel_direction = -1;
-                return 0;
-            }
-            g_menu_car_carousel_direction = 1;
-        }
-    }
-
-    return 0;
-}
-
-#undef g_menu_needs_redraw
-#undef g_menu_available_car_count
-#undef g_menu_is_track_picture_refresh_requested
-
-
-#define FT_CHEAT_CODE_TABLE g_keyboard_cheat_code_table
-#define FT_CHEAT_TOGGLE_FLAGS g_keyboard_cheat_toggle_flags
-#define FT_CHEAT_STATE_DIRTY g_menu_needs_redraw
-#define FT_CHEAT_INDEX_ORDER g_menu_available_car_indices
-#define FT_CHEAT_SELECTION_REFRESH \
-    g_menu_is_track_picture_refresh_requested
-#define FT_CHEAT_TARGET_RECORD_A \
-    g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]
-#define FT_CHEAT_TARGET_RECORD_B \
-    g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]
-#define FT_CHEAT_TARGET_RECORD_C \
-    g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]
-#define FT_CHEAT_INDEX_COUNT g_menu_available_car_count
-
-/* Première entrée d'une page : les codes secrets changent sa valeur maximale. */
-static __inline FtMenuItem *first_page_item(FtMenuObjectRecord *page)
-{
-    return page->items;
-}
-
-/* Origine : 0x00409ED0 ProcessKeyboardCheatCodes. */
-void ft_app_process_keyboard_cheat_codes(void)
-{
-    int32_t index;
-    int32_t toggle;
-
-    /* Chaque code tapé inverse son drapeau (sept codes). */
-    index = 0;
-    do {
-        if (ft_platform_find_and_consume_keyboard_cheat_code(FT_CHEAT_CODE_TABLE[index]) != 0) {
-            FT_CHEAT_TOGGLE_FLAGS[index] ^= 1;
-            ft_gfx_start_non_positional_sound(0, 0, 0x0000FDE8u, 0x000055F0u);
-        }
-        ++index;
-    } while (index < 7);
-
-    toggle = FT_CHEAT_TOGGLE_FLAGS[1];
-    if (toggle != 0) {
-        first_page_item(FT_CHEAT_TARGET_RECORD_C)->maximum = 3;
-        FT_CHEAT_STATE_DIRTY = 1;
-        FT_CHEAT_SELECTION_REFRESH = 1;
-    }
-
-    toggle = FT_CHEAT_TOGGLE_FLAGS[2];
-    if (toggle != 0) {
-        index = 0;
-        do {
-            FT_CHEAT_INDEX_ORDER[index] = index;
-            ++index;
-        } while (index < 11);
-
-        FT_CHEAT_INDEX_COUNT = 11;
-        first_page_item(FT_CHEAT_TARGET_RECORD_A)->maximum = 10;
-        first_page_item(FT_CHEAT_TARGET_RECORD_B)->maximum =
-            FT_CHEAT_INDEX_COUNT - 1;
-        FT_CHEAT_STATE_DIRTY = 1;
-    }
-}
-
-#undef FT_CHEAT_CODE_TABLE
-#undef FT_CHEAT_TOGGLE_FLAGS
-#undef FT_CHEAT_STATE_DIRTY
-#undef FT_CHEAT_INDEX_ORDER
-#undef FT_CHEAT_SELECTION_REFRESH
-#undef FT_CHEAT_TARGET_RECORD_A
-#undef FT_CHEAT_TARGET_RECORD_B
-#undef FT_CHEAT_TARGET_RECORD_C
-#undef FT_CHEAT_INDEX_COUNT
-
-
 
 /* Menu banks 0x0047EAE0-0x004920EF: this object's initialized data. It lies
  * between the code literals of reset_menu_input_and_selection_state
@@ -9671,5 +6375,3234 @@ int32_t g_menu_available_car_count;
 
 /* Origine : 0x0054F920 g_FtKeyboardCheatToggleFlags. */
 int32_t g_keyboard_cheat_toggle_flags[10];
+
+
+#include "game/application/record_bank_initialization.h"
+#include "game/application/record_bank_initialization_symbols.h"
+
+/* Libellés des circuits des six langues, pages du menu et réglages. Le dernier libellé de chaque
+ * groupe garde ses champs de fin déjà initialisés. */
+/* Origine : 0x00404A40 InitializeTrackLabelRecordBanks. */
+FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
+{
+    int32_t language;
+    int32_t page_index;
+    unsigned char initialized_groups;
+
+    /* Inside each initialised group the field assignments are written in
+     * the order that reproduces the measured MSVC 4.2 store schedule and
+     * constant registers (search on the routine distance, 2026-10-19);
+     * the natural field order compiles to different registers there. */
+    /* Track-label bank 0. */
+    initialized_groups = g_menu_en_track_label_loaded_groups;
+    if ((initialized_groups & 1) == 0) {
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
+        /* record 0 */
+        g_menu_en_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
+        g_menu_en_track_moosejaw_falls_captions[0].x = -126;
+        g_menu_en_track_moosejaw_falls_captions[0].y = -37;
+        g_menu_en_track_moosejaw_falls_captions[0].font_index = 1;
+        g_menu_en_track_moosejaw_falls_captions[1].image_pixels = 0;
+        g_menu_en_track_moosejaw_falls_captions[1].image_x = -142;
+        g_menu_en_track_moosejaw_falls_captions[1].image_y = -37;
+        g_menu_en_track_moosejaw_falls_captions[1].image_width = 16;
+        g_menu_en_track_moosejaw_falls_captions[1].image_height = 16;
+        g_menu_en_track_moosejaw_falls_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_en_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
+        g_menu_en_track_moosejaw_falls_captions[1].x = -126;
+        g_menu_en_track_moosejaw_falls_captions[1].y = -37;
+        g_menu_en_track_moosejaw_falls_captions[1].font_index = 0;
+        g_menu_en_track_moosejaw_falls_captions[2].image_pixels = 0;
+        g_menu_en_track_moosejaw_falls_captions[2].image_x = -142;
+        g_menu_en_track_moosejaw_falls_captions[2].image_y = -37;
+        g_menu_en_track_moosejaw_falls_captions[2].image_width = 16;
+        g_menu_en_track_moosejaw_falls_captions[2].image_height = 16;
+        g_menu_en_track_moosejaw_falls_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_en_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
+        g_menu_en_track_moosejaw_falls_captions[2].x = -126;
+        g_menu_en_track_moosejaw_falls_captions[2].y = -37;
+        g_menu_en_track_moosejaw_falls_captions[2].font_index = 4;
+        g_menu_en_track_moosejaw_falls_captions[3].image_pixels = 0;
+        g_menu_en_track_moosejaw_falls_captions[3].image_x = -142;
+        g_menu_en_track_moosejaw_falls_captions[3].image_y = -37;
+        g_menu_en_track_moosejaw_falls_captions[3].image_width = 16;
+        g_menu_en_track_moosejaw_falls_captions[3].image_height = 16;
+        g_menu_en_track_moosejaw_falls_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_en_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
+        g_menu_en_track_moosejaw_falls_captions[3].x = -126;
+        g_menu_en_track_moosejaw_falls_captions[3].y = -37;
+        g_menu_en_track_moosejaw_falls_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_en_track_label_loaded_groups;
+    if ((initialized_groups & 2) == 0) {
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
+        /* record 0 */
+        g_menu_en_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
+        g_menu_en_track_gold_rush_captions[0].x = -126;
+        g_menu_en_track_gold_rush_captions[0].y = -18;
+        g_menu_en_track_gold_rush_captions[0].font_index = 1;
+        g_menu_en_track_gold_rush_captions[1].image_pixels = 0;
+        g_menu_en_track_gold_rush_captions[1].image_x = -142;
+        g_menu_en_track_gold_rush_captions[1].image_y = -18;
+        g_menu_en_track_gold_rush_captions[1].image_width = 16;
+        g_menu_en_track_gold_rush_captions[1].image_height = 16;
+        g_menu_en_track_gold_rush_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_en_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
+        g_menu_en_track_gold_rush_captions[1].x = -126;
+        g_menu_en_track_gold_rush_captions[1].y = -18;
+        g_menu_en_track_gold_rush_captions[1].font_index = 0;
+        g_menu_en_track_gold_rush_captions[2].image_pixels = 0;
+        g_menu_en_track_gold_rush_captions[2].image_x = -142;
+        g_menu_en_track_gold_rush_captions[2].image_y = -18;
+        g_menu_en_track_gold_rush_captions[2].image_width = 16;
+        g_menu_en_track_gold_rush_captions[2].image_height = 16;
+        g_menu_en_track_gold_rush_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_en_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
+        g_menu_en_track_gold_rush_captions[2].x = -126;
+        g_menu_en_track_gold_rush_captions[2].y = -18;
+        g_menu_en_track_gold_rush_captions[2].font_index = 4;
+        g_menu_en_track_gold_rush_captions[3].image_pixels = 0;
+        g_menu_en_track_gold_rush_captions[3].image_x = -142;
+        g_menu_en_track_gold_rush_captions[3].image_y = -18;
+        g_menu_en_track_gold_rush_captions[3].image_width = 16;
+        g_menu_en_track_gold_rush_captions[3].image_height = 16;
+        g_menu_en_track_gold_rush_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_en_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
+        g_menu_en_track_gold_rush_captions[3].x = -126;
+        g_menu_en_track_gold_rush_captions[3].y = -18;
+        g_menu_en_track_gold_rush_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_en_track_label_loaded_groups;
+    if ((initialized_groups & 4) == 0) {
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
+        /* record 0 */
+        g_menu_en_track_snake_island_captions[0].text = g_menu_track_display_names[2];
+        g_menu_en_track_snake_island_captions[0].x = -126;
+        g_menu_en_track_snake_island_captions[0].y = 1;
+        g_menu_en_track_snake_island_captions[0].font_index = 1;
+        g_menu_en_track_snake_island_captions[1].image_pixels = 0;
+        g_menu_en_track_snake_island_captions[1].image_x = -142;
+        g_menu_en_track_snake_island_captions[1].image_y = 1;
+        g_menu_en_track_snake_island_captions[1].image_width = 16;
+        g_menu_en_track_snake_island_captions[1].image_height = 16;
+        g_menu_en_track_snake_island_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_en_track_snake_island_captions[1].text = g_menu_track_display_names[2];
+        g_menu_en_track_snake_island_captions[1].x = -126;
+        g_menu_en_track_snake_island_captions[1].y = 1;
+        g_menu_en_track_snake_island_captions[1].font_index = 0;
+        g_menu_en_track_snake_island_captions[2].image_pixels = 0;
+        g_menu_en_track_snake_island_captions[2].image_x = -142;
+        g_menu_en_track_snake_island_captions[2].image_y = 1;
+        g_menu_en_track_snake_island_captions[2].image_width = 16;
+        g_menu_en_track_snake_island_captions[2].image_height = 16;
+        g_menu_en_track_snake_island_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_en_track_snake_island_captions[2].text = g_menu_track_display_names[2];
+        g_menu_en_track_snake_island_captions[2].x = -126;
+        g_menu_en_track_snake_island_captions[2].y = 1;
+        g_menu_en_track_snake_island_captions[2].font_index = 4;
+        g_menu_en_track_snake_island_captions[3].image_pixels = 0;
+        g_menu_en_track_snake_island_captions[3].image_x = -142;
+        g_menu_en_track_snake_island_captions[3].image_y = 1;
+        g_menu_en_track_snake_island_captions[3].image_width = 16;
+        g_menu_en_track_snake_island_captions[3].image_height = 16;
+        g_menu_en_track_snake_island_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_en_track_snake_island_captions[3].text = g_menu_track_display_names[2];
+        g_menu_en_track_snake_island_captions[3].x = -126;
+        g_menu_en_track_snake_island_captions[3].y = 1;
+        g_menu_en_track_snake_island_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_en_track_label_loaded_groups;
+    if ((initialized_groups & 8) == 0) {
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
+        g_menu_en_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
+        g_menu_en_track_lost_ruins_captions[0].x = -126;
+        g_menu_en_track_lost_ruins_captions[0].y = 20;
+        g_menu_en_track_lost_ruins_captions[1].x = -126;
+        g_menu_en_track_lost_ruins_captions[1].image_y = 20;
+        g_menu_en_track_lost_ruins_captions[1].image_width = 16;
+        g_menu_en_track_lost_ruins_captions[1].image_pitch = 128;
+        g_menu_en_track_lost_ruins_captions[1].image_pixels = 0;
+        g_menu_en_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
+        g_menu_en_track_lost_ruins_captions[0].font_index = 1;
+        g_menu_en_track_lost_ruins_captions[1].image_height = 16;
+        g_menu_en_track_lost_ruins_captions[1].image_x = -142;
+        g_menu_en_track_lost_ruins_captions[1].y = 20;
+        g_menu_en_track_lost_ruins_captions[1].font_index = 0;
+        g_menu_en_track_lost_ruins_captions[2].image_pixels = 0;
+        g_menu_en_track_lost_ruins_captions[2].image_x = -142;
+        g_menu_en_track_lost_ruins_captions[2].image_y = 20;
+        g_menu_en_track_lost_ruins_captions[2].image_width = 16;
+        g_menu_en_track_lost_ruins_captions[2].image_height = 16;
+        g_menu_en_track_lost_ruins_captions[2].image_pitch = 128;
+        g_menu_en_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
+        g_menu_en_track_lost_ruins_captions[2].x = -126;
+        g_menu_en_track_lost_ruins_captions[2].y = 20;
+        g_menu_en_track_lost_ruins_captions[2].font_index = 4;
+        g_menu_en_track_lost_ruins_captions[3].image_pixels = 0;
+        g_menu_en_track_lost_ruins_captions[3].image_x = -142;
+        g_menu_en_track_lost_ruins_captions[3].image_y = 20;
+        g_menu_en_track_lost_ruins_captions[3].image_width = 16;
+        g_menu_en_track_lost_ruins_captions[3].image_height = 16;
+        g_menu_en_track_lost_ruins_captions[3].image_pitch = 128;
+        g_menu_en_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
+        g_menu_en_track_lost_ruins_captions[3].x = -126;
+        g_menu_en_track_lost_ruins_captions[3].y = 20;
+        g_menu_en_track_lost_ruins_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_en_track_label_loaded_groups;
+    if ((initialized_groups & 16) == 0) {
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
+        /* record 0 */
+        g_menu_en_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
+        g_menu_en_track_yodel_peaks_captions[0].x = -126;
+        g_menu_en_track_yodel_peaks_captions[0].y = 39;
+        g_menu_en_track_yodel_peaks_captions[0].font_index = 1;
+        g_menu_en_track_yodel_peaks_captions[1].image_pixels = 0;
+        g_menu_en_track_yodel_peaks_captions[1].image_x = -142;
+        g_menu_en_track_yodel_peaks_captions[1].image_y = 39;
+        g_menu_en_track_yodel_peaks_captions[1].image_width = 16;
+        g_menu_en_track_yodel_peaks_captions[1].image_height = 16;
+        g_menu_en_track_yodel_peaks_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_en_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
+        g_menu_en_track_yodel_peaks_captions[1].x = -126;
+        g_menu_en_track_yodel_peaks_captions[1].y = 39;
+        g_menu_en_track_yodel_peaks_captions[1].font_index = 0;
+        g_menu_en_track_yodel_peaks_captions[2].image_pixels = 0;
+        g_menu_en_track_yodel_peaks_captions[2].image_x = -142;
+        g_menu_en_track_yodel_peaks_captions[2].image_y = 39;
+        g_menu_en_track_yodel_peaks_captions[2].image_width = 16;
+        g_menu_en_track_yodel_peaks_captions[2].image_height = 16;
+        g_menu_en_track_yodel_peaks_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_en_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
+        g_menu_en_track_yodel_peaks_captions[2].x = -126;
+        g_menu_en_track_yodel_peaks_captions[2].y = 39;
+        g_menu_en_track_yodel_peaks_captions[2].font_index = 4;
+        g_menu_en_track_yodel_peaks_captions[3].image_pixels = 0;
+        g_menu_en_track_yodel_peaks_captions[3].image_x = -142;
+        g_menu_en_track_yodel_peaks_captions[3].image_y = 39;
+        g_menu_en_track_yodel_peaks_captions[3].image_width = 16;
+        g_menu_en_track_yodel_peaks_captions[3].image_height = 16;
+        g_menu_en_track_yodel_peaks_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_en_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
+        g_menu_en_track_yodel_peaks_captions[3].x = -126;
+        g_menu_en_track_yodel_peaks_captions[3].y = 39;
+        g_menu_en_track_yodel_peaks_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_en_track_label_loaded_groups;
+    if ((initialized_groups & 32) == 0) {
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
+        /* record 0 */
+        g_menu_en_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
+        g_menu_en_track_cape_thor_captions[0].x = -126;
+        g_menu_en_track_cape_thor_captions[0].y = 58;
+        g_menu_en_track_cape_thor_captions[0].font_index = 1;
+        g_menu_en_track_cape_thor_captions[1].image_pixels = 0;
+        g_menu_en_track_cape_thor_captions[1].image_x = -142;
+        g_menu_en_track_cape_thor_captions[1].image_y = 58;
+        g_menu_en_track_cape_thor_captions[1].image_width = 16;
+        g_menu_en_track_cape_thor_captions[1].image_height = 16;
+        g_menu_en_track_cape_thor_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_en_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
+        g_menu_en_track_cape_thor_captions[1].x = -126;
+        g_menu_en_track_cape_thor_captions[1].y = 58;
+        g_menu_en_track_cape_thor_captions[1].font_index = 0;
+        g_menu_en_track_cape_thor_captions[2].image_pixels = 0;
+        g_menu_en_track_cape_thor_captions[2].image_x = -142;
+        g_menu_en_track_cape_thor_captions[2].image_y = 58;
+        g_menu_en_track_cape_thor_captions[2].image_width = 16;
+        g_menu_en_track_cape_thor_captions[2].image_height = 16;
+        g_menu_en_track_cape_thor_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_en_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
+        g_menu_en_track_cape_thor_captions[2].x = -126;
+        g_menu_en_track_cape_thor_captions[2].y = 58;
+        g_menu_en_track_cape_thor_captions[2].font_index = 4;
+        g_menu_en_track_cape_thor_captions[3].image_pixels = 0;
+        g_menu_en_track_cape_thor_captions[3].image_x = -142;
+        g_menu_en_track_cape_thor_captions[3].image_y = 58;
+        g_menu_en_track_cape_thor_captions[3].image_width = 16;
+        g_menu_en_track_cape_thor_captions[3].image_height = 16;
+        g_menu_en_track_cape_thor_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_en_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
+        g_menu_en_track_cape_thor_captions[3].x = -126;
+        g_menu_en_track_cape_thor_captions[3].y = 58;
+        g_menu_en_track_cape_thor_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_en_track_label_loaded_groups;
+    if ((initialized_groups & 64) == 0) {
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
+        /* record 0 */
+        g_menu_en_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
+        g_menu_en_track_tokyo_bullet_captions[0].x = -126;
+        g_menu_en_track_tokyo_bullet_captions[0].y = 77;
+        g_menu_en_track_tokyo_bullet_captions[0].font_index = 1;
+        g_menu_en_track_tokyo_bullet_captions[1].image_pixels = 0;
+        g_menu_en_track_tokyo_bullet_captions[1].image_x = -142;
+        g_menu_en_track_tokyo_bullet_captions[1].image_y = 77;
+        g_menu_en_track_tokyo_bullet_captions[1].image_width = 16;
+        g_menu_en_track_tokyo_bullet_captions[1].image_height = 16;
+        g_menu_en_track_tokyo_bullet_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_en_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
+        g_menu_en_track_tokyo_bullet_captions[1].x = -126;
+        g_menu_en_track_tokyo_bullet_captions[1].y = 77;
+        g_menu_en_track_tokyo_bullet_captions[1].font_index = 0;
+        g_menu_en_track_tokyo_bullet_captions[2].image_pixels = 0;
+        g_menu_en_track_tokyo_bullet_captions[2].image_x = -142;
+        g_menu_en_track_tokyo_bullet_captions[2].image_y = 77;
+        g_menu_en_track_tokyo_bullet_captions[2].image_width = 16;
+        g_menu_en_track_tokyo_bullet_captions[2].image_height = 16;
+        g_menu_en_track_tokyo_bullet_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_en_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
+        g_menu_en_track_tokyo_bullet_captions[2].x = -126;
+        g_menu_en_track_tokyo_bullet_captions[2].y = 77;
+        g_menu_en_track_tokyo_bullet_captions[2].font_index = 4;
+        g_menu_en_track_tokyo_bullet_captions[3].image_pixels = 0;
+        g_menu_en_track_tokyo_bullet_captions[3].image_x = -142;
+        g_menu_en_track_tokyo_bullet_captions[3].image_y = 77;
+        g_menu_en_track_tokyo_bullet_captions[3].image_width = 16;
+        g_menu_en_track_tokyo_bullet_captions[3].image_height = 16;
+        g_menu_en_track_tokyo_bullet_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_en_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
+        g_menu_en_track_tokyo_bullet_captions[3].x = -126;
+        g_menu_en_track_tokyo_bullet_captions[3].y = 77;
+        g_menu_en_track_tokyo_bullet_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_en_track_label_loaded_groups;
+    if ((initialized_groups & 128) == 0) {
+        g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
+        /* record 0 */
+        g_menu_en_best_times_track_captions[2].text = g_menu_track_display_names[7];
+        g_menu_en_best_times_track_captions[2].x = -40;
+        g_menu_en_best_times_track_captions[2].y = -67;
+        g_menu_en_best_times_track_captions[2].font_index = 3;
+        g_menu_en_best_times_track_captions[3].image_pixels = 0;
+        g_menu_en_best_times_track_captions[3].image_x = -56;
+        g_menu_en_best_times_track_captions[3].image_y = -67;
+        g_menu_en_best_times_track_captions[3].image_width = 16;
+        g_menu_en_best_times_track_captions[3].image_height = 16;
+        g_menu_en_best_times_track_captions[3].image_pitch = 128;
+        /* record 1 */
+        g_menu_en_best_times_track_captions[3].text = g_menu_track_display_names[7];
+        g_menu_en_best_times_track_captions[3].x = -40;
+        g_menu_en_best_times_track_captions[3].y = -67;
+        g_menu_en_best_times_track_captions[3].font_index = 2;
+        g_menu_en_best_times_track_captions[4].image_pixels = 0;
+        g_menu_en_best_times_track_captions[4].image_x = -56;
+        g_menu_en_best_times_track_captions[4].image_y = -67;
+        g_menu_en_best_times_track_captions[4].image_width = 16;
+        g_menu_en_best_times_track_captions[4].image_height = 16;
+        g_menu_en_best_times_track_captions[4].image_pitch = 128;
+        /* record 2 */
+        g_menu_en_best_times_track_captions[4].text = g_menu_track_display_names[1];
+        g_menu_en_best_times_track_captions[4].x = -40;
+        g_menu_en_best_times_track_captions[4].y = -67;
+        g_menu_en_best_times_track_captions[4].font_index = 3;
+        g_menu_en_best_times_track_captions[5].image_pixels = 0;
+        g_menu_en_best_times_track_captions[5].image_x = -56;
+        g_menu_en_best_times_track_captions[5].image_y = -67;
+        g_menu_en_best_times_track_captions[5].image_width = 16;
+        g_menu_en_best_times_track_captions[5].image_height = 16;
+        g_menu_en_best_times_track_captions[5].image_pitch = 128;
+        /* record 3 */
+        g_menu_en_best_times_track_captions[5].text = g_menu_track_display_names[1];
+        g_menu_en_best_times_track_captions[5].x = -40;
+        g_menu_en_best_times_track_captions[5].y = -67;
+        g_menu_en_best_times_track_captions[5].font_index = 2;
+        g_menu_en_best_times_track_captions[6].image_pixels = 0;
+        g_menu_en_best_times_track_captions[6].image_x = -56;
+        g_menu_en_best_times_track_captions[6].image_y = -67;
+        g_menu_en_best_times_track_captions[6].image_width = 16;
+        g_menu_en_best_times_track_captions[6].image_height = 16;
+        g_menu_en_best_times_track_captions[6].image_pitch = 128;
+        /* record 4 */
+        g_menu_en_best_times_track_captions[6].text = g_menu_track_display_names[2];
+        g_menu_en_best_times_track_captions[6].x = -40;
+        g_menu_en_best_times_track_captions[6].y = -67;
+        g_menu_en_best_times_track_captions[6].font_index = 3;
+        g_menu_en_best_times_track_captions[7].image_pixels = 0;
+        g_menu_en_best_times_track_captions[7].image_x = -56;
+        g_menu_en_best_times_track_captions[7].image_y = -67;
+        g_menu_en_best_times_track_captions[7].image_width = 16;
+        g_menu_en_best_times_track_captions[7].image_height = 16;
+        g_menu_en_best_times_track_captions[7].image_pitch = 128;
+        /* record 5 */
+        g_menu_en_best_times_track_captions[7].text = g_menu_track_display_names[2];
+        g_menu_en_best_times_track_captions[7].x = -40;
+        g_menu_en_best_times_track_captions[7].y = -67;
+        g_menu_en_best_times_track_captions[7].font_index = 2;
+        g_menu_en_best_times_track_captions[8].image_pixels = 0;
+        g_menu_en_best_times_track_captions[8].image_x = -56;
+        g_menu_en_best_times_track_captions[8].image_y = -67;
+        g_menu_en_best_times_track_captions[8].image_width = 16;
+        g_menu_en_best_times_track_captions[8].image_height = 16;
+        g_menu_en_best_times_track_captions[8].image_pitch = 128;
+        /* record 6 */
+        g_menu_en_best_times_track_captions[8].text = g_menu_track_display_names[3];
+        g_menu_en_best_times_track_captions[8].x = -40;
+        g_menu_en_best_times_track_captions[8].y = -67;
+        g_menu_en_best_times_track_captions[8].font_index = 3;
+        g_menu_en_best_times_track_captions[9].image_pixels = 0;
+        g_menu_en_best_times_track_captions[9].image_x = -56;
+        g_menu_en_best_times_track_captions[9].image_y = -67;
+        g_menu_en_best_times_track_captions[9].image_width = 16;
+        g_menu_en_best_times_track_captions[9].image_height = 16;
+        g_menu_en_best_times_track_captions[9].image_pitch = 128;
+        /* record 7 */
+        g_menu_en_best_times_track_captions[9].text = g_menu_track_display_names[3];
+        g_menu_en_best_times_track_captions[9].x = -40;
+        g_menu_en_best_times_track_captions[9].y = -67;
+        g_menu_en_best_times_track_captions[9].font_index = 2;
+        g_menu_en_best_times_track_captions[10].image_pixels = 0;
+        g_menu_en_best_times_track_captions[10].image_x = -56;
+        g_menu_en_best_times_track_captions[10].image_y = -67;
+        g_menu_en_best_times_track_captions[10].image_width = 16;
+        g_menu_en_best_times_track_captions[10].image_height = 16;
+        g_menu_en_best_times_track_captions[10].image_pitch = 128;
+        /* record 8 */
+        g_menu_en_best_times_track_captions[10].text = g_menu_track_display_names[4];
+        g_menu_en_best_times_track_captions[10].x = -40;
+        g_menu_en_best_times_track_captions[10].y = -67;
+        g_menu_en_best_times_track_captions[10].font_index = 3;
+        g_menu_en_best_times_track_captions[11].image_pixels = 0;
+        g_menu_en_best_times_track_captions[11].image_x = -56;
+        g_menu_en_best_times_track_captions[11].image_y = -67;
+        g_menu_en_best_times_track_captions[11].image_width = 16;
+        g_menu_en_best_times_track_captions[11].image_height = 16;
+        g_menu_en_best_times_track_captions[11].image_pitch = 128;
+        /* record 9 */
+        g_menu_en_best_times_track_captions[11].text = g_menu_track_display_names[4];
+        g_menu_en_best_times_track_captions[11].x = -40;
+        g_menu_en_best_times_track_captions[11].y = -67;
+        g_menu_en_best_times_track_captions[11].font_index = 2;
+        g_menu_en_best_times_track_captions[12].image_pixels = 0;
+        g_menu_en_best_times_track_captions[12].image_x = -56;
+        g_menu_en_best_times_track_captions[12].image_y = -67;
+        g_menu_en_best_times_track_captions[12].image_width = 16;
+        g_menu_en_best_times_track_captions[12].image_height = 16;
+        g_menu_en_best_times_track_captions[12].image_pitch = 128;
+        /* record 10 */
+        g_menu_en_best_times_track_captions[12].text = g_menu_track_display_names[5];
+        g_menu_en_best_times_track_captions[12].x = -40;
+        g_menu_en_best_times_track_captions[12].y = -67;
+        g_menu_en_best_times_track_captions[12].font_index = 3;
+        g_menu_en_best_times_track_captions[13].image_pixels = 0;
+        g_menu_en_best_times_track_captions[13].image_x = -56;
+        g_menu_en_best_times_track_captions[13].image_y = -67;
+        g_menu_en_best_times_track_captions[13].image_width = 16;
+        g_menu_en_best_times_track_captions[13].image_height = 16;
+        g_menu_en_best_times_track_captions[13].image_pitch = 128;
+        /* record 11 */
+        g_menu_en_best_times_track_captions[13].text = g_menu_track_display_names[5];
+        g_menu_en_best_times_track_captions[13].x = -40;
+        g_menu_en_best_times_track_captions[13].y = -67;
+        g_menu_en_best_times_track_captions[13].font_index = 2;
+        g_menu_en_best_times_track_captions[14].image_pixels = 0;
+        g_menu_en_best_times_track_captions[14].image_x = -56;
+        g_menu_en_best_times_track_captions[14].image_y = -67;
+        g_menu_en_best_times_track_captions[14].image_width = 16;
+        g_menu_en_best_times_track_captions[14].image_height = 16;
+        g_menu_en_best_times_track_captions[14].image_pitch = 128;
+        /* record 12 */
+        g_menu_en_best_times_track_captions[14].text = g_menu_track_display_names[6];
+        g_menu_en_best_times_track_captions[14].x = -40;
+        g_menu_en_best_times_track_captions[14].y = -67;
+        g_menu_en_best_times_track_captions[14].font_index = 3;
+        g_menu_en_best_times_track_captions[15].image_pixels = 0;
+        g_menu_en_best_times_track_captions[15].image_x = -56;
+        g_menu_en_best_times_track_captions[15].image_y = -67;
+        g_menu_en_best_times_track_captions[15].image_width = 16;
+        g_menu_en_best_times_track_captions[15].image_height = 16;
+        g_menu_en_best_times_track_captions[15].image_pitch = 128;
+        /* record 13 */
+        g_menu_en_best_times_track_captions[15].text = g_menu_track_display_names[6];
+        g_menu_en_best_times_track_captions[15].x = -40;
+        g_menu_en_best_times_track_captions[15].y = -67;
+        g_menu_en_best_times_track_captions[15].font_index = 2;
+    }
+
+    /* Track-label bank 1. */
+    initialized_groups = g_menu_de_track_label_loaded_groups;
+    if ((initialized_groups & 1) == 0) {
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
+        /* record 0 */
+        g_menu_de_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
+        g_menu_de_track_moosejaw_falls_captions[0].x = -126;
+        g_menu_de_track_moosejaw_falls_captions[0].y = -37;
+        g_menu_de_track_moosejaw_falls_captions[0].font_index = 1;
+        g_menu_de_track_moosejaw_falls_captions[1].image_pixels = 0;
+        g_menu_de_track_moosejaw_falls_captions[1].image_x = -142;
+        g_menu_de_track_moosejaw_falls_captions[1].image_y = -37;
+        g_menu_de_track_moosejaw_falls_captions[1].image_width = 16;
+        g_menu_de_track_moosejaw_falls_captions[1].image_height = 16;
+        g_menu_de_track_moosejaw_falls_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_de_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
+        g_menu_de_track_moosejaw_falls_captions[1].x = -126;
+        g_menu_de_track_moosejaw_falls_captions[1].y = -37;
+        g_menu_de_track_moosejaw_falls_captions[1].font_index = 0;
+        g_menu_de_track_moosejaw_falls_captions[2].image_pixels = 0;
+        g_menu_de_track_moosejaw_falls_captions[2].image_x = -142;
+        g_menu_de_track_moosejaw_falls_captions[2].image_y = -37;
+        g_menu_de_track_moosejaw_falls_captions[2].image_width = 16;
+        g_menu_de_track_moosejaw_falls_captions[2].image_height = 16;
+        g_menu_de_track_moosejaw_falls_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_de_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
+        g_menu_de_track_moosejaw_falls_captions[2].x = -126;
+        g_menu_de_track_moosejaw_falls_captions[2].y = -37;
+        g_menu_de_track_moosejaw_falls_captions[2].font_index = 4;
+        g_menu_de_track_moosejaw_falls_captions[3].image_pixels = 0;
+        g_menu_de_track_moosejaw_falls_captions[3].image_x = -142;
+        g_menu_de_track_moosejaw_falls_captions[3].image_y = -37;
+        g_menu_de_track_moosejaw_falls_captions[3].image_width = 16;
+        g_menu_de_track_moosejaw_falls_captions[3].image_height = 16;
+        g_menu_de_track_moosejaw_falls_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_de_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
+        g_menu_de_track_moosejaw_falls_captions[3].x = -126;
+        g_menu_de_track_moosejaw_falls_captions[3].y = -37;
+        g_menu_de_track_moosejaw_falls_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_de_track_label_loaded_groups;
+    if ((initialized_groups & 2) == 0) {
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
+        /* record 0 */
+        g_menu_de_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
+        g_menu_de_track_gold_rush_captions[0].x = -126;
+        g_menu_de_track_gold_rush_captions[0].y = -18;
+        g_menu_de_track_gold_rush_captions[0].font_index = 1;
+        g_menu_de_track_gold_rush_captions[1].image_pixels = 0;
+        g_menu_de_track_gold_rush_captions[1].image_x = -142;
+        g_menu_de_track_gold_rush_captions[1].image_y = -18;
+        g_menu_de_track_gold_rush_captions[1].image_width = 16;
+        g_menu_de_track_gold_rush_captions[1].image_height = 16;
+        g_menu_de_track_gold_rush_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_de_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
+        g_menu_de_track_gold_rush_captions[1].x = -126;
+        g_menu_de_track_gold_rush_captions[1].y = -18;
+        g_menu_de_track_gold_rush_captions[1].font_index = 0;
+        g_menu_de_track_gold_rush_captions[2].image_pixels = 0;
+        g_menu_de_track_gold_rush_captions[2].image_x = -142;
+        g_menu_de_track_gold_rush_captions[2].image_y = -18;
+        g_menu_de_track_gold_rush_captions[2].image_width = 16;
+        g_menu_de_track_gold_rush_captions[2].image_height = 16;
+        g_menu_de_track_gold_rush_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_de_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
+        g_menu_de_track_gold_rush_captions[2].x = -126;
+        g_menu_de_track_gold_rush_captions[2].y = -18;
+        g_menu_de_track_gold_rush_captions[2].font_index = 4;
+        g_menu_de_track_gold_rush_captions[3].image_pixels = 0;
+        g_menu_de_track_gold_rush_captions[3].image_x = -142;
+        g_menu_de_track_gold_rush_captions[3].image_y = -18;
+        g_menu_de_track_gold_rush_captions[3].image_width = 16;
+        g_menu_de_track_gold_rush_captions[3].image_height = 16;
+        g_menu_de_track_gold_rush_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_de_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
+        g_menu_de_track_gold_rush_captions[3].x = -126;
+        g_menu_de_track_gold_rush_captions[3].y = -18;
+        g_menu_de_track_gold_rush_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_de_track_label_loaded_groups;
+    if ((initialized_groups & 4) == 0) {
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
+        /* record 0 */
+        g_menu_de_track_snake_island_captions[0].text = g_menu_track_display_names[2];
+        g_menu_de_track_snake_island_captions[0].x = -126;
+        g_menu_de_track_snake_island_captions[0].y = 1;
+        g_menu_de_track_snake_island_captions[0].font_index = 1;
+        g_menu_de_track_snake_island_captions[1].image_pixels = 0;
+        g_menu_de_track_snake_island_captions[1].image_x = -142;
+        g_menu_de_track_snake_island_captions[1].image_y = 1;
+        g_menu_de_track_snake_island_captions[1].image_width = 16;
+        g_menu_de_track_snake_island_captions[1].image_height = 16;
+        g_menu_de_track_snake_island_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_de_track_snake_island_captions[1].text = g_menu_track_display_names[2];
+        g_menu_de_track_snake_island_captions[1].x = -126;
+        g_menu_de_track_snake_island_captions[1].y = 1;
+        g_menu_de_track_snake_island_captions[1].font_index = 0;
+        g_menu_de_track_snake_island_captions[2].image_pixels = 0;
+        g_menu_de_track_snake_island_captions[2].image_x = -142;
+        g_menu_de_track_snake_island_captions[2].image_y = 1;
+        g_menu_de_track_snake_island_captions[2].image_width = 16;
+        g_menu_de_track_snake_island_captions[2].image_height = 16;
+        g_menu_de_track_snake_island_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_de_track_snake_island_captions[2].text = g_menu_track_display_names[2];
+        g_menu_de_track_snake_island_captions[2].x = -126;
+        g_menu_de_track_snake_island_captions[2].y = 1;
+        g_menu_de_track_snake_island_captions[2].font_index = 4;
+        g_menu_de_track_snake_island_captions[3].image_pixels = 0;
+        g_menu_de_track_snake_island_captions[3].image_x = -142;
+        g_menu_de_track_snake_island_captions[3].image_y = 1;
+        g_menu_de_track_snake_island_captions[3].image_width = 16;
+        g_menu_de_track_snake_island_captions[3].image_height = 16;
+        g_menu_de_track_snake_island_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_de_track_snake_island_captions[3].text = g_menu_track_display_names[2];
+        g_menu_de_track_snake_island_captions[3].x = -126;
+        g_menu_de_track_snake_island_captions[3].y = 1;
+        g_menu_de_track_snake_island_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_de_track_label_loaded_groups;
+    if ((initialized_groups & 8) == 0) {
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
+        /* record 0 */
+        g_menu_de_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
+        g_menu_de_track_lost_ruins_captions[0].x = -126;
+        g_menu_de_track_lost_ruins_captions[0].y = 20;
+        g_menu_de_track_lost_ruins_captions[0].font_index = 1;
+        g_menu_de_track_lost_ruins_captions[1].image_pixels = 0;
+        g_menu_de_track_lost_ruins_captions[1].image_x = -142;
+        g_menu_de_track_lost_ruins_captions[1].image_y = 20;
+        g_menu_de_track_lost_ruins_captions[1].image_width = 16;
+        g_menu_de_track_lost_ruins_captions[1].image_height = 16;
+        g_menu_de_track_lost_ruins_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_de_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
+        g_menu_de_track_lost_ruins_captions[1].x = -126;
+        g_menu_de_track_lost_ruins_captions[1].y = 20;
+        g_menu_de_track_lost_ruins_captions[1].font_index = 0;
+        g_menu_de_track_lost_ruins_captions[2].image_pixels = 0;
+        g_menu_de_track_lost_ruins_captions[2].image_x = -142;
+        g_menu_de_track_lost_ruins_captions[2].image_y = 20;
+        g_menu_de_track_lost_ruins_captions[2].image_width = 16;
+        g_menu_de_track_lost_ruins_captions[2].image_height = 16;
+        g_menu_de_track_lost_ruins_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_de_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
+        g_menu_de_track_lost_ruins_captions[2].x = -126;
+        g_menu_de_track_lost_ruins_captions[2].y = 20;
+        g_menu_de_track_lost_ruins_captions[2].font_index = 4;
+        g_menu_de_track_lost_ruins_captions[3].image_pixels = 0;
+        g_menu_de_track_lost_ruins_captions[3].image_x = -142;
+        g_menu_de_track_lost_ruins_captions[3].image_y = 20;
+        g_menu_de_track_lost_ruins_captions[3].image_width = 16;
+        g_menu_de_track_lost_ruins_captions[3].image_height = 16;
+        g_menu_de_track_lost_ruins_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_de_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
+        g_menu_de_track_lost_ruins_captions[3].x = -126;
+        g_menu_de_track_lost_ruins_captions[3].y = 20;
+        g_menu_de_track_lost_ruins_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_de_track_label_loaded_groups;
+    if ((initialized_groups & 16) == 0) {
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
+        g_menu_de_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
+        g_menu_de_track_yodel_peaks_captions[0].x = -126;
+        g_menu_de_track_yodel_peaks_captions[0].y = 39;
+        g_menu_de_track_yodel_peaks_captions[1].image_x = -142;
+        g_menu_de_track_yodel_peaks_captions[1].image_pixels = 0;
+        g_menu_de_track_yodel_peaks_captions[0].font_index = 1;
+        g_menu_de_track_yodel_peaks_captions[1].image_y = 39;
+        g_menu_de_track_yodel_peaks_captions[1].image_width = 16;
+        g_menu_de_track_yodel_peaks_captions[1].image_height = 16;
+        g_menu_de_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
+        g_menu_de_track_yodel_peaks_captions[1].image_pitch = 128;
+        g_menu_de_track_yodel_peaks_captions[1].x = -126;
+        g_menu_de_track_yodel_peaks_captions[1].y = 39;
+        g_menu_de_track_yodel_peaks_captions[2].image_pixels = 0;
+        g_menu_de_track_yodel_peaks_captions[1].font_index = 0;
+        g_menu_de_track_yodel_peaks_captions[2].image_pitch = 128;
+        g_menu_de_track_yodel_peaks_captions[2].image_y = 39;
+        g_menu_de_track_yodel_peaks_captions[2].image_width = 16;
+        g_menu_de_track_yodel_peaks_captions[2].image_height = 16;
+        g_menu_de_track_yodel_peaks_captions[2].image_x = -142;
+        g_menu_de_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
+        g_menu_de_track_yodel_peaks_captions[2].x = -126;
+        g_menu_de_track_yodel_peaks_captions[2].y = 39;
+        g_menu_de_track_yodel_peaks_captions[2].font_index = 4;
+        g_menu_de_track_yodel_peaks_captions[3].image_pixels = 0;
+        g_menu_de_track_yodel_peaks_captions[3].image_x = -142;
+        g_menu_de_track_yodel_peaks_captions[3].image_y = 39;
+        g_menu_de_track_yodel_peaks_captions[3].image_width = 16;
+        g_menu_de_track_yodel_peaks_captions[3].image_height = 16;
+        g_menu_de_track_yodel_peaks_captions[3].image_pitch = 128;
+        g_menu_de_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
+        g_menu_de_track_yodel_peaks_captions[3].x = -126;
+        g_menu_de_track_yodel_peaks_captions[3].y = 39;
+        g_menu_de_track_yodel_peaks_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_de_track_label_loaded_groups;
+    if ((initialized_groups & 32) == 0) {
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
+        /* record 0 */
+        g_menu_de_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
+        g_menu_de_track_cape_thor_captions[0].x = -126;
+        g_menu_de_track_cape_thor_captions[0].y = 58;
+        g_menu_de_track_cape_thor_captions[0].font_index = 1;
+        g_menu_de_track_cape_thor_captions[1].image_pixels = 0;
+        g_menu_de_track_cape_thor_captions[1].image_x = -142;
+        g_menu_de_track_cape_thor_captions[1].image_y = 58;
+        g_menu_de_track_cape_thor_captions[1].image_width = 16;
+        g_menu_de_track_cape_thor_captions[1].image_height = 16;
+        g_menu_de_track_cape_thor_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_de_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
+        g_menu_de_track_cape_thor_captions[1].x = -126;
+        g_menu_de_track_cape_thor_captions[1].y = 58;
+        g_menu_de_track_cape_thor_captions[1].font_index = 0;
+        g_menu_de_track_cape_thor_captions[2].image_pixels = 0;
+        g_menu_de_track_cape_thor_captions[2].image_x = -142;
+        g_menu_de_track_cape_thor_captions[2].image_y = 58;
+        g_menu_de_track_cape_thor_captions[2].image_width = 16;
+        g_menu_de_track_cape_thor_captions[2].image_height = 16;
+        g_menu_de_track_cape_thor_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_de_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
+        g_menu_de_track_cape_thor_captions[2].x = -126;
+        g_menu_de_track_cape_thor_captions[2].y = 58;
+        g_menu_de_track_cape_thor_captions[2].font_index = 4;
+        g_menu_de_track_cape_thor_captions[3].image_pixels = 0;
+        g_menu_de_track_cape_thor_captions[3].image_x = -142;
+        g_menu_de_track_cape_thor_captions[3].image_y = 58;
+        g_menu_de_track_cape_thor_captions[3].image_width = 16;
+        g_menu_de_track_cape_thor_captions[3].image_height = 16;
+        g_menu_de_track_cape_thor_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_de_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
+        g_menu_de_track_cape_thor_captions[3].x = -126;
+        g_menu_de_track_cape_thor_captions[3].y = 58;
+        g_menu_de_track_cape_thor_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_de_track_label_loaded_groups;
+    if ((initialized_groups & 64) == 0) {
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
+        /* record 0 */
+        g_menu_de_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
+        g_menu_de_track_tokyo_bullet_captions[0].x = -126;
+        g_menu_de_track_tokyo_bullet_captions[0].y = 77;
+        g_menu_de_track_tokyo_bullet_captions[0].font_index = 1;
+        g_menu_de_track_tokyo_bullet_captions[1].image_pixels = 0;
+        g_menu_de_track_tokyo_bullet_captions[1].image_x = -142;
+        g_menu_de_track_tokyo_bullet_captions[1].image_y = 77;
+        g_menu_de_track_tokyo_bullet_captions[1].image_width = 16;
+        g_menu_de_track_tokyo_bullet_captions[1].image_height = 16;
+        g_menu_de_track_tokyo_bullet_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_de_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
+        g_menu_de_track_tokyo_bullet_captions[1].x = -126;
+        g_menu_de_track_tokyo_bullet_captions[1].y = 77;
+        g_menu_de_track_tokyo_bullet_captions[1].font_index = 0;
+        g_menu_de_track_tokyo_bullet_captions[2].image_pixels = 0;
+        g_menu_de_track_tokyo_bullet_captions[2].image_x = -142;
+        g_menu_de_track_tokyo_bullet_captions[2].image_y = 77;
+        g_menu_de_track_tokyo_bullet_captions[2].image_width = 16;
+        g_menu_de_track_tokyo_bullet_captions[2].image_height = 16;
+        g_menu_de_track_tokyo_bullet_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_de_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
+        g_menu_de_track_tokyo_bullet_captions[2].x = -126;
+        g_menu_de_track_tokyo_bullet_captions[2].y = 77;
+        g_menu_de_track_tokyo_bullet_captions[2].font_index = 4;
+        g_menu_de_track_tokyo_bullet_captions[3].image_pixels = 0;
+        g_menu_de_track_tokyo_bullet_captions[3].image_x = -142;
+        g_menu_de_track_tokyo_bullet_captions[3].image_y = 77;
+        g_menu_de_track_tokyo_bullet_captions[3].image_width = 16;
+        g_menu_de_track_tokyo_bullet_captions[3].image_height = 16;
+        g_menu_de_track_tokyo_bullet_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_de_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
+        g_menu_de_track_tokyo_bullet_captions[3].x = -126;
+        g_menu_de_track_tokyo_bullet_captions[3].y = 77;
+        g_menu_de_track_tokyo_bullet_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_de_track_label_loaded_groups;
+    if ((initialized_groups & 128) == 0) {
+        g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
+        /* record 0 */
+        g_menu_de_best_times_track_captions[2].text = g_menu_track_display_names[0];
+        g_menu_de_best_times_track_captions[2].x = -18;
+        g_menu_de_best_times_track_captions[2].y = -67;
+        g_menu_de_best_times_track_captions[2].font_index = 3;
+        g_menu_de_best_times_track_captions[3].image_pixels = 0;
+        g_menu_de_best_times_track_captions[3].image_x = -34;
+        g_menu_de_best_times_track_captions[3].image_y = -67;
+        g_menu_de_best_times_track_captions[3].image_width = 16;
+        g_menu_de_best_times_track_captions[3].image_height = 16;
+        g_menu_de_best_times_track_captions[3].image_pitch = 128;
+        /* record 1 */
+        g_menu_de_best_times_track_captions[3].text = g_menu_track_display_names[0];
+        g_menu_de_best_times_track_captions[3].x = -18;
+        g_menu_de_best_times_track_captions[3].y = -67;
+        g_menu_de_best_times_track_captions[3].font_index = 2;
+        g_menu_de_best_times_track_captions[4].image_pixels = 0;
+        g_menu_de_best_times_track_captions[4].image_x = -34;
+        g_menu_de_best_times_track_captions[4].image_y = -67;
+        g_menu_de_best_times_track_captions[4].image_width = 16;
+        g_menu_de_best_times_track_captions[4].image_height = 16;
+        g_menu_de_best_times_track_captions[4].image_pitch = 128;
+        /* record 2 */
+        g_menu_de_best_times_track_captions[4].text = g_menu_track_display_names[1];
+        g_menu_de_best_times_track_captions[4].x = -18;
+        g_menu_de_best_times_track_captions[4].y = -67;
+        g_menu_de_best_times_track_captions[4].font_index = 3;
+        g_menu_de_best_times_track_captions[5].image_pixels = 0;
+        g_menu_de_best_times_track_captions[5].image_x = -34;
+        g_menu_de_best_times_track_captions[5].image_y = -67;
+        g_menu_de_best_times_track_captions[5].image_width = 16;
+        g_menu_de_best_times_track_captions[5].image_height = 16;
+        g_menu_de_best_times_track_captions[5].image_pitch = 128;
+        /* record 3 */
+        g_menu_de_best_times_track_captions[5].text = g_menu_track_display_names[1];
+        g_menu_de_best_times_track_captions[5].x = -18;
+        g_menu_de_best_times_track_captions[5].y = -67;
+        g_menu_de_best_times_track_captions[5].font_index = 2;
+        g_menu_de_best_times_track_captions[6].image_pixels = 0;
+        g_menu_de_best_times_track_captions[6].image_x = -34;
+        g_menu_de_best_times_track_captions[6].image_y = -67;
+        g_menu_de_best_times_track_captions[6].image_width = 16;
+        g_menu_de_best_times_track_captions[6].image_height = 16;
+        g_menu_de_best_times_track_captions[6].image_pitch = 128;
+        /* record 4 */
+        g_menu_de_best_times_track_captions[6].text = g_menu_track_display_names[2];
+        g_menu_de_best_times_track_captions[6].x = -18;
+        g_menu_de_best_times_track_captions[6].y = -67;
+        g_menu_de_best_times_track_captions[6].font_index = 3;
+        g_menu_de_best_times_track_captions[7].image_pixels = 0;
+        g_menu_de_best_times_track_captions[7].image_x = -34;
+        g_menu_de_best_times_track_captions[7].image_y = -67;
+        g_menu_de_best_times_track_captions[7].image_width = 16;
+        g_menu_de_best_times_track_captions[7].image_height = 16;
+        g_menu_de_best_times_track_captions[7].image_pitch = 128;
+        /* record 5 */
+        g_menu_de_best_times_track_captions[7].text = g_menu_track_display_names[2];
+        g_menu_de_best_times_track_captions[7].x = -18;
+        g_menu_de_best_times_track_captions[7].y = -67;
+        g_menu_de_best_times_track_captions[7].font_index = 2;
+        g_menu_de_best_times_track_captions[8].image_pixels = 0;
+        g_menu_de_best_times_track_captions[8].image_x = -34;
+        g_menu_de_best_times_track_captions[8].image_y = -67;
+        g_menu_de_best_times_track_captions[8].image_width = 16;
+        g_menu_de_best_times_track_captions[8].image_height = 16;
+        g_menu_de_best_times_track_captions[8].image_pitch = 128;
+        /* record 6 */
+        g_menu_de_best_times_track_captions[8].text = g_menu_track_display_names[3];
+        g_menu_de_best_times_track_captions[8].x = -18;
+        g_menu_de_best_times_track_captions[8].y = -67;
+        g_menu_de_best_times_track_captions[8].font_index = 3;
+        g_menu_de_best_times_track_captions[9].image_pixels = 0;
+        g_menu_de_best_times_track_captions[9].image_x = -34;
+        g_menu_de_best_times_track_captions[9].image_y = -67;
+        g_menu_de_best_times_track_captions[9].image_width = 16;
+        g_menu_de_best_times_track_captions[9].image_height = 16;
+        g_menu_de_best_times_track_captions[9].image_pitch = 128;
+        /* record 7 */
+        g_menu_de_best_times_track_captions[9].text = g_menu_track_display_names[3];
+        g_menu_de_best_times_track_captions[9].x = -18;
+        g_menu_de_best_times_track_captions[9].y = -67;
+        g_menu_de_best_times_track_captions[9].font_index = 2;
+        g_menu_de_best_times_track_captions[10].image_pixels = 0;
+        g_menu_de_best_times_track_captions[10].image_x = -34;
+        g_menu_de_best_times_track_captions[10].image_y = -67;
+        g_menu_de_best_times_track_captions[10].image_width = 16;
+        g_menu_de_best_times_track_captions[10].image_height = 16;
+        g_menu_de_best_times_track_captions[10].image_pitch = 128;
+        /* record 8 */
+        g_menu_de_best_times_track_captions[10].text = g_menu_track_display_names[4];
+        g_menu_de_best_times_track_captions[10].x = -18;
+        g_menu_de_best_times_track_captions[10].y = -67;
+        g_menu_de_best_times_track_captions[10].font_index = 3;
+        g_menu_de_best_times_track_captions[11].image_pixels = 0;
+        g_menu_de_best_times_track_captions[11].image_x = -34;
+        g_menu_de_best_times_track_captions[11].image_y = -67;
+        g_menu_de_best_times_track_captions[11].image_width = 16;
+        g_menu_de_best_times_track_captions[11].image_height = 16;
+        g_menu_de_best_times_track_captions[11].image_pitch = 128;
+        /* record 9 */
+        g_menu_de_best_times_track_captions[11].text = g_menu_track_display_names[4];
+        g_menu_de_best_times_track_captions[11].x = -18;
+        g_menu_de_best_times_track_captions[11].y = -67;
+        g_menu_de_best_times_track_captions[11].font_index = 2;
+        g_menu_de_best_times_track_captions[12].image_pixels = 0;
+        g_menu_de_best_times_track_captions[12].image_x = -34;
+        g_menu_de_best_times_track_captions[12].image_y = -67;
+        g_menu_de_best_times_track_captions[12].image_width = 16;
+        g_menu_de_best_times_track_captions[12].image_height = 16;
+        g_menu_de_best_times_track_captions[12].image_pitch = 128;
+        /* record 10 */
+        g_menu_de_best_times_track_captions[12].text = g_menu_track_display_names[5];
+        g_menu_de_best_times_track_captions[12].x = -18;
+        g_menu_de_best_times_track_captions[12].y = -67;
+        g_menu_de_best_times_track_captions[12].font_index = 3;
+        g_menu_de_best_times_track_captions[13].image_pixels = 0;
+        g_menu_de_best_times_track_captions[13].image_x = -34;
+        g_menu_de_best_times_track_captions[13].image_y = -67;
+        g_menu_de_best_times_track_captions[13].image_width = 16;
+        g_menu_de_best_times_track_captions[13].image_height = 16;
+        g_menu_de_best_times_track_captions[13].image_pitch = 128;
+        /* record 11 */
+        g_menu_de_best_times_track_captions[13].text = g_menu_track_display_names[5];
+        g_menu_de_best_times_track_captions[13].x = -18;
+        g_menu_de_best_times_track_captions[13].y = -67;
+        g_menu_de_best_times_track_captions[13].font_index = 2;
+        g_menu_de_best_times_track_captions[14].image_pixels = 0;
+        g_menu_de_best_times_track_captions[14].image_x = -34;
+        g_menu_de_best_times_track_captions[14].image_y = -67;
+        g_menu_de_best_times_track_captions[14].image_width = 16;
+        g_menu_de_best_times_track_captions[14].image_height = 16;
+        g_menu_de_best_times_track_captions[14].image_pitch = 128;
+        /* record 12 */
+        g_menu_de_best_times_track_captions[14].text = g_menu_track_display_names[6];
+        g_menu_de_best_times_track_captions[14].x = -18;
+        g_menu_de_best_times_track_captions[14].y = -67;
+        g_menu_de_best_times_track_captions[14].font_index = 3;
+        g_menu_de_best_times_track_captions[15].image_pixels = 0;
+        g_menu_de_best_times_track_captions[15].image_x = -34;
+        g_menu_de_best_times_track_captions[15].image_y = -67;
+        g_menu_de_best_times_track_captions[15].image_width = 16;
+        g_menu_de_best_times_track_captions[15].image_height = 16;
+        g_menu_de_best_times_track_captions[15].image_pitch = 128;
+        /* record 13 */
+        g_menu_de_best_times_track_captions[15].text = g_menu_track_display_names[6];
+        g_menu_de_best_times_track_captions[15].x = -18;
+        g_menu_de_best_times_track_captions[15].y = -67;
+        g_menu_de_best_times_track_captions[15].font_index = 2;
+    }
+
+    /* Track-label bank 2. */
+    initialized_groups = g_menu_it_track_label_loaded_groups;
+    if ((initialized_groups & 1) == 0) {
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
+        /* Store order measured against the original /G5 scheduling of this group. */
+        g_menu_it_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
+        g_menu_it_track_moosejaw_falls_captions[1].image_width = 16;
+        g_menu_it_track_moosejaw_falls_captions[0].y = -37;
+        g_menu_it_track_moosejaw_falls_captions[1].image_y = -37;
+        g_menu_it_track_moosejaw_falls_captions[1].image_pixels = 0;
+        g_menu_it_track_moosejaw_falls_captions[1].image_x = -142;
+        g_menu_it_track_moosejaw_falls_captions[1].image_pitch = 128;
+        g_menu_it_track_moosejaw_falls_captions[1].image_height = 16;
+        g_menu_it_track_moosejaw_falls_captions[0].font_index = 1;
+        g_menu_it_track_moosejaw_falls_captions[0].x = -126;
+        g_menu_it_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
+        g_menu_it_track_moosejaw_falls_captions[1].x = -126;
+        g_menu_it_track_moosejaw_falls_captions[1].y = -37;
+        g_menu_it_track_moosejaw_falls_captions[2].image_pixels = 0;
+        g_menu_it_track_moosejaw_falls_captions[2].image_x = -142;
+        g_menu_it_track_moosejaw_falls_captions[2].image_pitch = 128;
+        g_menu_it_track_moosejaw_falls_captions[2].image_y = -37;
+        g_menu_it_track_moosejaw_falls_captions[2].image_width = 16;
+        g_menu_it_track_moosejaw_falls_captions[2].image_height = 16;
+        g_menu_it_track_moosejaw_falls_captions[1].font_index = 0;
+        g_menu_it_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
+        g_menu_it_track_moosejaw_falls_captions[2].x = -126;
+        g_menu_it_track_moosejaw_falls_captions[2].y = -37;
+        g_menu_it_track_moosejaw_falls_captions[2].font_index = 4;
+        g_menu_it_track_moosejaw_falls_captions[3].image_pixels = 0;
+        g_menu_it_track_moosejaw_falls_captions[3].image_x = -142;
+        g_menu_it_track_moosejaw_falls_captions[3].image_y = -37;
+        g_menu_it_track_moosejaw_falls_captions[3].image_width = 16;
+        g_menu_it_track_moosejaw_falls_captions[3].image_height = 16;
+        g_menu_it_track_moosejaw_falls_captions[3].image_pitch = 128;
+        g_menu_it_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
+        g_menu_it_track_moosejaw_falls_captions[3].x = -126;
+        g_menu_it_track_moosejaw_falls_captions[3].font_index = 4;
+        g_menu_it_track_moosejaw_falls_captions[3].y = -37;
+    }
+    initialized_groups = g_menu_it_track_label_loaded_groups;
+    if ((initialized_groups & 2) == 0) {
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
+        /* record 0 */
+        g_menu_it_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
+        g_menu_it_track_gold_rush_captions[0].x = -126;
+        g_menu_it_track_gold_rush_captions[0].y = -18;
+        g_menu_it_track_gold_rush_captions[0].font_index = 1;
+        g_menu_it_track_gold_rush_captions[1].image_pixels = 0;
+        g_menu_it_track_gold_rush_captions[1].image_x = -142;
+        g_menu_it_track_gold_rush_captions[1].image_y = -18;
+        g_menu_it_track_gold_rush_captions[1].image_width = 16;
+        g_menu_it_track_gold_rush_captions[1].image_height = 16;
+        g_menu_it_track_gold_rush_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_it_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
+        g_menu_it_track_gold_rush_captions[1].x = -126;
+        g_menu_it_track_gold_rush_captions[1].y = -18;
+        g_menu_it_track_gold_rush_captions[1].font_index = 0;
+        g_menu_it_track_gold_rush_captions[2].image_pixels = 0;
+        g_menu_it_track_gold_rush_captions[2].image_x = -142;
+        g_menu_it_track_gold_rush_captions[2].image_y = -18;
+        g_menu_it_track_gold_rush_captions[2].image_width = 16;
+        g_menu_it_track_gold_rush_captions[2].image_height = 16;
+        g_menu_it_track_gold_rush_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_it_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
+        g_menu_it_track_gold_rush_captions[2].x = -126;
+        g_menu_it_track_gold_rush_captions[2].y = -18;
+        g_menu_it_track_gold_rush_captions[2].font_index = 4;
+        g_menu_it_track_gold_rush_captions[3].image_pixels = 0;
+        g_menu_it_track_gold_rush_captions[3].image_x = -142;
+        g_menu_it_track_gold_rush_captions[3].image_y = -18;
+        g_menu_it_track_gold_rush_captions[3].image_width = 16;
+        g_menu_it_track_gold_rush_captions[3].image_height = 16;
+        g_menu_it_track_gold_rush_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_it_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
+        g_menu_it_track_gold_rush_captions[3].x = -126;
+        g_menu_it_track_gold_rush_captions[3].y = -18;
+        g_menu_it_track_gold_rush_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_it_track_label_loaded_groups;
+    if ((initialized_groups & 4) == 0) {
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
+        /* record 0 */
+        g_menu_it_track_snake_island_captions[0].text = g_menu_track_display_names[2];
+        g_menu_it_track_snake_island_captions[0].x = -126;
+        g_menu_it_track_snake_island_captions[0].y = 1;
+        g_menu_it_track_snake_island_captions[0].font_index = 1;
+        g_menu_it_track_snake_island_captions[1].image_pixels = 0;
+        g_menu_it_track_snake_island_captions[1].image_x = -142;
+        g_menu_it_track_snake_island_captions[1].image_y = 1;
+        g_menu_it_track_snake_island_captions[1].image_width = 16;
+        g_menu_it_track_snake_island_captions[1].image_height = 16;
+        g_menu_it_track_snake_island_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_it_track_snake_island_captions[1].text = g_menu_track_display_names[2];
+        g_menu_it_track_snake_island_captions[1].x = -126;
+        g_menu_it_track_snake_island_captions[1].y = 1;
+        g_menu_it_track_snake_island_captions[1].font_index = 0;
+        g_menu_it_track_snake_island_captions[2].image_pixels = 0;
+        g_menu_it_track_snake_island_captions[2].image_x = -142;
+        g_menu_it_track_snake_island_captions[2].image_y = 1;
+        g_menu_it_track_snake_island_captions[2].image_width = 16;
+        g_menu_it_track_snake_island_captions[2].image_height = 16;
+        g_menu_it_track_snake_island_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_it_track_snake_island_captions[2].text = g_menu_track_display_names[2];
+        g_menu_it_track_snake_island_captions[2].x = -126;
+        g_menu_it_track_snake_island_captions[2].y = 1;
+        g_menu_it_track_snake_island_captions[2].font_index = 4;
+        g_menu_it_track_snake_island_captions[3].image_pixels = 0;
+        g_menu_it_track_snake_island_captions[3].image_x = -142;
+        g_menu_it_track_snake_island_captions[3].image_y = 1;
+        g_menu_it_track_snake_island_captions[3].image_width = 16;
+        g_menu_it_track_snake_island_captions[3].image_height = 16;
+        g_menu_it_track_snake_island_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_it_track_snake_island_captions[3].text = g_menu_track_display_names[2];
+        g_menu_it_track_snake_island_captions[3].x = -126;
+        g_menu_it_track_snake_island_captions[3].y = 1;
+        g_menu_it_track_snake_island_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_it_track_label_loaded_groups;
+    if ((initialized_groups & 8) == 0) {
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
+        /* record 0 */
+        g_menu_it_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
+        g_menu_it_track_lost_ruins_captions[0].x = -126;
+        g_menu_it_track_lost_ruins_captions[0].y = 20;
+        g_menu_it_track_lost_ruins_captions[0].font_index = 1;
+        g_menu_it_track_lost_ruins_captions[1].image_pixels = 0;
+        g_menu_it_track_lost_ruins_captions[1].image_x = -142;
+        g_menu_it_track_lost_ruins_captions[1].image_y = 20;
+        g_menu_it_track_lost_ruins_captions[1].image_width = 16;
+        g_menu_it_track_lost_ruins_captions[1].image_height = 16;
+        g_menu_it_track_lost_ruins_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_it_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
+        g_menu_it_track_lost_ruins_captions[1].x = -126;
+        g_menu_it_track_lost_ruins_captions[1].y = 20;
+        g_menu_it_track_lost_ruins_captions[1].font_index = 0;
+        g_menu_it_track_lost_ruins_captions[2].image_pixels = 0;
+        g_menu_it_track_lost_ruins_captions[2].image_x = -142;
+        g_menu_it_track_lost_ruins_captions[2].image_y = 20;
+        g_menu_it_track_lost_ruins_captions[2].image_width = 16;
+        g_menu_it_track_lost_ruins_captions[2].image_height = 16;
+        g_menu_it_track_lost_ruins_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_it_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
+        g_menu_it_track_lost_ruins_captions[2].x = -126;
+        g_menu_it_track_lost_ruins_captions[2].y = 20;
+        g_menu_it_track_lost_ruins_captions[2].font_index = 4;
+        g_menu_it_track_lost_ruins_captions[3].image_pixels = 0;
+        g_menu_it_track_lost_ruins_captions[3].image_x = -142;
+        g_menu_it_track_lost_ruins_captions[3].image_y = 20;
+        g_menu_it_track_lost_ruins_captions[3].image_width = 16;
+        g_menu_it_track_lost_ruins_captions[3].image_height = 16;
+        g_menu_it_track_lost_ruins_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_it_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
+        g_menu_it_track_lost_ruins_captions[3].x = -126;
+        g_menu_it_track_lost_ruins_captions[3].y = 20;
+        g_menu_it_track_lost_ruins_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_it_track_label_loaded_groups;
+    if ((initialized_groups & 16) == 0) {
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
+        /* record 0 */
+        g_menu_it_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
+        g_menu_it_track_yodel_peaks_captions[0].x = -126;
+        g_menu_it_track_yodel_peaks_captions[0].y = 39;
+        g_menu_it_track_yodel_peaks_captions[0].font_index = 1;
+        g_menu_it_track_yodel_peaks_captions[1].image_pixels = 0;
+        g_menu_it_track_yodel_peaks_captions[1].image_x = -142;
+        g_menu_it_track_yodel_peaks_captions[1].image_y = 39;
+        g_menu_it_track_yodel_peaks_captions[1].image_width = 16;
+        g_menu_it_track_yodel_peaks_captions[1].image_height = 16;
+        g_menu_it_track_yodel_peaks_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_it_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
+        g_menu_it_track_yodel_peaks_captions[1].x = -126;
+        g_menu_it_track_yodel_peaks_captions[1].y = 39;
+        g_menu_it_track_yodel_peaks_captions[1].font_index = 0;
+        g_menu_it_track_yodel_peaks_captions[2].image_pixels = 0;
+        g_menu_it_track_yodel_peaks_captions[2].image_x = -142;
+        g_menu_it_track_yodel_peaks_captions[2].image_y = 39;
+        g_menu_it_track_yodel_peaks_captions[2].image_width = 16;
+        g_menu_it_track_yodel_peaks_captions[2].image_height = 16;
+        g_menu_it_track_yodel_peaks_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_it_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
+        g_menu_it_track_yodel_peaks_captions[2].x = -126;
+        g_menu_it_track_yodel_peaks_captions[2].y = 39;
+        g_menu_it_track_yodel_peaks_captions[2].font_index = 4;
+        g_menu_it_track_yodel_peaks_captions[3].image_pixels = 0;
+        g_menu_it_track_yodel_peaks_captions[3].image_x = -142;
+        g_menu_it_track_yodel_peaks_captions[3].image_y = 39;
+        g_menu_it_track_yodel_peaks_captions[3].image_width = 16;
+        g_menu_it_track_yodel_peaks_captions[3].image_height = 16;
+        g_menu_it_track_yodel_peaks_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_it_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
+        g_menu_it_track_yodel_peaks_captions[3].x = -126;
+        g_menu_it_track_yodel_peaks_captions[3].y = 39;
+        g_menu_it_track_yodel_peaks_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_it_track_label_loaded_groups;
+    if ((initialized_groups & 32) == 0) {
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
+        g_menu_it_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
+        g_menu_it_track_cape_thor_captions[0].x = -126;
+        g_menu_it_track_cape_thor_captions[0].y = 58;
+        g_menu_it_track_cape_thor_captions[1].image_y = 58;
+        g_menu_it_track_cape_thor_captions[1].image_pixels = 0;
+        g_menu_it_track_cape_thor_captions[1].image_pitch = 128;
+        g_menu_it_track_cape_thor_captions[1].image_width = 16;
+        g_menu_it_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
+        g_menu_it_track_cape_thor_captions[1].x = -126;
+        g_menu_it_track_cape_thor_captions[1].image_height = 16;
+        g_menu_it_track_cape_thor_captions[1].image_x = -142;
+        g_menu_it_track_cape_thor_captions[0].font_index = 1;
+        g_menu_it_track_cape_thor_captions[1].y = 58;
+        g_menu_it_track_cape_thor_captions[2].image_height = 16;
+        g_menu_it_track_cape_thor_captions[2].image_pixels = 0;
+        g_menu_it_track_cape_thor_captions[2].image_x = -142;
+        g_menu_it_track_cape_thor_captions[2].image_y = 58;
+        g_menu_it_track_cape_thor_captions[2].image_width = 16;
+        g_menu_it_track_cape_thor_captions[1].font_index = 0;
+        g_menu_it_track_cape_thor_captions[2].image_pitch = 128;
+        g_menu_it_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
+        g_menu_it_track_cape_thor_captions[2].x = -126;
+        g_menu_it_track_cape_thor_captions[2].y = 58;
+        g_menu_it_track_cape_thor_captions[2].font_index = 4;
+        g_menu_it_track_cape_thor_captions[3].image_pixels = 0;
+        g_menu_it_track_cape_thor_captions[3].image_x = -142;
+        g_menu_it_track_cape_thor_captions[3].image_y = 58;
+        g_menu_it_track_cape_thor_captions[3].image_width = 16;
+        g_menu_it_track_cape_thor_captions[3].image_height = 16;
+        g_menu_it_track_cape_thor_captions[3].image_pitch = 128;
+        g_menu_it_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
+        g_menu_it_track_cape_thor_captions[3].x = -126;
+        g_menu_it_track_cape_thor_captions[3].y = 58;
+        g_menu_it_track_cape_thor_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_it_track_label_loaded_groups;
+    if ((initialized_groups & 64) == 0) {
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
+        /* record 0 */
+        g_menu_it_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
+        g_menu_it_track_tokyo_bullet_captions[0].x = -126;
+        g_menu_it_track_tokyo_bullet_captions[0].y = 77;
+        g_menu_it_track_tokyo_bullet_captions[0].font_index = 1;
+        g_menu_it_track_tokyo_bullet_captions[1].image_pixels = 0;
+        g_menu_it_track_tokyo_bullet_captions[1].image_x = -142;
+        g_menu_it_track_tokyo_bullet_captions[1].image_y = 77;
+        g_menu_it_track_tokyo_bullet_captions[1].image_width = 16;
+        g_menu_it_track_tokyo_bullet_captions[1].image_height = 16;
+        g_menu_it_track_tokyo_bullet_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_it_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
+        g_menu_it_track_tokyo_bullet_captions[1].x = -126;
+        g_menu_it_track_tokyo_bullet_captions[1].y = 77;
+        g_menu_it_track_tokyo_bullet_captions[1].font_index = 0;
+        g_menu_it_track_tokyo_bullet_captions[2].image_pixels = 0;
+        g_menu_it_track_tokyo_bullet_captions[2].image_x = -142;
+        g_menu_it_track_tokyo_bullet_captions[2].image_y = 77;
+        g_menu_it_track_tokyo_bullet_captions[2].image_width = 16;
+        g_menu_it_track_tokyo_bullet_captions[2].image_height = 16;
+        g_menu_it_track_tokyo_bullet_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_it_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
+        g_menu_it_track_tokyo_bullet_captions[2].x = -126;
+        g_menu_it_track_tokyo_bullet_captions[2].y = 77;
+        g_menu_it_track_tokyo_bullet_captions[2].font_index = 4;
+        g_menu_it_track_tokyo_bullet_captions[3].image_pixels = 0;
+        g_menu_it_track_tokyo_bullet_captions[3].image_x = -142;
+        g_menu_it_track_tokyo_bullet_captions[3].image_y = 77;
+        g_menu_it_track_tokyo_bullet_captions[3].image_width = 16;
+        g_menu_it_track_tokyo_bullet_captions[3].image_height = 16;
+        g_menu_it_track_tokyo_bullet_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_it_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
+        g_menu_it_track_tokyo_bullet_captions[3].x = -126;
+        g_menu_it_track_tokyo_bullet_captions[3].y = 77;
+        g_menu_it_track_tokyo_bullet_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_it_track_label_loaded_groups;
+    if ((initialized_groups & 128) == 0) {
+        g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
+        /* record 0 */
+        g_menu_it_best_times_track_captions[2].text = g_menu_track_display_names[7];
+        g_menu_it_best_times_track_captions[2].x = -40;
+        g_menu_it_best_times_track_captions[2].y = -67;
+        g_menu_it_best_times_track_captions[2].font_index = 3;
+        g_menu_it_best_times_track_captions[3].image_pixels = 0;
+        g_menu_it_best_times_track_captions[3].image_x = -56;
+        g_menu_it_best_times_track_captions[3].image_y = -67;
+        g_menu_it_best_times_track_captions[3].image_width = 16;
+        g_menu_it_best_times_track_captions[3].image_height = 16;
+        g_menu_it_best_times_track_captions[3].image_pitch = 128;
+        /* record 1 */
+        g_menu_it_best_times_track_captions[3].text = g_menu_track_display_names[7];
+        g_menu_it_best_times_track_captions[3].x = -40;
+        g_menu_it_best_times_track_captions[3].y = -67;
+        g_menu_it_best_times_track_captions[3].font_index = 2;
+        g_menu_it_best_times_track_captions[4].image_pixels = 0;
+        g_menu_it_best_times_track_captions[4].image_x = -56;
+        g_menu_it_best_times_track_captions[4].image_y = -67;
+        g_menu_it_best_times_track_captions[4].image_width = 16;
+        g_menu_it_best_times_track_captions[4].image_height = 16;
+        g_menu_it_best_times_track_captions[4].image_pitch = 128;
+        /* record 2 */
+        g_menu_it_best_times_track_captions[4].text = g_menu_track_display_names[1];
+        g_menu_it_best_times_track_captions[4].x = -40;
+        g_menu_it_best_times_track_captions[4].y = -67;
+        g_menu_it_best_times_track_captions[4].font_index = 3;
+        g_menu_it_best_times_track_captions[5].image_pixels = 0;
+        g_menu_it_best_times_track_captions[5].image_x = -56;
+        g_menu_it_best_times_track_captions[5].image_y = -67;
+        g_menu_it_best_times_track_captions[5].image_width = 16;
+        g_menu_it_best_times_track_captions[5].image_height = 16;
+        g_menu_it_best_times_track_captions[5].image_pitch = 128;
+        /* record 3 */
+        g_menu_it_best_times_track_captions[5].text = g_menu_track_display_names[1];
+        g_menu_it_best_times_track_captions[5].x = -40;
+        g_menu_it_best_times_track_captions[5].y = -67;
+        g_menu_it_best_times_track_captions[5].font_index = 2;
+        g_menu_it_best_times_track_captions[6].image_pixels = 0;
+        g_menu_it_best_times_track_captions[6].image_x = -56;
+        g_menu_it_best_times_track_captions[6].image_y = -67;
+        g_menu_it_best_times_track_captions[6].image_width = 16;
+        g_menu_it_best_times_track_captions[6].image_height = 16;
+        g_menu_it_best_times_track_captions[6].image_pitch = 128;
+        /* record 4 */
+        g_menu_it_best_times_track_captions[6].text = g_menu_track_display_names[2];
+        g_menu_it_best_times_track_captions[6].x = -40;
+        g_menu_it_best_times_track_captions[6].y = -67;
+        g_menu_it_best_times_track_captions[6].font_index = 3;
+        g_menu_it_best_times_track_captions[7].image_pixels = 0;
+        g_menu_it_best_times_track_captions[7].image_x = -56;
+        g_menu_it_best_times_track_captions[7].image_y = -67;
+        g_menu_it_best_times_track_captions[7].image_width = 16;
+        g_menu_it_best_times_track_captions[7].image_height = 16;
+        g_menu_it_best_times_track_captions[7].image_pitch = 128;
+        /* record 5 */
+        g_menu_it_best_times_track_captions[7].text = g_menu_track_display_names[2];
+        g_menu_it_best_times_track_captions[7].x = -40;
+        g_menu_it_best_times_track_captions[7].y = -67;
+        g_menu_it_best_times_track_captions[7].font_index = 2;
+        g_menu_it_best_times_track_captions[8].image_pixels = 0;
+        g_menu_it_best_times_track_captions[8].image_x = -56;
+        g_menu_it_best_times_track_captions[8].image_y = -67;
+        g_menu_it_best_times_track_captions[8].image_width = 16;
+        g_menu_it_best_times_track_captions[8].image_height = 16;
+        g_menu_it_best_times_track_captions[8].image_pitch = 128;
+        /* record 6 */
+        g_menu_it_best_times_track_captions[8].text = g_menu_track_display_names[3];
+        g_menu_it_best_times_track_captions[8].x = -40;
+        g_menu_it_best_times_track_captions[8].y = -67;
+        g_menu_it_best_times_track_captions[8].font_index = 3;
+        g_menu_it_best_times_track_captions[9].image_pixels = 0;
+        g_menu_it_best_times_track_captions[9].image_x = -56;
+        g_menu_it_best_times_track_captions[9].image_y = -67;
+        g_menu_it_best_times_track_captions[9].image_width = 16;
+        g_menu_it_best_times_track_captions[9].image_height = 16;
+        g_menu_it_best_times_track_captions[9].image_pitch = 128;
+        /* record 7 */
+        g_menu_it_best_times_track_captions[9].text = g_menu_track_display_names[3];
+        g_menu_it_best_times_track_captions[9].x = -40;
+        g_menu_it_best_times_track_captions[9].y = -67;
+        g_menu_it_best_times_track_captions[9].font_index = 2;
+        g_menu_it_best_times_track_captions[10].image_pixels = 0;
+        g_menu_it_best_times_track_captions[10].image_x = -56;
+        g_menu_it_best_times_track_captions[10].image_y = -67;
+        g_menu_it_best_times_track_captions[10].image_width = 16;
+        g_menu_it_best_times_track_captions[10].image_height = 16;
+        g_menu_it_best_times_track_captions[10].image_pitch = 128;
+        /* record 8 */
+        g_menu_it_best_times_track_captions[10].text = g_menu_track_display_names[4];
+        g_menu_it_best_times_track_captions[10].x = -40;
+        g_menu_it_best_times_track_captions[10].y = -67;
+        g_menu_it_best_times_track_captions[10].font_index = 3;
+        g_menu_it_best_times_track_captions[11].image_pixels = 0;
+        g_menu_it_best_times_track_captions[11].image_x = -56;
+        g_menu_it_best_times_track_captions[11].image_y = -67;
+        g_menu_it_best_times_track_captions[11].image_width = 16;
+        g_menu_it_best_times_track_captions[11].image_height = 16;
+        g_menu_it_best_times_track_captions[11].image_pitch = 128;
+        /* record 9 */
+        g_menu_it_best_times_track_captions[11].text = g_menu_track_display_names[4];
+        g_menu_it_best_times_track_captions[11].x = -40;
+        g_menu_it_best_times_track_captions[11].y = -67;
+        g_menu_it_best_times_track_captions[11].font_index = 2;
+        g_menu_it_best_times_track_captions[12].image_pixels = 0;
+        g_menu_it_best_times_track_captions[12].image_x = -56;
+        g_menu_it_best_times_track_captions[12].image_y = -67;
+        g_menu_it_best_times_track_captions[12].image_width = 16;
+        g_menu_it_best_times_track_captions[12].image_height = 16;
+        g_menu_it_best_times_track_captions[12].image_pitch = 128;
+        /* record 10 */
+        g_menu_it_best_times_track_captions[12].text = g_menu_track_display_names[5];
+        g_menu_it_best_times_track_captions[12].x = -40;
+        g_menu_it_best_times_track_captions[12].y = -67;
+        g_menu_it_best_times_track_captions[12].font_index = 3;
+        g_menu_it_best_times_track_captions[13].image_pixels = 0;
+        g_menu_it_best_times_track_captions[13].image_x = -56;
+        g_menu_it_best_times_track_captions[13].image_y = -67;
+        g_menu_it_best_times_track_captions[13].image_width = 16;
+        g_menu_it_best_times_track_captions[13].image_height = 16;
+        g_menu_it_best_times_track_captions[13].image_pitch = 128;
+        /* record 11 */
+        g_menu_it_best_times_track_captions[13].text = g_menu_track_display_names[5];
+        g_menu_it_best_times_track_captions[13].x = -40;
+        g_menu_it_best_times_track_captions[13].y = -67;
+        g_menu_it_best_times_track_captions[13].font_index = 2;
+        g_menu_it_best_times_track_captions[14].image_pixels = 0;
+        g_menu_it_best_times_track_captions[14].image_x = -56;
+        g_menu_it_best_times_track_captions[14].image_y = -67;
+        g_menu_it_best_times_track_captions[14].image_width = 16;
+        g_menu_it_best_times_track_captions[14].image_height = 16;
+        g_menu_it_best_times_track_captions[14].image_pitch = 128;
+        /* record 12 */
+        g_menu_it_best_times_track_captions[14].text = g_menu_track_display_names[6];
+        g_menu_it_best_times_track_captions[14].x = -40;
+        g_menu_it_best_times_track_captions[14].y = -67;
+        g_menu_it_best_times_track_captions[14].font_index = 3;
+        g_menu_it_best_times_track_captions[15].image_pixels = 0;
+        g_menu_it_best_times_track_captions[15].image_x = -56;
+        g_menu_it_best_times_track_captions[15].image_y = -67;
+        g_menu_it_best_times_track_captions[15].image_width = 16;
+        g_menu_it_best_times_track_captions[15].image_height = 16;
+        g_menu_it_best_times_track_captions[15].image_pitch = 128;
+        /* record 13 */
+        g_menu_it_best_times_track_captions[15].text = g_menu_track_display_names[6];
+        g_menu_it_best_times_track_captions[15].x = -40;
+        g_menu_it_best_times_track_captions[15].y = -67;
+        g_menu_it_best_times_track_captions[15].font_index = 2;
+    }
+
+    /* Track-label bank 3. */
+    initialized_groups = g_menu_es_track_label_loaded_groups;
+    if ((initialized_groups & 1) == 0) {
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
+        /* record 0 */
+        g_menu_es_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
+        g_menu_es_track_moosejaw_falls_captions[0].x = -126;
+        g_menu_es_track_moosejaw_falls_captions[0].y = -37;
+        g_menu_es_track_moosejaw_falls_captions[0].font_index = 1;
+        g_menu_es_track_moosejaw_falls_captions[1].image_pixels = 0;
+        g_menu_es_track_moosejaw_falls_captions[1].image_x = -142;
+        g_menu_es_track_moosejaw_falls_captions[1].image_y = -37;
+        g_menu_es_track_moosejaw_falls_captions[1].image_width = 16;
+        g_menu_es_track_moosejaw_falls_captions[1].image_height = 16;
+        g_menu_es_track_moosejaw_falls_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_es_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
+        g_menu_es_track_moosejaw_falls_captions[1].x = -126;
+        g_menu_es_track_moosejaw_falls_captions[1].y = -37;
+        g_menu_es_track_moosejaw_falls_captions[1].font_index = 0;
+        g_menu_es_track_moosejaw_falls_captions[2].image_pixels = 0;
+        g_menu_es_track_moosejaw_falls_captions[2].image_x = -142;
+        g_menu_es_track_moosejaw_falls_captions[2].image_y = -37;
+        g_menu_es_track_moosejaw_falls_captions[2].image_width = 16;
+        g_menu_es_track_moosejaw_falls_captions[2].image_height = 16;
+        g_menu_es_track_moosejaw_falls_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_es_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
+        g_menu_es_track_moosejaw_falls_captions[2].x = -126;
+        g_menu_es_track_moosejaw_falls_captions[2].y = -37;
+        g_menu_es_track_moosejaw_falls_captions[2].font_index = 4;
+        g_menu_es_track_moosejaw_falls_captions[3].image_pixels = 0;
+        g_menu_es_track_moosejaw_falls_captions[3].image_x = -142;
+        g_menu_es_track_moosejaw_falls_captions[3].image_y = -37;
+        g_menu_es_track_moosejaw_falls_captions[3].image_width = 16;
+        g_menu_es_track_moosejaw_falls_captions[3].image_height = 16;
+        g_menu_es_track_moosejaw_falls_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_es_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
+        g_menu_es_track_moosejaw_falls_captions[3].x = -126;
+        g_menu_es_track_moosejaw_falls_captions[3].y = -37;
+        g_menu_es_track_moosejaw_falls_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_es_track_label_loaded_groups;
+    if ((initialized_groups & 2) == 0) {
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
+        g_menu_es_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
+        g_menu_es_track_gold_rush_captions[0].x = -126;
+        g_menu_es_track_gold_rush_captions[0].font_index = 1;
+        g_menu_es_track_gold_rush_captions[1].image_width = 16;
+        g_menu_es_track_gold_rush_captions[0].y = -18;
+        g_menu_es_track_gold_rush_captions[1].image_pixels = 0;
+        g_menu_es_track_gold_rush_captions[1].image_x = -142;
+        g_menu_es_track_gold_rush_captions[1].image_y = -18;
+        g_menu_es_track_gold_rush_captions[1].y = -18;
+        g_menu_es_track_gold_rush_captions[1].image_pitch = 128;
+        g_menu_es_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
+        g_menu_es_track_gold_rush_captions[1].x = -126;
+        g_menu_es_track_gold_rush_captions[1].image_height = 16;
+        g_menu_es_track_gold_rush_captions[1].font_index = 0;
+        g_menu_es_track_gold_rush_captions[2].image_pixels = 0;
+        g_menu_es_track_gold_rush_captions[2].image_x = -142;
+        g_menu_es_track_gold_rush_captions[2].image_width = 16;
+        g_menu_es_track_gold_rush_captions[2].y = -18;
+        g_menu_es_track_gold_rush_captions[2].image_height = 16;
+        g_menu_es_track_gold_rush_captions[2].image_y = -18;
+        g_menu_es_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
+        g_menu_es_track_gold_rush_captions[2].image_pitch = 128;
+        g_menu_es_track_gold_rush_captions[2].x = -126;
+        g_menu_es_track_gold_rush_captions[3].y = -18;
+        g_menu_es_track_gold_rush_captions[3].image_x = -142;
+        g_menu_es_track_gold_rush_captions[3].image_pixels = 0;
+        g_menu_es_track_gold_rush_captions[3].image_y = -18;
+        g_menu_es_track_gold_rush_captions[3].image_height = 16;
+        g_menu_es_track_gold_rush_captions[2].font_index = 4;
+        g_menu_es_track_gold_rush_captions[3].image_pitch = 128;
+        g_menu_es_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
+        g_menu_es_track_gold_rush_captions[3].x = -126;
+        g_menu_es_track_gold_rush_captions[3].image_width = 16;
+        g_menu_es_track_gold_rush_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_es_track_label_loaded_groups;
+    if ((initialized_groups & 4) == 0) {
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
+        /* record 0 */
+        g_menu_es_track_snake_island_captions[0].text = g_menu_track_display_names[2];
+        g_menu_es_track_snake_island_captions[0].x = -126;
+        g_menu_es_track_snake_island_captions[0].y = 1;
+        g_menu_es_track_snake_island_captions[0].font_index = 1;
+        g_menu_es_track_snake_island_captions[1].image_pixels = 0;
+        g_menu_es_track_snake_island_captions[1].image_x = -142;
+        g_menu_es_track_snake_island_captions[1].image_y = 1;
+        g_menu_es_track_snake_island_captions[1].image_width = 16;
+        g_menu_es_track_snake_island_captions[1].image_height = 16;
+        g_menu_es_track_snake_island_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_es_track_snake_island_captions[1].text = g_menu_track_display_names[2];
+        g_menu_es_track_snake_island_captions[1].x = -126;
+        g_menu_es_track_snake_island_captions[1].y = 1;
+        g_menu_es_track_snake_island_captions[1].font_index = 0;
+        g_menu_es_track_snake_island_captions[2].image_pixels = 0;
+        g_menu_es_track_snake_island_captions[2].image_x = -142;
+        g_menu_es_track_snake_island_captions[2].image_y = 1;
+        g_menu_es_track_snake_island_captions[2].image_width = 16;
+        g_menu_es_track_snake_island_captions[2].image_height = 16;
+        g_menu_es_track_snake_island_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_es_track_snake_island_captions[2].text = g_menu_track_display_names[2];
+        g_menu_es_track_snake_island_captions[2].x = -126;
+        g_menu_es_track_snake_island_captions[2].y = 1;
+        g_menu_es_track_snake_island_captions[2].font_index = 4;
+        g_menu_es_track_snake_island_captions[3].image_pixels = 0;
+        g_menu_es_track_snake_island_captions[3].image_x = -142;
+        g_menu_es_track_snake_island_captions[3].image_y = 1;
+        g_menu_es_track_snake_island_captions[3].image_width = 16;
+        g_menu_es_track_snake_island_captions[3].image_height = 16;
+        g_menu_es_track_snake_island_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_es_track_snake_island_captions[3].text = g_menu_track_display_names[2];
+        g_menu_es_track_snake_island_captions[3].x = -126;
+        g_menu_es_track_snake_island_captions[3].y = 1;
+        g_menu_es_track_snake_island_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_es_track_label_loaded_groups;
+    if ((initialized_groups & 8) == 0) {
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
+        /* record 0 */
+        g_menu_es_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
+        g_menu_es_track_lost_ruins_captions[0].x = -126;
+        g_menu_es_track_lost_ruins_captions[0].y = 20;
+        g_menu_es_track_lost_ruins_captions[0].font_index = 1;
+        g_menu_es_track_lost_ruins_captions[1].image_pixels = 0;
+        g_menu_es_track_lost_ruins_captions[1].image_x = -142;
+        g_menu_es_track_lost_ruins_captions[1].image_y = 20;
+        g_menu_es_track_lost_ruins_captions[1].image_width = 16;
+        g_menu_es_track_lost_ruins_captions[1].image_height = 16;
+        g_menu_es_track_lost_ruins_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_es_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
+        g_menu_es_track_lost_ruins_captions[1].x = -126;
+        g_menu_es_track_lost_ruins_captions[1].y = 20;
+        g_menu_es_track_lost_ruins_captions[1].font_index = 0;
+        g_menu_es_track_lost_ruins_captions[2].image_pixels = 0;
+        g_menu_es_track_lost_ruins_captions[2].image_x = -142;
+        g_menu_es_track_lost_ruins_captions[2].image_y = 20;
+        g_menu_es_track_lost_ruins_captions[2].image_width = 16;
+        g_menu_es_track_lost_ruins_captions[2].image_height = 16;
+        g_menu_es_track_lost_ruins_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_es_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
+        g_menu_es_track_lost_ruins_captions[2].x = -126;
+        g_menu_es_track_lost_ruins_captions[2].y = 20;
+        g_menu_es_track_lost_ruins_captions[2].font_index = 4;
+        g_menu_es_track_lost_ruins_captions[3].image_pixels = 0;
+        g_menu_es_track_lost_ruins_captions[3].image_x = -142;
+        g_menu_es_track_lost_ruins_captions[3].image_y = 20;
+        g_menu_es_track_lost_ruins_captions[3].image_width = 16;
+        g_menu_es_track_lost_ruins_captions[3].image_height = 16;
+        g_menu_es_track_lost_ruins_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_es_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
+        g_menu_es_track_lost_ruins_captions[3].x = -126;
+        g_menu_es_track_lost_ruins_captions[3].y = 20;
+        g_menu_es_track_lost_ruins_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_es_track_label_loaded_groups;
+    if ((initialized_groups & 16) == 0) {
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
+        /* record 0 */
+        g_menu_es_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
+        g_menu_es_track_yodel_peaks_captions[0].x = -126;
+        g_menu_es_track_yodel_peaks_captions[0].y = 39;
+        g_menu_es_track_yodel_peaks_captions[0].font_index = 1;
+        g_menu_es_track_yodel_peaks_captions[1].image_pixels = 0;
+        g_menu_es_track_yodel_peaks_captions[1].image_x = -142;
+        g_menu_es_track_yodel_peaks_captions[1].image_y = 39;
+        g_menu_es_track_yodel_peaks_captions[1].image_width = 16;
+        g_menu_es_track_yodel_peaks_captions[1].image_height = 16;
+        g_menu_es_track_yodel_peaks_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_es_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
+        g_menu_es_track_yodel_peaks_captions[1].x = -126;
+        g_menu_es_track_yodel_peaks_captions[1].y = 39;
+        g_menu_es_track_yodel_peaks_captions[1].font_index = 0;
+        g_menu_es_track_yodel_peaks_captions[2].image_pixels = 0;
+        g_menu_es_track_yodel_peaks_captions[2].image_x = -142;
+        g_menu_es_track_yodel_peaks_captions[2].image_y = 39;
+        g_menu_es_track_yodel_peaks_captions[2].image_width = 16;
+        g_menu_es_track_yodel_peaks_captions[2].image_height = 16;
+        g_menu_es_track_yodel_peaks_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_es_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
+        g_menu_es_track_yodel_peaks_captions[2].x = -126;
+        g_menu_es_track_yodel_peaks_captions[2].y = 39;
+        g_menu_es_track_yodel_peaks_captions[2].font_index = 4;
+        g_menu_es_track_yodel_peaks_captions[3].image_pixels = 0;
+        g_menu_es_track_yodel_peaks_captions[3].image_x = -142;
+        g_menu_es_track_yodel_peaks_captions[3].image_y = 39;
+        g_menu_es_track_yodel_peaks_captions[3].image_width = 16;
+        g_menu_es_track_yodel_peaks_captions[3].image_height = 16;
+        g_menu_es_track_yodel_peaks_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_es_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
+        g_menu_es_track_yodel_peaks_captions[3].x = -126;
+        g_menu_es_track_yodel_peaks_captions[3].y = 39;
+        g_menu_es_track_yodel_peaks_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_es_track_label_loaded_groups;
+    if ((initialized_groups & 32) == 0) {
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
+        /* record 0 */
+        g_menu_es_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
+        g_menu_es_track_cape_thor_captions[0].x = -126;
+        g_menu_es_track_cape_thor_captions[0].y = 58;
+        g_menu_es_track_cape_thor_captions[0].font_index = 1;
+        g_menu_es_track_cape_thor_captions[1].image_pixels = 0;
+        g_menu_es_track_cape_thor_captions[1].image_x = -142;
+        g_menu_es_track_cape_thor_captions[1].image_y = 58;
+        g_menu_es_track_cape_thor_captions[1].image_width = 16;
+        g_menu_es_track_cape_thor_captions[1].image_height = 16;
+        g_menu_es_track_cape_thor_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_es_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
+        g_menu_es_track_cape_thor_captions[1].x = -126;
+        g_menu_es_track_cape_thor_captions[1].y = 58;
+        g_menu_es_track_cape_thor_captions[1].font_index = 0;
+        g_menu_es_track_cape_thor_captions[2].image_pixels = 0;
+        g_menu_es_track_cape_thor_captions[2].image_x = -142;
+        g_menu_es_track_cape_thor_captions[2].image_y = 58;
+        g_menu_es_track_cape_thor_captions[2].image_width = 16;
+        g_menu_es_track_cape_thor_captions[2].image_height = 16;
+        g_menu_es_track_cape_thor_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_es_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
+        g_menu_es_track_cape_thor_captions[2].x = -126;
+        g_menu_es_track_cape_thor_captions[2].y = 58;
+        g_menu_es_track_cape_thor_captions[2].font_index = 4;
+        g_menu_es_track_cape_thor_captions[3].image_pixels = 0;
+        g_menu_es_track_cape_thor_captions[3].image_x = -142;
+        g_menu_es_track_cape_thor_captions[3].image_y = 58;
+        g_menu_es_track_cape_thor_captions[3].image_width = 16;
+        g_menu_es_track_cape_thor_captions[3].image_height = 16;
+        g_menu_es_track_cape_thor_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_es_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
+        g_menu_es_track_cape_thor_captions[3].x = -126;
+        g_menu_es_track_cape_thor_captions[3].y = 58;
+        g_menu_es_track_cape_thor_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_es_track_label_loaded_groups;
+    if ((initialized_groups & 64) == 0) {
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
+        g_menu_es_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
+        g_menu_es_track_tokyo_bullet_captions[0].x = -126;
+        g_menu_es_track_tokyo_bullet_captions[0].y = 77;
+        g_menu_es_track_tokyo_bullet_captions[1].x = -126;
+        g_menu_es_track_tokyo_bullet_captions[1].image_y = 77;
+        g_menu_es_track_tokyo_bullet_captions[1].image_width = 16;
+        g_menu_es_track_tokyo_bullet_captions[1].image_pitch = 128;
+        g_menu_es_track_tokyo_bullet_captions[1].image_pixels = 0;
+        g_menu_es_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
+        g_menu_es_track_tokyo_bullet_captions[0].font_index = 1;
+        g_menu_es_track_tokyo_bullet_captions[1].image_height = 16;
+        g_menu_es_track_tokyo_bullet_captions[1].image_x = -142;
+        g_menu_es_track_tokyo_bullet_captions[1].y = 77;
+        g_menu_es_track_tokyo_bullet_captions[1].font_index = 0;
+        g_menu_es_track_tokyo_bullet_captions[2].image_pixels = 0;
+        g_menu_es_track_tokyo_bullet_captions[2].image_x = -142;
+        g_menu_es_track_tokyo_bullet_captions[2].image_y = 77;
+        g_menu_es_track_tokyo_bullet_captions[2].image_width = 16;
+        g_menu_es_track_tokyo_bullet_captions[2].image_height = 16;
+        g_menu_es_track_tokyo_bullet_captions[2].image_pitch = 128;
+        g_menu_es_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
+        g_menu_es_track_tokyo_bullet_captions[2].x = -126;
+        g_menu_es_track_tokyo_bullet_captions[2].y = 77;
+        g_menu_es_track_tokyo_bullet_captions[2].font_index = 4;
+        g_menu_es_track_tokyo_bullet_captions[3].image_pixels = 0;
+        g_menu_es_track_tokyo_bullet_captions[3].image_x = -142;
+        g_menu_es_track_tokyo_bullet_captions[3].image_y = 77;
+        g_menu_es_track_tokyo_bullet_captions[3].image_width = 16;
+        g_menu_es_track_tokyo_bullet_captions[3].image_height = 16;
+        g_menu_es_track_tokyo_bullet_captions[3].image_pitch = 128;
+        g_menu_es_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
+        g_menu_es_track_tokyo_bullet_captions[3].x = -126;
+        g_menu_es_track_tokyo_bullet_captions[3].y = 77;
+        g_menu_es_track_tokyo_bullet_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_es_track_label_loaded_groups;
+    if ((initialized_groups & 128) == 0) {
+        g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
+        /* record 0 */
+        g_menu_es_best_times_track_captions[2].text = g_menu_track_display_names[0];
+        g_menu_es_best_times_track_captions[2].x = -26;
+        g_menu_es_best_times_track_captions[2].y = -67;
+        g_menu_es_best_times_track_captions[2].font_index = 3;
+        g_menu_es_best_times_track_captions[3].image_pixels = 0;
+        g_menu_es_best_times_track_captions[3].image_x = -42;
+        g_menu_es_best_times_track_captions[3].image_y = -67;
+        g_menu_es_best_times_track_captions[3].image_width = 16;
+        g_menu_es_best_times_track_captions[3].image_height = 16;
+        g_menu_es_best_times_track_captions[3].image_pitch = 128;
+        /* record 1 */
+        g_menu_es_best_times_track_captions[3].text = g_menu_track_display_names[0];
+        g_menu_es_best_times_track_captions[3].x = -26;
+        g_menu_es_best_times_track_captions[3].y = -67;
+        g_menu_es_best_times_track_captions[3].font_index = 2;
+        g_menu_es_best_times_track_captions[4].image_pixels = 0;
+        g_menu_es_best_times_track_captions[4].image_x = -42;
+        g_menu_es_best_times_track_captions[4].image_y = -67;
+        g_menu_es_best_times_track_captions[4].image_width = 16;
+        g_menu_es_best_times_track_captions[4].image_height = 16;
+        g_menu_es_best_times_track_captions[4].image_pitch = 128;
+        /* record 2 */
+        g_menu_es_best_times_track_captions[4].text = g_menu_track_display_names[1];
+        g_menu_es_best_times_track_captions[4].x = -26;
+        g_menu_es_best_times_track_captions[4].y = -67;
+        g_menu_es_best_times_track_captions[4].font_index = 3;
+        g_menu_es_best_times_track_captions[5].image_pixels = 0;
+        g_menu_es_best_times_track_captions[5].image_x = -42;
+        g_menu_es_best_times_track_captions[5].image_y = -67;
+        g_menu_es_best_times_track_captions[5].image_width = 16;
+        g_menu_es_best_times_track_captions[5].image_height = 16;
+        g_menu_es_best_times_track_captions[5].image_pitch = 128;
+        /* record 3 */
+        g_menu_es_best_times_track_captions[5].text = g_menu_track_display_names[1];
+        g_menu_es_best_times_track_captions[5].x = -26;
+        g_menu_es_best_times_track_captions[5].y = -67;
+        g_menu_es_best_times_track_captions[5].font_index = 2;
+        g_menu_es_best_times_track_captions[6].image_pixels = 0;
+        g_menu_es_best_times_track_captions[6].image_x = -42;
+        g_menu_es_best_times_track_captions[6].image_y = -67;
+        g_menu_es_best_times_track_captions[6].image_width = 16;
+        g_menu_es_best_times_track_captions[6].image_height = 16;
+        g_menu_es_best_times_track_captions[6].image_pitch = 128;
+        /* record 4 */
+        g_menu_es_best_times_track_captions[6].text = g_menu_track_display_names[2];
+        g_menu_es_best_times_track_captions[6].x = -26;
+        g_menu_es_best_times_track_captions[6].y = -67;
+        g_menu_es_best_times_track_captions[6].font_index = 3;
+        g_menu_es_best_times_track_captions[7].image_pixels = 0;
+        g_menu_es_best_times_track_captions[7].image_x = -42;
+        g_menu_es_best_times_track_captions[7].image_y = -67;
+        g_menu_es_best_times_track_captions[7].image_width = 16;
+        g_menu_es_best_times_track_captions[7].image_height = 16;
+        g_menu_es_best_times_track_captions[7].image_pitch = 128;
+        /* record 5 */
+        g_menu_es_best_times_track_captions[7].text = g_menu_track_display_names[2];
+        g_menu_es_best_times_track_captions[7].x = -26;
+        g_menu_es_best_times_track_captions[7].y = -67;
+        g_menu_es_best_times_track_captions[7].font_index = 2;
+        g_menu_es_best_times_track_captions[8].image_pixels = 0;
+        g_menu_es_best_times_track_captions[8].image_x = -42;
+        g_menu_es_best_times_track_captions[8].image_y = -67;
+        g_menu_es_best_times_track_captions[8].image_width = 16;
+        g_menu_es_best_times_track_captions[8].image_height = 16;
+        g_menu_es_best_times_track_captions[8].image_pitch = 128;
+        /* record 6 */
+        g_menu_es_best_times_track_captions[8].text = g_menu_track_display_names[3];
+        g_menu_es_best_times_track_captions[8].x = -26;
+        g_menu_es_best_times_track_captions[8].y = -67;
+        g_menu_es_best_times_track_captions[8].font_index = 3;
+        g_menu_es_best_times_track_captions[9].image_pixels = 0;
+        g_menu_es_best_times_track_captions[9].image_x = -42;
+        g_menu_es_best_times_track_captions[9].image_y = -67;
+        g_menu_es_best_times_track_captions[9].image_width = 16;
+        g_menu_es_best_times_track_captions[9].image_height = 16;
+        g_menu_es_best_times_track_captions[9].image_pitch = 128;
+        /* record 7 */
+        g_menu_es_best_times_track_captions[9].text = g_menu_track_display_names[3];
+        g_menu_es_best_times_track_captions[9].x = -26;
+        g_menu_es_best_times_track_captions[9].y = -67;
+        g_menu_es_best_times_track_captions[9].font_index = 2;
+        g_menu_es_best_times_track_captions[10].image_pixels = 0;
+        g_menu_es_best_times_track_captions[10].image_x = -42;
+        g_menu_es_best_times_track_captions[10].image_y = -67;
+        g_menu_es_best_times_track_captions[10].image_width = 16;
+        g_menu_es_best_times_track_captions[10].image_height = 16;
+        g_menu_es_best_times_track_captions[10].image_pitch = 128;
+        /* record 8 */
+        g_menu_es_best_times_track_captions[10].text = g_menu_track_display_names[4];
+        g_menu_es_best_times_track_captions[10].x = -26;
+        g_menu_es_best_times_track_captions[10].y = -67;
+        g_menu_es_best_times_track_captions[10].font_index = 3;
+        g_menu_es_best_times_track_captions[11].image_pixels = 0;
+        g_menu_es_best_times_track_captions[11].image_x = -42;
+        g_menu_es_best_times_track_captions[11].image_y = -67;
+        g_menu_es_best_times_track_captions[11].image_width = 16;
+        g_menu_es_best_times_track_captions[11].image_height = 16;
+        g_menu_es_best_times_track_captions[11].image_pitch = 128;
+        /* record 9 */
+        g_menu_es_best_times_track_captions[11].text = g_menu_track_display_names[4];
+        g_menu_es_best_times_track_captions[11].x = -26;
+        g_menu_es_best_times_track_captions[11].y = -67;
+        g_menu_es_best_times_track_captions[11].font_index = 2;
+        g_menu_es_best_times_track_captions[12].image_pixels = 0;
+        g_menu_es_best_times_track_captions[12].image_x = -42;
+        g_menu_es_best_times_track_captions[12].image_y = -67;
+        g_menu_es_best_times_track_captions[12].image_width = 16;
+        g_menu_es_best_times_track_captions[12].image_height = 16;
+        g_menu_es_best_times_track_captions[12].image_pitch = 128;
+        /* record 10 */
+        g_menu_es_best_times_track_captions[12].text = g_menu_track_display_names[5];
+        g_menu_es_best_times_track_captions[12].x = -26;
+        g_menu_es_best_times_track_captions[12].y = -67;
+        g_menu_es_best_times_track_captions[12].font_index = 3;
+        g_menu_es_best_times_track_captions[13].image_pixels = 0;
+        g_menu_es_best_times_track_captions[13].image_x = -42;
+        g_menu_es_best_times_track_captions[13].image_y = -67;
+        g_menu_es_best_times_track_captions[13].image_width = 16;
+        g_menu_es_best_times_track_captions[13].image_height = 16;
+        g_menu_es_best_times_track_captions[13].image_pitch = 128;
+        /* record 11 */
+        g_menu_es_best_times_track_captions[13].text = g_menu_track_display_names[5];
+        g_menu_es_best_times_track_captions[13].x = -26;
+        g_menu_es_best_times_track_captions[13].y = -67;
+        g_menu_es_best_times_track_captions[13].font_index = 2;
+        g_menu_es_best_times_track_captions[14].image_pixels = 0;
+        g_menu_es_best_times_track_captions[14].image_x = -42;
+        g_menu_es_best_times_track_captions[14].image_y = -67;
+        g_menu_es_best_times_track_captions[14].image_width = 16;
+        g_menu_es_best_times_track_captions[14].image_height = 16;
+        g_menu_es_best_times_track_captions[14].image_pitch = 128;
+        /* record 12 */
+        g_menu_es_best_times_track_captions[14].text = g_menu_track_display_names[6];
+        g_menu_es_best_times_track_captions[14].x = -26;
+        g_menu_es_best_times_track_captions[14].y = -67;
+        g_menu_es_best_times_track_captions[14].font_index = 3;
+        g_menu_es_best_times_track_captions[15].image_pixels = 0;
+        g_menu_es_best_times_track_captions[15].image_x = -42;
+        g_menu_es_best_times_track_captions[15].image_y = -67;
+        g_menu_es_best_times_track_captions[15].image_width = 16;
+        g_menu_es_best_times_track_captions[15].image_height = 16;
+        g_menu_es_best_times_track_captions[15].image_pitch = 128;
+        /* record 13 */
+        g_menu_es_best_times_track_captions[15].text = g_menu_track_display_names[6];
+        g_menu_es_best_times_track_captions[15].x = -26;
+        g_menu_es_best_times_track_captions[15].y = -67;
+        g_menu_es_best_times_track_captions[15].font_index = 2;
+    }
+
+    /* Track-label bank 4. */
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
+    if ((initialized_groups & 1) == 0) {
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
+        /* record 0 */
+        g_menu_sv_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
+        g_menu_sv_track_moosejaw_falls_captions[0].x = -126;
+        g_menu_sv_track_moosejaw_falls_captions[0].y = -37;
+        g_menu_sv_track_moosejaw_falls_captions[0].font_index = 1;
+        g_menu_sv_track_moosejaw_falls_captions[1].image_pixels = 0;
+        g_menu_sv_track_moosejaw_falls_captions[1].image_x = -142;
+        g_menu_sv_track_moosejaw_falls_captions[1].image_y = -37;
+        g_menu_sv_track_moosejaw_falls_captions[1].image_width = 16;
+        g_menu_sv_track_moosejaw_falls_captions[1].image_height = 16;
+        g_menu_sv_track_moosejaw_falls_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_sv_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
+        g_menu_sv_track_moosejaw_falls_captions[1].x = -126;
+        g_menu_sv_track_moosejaw_falls_captions[1].y = -37;
+        g_menu_sv_track_moosejaw_falls_captions[1].font_index = 0;
+        g_menu_sv_track_moosejaw_falls_captions[2].image_pixels = 0;
+        g_menu_sv_track_moosejaw_falls_captions[2].image_x = -142;
+        g_menu_sv_track_moosejaw_falls_captions[2].image_y = -37;
+        g_menu_sv_track_moosejaw_falls_captions[2].image_width = 16;
+        g_menu_sv_track_moosejaw_falls_captions[2].image_height = 16;
+        g_menu_sv_track_moosejaw_falls_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_sv_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
+        g_menu_sv_track_moosejaw_falls_captions[2].x = -126;
+        g_menu_sv_track_moosejaw_falls_captions[2].y = -37;
+        g_menu_sv_track_moosejaw_falls_captions[2].font_index = 4;
+        g_menu_sv_track_moosejaw_falls_captions[3].image_pixels = 0;
+        g_menu_sv_track_moosejaw_falls_captions[3].image_x = -142;
+        g_menu_sv_track_moosejaw_falls_captions[3].image_y = -37;
+        g_menu_sv_track_moosejaw_falls_captions[3].image_width = 16;
+        g_menu_sv_track_moosejaw_falls_captions[3].image_height = 16;
+        g_menu_sv_track_moosejaw_falls_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_sv_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
+        g_menu_sv_track_moosejaw_falls_captions[3].x = -126;
+        g_menu_sv_track_moosejaw_falls_captions[3].y = -37;
+        g_menu_sv_track_moosejaw_falls_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
+    if ((initialized_groups & 2) == 0) {
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
+        /* record 0 */
+        g_menu_sv_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
+        g_menu_sv_track_gold_rush_captions[0].x = -126;
+        g_menu_sv_track_gold_rush_captions[0].y = -18;
+        g_menu_sv_track_gold_rush_captions[0].font_index = 1;
+        g_menu_sv_track_gold_rush_captions[1].image_pixels = 0;
+        g_menu_sv_track_gold_rush_captions[1].image_x = -142;
+        g_menu_sv_track_gold_rush_captions[1].image_y = -18;
+        g_menu_sv_track_gold_rush_captions[1].image_width = 16;
+        g_menu_sv_track_gold_rush_captions[1].image_height = 16;
+        g_menu_sv_track_gold_rush_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_sv_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
+        g_menu_sv_track_gold_rush_captions[1].x = -126;
+        g_menu_sv_track_gold_rush_captions[1].y = -18;
+        g_menu_sv_track_gold_rush_captions[1].font_index = 0;
+        g_menu_sv_track_gold_rush_captions[2].image_pixels = 0;
+        g_menu_sv_track_gold_rush_captions[2].image_x = -142;
+        g_menu_sv_track_gold_rush_captions[2].image_y = -18;
+        g_menu_sv_track_gold_rush_captions[2].image_width = 16;
+        g_menu_sv_track_gold_rush_captions[2].image_height = 16;
+        g_menu_sv_track_gold_rush_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_sv_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
+        g_menu_sv_track_gold_rush_captions[2].x = -126;
+        g_menu_sv_track_gold_rush_captions[2].y = -18;
+        g_menu_sv_track_gold_rush_captions[2].font_index = 4;
+        g_menu_sv_track_gold_rush_captions[3].image_pixels = 0;
+        g_menu_sv_track_gold_rush_captions[3].image_x = -142;
+        g_menu_sv_track_gold_rush_captions[3].image_y = -18;
+        g_menu_sv_track_gold_rush_captions[3].image_width = 16;
+        g_menu_sv_track_gold_rush_captions[3].image_height = 16;
+        g_menu_sv_track_gold_rush_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_sv_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
+        g_menu_sv_track_gold_rush_captions[3].x = -126;
+        g_menu_sv_track_gold_rush_captions[3].y = -18;
+        g_menu_sv_track_gold_rush_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
+    if ((initialized_groups & 4) == 0) {
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
+        /* record 0 */
+        g_menu_sv_track_snake_island_captions[0].text = g_menu_track_display_names[2];
+        g_menu_sv_track_snake_island_captions[0].x = -126;
+        g_menu_sv_track_snake_island_captions[0].y = 1;
+        g_menu_sv_track_snake_island_captions[0].font_index = 1;
+        g_menu_sv_track_snake_island_captions[1].image_pixels = 0;
+        g_menu_sv_track_snake_island_captions[1].image_y = 1;
+        g_menu_sv_track_snake_island_captions[1].image_width = 16;
+        g_menu_sv_track_snake_island_captions[1].image_x = -142;
+        g_menu_sv_track_snake_island_captions[1].image_height = 16;
+        g_menu_sv_track_snake_island_captions[1].text = g_menu_track_display_names[2];
+        g_menu_sv_track_snake_island_captions[1].image_pitch = 128;
+        g_menu_sv_track_snake_island_captions[1].x = -126;
+        g_menu_sv_track_snake_island_captions[1].y = 1;
+        g_menu_sv_track_snake_island_captions[2].image_width = 16;
+        g_menu_sv_track_snake_island_captions[2].image_pixels = 0;
+        g_menu_sv_track_snake_island_captions[2].image_x = -142;
+        g_menu_sv_track_snake_island_captions[2].image_y = 1;
+        g_menu_sv_track_snake_island_captions[1].font_index = 0;
+        g_menu_sv_track_snake_island_captions[2].image_height = 16;
+        g_menu_sv_track_snake_island_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_sv_track_snake_island_captions[2].text = g_menu_track_display_names[2];
+        g_menu_sv_track_snake_island_captions[2].x = -126;
+        g_menu_sv_track_snake_island_captions[2].y = 1;
+        g_menu_sv_track_snake_island_captions[2].font_index = 4;
+        g_menu_sv_track_snake_island_captions[3].image_pixels = 0;
+        g_menu_sv_track_snake_island_captions[3].image_x = -142;
+        g_menu_sv_track_snake_island_captions[3].image_y = 1;
+        g_menu_sv_track_snake_island_captions[3].image_width = 16;
+        g_menu_sv_track_snake_island_captions[3].image_height = 16;
+        g_menu_sv_track_snake_island_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_sv_track_snake_island_captions[3].text = g_menu_track_display_names[2];
+        g_menu_sv_track_snake_island_captions[3].x = -126;
+        g_menu_sv_track_snake_island_captions[3].y = 1;
+        g_menu_sv_track_snake_island_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
+    if ((initialized_groups & 8) == 0) {
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
+        /* record 0 */
+        g_menu_sv_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
+        g_menu_sv_track_lost_ruins_captions[0].x = -126;
+        g_menu_sv_track_lost_ruins_captions[0].y = 20;
+        g_menu_sv_track_lost_ruins_captions[0].font_index = 1;
+        g_menu_sv_track_lost_ruins_captions[1].image_pixels = 0;
+        g_menu_sv_track_lost_ruins_captions[1].image_x = -142;
+        g_menu_sv_track_lost_ruins_captions[1].image_y = 20;
+        g_menu_sv_track_lost_ruins_captions[1].image_width = 16;
+        g_menu_sv_track_lost_ruins_captions[1].image_height = 16;
+        g_menu_sv_track_lost_ruins_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_sv_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
+        g_menu_sv_track_lost_ruins_captions[1].x = -126;
+        g_menu_sv_track_lost_ruins_captions[1].y = 20;
+        g_menu_sv_track_lost_ruins_captions[1].font_index = 0;
+        g_menu_sv_track_lost_ruins_captions[2].image_pixels = 0;
+        g_menu_sv_track_lost_ruins_captions[2].image_x = -142;
+        g_menu_sv_track_lost_ruins_captions[2].image_y = 20;
+        g_menu_sv_track_lost_ruins_captions[2].image_width = 16;
+        g_menu_sv_track_lost_ruins_captions[2].image_height = 16;
+        g_menu_sv_track_lost_ruins_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_sv_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
+        g_menu_sv_track_lost_ruins_captions[2].x = -126;
+        g_menu_sv_track_lost_ruins_captions[2].y = 20;
+        g_menu_sv_track_lost_ruins_captions[2].font_index = 4;
+        g_menu_sv_track_lost_ruins_captions[3].image_pixels = 0;
+        g_menu_sv_track_lost_ruins_captions[3].image_x = -142;
+        g_menu_sv_track_lost_ruins_captions[3].image_y = 20;
+        g_menu_sv_track_lost_ruins_captions[3].image_width = 16;
+        g_menu_sv_track_lost_ruins_captions[3].image_height = 16;
+        g_menu_sv_track_lost_ruins_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_sv_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
+        g_menu_sv_track_lost_ruins_captions[3].x = -126;
+        g_menu_sv_track_lost_ruins_captions[3].y = 20;
+        g_menu_sv_track_lost_ruins_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
+    if ((initialized_groups & 16) == 0) {
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
+        /* record 0 */
+        g_menu_sv_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
+        g_menu_sv_track_yodel_peaks_captions[0].x = -126;
+        g_menu_sv_track_yodel_peaks_captions[0].y = 39;
+        g_menu_sv_track_yodel_peaks_captions[0].font_index = 1;
+        g_menu_sv_track_yodel_peaks_captions[1].image_pixels = 0;
+        g_menu_sv_track_yodel_peaks_captions[1].image_x = -142;
+        g_menu_sv_track_yodel_peaks_captions[1].image_y = 39;
+        g_menu_sv_track_yodel_peaks_captions[1].image_width = 16;
+        g_menu_sv_track_yodel_peaks_captions[1].image_height = 16;
+        g_menu_sv_track_yodel_peaks_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_sv_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
+        g_menu_sv_track_yodel_peaks_captions[1].x = -126;
+        g_menu_sv_track_yodel_peaks_captions[1].y = 39;
+        g_menu_sv_track_yodel_peaks_captions[1].font_index = 0;
+        g_menu_sv_track_yodel_peaks_captions[2].image_pixels = 0;
+        g_menu_sv_track_yodel_peaks_captions[2].image_x = -142;
+        g_menu_sv_track_yodel_peaks_captions[2].image_y = 39;
+        g_menu_sv_track_yodel_peaks_captions[2].image_width = 16;
+        g_menu_sv_track_yodel_peaks_captions[2].image_height = 16;
+        g_menu_sv_track_yodel_peaks_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_sv_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
+        g_menu_sv_track_yodel_peaks_captions[2].x = -126;
+        g_menu_sv_track_yodel_peaks_captions[2].y = 39;
+        g_menu_sv_track_yodel_peaks_captions[2].font_index = 4;
+        g_menu_sv_track_yodel_peaks_captions[3].image_pixels = 0;
+        g_menu_sv_track_yodel_peaks_captions[3].image_x = -142;
+        g_menu_sv_track_yodel_peaks_captions[3].image_y = 39;
+        g_menu_sv_track_yodel_peaks_captions[3].image_width = 16;
+        g_menu_sv_track_yodel_peaks_captions[3].image_height = 16;
+        g_menu_sv_track_yodel_peaks_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_sv_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
+        g_menu_sv_track_yodel_peaks_captions[3].x = -126;
+        g_menu_sv_track_yodel_peaks_captions[3].y = 39;
+        g_menu_sv_track_yodel_peaks_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
+    if ((initialized_groups & 32) == 0) {
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
+        /* record 0 */
+        g_menu_sv_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
+        g_menu_sv_track_cape_thor_captions[0].x = -126;
+        g_menu_sv_track_cape_thor_captions[0].y = 58;
+        g_menu_sv_track_cape_thor_captions[0].font_index = 1;
+        g_menu_sv_track_cape_thor_captions[1].image_pixels = 0;
+        g_menu_sv_track_cape_thor_captions[1].image_x = -142;
+        g_menu_sv_track_cape_thor_captions[1].image_y = 58;
+        g_menu_sv_track_cape_thor_captions[1].image_width = 16;
+        g_menu_sv_track_cape_thor_captions[1].image_height = 16;
+        g_menu_sv_track_cape_thor_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_sv_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
+        g_menu_sv_track_cape_thor_captions[1].x = -126;
+        g_menu_sv_track_cape_thor_captions[1].y = 58;
+        g_menu_sv_track_cape_thor_captions[1].font_index = 0;
+        g_menu_sv_track_cape_thor_captions[2].image_pixels = 0;
+        g_menu_sv_track_cape_thor_captions[2].image_x = -142;
+        g_menu_sv_track_cape_thor_captions[2].image_y = 58;
+        g_menu_sv_track_cape_thor_captions[2].image_width = 16;
+        g_menu_sv_track_cape_thor_captions[2].image_height = 16;
+        g_menu_sv_track_cape_thor_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_sv_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
+        g_menu_sv_track_cape_thor_captions[2].x = -126;
+        g_menu_sv_track_cape_thor_captions[2].y = 58;
+        g_menu_sv_track_cape_thor_captions[2].font_index = 4;
+        g_menu_sv_track_cape_thor_captions[3].image_pixels = 0;
+        g_menu_sv_track_cape_thor_captions[3].image_x = -142;
+        g_menu_sv_track_cape_thor_captions[3].image_y = 58;
+        g_menu_sv_track_cape_thor_captions[3].image_width = 16;
+        g_menu_sv_track_cape_thor_captions[3].image_height = 16;
+        g_menu_sv_track_cape_thor_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_sv_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
+        g_menu_sv_track_cape_thor_captions[3].x = -126;
+        g_menu_sv_track_cape_thor_captions[3].y = 58;
+        g_menu_sv_track_cape_thor_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
+    if ((initialized_groups & 64) == 0) {
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
+        /* record 0 */
+        g_menu_sv_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
+        g_menu_sv_track_tokyo_bullet_captions[0].x = -126;
+        g_menu_sv_track_tokyo_bullet_captions[0].y = 77;
+        g_menu_sv_track_tokyo_bullet_captions[0].font_index = 1;
+        g_menu_sv_track_tokyo_bullet_captions[1].image_pixels = 0;
+        g_menu_sv_track_tokyo_bullet_captions[1].image_x = -142;
+        g_menu_sv_track_tokyo_bullet_captions[1].image_y = 77;
+        g_menu_sv_track_tokyo_bullet_captions[1].image_width = 16;
+        g_menu_sv_track_tokyo_bullet_captions[1].image_height = 16;
+        g_menu_sv_track_tokyo_bullet_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_sv_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
+        g_menu_sv_track_tokyo_bullet_captions[1].x = -126;
+        g_menu_sv_track_tokyo_bullet_captions[1].y = 77;
+        g_menu_sv_track_tokyo_bullet_captions[1].font_index = 0;
+        g_menu_sv_track_tokyo_bullet_captions[2].image_pixels = 0;
+        g_menu_sv_track_tokyo_bullet_captions[2].image_x = -142;
+        g_menu_sv_track_tokyo_bullet_captions[2].image_y = 77;
+        g_menu_sv_track_tokyo_bullet_captions[2].image_width = 16;
+        g_menu_sv_track_tokyo_bullet_captions[2].image_height = 16;
+        g_menu_sv_track_tokyo_bullet_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_sv_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
+        g_menu_sv_track_tokyo_bullet_captions[2].x = -126;
+        g_menu_sv_track_tokyo_bullet_captions[2].y = 77;
+        g_menu_sv_track_tokyo_bullet_captions[2].font_index = 4;
+        g_menu_sv_track_tokyo_bullet_captions[3].image_pixels = 0;
+        g_menu_sv_track_tokyo_bullet_captions[3].image_x = -142;
+        g_menu_sv_track_tokyo_bullet_captions[3].image_y = 77;
+        g_menu_sv_track_tokyo_bullet_captions[3].image_width = 16;
+        g_menu_sv_track_tokyo_bullet_captions[3].image_height = 16;
+        g_menu_sv_track_tokyo_bullet_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_sv_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
+        g_menu_sv_track_tokyo_bullet_captions[3].x = -126;
+        g_menu_sv_track_tokyo_bullet_captions[3].y = 77;
+        g_menu_sv_track_tokyo_bullet_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_sv_track_label_loaded_groups;
+    if ((initialized_groups & 128) == 0) {
+        g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
+        /* record 0 */
+        g_menu_sv_best_times_track_captions[2].text = g_menu_track_display_names[7];
+        g_menu_sv_best_times_track_captions[2].x = -40;
+        g_menu_sv_best_times_track_captions[2].y = -67;
+        g_menu_sv_best_times_track_captions[2].font_index = 3;
+        g_menu_sv_best_times_track_captions[3].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[3].image_x = -56;
+        g_menu_sv_best_times_track_captions[3].image_y = -67;
+        g_menu_sv_best_times_track_captions[3].image_width = 16;
+        g_menu_sv_best_times_track_captions[3].image_height = 16;
+        g_menu_sv_best_times_track_captions[3].image_pitch = 128;
+        /* record 1 */
+        g_menu_sv_best_times_track_captions[3].text = g_menu_track_display_names[7];
+        g_menu_sv_best_times_track_captions[3].x = -40;
+        g_menu_sv_best_times_track_captions[3].y = -67;
+        g_menu_sv_best_times_track_captions[3].font_index = 2;
+        g_menu_sv_best_times_track_captions[4].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[4].image_x = -56;
+        g_menu_sv_best_times_track_captions[4].image_y = -67;
+        g_menu_sv_best_times_track_captions[4].image_width = 16;
+        g_menu_sv_best_times_track_captions[4].image_height = 16;
+        g_menu_sv_best_times_track_captions[4].image_pitch = 128;
+        /* record 2 */
+        g_menu_sv_best_times_track_captions[4].text = g_menu_track_display_names[1];
+        g_menu_sv_best_times_track_captions[4].x = -40;
+        g_menu_sv_best_times_track_captions[4].y = -67;
+        g_menu_sv_best_times_track_captions[4].font_index = 3;
+        g_menu_sv_best_times_track_captions[5].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[5].image_x = -56;
+        g_menu_sv_best_times_track_captions[5].image_y = -67;
+        g_menu_sv_best_times_track_captions[5].image_width = 16;
+        g_menu_sv_best_times_track_captions[5].image_height = 16;
+        g_menu_sv_best_times_track_captions[5].image_pitch = 128;
+        /* record 3 */
+        g_menu_sv_best_times_track_captions[5].text = g_menu_track_display_names[1];
+        g_menu_sv_best_times_track_captions[5].x = -40;
+        g_menu_sv_best_times_track_captions[5].y = -67;
+        g_menu_sv_best_times_track_captions[5].font_index = 2;
+        g_menu_sv_best_times_track_captions[6].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[6].image_x = -56;
+        g_menu_sv_best_times_track_captions[6].image_y = -67;
+        g_menu_sv_best_times_track_captions[6].image_width = 16;
+        g_menu_sv_best_times_track_captions[6].image_height = 16;
+        g_menu_sv_best_times_track_captions[6].image_pitch = 128;
+        /* record 4 */
+        g_menu_sv_best_times_track_captions[6].text = g_menu_track_display_names[2];
+        g_menu_sv_best_times_track_captions[6].x = -40;
+        g_menu_sv_best_times_track_captions[6].y = -67;
+        g_menu_sv_best_times_track_captions[6].font_index = 3;
+        g_menu_sv_best_times_track_captions[7].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[7].image_x = -56;
+        g_menu_sv_best_times_track_captions[7].image_y = -67;
+        g_menu_sv_best_times_track_captions[7].image_width = 16;
+        g_menu_sv_best_times_track_captions[7].image_height = 16;
+        g_menu_sv_best_times_track_captions[7].image_pitch = 128;
+        /* record 5 */
+        g_menu_sv_best_times_track_captions[7].text = g_menu_track_display_names[2];
+        g_menu_sv_best_times_track_captions[7].x = -40;
+        g_menu_sv_best_times_track_captions[7].y = -67;
+        g_menu_sv_best_times_track_captions[7].font_index = 2;
+        g_menu_sv_best_times_track_captions[8].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[8].image_x = -56;
+        g_menu_sv_best_times_track_captions[8].image_y = -67;
+        g_menu_sv_best_times_track_captions[8].image_width = 16;
+        g_menu_sv_best_times_track_captions[8].image_height = 16;
+        g_menu_sv_best_times_track_captions[8].image_pitch = 128;
+        /* record 6 */
+        g_menu_sv_best_times_track_captions[8].text = g_menu_track_display_names[3];
+        g_menu_sv_best_times_track_captions[8].x = -40;
+        g_menu_sv_best_times_track_captions[8].y = -67;
+        g_menu_sv_best_times_track_captions[8].font_index = 3;
+        g_menu_sv_best_times_track_captions[9].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[9].image_x = -56;
+        g_menu_sv_best_times_track_captions[9].image_y = -67;
+        g_menu_sv_best_times_track_captions[9].image_width = 16;
+        g_menu_sv_best_times_track_captions[9].image_height = 16;
+        g_menu_sv_best_times_track_captions[9].image_pitch = 128;
+        /* record 7 */
+        g_menu_sv_best_times_track_captions[9].text = g_menu_track_display_names[3];
+        g_menu_sv_best_times_track_captions[9].x = -40;
+        g_menu_sv_best_times_track_captions[9].y = -67;
+        g_menu_sv_best_times_track_captions[9].font_index = 2;
+        g_menu_sv_best_times_track_captions[10].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[10].image_x = -56;
+        g_menu_sv_best_times_track_captions[10].image_y = -67;
+        g_menu_sv_best_times_track_captions[10].image_width = 16;
+        g_menu_sv_best_times_track_captions[10].image_height = 16;
+        g_menu_sv_best_times_track_captions[10].image_pitch = 128;
+        /* record 8 */
+        g_menu_sv_best_times_track_captions[10].text = g_menu_track_display_names[4];
+        g_menu_sv_best_times_track_captions[10].x = -40;
+        g_menu_sv_best_times_track_captions[10].y = -67;
+        g_menu_sv_best_times_track_captions[10].font_index = 3;
+        g_menu_sv_best_times_track_captions[11].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[11].image_x = -56;
+        g_menu_sv_best_times_track_captions[11].image_y = -67;
+        g_menu_sv_best_times_track_captions[11].image_width = 16;
+        g_menu_sv_best_times_track_captions[11].image_height = 16;
+        g_menu_sv_best_times_track_captions[11].image_pitch = 128;
+        /* record 9 */
+        g_menu_sv_best_times_track_captions[11].text = g_menu_track_display_names[4];
+        g_menu_sv_best_times_track_captions[11].x = -40;
+        g_menu_sv_best_times_track_captions[11].y = -67;
+        g_menu_sv_best_times_track_captions[11].font_index = 2;
+        g_menu_sv_best_times_track_captions[12].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[12].image_x = -56;
+        g_menu_sv_best_times_track_captions[12].image_y = -67;
+        g_menu_sv_best_times_track_captions[12].image_width = 16;
+        g_menu_sv_best_times_track_captions[12].image_height = 16;
+        g_menu_sv_best_times_track_captions[12].image_pitch = 128;
+        /* record 10 */
+        g_menu_sv_best_times_track_captions[12].text = g_menu_track_display_names[5];
+        g_menu_sv_best_times_track_captions[12].x = -40;
+        g_menu_sv_best_times_track_captions[12].y = -67;
+        g_menu_sv_best_times_track_captions[12].font_index = 3;
+        g_menu_sv_best_times_track_captions[13].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[13].image_x = -56;
+        g_menu_sv_best_times_track_captions[13].image_y = -67;
+        g_menu_sv_best_times_track_captions[13].image_width = 16;
+        g_menu_sv_best_times_track_captions[13].image_height = 16;
+        g_menu_sv_best_times_track_captions[13].image_pitch = 128;
+        /* record 11 */
+        g_menu_sv_best_times_track_captions[13].text = g_menu_track_display_names[5];
+        g_menu_sv_best_times_track_captions[13].x = -40;
+        g_menu_sv_best_times_track_captions[13].y = -67;
+        g_menu_sv_best_times_track_captions[13].font_index = 2;
+        g_menu_sv_best_times_track_captions[14].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[14].image_x = -56;
+        g_menu_sv_best_times_track_captions[14].image_y = -67;
+        g_menu_sv_best_times_track_captions[14].image_width = 16;
+        g_menu_sv_best_times_track_captions[14].image_height = 16;
+        g_menu_sv_best_times_track_captions[14].image_pitch = 128;
+        /* record 12 */
+        g_menu_sv_best_times_track_captions[14].text = g_menu_track_display_names[6];
+        g_menu_sv_best_times_track_captions[14].x = -40;
+        g_menu_sv_best_times_track_captions[14].y = -67;
+        g_menu_sv_best_times_track_captions[14].font_index = 3;
+        g_menu_sv_best_times_track_captions[15].image_pixels = 0;
+        g_menu_sv_best_times_track_captions[15].image_x = -56;
+        g_menu_sv_best_times_track_captions[15].image_y = -67;
+        g_menu_sv_best_times_track_captions[15].image_width = 16;
+        g_menu_sv_best_times_track_captions[15].image_height = 16;
+        g_menu_sv_best_times_track_captions[15].image_pitch = 128;
+        /* record 13 */
+        g_menu_sv_best_times_track_captions[15].text = g_menu_track_display_names[6];
+        g_menu_sv_best_times_track_captions[15].x = -40;
+        g_menu_sv_best_times_track_captions[15].y = -67;
+        g_menu_sv_best_times_track_captions[15].font_index = 2;
+    }
+
+    /* Track-label bank 5. */
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
+    if ((initialized_groups & 1) == 0) {
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
+        /* record 0 */
+        g_menu_fr_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
+        g_menu_fr_track_moosejaw_falls_captions[0].x = -126;
+        g_menu_fr_track_moosejaw_falls_captions[0].y = -37;
+        g_menu_fr_track_moosejaw_falls_captions[0].font_index = 1;
+        g_menu_fr_track_moosejaw_falls_captions[1].image_pixels = 0;
+        g_menu_fr_track_moosejaw_falls_captions[1].image_x = -142;
+        g_menu_fr_track_moosejaw_falls_captions[1].image_y = -37;
+        g_menu_fr_track_moosejaw_falls_captions[1].image_width = 16;
+        g_menu_fr_track_moosejaw_falls_captions[1].image_height = 16;
+        g_menu_fr_track_moosejaw_falls_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_fr_track_moosejaw_falls_captions[1].text = g_menu_track_display_names[7];
+        g_menu_fr_track_moosejaw_falls_captions[1].x = -126;
+        g_menu_fr_track_moosejaw_falls_captions[1].y = -37;
+        g_menu_fr_track_moosejaw_falls_captions[1].font_index = 0;
+        g_menu_fr_track_moosejaw_falls_captions[2].image_pixels = 0;
+        g_menu_fr_track_moosejaw_falls_captions[2].image_x = -142;
+        g_menu_fr_track_moosejaw_falls_captions[2].image_y = -37;
+        g_menu_fr_track_moosejaw_falls_captions[2].image_width = 16;
+        g_menu_fr_track_moosejaw_falls_captions[2].image_height = 16;
+        g_menu_fr_track_moosejaw_falls_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_fr_track_moosejaw_falls_captions[2].text = g_menu_track_display_names[7];
+        g_menu_fr_track_moosejaw_falls_captions[2].x = -126;
+        g_menu_fr_track_moosejaw_falls_captions[2].y = -37;
+        g_menu_fr_track_moosejaw_falls_captions[2].font_index = 4;
+        g_menu_fr_track_moosejaw_falls_captions[3].image_pixels = 0;
+        g_menu_fr_track_moosejaw_falls_captions[3].image_x = -142;
+        g_menu_fr_track_moosejaw_falls_captions[3].image_y = -37;
+        g_menu_fr_track_moosejaw_falls_captions[3].image_width = 16;
+        g_menu_fr_track_moosejaw_falls_captions[3].image_height = 16;
+        g_menu_fr_track_moosejaw_falls_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_fr_track_moosejaw_falls_captions[3].text = g_menu_track_display_names[7];
+        g_menu_fr_track_moosejaw_falls_captions[3].x = -126;
+        g_menu_fr_track_moosejaw_falls_captions[3].y = -37;
+        g_menu_fr_track_moosejaw_falls_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
+    if ((initialized_groups & 2) == 0) {
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 2);
+        /* record 0 */
+        g_menu_fr_track_gold_rush_captions[0].text = g_menu_track_display_names[1];
+        g_menu_fr_track_gold_rush_captions[0].x = -126;
+        g_menu_fr_track_gold_rush_captions[0].y = -18;
+        g_menu_fr_track_gold_rush_captions[0].font_index = 1;
+        g_menu_fr_track_gold_rush_captions[1].image_pixels = 0;
+        g_menu_fr_track_gold_rush_captions[1].image_x = -142;
+        g_menu_fr_track_gold_rush_captions[1].image_y = -18;
+        g_menu_fr_track_gold_rush_captions[1].image_width = 16;
+        g_menu_fr_track_gold_rush_captions[1].image_height = 16;
+        g_menu_fr_track_gold_rush_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_fr_track_gold_rush_captions[1].text = g_menu_track_display_names[1];
+        g_menu_fr_track_gold_rush_captions[1].x = -126;
+        g_menu_fr_track_gold_rush_captions[1].y = -18;
+        g_menu_fr_track_gold_rush_captions[1].font_index = 0;
+        g_menu_fr_track_gold_rush_captions[2].image_pixels = 0;
+        g_menu_fr_track_gold_rush_captions[2].image_x = -142;
+        g_menu_fr_track_gold_rush_captions[2].image_y = -18;
+        g_menu_fr_track_gold_rush_captions[2].image_width = 16;
+        g_menu_fr_track_gold_rush_captions[2].image_height = 16;
+        g_menu_fr_track_gold_rush_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_fr_track_gold_rush_captions[2].text = g_menu_track_display_names[1];
+        g_menu_fr_track_gold_rush_captions[2].x = -126;
+        g_menu_fr_track_gold_rush_captions[2].y = -18;
+        g_menu_fr_track_gold_rush_captions[2].font_index = 4;
+        g_menu_fr_track_gold_rush_captions[3].image_pixels = 0;
+        g_menu_fr_track_gold_rush_captions[3].image_x = -142;
+        g_menu_fr_track_gold_rush_captions[3].image_y = -18;
+        g_menu_fr_track_gold_rush_captions[3].image_width = 16;
+        g_menu_fr_track_gold_rush_captions[3].image_height = 16;
+        g_menu_fr_track_gold_rush_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_fr_track_gold_rush_captions[3].text = g_menu_track_display_names[1];
+        g_menu_fr_track_gold_rush_captions[3].x = -126;
+        g_menu_fr_track_gold_rush_captions[3].y = -18;
+        g_menu_fr_track_gold_rush_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
+    if ((initialized_groups & 4) == 0) {
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 4);
+        /* record 0 */
+        g_menu_fr_track_snake_island_captions[0].text = g_menu_track_display_names[2];
+        g_menu_fr_track_snake_island_captions[0].x = -126;
+        g_menu_fr_track_snake_island_captions[0].y = 1;
+        g_menu_fr_track_snake_island_captions[0].font_index = 1;
+        g_menu_fr_track_snake_island_captions[1].image_pixels = 0;
+        g_menu_fr_track_snake_island_captions[1].image_x = -142;
+        g_menu_fr_track_snake_island_captions[1].image_y = 1;
+        g_menu_fr_track_snake_island_captions[1].image_width = 16;
+        g_menu_fr_track_snake_island_captions[1].image_height = 16;
+        g_menu_fr_track_snake_island_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_fr_track_snake_island_captions[1].text = g_menu_track_display_names[2];
+        g_menu_fr_track_snake_island_captions[1].x = -126;
+        g_menu_fr_track_snake_island_captions[1].y = 1;
+        g_menu_fr_track_snake_island_captions[1].font_index = 0;
+        g_menu_fr_track_snake_island_captions[2].image_pixels = 0;
+        g_menu_fr_track_snake_island_captions[2].image_x = -142;
+        g_menu_fr_track_snake_island_captions[2].image_y = 1;
+        g_menu_fr_track_snake_island_captions[2].image_width = 16;
+        g_menu_fr_track_snake_island_captions[2].image_height = 16;
+        g_menu_fr_track_snake_island_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_fr_track_snake_island_captions[2].text = g_menu_track_display_names[2];
+        g_menu_fr_track_snake_island_captions[2].x = -126;
+        g_menu_fr_track_snake_island_captions[2].y = 1;
+        g_menu_fr_track_snake_island_captions[2].font_index = 4;
+        g_menu_fr_track_snake_island_captions[3].image_pixels = 0;
+        g_menu_fr_track_snake_island_captions[3].image_x = -142;
+        g_menu_fr_track_snake_island_captions[3].image_y = 1;
+        g_menu_fr_track_snake_island_captions[3].image_width = 16;
+        g_menu_fr_track_snake_island_captions[3].image_height = 16;
+        g_menu_fr_track_snake_island_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_fr_track_snake_island_captions[3].text = g_menu_track_display_names[2];
+        g_menu_fr_track_snake_island_captions[3].x = -126;
+        g_menu_fr_track_snake_island_captions[3].y = 1;
+        g_menu_fr_track_snake_island_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
+    if ((initialized_groups & 8) == 0) {
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 8);
+        g_menu_fr_track_lost_ruins_captions[0].text = g_menu_track_display_names[3];
+        g_menu_fr_track_lost_ruins_captions[0].x = -126;
+        g_menu_fr_track_lost_ruins_captions[0].font_index = 1;
+        g_menu_fr_track_lost_ruins_captions[0].y = 20;
+        g_menu_fr_track_lost_ruins_captions[2].image_pixels = 0;
+        g_menu_fr_track_lost_ruins_captions[1].image_width = 16;
+        g_menu_fr_track_lost_ruins_captions[1].image_y = 20;
+        g_menu_fr_track_lost_ruins_captions[1].image_pixels = 0;
+        g_menu_fr_track_lost_ruins_captions[1].image_x = -142;
+        g_menu_fr_track_lost_ruins_captions[1].image_height = 16;
+        g_menu_fr_track_lost_ruins_captions[1].image_pitch = 128;
+        g_menu_fr_track_lost_ruins_captions[1].text = g_menu_track_display_names[3];
+        g_menu_fr_track_lost_ruins_captions[1].x = -126;
+        g_menu_fr_track_lost_ruins_captions[1].y = 20;
+        g_menu_fr_track_lost_ruins_captions[2].image_width = 16;
+        g_menu_fr_track_lost_ruins_captions[2].image_x = -142;
+        g_menu_fr_track_lost_ruins_captions[2].image_y = 20;
+        g_menu_fr_track_lost_ruins_captions[1].font_index = 0;
+        g_menu_fr_track_lost_ruins_captions[2].image_height = 16;
+        g_menu_fr_track_lost_ruins_captions[2].image_pitch = 128;
+        g_menu_fr_track_lost_ruins_captions[2].text = g_menu_track_display_names[3];
+        g_menu_fr_track_lost_ruins_captions[2].x = -126;
+        g_menu_fr_track_lost_ruins_captions[2].y = 20;
+        g_menu_fr_track_lost_ruins_captions[3].image_width = 16;
+        g_menu_fr_track_lost_ruins_captions[3].image_x = -142;
+        g_menu_fr_track_lost_ruins_captions[3].image_pixels = 0;
+        g_menu_fr_track_lost_ruins_captions[3].image_y = 20;
+        g_menu_fr_track_lost_ruins_captions[3].image_height = 16;
+        g_menu_fr_track_lost_ruins_captions[2].font_index = 4;
+        g_menu_fr_track_lost_ruins_captions[3].image_pitch = 128;
+        g_menu_fr_track_lost_ruins_captions[3].text = g_menu_track_display_names[3];
+        g_menu_fr_track_lost_ruins_captions[3].x = -126;
+        g_menu_fr_track_lost_ruins_captions[3].y = 20;
+        g_menu_fr_track_lost_ruins_captions[3].font_index = 4;
+
+    }
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
+    if ((initialized_groups & 16) == 0) {
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 16);
+        /* record 0 */
+        g_menu_fr_track_yodel_peaks_captions[0].text = g_menu_track_display_names[4];
+        g_menu_fr_track_yodel_peaks_captions[0].x = -126;
+        g_menu_fr_track_yodel_peaks_captions[0].y = 39;
+        g_menu_fr_track_yodel_peaks_captions[0].font_index = 1;
+        g_menu_fr_track_yodel_peaks_captions[1].image_pixels = 0;
+        g_menu_fr_track_yodel_peaks_captions[1].image_x = -142;
+        g_menu_fr_track_yodel_peaks_captions[1].image_y = 39;
+        g_menu_fr_track_yodel_peaks_captions[1].image_width = 16;
+        g_menu_fr_track_yodel_peaks_captions[1].image_height = 16;
+        g_menu_fr_track_yodel_peaks_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_fr_track_yodel_peaks_captions[1].text = g_menu_track_display_names[4];
+        g_menu_fr_track_yodel_peaks_captions[1].x = -126;
+        g_menu_fr_track_yodel_peaks_captions[1].y = 39;
+        g_menu_fr_track_yodel_peaks_captions[1].font_index = 0;
+        g_menu_fr_track_yodel_peaks_captions[2].image_pixels = 0;
+        g_menu_fr_track_yodel_peaks_captions[2].image_x = -142;
+        g_menu_fr_track_yodel_peaks_captions[2].image_y = 39;
+        g_menu_fr_track_yodel_peaks_captions[2].image_width = 16;
+        g_menu_fr_track_yodel_peaks_captions[2].image_height = 16;
+        g_menu_fr_track_yodel_peaks_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_fr_track_yodel_peaks_captions[2].text = g_menu_track_display_names[4];
+        g_menu_fr_track_yodel_peaks_captions[2].x = -126;
+        g_menu_fr_track_yodel_peaks_captions[2].y = 39;
+        g_menu_fr_track_yodel_peaks_captions[2].font_index = 4;
+        g_menu_fr_track_yodel_peaks_captions[3].image_pixels = 0;
+        g_menu_fr_track_yodel_peaks_captions[3].image_x = -142;
+        g_menu_fr_track_yodel_peaks_captions[3].image_y = 39;
+        g_menu_fr_track_yodel_peaks_captions[3].image_width = 16;
+        g_menu_fr_track_yodel_peaks_captions[3].image_height = 16;
+        g_menu_fr_track_yodel_peaks_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_fr_track_yodel_peaks_captions[3].text = g_menu_track_display_names[4];
+        g_menu_fr_track_yodel_peaks_captions[3].x = -126;
+        g_menu_fr_track_yodel_peaks_captions[3].y = 39;
+        g_menu_fr_track_yodel_peaks_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
+    if ((initialized_groups & 32) == 0) {
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 32);
+        /* record 0 */
+        g_menu_fr_track_cape_thor_captions[0].text = g_menu_track_display_names[5];
+        g_menu_fr_track_cape_thor_captions[0].x = -126;
+        g_menu_fr_track_cape_thor_captions[0].y = 58;
+        g_menu_fr_track_cape_thor_captions[0].font_index = 1;
+        g_menu_fr_track_cape_thor_captions[1].image_pixels = 0;
+        g_menu_fr_track_cape_thor_captions[1].image_x = -142;
+        g_menu_fr_track_cape_thor_captions[1].image_y = 58;
+        g_menu_fr_track_cape_thor_captions[1].image_width = 16;
+        g_menu_fr_track_cape_thor_captions[1].image_height = 16;
+        g_menu_fr_track_cape_thor_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_fr_track_cape_thor_captions[1].text = g_menu_track_display_names[5];
+        g_menu_fr_track_cape_thor_captions[1].x = -126;
+        g_menu_fr_track_cape_thor_captions[1].y = 58;
+        g_menu_fr_track_cape_thor_captions[1].font_index = 0;
+        g_menu_fr_track_cape_thor_captions[2].image_pixels = 0;
+        g_menu_fr_track_cape_thor_captions[2].image_x = -142;
+        g_menu_fr_track_cape_thor_captions[2].image_y = 58;
+        g_menu_fr_track_cape_thor_captions[2].image_width = 16;
+        g_menu_fr_track_cape_thor_captions[2].image_height = 16;
+        g_menu_fr_track_cape_thor_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_fr_track_cape_thor_captions[2].text = g_menu_track_display_names[5];
+        g_menu_fr_track_cape_thor_captions[2].x = -126;
+        g_menu_fr_track_cape_thor_captions[2].y = 58;
+        g_menu_fr_track_cape_thor_captions[2].font_index = 4;
+        g_menu_fr_track_cape_thor_captions[3].image_pixels = 0;
+        g_menu_fr_track_cape_thor_captions[3].image_x = -142;
+        g_menu_fr_track_cape_thor_captions[3].image_y = 58;
+        g_menu_fr_track_cape_thor_captions[3].image_width = 16;
+        g_menu_fr_track_cape_thor_captions[3].image_height = 16;
+        g_menu_fr_track_cape_thor_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_fr_track_cape_thor_captions[3].text = g_menu_track_display_names[5];
+        g_menu_fr_track_cape_thor_captions[3].x = -126;
+        g_menu_fr_track_cape_thor_captions[3].y = 58;
+        g_menu_fr_track_cape_thor_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
+    if ((initialized_groups & 64) == 0) {
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 64);
+        /* record 0 */
+        g_menu_fr_track_tokyo_bullet_captions[0].text = g_menu_track_display_names[6];
+        g_menu_fr_track_tokyo_bullet_captions[0].x = -126;
+        g_menu_fr_track_tokyo_bullet_captions[0].y = 77;
+        g_menu_fr_track_tokyo_bullet_captions[0].font_index = 1;
+        g_menu_fr_track_tokyo_bullet_captions[1].image_pixels = 0;
+        g_menu_fr_track_tokyo_bullet_captions[1].image_x = -142;
+        g_menu_fr_track_tokyo_bullet_captions[1].image_y = 77;
+        g_menu_fr_track_tokyo_bullet_captions[1].image_width = 16;
+        g_menu_fr_track_tokyo_bullet_captions[1].image_height = 16;
+        g_menu_fr_track_tokyo_bullet_captions[1].image_pitch = 128;
+        /* record 1 */
+        g_menu_fr_track_tokyo_bullet_captions[1].text = g_menu_track_display_names[6];
+        g_menu_fr_track_tokyo_bullet_captions[1].x = -126;
+        g_menu_fr_track_tokyo_bullet_captions[1].y = 77;
+        g_menu_fr_track_tokyo_bullet_captions[1].font_index = 0;
+        g_menu_fr_track_tokyo_bullet_captions[2].image_pixels = 0;
+        g_menu_fr_track_tokyo_bullet_captions[2].image_x = -142;
+        g_menu_fr_track_tokyo_bullet_captions[2].image_y = 77;
+        g_menu_fr_track_tokyo_bullet_captions[2].image_width = 16;
+        g_menu_fr_track_tokyo_bullet_captions[2].image_height = 16;
+        g_menu_fr_track_tokyo_bullet_captions[2].image_pitch = 128;
+        /* record 2 */
+        g_menu_fr_track_tokyo_bullet_captions[2].text = g_menu_track_display_names[6];
+        g_menu_fr_track_tokyo_bullet_captions[2].x = -126;
+        g_menu_fr_track_tokyo_bullet_captions[2].y = 77;
+        g_menu_fr_track_tokyo_bullet_captions[2].font_index = 4;
+        g_menu_fr_track_tokyo_bullet_captions[3].image_pixels = 0;
+        g_menu_fr_track_tokyo_bullet_captions[3].image_x = -142;
+        g_menu_fr_track_tokyo_bullet_captions[3].image_y = 77;
+        g_menu_fr_track_tokyo_bullet_captions[3].image_width = 16;
+        g_menu_fr_track_tokyo_bullet_captions[3].image_height = 16;
+        g_menu_fr_track_tokyo_bullet_captions[3].image_pitch = 128;
+        /* record 3 */
+        g_menu_fr_track_tokyo_bullet_captions[3].text = g_menu_track_display_names[6];
+        g_menu_fr_track_tokyo_bullet_captions[3].x = -126;
+        g_menu_fr_track_tokyo_bullet_captions[3].y = 77;
+        g_menu_fr_track_tokyo_bullet_captions[3].font_index = 4;
+    }
+    initialized_groups = g_menu_fr_track_label_loaded_groups;
+    if ((initialized_groups & 128) == 0) {
+        g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 128);
+        /* record 0 */
+        g_menu_fr_best_times_track_captions[2].text = g_menu_track_display_names[0];
+        g_menu_fr_best_times_track_captions[2].x = -27;
+        g_menu_fr_best_times_track_captions[2].y = -67;
+        g_menu_fr_best_times_track_captions[2].font_index = 3;
+        g_menu_fr_best_times_track_captions[3].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[3].image_x = -43;
+        g_menu_fr_best_times_track_captions[3].image_y = -67;
+        g_menu_fr_best_times_track_captions[3].image_width = 16;
+        g_menu_fr_best_times_track_captions[3].image_height = 16;
+        g_menu_fr_best_times_track_captions[3].image_pitch = 128;
+        /* record 1 */
+        g_menu_fr_best_times_track_captions[3].text = g_menu_track_display_names[0];
+        g_menu_fr_best_times_track_captions[3].x = -27;
+        g_menu_fr_best_times_track_captions[3].y = -67;
+        g_menu_fr_best_times_track_captions[3].font_index = 2;
+        g_menu_fr_best_times_track_captions[4].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[4].image_x = -43;
+        g_menu_fr_best_times_track_captions[4].image_y = -67;
+        g_menu_fr_best_times_track_captions[4].image_width = 16;
+        g_menu_fr_best_times_track_captions[4].image_height = 16;
+        g_menu_fr_best_times_track_captions[4].image_pitch = 128;
+        /* record 2 */
+        g_menu_fr_best_times_track_captions[4].text = g_menu_track_display_names[1];
+        g_menu_fr_best_times_track_captions[4].x = -27;
+        g_menu_fr_best_times_track_captions[4].y = -67;
+        g_menu_fr_best_times_track_captions[4].font_index = 3;
+        g_menu_fr_best_times_track_captions[5].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[5].image_x = -43;
+        g_menu_fr_best_times_track_captions[5].image_y = -67;
+        g_menu_fr_best_times_track_captions[5].image_width = 16;
+        g_menu_fr_best_times_track_captions[5].image_height = 16;
+        g_menu_fr_best_times_track_captions[5].image_pitch = 128;
+        /* record 3 */
+        g_menu_fr_best_times_track_captions[5].text = g_menu_track_display_names[1];
+        g_menu_fr_best_times_track_captions[5].x = -27;
+        g_menu_fr_best_times_track_captions[5].y = -67;
+        g_menu_fr_best_times_track_captions[5].font_index = 2;
+        g_menu_fr_best_times_track_captions[6].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[6].image_x = -43;
+        g_menu_fr_best_times_track_captions[6].image_y = -67;
+        g_menu_fr_best_times_track_captions[6].image_width = 16;
+        g_menu_fr_best_times_track_captions[6].image_height = 16;
+        g_menu_fr_best_times_track_captions[6].image_pitch = 128;
+        /* record 4 */
+        g_menu_fr_best_times_track_captions[6].text = g_menu_track_display_names[2];
+        g_menu_fr_best_times_track_captions[6].x = -27;
+        g_menu_fr_best_times_track_captions[6].y = -67;
+        g_menu_fr_best_times_track_captions[6].font_index = 3;
+        g_menu_fr_best_times_track_captions[7].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[7].image_x = -43;
+        g_menu_fr_best_times_track_captions[7].image_y = -67;
+        g_menu_fr_best_times_track_captions[7].image_width = 16;
+        g_menu_fr_best_times_track_captions[7].image_height = 16;
+        g_menu_fr_best_times_track_captions[7].image_pitch = 128;
+        /* record 5 */
+        g_menu_fr_best_times_track_captions[7].text = g_menu_track_display_names[2];
+        g_menu_fr_best_times_track_captions[7].x = -27;
+        g_menu_fr_best_times_track_captions[7].y = -67;
+        g_menu_fr_best_times_track_captions[7].font_index = 2;
+        g_menu_fr_best_times_track_captions[8].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[8].image_x = -43;
+        g_menu_fr_best_times_track_captions[8].image_y = -67;
+        g_menu_fr_best_times_track_captions[8].image_width = 16;
+        g_menu_fr_best_times_track_captions[8].image_height = 16;
+        g_menu_fr_best_times_track_captions[8].image_pitch = 128;
+        /* record 6 */
+        g_menu_fr_best_times_track_captions[8].text = g_menu_track_display_names[3];
+        g_menu_fr_best_times_track_captions[8].x = -27;
+        g_menu_fr_best_times_track_captions[8].y = -67;
+        g_menu_fr_best_times_track_captions[8].font_index = 3;
+        g_menu_fr_best_times_track_captions[9].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[9].image_x = -43;
+        g_menu_fr_best_times_track_captions[9].image_y = -67;
+        g_menu_fr_best_times_track_captions[9].image_width = 16;
+        g_menu_fr_best_times_track_captions[9].image_height = 16;
+        g_menu_fr_best_times_track_captions[9].image_pitch = 128;
+        /* record 7 */
+        g_menu_fr_best_times_track_captions[9].text = g_menu_track_display_names[3];
+        g_menu_fr_best_times_track_captions[9].x = -27;
+        g_menu_fr_best_times_track_captions[9].y = -67;
+        g_menu_fr_best_times_track_captions[9].font_index = 2;
+        g_menu_fr_best_times_track_captions[10].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[10].image_x = -43;
+        g_menu_fr_best_times_track_captions[10].image_y = -67;
+        g_menu_fr_best_times_track_captions[10].image_width = 16;
+        g_menu_fr_best_times_track_captions[10].image_height = 16;
+        g_menu_fr_best_times_track_captions[10].image_pitch = 128;
+        /* record 8 */
+        g_menu_fr_best_times_track_captions[10].text = g_menu_track_display_names[4];
+        g_menu_fr_best_times_track_captions[10].x = -27;
+        g_menu_fr_best_times_track_captions[10].y = -67;
+        g_menu_fr_best_times_track_captions[10].font_index = 3;
+        g_menu_fr_best_times_track_captions[11].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[11].image_x = -43;
+        g_menu_fr_best_times_track_captions[11].image_y = -67;
+        g_menu_fr_best_times_track_captions[11].image_width = 16;
+        g_menu_fr_best_times_track_captions[11].image_height = 16;
+        g_menu_fr_best_times_track_captions[11].image_pitch = 128;
+        /* record 9 */
+        g_menu_fr_best_times_track_captions[11].text = g_menu_track_display_names[4];
+        g_menu_fr_best_times_track_captions[11].x = -27;
+        g_menu_fr_best_times_track_captions[11].y = -67;
+        g_menu_fr_best_times_track_captions[11].font_index = 2;
+        g_menu_fr_best_times_track_captions[12].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[12].image_x = -43;
+        g_menu_fr_best_times_track_captions[12].image_y = -67;
+        g_menu_fr_best_times_track_captions[12].image_width = 16;
+        g_menu_fr_best_times_track_captions[12].image_height = 16;
+        g_menu_fr_best_times_track_captions[12].image_pitch = 128;
+        /* record 10 */
+        g_menu_fr_best_times_track_captions[12].text = g_menu_track_display_names[5];
+        g_menu_fr_best_times_track_captions[12].x = -27;
+        g_menu_fr_best_times_track_captions[12].y = -67;
+        g_menu_fr_best_times_track_captions[12].font_index = 3;
+        g_menu_fr_best_times_track_captions[13].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[13].image_x = -43;
+        g_menu_fr_best_times_track_captions[13].image_y = -67;
+        g_menu_fr_best_times_track_captions[13].image_width = 16;
+        g_menu_fr_best_times_track_captions[13].image_height = 16;
+        g_menu_fr_best_times_track_captions[13].image_pitch = 128;
+        /* record 11 */
+        g_menu_fr_best_times_track_captions[13].text = g_menu_track_display_names[5];
+        g_menu_fr_best_times_track_captions[13].x = -27;
+        g_menu_fr_best_times_track_captions[13].y = -67;
+        g_menu_fr_best_times_track_captions[13].font_index = 2;
+        g_menu_fr_best_times_track_captions[14].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[14].image_x = -43;
+        g_menu_fr_best_times_track_captions[14].image_y = -67;
+        g_menu_fr_best_times_track_captions[14].image_width = 16;
+        g_menu_fr_best_times_track_captions[14].image_height = 16;
+        g_menu_fr_best_times_track_captions[14].image_pitch = 128;
+        /* record 12 */
+        g_menu_fr_best_times_track_captions[14].text = g_menu_track_display_names[6];
+        g_menu_fr_best_times_track_captions[14].x = -27;
+        g_menu_fr_best_times_track_captions[14].y = -67;
+        g_menu_fr_best_times_track_captions[14].font_index = 3;
+        g_menu_fr_best_times_track_captions[15].image_pixels = 0;
+        g_menu_fr_best_times_track_captions[15].image_x = -43;
+        g_menu_fr_best_times_track_captions[15].image_y = -67;
+        g_menu_fr_best_times_track_captions[15].image_width = 16;
+        g_menu_fr_best_times_track_captions[15].image_height = 16;
+        g_menu_fr_best_times_track_captions[15].image_pitch = 128;
+        /* record 13 */
+        g_menu_fr_best_times_track_captions[15].text = g_menu_track_display_names[6];
+        g_menu_fr_best_times_track_captions[15].x = -27;
+        g_menu_fr_best_times_track_captions[15].y = -67;
+        g_menu_fr_best_times_track_captions[15].font_index = 2;
+    }
+
+    /* Pages anglaises, dans l'ordre des rangs FtMenuPage. */
+    g_menu_pages[0] = &g_menu_en_main;
+    g_menu_pages[1] = &g_menu_en_options;
+    g_menu_pages[2] = &g_menu_en_multiplayer;
+    g_menu_pages[3] = &g_menu_en_game_mode;
+    g_menu_pages[4] = &g_menu_en_player1_car;
+    g_menu_pages[5] = &g_menu_en_player2_car;
+    g_menu_pages[6] = &g_menu_en_track;
+    g_menu_pages[7] = &g_menu_en_network_role;
+    g_menu_pages[8] = &g_menu_en_network_session;
+    g_menu_pages[9] = &g_menu_en_display_options;
+    g_menu_pages[10] = &g_menu_en_sound_options;
+    g_menu_pages[11] = &g_menu_en_player1_options;
+    g_menu_pages[12] = &g_menu_en_player2_options;
+    g_menu_pages[13] = &g_menu_en_player1_keys;
+    g_menu_pages[14] = &g_menu_en_player2_keys;
+    g_menu_pages[15] = &g_menu_en_race_options;
+    g_menu_pages[16] = &g_menu_en_best_times;
+    g_menu_pages[17] = &g_menu_en_player1_joystick_calibration;
+    g_menu_pages[18] = &g_menu_en_player2_joystick_calibration;
+    g_menu_pages[19] = &g_menu_en_player1_pedals_calibration;
+    g_menu_pages[20] = &g_menu_en_player2_pedals_calibration;
+    g_menu_pages[21] = &g_menu_language_page;
+    g_menu_pages[22] = &g_menu_en_quit_confirmation;
+    g_menu_pages[23] = &g_menu_en_restore_settings_confirmation;
+    g_menu_pages[24] = &g_menu_en_reset_ghost_confirmation;
+    ft_app_initialize_input_defaults();
+
+    /* Réglages par défaut : choix initiaux des pages, meilleurs temps de la table d'origine ; puis
+     * ceux de fun_win.btz s'il est de la version 31. */
+    for (page_index = 0; page_index < FT_MENU_PAGE_COUNT; ++page_index) {
+        g_settings_menu.menu_option_values[page_index] = g_menu_pages[page_index]->selected_item;
+    }
+    memcpy(g_settings_menu.track_records, g_app_default_configuration_word_storage,
+           sizeof(g_app_default_configuration_word_storage));
+    if (ft_file_check_readable_file("fun_win.btz") != 0) {
+        /* Le fichier n'est repris que s'il est de la version 31 (premier mot). */
+        FtSettings saved = g_settings_menu;
+
+        if (ft_file_read_settings("fun_win.btz", &saved) != 0 && saved.version == 31) {
+            g_settings_menu = saved;
+        }
+    }
+
+    g_settings_menu.screen_size = 3 - g_settings_menu.view_size_index;
+    if (g_settings_menu.unlocked_bonus_car_count < g_settings_menu.difficulty) {
+        g_settings_menu.difficulty = g_settings_menu.unlocked_bonus_car_count;
+    }
+
+    /* Pages de chaque langue : choix des réglages, page principale sur sa première entrée, et autant
+     * de niveaux de difficulté que de voitures bonus gagnées (page des options de course). */
+    for (language = 0; language < 6; ++language) {
+        for (page_index = 0; page_index < FT_MENU_PAGE_COUNT; ++page_index) {
+            FtMenuObjectRecord *page = g_menu_default_language_pages[language * FT_MENU_PAGE_COUNT + page_index];
+
+            g_menu_language_pages[language][page_index] = page;
+            page->selected_item = g_settings_menu.menu_option_values[page_index];
+        }
+        g_menu_language_pages[language][FT_MENU_PAGE_MAIN]->selected_item = 0;
+        g_menu_language_pages[language][FT_MENU_PAGE_RACE_OPTIONS]->items[0].maximum =
+            g_settings_menu.unlocked_bonus_car_count;
+    }
+
+    g_menu_screens_by_language[0] = g_menu_en_screens;
+    g_menu_screens_by_language[1] = g_menu_de_screens;
+    g_menu_screens_by_language[2] = g_menu_it_screens;
+    g_menu_screens_by_language[3] = g_menu_es_screens;
+    g_menu_screens_by_language[4] = g_menu_sv_screens;
+    g_menu_screens_by_language[5] = g_menu_fr_screens;
+    g_menu_display_width = g_display_dimensions[g_gfx_display_mode_index].width;
+    g_menu_display_height = g_display_dimensions[g_gfx_display_mode_index].height;
+
+    /* Moteur des pages : ouverture sur la page des langues. */
+    g_menu_root_page = &g_menu_language_page;
+    g_menu_transition_callbacks = g_menu_default_transition_callbacks;
+    g_input_state_byte_table_base = g_direct_input_state_bytes;
+    g_menu_assignable_keys = g_menu_default_assignable_keys;
+    g_menu_transitions = g_render_default_transitions;
+    g_menu_transition_count = 25;
+    g_menu_sound_queue_flag_address = g_gfx_is_sound_queue_enabled;
+    g_menu_screens = g_menu_en_screens;
+    g_menu_font_table = g_app_system_font_handles;
+    g_menu_view_scale = 1;
+    g_menu_is_coordinate_scaling = 0;
+    g_menu_is_entry_selection_kept = 1;
+
+    ft_app_initialize_renderer_interaction_state();
+    return &g_menu_language_page;
+}
+
+#undef g_display_dimensions
+#undef g_input_state_byte_table_base
+#undef FT_INITIAL_MENU_OBJECT0_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT1_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT2_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT3_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT4_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT5_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT6_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT7_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT8_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT9_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT10_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT11_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT12_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT13_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT14_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT15_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT16_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT17_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT18_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT19_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT20_ADDRESS
+#undef FT_DEFAULT_MENU_OBJECT_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT22_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT23_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT24_ADDRESS
+#undef FT_INITIAL_MENU_OBJECT_TABLE_BYTES
+#undef FT_MENU_SELECTION_INDICES
+#undef FT_SERIALIZED_INPUT_CONFIGURATION_ADDRESS
+#undef FT_ORIGINAL_MENU_OBJECT_TABLE_BYTES
+#undef FT_MENU_OBJECT_POINTER_BANK_BYTES
+#undef FT_MENU_OBJECT_BANK_STORAGE1_ADDRESS
+#undef FT_MENU_OBJECT_BANK_STORAGE2_ADDRESS
+#undef FT_MENU_OBJECT_BANK_STORAGE0_ADDRESS
+#undef FT_MENU_OBJECT_BANK_STORAGE3_ADDRESS
+#undef FT_MENU_OBJECT_BANK_STORAGE4_ADDRESS
+#undef FT_MENU_OBJECT_BANK_STORAGE5_ADDRESS
+#undef FT_RENDERER_DEFAULT_TRANSITION_CALLBACKS_ADDRESS
+#undef FT_INPUT_STATE_BYTES_ADDRESS
+#undef FT_RENDERER_DEFAULT_AUXILIARY_TABLE_ADDRESS
+#undef FT_RENDERER_DEFAULT_TRANSITIONS_ADDRESS
+#undef FT_SYSTEM_FONT_HANDLES_ADDRESS
+
+/*
+ * Advance the active render sequence and submit its software-render state.
+ * Compiler profile: MSVC 4.2 /O2 /G5.
+ */
+#include "game/data/absolute_symbols.h"
+
+/*
+ * Processes runtime input for the main menu and related menu states.
+ *
+ * Probable original compilation unit: 0x004095F0-0x00409ED0
+ * Compiler profile: MSVC 4.2 /O2
+ */
+void *memcpy(void *, const void *, unsigned int);
+void *memset(void *, int, unsigned int);
+
+/* This declaration order restores the menu-gate loads and the secondary-list
+ * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
+
+
+
+
+
+ /* 00403D10 */
+
+
+#define g_menu_needs_redraw (*(int *)&g_menu_needs_redraw)
+#define g_menu_available_car_count (*(int *)&g_menu_available_car_count)
+#define g_menu_is_track_picture_refresh_requested (*(int *)&g_menu_is_track_picture_refresh_requested)
+/* Origine : 0x004095F0 ProcessMainMenuInputAndState. */
+/*
+ *
+ * Two byte-sized inputs are observed in the original ABI. `input_code` is used
+ * when matching entries in the current menu/list records. `command` is the
+ * navigation/action byte (notably 0xFA, 0xFD, 0x06 and 0x03).
+ *
+ * Names are functional reconstruction names derived from local usage and existing ledgers.
+ *
+ * Parameters:
+ *   input_code: byte matched against menu entry keys.
+ *   command: signed navigation or action command byte.
+ * Returns: 0x441 when input was consumed by the menu state, otherwise 0.
+ */
+int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command)
+{
+    int j;
+    int abs_command;
+    FtExclusionLocals exclusion;
+    int one = 1;
+    int candidate_count;
+    int file_size;
+    int width;
+    int *candidate_output;
+    signed char cmd;
+    FtAudioVoice *voice;
+    /* Local order preserves the closer MSVC 4.2 allocation in the list scans. */
+    int i;
+
+    exclusion.indices[0] = 10;
+    exclusion.indices[1] = 9;
+    exclusion.indices[2] = 6;
+    exclusion.indices[3] = (signed char)one;
+
+    ft_app_process_keyboard_cheat_codes();
+
+    /* Expired transient timer/state. */
+    if (g_menu_credits_time != 0.0) {
+        if (g_menu_credits_time >= 1080.0) {
+            g_menu_credits_time = 0.0;
+            g_menu_needs_redraw = one;
+            return 0x441;
+        }
+        g_menu_credits_time = 0.0;
+    }
+
+    /* A second timer terminates an audio/voice sequence. */
+    if (0.0 < g_menu_voice_timer) {
+        if (g_menu_voice_timer < 1278.0) {
+            g_menu_voice_timer = 1278.0;
+            ft_render_upload_graphics_palette(g_menu_white_palette);
+
+            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_first_handle);
+            g_menu_last_voice = voice;
+            if (voice != NULL) {
+                voice->playback_rate_hz = 0;
+            }
+
+            voice = ft_audio_resolve_sound_voice_handle(g_menu_voice_second_handle);
+            g_menu_last_voice = voice;
+            if (voice != NULL) {
+                voice->playback_rate_hz = 0;
+            }
+            ft_audio_clear_sound_output_buffer_forwarder();
+            return 0x441;
+        }
+    }
+
+    cmd = command;
+
+    /* Some menu contexts swallow the cmd immediately. */
+    if (g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] == g_menu_snapshot_page) {
+        if (cmd == (signed char)0xFA && g_menu_network_session.role == 4) {
+            return 0x441;
+        }
+        if (cmd == (signed char)0xFA && g_menu_network_session.role == 3) {
+            return 0x441;
+        }
+        if (cmd != 6 || g_menu_network_session.role != 3 || g_net_active_direct_play_player_count <= 0) {
+            return 0x441;
+        }
+    }
+
+    abs_command = cmd < 0 ? -(int)cmd : (int)cmd;
+    if (abs_command != 0) {
+        g_menu_needs_redraw = 1;
+    } else {
+        if (((uint16_t)g_menu_snapshot_player_mode) != 0) {
+            g_menu_needs_redraw = 1;
+        }
+    }
+
+    if (g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS] == g_menu_snapshot_page) {
+        if (g_menu_snapshot_entry_index == 0) {
+            if (g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]->items[0].maximum == 0) {
+                if (abs_command == 3) {
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
+                    return 0x441;
+                }
+            }
+        }
+    }
+
+    if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page) {
+        switch (abs_command) {
+        case 1: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 2: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 3: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 4: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 5: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
+        case 6: ft_gfx_start_non_positional_sound(0, 0, 0xC350, 0x55F0); break;
+        }
+    }
+
+    /* Paired state toggles. */
+    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_OPTIONS] == g_menu_snapshot_page && g_menu_snapshot_entry_index == 2 &&
+        (g_settings_menu.player_controls[1] == 1 || g_settings_menu.player_controls[1] == 2)) {
+        if (g_settings_menu.player_controls[0] == 0 && cmd == 3) {
+            g_settings_menu.player_controls[0] = 2;
+        } else if (g_settings_menu.player_controls[0] == 3 && cmd == (signed char)0xFD) {
+            g_settings_menu.player_controls[0] = 1;
+        }
+    }
+
+    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_OPTIONS] == g_menu_snapshot_page && g_menu_snapshot_entry_index == 2 &&
+        (g_settings_menu.player_controls[0] == 1 || g_settings_menu.player_controls[0] == 2)) {
+        if (g_settings_menu.player_controls[1] == 0 && cmd == 3) {
+            g_settings_menu.player_controls[1] = 2;
+        } else if (g_settings_menu.player_controls[1] == 3 && cmd == (signed char)0xFD) {
+            g_settings_menu.player_controls[1] = 1;
+        }
+    }
+
+    /* Resource-selection/menu page. */
+    if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] == g_menu_snapshot_page) {
+        if (cmd != 0) {
+            g_menu_resource_page_command_seen = 1;
+        }
+
+        if ((g_settings_menu.language == 0 && cmd == 3) ||
+            (g_settings_menu.language == 2 && cmd == (signed char)0xFD)) {
+            g_settings_menu.language = 1;
+        }
+
+        if (cmd == 6 && g_menu_voice_timer == 0.0) {
+            /* Rebuild option list, excluding a small local set. */
+            {
+            g_settings_menu.language = 5;
+            g_menu_language_index = 5;
+            g_menu_screens = g_menu_screens_by_language[5];
+            candidate_output = (int *)g_menu_available_car_indices;
+            /* Pages françaises (langue 5). */
+            memcpy(g_menu_pages, g_menu_language_pages[5], sizeof(g_menu_pages));
+            }
+
+            candidate_count = 0;
+            i = 0;
+            exclusion.count = 4 - g_settings_menu.unlocked_bonus_car_count;
+            for (; i < 11; ++i) {
+                int limit = exclusion.count;
+                if (g_settings_menu.is_last_bonus_car_unlocked != 0) --limit;
+                for (j = 0; j < limit; ++j) {
+                    if ((signed char)exclusion.indices[j] == i) break;
+                }
+                if (j == limit) { *candidate_output++ = i; ++candidate_count; }
+            }
+            g_menu_available_car_count = candidate_count;
+
+            g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]->items[0].maximum = g_menu_available_car_count - 1;
+            g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]->items[0].maximum = g_menu_available_car_count - 1;
+
+            width = g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]->items[0].maximum;
+            if (width < g_settings_menu.player_cars[0]) g_settings_menu.player_cars[0] = width;
+            width = g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]->items[0].maximum;
+            if (width < g_settings_menu.player_cars[1]) g_settings_menu.player_cars[1] = width;
+
+            if (g_menu_is_first_frontend_entry != 0) {
+                /* Reset the frontend decoder time (double) and frame counter,
+                 * then clear the 320x200 8-bit framebuffer (16000 DWORDs). */
+                g_menu_intro_frame_time = 0.0;
+                g_menu_intro_frame_index = 0;
+                g_menu_voice_timer = 0.01;
+                memset(g_gfx_software_framebuffer, 0, 0xFA00);
+
+                {
+                    int text_width;
+                    text_width = ft_render_measure_lft_text_width(
+                        g_menu_texts_by_language.texts[g_menu_language_index][46],
+                        g_app_system_font_handles[7]);
+                    ft_render_lft_text(
+                        g_menu_texts_by_language.texts[g_menu_language_index][46],
+                        g_app_system_font_handles[7], 160 - (text_width / 2), 94);
+                    ft_gfx_present_software_framebuffer();
+                }
+
+                /* Les six animations CDP d'introduction, lues en entier. */
+                for (i = 0; i < 6; ++i) {
+                    const char *path = g_menu_intro_video_files[i];
+                    void *allocation;
+                    file_size = ft_file_get_file_size_by_path(path);
+                    allocation = operator new((unsigned int)file_size);
+                    g_menu_intro_videos[i] = (uint8_t *)allocation;
+                    ft_file_read_exact_file_slice_at_offset(path, allocation, file_size, 0);
+                }
+
+                memset(g_gfx_software_framebuffer, 0, 0xFA00);
+                ft_gfx_present_software_framebuffer();
+                g_menu_intro_decoder.file_data = g_menu_intro_videos[0];
+                g_menu_intro_decoder.output_pixels = g_gfx_software_framebuffer;
+                ft_gfx_initialize_cdp_decoder_from_file_data(&g_menu_intro_decoder);
+            } else {
+                g_menu_ripple_in_time = 0.01;
+                ft_audio_release_sound_resource_allocation_by_index(0, 0, 3);
+                ft_app_initialize_menu_canada_scene_resources();
+            }
+        }
+    }
+
+    if (g_menu_pages[FT_MENU_PAGE_MAIN] == g_menu_snapshot_page && cmd == (signed char)0xFA) {
+        return 0x441;
+    }
+    if (g_menu_pages[FT_MENU_PAGE_MAIN] == g_menu_snapshot_page && cmd == 6) {
+        g_menu_pages[FT_MENU_PAGE_GAME_MODE]->items[0].is_enabled = 1;
+    }
+
+    if (g_menu_pages[FT_MENU_PAGE_MULTIPLAYER] == g_menu_snapshot_page && cmd == 6) {
+        int toggled = g_menu_pages[FT_MENU_PAGE_MULTIPLAYER]->selected_item;
+        toggled ^= 1;
+        g_menu_pages[FT_MENU_PAGE_GAME_MODE]->items[0].is_enabled = (unsigned short)toggled;
+        if (g_menu_pages[FT_MENU_PAGE_GAME_MODE]->items[0].is_enabled == 0 &&
+            g_menu_pages[FT_MENU_PAGE_GAME_MODE]->selected_item == 0) {
+            g_menu_pages[FT_MENU_PAGE_GAME_MODE]->selected_item = 1;
+        }
+    }
+
+    if (g_menu_pages[FT_MENU_PAGE_TRACK] == g_menu_snapshot_page && (abs_command == 1 || abs_command == 2)) {
+        if (g_menu_selector_spin_time == 0 ||
+            (double)g_menu_selector_spin_time > 200.0) {
+            if (g_menu_selector_spin_time == 0) {
+                g_menu_selector_spin_time = 1;
+            } else {
+                g_menu_is_track_picture_refresh_requested = 1;
+            }
+        }
+    }
+
+    /* Search input_code in two paired entry lists; a hit triggers the same
+       feedback path but from a different owner list. */
+    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS] == g_menu_snapshot_page && ((uint16_t)g_menu_snapshot_player_mode) == 3) {
+        int count;
+        int selected_index;
+        i = 0;
+        if ((count = g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]->item_count) > i) {
+            selected_index = g_menu_snapshot_page->selected_item;
+            do {
+                if (selected_index != i && g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]->items[i].value_field->value[0] == input_code) {
+                    g_menu_is_key_conflict_shown = 1;
+                    ft_app_set_menu_input_lock_time(0x44C);
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
+                    return 0x441;
+                }
+                if (g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]->items[i].value_field->value[0] == input_code) {
+                    g_menu_is_key_conflict_shown = 1;
+                    ft_app_set_menu_input_lock_time(0x44C);
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
+                    return 0x441;
+                }
+                ++i;
+            } while (count > i);
+        }
+    }
+
+    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS] == g_menu_snapshot_page && ((uint16_t)g_menu_snapshot_player_mode) == 3) {
+        int count;
+        int selected_index;
+        i = 0;
+        if ((count = g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]->item_count) > i) {
+            selected_index = g_menu_snapshot_page->selected_item;
+            do {
+                if (selected_index != i && g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]->items[i].value_field->value[0] == input_code) {
+                    g_menu_is_key_conflict_shown = 1;
+                    ft_app_set_menu_input_lock_time(0x44C);
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
+                    return 0x441;
+                }
+                if (g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]->items[i].value_field->value[0] == input_code) {
+                    g_menu_is_key_conflict_shown = 1;
+                    ft_app_set_menu_input_lock_time(0x44C);
+                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
+                    return 0x441;
+                }
+                ++i;
+            } while (count > i);
+        }
+    }
+
+    {
+        const FtMenuObjectRecord *current_tail = g_menu_snapshot_page;
+        if ((g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == current_tail || g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == current_tail) &&
+            (abs_command == 3 || abs_command == 4)) {
+            g_menu_car_spin_time = 1;
+            ft_app_set_menu_input_lock_time(0x190);
+            if (cmd < 0) {
+                g_menu_car_carousel_direction = -1;
+                return 0;
+            }
+            g_menu_car_carousel_direction = 1;
+        }
+    }
+
+    return 0;
+}
+
+#undef g_menu_needs_redraw
+#undef g_menu_available_car_count
+#undef g_menu_is_track_picture_refresh_requested
+
+
+#define FT_CHEAT_CODE_TABLE g_keyboard_cheat_code_table
+#define FT_CHEAT_TOGGLE_FLAGS g_keyboard_cheat_toggle_flags
+#define FT_CHEAT_STATE_DIRTY g_menu_needs_redraw
+#define FT_CHEAT_INDEX_ORDER g_menu_available_car_indices
+#define FT_CHEAT_SELECTION_REFRESH \
+    g_menu_is_track_picture_refresh_requested
+#define FT_CHEAT_TARGET_RECORD_A \
+    g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR]
+#define FT_CHEAT_TARGET_RECORD_B \
+    g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR]
+#define FT_CHEAT_TARGET_RECORD_C \
+    g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]
+#define FT_CHEAT_INDEX_COUNT g_menu_available_car_count
+
+/* Première entrée d'une page : les codes secrets changent sa valeur maximale. */
+static __inline FtMenuItem *first_page_item(FtMenuObjectRecord *page)
+{
+    return page->items;
+}
+
+/* Origine : 0x00409ED0 ProcessKeyboardCheatCodes. */
+void ft_app_process_keyboard_cheat_codes(void)
+{
+    int32_t index;
+    int32_t toggle;
+
+    /* Chaque code tapé inverse son drapeau (sept codes). */
+    index = 0;
+    do {
+        if (ft_platform_find_and_consume_keyboard_cheat_code(FT_CHEAT_CODE_TABLE[index]) != 0) {
+            FT_CHEAT_TOGGLE_FLAGS[index] ^= 1;
+            ft_gfx_start_non_positional_sound(0, 0, 0x0000FDE8u, 0x000055F0u);
+        }
+        ++index;
+    } while (index < 7);
+
+    toggle = FT_CHEAT_TOGGLE_FLAGS[1];
+    if (toggle != 0) {
+        first_page_item(FT_CHEAT_TARGET_RECORD_C)->maximum = 3;
+        FT_CHEAT_STATE_DIRTY = 1;
+        FT_CHEAT_SELECTION_REFRESH = 1;
+    }
+
+    toggle = FT_CHEAT_TOGGLE_FLAGS[2];
+    if (toggle != 0) {
+        index = 0;
+        do {
+            FT_CHEAT_INDEX_ORDER[index] = index;
+            ++index;
+        } while (index < 11);
+
+        FT_CHEAT_INDEX_COUNT = 11;
+        first_page_item(FT_CHEAT_TARGET_RECORD_A)->maximum = 10;
+        first_page_item(FT_CHEAT_TARGET_RECORD_B)->maximum =
+            FT_CHEAT_INDEX_COUNT - 1;
+        FT_CHEAT_STATE_DIRTY = 1;
+    }
+}
+
+#undef FT_CHEAT_CODE_TABLE
+#undef FT_CHEAT_TOGGLE_FLAGS
+#undef FT_CHEAT_STATE_DIRTY
+#undef FT_CHEAT_INDEX_ORDER
+#undef FT_CHEAT_SELECTION_REFRESH
+#undef FT_CHEAT_TARGET_RECORD_A
+#undef FT_CHEAT_TARGET_RECORD_B
+#undef FT_CHEAT_TARGET_RECORD_C
+#undef FT_CHEAT_INDEX_COUNT
+
+
 
 } /* extern "C" */

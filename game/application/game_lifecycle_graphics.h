@@ -83,25 +83,9 @@ extern int32_t g_game_paused;
 extern int32_t g_app_selected_menu_repeat;
 /** Dernière vérification de la musique du CD, en secondes de course : la piste est relancée toutes
  *  les 5 secondes si elle s'est arrêtée. */
-extern int32_t g_game_last_cd_music_check_s;
-/** Course en cours : la boucle de jeu avance la simulation et le rendu de la course. */
-extern int32_t g_game_is_race_running;
-/** Mis à 1 au retour aux menus après une course, à 0 au lancement d'une course ; lu par aucun code. */
-extern int32_t g_game_is_back_from_race;
-/** Synchronisation réseau (application/multiplayer_sync.h, qui ne peut être inclus ici). */
-extern int32_t g_game_race_loading_step;
-/** Fin de course : ressources de session rechargées, puis nouvelle course ou retour aux menus. */
-extern int32_t g_game_is_race_ending;
-/** Menus en cours : la boucle de jeu avance la séquence des menus. */
-extern int32_t g_game_is_frontend_running;
-/** Menus terminés : les ressources des menus sont libérées avant de lancer la course ou de quitter. */
-extern int32_t g_game_is_frontend_done;
 extern int32_t g_game_lifecycle_state;
-extern char g_participant_quit_texts_by_language[900];
 extern char g_app_insert_cd_prompt_text_by_language[6][2][50];
 extern char g_font_asset_directory_name[32];
-/** Numéro de version du jeu (6.56), écrit dans le journal au démarrage. */
-extern double g_game_version;
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
 #define FT_DEBUG_LOG_SWITCHES_DEFINED
 /* Debug log switches, three bytes in a row (0x004BAC80). */
@@ -111,7 +95,6 @@ typedef struct FtDebugLogSwitches {
     unsigned char file_output;
 } FtDebugLogSwitches;
 #endif
-extern unsigned char g_app_lookup_alignment_anchor[131072];
 /** Copie d'un mot de l'état du CD audio (+0x38C) à la fin de l'initialisation, remise à 0 par la
  *  physique des voitures et lue par aucun code. */
 extern int32_t g_game_unread_cd_audio_word;
@@ -213,8 +196,6 @@ extern int32_t g_game_frame_presentation_mode;
 /** Bonus de puissance des voitures des joueurs selon leur place, recalculé toutes les 182 unités
  *  d'horloge hors mode de jeu 2 (toujours 1). */
 extern int32_t g_game_is_player_catch_up_enabled;
-/** Mis à 1 après le chargement de la surface du niveau et lu par aucun code. */
-extern int32_t g_game_unread_level_surface_flag;
 extern int32_t g_menu_horizontal_intent;
 extern int32_t g_menu_previous_horizontal_intent;
 extern int32_t g_menu_previous_vertical_intent;

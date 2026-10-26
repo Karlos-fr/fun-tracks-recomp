@@ -3,9 +3,6 @@
 
 #include "game/renderer/display_menu_runtime.h"
 
-extern FtAudioSoundRequest g_gfx_non_positional_sound_request;
-extern FtAudioSystemConfig g_menu_sound_system_config;
-extern double g_gfx_previous_scaled_application_clock;
 
 void ft_gfx_configure_current_display_mode(void);
 void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void);
