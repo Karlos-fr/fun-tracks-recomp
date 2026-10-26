@@ -197,7 +197,7 @@ projection_done:
     } else {
         table_record = FT_SIM_TRACK_SEGMENTS[abs(state)].reverse_placement;
     }
-    table_value = FT_UPDATE_CAR_PHYSICS_STATE_RECORD_LONG(FT_UPDATE_CAR_PHYSICS_STATE_COMPONENT_RECORD_BYTES, table_record * 12 + 4);
+    table_value = (int32_t)g_world_object_component_table[table_record].component_16_23;
     if (table_value > 0) {
         if (table_value < 11) {
             value = (double)(-(table_value * 50));

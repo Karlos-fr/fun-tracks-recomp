@@ -34,7 +34,7 @@ void ft_sim_update_world_object_sound_voices(void)
     double scaled_attenuation;
     int32_t reference_byte_offset;
     int32_t observed_index;
-    uint8_t *car_base;
+    const FtSimCar *observed_car;
 
     object_index = 0;
     if (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT <= 0) {
@@ -75,8 +75,7 @@ void ft_sim_update_world_object_sound_voices(void)
                 FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET) != 1) {
             goto use_observed_car;
         }
-        if (*(int32_t *)(uintptr_t)(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE +
-                FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_FLAG_OFFSET) != 1) {
+        if (FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE[1].has_finished != 1) {
             goto use_observed_car;
         }
 use_track_reference:
@@ -101,11 +100,11 @@ use_observed_car:
             object_table_offset);
         position = &FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE[object_id];
         observed_index = FT_WORLD_OBJECT_SOUND_VOICES_OBSERVED_CAR_INDEX;
-        car_base = (uint8_t *)&FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE[observed_index];
+        observed_car = &FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE[observed_index];
         component_x = (int32_t)fabs((double)position->position_x -
-            FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(car_base));
+            observed_car->position_x);
         component_z = (int32_t)fabs((double)position->position_z -
-            FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(car_base + 16));
+            observed_car->position_z);
 
 compute_attenuation:
         squared_distance = component_x * component_x +
@@ -127,9 +126,9 @@ compute_attenuation:
                 object_table_offset);
             position = &FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_POSITION_BASE[object_id];
             component_x = (int32_t)fabs((double)position->position_x -
-                FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE));
+                FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE[1].position_x);
             component_z = (int32_t)fabs((double)position->position_z -
-                FT_WORLD_OBJECT_SOUND_VOICES_DOUBLE_AT(((uint8_t *)FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE) + FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_STRIDE + 16));
+                FT_WORLD_OBJECT_SOUND_VOICES_CAR_STATE_BASE[1].position_z);
             squared_distance = component_x * component_x +
                 component_z * component_z;
             if (squared_distance != 0) {

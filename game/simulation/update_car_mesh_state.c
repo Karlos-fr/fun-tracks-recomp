@@ -39,21 +39,19 @@ void ft_sim_update_car_mesh_state(void)
     int car_index;
     double car_z;
     FtSimCar *car;
-    unsigned char *mesh_index_table;
+    const FtWorldMesh *mesh;
     int32_t avg_y;
-    unsigned char *triangle_cursor;
-    unsigned char *participant;
+    const int32_t *triangle_cursor;
     int32_t vertex_c;
     /* Parcourt les segments suivants pour le sens inverse, indépendamment du segment retenu. */
     FtSimTrackSegment *reverse_segment;
-    unsigned char *point_destination;
+    FtWorldMesh *point_destination;
     int32_t abs_mesh_state;
     int mesh_state;
     int vertex_count;
     int selected_record;
     int32_t mesh_record_index;
     FtSimPlacement *track_record;
-    int32_t mesh_base_index;
     int32_t vertex_sum_x;
     int32_t vertex_sum_y;
     int32_t vertex_sum_z;
@@ -71,7 +69,7 @@ void ft_sim_update_car_mesh_state(void)
     int32_t point_count;
     int32_t local_table_index;
     const FtSimTrackContact *collision_record;
-    unsigned char *point_source;
+    const FtWorldMesh *point_source;
 
     vertex_sum_x = 0;
     vertex_sum_y = 0;
@@ -137,33 +135,32 @@ void ft_sim_update_car_mesh_state(void)
     origin_y = track_record->y;
     origin_z = track_record->z + 25600;
     mesh_record_index = track_record->mesh_index;
-    mesh_index_table = FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH_35910 + mesh_record_index * 4;
-    mesh_base_index = FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 0);
-    triangle_cursor = mesh_index_table + mesh_base_index * 12 + 8;
-    triangle_count = FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 4);
+    mesh = (const FtWorldMesh *)(const void *)(FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH_35910 + mesh_record_index * 4);
+    /* Les commandes (11 mots chacune : type, trois sommets, ...) suivent les sommets. */
+    triangle_cursor = &mesh->vertices[mesh->vertex_count][0];
+    triangle_count = mesh->command_count;
 
     while (triangle_count > 0) {
-        /* Vertex numbers are scaled to long indexes (three longs per vertex). */
-        vertex_a = FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 4) * 3;
-        vertex_b = FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 8) * 3;
-        vertex_c = FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 12) * 3;
-        if (((uint32_t)FT_UPDATE_CAR_MESH_STATE_L_35910(triangle_cursor, 0) & 0xffff0000UL) < 0x280000UL) {
-            vertex_sum_x += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 8 + vertex_a * 4) + origin_x;
-            vertex_sum_x += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 8 + vertex_b * 4) + origin_x;
-            vertex_sum_x += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 8 + vertex_c * 4) + origin_x;
-            vertex_sum_y -= FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 12 + vertex_a * 4);
+        vertex_a = triangle_cursor[1];
+        vertex_b = triangle_cursor[2];
+        vertex_c = triangle_cursor[3];
+        if (((uint32_t)triangle_cursor[0] & 0xffff0000UL) < 0x280000UL) {
+            vertex_sum_x += mesh->vertices[vertex_a][0] + origin_x;
+            vertex_sum_x += mesh->vertices[vertex_b][0] + origin_x;
+            vertex_sum_x += mesh->vertices[vertex_c][0] + origin_x;
+            vertex_sum_y -= mesh->vertices[vertex_a][1];
             vertex_sum_y += origin_y;
-            vertex_sum_y -= FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 12 + vertex_b * 4);
+            vertex_sum_y -= mesh->vertices[vertex_b][1];
             vertex_sum_y += origin_y;
-            vertex_sum_y -= FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 12 + vertex_c * 4);
-            vertex_sum_z += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 16 + vertex_a * 4) + origin_z;
+            vertex_sum_y -= mesh->vertices[vertex_c][1];
+            vertex_sum_z += mesh->vertices[vertex_a][2] + origin_z;
             vertex_sum_y = vertex_sum_y + (origin_y);
-            vertex_sum_z += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 16 + vertex_b * 4) + origin_z;
-            vertex_sum_z += FT_UPDATE_CAR_MESH_STATE_L_35910(mesh_index_table, 16 + vertex_c * 4) + origin_z;
+            vertex_sum_z += mesh->vertices[vertex_b][2] + origin_z;
+            vertex_sum_z += mesh->vertices[vertex_c][2] + origin_z;
 
             vertex_count += 3;
         }
-        triangle_cursor += 0x2c;
+        triangle_cursor += 11;
         triangle_count--;
     }
 
@@ -217,7 +214,6 @@ void ft_sim_update_car_mesh_state(void)
 
     if (FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->flattened_frames != 0) {
         FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_flattened = 0;
-        participant = FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910;
         if (FT_SIM_ACTIVE_PARTICIPANT->driver_kind != 2 || g_app_active_race_participant_index == 0) {
             FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_flattening_locked = 0;
         }
@@ -228,30 +224,20 @@ void ft_sim_update_car_mesh_state(void)
             ft_diag_debug_log("Error while changing car mesh\n");
         }
 
-        point_destination = (g_sim_car_wheel_meshes + 8) + g_app_active_race_participant_index * 0x2080;
-        participant = FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910;
-        loop_index = 0;
-        while (loop_index < 4) {
+        /* Remet les quatre roues droites : sommets d'origine décalés à leur place sur la voiture. */
+        for (loop_index = 0; loop_index < 4; ++loop_index) {
             local_table_index = loop_index + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4;
-            point_count = ((int32_t *)(uintptr_t)g_sim_car_mesh_point_table)[local_table_index * 3];
-            if (point_count > 0) {
-                point_source = (unsigned char *)(uintptr_t)FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910[local_table_index] + 8;
-                inner_index = 0;
-                while (inner_index < ((int32_t *)(uintptr_t)g_sim_car_mesh_point_table)[(loop_index + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4) * 3]) {
-                    local_table_index = loop_index + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4;
-                    FT_UPDATE_CAR_MESH_STATE_L_35910(point_destination, inner_index * 12) =
-                        g_race_wheel_offsets_x[local_table_index] +
-                        FT_UPDATE_CAR_MESH_STATE_L_35910(point_source, inner_index * 12);
-                    FT_UPDATE_CAR_MESH_STATE_L_35910(point_destination, inner_index * 12 + 4) =
-                        FT_UPDATE_CAR_MESH_STATE_L_35910(point_source, inner_index * 12 + 4);
-                    FT_UPDATE_CAR_MESH_STATE_L_35910(point_destination, inner_index * 12 + 8) =
-                        g_race_wheel_offsets_z[local_table_index] +
-                        FT_UPDATE_CAR_MESH_STATE_L_35910(point_source, inner_index * 12 + 8);
-                    inner_index++;
-                }
+            point_source = FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910[local_table_index];
+            point_destination = (FtWorldMesh *)(void *)(g_sim_car_wheel_meshes
+                + g_app_active_race_participant_index * 8320 + loop_index * 2080);
+            point_count = ((const FtSimWheelRecord *)(const void *)g_sim_car_mesh_point_table)[local_table_index].vertex_count;
+            for (inner_index = 0; inner_index < point_count; ++inner_index) {
+                point_destination->vertices[inner_index][0] =
+                    g_race_wheel_offsets_x[local_table_index] + point_source->vertices[inner_index][0];
+                point_destination->vertices[inner_index][1] = point_source->vertices[inner_index][1];
+                point_destination->vertices[inner_index][2] =
+                    g_race_wheel_offsets_z[local_table_index] + point_source->vertices[inner_index][2];
             }
-            point_destination = point_destination + (0x820);
-            loop_index++;
         }
         FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->flattened_frames = 0;
     }

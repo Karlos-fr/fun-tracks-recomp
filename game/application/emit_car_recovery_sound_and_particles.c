@@ -12,7 +12,6 @@
 #include "game/simulation/active_car_surface_effect.h"
 #include "game/simulation/race_timing_reset.h"
 
-#define D64_AT(p,o) (*(double *)((uint8_t *)(p) + (o)))
 #define CURRENT_CAR (((unsigned char *)(uintptr_t)g_car_state_base) + car_offset)
 
 /* Origine : 0x00423AA0 EmitCarRecoverySoundAndParticles. */
@@ -121,7 +120,7 @@ cleanup:
             do {
                 reset_offset += (int32_t)sizeof(FtSimCar);
                 ++i;
-                D64_AT(((unsigned char *)(uintptr_t)g_car_state_base) + reset_offset - (int32_t)sizeof(FtSimCar), 0x08) = 1800.0;
+                ((FtSimCar *)(void *)((unsigned char *)(uintptr_t)g_car_state_base + reset_offset - (int32_t)sizeof(FtSimCar)))->position_y = 1800.0;
             } while (g_sim_active_car_count > i);
         }
     }

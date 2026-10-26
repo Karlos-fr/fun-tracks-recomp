@@ -48,8 +48,6 @@
 /* Race frame; MSVC4.2 /O2, original 0x00436990. */
 
 
-#define FT_FRAME_LONG(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
-#define FT_FRAME_DOUBLE(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 #define FT_FRAME_PTR(a) ((unsigned char *)(uintptr_t)(a))
 #define FT_FRAME_CARS FT_FRAME_PTR(g_car_state_base)
 #define FT_FRAME_CAR(i) (FT_FRAME_CARS+(i)*(int32_t)sizeof(FtSimCar))
@@ -62,8 +60,8 @@
 #define FT_FRAME_SINGLE g_race_is_single_view
 #define FT_FRAME_COUNTDOWN g_race_end_fade_countdown
 #define FT_FRAME_PULSE g_race_presentation_pulse
-#define FT_FRAME_CHEAT_PULSE FT_FRAME_LONG(g_keyboard_cheat_toggle_flags,12)
-#define FT_FRAME_CHEAT_OVERHEAD FT_FRAME_LONG(g_keyboard_cheat_toggle_flags,20)
+#define FT_FRAME_CHEAT_PULSE g_keyboard_cheat_toggle_flags[3]
+#define FT_FRAME_CHEAT_OVERHEAD g_keyboard_cheat_toggle_flags[5]
 #define FT_FRAME_ELIM(i) g_race_finish_banner_timers[i]
 #define FT_FRAME_VIEWED g_app_observed_car_index
 #define FT_FRAME_TRACK g_app_selected_track_index

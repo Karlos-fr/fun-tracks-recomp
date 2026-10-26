@@ -361,8 +361,7 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
     }
     if (mode <= 20) {
         curve = ft_math_draw_random_unit();
-        FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED((unsigned char *)(uintptr_t)g_sim_car_camera_base + car_index * 200,
-            0x38) = (curve * (20 - mode)) * 25.0;
+        FT_SIM_CAR_CAMERA(car_index)->extra_height = (curve * (20 - mode)) * 25.0;
     }
     if (lifetime - mode == 20 && flags == 1) {
         loop_count = 10;
@@ -392,16 +391,16 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
         /* L'original relit la base de la piste dans chaque branche. */
         if (magnitude + 2 < g_sim_track_segment_count) {
             if (direction >= 0) {
-                heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(((unsigned char *)(uintptr_t)g_race_track_segments) + direction * 24, 0x34) - 1.5707963267949;
+                heading = g_race_track_segments[direction + 2].forward_heading_rad - 1.5707963267949;
                 geometry_id = g_race_track_segments[direction + 2].forward_placement;
                 if (heading < 0.0) heading += 6.2831853071796;
             } else {
                 reverse_slot = (int32_t *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 0x3c);
-                heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24, 0x40) - 1.5707963267949;
+                heading = g_race_track_segments[magnitude + 2].reverse_heading_rad - 1.5707963267949;
                 geometry_id = *reverse_slot;
                 if (heading < 0.0) heading += 6.2831853071796;
                 if (geometry_id == 10000) {
-                    heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(((unsigned char *)(uintptr_t)g_race_track_segments) + direction * 24, 0x34) - 1.5707963267949;
+                    heading = g_race_track_segments[direction + 2].forward_heading_rad - 1.5707963267949;
                     geometry_id = g_race_track_segments[direction + 2].forward_placement;
                     if (heading < 0.0) heading += 6.2831853071796;
                 }
@@ -412,13 +411,13 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
                         ++steps;
                         geometry_id = *reverse_slot;
                     } while (geometry_id == -2);
-                    heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(((unsigned char *)(uintptr_t)g_race_track_segments) + (magnitude + steps) * 24, 0x34) - 1.5707963267949;
+                    heading = g_race_track_segments[magnitude + steps + 2].forward_heading_rad - 1.5707963267949;
                     geometry_id = g_race_track_segments[magnitude + steps + 2].forward_placement;
                     if (heading < 0.0) heading += 6.2831853071796;
                 }
             }
         } else {
-            heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(((unsigned char *)(uintptr_t)g_race_track_segments), 4) - 1.5707963267949;
+            heading = g_race_track_segments[0].forward_heading_rad - 1.5707963267949;
             geometry_id = g_race_track_segments[0].forward_placement;
             if (heading < 0.0) heading += 6.2831853071796;
         }

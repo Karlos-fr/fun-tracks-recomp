@@ -117,24 +117,24 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
     }
 
     if (7 == FT_CAR_STATE_MOTION_PARTICIPANTS[car_index].vehicle_model) {
-        int32_t output_offset = car_index * 200;
+        FtSimCarSpecialMesh *special = (FtSimCarSpecialMesh *)(void *)(g_sim_car_special_bounds + car_index * 200);
         FtSimCar *projection_car = FT_CAR_STATE_MOTION_CAR;
 
-        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 20), 0) =
+        special->vertices[1][0] =
             (int32_t)(projection_car->body_pitch_tilt_deg * 0.15 + 15.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 28), 0) =
+        special->vertices[1][2] =
             (int32_t)(projection_car->body_roll_tilt_deg * 0.15 + 10.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 28), 4) =
+        special->vertices[2][0] =
             (int32_t)(projection_car->body_pitch_tilt_deg * 0.4 + 15.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 40), 0) =
+        special->vertices[2][2] =
             (int32_t)(projection_car->body_roll_tilt_deg * 0.4 + 10.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 40), 4) =
+        special->vertices[3][0] =
             (int32_t)(projection_car->body_pitch_tilt_deg + 15.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 52), 0) =
+        special->vertices[3][2] =
             (int32_t)(projection_car->body_roll_tilt_deg + 10.0);
-        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 0) =
+        special->sprite_width =
             g_race_view_width_scale * 50;
-        FT_CAR_STATE_MOTION_OUTPUT((g_sim_car_special_bounds + 132), 4) =
+        special->sprite_height =
             g_race_view_height_scale * 50;
     }
 }

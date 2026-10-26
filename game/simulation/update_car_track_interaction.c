@@ -157,10 +157,9 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 #define FT_QUARTER_PI (FT_PI / 4.0)
 #define FT_TRACK_CARS FT_PTR(FtSimCar, g_car_state_base)
 #define FT_TRACK_WORK FT_PTR(FtTrackOpponentState, g_track_opponent_states)
+/* Voiture traitée (car_offset : son décalage d'octets dans g_car_state_base). */
+#define TRACK_CAR ((FtSimCar *)(void *)((uint8_t *)g_car_state_base + car_offset))
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
-#define FT_LONG_AT_BASE(base, offset) (*(int32_t *)(void *)(FT_BYTE_PTR(base) + (offset)))
-#define FT_SHORT_AT_BASE(base, offset) (*(short *)(void *)(FT_BYTE_PTR(base) + (offset)))
-#define FT_DOUBLE_AT_BASE(base, offset) (*(double *)(void *)(FT_BYTE_PTR(base) + (offset)))
 #define FT_ENVIRONMENT_TABLE g_track_segment_node_lists
 #define FT_ENVIRONMENT_PRIMARY_INDEX g_track_node_search.segment
 #define FT_ENVIRONMENT_SECONDARY_INDEX g_track_node_search.side
@@ -259,7 +258,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     input_index = (int32_t)car_index;
     car_offset = input_index * (int32_t)sizeof(FtSimCar);
     participant_count = g_sim_track_segment_count;
-    direction_index = FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), offsetof(FtSimCar, track_segment) + car_offset);
+    direction_index = TRACK_CAR->track_segment;
 
     if (participant_count <= direction_index) {
         if (g_app_selected_track_index == 0) {
@@ -613,7 +612,7 @@ crossing_found:
     brake = 0;
     if (special_value != -1.0 && special_value != 500.0) {
         if (special_value * (1.0 / 3.6) <
-                FT_DOUBLE_AT_BASE(((uint8_t *)g_car_motion_base), input_index * 464 + 0x98)) {
+                g_car_motion_base[input_index].forward_speed_mps) {
             brake = (int32_t)((car->speed_kmh -
                 special_value) * 0.5);
         }
@@ -685,9 +684,9 @@ crossing_found:
     }
     if (nearest_index != -1) {
         angle_a = ft_atan2(
-            FT_DOUBLE_AT_BASE(((uint8_t *)g_car_state_base), nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x50) -
+            g_car_state_base[nearest_index].rear_axle_z -
                 car->front_axle_z,
-            FT_DOUBLE_AT_BASE(((uint8_t *)g_car_state_base), nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x48) -
+            g_car_state_base[nearest_index].rear_axle_x -
                 car->front_axle_x);
         angle_a = angle_a - interpolated_heading + FT_HALF_PI;
         while (angle_a < -FT_PI) angle_a += FT_TWO_PI;
@@ -743,8 +742,8 @@ crossing_found:
         }
         output = (avoidance_value - output) / correction_divisor + output;
     }
-    if (FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + offsetof(FtSimCar, flattened_frames)) != 0 &&
-        (double)FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + offsetof(FtSimCar, flattened_frames)) <
+    if (TRACK_CAR->flattened_frames != 0 &&
+        (double)TRACK_CAR->flattened_frames <
             (double)FT_TRACK_INTERACTION_MODE * (-9.0) + 32.4) {
         output = -output;
     }
@@ -754,7 +753,7 @@ crossing_found:
 #define FT_CURRENT_WORK \
     ((FtTrackOpponentState *)(FT_BYTE_PTR(g_track_opponent_states) + work_offset))
     if (fabs(road_delta) > 1.4 ||
-        (FT_DOUBLE_AT_BASE(((uint8_t *)g_car_motion_base), input_index * 464 + 0x98) < (25.0 / 3.6) &&
+        (g_car_motion_base[input_index].forward_speed_mps < (25.0 / 3.6) &&
             car->is_airborne == 0) ||
         ((double)FT_CURRENT_WORK->stuck_timer > 43.199999999999996 &&
             ((g_app_selected_track_index == 1 && direction_index > 84 &&
@@ -824,9 +823,6 @@ crossing_found:
 #undef FT_TRACK_CARS
 #undef FT_TRACK_WORK
 #undef FT_BYTE_PTR
-#undef FT_LONG_AT_BASE
-#undef FT_SHORT_AT_BASE
-#undef FT_DOUBLE_AT_BASE
 #undef FT_ENVIRONMENT_TABLE
 #undef FT_ENVIRONMENT_PRIMARY_INDEX
 #undef FT_ENVIRONMENT_SECONDARY_INDEX

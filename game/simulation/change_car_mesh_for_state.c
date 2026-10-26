@@ -61,8 +61,8 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
     int32_t *mesh;
     int32_t *source;
     int32_t *destination;
-    unsigned char *wheel_destination;
-    unsigned char *wheel_source;
+    FtWorldMesh *wheel_destination;
+    const FtWorldMesh *wheel_source;
     int32_t iterations;
     double angle_cos;
     double angle_sin;
@@ -358,28 +358,17 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
                                         (unsigned short)(car_index + 100), 0, -1, 0)) {
                 ft_diag_debug_log("Error while changing car mesh\n");
             }
-            wheel_destination = (g_sim_car_wheel_meshes + 8) + car_index * 8320;
+            /* Remet les quatre roues droites : sommets d'origine décalés à leur place sur la voiture. */
+            model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
             for (wheel = 0; wheel < 4; wheel++) {
-                model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
                 row = model * 4 + wheel;
-                wheel_source = (unsigned char *)g_ghost_wheel_mesh_table_anchor[row] + 8;
-                destination = (int32_t *)(void *)wheel_destination;
-                point = 0;
-                while (point < (*(int32_t *)(void *)((unsigned char *)(((unsigned char *)(g_sim_car_mesh_point_table))) + (row * 12)))) {
-                    model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
-                    row = model * 4 + wheel;
-                    destination[0] = (*(int32_t *)(void *)(((uint8_t *)&g_race_wheel_offsets_x[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 0);
-                    destination[1] = FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 4);
-                    model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
-                    row = model * 4 + wheel;
-                    destination[2] = (*(int32_t *)(void *)(((uint8_t *)&g_race_wheel_offsets_z[0]) + (row * 4))) + FT_CHANGE_CAR_MESH_FOR_STATE_L(wheel_source, 8);
-                    wheel_source += 12;
-                    destination += 3;
-                    point++;
-                    model = FT_SIM_PARTICIPANT(car_index)->vehicle_model;
-                    row = model * 4 + wheel;
+                wheel_source = g_ghost_wheel_mesh_table_anchor[row];
+                wheel_destination = (FtWorldMesh *)(void *)(g_sim_car_wheel_meshes + car_index * 8320 + wheel * 2080);
+                for (point = 0; point < ((const FtSimWheelRecord *)(const void *)g_sim_car_mesh_point_table)[row].vertex_count; point++) {
+                    wheel_destination->vertices[point][0] = g_race_wheel_offsets_x[row] + wheel_source->vertices[point][0];
+                    wheel_destination->vertices[point][1] = wheel_source->vertices[point][1];
+                    wheel_destination->vertices[point][2] = g_race_wheel_offsets_z[row] + wheel_source->vertices[point][2];
                 }
-                wheel_destination += 2080;
             }
             FT_SIM_CAR(car_index)->flattened_frames = 0;
             car = FT_SIM_CAR(car_index);

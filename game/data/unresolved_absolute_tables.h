@@ -17,6 +17,19 @@ extern uint8_t g_sim_car_direction_tables[13200];
 /** Minuteurs des emplacements de l'interface (dix mots), puis leurs limites (dix mots, 100 au
  *  départ). */
 extern uint8_t g_race_hud_slot_timers[80];
+/** Maillage particulier d'une voiture (modèle 7) : quatre sommets reliés par trois segments, puis un
+ *  sprite au dernier sommet ; 200 octets par voiture dans g_sim_car_special_bounds. */
+typedef struct FtSimCarSpecialMesh {
+    int32_t vertex_count;
+    int32_t command_count;
+    int32_t vertices[4][3];
+    int32_t segments[3][4];   /* type 11, deux sommets, couleur */
+    int32_t sprite[7];        /* type 7, sommet, ... */
+    int32_t sprite_width;
+    int32_t sprite_height;
+    int32_t unused[15];
+} FtSimCarSpecialMesh;
+
 /** Boîtes englobantes particulières des voitures : huit emplacements de 200 octets. */
 extern unsigned char g_sim_car_special_bounds[1600];
 /** Maillages des roues des voitures : huit voitures de quatre roues de 2 080 octets, à partir de

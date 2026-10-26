@@ -45,9 +45,6 @@
 /* Voitures (18 508 octets) et participants (76 octets) par indice et décalage, et alignement
  * horizontal de chaque police (pas de 1 600 octets). */
 #define FT_BYTE_PTR(value) ((unsigned char *)(uintptr_t)(value))
-#define FT_CAR_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*(int32_t)sizeof(FtSimCar)+(offset)))
-#define FT_CAR_DOUBLE(index,offset) (*(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*(int32_t)sizeof(FtSimCar)+(offset)))
-#define FT_PARTICIPANT_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_race_participant_base))+(index)*76L+(offset)))
 #define FT_FONT_ALIGNMENT(index) (g_render_lft_font_slots[index].horizontal_alignment)
 
 /* Données initialisées de ce fichier. 0x00494958-0x004949CF : version du jeu, puis l'état
@@ -1433,7 +1430,7 @@ int32_t ft_app_run_game_frame(void)
                         ft_sim_update_car_and_wheel_objects(g_app_active_race_participant_index);
                     } else {
                         ((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].speed_kmh = 0.0;
-                        if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index != 0) {
+                        if (FT_SIM_ACTIVE_PARTICIPANT->driver_kind == 2 && g_app_active_race_participant_index != 0) {
                             name_object = &g_race_car_name_objects[g_app_active_race_participant_index];
                             if (name_object->movement_mode == 1 && ft_scene_remove_world_spatial_object(name_object) != 0)
                                 ft_diag_debug_log("FEL VID LI_HIDEOBJECT HANDLE CAR NAME\n");
@@ -1463,12 +1460,12 @@ int32_t ft_app_run_game_frame(void)
                     if (g_sim_active_car_count > 0) {
                         do {
                             if (((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].is_qualified == 0 &&
-                                (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 0 ||
-                                (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index == 0)))
+                                (FT_SIM_ACTIVE_PARTICIPANT->driver_kind == 0 ||
+                                (FT_SIM_ACTIVE_PARTICIPANT->driver_kind == 2 && g_app_active_race_participant_index == 0)))
                                 ft_app_update_active_participant_controls();
-                            if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index != 0) {
+                            if (FT_SIM_ACTIVE_PARTICIPANT->driver_kind == 2 && g_app_active_race_participant_index != 0) {
                                 ft_sim_update_active_car_sound_and_particle_effects();
-                                if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,0) == 8)
+                                if (FT_SIM_ACTIVE_PARTICIPANT->vehicle_model == 8)
                                     ft_sim_spawn_active_car_dynamic_effects();
                             }
                             if (((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].is_just_recovered == 1)
@@ -1492,7 +1489,7 @@ int32_t ft_app_run_game_frame(void)
         } else {
             if (g_race_is_results_retry_taken == 0 && g_race_pause_restart_ticks == 0) {
                 ft_app_process_race_frame_input_and_state();
-                if (g_game_paused == 1 && FT_PARTICIPANT_LONG(0,8) > 0)
+                if (g_game_paused == 1 && FT_SIM_PARTICIPANT(0)->control_device > 0)
                     ft_sim_update_active_car_input_and_audio();
             }
         }

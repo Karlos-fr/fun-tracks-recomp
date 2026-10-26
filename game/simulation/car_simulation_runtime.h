@@ -76,8 +76,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 /* Vues partielles des données de la simulation des voitures. */
 #define FT_CAR_STATE_MOTION_CAR_STATE_BYTES ((unsigned char *)g_car_state_base)
 
-#define FT_CAR_STATE_MOTION_OUTPUT(base, offset) (*(int32_t *)((base) + output_offset + (offset)))
-
 #define FT_CAR_STATE_MOTION_CAR (&((FtSimCar *)g_car_state_base)[car_index])
 
 #define FT_CAR_STATE_MOTION_PARTICIPANTS ((FtSimRaceParticipant *)g_race_participant_base)
@@ -128,17 +126,11 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 /** Nombre d'objets dans FT_SIM_NEARBY_OBJECTS (mot +0x60 de l'état du moteur de rendu). */
 #define FT_SIM_NEARBY_OBJECT_COUNT (*(int32_t *)(void *)((unsigned char *)g_world_renderer_state + 0x60))
 /** Mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
-#define FT_SIM_OBJECT_LONG(object, offset) (*(int32_t *)(void *)((unsigned char *)(object) + (offset)))
 /** Demi-mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
-#define FT_SIM_OBJECT_SHORT(object, offset) (*(short *)(void *)((unsigned char *)(object) + (offset)))
 /** Résultat commun des recherches de sol. */
 #define FT_SIM_TRACK_PROBE_RESULT (&g_sim_track_collision_results)
 /** X des trois sommets du triangle essayé. */
 #define FT_SIM_TRACK_PROBE_TRIANGLE_X ((int32_t *)(void *)g_sim_track_collision_positions_x)
-
-#define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(ptr, off) (*(int32_t *)(void *)((ptr) + (off)))
-
-#define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_W(ptr, off) (*(short *)(void *)((ptr) + (off)))
 
 #define FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK g_sim_track_edge_work
 
@@ -150,19 +142,13 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_B(player) (((signed char *)g_joystick_devices.joysticks[0].buttons)[(player) * 68 + 1])
 
-#define FT_CHANGE_CAR_MESH_FOR_STATE_L(ptr, off) (*(int32_t *)(void *)((unsigned char *)(ptr) + (off)))
-
 #define FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910 (int32_t)sizeof(FtSimCar)
-
-#define FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_STRIDE_35910 0x4c
 
 
 #define FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 ((unsigned char *)(uintptr_t)g_car_state_base)
 
 #define FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910 \
     ((FtSimCar *)(void *)(FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910))
-
-#define FT_UPDATE_CAR_MESH_STATE_PARTICIPANT_BASE_35910 ((unsigned char *)(uintptr_t)g_race_participant_base)
 
 /** Segments de la piste chargée (g_race_track_segments). */
 #define FT_SIM_TRACK_SEGMENTS ((FtSimTrackSegment *)(uintptr_t)g_race_track_segments)
@@ -177,12 +163,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 #define FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910 g_car_mesh_table
 
 #define FT_UPDATE_CAR_MESH_STATE_NEXT_STATE_TABLE_35910 ((int32_t *)(uintptr_t)g_race_track_section_table)
-
-#define FT_UPDATE_CAR_MESH_STATE_L_35910(ptr, off) (*(int32_t *)(void *)((unsigned char *)(ptr) + (off)))
-
-#define FT_UPDATE_CAR_PHYSICS_STATE_COMPONENT_RECORD_BYTES ((unsigned char *)(uintptr_t)g_world_object_component_table)
-
-#define FT_UPDATE_CAR_PHYSICS_STATE_RECORD_LONG(ptr, off) (*(int32_t *)(void *)((unsigned char *)(ptr) + (off)))
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtSimCar *)(((uint8_t *)g_car_state_base) + car_offset))
 
@@ -225,10 +205,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 #define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_DYNAMICS_FLAG (g_game_is_player_catch_up_enabled)
 
 #define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_CONFIG_DIVISOR (*(double *)(void *)(((uint8_t *)&g_sim_player_difficulty_power[0]) + g_sim_opponent_configuration_index * 8))
-
-#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_FIRST_RATIO_DIVISOR(index) (*(const int32_t *)(const void *)(((uint8_t *)&g_sim_car_drive_profiles[0][4]) + (index) * 32))
-
-#define FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_SECOND_RATIO_DIVISOR(index) (*(int32_t *)(void *)(((uint8_t *)&g_sim_player_drive_profiles[0][4]) + (index) * 32))
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX g_app_active_race_participant_index
 

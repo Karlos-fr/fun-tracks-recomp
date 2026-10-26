@@ -124,7 +124,7 @@ void ft_sim_integrate_active_car_dynamics(int32_t command_value, int32_t mode_fl
     if (participant->driver_kind != 1) {
         car = FT_SIM_ACTIVE_CAR;
         work_value = (double)converted_index /
-            (double)FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_FIRST_RATIO_DIVISOR(car->gear + participant->vehicle_model * 3);
+            (double)g_sim_car_drive_profiles[car->gear + participant->vehicle_model * 3][4];
         /* Original AH41 test also accepts unordered comparisons here. */
         if (!(work_value > 1.5)) {
             if (car->is_airborne != 1 && g_race_start_countdown_time == -1.0) {
@@ -145,7 +145,7 @@ void ft_sim_integrate_active_car_dynamics(int32_t command_value, int32_t mode_fl
         }
     } else {
         car = FT_SIM_ACTIVE_CAR;
-        work_value = (double)converted_index / (double)FT_INTEGRATE_ACTIVE_CAR_DYNAMICS_SECOND_RATIO_DIVISOR(car->gear);
+        work_value = (double)converted_index / (double)g_sim_player_drive_profiles[car->gear][4];
         if (!(work_value > 1.5)) {
             if (car->is_airborne == 1 && adjusted_command > 80) {
                 car->engine_rpm_percent = ((double)adjusted_command - car->engine_rpm_percent) * 0.16666666666666666 + car->engine_rpm_percent;

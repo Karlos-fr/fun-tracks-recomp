@@ -38,8 +38,8 @@ int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
     int32_t face_code;
     FtSpatialObject **record_cursor;
     const FtSpatialObject *record;
-    unsigned char *mesh;
-    unsigned char *face;
+    const FtWorldMesh *mesh;
+    const int32_t *face;
     int32_t *record_count;
 
     work_index = 0;
@@ -68,46 +68,47 @@ int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
                 labs(record->coord_10 + y) < vertical_threshold) {
                 if (labs(z - record->coord_14) < horizontal_threshold &&
                     record->object_tag < 100) {
-                    mesh = (unsigned char *)record->mesh_04;
+                    mesh = (const FtWorldMesh *)(const void *)record->mesh_04;
                     origin_x = record->coord_0c;
                     origin_z = record->coord_14;
                     face_index = 0;
-                    face = mesh + FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 0) * 12 + 8;
-                    if (FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 4) > 0) {
+                    /* Les commandes (11 mots : type dans le mot haut, trois sommets, ...) suivent les sommets. */
+                    face = &mesh->vertices[mesh->vertex_count][0];
+                    if (mesh->command_count > 0) {
                         do {
-                            face_code = (uint32_t)FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(face, 0) >> 16;
+                            face_code = (uint32_t)face[0] >> 16;
                             if (face_code < 40 || face_code == 100 || face_code == 101 ||
                                 (face_code >= 110 && face_code <= 131 && mode == 1)) {
-                                vertex_a = FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(face, 4) * 3;
-                                vertex_b = FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(face, 8) * 3;
-                                vertex_c = FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(face, 12) * 3;
+                                vertex_a = face[1];
+                                vertex_b = face[2];
+                                vertex_c = face[3];
                                 work_index++; work_index++; work_index++; work_index++;
                                 work_index++; work_index++; work_index++; work_index++;
                                 FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index] = 0.0;
                                 work_index++;
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 8 + vertex_a * 4) + origin_x);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 1] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 16 + vertex_a * 4) + origin_z);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 2] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 8 + vertex_b * 4) + origin_x);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 3] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 16 + vertex_b * 4) + origin_z);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index] = (double)(mesh->vertices[vertex_a][0] + origin_x);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 1] = (double)(mesh->vertices[vertex_a][2] + origin_z);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 2] = (double)(mesh->vertices[vertex_b][0] + origin_x);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 3] = (double)(mesh->vertices[vertex_b][2] + origin_z);
                                 ((int32_t *)&FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 4])[0] = 0;
                                 ((int32_t *)&FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 4])[1] = 0;
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 5] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 8 + vertex_b * 4) + origin_x);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 6] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 16 + vertex_b * 4) + origin_z);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 7] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 8 + vertex_c * 4) + origin_x);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 8] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 16 + vertex_c * 4) + origin_z);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 5] = (double)(mesh->vertices[vertex_b][0] + origin_x);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 6] = (double)(mesh->vertices[vertex_b][2] + origin_z);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 7] = (double)(mesh->vertices[vertex_c][0] + origin_x);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 8] = (double)(mesh->vertices[vertex_c][2] + origin_z);
                                 work_index++; work_index++; work_index++; work_index++; work_index++;
                                 ((int32_t *)&FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 4])[0] = 0;
                                 ((int32_t *)&FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 4])[1] = 0;
                                 work_index++;
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 4] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 8 + vertex_c * 4) + origin_x);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 5] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 16 + vertex_c * 4) + origin_z);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 6] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 8 + vertex_a * 4) + origin_x);
-                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 7] = (double)(FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 16 + vertex_a * 4) + origin_z);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 4] = (double)(mesh->vertices[vertex_c][0] + origin_x);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 5] = (double)(mesh->vertices[vertex_c][2] + origin_z);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 6] = (double)(mesh->vertices[vertex_a][0] + origin_x);
+                                FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_WORK[work_index + 7] = (double)(mesh->vertices[vertex_a][2] + origin_z);
                                 edge_count += 3;
                             }
-                            face += 44;
+                            face += 11;
                             face_index++;
-                        } while (FT_COLLECT_NEARBY_TRACK_COLLISION_GEOMETRY_L(mesh, 4) > face_index);
+                        } while (mesh->command_count > face_index);
                     }
                 }
             }
