@@ -182,6 +182,15 @@ set(FT_LEGACY_RASTER_SOURCES
     game/renderer/raster_code_section_5D7000_asm.asm
 )
 
+# 64 bits (étape 8.6) : le rastériseur sans son assembleur.
+set(FT_LEGACY_RASTER_SOURCES_64
+    render/software/raster/software_rasterizer_command_list.c
+    render/software/raster/software_rasterizer_setup.c
+    render/software/raster/software_rasterizer_buffers.c
+    render/software/raster/software_rasterizer_scratch_init.c
+    render/software/raster/software_rasterizer_state64.c
+)
+
 set(FT_LEGACY_ENGINE_SOURCES
     platform/engine/directinput_backend.c
     render/software/lft_font.c

@@ -64,7 +64,7 @@ typedef struct FtWorldRendererState {
     int32_t view_cell_span;            /* +0xA4 */
 } FtWorldRendererState;
 
-typedef char FtWorldRendererState_size_must_be_168[(sizeof(FtWorldRendererState) == 168) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtWorldRendererState_size_must_be_168, (sizeof(FtWorldRendererState) == 168));
 
 /** Bord gauche de la découpe (16.16). */
 extern int32_t g_raster_clip_min_x_fixed;

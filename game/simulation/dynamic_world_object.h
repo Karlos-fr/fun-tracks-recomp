@@ -206,7 +206,7 @@ typedef union FtDynamicWorldObject {
 #pragma pack(pop)
 
 #if UINTPTR_MAX == 0xFFFFFFFFu
-typedef char FtDynamicWorldObject_size_must_be_100[(sizeof(FtDynamicWorldObject) == 100) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtDynamicWorldObject_size_must_be_100, (sizeof(FtDynamicWorldObject) == 100));
 #endif
 
 #endif /* FUNTRACKS_SIMULATION_DYNAMIC_WORLD_OBJECT_H */

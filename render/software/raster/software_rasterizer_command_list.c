@@ -13,6 +13,7 @@
 #include <float.h>
 #include <stdint.h>
 
+#if defined(_M_IX86)
 extern int ft_raster_dispatch_commands(void);
 
 /* Passe une liste au distributeur assembleur (ESI = liste ; il garde tous les registres). */
@@ -31,6 +32,15 @@ static int dispatch_with_kernel(const FtRenderCommandList *list)
     }
     return result;
 }
+#else
+/* 64 bits (étape 8.6, en cours) : pas de distributeur assembleur ; les types sans version en C ne
+ * sont pas tracés. */
+static int dispatch_with_kernel(const FtRenderCommandList *list)
+{
+    ft_raster_set_list_clip(list->clip_min_x, list->clip_min_y, list->clip_max_x, list->clip_max_y);
+    return 0;
+}
+#endif
 
 /** Trace une liste de commandes ; avec skip_scene_commands, seules les commandes de remplissage. */
 static int draw_command_list(const void *list_address, int skip_scene_commands)

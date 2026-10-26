@@ -12,7 +12,8 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     set(FT_WGPU_NATIVE_ARCHIVE "wgpu-windows-i686-msvc-release.zip")
     set(FT_WGPU_NATIVE_SHA256 "ad59d4eadfcfe667999a37e096cc551ecf3f56c387b5a7fd5f61baebf105f54a")
 else()
-    message(FATAL_ERROR "wgpu-native : seule la version Windows 32 bits est décrite pour l'instant")
+    set(FT_WGPU_NATIVE_ARCHIVE "wgpu-windows-x86_64-msvc-release.zip")
+    set(FT_WGPU_NATIVE_SHA256 "7e67d7445c42aeb85e30f88930fd8d7d83ee769e3390aeb1ada75ebf3cf78132")
 endif()
 FetchContent_Declare(wgpu_native
     URL https://github.com/gfx-rs/wgpu-native/releases/download/${FT_WGPU_NATIVE_VERSION}/${FT_WGPU_NATIVE_ARCHIVE}

@@ -135,9 +135,9 @@ typedef struct FtSimWorldViewState {
 
 #pragma pack(pop)
 
-typedef char FtSimCollisionObjectSizeCheck[(sizeof(FtSimCollisionObject) == 152) ? 1 : -1];
-typedef char FtSimSpriteMeshSizeCheck[(sizeof(FtSimCarLabelMesh) == 56) ? 1 : -1];
-typedef char FtSimCarNameSpriteSizeCheck[(sizeof(FtSimCarNameSprite) == 60) ? 1 : -1];
-typedef char FtSimWorldViewStateSizeCheck[(sizeof(FtSimWorldViewState) == 168) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSimCollisionObjectSizeCheck, (sizeof(FtSimCollisionObject) == 152));
+FT_LAYOUT32_CHECK(FtSimSpriteMeshSizeCheck, (sizeof(FtSimCarLabelMesh) == 56));
+FT_LAYOUT32_CHECK(FtSimCarNameSpriteSizeCheck, (sizeof(FtSimCarNameSprite) == 60));
+FT_LAYOUT32_CHECK(FtSimWorldViewStateSizeCheck, (sizeof(FtSimWorldViewState) == 168));
 
 #endif

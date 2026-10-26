@@ -17,7 +17,16 @@ include(${PROJECT_SOURCE_DIR}/platform/platform.cmake)
 
 set(FT_RESOURCE_FILE "" CACHE FILEPATH "Ressources compilées du jeu d'origine (.res), facultatif")
 
-enable_language(ASM_MASM)
+# Étape 8.6 : en 64 bits, le rastériseur d'origine (assembleur x86) n'est pas construit ; le jeu
+# tourne avec le moteur 3D, et le rastériseur en C trace ce qui reste en logiciel.
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(FT_GAME_64 ON)
+    list(FILTER FT_LEGACY_GAME_SOURCES EXCLUDE REGEX "\\.asm$")
+    set(FT_LEGACY_RASTER_SOURCES ${FT_LEGACY_RASTER_SOURCES_64})
+else()
+    set(FT_GAME_64 OFF)
+    enable_language(ASM_MASM)
+endif()
 
 # Options communes : x87 comme en 1997 (comparaison avec l'oracle), pas d'avertissement bloquant
 # dans le code importé, CRT sans avertissement de sécurité.
@@ -50,8 +59,11 @@ function(ft_original_target target)
         ${PROJECT_SOURCE_DIR})
     target_compile_definitions(${target} PRIVATE WIN32 _WINDOWS NDEBUG _CRT_SECURE_NO_WARNINGS)
     target_compile_options(${target} PRIVATE
-        $<$<COMPILE_LANGUAGE:C,CXX>:/O2 /arch:IA32 /W3 /utf-8>
+        $<$<COMPILE_LANGUAGE:C,CXX>:/O2 /W3 /utf-8 /Zi>
         $<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>)
+    if(NOT FT_GAME_64)
+        target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:/arch:IA32>)
+    endif()
     # clang (build UBSan) : ces écarts de types, tolérés par MSVC, restent des avertissements ; ils
     # disparaissent avec le nommage et les vraies structures de l'étape 4. -fwrapv : le code de 1997
     # compte sur le rebouclage des entiers signés (calculs en virgule fixe), comme MSVC le fait.
@@ -71,7 +83,10 @@ set_property(TARGET ft_harness PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_harness)
 ft_sanitize(ft_harness)
 include(${PROJECT_SOURCE_DIR}/render/render.cmake)
-include(${PROJECT_SOURCE_DIR}/tests/units/units.cmake)
+# Bancs d'essai : leur référence est l'assembleur x86 d'origine (32 bits seulement).
+if(NOT FT_GAME_64)
+    include(${PROJECT_SOURCE_DIR}/tests/units/units.cmake)
+endif()
 
 foreach(part WORLD RASTER ENGINE)
     string(TOLOWER ${part} name)
@@ -80,7 +95,8 @@ foreach(part WORLD RASTER ENGINE)
 endforeach()
 
 add_executable(fun_tracks_legacy WIN32 ${FT_LEGACY_GAME_SOURCES}
-    ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c)
+    ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c
+    ${PROJECT_SOURCE_DIR}/tests/harness/crash_report.c)
 if(FT_SANITIZER STREQUAL "undefined")
     target_sources(fun_tracks_legacy PRIVATE ${PROJECT_SOURCE_DIR}/tests/harness/ubsan_minimal_handlers.c)
     set_source_files_properties(${PROJECT_SOURCE_DIR}/tests/harness/ubsan_minimal_handlers.c
@@ -95,5 +111,10 @@ target_link_libraries(fun_tracks_legacy PRIVATE
     ft_world ft_raster ft_engine ft_harness ft_render ft_platform ft_game
     kernel32 user32 gdi32)
 # Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
-target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO /DYNAMICBASE:NO /NXCOMPAT:NO
+if(NOT FT_GAME_64)
+    target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO)
+endif()
+# PDB pour les rapports de plantage (tests/harness/crash_report.c), sans changer le code produit.
+target_link_options(fun_tracks_legacy PRIVATE /DEBUG /OPT:REF /OPT:ICF)
+target_link_options(fun_tracks_legacy PRIVATE /DYNAMICBASE:NO /NXCOMPAT:NO
     /MAP:$<TARGET_FILE_DIR:fun_tracks_legacy>/fun_tracks_legacy.map)

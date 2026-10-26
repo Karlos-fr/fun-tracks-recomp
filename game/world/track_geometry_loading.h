@@ -55,7 +55,7 @@ typedef struct FtTrackRoadNode {
 } FtTrackRoadNode;
 #pragma pack(pop)
 
-typedef char FtTrackRoadNodeSizeCheck[(sizeof(FtTrackRoadNode) == 75) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtTrackRoadNodeSizeCheck, (sizeof(FtTrackRoadNode) == 75));
 
 /** Élément d'une liste de nœuds : un FtTrackRoadNode ou un repère d'un octet, distingués par leur
  *  premier octet (FtTrackNodeKind). */
@@ -100,7 +100,7 @@ typedef struct FtTrackOpponentState {
 } FtTrackOpponentState;
 #pragma pack(pop)
 
-typedef char FtTrackOpponentStateSizeCheck[(sizeof(FtTrackOpponentState) == 0x7C) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtTrackOpponentStateSizeCheck, (sizeof(FtTrackOpponentState) == 0x7C));
 
 /** Balayage du maillage du segment en cours (ft_track_find_mesh_edge_center). */
 typedef struct FtTrackMeshScan {

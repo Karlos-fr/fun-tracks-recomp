@@ -52,6 +52,6 @@ typedef struct FtRaceParticipant {
 } FtRaceParticipant;
 #pragma pack(pop)
 
-typedef char FtRaceParticipant_size_must_be_76[(sizeof(FtRaceParticipant) == FT_RACE_PARTICIPANT_SIZE) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtRaceParticipant_size_must_be_76, (sizeof(FtRaceParticipant) == FT_RACE_PARTICIPANT_SIZE));
 
 #endif /* FT_RACE_PARTICIPANT_H */

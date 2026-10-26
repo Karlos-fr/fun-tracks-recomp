@@ -1703,19 +1703,19 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
 
 /* Décalages des vues partielles de l'état de rendu et des objets spatiaux. */
 #if UINTPTR_MAX == 0xFFFFFFFFu
-typedef char FtSceneLayoutCheckLink[offsetof(FtSpatialObject, next_26) == 0x26 ? 1 : -1];
-typedef char FtSceneLayoutCheckRecord[offsetof(FtSpatialObject, object_tag) == 0x1e ? 1 : -1];
-typedef char FtSceneLayoutCheckOwner[offsetof(FtAnimatedObjectTransform, movement_mode) == 0x1c ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckLink, offsetof(FtSpatialObject, next_26) == 0x26);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckRecord, offsetof(FtSpatialObject, object_tag) == 0x1e);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckOwner, offsetof(FtAnimatedObjectTransform, movement_mode) == 0x1c);
 #endif
-typedef char FtSceneLayoutCheckDimensions[offsetof(FtWorldRendererState, view_cell_span) == 0xa4 ? 1 : -1];
-typedef char FtSceneLayoutCheckCollect[offsetof(FtWorldRendererSpatialCollectState, nearby_count) == 0x60 ? 1 : -1];
-typedef char FtSceneLayoutCheckView[offsetof(FtWorldRendererViewTransformState, projection_scale_x) == 0x80 ? 1 : -1];
-typedef char FtSceneLayoutCheckViewSpan[offsetof(FtWorldRendererViewTransformState, view_cell_span) == 0xa4 ? 1 : -1];
-typedef char FtSceneLayoutCheckPolygon[offsetof(FtPolygonRendererState, center_x) == 0x9c ? 1 : -1];
-typedef char FtSceneLayoutCheckBatch[offsetof(FtPolygonBatchState, center_y) == 0xa0 ? 1 : -1];
-typedef char FtSceneLayoutCheckOrientation[offsetof(FtOrientationState, target_roll) == 0x7c ? 1 : -1];
-typedef char FtSceneLayoutCheckRotation[offsetof(FtWorldRendererStatePartial, rotation_x_tenths_degrees_18) == 0x18 ? 1 : -1];
-typedef char FtSceneLayoutCheckPayload56[offsetof(FtRendererTrianglePayload56, command_value) == 0x34 ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckDimensions, offsetof(FtWorldRendererState, view_cell_span) == 0xa4);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckCollect, offsetof(FtWorldRendererSpatialCollectState, nearby_count) == 0x60);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckView, offsetof(FtWorldRendererViewTransformState, projection_scale_x) == 0x80);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckViewSpan, offsetof(FtWorldRendererViewTransformState, view_cell_span) == 0xa4);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckPolygon, offsetof(FtPolygonRendererState, center_x) == 0x9c);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckBatch, offsetof(FtPolygonBatchState, center_y) == 0xa0);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckOrientation, offsetof(FtOrientationState, target_roll) == 0x7c);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckRotation, offsetof(FtWorldRendererStatePartial, rotation_x_tenths_degrees_18) == 0x18);
+FT_LAYOUT32_CHECK(FtSceneLayoutCheckPayload56, offsetof(FtRendererTrianglePayload56, command_value) == 0x34);
 
 /* Origine : 0x005C43E0 g_FtWorldMemoryRegionDescriptors. */
 FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];

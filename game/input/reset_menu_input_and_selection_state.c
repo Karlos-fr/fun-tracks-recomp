@@ -127,12 +127,11 @@ void ft_sys_delete_bundled_ghost_files_on_code6(
  *  boîtes, commandes, circuit, nombre de participants), avant l'écriture de fun_win.btz. */
 void ft_sys_reset_menu_input_and_selection_state(void)
 {
-    int offset;
     int i;
 
-    for (offset = 0; offset < 100; offset += 4) {
-        *(int *)((char *)((int *)&g_settings_menu.menu_option_values[0]) + offset) =
-            (*(FtOptionRecord **)((char *)((FtOptionRecord **)g_menu_pages) + offset))->value;
+    /* Entrée choisie de chacune des 25 pages. */
+    for (i = 0; i < FT_MENU_PAGE_COUNT; ++i) {
+        g_settings_menu.menu_option_values[i] = g_menu_pages[i]->selected_item;
     }
 
     if (g_settings_menu.menu_option_values[0] == 1) {

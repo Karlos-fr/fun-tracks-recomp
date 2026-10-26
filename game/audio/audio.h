@@ -55,11 +55,11 @@ typedef struct FtAudioVoice {
 } FtAudioVoice;
 
 /* Dispositions d'origine : vérifiées à la compilation. */
-typedef char FtAudioSystemConfigSizeCheck[sizeof(FtAudioSystemConfig) == 12 ? 1 : -1];
-typedef char FtAudioSoundRequestSizeCheck[sizeof(FtAudioSoundRequest) == 32 ? 1 : -1];
+FT_LAYOUT32_CHECK(FtAudioSystemConfigSizeCheck, sizeof(FtAudioSystemConfig) == 12);
+FT_LAYOUT32_CHECK(FtAudioSoundRequestSizeCheck, sizeof(FtAudioSoundRequest) == 32);
 #if UINTPTR_MAX == 0xFFFFFFFFu
-typedef char FtAudioVoiceSizeCheck[sizeof(FtAudioVoice) == 36 ? 1 : -1];
-typedef char FtAudioVoiceNextOffsetCheck[offsetof(FtAudioVoice, next) == 0x20 ? 1 : -1];
+FT_LAYOUT32_CHECK(FtAudioVoiceSizeCheck, sizeof(FtAudioVoice) == 36);
+FT_LAYOUT32_CHECK(FtAudioVoiceNextOffsetCheck, offsetof(FtAudioVoice, next) == 0x20);
 #endif
 
 #endif /* FUNTRACKS_AUDIO_H */

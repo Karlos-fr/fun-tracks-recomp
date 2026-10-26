@@ -41,7 +41,7 @@ typedef struct FtCarContactBody {
 } FtCarContactBody;
 #pragma pack(pop)
 
-typedef char FtCarContactBody_size_must_be_464[(sizeof(FtCarContactBody) == 0x1D0) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtCarContactBody_size_must_be_464, (sizeof(FtCarContactBody) == 0x1D0));
 
 /** Un segment du bord de piste près d'une voiture (quatre doubles, échelle 1/0,04596). */
 typedef struct FtCarBarrierSegment {

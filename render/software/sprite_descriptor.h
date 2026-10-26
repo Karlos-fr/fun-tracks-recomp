@@ -25,7 +25,7 @@ typedef struct FtSpriteDescriptor {
 #pragma pack(pop)
 
 #if UINTPTR_MAX == 0xFFFFFFFFu
-typedef char FtSpriteDescriptor_size_must_be_32[(sizeof(FtSpriteDescriptor) == 32) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSpriteDescriptor_size_must_be_32, (sizeof(FtSpriteDescriptor) == 32));
 #endif
 
 /* Image prête à tracer, rendue par ft_render_manage_software_resource_handle (définie par le rendu

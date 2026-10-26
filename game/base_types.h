@@ -20,10 +20,11 @@ static __inline uint8_t *ft_align_address(uint8_t *address, uintptr_t alignment)
     return (uint8_t *)(((uintptr_t)address + alignment - 1u) & ~(alignment - 1u));
 }
 
-/* Champ de pointeur d'un fichier chargé qui contient un décalage depuis base : il devient l'adresse
- * base + décalage (champ de 4 octets du fichier, donc 32 bits seulement ; étape 8.4). */
-#define FT_RELOCATE_POINTER(field, base) \
-    ((field) = (void *)((uint8_t *)(base) + (uintptr_t)(field)))
+/* Contrôle à la compilation de la disposition d'une structure du jeu de 1997 : taille et décalages
+ * d'origine, vrais en 32 bits. En 64 bits, les pointeurs passent à 8 octets et la disposition change ;
+ * le code n'en dépend plus (accès par les champs), le contrôle ne s'applique donc qu'en 32 bits. */
+#define FT_LAYOUT32_CHECK(name, condition) \
+    typedef char name[(sizeof(void *) != 4 || (condition)) ? 1 : -1]
 
 typedef struct FtVec3d {
     double x;

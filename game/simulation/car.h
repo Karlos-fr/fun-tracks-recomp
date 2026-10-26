@@ -260,13 +260,13 @@ typedef struct FtSimCar {
 
 #pragma pack(pop)
 
-typedef char FtSimTrackContactSizeCheck[(sizeof(FtSimTrackContact) == 64) ? 1 : -1];
-typedef char FtSimPlacementSizeCheck[(sizeof(FtSimPlacement) == 20) ? 1 : -1];
-typedef char FtSimTrackSegmentSizeCheck[(sizeof(FtSimTrackSegment) == 24) ? 1 : -1];
-typedef char FtSimCarSizeCheck[(sizeof(FtSimCar) == 0x484C) ? 1 : -1];
-typedef char FtSimCarTurboCheck[(offsetof(FtSimCar, turbo_charge) == 0x534) ? 1 : -1];
-typedef char FtSimCarProbeSpreadCheck[(offsetof(FtSimCar, probe_spread) == 0x5CC) ? 1 : -1];
-typedef char FtSimCarNetworkCheck[(offsetof(FtSimCar, is_network_driven) == 0x4848) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSimTrackContactSizeCheck, (sizeof(FtSimTrackContact) == 64));
+FT_LAYOUT32_CHECK(FtSimPlacementSizeCheck, (sizeof(FtSimPlacement) == 20));
+FT_LAYOUT32_CHECK(FtSimTrackSegmentSizeCheck, (sizeof(FtSimTrackSegment) == 24));
+FT_LAYOUT32_CHECK(FtSimCarSizeCheck, (sizeof(FtSimCar) == 0x484C));
+FT_LAYOUT32_CHECK(FtSimCarTurboCheck, (offsetof(FtSimCar, turbo_charge) == 0x534));
+FT_LAYOUT32_CHECK(FtSimCarProbeSpreadCheck, (offsetof(FtSimCar, probe_spread) == 0x5CC));
+FT_LAYOUT32_CHECK(FtSimCarNetworkCheck, (offsetof(FtSimCar, is_network_driven) == 0x4848));
 
 #pragma pack(push, 4)
 
@@ -383,10 +383,10 @@ typedef struct FtSimRaceParticipant {
 #pragma pack(pop)
 
 
-typedef char FtSimCarBodySizeCheck[(sizeof(FtSimCarBody) == 0x1D0) ? 1 : -1];
-typedef char FtSimCarBodySteeringCheck[(offsetof(FtSimCarBody, steering_rad) == 0xAC) ? 1 : -1];
-typedef char FtSimCarCameraSizeCheck[(sizeof(FtSimCarCamera) == 0xC8) ? 1 : -1];
-typedef char FtSimRaceParticipantSizeCheck[(sizeof(FtSimRaceParticipant) == 0x4C) ? 1 : -1];
+FT_LAYOUT32_CHECK(FtSimCarBodySizeCheck, (sizeof(FtSimCarBody) == 0x1D0));
+FT_LAYOUT32_CHECK(FtSimCarBodySteeringCheck, (offsetof(FtSimCarBody, steering_rad) == 0xAC));
+FT_LAYOUT32_CHECK(FtSimCarCameraSizeCheck, (sizeof(FtSimCarCamera) == 0xC8));
+FT_LAYOUT32_CHECK(FtSimRaceParticipantSizeCheck, (sizeof(FtSimRaceParticipant) == 0x4C));
 
 /*
  * Accès aux enregistrements par index. Elles lisent la

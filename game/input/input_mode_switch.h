@@ -37,11 +37,6 @@
 
 
 
-/** Vue d'une page de menu réduite à son entrée choisie (mot +0x14). */
-typedef struct FtOptionRecord {
-    unsigned char reserved[0x14];
-    int value;
-} FtOptionRecord;
 
 
 

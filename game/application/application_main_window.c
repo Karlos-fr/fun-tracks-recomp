@@ -5,6 +5,7 @@
  */
 #include "game/application/application_main_window.h"
 #include "platform/engine/directinput_backend.h"
+#include "tests/harness/crash_report.h"
 #include "platform/ft_time.h"
 #include "platform/ft_window.h"
 #include "render/ft_render.h"
@@ -35,6 +36,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     (void)command_line;
     (void)show_command;
 
+    ft_crash_report_install();
     g_direct_play_application_guid_pointer = &g_net_direct_play_application_guid;
     g_application_instance_handle = instance;
 

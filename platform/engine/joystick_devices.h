@@ -94,10 +94,10 @@ typedef struct FtJoystickAxisConstants {
 } FtJoystickAxisConstants;
 #pragma pack(pop)
 
-typedef char FtJoystickStateSizeCheck[sizeof(FtJoystickState) == 68 ? 1 : -1];
-typedef char FtJoystickDevicesSizeCheck[sizeof(FtJoystickDevices) == 264 ? 1 : -1];
-typedef char FtWinmmJoyCapsASizeCheck[offsetof(FtWinmmJoyCapsA, max_buttons) == 108 ? 1 : -1];
-typedef char FtWinmmJoyInfoExSizeCheck[sizeof(FtWinmmJoyInfoEx) == 52 ? 1 : -1];
+FT_LAYOUT32_CHECK(FtJoystickStateSizeCheck, sizeof(FtJoystickState) == 68);
+FT_LAYOUT32_CHECK(FtJoystickDevicesSizeCheck, sizeof(FtJoystickDevices) == 264);
+FT_LAYOUT32_CHECK(FtWinmmJoyCapsASizeCheck, offsetof(FtWinmmJoyCapsA, max_buttons) == 108);
+FT_LAYOUT32_CHECK(FtWinmmJoyInfoExSizeCheck, sizeof(FtWinmmJoyInfoEx) == 52);
 
 /** État des deux manettes. Origine : 0x004BA9E8. */
 extern FtJoystickDevices g_joystick_devices;
