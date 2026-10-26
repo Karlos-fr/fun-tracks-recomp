@@ -13,6 +13,7 @@ add_executable(ft_unit_tests
     ${PROJECT_SOURCE_DIR}/tests/units/settings_file_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/ghost_file_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/math_test.c
+    ${PROJECT_SOURCE_DIR}/tests/units/recomp_settings_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/flat_kernels_reference_asm.asm
     ${PROJECT_SOURCE_DIR}/tests/units/reference/software_renderer_blit_runtime_asm.asm
     ${PROJECT_SOURCE_DIR}/tests/units/reference/software_renderer_span_runtime.asm

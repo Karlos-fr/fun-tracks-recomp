@@ -203,6 +203,12 @@ int32_t ft_app_build_renderer_entry_resource(
     int32_t use_secondary_resource,
     int32_t is_current_entry);
 
+/**
+ * @brief Refait les images de toutes les entrées de la page active (libellés changés, par exemple
+ *        au changement de langue). Ajout de la recomp.
+ */
+void ft_app_rebuild_active_page_entry_resources(void);
+
 /** Commandes des touches d'une page sans table (0x004931A8) : Échap revient (0xFA), Entrée
  * valide (6), le pavé numérique entre aussi (6). */
 extern uint8_t g_menu_fallback_key_commands[256];

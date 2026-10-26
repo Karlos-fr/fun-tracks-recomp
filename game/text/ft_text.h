@@ -219,6 +219,14 @@ typedef enum FtTextId {
     FT_TEXT_MENU_MULTI_PLAYER, /**< Libellé des menus « MULTI PLAYER ». */
     FT_TEXT_MENU_OPTIONS, /**< Libellé des menus « OPTIONS ». */
     FT_TEXT_MENU_BEST_TIMES, /**< Libellé des menus « BEST TIMES ». */
+    FT_TEXT_MENU_LANGUAGE, /**< Libellé des menus « LANGUAGE » (options de jeu, ajout de la recomp). */
+    FT_TEXT_MENU_LANGUAGE_AUTO, /**< Langue : celle du système (ajout de la recomp). */
+    FT_TEXT_MENU_LANGUAGE_ENGLISH, /**< Langue : anglais, écrit dans sa langue (ajout de la recomp). */
+    FT_TEXT_MENU_LANGUAGE_GERMAN, /**< Langue : allemand, écrit dans sa langue (ajout de la recomp). */
+    FT_TEXT_MENU_LANGUAGE_ITALIAN, /**< Langue : italien, écrit dans sa langue (ajout de la recomp). */
+    FT_TEXT_MENU_LANGUAGE_SPANISH, /**< Langue : espagnol, écrit dans sa langue (ajout de la recomp). */
+    FT_TEXT_MENU_LANGUAGE_SWEDISH, /**< Langue : suédois, écrit dans sa langue (ajout de la recomp). */
+    FT_TEXT_MENU_LANGUAGE_FRENCH, /**< Langue : français, écrit dans sa langue, sans cédille comme les polices du jeu (ajout de la recomp). */
     FT_TEXT_COUNT
 } FtTextId;
 

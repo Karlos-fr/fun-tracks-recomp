@@ -198,6 +198,28 @@ static const FtMenuCaption s_race_options_obstacles_captions[6] = {
     { FT_TEXT_MENU_ON, 10, 16, 16, 128, 10, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } }
 };
 
+/* Recomp : ligne « langue » des options de jeu (choix 0 : langue du système, puis les six
+ * langues dans l'ordre de FtLanguage). */
+FtMenuTextElement g_menu_race_options_language_captions[16];
+static const FtMenuCaption s_race_options_language_captions[16] = {
+    { FT_TEXT_MENU_LANGUAGE, 29, 16, 16, 128, 29, 1, { -125, -152, -155, -138, -120, -127 }, { -109, -136, -139, -122, -104, -111 } },
+    { FT_TEXT_MENU_LANGUAGE, 29, 16, 16, 128, 29, 0, { -125, -152, -155, -138, -120, -127 }, { -109, -136, -139, -122, -104, -111 } },
+    { FT_TEXT_MENU_LANGUAGE_AUTO, 29, 16, 16, 128, 29, 3, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_AUTO, 29, 16, 16, 128, 29, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_ENGLISH, 29, 16, 16, 128, 29, 3, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_ENGLISH, 29, 16, 16, 128, 29, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_GERMAN, 29, 16, 16, 128, 29, 3, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_GERMAN, 29, 16, 16, 128, 29, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_ITALIAN, 29, 16, 16, 128, 29, 3, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_ITALIAN, 29, 16, 16, 128, 29, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_SPANISH, 29, 16, 16, 128, 29, 3, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_SPANISH, 29, 16, 16, 128, 29, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_SWEDISH, 29, 16, 16, 128, 29, 3, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_SWEDISH, 29, 16, 16, 128, 29, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_FRENCH, 29, 16, 16, 128, 29, 3, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } },
+    { FT_TEXT_MENU_LANGUAGE_FRENCH, 29, 16, 16, 128, 29, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } }
+};
+
 /* Origine : 0x0047F510 g_FtMenuTextElements_0047F510. */
 FtMenuTextElement g_menu_display_options_resolution_captions[8];
 static const FtMenuCaption s_display_options_resolution_captions[8] = {
@@ -755,6 +777,7 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_race_options_difficulty_captions, s_race_options_difficulty_captions, 10 },
     { g_menu_race_options_ghost_car_captions, s_race_options_ghost_car_captions, 6 },
     { g_menu_race_options_obstacles_captions, s_race_options_obstacles_captions, 6 },
+    { g_menu_race_options_language_captions, s_race_options_language_captions, 16 },
     { g_menu_display_options_resolution_captions, s_display_options_resolution_captions, 8 },
     { g_menu_display_options_screen_size_captions, s_display_options_screen_size_captions, 10 },
     { g_menu_display_options_mip_mapping_captions, s_display_options_mip_mapping_captions, 6 },

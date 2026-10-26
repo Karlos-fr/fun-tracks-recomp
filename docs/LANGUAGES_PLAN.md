@@ -62,60 +62,70 @@ C'est la version française : la langue 5 est imposée à deux endroits.
 
 - Même code sur toutes les plates-formes.
 - Pas de bidouille : chaque étape remplace proprement la forme de 1997.
-- Les références du harnais (menus pixel pour pixel) sont en français : **le harnais impose le
+- Les références du harnais (menus pixel pour pixel) sont en français : **le harnais part du
   français**, et chaque étape doit reproduire les références exactement (32 et 64 bits,
   `tools/check.ps1`).
 - Toute nouvelle fonction est commentée (contrôle de la documentation de `check.ps1`) ;
   `docs/ORIGIN_MAP.csv` régénérée si des routines d'origine changent de nom ou de place.
 
-## Étape 1 : détection automatique, anglais par défaut
+## Étape 1 : détection automatique, anglais par défaut (faite)
 
-- [ ] Module `platform/ft_locale` (ou `game/settings`) : `ft_language_from_system()` lit
-      `SDL_GetPreferredLocales` et rend la première langue reconnue (`en`, `de`, `it`, `es`, `sv`,
-      `fr`) ; sinon anglais.
-- [ ] Réglage `langue=auto|en|de|it|es|sv|fr` dans `fun_tracks_recomp.ini`, `auto` par défaut.
-- [ ] Ordre de choix : langue choisie par le joueur, sinon langue du système, sinon anglais.
-- [ ] Retirer les trois « langue = 5 » imposés : la langue vient de ce choix (menus et course).
-- [ ] Recopier la langue dans `fun_win.btz` (champ d'origine, valeurs 0 à 5).
-- [ ] Harnais : impose le français (variable ou commande de scénario), références inchangées.
-- [ ] Vérifier à l'œil les six langues dans les menus et en course (captures), dont les accents
-      suédois et espagnols.
-- [ ] Touche « oui » des questions en course : suit la langue (déjà prévu, à vérifier).
+- [x] `platform/ft_locale` lit `SDL_GetPreferredLocales` ; `game/text/ft_language` rend la première
+      langue reconnue (`en`, `de`, `it`, `es`, `sv`, `fr`), sinon l'anglais.
+- [x] Réglage `langue = auto|en|de|it|es|sv|fr` dans `fun_tracks_recomp.ini`, `auto` par défaut ;
+      `ft_settings_set` réécrit la seule ligne du réglage (banc d'essai `recomp_settings_test`).
+- [x] Ordre de choix : langue choisie par le joueur, sinon langue du système, sinon anglais.
+- [x] Les trois « langue = 5 » imposés sont retirés (menus, course, réglages remis à zéro) ;
+      l'écran « insérez le CD » aussi suit la langue.
+- [x] La langue est recopiée dans `fun_win.btz` (champ d'origine, valeurs 0 à 5).
+- [x] Harnais : commande `language` du scénario, « fr » par défaut ; références inchangées. Une
+      partie du harnais n'écrit pas le réglage du joueur.
+- [x] Vérifié à l'œil dans les six langues (menus et course).
+- [x] Touche « oui » des questions en course : suit la langue (code d'origine, et manette).
 
-## Étape 2 : ligne LANGUE dans les options
+## Étape 2 : ligne LANGUE dans les options (faite)
 
-- [ ] 8ᵉ ligne de la page OPTIONS, réglée par gauche/droite comme les autres valeurs.
-- [ ] Valeurs : AUTO, ENGLISH, DEUTSCH, ITALIANO, ESPANOL, SVENSKA, FRANCAIS (chaque langue dans
-      sa langue, sans accents comme l'original).
-- [ ] Libellé dans les six langues : LANGUAGE, SPRACHE, LINGUA, IDIOMA, SPRÅK (codé pour la
-      police), LANGUE.
-- [ ] Changement immédiat : les pages du menu passent dans la nouvelle langue sans redémarrer.
-- [ ] Enregistrement dans `fun_tracks_recomp.ini` (et `fun_win.btz`).
-- [ ] Vérifier la mise en page de la page OPTIONS à 8 lignes (320×200, 640×480, 800×600) et la
-      navigation à la manette (Android).
-- [ ] Nouvelle référence du harnais si la page OPTIONS change (scénario `menus_tour`), avec la
-      raison dans le commit.
+- [x] Ligne ajoutée à la page **OPTIONS DE JEU** (4ᵉ ligne, sous OBSTACLES) et non à la page
+      OPTIONS : celle-ci est pleine sous le logo du jeu, une 8ᵉ ligne aurait obligé à retirer le
+      logo. Réglée par gauche/droite comme les autres valeurs (clavier et manette).
+- [x] Valeurs : AUTO, ENGLISH, DEUTSCH, ITALIANO, ESPAÑOL (le Ñ existe dans les polices),
+      SVENSKA, FRANCAIS (pas de Ç dans les polices).
+- [x] Libellé dans les six langues : LANGUAGE, SPRACHE, LINGUA, IDIOMA, SPRÅK, LANGUE.
+- [x] Changement immédiat : la page courante et les suivantes passent dans la nouvelle langue.
+- [x] Enregistrement dans `fun_tracks_recomp.ini` et `fun_win.btz`.
+- [x] Mise en page : la ligne suit les trois autres (positions relatives au centre de la vue,
+      comme toutes les pages, dans les trois modes d'affichage).
+- [x] Nouveau scénario `menus_language` (français, auto, anglais, allemand, pages suivantes, départ
+      d'une course) ; les références existantes ne passent pas par cette page et sont inchangées.
 
-## Étape 3 : messages de course dans un tableau unique
+## Étape 3 : messages de course dans un tableau unique (faite)
 
-- [ ] `game/text/ft_text.h` : une énumération des textes (`FT_TEXT_LOADING`…) et
-      `const char *ft_text(FtTextId id)` pour la langue courante.
-- [ ] `ft_text.c` : un tableau `[texte][langue]`, traductions écrites en clair (UTF-8, vrais
-      accents), toujours compilé dans l'exe.
-- [ ] Une seule fonction de conversion UTF-8 → codage des polices LFT (Ä → b, Å → a, ¡ → i…),
-      table tirée des polices du jeu.
-- [ ] Remplacer les blocs de longueur fixe et les macros `FT_RESULTS_LOCALIZED*`, puis les
-      `if (language == …) sprintf`.
-- [ ] Décider des deux bizarreries d'origine (« %d PTS », « ECHEC DE CONNEXION »).
-- [ ] Références du harnais inchangées.
+- [x] `game/text/ft_text.h` : énumération `FtTextId` et `ft_text(id, langue)`.
+- [x] `ft_text.c` : un tableau `[texte][langue]`, traductions écrites en clair (UTF-8, vrais
+      accents), compilé dans l'exe.
+- [x] Une seule fonction de conversion UTF-8 → codage des polices (Ä → b, Å → a, Ö → c, Ü → h,
+      Ó → e, Ñ → f, ¿ → i, ¡ → j ; autres lettres Latin-1 telles quelles).
+- [x] Les 22 tables de longueur fixe, les macros `FT_RESULTS_LOCALIZED*` et les
+      `if (language == …) sprintf` sont remplacés ; les 50 textes des menus aussi.
+- [x] Bizarreries : « %d PTS » gardé en anglais pour toutes les langues (place à l'écran, comme
+      l'original) ; « ECHEC DE CONNEXION » corrigé en « ATTENTE DE L'HOTE ». Défaut de la recomp
+      corrigé : la question « rejouer ? » des résultats était lue avec un pas de 50 octets au lieu
+      de 45 (mauvais texte hors de l'anglais).
+- [x] Références du harnais inchangées.
 
-## Étape 4 : menus dans une seule arborescence
+## Étape 4 : menus dans une seule arborescence (faite)
 
-- [ ] Une seule copie de chaque page ; les libellés sont des identifiants de `ft_text`.
-- [ ] Supprimer les six jeux `g_menu_xx_*`, `g_menu_screens_by_language`,
-      `g_menu_language_pages` (la page langue d'origine garde son rôle ou disparaît).
-- [ ] Travailler page par page ; références du harnais inchangées à chaque page.
-- [ ] Mettre à jour `docs/ORIGIN_MAP.csv` et les exceptions de noms si besoin.
+- [x] Une seule copie de chaque page, entrée et champ de valeur ;
+      `game/application/menu_captions.c` donne pour chacun des 342 libellés son texte (`FtTextId`)
+      et ses abscisses par langue (seules à changer), plus l'abscisse par langue des 18 champs de
+      valeur ; `ft_menu_apply_language` les remplit.
+- [x] Supprimés : les cinq copies `g_menu_de/it/es/sv/fr_*`, `g_menu_screens_by_language`,
+      `g_menu_language_pages`, et les 2 700 lignes qui écrivaient au démarrage les libellés des
+      circuits de chaque langue ; `g_menu_en_*` devient `g_menu_*`. La page langue d'origine garde
+      son rôle de page d'ouverture.
+- [x] Vérifié : références du harnais inchangées, et traces de `menus_tour` et `menus_input`
+      identiques avant et après dans les cinq autres langues.
+- [x] `docs/ORIGIN_MAP.csv` régénérée.
 
 ## Plus tard (hors plan)
 

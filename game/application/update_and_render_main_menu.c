@@ -4,6 +4,8 @@
  */
 #include "game/application/update_and_render_main_menu.h"
 #include "game/text/ft_text.h"
+#include "game/text/ft_language.h"
+#include "game/application/menu_captions.h"
 #include "platform/ft_input.h"
 #include "platform/ft_math.h"
 #include "game/renderer/display_menu_runtime.h"
@@ -355,6 +357,19 @@ void ft_app_update_and_render_main_menu(void)
     const FtDisplayDimensions *display;
     int32_t index;
     int16_t credits_cue;
+
+    /* Recomp : ligne « langue » des options de jeu ; la langue change dès que le choix change. */
+    if (g_menu_language_choice != ft_language_get_choice() + 1) {
+        int32_t language;
+
+        ft_language_set_choice(g_menu_language_choice - 1);
+        language = ft_language_current();
+        g_settings_menu.language = language;
+        g_menu_language_index = language;
+        ft_menu_apply_language(language);
+        ft_app_rebuild_active_page_entry_resources();
+        g_menu_needs_redraw = 1;
+    }
 
     /* Retour arrière (code 14) : commande « retour » hors saisie. */
     g_menu_key_commands[14] = 0;

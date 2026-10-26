@@ -518,6 +518,25 @@ static FtMenuItem *active_item(void)
     return &g_menu_active_page->items[g_menu_active_entry_index];
 }
 
+/**
+ * @brief Refait les images de toutes les entrées de la page active (libellés changés, par exemple
+ *        au changement de langue). Ajout de la recomp.
+ */
+void ft_app_rebuild_active_page_entry_resources(void)
+{
+    int32_t entry_index;
+
+    if (g_menu_active_page == 0) {
+        return;
+    }
+    for (entry_index = 0; entry_index < g_menu_active_page->item_count; ++entry_index) {
+        int32_t is_current = entry_index == g_menu_active_entry_index;
+
+        ft_app_build_renderer_entry_resource(entry_index, 0, is_current);
+        ft_app_build_renderer_entry_resource(entry_index, 1, is_current);
+    }
+}
+
 /* Origine : 0x00410870 InitializeRendererInteractionState. */
 /* Ouvre le menu sur sa page racine (g_menu_root_page), sans image d'entrée. */
 int32_t ft_app_initialize_renderer_interaction_state(void)

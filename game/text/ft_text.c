@@ -1598,6 +1598,70 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "BÄSTA TIDER",
         "MEILLEURS TEMPS"
     },
+    [FT_TEXT_MENU_LANGUAGE] = {
+        "LANGUAGE",
+        "SPRACHE",
+        "LINGUA",
+        "IDIOMA",
+        "SPRÅK",
+        "LANGUE"
+    },
+    [FT_TEXT_MENU_LANGUAGE_AUTO] = {
+        "AUTO",
+        "AUTO",
+        "AUTO",
+        "AUTO",
+        "AUTO",
+        "AUTO"
+    },
+    [FT_TEXT_MENU_LANGUAGE_ENGLISH] = {
+        "ENGLISH",
+        "ENGLISH",
+        "ENGLISH",
+        "ENGLISH",
+        "ENGLISH",
+        "ENGLISH"
+    },
+    [FT_TEXT_MENU_LANGUAGE_GERMAN] = {
+        "DEUTSCH",
+        "DEUTSCH",
+        "DEUTSCH",
+        "DEUTSCH",
+        "DEUTSCH",
+        "DEUTSCH"
+    },
+    [FT_TEXT_MENU_LANGUAGE_ITALIAN] = {
+        "ITALIANO",
+        "ITALIANO",
+        "ITALIANO",
+        "ITALIANO",
+        "ITALIANO",
+        "ITALIANO"
+    },
+    [FT_TEXT_MENU_LANGUAGE_SPANISH] = {
+        "ESPAÑOL",
+        "ESPAÑOL",
+        "ESPAÑOL",
+        "ESPAÑOL",
+        "ESPAÑOL",
+        "ESPAÑOL"
+    },
+    [FT_TEXT_MENU_LANGUAGE_SWEDISH] = {
+        "SVENSKA",
+        "SVENSKA",
+        "SVENSKA",
+        "SVENSKA",
+        "SVENSKA",
+        "SVENSKA"
+    },
+    [FT_TEXT_MENU_LANGUAGE_FRENCH] = {
+        "FRANCAIS",
+        "FRANCAIS",
+        "FRANCAIS",
+        "FRANCAIS",
+        "FRANCAIS",
+        "FRANCAIS"
+    },
 };
 
 /** Lettre accentuée (point de code) et son code dans les polices du jeu. */

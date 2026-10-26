@@ -180,11 +180,17 @@ FtMenuItem g_menu_player2_keys_items[8] = {
     { 0, 0, 0, g_menu_player2_keys_rear_view_captions, 0, 0, &g_menu_player2_keys_rear_view_value_field, 1 }
 };
 
+/** Choix de la ligne « langue » des options de jeu : 0 langue du système, 1 + FtLanguage sinon
+ *  (ajout de la recomp ; appliqué par ft_app_update_and_render_main_menu). */
+int32_t g_menu_language_choice;
+
 /* Origine : 0x0047F4B8 g_FtInitialMenuObject15Items. */
-FtMenuItem g_menu_race_options_items[3] = {
+FtMenuItem g_menu_race_options_items[4] = {
     { (int32_t *)&g_settings_menu.difficulty, 0, 0, g_menu_race_options_difficulty_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.is_ghost_car_enabled, 0, 1, g_menu_race_options_ghost_car_captions, 0, 0, 0, 1 },
-    { (int32_t *)&g_settings_menu.has_obstacles, 0, 1, g_menu_race_options_obstacles_captions, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.has_obstacles, 0, 1, g_menu_race_options_obstacles_captions, 0, 0, 0, 1 },
+    /* Recomp : langue (0 : celle du système, puis les six langues). */
+    { &g_menu_language_choice, 0, FT_LANGUAGE_COUNT, g_menu_race_options_language_captions, 0, 0, 0, 1 }
 };
 
 /* Origine : 0x0047F900 g_FtInitialMenuObject9Items. */
@@ -330,7 +336,7 @@ FtMenuObjectRecord g_menu_player1_keys = { ft_app_update_and_render_main_menu, f
 /* Origine : 0x004816E8 g_FtInitialMenuObject14. */
 FtMenuObjectRecord g_menu_player2_keys = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_player2_keys_items, 0 };
 /* Origine : 0x00481700 g_FtInitialMenuObject15. */
-FtMenuObjectRecord g_menu_race_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_race_options_items, 0 };
+FtMenuObjectRecord g_menu_race_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_race_options_items, 0 };
 /* Origine : 0x00481718 g_FtInitialMenuObject9. */
 FtMenuObjectRecord g_menu_display_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 6, g_menu_display_options_items, 0 };
 /* Origine : 0x00481730 g_FtInitialMenuObject10. */
@@ -907,6 +913,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]->items[0].maximum = g_settings_menu.unlocked_bonus_car_count;
     g_menu_language_index = ft_language_current();
     ft_menu_apply_language(g_menu_language_index);
+    g_menu_language_choice = ft_language_get_choice() + 1;
     g_menu_display_width = g_display_dimensions[g_gfx_display_mode_index].width;
     g_menu_display_height = g_display_dimensions[g_gfx_display_mode_index].height;
 

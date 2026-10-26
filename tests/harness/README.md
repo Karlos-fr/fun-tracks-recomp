@@ -23,7 +23,7 @@ Deux façons de poser ces crochets, pour une même trace :
 
 ## Scénario
 
-Une commande par ligne, repérée par son tick. Scénarios : `single_race` (menus par défaut, course, accélération), `menus_tour` (meilleurs temps, mode poursuite, autre voiture, autre circuit, début de course ; aucun réglage modifié), `menus_input` (saisie du nom du joueur 1, valeur d’une option, touches affectées dont une déjà prise ; référence faite avec le code de la fin de l’étape 8.2), `snake_island` (course unique sur le circuit 3, l'île, trois tours entiers pilotés par l'IA : tracé 3D des drapeaux et de l'interface, dérive 32/64 bits sur une longue course).
+Une commande par ligne, repérée par son tick. Scénarios : `single_race` (menus par défaut, course, accélération), `menus_tour` (meilleurs temps, mode poursuite, autre voiture, autre circuit, début de course ; aucun réglage modifié), `menus_input` (saisie du nom du joueur 1, valeur d’une option, touches affectées dont une déjà prise ; référence faite avec le code de la fin de l’étape 8.2), `snake_island` (course unique sur le circuit 3, l'île, trois tours entiers pilotés par l'IA : tracé 3D des drapeaux et de l'interface, dérive 32/64 bits sur une longue course), `menus_language` (ligne « langue » des options de jeu : français, auto, anglais, allemand, pages suivantes en allemand, départ d'une course).
 
 Format :
 
@@ -34,6 +34,7 @@ Format :
 600 image             enregistrer en BMP l'image affichée au premier tick >= 600
 1600 end              arrêter le jeu à ce tick
 0 autopilot           recomp seulement : la voiture du joueur est conduite par l'IA du jeu
+0 language de         recomp seulement : langue de départ du jeu (« fr » par défaut, celle des références)
 ```
 
 ## Trace

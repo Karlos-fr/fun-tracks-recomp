@@ -3,9 +3,10 @@
  * @brief Langue du jeu : choix du joueur, langue du système, anglais par défaut.
  *
  * Le jeu de 1997 contient six langues (menus et textes de course), rangées dans cet ordre dans
- * toutes ses tables ; la version française imposait la langue 5. La recomp choisit, dans l'ordre :
- * la langue imposée par le harnais, celle choisie par le joueur (réglage « langue » de
- * fun_tracks_recomp.ini), celle du système, sinon l'anglais.
+ * toutes ses tables ; la version française imposait la langue 5. La recomp prend la langue choisie
+ * par le joueur (réglage « langue » de fun_tracks_recomp.ini, ligne « langue » des options de
+ * jeu), sinon celle du système, sinon l'anglais. Une partie du harnais part de la langue de son
+ * scénario (« fr » par défaut) et n'écrit pas le réglage.
  *
  * Origine : aucune ; ajout de la recomp (docs/LANGUAGES_PLAN.md).
  */
@@ -55,7 +56,8 @@ int ft_language_from_code(const char *code);
 int ft_language_detect_system(void);
 
 /**
- * @brief Choix du joueur, lu dans fun_tracks_recomp.ini au premier appel.
+ * @brief Choix du joueur, lu dans fun_tracks_recomp.ini au premier appel (langue du scénario dans
+ *        le harnais).
  * @return FT_LANGUAGE_AUTO ou une langue (FtLanguage).
  */
 int ft_language_get_choice(void);
@@ -67,8 +69,8 @@ int ft_language_get_choice(void);
 void ft_language_set_choice(int choice);
 
 /**
- * @brief Langue à employer : imposée par le harnais, sinon choisie par le joueur, sinon celle du
- *        système (anglais si le système parle une autre langue).
+ * @brief Langue à employer : choisie par le joueur, sinon celle du système (anglais si le système
+ *        parle une autre langue ; langue du scénario dans le harnais).
  * @return La langue (FtLanguage).
  */
 int ft_language_current(void);

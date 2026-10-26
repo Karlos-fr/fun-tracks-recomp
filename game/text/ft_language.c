@@ -97,13 +97,16 @@ int ft_language_detect_system(void)
 }
 
 /**
- * @brief Choix du joueur, lu dans fun_tracks_recomp.ini au premier appel.
+ * @brief Choix du joueur, lu dans fun_tracks_recomp.ini au premier appel (langue du scénario dans
+ *        le harnais).
  * @return FT_LANGUAGE_AUTO ou une langue (FtLanguage).
  */
 int ft_language_get_choice(void)
 {
     if (!s_is_choice_loaded) {
-        int choice = ft_language_from_code(ft_settings_get(FT_LANGUAGE_SETTING_NAME, "auto"));
+        const char *harness_code = ft_harness_language_code();
+        int choice = ft_language_from_code(harness_code != NULL ? harness_code
+                                                                : ft_settings_get(FT_LANGUAGE_SETTING_NAME, "auto"));
 
         s_choice = choice >= 0 ? choice : FT_LANGUAGE_AUTO;
         s_is_choice_loaded = 1;
@@ -129,20 +132,22 @@ void ft_language_set_choice(int choice)
 }
 
 /**
- * @brief Langue à employer : imposée par le harnais, sinon choisie par le joueur, sinon celle du
- *        système (anglais si le système parle une autre langue).
+ * @brief Langue à employer : choisie par le joueur, sinon celle du système (anglais si le système
+ *        parle une autre langue ; langue du scénario dans le harnais).
  * @return La langue (FtLanguage).
  */
 int ft_language_current(void)
 {
     const char *harness_code = ft_harness_language_code();
-    int choice;
+    int choice = ft_language_get_choice();
 
-    if (harness_code != NULL) {
-        int language = ft_language_from_code(harness_code);
-
-        return language >= 0 ? language : FT_LANGUAGE_FRENCH;
+    if (choice >= 0) {
+        return choice;
     }
-    choice = ft_language_get_choice();
-    return choice >= 0 ? choice : ft_language_detect_system();
+    if (harness_code != NULL) {
+        /* Harnais : « auto » vaut la langue du scénario, pas celle du système. */
+        choice = ft_language_from_code(harness_code);
+        return choice >= 0 ? choice : FT_LANGUAGE_FRENCH;
+    }
+    return ft_language_detect_system();
 }

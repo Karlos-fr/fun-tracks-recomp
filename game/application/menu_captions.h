@@ -62,6 +62,8 @@ extern FtMenuTextElement g_menu_race_options_difficulty_captions[10];
 extern FtMenuTextElement g_menu_race_options_ghost_car_captions[6];
 /** Libellés « race options obstacles captions ». */
 extern FtMenuTextElement g_menu_race_options_obstacles_captions[6];
+/** Libellés de la ligne « langue » des options de jeu (ajout de la recomp). */
+extern FtMenuTextElement g_menu_race_options_language_captions[16];
 /** Libellés « display options resolution captions ». */
 extern FtMenuTextElement g_menu_display_options_resolution_captions[8];
 /** Libellés « display options screen size captions ». */

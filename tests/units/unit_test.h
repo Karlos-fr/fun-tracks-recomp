@@ -66,6 +66,8 @@ int ft_unit_test_ghost_file(void);
 
 /** @brief Banc des fonctions trigonométriques (platform/ft_math). @return 0 si réussi. */
 int ft_unit_test_math(void);
+/** Banc d'essai : réécriture d'un réglage de fun_tracks_recomp.ini. */
+int ft_unit_test_recomp_settings(void);
 
 #ifdef __cplusplus
 }

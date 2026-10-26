@@ -1,0 +1,57 @@
+# Ligne « langue » des options de jeu (ajout de la recomp) : part du français, passe par « auto »
+# (langue du scénario dans le harnais), l'anglais puis l'allemand ; les pages suivantes sont alors
+# en allemand, puis une course part.
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+# Options, puis options de jeu
+400 press DOWN
+403 release DOWN
+415 press DOWN
+418 release DOWN
+440 press RETURN
+444 release RETURN
+500 press RETURN
+504 release RETURN
+# Ligne « langue »
+540 press DOWN
+543 release DOWN
+555 press DOWN
+558 release DOWN
+570 press DOWN
+573 release DOWN
+590 image
+600 press RIGHT
+603 release RIGHT
+620 image
+630 press RIGHT
+633 release RIGHT
+650 image
+660 press RIGHT
+663 release RIGHT
+680 image
+# Retour aux options puis à la page principale : en allemand
+700 press ESCAPE
+703 release ESCAPE
+740 image
+760 press ESCAPE
+763 release ESCAPE
+800 image
+# Course simple (jeu en solo, puis les choix par défaut) : départ de la course
+820 press UP
+823 release UP
+835 press UP
+838 release UP
+870 press RETURN
+874 release RETURN
+940 press RETURN
+944 release RETURN
+1010 press RETURN
+1014 release RETURN
+1080 press RETURN
+1084 release RETURN
+1150 press RETURN
+1154 release RETURN
+1100 image
+1120 end
