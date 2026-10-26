@@ -290,7 +290,6 @@ typedef struct FtSuperPlotBoundsRecordPartial {
 
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*(int32_t)sizeof(FtSimCar))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_L42ED(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
 
@@ -361,7 +360,6 @@ extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*(int32_t)sizeof(FtSimCar))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_L4307(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(p,o) (*(double *)(void *)((unsigned char *)(p)+(o)))
 
 
@@ -446,8 +444,6 @@ typedef struct FtDynamicMeshBoundsPartial {
 /* update dynamic world object type10 views. */
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*(int32_t)sizeof(FtSimCar))
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(p,o) (*(int32_t *)(void *)((unsigned char *)(p)+(o)))
-
 
 
 
@@ -476,7 +472,6 @@ typedef struct FtDynamicMeshBoundsPartial {
 
 
 /* transient car spatial object views. */
-#define FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(p,o) (*(int32_t *)((uint8_t *)(p)+(o)))
 
 typedef struct FtPos3d { double x; double y; double z; } FtPos3d;
 
@@ -631,7 +626,7 @@ void ft_sim_update_dynamic_world_object_spatial_state(
 /** Avance un objet dynamique du genre 10. */
 void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *object_record, int32_t object_index);
 /** Avance l'objet spatial temporaire d'une voiture. */
-void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t slot);
+void __cdecl ft_sim_update_transient_car_spatial_object(FtTransientCarSpatialObject *state, int32_t slot);
 /** Émet les particules de météo au dernier point de contact retenu de la
  *  voiture active. */
 void ft_sim_spawn_weather_dynamic_objects(void);

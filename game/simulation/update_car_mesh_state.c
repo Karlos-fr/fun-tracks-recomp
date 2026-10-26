@@ -173,19 +173,19 @@ void ft_sim_update_car_mesh_state(void)
     collision_y = avg_y + 250;
     renderer_y = collision_y + 500;
 
-    g_render_world_object_filter = FT_UPDATE_CAR_MESH_STATE_L_35910(FT_UPDATE_CAR_MESH_STATE_TABLE_552E40_35910, selected_record * 12);
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x38) = 0;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0) = (double)avg_x;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 8) = (double)renderer_y;
+    g_render_world_object_filter = (int32_t)g_world_object_component_table[selected_record].component_12_15;
+    g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_ORIENTATION] = 0;
+    g_world_renderer_state->position[0] = (double)avg_x;
+    g_world_renderer_state->position[1] = (double)renderer_y;
     car_z = (double)avg_z;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0x10) = car_z;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0x18) = 850.0;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0x20) = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_D_35910((void *)(uintptr_t)g_world_renderer_state, 0x28) = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x7c) = 0;
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x80) = FT_SIM_ACTIVE_CAR_CAMERA->projection_scale_x;
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x84) = FT_SIM_ACTIVE_CAR_CAMERA->projection_scale_y;
-    FT_UPDATE_CAR_MESH_STATE_L_35910((void *)(uintptr_t)g_world_renderer_state, 0x88) = (int32_t)FT_SIM_ACTIVE_CAR_CAMERA->depth_bias;
+    g_world_renderer_state->position[2] = car_z;
+    g_world_renderer_state->angles[0] = 850.0;
+    g_world_renderer_state->angles[1] = 0.0;
+    g_world_renderer_state->angles[2] = 0.0;
+    g_world_renderer_state->roll = 0;
+    g_world_renderer_state->scaled_width = FT_SIM_ACTIVE_CAR_CAMERA->projection_scale_x;
+    g_world_renderer_state->scaled_height = FT_SIM_ACTIVE_CAR_CAMERA->projection_scale_y;
+    g_world_renderer_state->combined_dimension_scale = (int32_t)FT_SIM_ACTIVE_CAR_CAMERA->depth_bias;
     ft_scene_collect_nearby_world_spatial_objects();
 
     collision_record = ft_sim_update_car_track_collision_state(avg_x, collision_y, avg_z, -1, 50);

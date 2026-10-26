@@ -138,7 +138,7 @@ void ft_sim_update_dynamic_world_objects(void)
                 ft_sim_update_dynamic_world_object_type10(&object->type10, object_index);
                 break;
             case 11:
-                ft_sim_update_transient_car_spatial_object((uint8_t *)object, object_index);
+                ft_sim_update_transient_car_spatial_object(&object->transient_car, object_index);
                 break;
             }
         }

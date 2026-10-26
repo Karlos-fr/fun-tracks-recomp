@@ -418,7 +418,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
             }
             car = FT_HUD_FT_CAR_BASE + loop_index*FT_HUD_FT_CAR_STATUS_STRIDE;
             if (((FtSimCar *)(car))->has_finished == 0) {
-                rect = participant_offset + FT_HUD_FT_RECT_BASE;
+                rect = (FtRaceParticipant *)(void *)(FT_HUD_FT_RECT_BASE + participant_offset);
                 position[0] = (rect->view_left + 5) << 8;
                 local_value = (int32_t)((double)local_value_b*values[loop_index]);
                 position[1] = (rect->view_top - local_value + local_value_b + 5) << 8;
@@ -453,7 +453,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
             } else {
                 values[1]=0.0;
             }
-            rect = participant_offset + FT_HUD_FT_RECT_BASE;
+            rect = (FtRaceParticipant *)(void *)(FT_HUD_FT_RECT_BASE + participant_offset);
             position[0]=(rect->view_left+5)<<8;
             position[1]=(rect->view_top-(int32_t)((double)local_value_b*values[1])+local_value_b+5)<<8;
             ft_render_draw_software_resource(FT_HUD_g_FtHudParticipantIconTable[((FtRaceParticipant *)(void *)FT_HUD_FT_RECT_BASE)[1].vehicle_id],position,0);

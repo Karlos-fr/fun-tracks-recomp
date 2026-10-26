@@ -40,7 +40,7 @@ void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *objec
     unsigned char *other;
     int loop_count;
     double motion_step, heading, selected_heading, alternate_heading, curve_input, curve;
-    void *handle_record;
+    FtAudioVoice *handle_record;
 
 
     (void)object_index;
@@ -69,14 +69,14 @@ void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *objec
         if (((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->is_rear_skidding == 1) {
             handle_record = ft_audio_resolve_sound_voice_handle(((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->rear_skid_sound_handle);
             if (handle_record != 0) {
-                FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(handle_record, 0x10) = 0;
+                handle_record->playback_rate_hz = 0;
             }
             ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(g_app_active_race_participant_index))->is_rear_skidding = 0;
         }
         if (((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->is_front_skidding == 1) {
             handle_record = ft_audio_resolve_sound_voice_handle(((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->front_skid_sound_handle);
             if (handle_record != 0) {
-                FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_L432040(handle_record, 0x10) = 0;
+                handle_record->playback_rate_hz = 0;
             }
             ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(g_app_active_race_participant_index))->is_front_skidding = 0;
         }
@@ -314,7 +314,7 @@ void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *objec
 
 /* Origine : 0x00432BB0 UpdateTransientCarSpatialObject. */
 /** Avance l'objet spatial temporaire d'une voiture. */
-void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t slot)
+void __cdecl ft_sim_update_transient_car_spatial_object(FtTransientCarSpatialObject *state, int32_t slot)
 {
     int32_t car_index;
     int32_t component2;
@@ -326,15 +326,15 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
     FtSimSpriteMesh *mesh;
     FtAnimatedObjectTransform *owner;
 
-    car_index = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x04);
-    component0 = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x08);
-    component1 = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x0c);
-    component2 = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x10);
-    delta0 = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x14);
-    delta1 = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x18);
-    delta2 = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x1c);
-    counter = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x20);
-    limit = FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x24);
+    car_index = state->car_index;
+    component0 = state->angle_x;
+    component1 = state->angle_y;
+    component2 = state->angle_z;
+    delta0 = state->angle_step_x;
+    delta1 = state->angle_step_y;
+    delta2 = state->angle_step_z;
+    counter = state->frame;
+    limit = state->frame_count;
     mesh = &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[slot];
     owner = &g_sim_dynamic_world_owner_slots[slot];
 
@@ -405,10 +405,10 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
     ++counter;
     if (counter >= limit) {
         ft_scene_remove_world_spatial_object(owner);
-        FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0) = 0;
+        state->type = 0;
     }
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x08) = component0;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x0c) = component1;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x10) = component2;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(state, 0x20) = counter;
+    state->angle_x = component0;
+    state->angle_y = component1;
+    state->angle_z = component2;
+    state->frame = counter;
 }

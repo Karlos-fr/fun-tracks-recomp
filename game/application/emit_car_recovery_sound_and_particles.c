@@ -12,7 +12,6 @@
 #include "game/simulation/active_car_surface_effect.h"
 #include "game/simulation/race_timing_reset.h"
 
-#define I32_AT(p,o) (*(int32_t *)((uint8_t *)(p) + (o)))
 #define D64_AT(p,o) (*(double *)((uint8_t *)(p) + (o)))
 #define CURRENT_CAR (((unsigned char *)(uintptr_t)g_car_state_base) + car_offset)
 
@@ -63,7 +62,7 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
     ((FtSimCar *)(CURRENT_CAR))->is_airborne = 0;
     ((FtSimCar *)(CURRENT_CAR))->landing_frames = 1;
 
-    mode = I32_AT(CURRENT_CAR, 0x170);
+    mode = ((FtSimCar *)(CURRENT_CAR))->wheel_contacts[0].surface_code;
     if (mode == 100 ||
         ((((mode >= 110 && mode <= 130) || (mode >= 20 && mode < 30)) &&
           ((FtSimCar *)(CURRENT_CAR))->is_on_upper_level == 1)) ||
@@ -85,7 +84,7 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
         int32_t mode2;
         uint8_t *state_car;
         state_car = ((unsigned char *)(uintptr_t)g_car_state_base) + car_offset;
-    mode2 = I32_AT(state_car, 0x170);
+    mode2 = ((FtSimCar *)(state_car))->wheel_contacts[0].surface_code;
     if (mode2 == 101 ||
         (((mode2 >= 130 && mode2 <= 150) || (mode2 >= 30 && mode2 < 40)) &&
          ((FtSimCar *)(state_car))->is_on_upper_level == 1)) {

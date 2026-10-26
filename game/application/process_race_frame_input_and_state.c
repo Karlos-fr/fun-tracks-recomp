@@ -503,10 +503,6 @@ void ft_app_process_race_frame_input_and_state(void)
     ((FtSimCar *)(void *) \
         ((unsigned char *)(uintptr_t)g_car_state_base + \
          g_app_active_race_participant_index * (int32_t)sizeof(FtSimCar)))
-#define FT_HEADING_TABLE21BC0 \
-    ((unsigned char *)(uintptr_t)g_race_track_segments)
-#define FT_TABLE_DOUBLE21BC0(index_, offset_) \
-    (*(double *)(void *)(FT_HEADING_TABLE21BC0 + ((index_) * 24) + (offset_)))
 
 /* Origine : 0x00421BC0 ProcessActiveCarKeyboardControls. */
 /** Lit les touches de conduite de la voiture du joueur. */
@@ -537,10 +533,9 @@ void ft_app_process_active_car_keyboard_controls(void)
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->track_segment;
             if (heading_index >= 0) {
-                heading_index = heading_index + heading_index * 2;
-                car->keyboard_steering_target_rad = *(double *)(void *)(FT_HEADING_TABLE21BC0 + heading_index * 8 + 4) - 1.5707963267949;
+                car->keyboard_steering_target_rad = g_race_track_segments[heading_index].forward_heading_rad - 1.5707963267949;
             } else {
-                car->keyboard_steering_target_rad = FT_TABLE_DOUBLE21BC0(abs(heading_index), 0x10) - 1.5707963267949;
+                car->keyboard_steering_target_rad = g_race_track_segments[abs(heading_index)].reverse_heading_rad - 1.5707963267949;
             }
             FT_ACTIVE_CAR21BC0->keyboard_steering_hold = 0x32;
             FT_ACTIVE_CAR21BC0->keyboard_steering = -100;
@@ -551,9 +546,9 @@ void ft_app_process_active_car_keyboard_controls(void)
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->track_segment;
             if (heading_index >= 0) {
-                car->keyboard_steering_target_rad = FT_TABLE_DOUBLE21BC0(heading_index, 4) - 1.5707963267949;
+                car->keyboard_steering_target_rad = g_race_track_segments[heading_index].forward_heading_rad - 1.5707963267949;
             } else {
-                car->keyboard_steering_target_rad = FT_TABLE_DOUBLE21BC0(abs(heading_index), 0x10) - 1.5707963267949;
+                car->keyboard_steering_target_rad = g_race_track_segments[abs(heading_index)].reverse_heading_rad - 1.5707963267949;
             }
             FT_ACTIVE_CAR21BC0->keyboard_steering_hold = -0x32;
             FT_ACTIVE_CAR21BC0->keyboard_steering = 100;
@@ -632,8 +627,6 @@ void ft_app_process_active_car_keyboard_controls(void)
 }
 #undef FT_ACTIVE_PARTICIPANT21BC0
 #undef FT_ACTIVE_CAR21BC0
-#undef FT_HEADING_TABLE21BC0
-#undef FT_TABLE_DOUBLE21BC0
 #define FT_GHOST_FRAME_CURSOR g_ghost_frame_cursor
 #define FT_GHOST_BUFFER_FULL g_ghost_recording_buffer_full
 #define FT_RACE_MODE g_race_game_mode

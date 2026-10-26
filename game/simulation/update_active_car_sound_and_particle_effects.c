@@ -55,7 +55,7 @@ void ft_sim_update_active_car_sound_and_particle_effects(void)
     FtSimCar *car;
     FtSimCarBody *motion;
     FtSimRaceParticipant *participant;
-    unsigned char *voice;
+    FtAudioVoice *voice;
     double *field;
     int32_t handle;
     int32_t mode;
@@ -65,9 +65,9 @@ void ft_sim_update_active_car_sound_and_particle_effects(void)
         ft_sim_emit_active_car_sound_and_particle_burst();
         handle = FT_SIM_ACTIVE_CAR->turbo_sound_handle;
         if (handle != 0) {
-            voice = (unsigned char *)ft_audio_resolve_sound_voice_handle(handle);
+            voice = ft_audio_resolve_sound_voice_handle(handle);
             if (voice != 0)
-                FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(voice,0x10) = 0;
+                voice->playback_rate_hz = 0;
         }
         car = FT_SIM_ACTIVE_CAR;
         car->turbo_sound_handle = ft_sound_start_positional_sound(0,3,0,0,40960,22000,0,

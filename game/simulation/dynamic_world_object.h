@@ -188,6 +188,17 @@ typedef struct FtType10WorldObjectPartial {
     int32_t type, x, y, z, car_index, phase, lifetime;
 } FtType10WorldObjectPartial;
 
+/** Objet temporaire d'une voiture (type 11) : sprite qui tourne sur ses trois axes
+ *  (angles en 1/1024 de degré) pendant frame_count images. */
+typedef struct FtTransientCarSpatialObject {
+    int32_t type;
+    int32_t car_index;
+    int32_t angle_x, angle_y, angle_z;
+    int32_t angle_step_x, angle_step_y, angle_step_z;
+    int32_t frame;
+    int32_t frame_count;
+} FtTransientCarSpatialObject;
+
 /** Objet dynamique : le type (0 : emplacement libre), puis l'état de ce type. */
 typedef union FtDynamicWorldObject {
     int32_t type;
@@ -201,6 +212,7 @@ typedef union FtDynamicWorldObject {
     FtSuperPlotMoveState super_plot;            /* 8 */
     FtDynamicMeshMoveState mesh;                /* 9 : maillage animé (éclaboussure) */
     FtType10WorldObjectPartial type10;          /* 10 */
+    FtTransientCarSpatialObject transient_car;  /* 11 */
     int32_t words[25];                          /* types sans adresse : mots de l'état */
 } FtDynamicWorldObject;
 #pragma pack(pop)
