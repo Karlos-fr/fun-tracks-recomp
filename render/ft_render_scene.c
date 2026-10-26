@@ -18,6 +18,9 @@ static FtRenderObject s_objects[FT_RENDER_SCENE_MAX_VIEWS][FT_RENDER_SCENE_MAX_O
 static int s_view_count;
 /** Numéro de l'image en cours, pour le journal. */
 static unsigned long s_frame_number;
+/** Décalage des vues ajoutées ensuite (ft_render_scene_set_image_offset). */
+static int s_offset_x;
+static int s_offset_y;
 
 FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const FtRenderCamera *camera,
                                          const FtRenderSceneTables *tables)
@@ -30,6 +33,12 @@ FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const
     view = &s_views[s_view_count];
     view->viewport = *viewport;
     view->camera = *camera;
+    view->viewport.left += s_offset_x;
+    view->viewport.right += s_offset_x;
+    view->viewport.top += s_offset_y;
+    view->viewport.bottom += s_offset_y;
+    view->camera.center_x += s_offset_x;
+    view->camera.center_y += s_offset_y;
     view->object_count = 0;
     view->is_world_drawn = 0;
     view->tables = *tables;
@@ -62,6 +71,12 @@ void ft_render_scene_mark_world_drawn(void)
     for (index = 0; index < s_view_count; ++index) {
         s_views[index].is_world_drawn = 1;
     }
+}
+
+void ft_render_scene_set_image_offset(int x, int y)
+{
+    s_offset_x = x;
+    s_offset_y = y;
 }
 
 void ft_render_scene_clear(void)

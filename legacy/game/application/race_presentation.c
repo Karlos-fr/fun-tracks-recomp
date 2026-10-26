@@ -7,6 +7,7 @@
  */
 #include "application/race_presentation.h"
 #include "render/ft_render.h"
+#include "renderer/software_rasterizer_command_list.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
@@ -396,6 +397,27 @@ double g_race_editor_camera_offset_z;
 
 
 
+/* Recomp (étape 8.2) : liste du décor d'une vue. En mode 3D, la carte graphique trace la scène :
+ * seul le fond (commandes de remplissage) est tracé en logiciel, sur la vue d'abord vidée (l'image
+ * garde la vue précédente, que le décor recouvrait ; l'interface d'avant passerait sinon pour du
+ * décor dans le calque d'interface). */
+static void draw_world_commands(void)
+{
+    if (ft_render_is_scene_3d()) {
+        long row;
+
+        for (row = g_software_render_parameters.viewport_top; row <= g_software_render_parameters.viewport_bottom;
+             ++row) {
+            memset((unsigned char *)(uintptr_t)g_frame_buffer + row * (long)g_frame_width +
+                       g_software_render_parameters.viewport_left,
+                   0, (size_t)(g_software_render_parameters.viewport_right - g_software_render_parameters.viewport_left + 1));
+        }
+        ft_raster_draw_command_list(&g_software_render_parameters.world_record_pool_base, 1);
+        return;
+    }
+    ft_raster_draw_command_list(&g_software_render_parameters.world_record_pool_base, 0);
+}
+
 /* Recomp (étape 7) : garde l'image juste après le décor de la vue, avant l'interface ; le
  * moteur 3D pose sur sa scène ce que le jeu dessine ensuite (calque d'interface). */
 static void mark_world_image(void)
@@ -697,7 +719,7 @@ void ft_app_render_race_frame(double delta)
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
     else FT_FRAME_FILTER = 0;
     ft_scene_render_current_world_scene();
-    ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
+    draw_world_commands();
     mark_world_image();
     object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count);
     if (FT_FRAME_LONG(object, 0x1c) == 1) ft_scene_remove_world_spatial_object(object);
@@ -735,7 +757,7 @@ void ft_app_render_race_frame(double delta)
         else record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + abs(state) * 24, 0x0c);
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
         ft_scene_render_current_world_scene();
-        ft_app_process_software_render_command_stream(&g_software_render_parameters.world_record_pool_base);
+        draw_world_commands();
         mark_world_image();
         object = FT_FRAME_EXTRA_OBJECT(g_sim_active_car_count + 1);
         if (FT_FRAME_LONG(object, 0x1c) == 1) ft_scene_remove_world_spatial_object(object);
@@ -786,26 +808,12 @@ void ft_app_render_race_frame(double delta)
     }
 }
 
-extern int ft_raster_dispatch_commands(void);
-
 /* Origine : 0x004380D0 ProcessSoftwareRenderCommandStream. */
-/* Run a software-render command stream through the rasterizer dispatcher,
- * which takes the state in ESI and returns its result in EAX. A C function
- * with an __asm block, like 0x0040C5F0 (no FPO record in the original). */
+/* Run a software-render command stream through the rasterizer dispatcher.
+ * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
 int ft_app_process_software_render_command_stream(void *state)
 {
-    int result;
-
-    __asm {
-        push esi
-        push edi
-        mov esi, state
-        call ft_raster_dispatch_commands
-        mov result, eax
-        pop edi
-        pop esi
-    }
-    return result;
+    return ft_raster_draw_command_list(state, 0);
 }
 
 /* Origine : 0x004380F0 UpdateObservedCarSelection. */

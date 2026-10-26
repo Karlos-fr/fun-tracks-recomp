@@ -9,6 +9,8 @@ add_executable(ft_unit_tests
     ${PROJECT_SOURCE_DIR}/tests/units/fixed_point_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/sprite_blit_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/rotated_sprite_test.c
+    ${PROJECT_SOURCE_DIR}/tests/units/flat_test.c
+    ${PROJECT_SOURCE_DIR}/tests/units/flat_kernels_reference_asm.asm
     ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_renderer_blit_runtime_asm.asm
     ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_renderer_span_runtime.asm
     ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_lookup_rasterization.c
@@ -24,6 +26,15 @@ set_source_files_properties(${PROJECT_SOURCE_DIR}/legacy/engine/renderer/softwar
     PROPERTIES INCLUDE_DIRECTORIES "${PROJECT_SOURCE_DIR}/legacy;${PROJECT_SOURCE_DIR}/legacy/common;${PROJECT_SOURCE_DIR}/legacy/game;${PROJECT_SOURCE_DIR}/legacy/world;${PROJECT_SOURCE_DIR}/legacy/raster;${PROJECT_SOURCE_DIR}/legacy/engine"
     COMPILE_OPTIONS "/W0")
 target_link_libraries(ft_unit_tests PRIVATE ft_game ft_render)
+# Build UBSan : le harnais lié par ft_render est assaini ; mêmes gestionnaires minimaux que le jeu.
+ft_legacy_sanitize(ft_unit_tests)
+if(FT_SANITIZER STREQUAL "undefined")
+    target_sources(ft_unit_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests/harness/ubsan_minimal_handlers.c)
+    # Le C de référence du decomp décale des nombres négatifs (pente 0x0045D8D0) : c'est l'oracle,
+    # pas le code du jeu ; il n'est pas assaini.
+    set_property(SOURCE ${PROJECT_SOURCE_DIR}/legacy/engine/renderer/software_lookup_rasterization.c
+        APPEND PROPERTY COMPILE_OPTIONS -fno-sanitize=all)
+endif()
 set_property(TARGET ft_unit_tests PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 target_compile_options(ft_unit_tests PRIVATE $<$<COMPILE_LANGUAGE:C>:/W3 /utf-8>
     $<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>)

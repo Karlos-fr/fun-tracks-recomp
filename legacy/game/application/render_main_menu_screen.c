@@ -11,6 +11,9 @@
 #include "application/render_main_menu_screen.h"
 #include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
+#include "renderer/software_rasterizer_command_list.h"
+#include "render/ft_render.h"
+#include "render/ft_render_scene.h"
 #include "application/process_main_menu_input_and_state.h"
 #include "application/update_and_render_main_menu.h"
 #include "application/menu_text_tables.h"
@@ -740,31 +743,32 @@ void ft_app_render_menu_world_object_preview(
         *(FtAddress32 *)(uintptr_t)(g_menu_world_object_records + object_offset);
     *(long *)(uintptr_t)(g_game_main_render_state_address + 96) = 1;
     (*(long *)&g_raster_clip_max_x_fixed) = 76800;
+    /* Recomp (étape 8.2) : l'origine de l'aperçu est déplacée de (x_offset - largeur / 2,
+     * y_offset - hauteur / 2) dans l'image (framebuffer_offset) ; la vue 3D l'est d'autant. En mode
+     * 3D, la voiture est tracée par la carte graphique : la liste n'est pas tracée en logiciel et
+     * l'image du fond est gardée pour le calque d'interface. */
+    ft_render_scene_set_image_offset((int)(x_offset - (display_width + 1) / 2),
+                                     (int)(y_offset - (display_height + 1) / 2));
     ft_scene_render_current_world_scene();
+    ft_render_scene_set_image_offset(0, 0);
+    if (ft_render_is_scene_3d()) {
+        long left = x_offset - (display_width + 1) / 2;
+        long top = y_offset - (display_height + 1) / 2;
+
+        ft_raster_draw_command_list(FT_SOFTWARE_RENDER_STATE, 1);
+        ft_render_mark_world_image((const unsigned char *)(uintptr_t)g_gfx_software_framebuffer, display_width + 1,
+                                   (int)left, (int)top, (int)(left + display_width), (int)(top + display_height));
+        return;
+    }
     ft_app_submit_menu_software_render_state((FtAddress32 *)FT_SOFTWARE_RENDER_STATE);
 }
 
-extern int ft_raster_dispatch_commands(void);
-
 /* Origine : 0x0040C5F0 SubmitSoftwareRenderState40C5F0. */
-/* Submit a software-render state to the rasterizer dispatcher, which takes
- * it in ESI and returns its result in EAX. A C function with an __asm block:
- * the compiler's EBP frame, its ESI/EDI saves and the reload of the result
- * are the original bytes, and like the original it has no FPO record. */
+/* Submit a software-render state to the rasterizer dispatcher.
+ * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
 int ft_app_submit_menu_software_render_state(FtAddress32 *state)
 {
-    int result;
-
-    __asm {
-        push esi
-        push edi
-        mov esi, state
-        call ft_raster_dispatch_commands
-        mov result, eax
-        pop edi
-        pop esi
-    }
-    return result;
+    return ft_raster_draw_command_list(state, 0);
 }
 
 #undef g_menu_car_placement_file

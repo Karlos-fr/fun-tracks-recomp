@@ -61,6 +61,17 @@ foreach ($name in $scenarios) {
     Write-Output "  ${name} : $reports défaut(s) (détail : $env:FT_UBSAN_LOG, llvm-symbolizer)"
     if ($LASTEXITCODE -ne 0 -or $reports -ne 0) { $failed += "ubsan $name" }
 }
+# Bancs d'essai de l'étape 8 (le C réécrit, face à l'assembleur d'origine) sous UBSan aussi.
+$output = Join-Path $root 'build/sanitizers/ubsan/bancs'
+New-Item -ItemType Directory -Force $output | Out-Null
+$env:FT_UBSAN_LOG = Join-Path $output 'ubsan.log'
+Remove-Item $env:FT_UBSAN_LOG -ErrorAction SilentlyContinue
+& (Join-Path $root 'build/windows-x86-ubsan/ft_unit_tests.exe') | Out-Null
+$benchExit = $LASTEXITCODE
+$reports = 0
+if (Test-Path $env:FT_UBSAN_LOG) { $reports = (Get-Content $env:FT_UBSAN_LOG).Count }
+Write-Output "  bancs d'essai : $reports défaut(s) (détail : $env:FT_UBSAN_LOG, llvm-symbolizer)"
+if ($benchExit -ne 0 -or $reports -ne 0) { $failed += 'ubsan bancs' }
 
 if ($failed) {
     Write-Output "ÉCHEC : $($failed -join ', ')"

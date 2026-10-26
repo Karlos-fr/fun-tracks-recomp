@@ -182,6 +182,7 @@ set(FT_LEGACY_WORLD_SOURCES
 
 set(FT_LEGACY_RASTER_SOURCES
     legacy/raster/renderer/software_rasterizer_command_dispatcher_asm.asm
+    legacy/raster/renderer/software_rasterizer_command_list.c
     legacy/raster/renderer/software_rasterizer_setup.c
     legacy/raster/renderer/software_rasterizer_buffers.c
     legacy/raster/renderer/software_rasterizer_scratch_init.c

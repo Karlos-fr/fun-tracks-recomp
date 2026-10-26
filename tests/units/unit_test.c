@@ -51,5 +51,6 @@ int main(void)
     failures += ft_unit_test_fixed_point();
     failures += ft_unit_test_sprite_blit();
     failures += ft_unit_test_rotated_sprite();
+    failures += ft_unit_test_flat();
     return failures != 0;
 }

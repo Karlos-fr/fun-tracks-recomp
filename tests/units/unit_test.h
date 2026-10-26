@@ -55,6 +55,9 @@ int ft_unit_test_sprite_blit(void);
 /** @brief Banc des sprites tournés (render/software/ft_render_rotated_sprite). @return 0 si réussi. */
 int ft_unit_test_rotated_sprite(void);
 
+/** @brief Banc des tracés d'une couleur (render/software/ft_render_flat). @return 0 si réussi. */
+int ft_unit_test_flat(void);
+
 #ifdef __cplusplus
 }
 #endif

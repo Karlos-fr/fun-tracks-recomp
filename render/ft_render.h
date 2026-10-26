@@ -94,6 +94,13 @@ void ft_render_clear_image(void);
 void ft_render_toggle_scene_3d(void);
 
 /**
+ * @brief Indique si la scène 3D moderne est tracée (moteur WebGPU et mode 3D actif) : le jeu ne
+ * trace alors plus le décor en logiciel, seulement le fond et l'interface.
+ * @return Non nul en mode 3D.
+ */
+int ft_render_is_scene_3d(void);
+
+/**
  * @brief Affiche l'image du jeu avec la palette courante.
  * @note Attend le retour de balayage de l'écran, comme la bascule de DirectDraw, sauf sous le
  * harnais de comparaison, qui avance à son propre rythme.

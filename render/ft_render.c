@@ -259,6 +259,16 @@ void ft_render_toggle_scene_3d(void)
     s_is_scene_3d = !s_is_scene_3d;
 }
 
+int ft_render_is_scene_3d(void)
+{
+    /* La mesure de l'écart (FT_RENDER_COMPARE) compare à l'image logicielle complète : le décor y
+     * reste tracé, sauf avec FT_RENDER_SCENE_ONLY (pour voir l'image telle qu'en mode 3D). */
+    if (SDL_getenv("FT_RENDER_COMPARE") != NULL && SDL_getenv("FT_RENDER_SCENE_ONLY") == NULL) {
+        return 0;
+    }
+    return s_is_scene_3d && s_engine == &g_render_engine_webgpu;
+}
+
 void ft_render_clear_image(void)
 {
     if (s_image != NULL) {

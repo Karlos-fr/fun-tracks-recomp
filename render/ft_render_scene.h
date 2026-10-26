@@ -105,6 +105,14 @@ const FtRenderSceneView *ft_render_scene_get_views(int *view_count);
 /** @brief Marque les vues ajoutées depuis le dernier appel : leur décor est tracé (usage de ft_render). */
 void ft_render_scene_mark_world_drawn(void);
 
+/**
+ * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace
+ * l'aperçu des menus avec une origine déplacée dans l'image.
+ * @param x Décalage horizontal en pixels (0 pour revenir à l'origine de l'image).
+ * @param y Décalage vertical en pixels.
+ */
+void ft_render_scene_set_image_offset(int x, int y);
+
 /** @brief Vide la scène : appelé après chaque présentation d'une image. */
 void ft_render_scene_clear(void);
 
