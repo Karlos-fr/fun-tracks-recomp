@@ -1,5 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0043E830-0x0043EAD0 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file positional_sound.c
+ * @brief Atténuation selon la distance et son positionné (0x0043E830-0x0043EAD0).
+ */
 #include "game/audio/positional_sound.h"
 #include "game/audio/sound_runtime.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -11,11 +13,6 @@
 #include "game/simulation/dynamic_world_object_insert.h"
 
 /* Origine : 0x0043E830 StartPositionalSound. */
-/* Apply attenuation from the route reference or observed car, optionally using
- * the larger contribution from the second car, then start a sound voice.
- * Parameters: three resource keys, request fields, signed level, float X/Z.
- * Returns: ft_audio_start_sound_voice's handle. is_kept_when_finished of the shared request is left as is.
- */
 int32_t ft_sound_start_positional_sound(
     int32_t bank_index, int32_t block_index, int32_t resource_index,
     int32_t loop_count, int32_t level, int32_t playback_rate_hz, int32_t priority_bias,
@@ -70,12 +67,11 @@ int32_t ft_sound_start_positional_sound(
         } else {
             delta_x = (1500.0 - delta_x)*(1.0/1500.0);
         }
-        /* The second contribution is not clamped before this comparison. */
+        /* La seconde contribution n'est pas bornée avant cette comparaison. */
         if (attenuation < delta_x) {
             attenuation = delta_x;
         }
     }
-    /* Reuse this local so MSVC schedules FILD before the request stores. */
     attenuation *= (double)level;
     FT_SOUND_REQUEST.bank_index = bank_index;
     FT_SOUND_REQUEST.block_index = block_index;

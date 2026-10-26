@@ -1,5 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x004578D0-0x00457C37 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file sound_runtime.c
+ * @brief Système de son : démarrage, file des sons, voix et volume (0x004578D0-0x00457C37).
+ */
 /*
  * Runtime sound system entry points and active voice helpers.
  *
@@ -246,8 +248,8 @@ FtSoundResourceBank **g_sound_resource_bank_table_address;
 short g_sound_voice_generations[256];
 
 
-/* Active sound voices: list head, the 256 voices, the free voice stack,
- * its count and the output level. */
+/* Voix actives : tête de liste, les 256 voix, la pile des voix libres, son nombre et le
+ * volume de sortie. */
 /* Origine : 0x005C5870 g_FtActiveSoundVoicePool. */
 FtActiveSoundVoicePoolState g_audio_active_sound_voice_pool;
 

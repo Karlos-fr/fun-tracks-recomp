@@ -1,12 +1,9 @@
-/*
- * Musique du CD : état du lecteur, table des pistes, lecture et arrêt.
+/**
+ * @file cd_audio.c
+ * @brief Musique du CD : état du lecteur, table des pistes, lecture et arrêt (0x00457C40-0x00458366).
  *
- * Unité d'origine probable : 0x00457C40-0x00458366 (MSVC 4.2 /O2). En 1997, chaque routine
- * envoyait des commandes texte MCI (« status cdaudio ... », « play cdaudio from ... ») à winmm.
- * Depuis l'étape 5 du plan, les pistes sont les fichiers Music/trackNN.ogg lus par platform/ft_music ;
- * les routines gardent leurs résultats et l'état qu'elles laissent dans g_audio_cd_state, celui
- * que lit le jeu. Les routines MCI que rien n'appelait (recherche, plages, porte du lecteur,
- * conversion du texte des positions) ont disparu avec MCI.
+ * En 1997, chaque routine envoyait des commandes MCI à winmm ; depuis l'étape 5, les pistes sont les
+ * fichiers Music/trackNN.ogg lus par platform/ft_music.
  */
 #include "game/audio/cd_audio.h"
 

@@ -114,15 +114,12 @@ int32_t ft_gfx_initialize_software_rasterizer_for_frame(
 }
 
 /* Origine : 0x0043E7E0 PresentFrame. */
-/* Parameters: none. Returns: the backend presentation result. */
 int32_t ft_gfx_present_frame(void)
 {
     return ft_gfx_present_frame_impl();
 }
 
 /* Origine : 0x0043E7F0 SubmitEmptySoftwareRenderCommandStream. */
-/* Submit an empty stream through the current renderer state.
- * Parameters: none. Returns: nothing. */
 void ft_gfx_submit_empty_software_render_command_stream(void)
 {
     /* Une seule commande, vide (trois mots nuls). */

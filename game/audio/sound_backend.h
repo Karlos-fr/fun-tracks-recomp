@@ -1,3 +1,7 @@
+/**
+ * @file sound_backend.h
+ * @brief Mélangeur des voix du jeu et sa sortie.
+ */
 #ifndef FUNTRACKS_SOUND_BACKEND_H
 #define FUNTRACKS_SOUND_BACKEND_H
 
@@ -6,28 +10,48 @@
 #include "game/audio/active_sound_voice_pool.h"
 #include "game/audio/sound_voice_mixer.h"
 
-/* Backend layouts remain private to sound_backend.c. */
+/* Dispositions internes à sound_backend.c. */
 struct FtSoundWriteRegions;
 
+/** Valeur de configuration du mélangeur, lue par aucun code. */
 extern int32_t g_sound_mixer_unread_config_value;
+/** Diviseur des positions des voix (fréquence de sortie). */
 extern int32_t g_sound_mixer_position_divisor;
+/** 1 pour une sortie stéréo. */
 extern unsigned char g_sound_mixer_is_stereo;
+/** Nombre de lignes de la table d'échelle des échantillons. */
 extern int32_t g_sound_mixer_scale_row_count;
+/** 1 pour une sortie en 16 bits. */
 extern uint32_t g_sound_mixer_is_16_bit;
+/** Bits par échantillon de la sortie. */
 extern uint32_t g_sound_mixer_sample_bits;
+/** Échantillons des zones de mélange. */
 extern int32_t g_sound_mixer_scratch_sample_count;
+/** Zone de mélange A. */
 extern short *g_sound_mixer_scratch_buffer_a;
+/** Zone de mélange B. */
 extern short *g_sound_mixer_scratch_buffer_b;
+/** Zone de mélange C. */
 extern short *g_sound_mixer_scratch_buffer_c;
+/** 1 quand la zone de mélange A contient des données. */
 extern int32_t g_sound_mixer_scratch_buffer_a_initialized;
+/** 1 quand la zone de mélange B contient des données. */
 extern int32_t g_sound_mixer_scratch_buffer_b_initialized;
+/** 1 quand la zone de mélange C contient des données. */
 extern int32_t g_sound_mixer_scratch_buffer_c_initialized;
+/** Bloc du mélangeur : table d'échelle, fréquence de sortie et état. */
 extern FtAudioMixerTable g_sound_mixer_sample_scale_table;
+/** Allocation alignée des zones de mélange. */
 extern uint8_t *g_sound_mixer_workspace_allocation;
+/** Allocation auxiliaire du mélangeur. */
 extern uint8_t *g_sound_mixer_auxiliary_allocation;
+/** Octets d'avance à garder dans la file de sortie. */
 extern int32_t g_sound_output_lead_bytes;
+/** 1 quand la sortie du son est ouverte. */
 extern int32_t g_sound_output_initialized;
+/** Octets par trame de sortie. */
 extern uint32_t g_sound_output_bytes_per_frame;
+/** Taille du tampon de sortie (une seconde). */
 extern int32_t g_sound_output_buffer_size;
 /** Format de sortie négocié : fréquence (Hz). Origine : 0x005C53F0. */
 extern uint32_t g_sound_output_sample_rate;
@@ -42,23 +66,36 @@ extern uint32_t g_sound_output_is_16_bit;
 /** Bloc à mélanger rendu par ft_audio_lock_sound_output_regions. Origine : 0x005C5420. */
 extern struct FtSoundWriteRegions g_sound_write_regions;
 
+/** Construit la table d'échelle des échantillons (pas step). */
 extern void ft_audio_build_sound_mixer_sample_scale_table(int32_t step);
+/** Rend à la réserve les voix terminées. */
 extern int32_t ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
+/** Trie les voix actives par priorité. */
 extern int32_t ft_audio_sort_active_sound_voices(FtActiveSoundVoicePoolState *mixer);
+/** Remet à zéro les zones de mélange. */
 extern void ft_audio_reset_sound_mixer_scratch_buffers(void);
+/** Prépare les voix actives pour le bloc à mélanger. */
 extern int32_t ft_audio_prepare_active_sound_voices(FtAudioVoice *active_voices);
+/** Convertit les zones de mélange choisies au format de sortie ; rend 0 pour un
+ *  masque de voies invalide, sinon 1. */
 extern int32_t ft_audio_mix_active_sound_voices(void *output, int sample_count, uint32_t sample_offset);
+/** Mot haut du produit de deux entiers non signés de 32 bits. */
 extern uint32_t ft_audio_unsigned_multiply_high32(uint32_t left, uint32_t right);
 /** Recomp (étape 8.1) : le noyau assembleur 0x00469018 est remplacé par ft_audio_mix_voice
  * (game/audio/sound_voice_mixer.c), vérifié contre lui par tests/units. */
 extern void ft_audio_mix_sound_voice_samples(FtAudioVoice *voice, int16_t *scratch, int sample_count,
                                              const FtAudioMixerTable *mixer);
+/** Avance la position d'une voix (virgule fixe sur 64 bits). */
 extern void ft_audio_advance_sound_voice_position(uint32_t sample_step, uint32_t *position_high, uint32_t *position_low, uint32_t divisor);
 
+/** Vérifie la configuration, alloue la zone alignée et les trois zones de
+ *  mélange ; rend 0 en cas d'échec. */
 int32_t ft_audio_initialize_sound_mixer(void);
+/** Mélange les voix actives dans les régions de sortie. */
 int32_t ft_audio_mix_active_sounds_into_output_regions(
     struct FtSoundWriteRegions *regions,
     FtActiveSoundVoicePoolState *mixer);
+/** Libère les allocations du mélangeur. */
 int32_t ft_audio_release_sound_mixer_allocations(void);
 /** Vide la sortie (les blocs en attente sont abandonnés) ; renvoie 0. En 1997 : arrêt du tampon
  * DirectSound et mise à zéro de tout son contenu. */
@@ -69,6 +106,7 @@ int32_t ft_audio_shutdown_sound_output(void);
  * tampon (une seconde, comme le tampon secondaire de 1997) et l'avance de lecture.
  * Renvoie 1, ou 0 si la sortie est déjà ouverte ou si aucun format n'est accepté. */
 int32_t ft_audio_initialize_sound_output(void);
+/** Prépare la pile libre et les champs des 256 voix ; rend 1. */
 int32_t ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool);
 /** Rend le bloc à mélanger si la sortie a moins que l'avance de lecture en attente, sinon NULL.

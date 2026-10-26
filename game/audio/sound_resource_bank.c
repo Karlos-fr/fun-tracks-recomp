@@ -1,10 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00458370-0x004597CF inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/*
- * Sound bank tables, file loaders and PCM sample preparation.
- *
- * Probable original compilation unit: 0x00458370-0x004597CF
- * The original object boundary and complete linkage remain unproven.
+/**
+ * @file sound_resource_bank.c
+ * @brief Banques de sons : chargement des fichiers (GF1, XI, WAV, brut) et préparation des
+ * échantillons (0x00458370-0x004597CF).
  */
 #include "game/audio/sound_resource_bank.h"
 #include "game/math/fixed_point.h"
@@ -41,12 +38,6 @@ FtSoundResourceBank **ft_audio_initialize_sound_resource_bank_table(void)
 }
 
 /* Origine : 0x004583B0 ReleaseAllSoundResourceBanks. */
-/*
- * Releases every populated sound bank.
- *
- * Parameters: none.
- * Returns: one.
- */
 int32_t ft_audio_release_all_sound_resource_banks(void)
 {
     int32_t bank_index;
@@ -60,12 +51,6 @@ int32_t ft_audio_release_all_sound_resource_banks(void)
 }
 
 /* Origine : 0x004583E0 LoadGf1PatchSoundResource. */
-/*
- * Loads a GF1PATCH110 sample and publishes its loop and PCM metadata.
- *
- * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
- * Returns: one on success, zero on an observed failure path.
- */
 int32_t ft_audio_load_gf1_patch_sound_resource(
     const char *file_name,
     int32_t bank_index,
@@ -139,12 +124,6 @@ int32_t ft_audio_load_gf1_patch_sound_resource(
 }
 
 /* Origine : 0x00458600 LoadXiSoundResource. */
-/*
- * Loads and delta-decodes the first XI sample.
- *
- * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
- * Returns: one on success, zero on an observed failure path.
- */
 int32_t ft_audio_load_xi_sound_resource(
     const char *file_name,
     int32_t bank_index,
@@ -251,12 +230,6 @@ int32_t ft_audio_load_xi_sound_resource(
 }
 
 /* Origine : 0x004587D0 LoadRaw8SoundResource. */
-/*
- * Loads raw 8-bit PCM into a sound slot at 22050 Hz.
- *
- * Parameters: file_name: input path; bank_index, block_index, allocation_index: destination slot.
- * Returns: one on success, zero on an observed failure path.
- */
 int32_t ft_audio_load_raw8_sound_resource(
     const char *file_name,
     int32_t bank_index,
@@ -325,17 +298,13 @@ int32_t ft_audio_load_raw8_sound_resource(
     return 1;
 }
 
-/* Failure checks of the chunk loop: close the file (and free the sample). */
+/* Échecs de la boucle des blocs : ferme le fichier (et libère l'échantillon). */
 #define FT_WAVE_CLOSE_IF(failed) \
     do { if (failed) { fclose(stream); return 0; } } while (0)
 #define FT_WAVE_FREE_CLOSE_IF(failed) \
     do { if (failed) { ft_audio_free_memory_and_return_success(sample); fclose(stream); return 0; } } while (0)
 
 /* Origine : 0x00458900 LoadWaveSoundResource. */
-/* Read RIFF chunks and publish mono PCM sample metadata.
- * Parameters: file_name and bank/block/allocation slot indices.
- * Returns: 1 on successful publication, 0 on the observed failure paths.
- */
 int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     int32_t bank_index, int32_t block_index, int32_t allocation_index)
 {
@@ -358,7 +327,7 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     int32_t *loop_start;
     int32_t *loop_length;
 
-    /* data_size is only assigned by the data chunk (no sample without it). */
+    /* data_size n'est posé que par le bloc data (pas d'échantillon sans lui). */
     consumed = 0;
     sample = 0;
     /* Recomp (étape 8.4) : blocs lus en octets puis champ par champ (game/audio/sound_file.c).
@@ -546,11 +515,6 @@ int32_t ft_audio_release_sound_resource_allocation_by_index(
 }
 
 /* Origine : 0x00458F30 LoadSoundResourceDirectorySlot. */
-/* Loads numbered sound files from a directory into one bank/resource slot.
- * Parameters: directory path, bank 0..7 and resource 0..127.
- * Returns: zero for invalid indices or a failed loader; otherwise one, including an
- * empty/failed directory search. Loader failure returns without closing.
- */
 int32_t ft_audio_load_sound_resource_directory_slot(
     const char *directory_path,
     int32_t bank_index,
@@ -587,7 +551,7 @@ int32_t ft_audio_load_sound_resource_directory_slot(
     memcpy(path + path_length, wildcard_suffix, 4);
     path[path_length + 4] = 0;
 
-    /* find_status follows the _findnext convention: 0 while a file is found, -1 at the end. */
+    /* find_status suit _findnext : 0 tant qu'un fichier est trouvé, -1 à la fin. */
     search_handle = _findfirst(path, &find_data);
     if (search_handle == -1)
         find_status = -1;
@@ -653,11 +617,6 @@ int32_t ft_audio_load_sound_resource_directory_slot(
 }
 
 /* Origine : 0x00459270 LoadSoundResourceBankDirectory. */
-/* Loads sound resource subdirectories for bank 0..7.
- * Parameters: base_path and bank index.
- * Returns: zero for an invalid bank, otherwise one, including failed/empty searches.
- * Individual directory loader return values are ignored, as in the original.
- */
 int32_t ft_audio_load_sound_resource_bank_directory(
     const char *base_path,
     int32_t bank_index)
@@ -686,7 +645,7 @@ int32_t ft_audio_load_sound_resource_bank_directory(
     memcpy(path + path_length, wildcard_suffix, 4);
     path[path_length + 4] = 0;
 
-    /* find_status follows the _findnext convention: 0 while a file is found, -1 at the end. */
+    /* find_status suit _findnext : 0 tant qu'un fichier est trouvé, -1 à la fin. */
     search_handle = _findfirst(path, &find_data);
     if (search_handle == -1)
         find_status = -1;
@@ -740,12 +699,6 @@ FtSoundSampleBuffer *ft_audio_resolve_sound_resource(
 }
 
 /* Origine : 0x00459490 AllocateSoundSampleBuffer. */
-/*
- * Allocates a 96-byte sample descriptor followed by PCM storage.
- *
- * Parameters: data_size: requested PCM byte count.
- * Returns: descriptor; original immediately dereferences the allocation result.
- */
 FtSoundSampleBuffer *ft_audio_allocate_sound_sample_buffer(uint32_t data_size)
 {
     FtSoundSampleBuffer *sample;
@@ -868,12 +821,6 @@ int32_t ft_audio_free_memory_and_return_success(void *allocation)
 }
 
 /* Origine : 0x00459660 TogglePcmSampleSignBits. */
-/*
- * Toggles sign bits of 8-bit or 16-bit PCM samples.
- *
- * Parameters: buffer: descriptor and writable PCM storage.
- * Returns: one for supported bit depth, otherwise zero.
- */
 int32_t ft_audio_toggle_pcm_sample_sign_bits(FtSoundSampleBuffer *buffer)
 {
     switch (buffer->bits_per_sample) {
@@ -918,12 +865,6 @@ success:
 }
 
 /* Origine : 0x004596B0 BuildPcmDeltaMagnitudeTable. */
-/*
- * Builds 64 normalized magnitudes from adjacent signed PCM sample deltas.
- * Parameters: sample descriptor with 8-bit bytes or 16-bit words.
- * Returns: one; writes reciprocal, magnitude bit count and 64-byte table.
- * Original divides by block_size; preserve its caller constraint (nonzero).
- */
 int32_t ft_audio_build_pcm_delta_magnitude_table(FtSoundSampleBuffer *sample)
 {
     int32_t block_magnitudes[64];

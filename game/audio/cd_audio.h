@@ -1,3 +1,7 @@
+/**
+ * @file cd_audio.h
+ * @brief Musique du CD vue par le jeu, servie par platform/ft_music.
+ */
 #ifndef FUNTRACKS_CD_AUDIO_H
 #define FUNTRACKS_CD_AUDIO_H
 
@@ -8,6 +12,7 @@
 
 #include "game/base_types.h"
 
+/** 1 si une piste du CD joue. */
 int32_t ft_audio_is_cd_audio_playing(void);
 /** Relit l'état du lecteur dans g_audio_cd_state ; renvoie 1 si tout a pu être lu. */
 int32_t ft_audio_update_cd_audio_status(void);
@@ -20,8 +25,11 @@ int32_t ft_audio_read_cd_audio_disc_track_information(void);
 /** Joue une piste une fois, du début à la fin (le jeu la relance quand il la trouve arrêtée).
  * Renvoie 0 pour une piste hors du disque, 1 sinon, même si la piste est muette (piste 1). */
 int32_t ft_audio_play_cd_audio_track(int32_t track_number);
+/** Arrête la musique du CD. */
 int32_t ft_audio_stop_cd_audio_playback(void);
+/** Ouvre le lecteur de CD audio ; rend 0 s'il manque. */
 int32_t ft_audio_initialize_cd_audio_device(void);
+/** Ferme le lecteur de CD audio ; rend 1 s'il était ouvert. */
 int32_t ft_audio_close_cd_audio_device(void);
 
 /** Cases de la table des débuts de piste (pistes 1 à 99, fin du disque, place d'origine). */

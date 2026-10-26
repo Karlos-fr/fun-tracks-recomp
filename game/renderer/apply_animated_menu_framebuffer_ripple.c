@@ -27,10 +27,6 @@
 
 
 /* Origine : 0x00404360 DrawTimedTextMessages. */
-/*
- * Decrement active message countdowns and draw their text on 16-pixel rows.
- * Parameters: none. Returns: nothing.
- */
 void ft_gfx_draw_timed_text_messages(void)
 {
     /* This declaration order preserves MSVC 4.2's ESI/EDI/EBX allocation. */
@@ -56,8 +52,6 @@ void ft_gfx_draw_timed_text_messages(void)
 }
 
 /* Origine : 0x004043D0 ApplyAnimatedMenuFramebufferRipple. */
-/* Remap framebuffer pixels through an animated elliptical lookup band.
- * radius: effect radius before display-width scaling. Returns nothing. */
 void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
 {
     int32_t row;

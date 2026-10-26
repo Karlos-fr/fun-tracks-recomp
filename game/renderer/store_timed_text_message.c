@@ -1,9 +1,9 @@
-/*
- * Timed text message slots (0x004042F0-0x0040435F).
+/**
+ * @file store_timed_text_message.c
+ * @brief Places des textes temporaires des menus (0x004042F0-0x0040435F).
  *
- * Original file proven by its constant pool, 0x00479138 (0.0), a value the
- * preceding and the next files keep in their own copies.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+ * Fichier d'origine établi par sa réserve de constantes, 0x00479138 (0,0), valeur dont les fichiers
+ * précédent et suivant gardent leurs propres copies.
  */
 
 #include <stdlib.h>

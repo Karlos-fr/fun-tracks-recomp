@@ -1,17 +1,17 @@
-/*
- * Front-end sequence frame, menu scene setup and shutdown (0x00402970-0x00403AD1).
+/**
+ * @file update_frontend_sequence_frame.cpp
+ * @brief Image de la séquence des menus, préparation de la scène des menus et arrêt
+ * (0x00402970-0x00403AD1).
  *
- * Original file proven by its constant pool, 0x00479058-0x00479107 (1.0 ... 10.0):
- * the next file keeps its own copy of 1.0 at 0x00479108. 004038C0 and 00403AD0
- * use no constant and stay with the preceding routines.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+ * Fichier d'origine établi par sa réserve de constantes, 0x00479058-0x00479107 : le fichier suivant
+ * garde sa propre copie de 1,0.
  */
 
 #include <stdlib.h>
 #include <string.h>
 
-/* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
- * called by the original routines); every name keeps C linkage. */
+/* Compilé en C++ pour les opérateurs new et delete (0x004695E0, 0x004695F0, appelés par les
+ * routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
 
 #include "game/application/menu_canada_resources.h"
@@ -36,10 +36,7 @@ extern "C" {
 
 
 
-/* Front-end sequence state. The scalar double view of 0x004BE850 keeps the
- * original FPU operand order; literal doubles emit the proven .rdata pool. */
-/* Double view of owner 0x004BE844 + 12; no separate storage is defined here.
- * A scalar declaration preserves the original FPU operand order. */
+/* État de la séquence des menus. */
 #define FT_FRONTEND_PAD_RECORD ((unsigned char *)&g_joystick_devices.joysticks[0].x_axis)
 
 
@@ -51,10 +48,8 @@ char g_menu_table_path[23] = "baltazar\\data\\menu.tab";
 /* Origine : 0x0047E938 g_FtString0047E938. */
 char g_menu_color_file_path[23] = "baltazar\\data\\menu.col";
 
-/* The 352-byte menu world-object block is allocated by the C++ dynamic
- * initializer of this global: MSVC emits $E2 (0x00402970, jmp $E1) and $E1
- * (0x00402980, operator new and store) and registers $E2 in .CRT$XCU, the
- * single entry the original holds at 0x0047C004 between __xc_a and __xc_z. */
+/* Le bloc de 352 octets des objets du monde des menus est alloué par l'initialisation C++ de
+ * cette globale, comme dans l'original (entrée unique de .CRT$XCU en 0x0047C004). */
 /* Origine : 0x004BE570 g_FtMenuWorldObjectRecords. */
 FtAnimatedObjectTransform *g_menu_world_object_records =
     (FtAnimatedObjectTransform *)operator new(11 * sizeof(FtAnimatedObjectTransform));
@@ -171,12 +166,7 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
     return ft_gfx_initialize_menu_resources_and_state();
 }
 
-/*
- * ABI bridge contract:
- *   EAX = width, EBX = height, ESI = context. The caller cleans the stack;
- *   EBX and ESI are preserved. The wrapper ignores the kernel result and
- *   returns 1.
- */
+/* Pont vers le noyau : EAX largeur, EBX hauteur, ESI contexte. */
 /* Origine : 0x00402B90 InitializeSoftwareRasterizer. */
 int ft_gfx_initialize_software_rasterizer(
     uint32_t width,
@@ -202,14 +192,6 @@ int ft_gfx_initialize_software_rasterizer(
 }
 
 /* Origine : 0x00402BB0 UpdateFrontendSequenceFrame. */
-/*
- * Advances the front-end sequence one frame: polls input, advances transition
- * timers, updates media, prepares the palette and presents the frame.
- *
- * Parameters: none.
- * Returns: current front-end result code.
- * The existing shared-exit labels preserve the individually proven body.
- */
 int32_t ft_gfx_update_frontend_sequence_frame(void)
 {
     unsigned char *input_record;
@@ -574,7 +556,6 @@ decoder_finished:
     if (ft_app_advance_script_player_frame() == -1) {
         ft_sys_set_input_counter_and_rate_a_on_code6(0, 6);
 finish:
-        /* Keep the shared early epilogue before the remaining frame work. */
         return g_menu_frontend_result;
     }
     if (g_menu_pages[FT_MENU_PAGE_NETWORK_ROLE] == g_menu_snapshot_page) {
@@ -612,13 +593,6 @@ finish:
 }
 
 /* Origine : 0x004038C0 ShutdownGameRuntimeResources. */
-/*
- * Stops audio and renderer subsystems, releases renderer handles, then frees
- * owned shutdown allocations in the original fixed order.
- *
- * Parameters: none.
- * Returns: 1 after all release calls have been issued.
- */
 int ft_gfx_shutdown_game_runtime_resources(void)
 {
     FtSoftwareRendererResourceHandle **resource;

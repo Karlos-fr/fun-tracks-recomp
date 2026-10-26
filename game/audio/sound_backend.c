@@ -1,9 +1,9 @@
-/*
- * Mélangeur des voix du jeu et sa sortie.
+/**
+ * @file sound_backend.c
+ * @brief Mélangeur des voix du jeu et sa sortie (0x00465EC0-0x0046804B).
  *
- * Unité d'origine probable : 0x00465EC0-0x0046804B (MSVC 4.2 /O2). Le mélangeur est celui de
- * 1997. La sortie DirectSound (tampon circulaire verrouillé, négociation du format) est remplacée
- * par platform/ft_audio (étape 5 du plan) : chaque bloc de 10 ms mélangé est confié au flux SDL.
+ * Le mélangeur est celui de 1997 ; la sortie DirectSound est remplacée par platform/ft_audio : chaque
+ * bloc de 10 ms mélangé est confié au flux SDL.
  */
 
 #include <stddef.h>
@@ -57,8 +57,6 @@ typedef struct FtSoundWriteRegions {
 #define FT_MIXER_WORKSPACE_ALLOCATION g_sound_mixer_workspace_allocation
 #define FT_MIXER_SAMPLE_SCALE_TABLE g_sound_mixer_sample_scale_table.scale_table
 #define FT_MIXER_AUXILIARY_ALLOCATION g_sound_mixer_auxiliary_allocation
-/* Narrow views preserve the original separate configuration reads
- * and signed divisor reload; they do not change the external storage types. */
 #define FT_MIXER_REQUEST_SCALE_ROWS (*(short *)&g_sound_mixer_request_scale_rows)
 #define FT_MIXER_REQUEST_UNREAD_VALUE (*(short *)&g_sound_mixer_request_unread_value)
 #define FT_MIXER_REQUEST_SAMPLE_RATE (*(uint32_t *)&g_sound_mixer_request_sample_rate)
@@ -131,11 +129,6 @@ void ft_audio_mix_sound_voice_samples(
 }
 
 /* Origine : 0x00465F20 InitializeSoundMixer. */
-/*
- * Validate mixer configuration, allocate aligned workspace and three scratch buffers.
- * Parameters: none.
- * Returns: 1 on success, 0 for invalid row count or allocation failure.
- */
 int32_t ft_audio_initialize_sound_mixer(void)
 {
     uint8_t *workspace;
@@ -226,11 +219,6 @@ int32_t ft_audio_release_sound_mixer_allocations(void)
 #include "game/audio/active_sound_voice_pool.h"
 
 /* Origine : 0x00466100 InitializeActiveSoundVoicePool. */
-/*
- * Initialize the free stack and seven working fields of each of 256 voices.
- * Parameters: pool, writable voice pool and free-stack storage.
- * Returns: 1.
- */
 int32_t ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool)
 {
@@ -351,24 +339,10 @@ void ft_audio_reset_sound_mixer_scratch_buffers(void)
 }
 
 
-/* Each format indexes the caller's output directly: a separate output cursor
- * variable gets its own register and copies in the original's place. */
 #define FT_MIX_OUTPUT_WORDS ((short *)output)
 #define FT_MIX_OUTPUT_BYTES ((unsigned char *)output)
 
 /* Origine : 0x00466280 MixActiveSoundVoices. */
-/*
- * Convert the selected scratch channels to the configured PCM format.
- * Parameters: output is the destination, sample_count the signed-tested frame
- * count, and sample_offset the initial scratch-buffer sample index.
- * Returns zero for an invalid channel mask, otherwise one.
- * The first three formats continue with fresh configuration tests; the last
- * five form an else-if chain sharing the final success return.
- * Each loop is a signed counted for loop over an index: MSVC strength-reduces
- * it to pointer cursors and a DEC/JNE countdown, as in the original.
- * Stereo writes stay between the left and right source reads, including a
- * fresh center read: the destination can overlap a scratch buffer.
- */
 int32_t ft_audio_mix_active_sound_voices(
     void *output,
     int sample_count,
@@ -379,14 +353,11 @@ int32_t ft_audio_mix_active_sound_voices(
     short *right_samples;
     short *center_samples;
     int left_sample;
-    /* The original keeps the decoded active-buffer mask in a stack slot. */
     uint32_t active_mask;
     unsigned char *output_byte;
     int index;
     int right_sample;
     int mono_sample;
-    /* The original scales the sample offset once to a byte offset and adds
-     * it to each scratch base (ADD r,r then three ADDs, not three LEAs). */
     sample_offset *= 2;
     center_samples = (short *)((char *)g_sound_mixer_scratch_buffer_a + sample_offset);
     left_samples = (short *)((char *)g_sound_mixer_scratch_buffer_b + sample_offset);
@@ -474,8 +445,6 @@ int32_t ft_audio_mix_active_sound_voices(
         }
     }
     if (g_sound_mixer_sample_bits == 16 && g_sound_mixer_is_stereo == 1 && g_sound_mixer_is_16_bit == 1) {
-        /* This passthrough format has its own channel pair: sharing the
-         * function-wide pair changes the original spills and copies. */
         int stereo_left;
         int stereo_right;
 
@@ -784,8 +753,6 @@ int32_t ft_audio_mix_active_sound_voices(
             }
             break;
         case 2:
-            /* An explicit consuming cursor here keeps the closer allocation of
-             * the shared scratch bases than the indexed form (measured). */
             if (sample_count > 0) {
                 output_byte = FT_MIX_OUTPUT_BYTES;
                 do {
@@ -1299,8 +1266,6 @@ int32_t ft_audio_initialize_sound_output(void)
 }
 
 
-/* Owned storage retained from the integrated routine sources.
- * This functional ownership does not establish the original object boundary. */
 /* Origine : 0x00520418 g_FtSoundOutputLeadBytes. */
 int32_t g_sound_output_lead_bytes;
 
@@ -1376,8 +1341,7 @@ uint8_t g_sound_mixer_is_stereo;
 /* Origine : 0x005203F4 g_FtSoundMixerScaleRowCount. */
 int32_t g_sound_mixer_scale_row_count;
 
-/* Mixer block read by the voice kernel through one pointer: sample scale
- * table, output rate (the kernel divides by it), mixer state. The block
- * keeps the name of its first word. */
+/* Bloc du mélangeur lu par le noyau des voix par un seul pointeur : table d'échelle des
+ * échantillons, fréquence de sortie, état. */
 /* Origine : 0x005203F8 g_FtSoundMixerSampleScaleTable. */
 FtAudioMixerTable g_sound_mixer_sample_scale_table;

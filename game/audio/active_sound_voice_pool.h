@@ -1,3 +1,7 @@
+/**
+ * @file active_sound_voice_pool.h
+ * @brief Voix de son actives : liste, réserve et pile des voix libres.
+ */
 #ifndef FUNTRACKS_ACTIVE_SOUND_VOICE_POOL_H
 #define FUNTRACKS_ACTIVE_SOUND_VOICE_POOL_H
 
