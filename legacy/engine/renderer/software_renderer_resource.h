@@ -5,8 +5,12 @@
 #include "renderer/resource_memory.h"
 #include "renderer/sprite_descriptor.h"
 
+/** Nombre de poignées d'images du rendu logiciel. */
+#define FT_SOFTWARE_RENDERER_HANDLE_COUNT 2000
+
+/** Poignée d'une image du rendu logiciel : descripteur rangé (indice) et point d'origine. */
 struct FtSoftwareRendererResourceHandle {
-    uint32_t resource_id;
+    uint32_t resource_id;            /**< Indice du descripteur (ft_render_manage_renderer_resource_descriptor), 0 si vide. */
     int32_t origin_x;            /**< Point d'origine de l'image, en 1/256 de pixel (0 pour un glyphe LFT). */
     int32_t origin_y;
 };
@@ -31,9 +35,12 @@ extern int32_t g_render_sample_edges_allocated;
 extern int32_t g_render_lookup_cleared_word;
 /** Remis à zéro par ft_render_initialize_sample_edge_buffers ; aucune routine ne le lit. Origine : 0x0051AA50. */
 extern int32_t g_render_sample_cleared_word;
-extern FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000];
-extern FtAddress32 g_software_renderer_resource_free_slot_cursor;
-extern uint32_t g_software_renderer_resource_handle_pool_anchor[6000];
+/** Pile des poignées libres (les g_software_renderer_resource_free_handle_count premières). */
+extern FtSoftwareRendererResourceHandle *g_software_renderer_resource_free_handles[FT_SOFTWARE_RENDERER_HANDLE_COUNT];
+extern int32_t g_software_renderer_resource_free_handle_count;
+/** Descripteur de travail rempli à chaque rangement d'image. */
+extern struct FtRendererResourceDescriptor g_software_renderer_resource_descriptor_scratch;
+extern FtSoftwareRendererResourceHandle g_software_renderer_resource_handles[FT_SOFTWARE_RENDERER_HANDLE_COUNT];
 
 /** État du noyau de tracé de ligne « lookup » (données de software_rasterizer_lookup_span_runtime.asm) : retenue, pas, source et table. */
 extern unsigned char g_render_lookup_span_carry;

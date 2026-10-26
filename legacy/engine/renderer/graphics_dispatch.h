@@ -61,7 +61,7 @@ int ft_render_restore_graphics_surfaces(void);
 int32_t ft_render_flip_graphics_surface(FtGraphicsSurfaceRecord *surface);
 /** Image où trace le rendu logiciel (case 0x10). */
 int32_t ft_render_configure_software_render_target(
-    FtAddress32 buffer,
+    uint8_t *buffer,
     uint32_t pitch,
     uint32_t width,
     uint32_t height,

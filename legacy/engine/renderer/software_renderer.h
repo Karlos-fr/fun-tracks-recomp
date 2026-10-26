@@ -38,15 +38,10 @@ extern uint8_t *g_render_mirror_buffer;
 extern const float g_software_renderer_fixed_transform_scale;
 /* Native byte cursor: keeps staged list reads in MSVC 4.2.
  * Proof: reconstruction/historical/004573F0/summary.json. */
-extern const char *g_software_renderer_current_list_entry;
+extern const struct FtSoftwareRendererSubmissionEntry *g_software_renderer_current_list_entry;
 /** Table de couleurs (256 octets) appliquée par les copies d'image du rendu logiciel ; posée par le jeu avant de dessiner. Origine : 0x005C80A8. */
 extern uint8_t *g_render_active_color_lookup_table;
 
-typedef struct FtSoftwareRendererSubmissionScratch {
-    FtAddress32 position_00;
-    FtAddress32 resource_04;
-    FtAddress32 transform_08;
-} FtSoftwareRendererSubmissionScratch;
 
 typedef struct FtSoftwareRendererTransform {
     float scale_00;
@@ -62,16 +57,11 @@ typedef struct FtSoftwareRendererFixedTransform {
 
 /* FtRendererResourceDescriptor : renderer/resource_memory.h. */
 
-typedef struct FtSoftwareRendererResourceReference {
-    int32_t descriptor_index_00;
-    int32_t destination_x_04;
-    int32_t destination_y_08;
-} FtSoftwareRendererResourceReference;
-
+/** Une image à tracer : position (x, y en 1/256 de pixel), poignée et rotation facultative. */
 typedef struct FtSoftwareRendererSubmissionEntry {
-    FtAddress32 position_00;
-    FtAddress32 resource_04;
-    FtAddress32 transform_08;
+    const int32_t *position;
+    const struct FtSoftwareRendererResourceHandle *resource;
+    const FtSoftwareRendererFixedTransform *transform;   /**< 0 : sans rotation. */
 } FtSoftwareRendererSubmissionEntry;
 
 typedef struct FtSoftwareRendererBlitParameters {
@@ -81,18 +71,18 @@ typedef struct FtSoftwareRendererBlitParameters {
     int32_t source_top_fixed8_0c;
     int32_t source_right_fixed8_10;
     int32_t source_bottom_fixed8_14;
-    FtAddress32 source_page_18;
-    FtAddress32 color_lookup_1c;
+    const uint8_t *source_page_18;      /* page d'images (64 Kio) */
+    const uint8_t *color_lookup_1c;
 } FtSoftwareRendererBlitParameters;
 
 typedef struct FtSoftwareRendererBlitCommand {
     uint32_t mode_00;
-    FtAddress32 position_04;
-    FtAddress32 parameters_08;
-    FtAddress32 transform_0c;
+    const int32_t *position_04;
+    const FtSoftwareRendererBlitParameters *parameters_08;
+    const FtSoftwareRendererFixedTransform *transform_0c;
 } FtSoftwareRendererBlitCommand;
 
-extern FtSoftwareRendererSubmissionScratch g_software_renderer_submission_scratch;
+extern FtSoftwareRendererSubmissionEntry g_software_renderer_submission_scratch;
 extern FtSoftwareRendererFixedTransform g_software_renderer_fixed_transform;
 extern FtSoftwareRendererBlitParameters g_software_renderer_blit_parameters;
 extern FtSoftwareRendererBlitCommand g_software_renderer_blit_command;
@@ -101,11 +91,11 @@ int32_t ft_render_register_software_renderer_callbacks(void);
 int32_t ft_render_software_renderer_callback00(void);
 int32_t ft_render_software_renderer_callback04(void);
 int32_t ft_render_configure_software_renderer_state(
-    FtAddress32 buffer, uint32_t pitch, uint32_t width,
+    uint8_t *buffer, uint32_t pitch, uint32_t width,
     uint32_t height, uint32_t bits_per_pixel);
 int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom);
 int32_t ft_render_submit_software_renderer_resource(
-    FtAddress32 resource, FtAddress32 position,
+    const struct FtSoftwareRendererResourceHandle *resource, const int32_t *position,
     const FtSoftwareRendererTransform *transform);
 void ft_render_rasterize_current_software_renderer_resource(void);
 

@@ -68,10 +68,6 @@ extern uint8_t g_keyboard_key_states[256]; /* 0x0050DE60, proven */
 extern uint32_t g_keyboard_repeat_delay_ms; /* 0x0050DF64, proven_role_not_named */
 extern uint32_t g_keyboard_repeat_interval_ms; /* 0x0050E274, proven_role_not_named */
 extern int32_t g_sound_disabled; /* 0x0050ED40, proven */
-extern FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000]; /* 0x00512C58, proven */
-extern uint32_t g_software_renderer_resource_descriptor_scratch_anchor[16]; /* 0x00514B98, proven */
-extern uint32_t g_software_renderer_resource_handle_pool_anchor[6000]; /* 0x00514BD8, proven */
-extern FtAddress32 g_software_renderer_resource_free_slot_cursor; /* 0x0051A998, proven */
 extern int32_t g_render_lookup_cleared_word; /* 0x0051A9CC, proven_role_not_named */
 extern uint8_t *g_render_lookup_upper_edge; /* 0x0051A9D8, proven_role_not_named */
 extern uint8_t *g_render_lookup_long_edge; /* 0x0051A9DC, proven_role_not_named */
@@ -81,8 +77,6 @@ extern uint8_t *g_render_sample_upper_edge; /* 0x0051AA5C, proven_role_not_named
 extern uint8_t *g_render_sample_long_edge; /* 0x0051AA60, proven_role_not_named */
 extern uint8_t *g_render_sample_lower_edge; /* 0x0051AA64, proven_role_not_named */
 extern struct FtDefaultResourceRecord g_render_default_resource_record; /* 0x0051AAE0, proven */
-extern FtAddress32 g_render_image_page_list_head; /* 0x0051FE40, proven */
-extern FtAddress32 g_render_registry_row_buckets[]; /* 0x0051FF58, proven_role_not_named */
 extern uint8_t *g_sound_mixer_workspace_allocation; /* 0x005203E4, proven */
 extern uint8_t *g_sound_mixer_auxiliary_allocation; /* 0x0052040C, proven_role_not_named */
 extern int32_t g_game_is_race_running; /* 0x00525E5C, proven_role_not_named */

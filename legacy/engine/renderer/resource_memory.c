@@ -16,22 +16,10 @@
 #include "renderer/resource_memory.h"
 #include <math.h>
 #include <string.h>
-#include "platform/ft_fs.h"
 #include <stdlib.h>
-#include <stdio.h>
 
 /* ---- Renderer state tables, lookup rendering, packed-angle matrices and
  * projection, 0x0045E740..0x0045F5C0. */
-/* Sine of a packed angle (one turn = 2^32) from the Q31 table. */
-static __inline double packed_angle_sine(uint32_t angle)
-{
-    uint32_t offset;
-
-    offset = (angle & 0xfff3ffffu) >> 18;
-    return (double)*(const int32_t *)(
-        (const uint8_t *)g_render_packed_angle_sine_table + offset) / 2147483648.0;
-}
-
 /* Origine : 0x0045E740 InitializeRendererStateTables. */
 void __cdecl ft_render_initialize_renderer_state_tables(void)
 {
@@ -70,33 +58,27 @@ FtPointerTableState g_render_unused_pointer_table;
 
 /* ---- Allocation tables and resource payload variants, 0x0045F5D0..0x00460850. */
 
-#include <stdlib.h>
-extern void free(void *allocation);
-
 /* Origine : 0x0051FBC8 g_FtDefaultResourceLookupRecord. */
 FtResourceLookupRecord g_render_default_resource_lookup_record;
 
-
 /* Origine : 0x0045F5D0 AllocateMemoryIfNonzero. */
-FtAddress32 ft_render_allocate_memory_if_nonzero(uint32_t size)
+void *ft_render_allocate_memory_if_nonzero(uint32_t size)
 {
     if (size == 0) {
         return 0;
     }
 
-    return (FtAddress32)malloc(size);
+    return malloc(size);
 }
-
 
 /* Origine : 0x0045F690 GrowPointerTableCapacity. */
 void ft_render_grow_pointer_table_capacity(FtPointerTableState *table)
 {
-    FtAddress32 *old_entries;
+    void **old_entries;
     int32_t index;
 
     old_entries = table->entries;
-    table->entries = (FtAddress32 *)malloc(
-        (uint32_t)(table->capacity + 1000) * sizeof(FtAddress32));
+    table->entries = (void **)malloc((uint32_t)(table->capacity + 1000) * sizeof(void *));
     for (index = 0; index < table->capacity; ++index) {
         table->entries[index] = old_entries[index];
     }
@@ -123,22 +105,19 @@ void ft_render_initialize_default_resource_lookup_record(void)
     g_render_default_resource_lookup_record.extra_word = 0;
 }
 
-
-
 /* Origine : 0x0045F9E0 FreeMemoryIfNonzero. */
-void ft_render_free_memory_if_nonzero(FtAddress32 allocation)
+void ft_render_free_memory_if_nonzero(void *allocation)
 {
     if (allocation != 0) {
-        free((void *)allocation);
+        free(allocation);
     }
 }
 
 /* Origine : 0x0045FB80 InitializeRendererStateByOffset51FE30. */
 void ft_render_reserve_builtin_resource_record_slots(void)
 {
-    (*(int32_t *)&g_render_variant_table.free_slot_hint) = 8;
+    g_render_variant_table.free_slot_hint = 8;
 }
-
 
 /* Origine : 0x004605B0 DuplicateStringAllocation. */
 /*
@@ -173,15 +152,10 @@ void ft_render_duplicate_string_allocation(
     }
 }
 
-
 /* ---- Packed-angle sine table, 0x00460870..0x004608D0. */
 
 /* Origine : 0x0051BB60 g_FtPackedAngleSineTable. */
 int32_t g_render_packed_angle_sine_table[4096];
-
-
-/* Origine : 0x0046963C ft_render_initialize_packed_angle_sine_table. */
-// __ftol
 
 /* Origine : 0x00460870 InitializePackedAngleSineTable. */
 /* Fill 4096 signed sine samples from the packed-angle phase.
@@ -202,24 +176,16 @@ void ft_render_initialize_packed_angle_sine_table(void)
 
 /* ---- Resource names as zero-terminated chains of record indices, 0x004608F0..0x00460C20. */
 
-
-
 /* Origine : 0x004608F0 InitializeRendererStateByOffset51FE98. */
 /* Start automatic chain slot selection at index one.
  * Parameters: none. Returns: nothing.
  */
 void ft_render_reset_resource_index_chain_cursor(void)
 {
-    (*(int32_t *)&g_render_resource_index_chain.free_slot_hint) = 1;
+    g_render_resource_index_chain.free_slot_hint = 1;
 }
 
-
-
-
 /* ---- Resource records, renderer descriptors and their registry, 0x00460C80..0x00461B90. */
-
-#define FT_RENDERER_STATE ((FtRendererResourceTableState *)&g_render_resource_next_slot)
-
 
 /* Origine : 0x00460C80 InitializeResourceRecordRegistry. */
 /* Initialize the default record and both resource lookup states.
@@ -252,8 +218,6 @@ void ft_render_initialize_resource_record_registry(void)
     g_render_resource_record_table.free_slot_hint = 1;
 }
 
-
-
 /* Origine : 0x00461300 InitializeDefaultRendererResourceDescriptor. */
 /* Initialize the default renderer descriptor and next free slot.
  * Parameters: none.
@@ -268,25 +232,23 @@ void ft_render_initialize_default_renderer_resource_descriptor(void)
     g_render_default_renderer_resource_name_pointer.data = 0;
     g_render_default_renderer_resource_name_pointer.row_stride = 0;
     g_render_default_renderer_resource_name_pointer.owned_name_copy = 0;
-    (*(int32_t *)&g_render_resource_next_slot.free_slot_hint) = 1;
+    g_render_resource_next_slot.free_slot_hint = 1;
 }
-
-
 
 /* Origine : 0x004613D0 CopyRendererResourceDescriptorData. */
 /* Copy descriptor pixels row by row using each row stride.
  * Parameters: source and destination descriptors.
  * Returns: nothing.
  */
-void ft_render_copy_renderer_resource_descriptor_data(const FtCopiedRendererResourceDescriptor *source, FtCopiedRendererResourceDescriptor *destination)
+void ft_render_copy_renderer_resource_descriptor_data(const FtRendererResourceDescriptor *source, FtRendererResourceDescriptor *destination)
 {
     int32_t column;
     int32_t row;
-    unsigned char *source_row;
-    unsigned char *destination_row;
+    const uint8_t *source_row;
+    uint8_t *destination_row;
 
-    source_row = (unsigned char *)source->data;
-    destination_row = (unsigned char *)destination->data;
+    source_row = source->data;
+    destination_row = destination->data;
     for (row = 0; row < source->row_count; ++row) {
         for (column = 0; column < source->row_bytes; ++column) {
             destination_row[column] = source_row[column];
@@ -295,7 +257,6 @@ void ft_render_copy_renderer_resource_descriptor_data(const FtCopiedRendererReso
         destination_row += destination->row_stride;
     }
 }
-
 
 /* Origine : 0x00461410 CopyRendererResourceDescriptorByIndex. */
 /* Copy a descriptor by index, falling back to the default descriptor.
@@ -308,111 +269,83 @@ void ft_render_copy_renderer_resource_descriptor_by_index(
 {
     const FtRendererResourceDescriptor *source;
 
-    if (index == 0) {
-        *destination = (*(const FtRendererResourceDescriptor *)&g_render_default_renderer_resource_name_pointer);
-        return;
-    }
-    if (index < 0 || index >= g_render_resource_next_slot.capacity) {
-        *destination = (*(const FtRendererResourceDescriptor *)&g_render_default_renderer_resource_name_pointer);
+    if (index <= 0 || index >= g_render_resource_next_slot.capacity) {
+        *destination = g_render_default_renderer_resource_name_pointer;
         return;
     }
 
-    source = (const FtRendererResourceDescriptor *)
-        (*(uint32_t * *)&g_render_resource_next_slot.entries)[index];
+    source = (const FtRendererResourceDescriptor *)g_render_resource_next_slot.entries[index];
     if (source == 0) {
-        *destination = (*(const FtRendererResourceDescriptor *)&g_render_default_renderer_resource_name_pointer);
+        *destination = g_render_default_renderer_resource_name_pointer;
         return;
     }
 
     *destination = *source;
-    destination->fields[6] = 0;
-    destination->fields[7] = 0;
+    destination->owned_name_copy = 0;
+    destination->owned_data_copy = 0;
 }
 
 /* Origine : 0x00461490 ManageRendererResourceDescriptor. */
 /* Store or remove a renderer descriptor and its allocations.
- * Parameters: source descriptor or null, requested index.
+ * Parameters: source descriptor or null, requested index (0 : first free one).
  * Returns: selected index, or zero.
  */
 int32_t ft_render_manage_renderer_resource_descriptor(
     const FtRendererResourceDescriptor *descriptor,
     int32_t index)
 {
+    FtPointerTableState *table = &g_render_resource_next_slot;
     FtRendererResourceDescriptor *destination;
     int32_t next;
-    FtRendererResourceDescriptor **slot;
 
     for (;;) {
         if (descriptor == 0) {
-            if (index > 0 && index < g_render_resource_next_slot.capacity) {
-                if ((*(uint32_t * *)&g_render_resource_next_slot.entries)[index] != 0) {
-                    ft_render_free_memory_if_nonzero((uint32_t)
-                        ((FtRendererResourceDescriptor *)
-                            (*(uint32_t * *)&g_render_resource_next_slot.entries)[index])->fields[0]);
-                    ft_render_release_renderer_registry_allocation(
-                        (FtRendererResourceDescriptor *)
-                            (*(uint32_t * *)&g_render_resource_next_slot.entries)[index]);
+            if (index > 0 && index < table->capacity) {
+                destination = (FtRendererResourceDescriptor *)table->entries[index];
+                if (destination != 0) {
+                    ft_render_free_memory_if_nonzero(destination->name);
+                    ft_render_release_renderer_registry_allocation(destination);
                 }
-                if ((*(int32_t *)&g_render_resource_next_slot.free_slot_hint) > index) {
-                    (*(int32_t *)&g_render_resource_next_slot.free_slot_hint) = index;
+                if ((int32_t)table->free_slot_hint > index) {
+                    table->free_slot_hint = (uint32_t)index;
                 }
-                ft_render_free_memory_if_nonzero((*(uint32_t * *)&g_render_resource_next_slot.entries)[index]);
-                (*(uint32_t * *)&g_render_resource_next_slot.entries)[index] = 0;
+                ft_render_free_memory_if_nonzero(table->entries[index]);
+                table->entries[index] = 0;
             }
             return 0;
         }
-        /* Keep selection inside the retry loop; a second index test changes
-         * MSVC block order and duplicates the null-descriptor exit. */
         if (index == 0) {
-            next = FT_RENDERER_STATE->next_slot_00;
-            if (next >= g_render_resource_next_slot.capacity) {
-                ft_render_grow_pointer_table_capacity(FT_RENDERER_STATE);
+            if ((int32_t)table->free_slot_hint >= table->capacity) {
+                ft_render_grow_pointer_table_capacity(table);
                 continue;
             }
-            index = (*(int32_t *)&g_render_resource_next_slot.free_slot_hint);
+            index = (int32_t)table->free_slot_hint;
             next = index + 1;
-            if (next < FT_RENDERER_STATE->capacity_08) {
-                slot = (FtRendererResourceDescriptor **)((*(uint32_t * *)&g_render_resource_next_slot.entries) + next);
-                while (*slot != 0) {
-                    ++slot;
-                    ++next;
-                    if (next >= FT_RENDERER_STATE->capacity_08) {
-                        break;
-                    }
-                }
+            while (next < table->capacity && table->entries[next] != 0) {
+                ++next;
             }
-            (*(int32_t *)&g_render_resource_next_slot.free_slot_hint) = next;
-        } else if (index < 0 || index >= g_render_resource_next_slot.capacity) {
+            table->free_slot_hint = (uint32_t)next;
+        } else if (index < 0 || index >= table->capacity) {
             return 0;
         }
         break;
     }
-    slot = (FtRendererResourceDescriptor **)
-        &(*(uint32_t * *)&g_render_resource_next_slot.entries)[index];
-    if (*slot == 0) {
-        *slot = (FtRendererResourceDescriptor *)
+    destination = (FtRendererResourceDescriptor *)table->entries[index];
+    if (destination == 0) {
+        destination = (FtRendererResourceDescriptor *)
             ft_render_allocate_memory_if_nonzero(sizeof(FtRendererResourceDescriptor));
+        table->entries[index] = destination;
     } else {
-        /* Capture the replaced descriptor before releasing its owned fields. */
-        destination = *slot;
-        ft_render_free_memory_if_nonzero(destination->fields[0]);
-        ft_render_release_renderer_registry_allocation(
-            (FtRendererResourceDescriptor *)
-                (*(uint32_t * *)&g_render_resource_next_slot.entries)[index]);
+        ft_render_free_memory_if_nonzero(destination->name);
+        ft_render_release_renderer_registry_allocation(destination);
     }
 
-    destination = (FtRendererResourceDescriptor *)
-        (*(uint32_t * *)&g_render_resource_next_slot.entries)[index];
-    /* Sixteen forward DWORD copies; duplicate the name read from that copy. */
+    /* Copie du descripteur, puis de son nom et de ses pixels (dans une page d'images). */
     *destination = *descriptor;
-    ft_render_duplicate_string_allocation(
-        (const char *)destination->fields[0],
-        (char **)&destination->fields[0]);
+    ft_render_duplicate_string_allocation(destination->name, &destination->name);
     ft_render_allocate_renderer_descriptor_storage(destination);
     return index;
 }
-
-
 
 /* Registry storage views; external data retain their existing owners. */
 
@@ -426,37 +359,31 @@ void ft_render_initialize_renderer_registry_state(void)
     g_render_image_page_block_template.range_start = 0;
     g_render_image_page_block_template.range_end = 0;
     g_render_image_page_block_template.aligned_storage = 0;
-    memset(g_render_registry_row_buckets, 0, FT_RENDER_REGISTRY_ROW_BUCKETS * sizeof(uint32_t));
+    memset(g_render_registry_row_buckets, 0, sizeof(g_render_registry_row_buckets));
     g_render_image_page_list_head = 0;
 }
 
 /* Origine : 0x00461660 AllocateRendererDescriptorStorage. */
-/* Allocate pixel storage for a descriptor, then copy its original rows.
- * Parameter: descriptor storage; Returns: nothing.
+/* Range les pixels d'un descripteur dans une page d'images, puis y copie ses lignes.
+ * Parameter: descriptor; Returns: nothing.
  */
-void ft_render_allocate_renderer_descriptor_storage(
-    FtRendererResourceDescriptor *storage)
+void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor *descriptor)
 {
-    /* Interpret the shared descriptor storage through its proven field layout. */
-    FtCopiedRendererResourceDescriptor *descriptor = (FtCopiedRendererResourceDescriptor *)storage;
-    FtCopiedRendererResourceDescriptor source;
+    FtRendererResourceDescriptor source;
     FtRendererRegistryBucketNode *bucket;
     FtRendererRegistryBlock *outer_block;
     FtRendererRegistryBlock *insertion;
     FtRendererRegistryBlock *block;
 
-    /* Deux chemins creent le bucket puis recommencent la validation.
-     * Le test en tete du parcours suit le saut arriere de l'ASM. */
+    /* Deux chemins creent le bucket puis recommencent la validation. */
     while (descriptor->row_count > 0) {
         if (descriptor->row_count > 256 ||
             descriptor->row_bytes <= 0 || descriptor->row_bytes > 256) {
             return;
         }
-        bucket = ((FtRendererRegistryBucketNode **)g_render_registry_row_buckets)[descriptor->row_count];
+        bucket = g_render_registry_row_buckets[descriptor->row_count];
         if (bucket == 0) {
-            ft_render_ensure_renderer_registry_row_bucket(
-                descriptor->row_count,
-                (FtRendererRegistryBlock *)g_render_image_page_list_head);
+            ft_render_ensure_renderer_registry_row_bucket(descriptor->row_count, g_render_image_page_list_head);
             continue;
         }
         for (;;) {
@@ -468,29 +395,22 @@ void ft_render_allocate_renderer_descriptor_storage(
                 descriptor->row_bytes,
                 outer_block->entries);
             if (insertion != 0) {
-                if (insertion == (FtRendererRegistryBlock *)-1) {
-                    block = (FtRendererRegistryBlock *)
-                        ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-                    *block = g_render_image_page_block_template;
+                block = (FtRendererRegistryBlock *)
+                    ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
+                *block = g_render_image_page_block_template;
+                if (insertion == FT_RENDER_REGISTRY_LEADING_GAP) {
                     block->range_end = descriptor->row_bytes;
-                    block->aligned_storage =
-                        outer_block->aligned_storage + block->range_start;
+                    block->aligned_storage = outer_block->aligned_storage + block->range_start;
                     block->next = outer_block->entries;
                     if (block->next != 0) {
                         block->next->previous = block;
                     }
                     outer_block->entries = block;
                 } else {
-                    block = (FtRendererRegistryBlock *)
-                        ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-                    *block = g_render_image_page_block_template;
                     block->range_start = insertion->range_end;
                     block->range_end = insertion->range_end + descriptor->row_bytes;
-                    block->aligned_storage =
-                        outer_block->aligned_storage + block->range_start;
-                    ft_render_link_renderer_registry_block_between(
-                        insertion, block,
-                        insertion->next);
+                    block->aligned_storage = outer_block->aligned_storage + block->range_start;
+                    ft_render_link_renderer_registry_block_between(insertion, block, insertion->next);
                 }
                 source = *descriptor;
                 descriptor->data = block->aligned_storage;
@@ -501,9 +421,7 @@ void ft_render_allocate_renderer_descriptor_storage(
             bucket = bucket->next;
         }
 
-        ft_render_ensure_renderer_registry_row_bucket(
-            descriptor->row_count,
-            (FtRendererRegistryBlock *)g_render_image_page_list_head);
+        ft_render_ensure_renderer_registry_row_bucket(descriptor->row_count, g_render_image_page_list_head);
     }
 }
 
@@ -545,93 +463,80 @@ void ft_render_ensure_renderer_registry_row_bucket(
     for (;;) {
         if (head == 0) {
             ft_render_create_renderer_registry_block();
-            head = (FtRendererRegistryBlock *)
-                g_render_image_page_list_head;
+            head = g_render_image_page_list_head;
             continue;
         }
-        /* Keep the scan test separate from the initial creation test. */
         for (;;) {
             if (head == 0) {
                 break;
             }
-            insertion = ft_render_find_renderer_registry_range_insertion(
-                row_count,
-                head->entries);
+            insertion = ft_render_find_renderer_registry_range_insertion(row_count, head->entries);
             if (insertion == 0) {
                 head = head->next;
                 continue;
             }
 
-            if (insertion == (FtRendererRegistryBlock *)-1) {
-                block = (FtRendererRegistryBlock *)
-                    ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-                *block = g_render_image_page_block_template;
+            block = (FtRendererRegistryBlock *)
+                ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
+            *block = g_render_image_page_block_template;
+            if (insertion == FT_RENDER_REGISTRY_LEADING_GAP) {
                 block->range_end = row_count;
                 /* Rows are 256 bytes wide. */
-                block->aligned_storage =
-                    head->aligned_storage + (block->range_start << 8);
+                block->aligned_storage = head->aligned_storage + (block->range_start << 8);
                 block->next = head->entries;
                 if (block->next != 0) {
                     block->next->previous = block;
                 }
                 head->entries = block;
             } else {
-                block = (FtRendererRegistryBlock *)
-                    ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
-                *block = g_render_image_page_block_template;
                 block->range_start = insertion->range_end;
                 block->range_end = insertion->range_end + row_count;
-                block->aligned_storage =
-                    head->aligned_storage + (block->range_start << 8);
-                ft_render_link_renderer_registry_block_between(
-                    insertion,
-                    block,
-                    insertion->next);
+                block->aligned_storage = head->aligned_storage + (block->range_start << 8);
+                ft_render_link_renderer_registry_block_between(insertion, block, insertion->next);
             }
             goto link_bucket;
         }
 
         ft_render_create_renderer_registry_block();
-        head = (FtRendererRegistryBlock *)g_render_image_page_list_head;
+        head = g_render_image_page_list_head;
     }
 
 link_bucket:
     bucket = (FtRendererRegistryBucketNode *)
         ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBucketNode));
-    bucket->next = ((FtRendererRegistryBucketNode **)g_render_registry_row_buckets)[row_count];
+    bucket->next = g_render_registry_row_buckets[row_count];
     bucket->block = block;
-    ((FtRendererRegistryBucketNode **)g_render_registry_row_buckets)[row_count] = bucket;
+    g_render_registry_row_buckets[row_count] = bucket;
 }
 
 /* Origine : 0x00461910 CreateRendererRegistryBlock. */
-/* Create a storage block and attach it to the registry head.
- * Parameters: none; Returns: nothing.
- */
+/* Crée une page d'images (64 Kio alignés sur 64 Kio) en tête de la liste des pages. */
 void ft_render_create_renderer_registry_block(void)
 {
     FtRendererRegistryBlock *block = (FtRendererRegistryBlock *)
         ft_render_allocate_memory_if_nonzero(sizeof(FtRendererRegistryBlock));
     *block = g_render_image_page_block_template;
     block->next = g_render_image_page_list_head;
-    block->aligned_storage = (unsigned char *)ft_render_allocate_aligned_memory(65536, 65536);
+    block->aligned_storage = ft_render_allocate_aligned_memory(65536, 65536);
     if (g_render_image_page_list_head != 0) {
-        ((FtRendererRegistryBlock *)g_render_image_page_list_head)
-            ->previous = block;
+        g_render_image_page_list_head->previous = block;
     }
-    g_render_image_page_list_head = (uint32_t)block;
+    g_render_image_page_list_head = block;
 }
 
 /* Origine : 0x00461970 AllocateAlignedMemory. */
-/* Allocate aligned storage; keep the raw allocation in the preceding word. */
-uint32_t ft_render_allocate_aligned_memory(uint32_t size, uint32_t alignment)
+/* Allocation alignée ; l'allocation brute est rangée juste avant le résultat.
+ * Recomp (étape 8.3) : cette case a la taille d'un pointeur (4 octets à l'origine). */
+uint8_t *ft_render_allocate_aligned_memory(uint32_t size, uint32_t alignment)
 {
-    uint32_t raw_allocation;
-    uint32_t result;
+    uint8_t *raw_allocation;
+    uint8_t *result;
 
-    raw_allocation = ft_render_allocate_memory_if_nonzero(size + alignment + 4);
-    result = raw_allocation + alignment + 4;
-    result -= (raw_allocation + 4) % alignment;
-    *(uint32_t *)(result - 4) = raw_allocation;
+    raw_allocation = (uint8_t *)ft_render_allocate_memory_if_nonzero(
+        size + alignment + (uint32_t)sizeof(void *));
+    result = raw_allocation + alignment + sizeof(void *);
+    result -= ((uintptr_t)raw_allocation + sizeof(void *)) % alignment;
+    ((void **)result)[-1] = raw_allocation;
     return result;
 }
 
@@ -648,10 +553,10 @@ FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(
     int32_t next_start;
 
     if (block == 0) {
-        return (FtRendererRegistryBlock *)-1;
+        return FT_RENDER_REGISTRY_LEADING_GAP;
     }
     if (block->range_start >= width) {
-        return (FtRendererRegistryBlock *)-1;
+        return FT_RENDER_REGISTRY_LEADING_GAP;
     }
 
     do {
@@ -670,22 +575,21 @@ FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(
 }
 
 /* Origine : 0x004619E0 ReleaseRendererRegistryAllocation. */
-/* Release a descriptor allocation and unlink empty registry blocks.
- * Parameter: descriptor storage; Returns: nothing.
+/* Libère la place d'un descripteur dans sa page d'images ; un bloc de lignes vide est retiré,
+ * une page vide libérée. L'adresse des pixels désigne la page (bits hauts), le bloc de lignes
+ * (bits hauts et ligne) et la plage (adresse exacte).
+ * Parameter: descriptor; Returns: nothing.
  */
-void ft_render_release_renderer_registry_allocation(
-    FtRendererResourceDescriptor *storage)
+void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor *allocation)
 {
-    /* Interpret the shared descriptor storage through its proven field layout. */
-    FtCopiedRendererResourceDescriptor *allocation = (FtCopiedRendererResourceDescriptor *)storage;
-    FtRendererRegistryNode *outer;
-    FtRendererRegistryNode *middle;
-    FtRendererRegistryNode *leaf;
-    int32_t address;
-    FtRendererRegistryBucketLink *link;
-    FtRendererRegistryBucketLink *previous_link;
-    int32_t outer_key;
-    int32_t middle_key;
+    FtRendererRegistryBlock *outer;
+    FtRendererRegistryBlock *middle;
+    FtRendererRegistryBlock *leaf;
+    uintptr_t address;
+    FtRendererRegistryBucketNode *link;
+    FtRendererRegistryBucketNode *previous_link;
+    uintptr_t outer_key;
+    uintptr_t middle_key;
     int32_t bucket_index;
     int32_t range_width;
 
@@ -698,99 +602,92 @@ void ft_render_release_renderer_registry_allocation(
         return;
     }
 
-    address = (int32_t)allocation->data;
-    outer = (FtRendererRegistryNode *)g_render_image_page_list_head;
-    outer_key = address & 0xFFFF0000;
-    middle_key = address & 0xFFFFFF00;
+    address = (uintptr_t)allocation->data;
+    outer = g_render_image_page_list_head;
+    outer_key = address & ~(uintptr_t)0xFFFF;
+    middle_key = address & ~(uintptr_t)0xFF;
     if (outer == 0) {
         return;
     }
-    while (outer->key_08 != outer_key) {
-        outer = outer->next_14;
+    while ((uintptr_t)outer->aligned_storage != outer_key) {
+        outer = outer->next;
         if (outer == 0) {
             return;
         }
     }
 
-    middle = outer->child_0c;
-    while (middle->key_08 != middle_key) {
-        middle = middle->next_14;
+    middle = outer->entries;
+    while ((uintptr_t)middle->aligned_storage != middle_key) {
+        middle = middle->next;
         if (middle == 0) {
             return;
         }
     }
 
-    leaf = middle->child_0c;
-    while (leaf->key_08 != address) {
-        leaf = leaf->next_14;
+    leaf = middle->entries;
+    while ((uintptr_t)leaf->aligned_storage != address) {
+        leaf = leaf->next;
         if (leaf == 0) {
             return;
         }
     }
 
     previous_link = 0;
-    link = ((FtRendererRegistryBucketLink **)g_render_registry_row_buckets)[bucket_index];
-    while (link->node_04 != middle) {
+    link = g_render_registry_row_buckets[bucket_index];
+    while (link->block != middle) {
         previous_link = link;
-        link = link->next_00;
+        link = link->next;
         if (link == 0) {
             return;
         }
     }
 
-    if (leaf->next_14 == 0 && leaf->previous_10 == 0) {
-        if (middle->next_14 == 0 && middle->previous_10 == 0) {
-            ft_render_free_aligned_memory(outer->key_08);
-            if (outer->previous_10 != 0) {
-                outer->previous_10
-                    ->next_14 = outer->next_14;
+    if (leaf->next == 0 && leaf->previous == 0) {
+        if (middle->next == 0 && middle->previous == 0) {
+            ft_render_free_aligned_memory(outer->aligned_storage);
+            if (outer->previous != 0) {
+                outer->previous->next = outer->next;
             } else {
-                g_render_image_page_list_head = (uint32_t)outer->next_14;
+                g_render_image_page_list_head = outer->next;
             }
-            if (outer->next_14 != 0) {
-                outer->next_14
-                    ->previous_10 = outer->previous_10;
+            if (outer->next != 0) {
+                outer->next->previous = outer->previous;
             }
-            ft_render_free_memory_if_nonzero((uint32_t)outer);
+            ft_render_free_memory_if_nonzero(outer);
         } else {
-            if (middle->previous_10 != 0) {
-                middle->previous_10
-                    ->next_14 = middle->next_14;
+            if (middle->previous != 0) {
+                middle->previous->next = middle->next;
             } else {
-                outer->child_0c = middle->next_14;
+                outer->entries = middle->next;
             }
-            if (middle->next_14 != 0) {
-                middle->next_14
-                    ->previous_10 = middle->previous_10;
+            if (middle->next != 0) {
+                middle->next->previous = middle->previous;
             }
         }
 
         if (previous_link != 0) {
-            previous_link->next_00 = link->next_00;
+            previous_link->next = link->next;
         } else {
-            /* Reload after the free calls, as in the original. */
-            ((FtRendererRegistryBucketLink **)g_render_registry_row_buckets)[allocation->row_count] = link->next_00;
+            g_render_registry_row_buckets[allocation->row_count] = link->next;
         }
-        ft_render_free_memory_if_nonzero((uint32_t)link);
-        ft_render_free_memory_if_nonzero((uint32_t)middle);
+        ft_render_free_memory_if_nonzero(link);
+        ft_render_free_memory_if_nonzero(middle);
     } else {
-        if (leaf->previous_10 != 0) {
-            leaf->previous_10
-                ->next_14 = leaf->next_14;
+        if (leaf->previous != 0) {
+            leaf->previous->next = leaf->next;
         } else {
-            middle->child_0c = leaf->next_14;
+            middle->entries = leaf->next;
         }
-        if (leaf->next_14 != 0) {
-            leaf->next_14
-                ->previous_10 = leaf->previous_10;
+        if (leaf->next != 0) {
+            leaf->next->previous = leaf->previous;
         }
     }
 
-    ft_render_free_memory_if_nonzero((uint32_t)leaf);
+    ft_render_free_memory_if_nonzero(leaf);
 }
 
 /* Origine : 0x0051FF58 g_FtRendererRegistryLookupByOffset51FF58. */
-FtAddress32 g_render_registry_row_buckets[FT_RENDER_REGISTRY_ROW_BUCKETS];
+FtRendererRegistryBucketNode *g_render_registry_row_buckets[FT_RENDER_REGISTRY_ROW_BUCKETS];
 
 /* Origine : 0x00520370 g_FtResourceNameHashTableByOffset520370. */
 FtHashTableState g_render_resource_name_hash_table;
@@ -806,53 +703,16 @@ FtDefaultResourceRecord g_render_default_resource_record;
 /* Default renderer descriptor (index 0); the block keeps the name of its
  * first word. */
 /* Origine : 0x0051FB88 g_FtDefaultRendererResourceNamePointer. */
-FtCopiedRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
-
-/* Check all remaining record and table offsets with the historical compiler. */
-
+FtRendererResourceDescriptor g_render_default_renderer_resource_name_pointer;
 
 /* Origine : 0x00461B90 FreeAlignedMemory. */
 /* Free the allocation base stored immediately before the aligned pointer. */
-void ft_render_free_aligned_memory(uint32_t aligned_allocation)
+void ft_render_free_aligned_memory(uint8_t *aligned_allocation)
 {
-    uint32_t *allocation = (uint32_t *)aligned_allocation;
-    ft_render_free_memory_if_nonzero(allocation[-1]);
+    ft_render_free_memory_if_nonzero(((void **)aligned_allocation)[-1]);
 }
 
-/* ---- Resource file selection and parsers, 0x00461BC0..0x00462240. */
-
-/* ---- 3DS stream parsing, texture registration and file loading, 0x00462570..0x004636B0. */
-
-/* État du lecteur de fichiers 3DS (ft_render_parse_ds_chunks), variables statiques à l'origine :
- * instance en cours (bloc 0xB013), indice de boucle, matrice 3x3 du maillage en cours (bloc 0x4160,
- * mesh_matrix_<ligne><colonne>), ressource courante (maillage, texture ou nœud), coordonnée y du
- * pivot, dernière valeur lue, nom lu, parcours des listes de maillages et de matériaux, résultat
- * de l'enregistrement de l'instance. */
-
-
-
-
-
-
-
-
-
-
-
-
-extern uint8_t g_render_sample_edge_state[36];
-
-
-
-
-
-/* ---- Five-slot allocation records and growable dword arrays, 0x00463760..0x004637E0. */
-
-
-
 /* ---- Hash tables and keyed record storage, 0x00463860..0x00463BE0. */
-
-
 
 /* Origine : 0x00463BE0 InitializeStateRecordWith128ByteBuffer. */
 /*
@@ -877,29 +737,6 @@ void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *sta
     state->capacity = 16;
 }
 
-/* ---- RGB textures, palettes and mesh geometry preparation, 0x00463C30..0x00465CA0. */
-
-/* Arithmetic helpers are expanded into their callers; the original ASM
- * contains these operations directly, without separate helper calls. */
-
-static __inline int32_t fixed16_to_integer(int32_t value)
-{
-    /* Signed division gives the original CDQ/AND/ADD/SAR truncation. */
-    return value / 65536;
-}
-
-static __inline double compute_squared_distance_vec3d(
-    const FtVec3d *left,
-    const FtVec3d *right)
-{
-    return (left->y - right->y) * (left->y - right->y) +
-           (left->z - right->z) * (left->z - right->z) +
-           (left->x - right->x) * (left->x - right->x);
-}
-
-
-
-
 /* Origine : 0x00465CA0 AddVec3dInPlace. */
 /*
  * Ajoute un vecteur 3D au vecteur destination.
@@ -917,9 +754,3 @@ void ft_render_add_vec3d_in_place(
     destination->y += addend->y;
     destination->z += addend->z;
 }
-
-
-/* Owned storage retained from the integrated routine sources.
- * This functional ownership does not establish the original object boundary. */
-
-/* Layout XYZUV observe dans ft_render_compute_triangle_geometry_basis. */

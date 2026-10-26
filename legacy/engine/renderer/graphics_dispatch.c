@@ -107,7 +107,7 @@ int32_t ft_render_flip_graphics_surface(FtGraphicsSurfaceRecord *surface)
 
 /* Origine : 0x00456DF0 ConfigureSoftwareRenderTarget. */
 int32_t ft_render_configure_software_render_target(
-    FtAddress32 buffer,
+    uint8_t *buffer,
     uint32_t pitch,
     uint32_t width,
     uint32_t height,
@@ -126,7 +126,7 @@ int32_t ft_render_set_software_viewport(int32_t left, int32_t top, int32_t right
 int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
                                          const FtSoftwareRendererTransform *transform)
 {
-    return ft_render_submit_software_renderer_resource((FtAddress32)resource, (FtAddress32)position, transform);
+    return ft_render_submit_software_renderer_resource(resource, position, transform);
 }
 
 /* Origine : 0x00456E70 SoftwareRendererDispatch20. */

@@ -32,7 +32,7 @@ int32_t ft_render_software_renderer_callback04(void) { return 1; }
 
 /* Origine : 0x00457090 ConfigureSoftwareRendererState. */
 int32_t ft_render_configure_software_renderer_state(
-    FtAddress32 buffer, uint32_t pitch, uint32_t width,
+    uint8_t *buffer, uint32_t pitch, uint32_t width,
     uint32_t height, uint32_t bits_per_pixel)
 {
     g_software_renderer_buffer = buffer;
@@ -99,16 +99,16 @@ int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int3
 
 /* Origine : 0x004572E0 SubmitSoftwareRendererResource. */
 int32_t ft_render_submit_software_renderer_resource(
-    FtAddress32 resource, FtAddress32 position,
+    const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
     const FtSoftwareRendererTransform *transform)
 {
     double angle;
     int32_t fixed_scale;
     int32_t cosine;
 
-    g_software_renderer_submission_scratch.position_00 = position;
-    g_software_renderer_submission_scratch.transform_08 = 0;
-    g_software_renderer_submission_scratch.resource_04 = resource;
+    g_software_renderer_submission_scratch.position = position;
+    g_software_renderer_submission_scratch.transform = 0;
+    g_software_renderer_submission_scratch.resource = resource;
     if (transform != 0) {
         fixed_scale = (int32_t)(transform->scale_00 * g_software_renderer_fixed_transform_scale);
         angle = transform->angle_04;
@@ -116,10 +116,10 @@ int32_t ft_render_submit_software_renderer_resource(
         g_software_renderer_fixed_transform.cosine_00 = cosine;
         g_software_renderer_fixed_transform.sine_04 = (int32_t)(sin(angle) * fixed_scale);
         g_software_renderer_fixed_transform.sine_08 = g_software_renderer_fixed_transform.sine_04;
-        g_software_renderer_submission_scratch.transform_08 = (FtAddress32)&g_software_renderer_fixed_transform;
+        g_software_renderer_submission_scratch.transform = &g_software_renderer_fixed_transform;
         g_software_renderer_fixed_transform.cosine_0c = cosine;
     }
-    g_software_renderer_current_list_entry = (const char *)&g_software_renderer_submission_scratch;
+    g_software_renderer_current_list_entry = &g_software_renderer_submission_scratch;
     ft_render_rasterize_current_software_renderer_resource();
     return 1;
 }
@@ -135,50 +135,43 @@ void ft_render_rasterize_current_software_renderer_resource(void)
         int32_t y;
     } position;
     FtRendererResourceDescriptor descriptor;
-    FtSoftwareRendererSubmissionEntry *entry;
-    FtSoftwareRendererResourceReference *resource;
-    /* Keep the packed word cached, as in the original ECX sequence. */
-    int32_t encoded_source;
+    const FtSoftwareRendererSubmissionEntry *entry;
+    const FtSoftwareRendererResourceHandle *resource;
+    /* Adresse des pixels dans leur page d'images (alignée sur 64 Kio) : l'octet bas donne la
+     * colonne, l'octet suivant la ligne. */
+    uintptr_t source_address;
 
-    entry = (FtSoftwareRendererSubmissionEntry *)(uintptr_t)
-        g_software_renderer_current_list_entry;
-    g_software_renderer_blit_command.position_04 = entry->position_00;
-    g_software_renderer_blit_command.transform_0c = entry->transform_08;
+    entry = g_software_renderer_current_list_entry;
+    g_software_renderer_blit_command.position_04 = entry->position;
+    g_software_renderer_blit_command.transform_0c = entry->transform;
 
-    resource = (FtSoftwareRendererResourceReference *)(uintptr_t)
-        entry->resource_04;
-    ft_render_copy_renderer_resource_descriptor_by_index(
-        &descriptor, resource->descriptor_index_00);
+    resource = entry->resource;
+    ft_render_copy_renderer_resource_descriptor_by_index(&descriptor, (int32_t)resource->resource_id);
 
-    position.x = resource->destination_x_04;
+    position.x = resource->origin_x;
     g_software_renderer_blit_parameters.destination_x_00 = position.x;
-    position.y = resource->destination_y_08;
+    position.y = resource->origin_y;
     g_software_renderer_blit_parameters.destination_y_04 = position.y;
-    encoded_source = descriptor.fields[4];
-    g_software_renderer_blit_parameters.source_left_fixed8_08 =
-        (int32_t)((encoded_source & 0xffu) << 8);
-    g_software_renderer_blit_parameters.source_top_fixed8_0c =
-        (int32_t)(encoded_source & 0xff00u);
+    source_address = (uintptr_t)descriptor.data;
+    g_software_renderer_blit_parameters.source_left_fixed8_08 = (int32_t)((source_address & 0xffu) << 8);
+    g_software_renderer_blit_parameters.source_top_fixed8_0c = (int32_t)(source_address & 0xff00u);
     g_software_renderer_blit_parameters.source_right_fixed8_10 =
-        (int32_t)(descriptor.fields[1] << 8) +
-        g_software_renderer_blit_parameters.source_left_fixed8_08;
+        (descriptor.row_bytes << 8) + g_software_renderer_blit_parameters.source_left_fixed8_08;
     g_software_renderer_blit_parameters.source_bottom_fixed8_14 =
-        (int32_t)(descriptor.fields[2] << 8) +
-        g_software_renderer_blit_parameters.source_top_fixed8_0c;
-    g_software_renderer_blit_parameters.source_page_18 =
-        encoded_source & 0xffff0000u;
-    g_software_renderer_blit_parameters.color_lookup_1c =
-        g_render_active_color_lookup_table;
+        (descriptor.row_count << 8) + g_software_renderer_blit_parameters.source_top_fixed8_0c;
+    g_software_renderer_blit_parameters.source_page_18 = (const uint8_t *)(source_address & ~(uintptr_t)0xffff);
+    g_software_renderer_blit_parameters.color_lookup_1c = g_render_active_color_lookup_table;
 
     /* Recomp (étape 8.2) : la copie est en C (render/software), vérifiée contre le noyau
      * 0x00465CE5 et, pour les sprites tournés, contre la chaîne 0x00468DA0 par tests/units. */
     {
         FtRenderSpriteTarget target;
         FtRenderSpriteSource source;
-        const int32_t *sprite_position = (const int32_t *)(uintptr_t)g_software_renderer_blit_command.position_04;
-        const int32_t *matrix = (const int32_t *)(uintptr_t)g_software_renderer_blit_command.transform_0c;
+        const int32_t *sprite_position = g_software_renderer_blit_command.position_04;
+        /* Les quatre mots de la rotation, dans l'ordre du noyau d'origine. */
+        const int32_t *matrix = (const int32_t *)g_software_renderer_blit_command.transform_0c;
 
-        target.pixels = (uint8_t *)(uintptr_t)g_render_mirror_buffer;
+        target.pixels = g_render_mirror_buffer;
         target.pitch = (int32_t)g_render_mirror_pitch;
         target.left = g_render_mirror_viewport_left;
         target.top = g_render_mirror_viewport_top;
@@ -190,8 +183,8 @@ void ft_render_rasterize_current_software_renderer_resource(void)
         source.top_fixed8 = g_software_renderer_blit_parameters.source_top_fixed8_0c;
         source.right_fixed8 = g_software_renderer_blit_parameters.source_right_fixed8_10;
         source.bottom_fixed8 = g_software_renderer_blit_parameters.source_bottom_fixed8_14;
-        source.page = (const uint8_t *)(uintptr_t)g_software_renderer_blit_parameters.source_page_18;
-        source.blend_table = (const uint8_t *)(uintptr_t)g_software_renderer_blit_parameters.color_lookup_1c;
+        source.page = g_software_renderer_blit_parameters.source_page_18;
+        source.blend_table = g_software_renderer_blit_parameters.color_lookup_1c;
         if (matrix == 0) {
             ft_render_blit_sprite(&target, sprite_position[0], sprite_position[1], &source);
         } else {
@@ -255,7 +248,7 @@ uint8_t *g_render_active_color_lookup_table;
 uint8_t *g_software_renderer_buffer = 0;
 
 /* Origine : 0x004BA700 g_FtSoftwareRendererSubmissionScratch. */
-FtSoftwareRendererSubmissionScratch g_software_renderer_submission_scratch = { 0 };
+FtSoftwareRendererSubmissionEntry g_software_renderer_submission_scratch = { 0 };
 
 
 /* Origine : 0x004BA750 g_FtSoftwareRendererBlitParameters. */
@@ -264,9 +257,9 @@ FtSoftwareRendererBlitParameters g_software_renderer_blit_parameters = { 0 };
 /* Origine : 0x004BA770 g_FtSoftwareRendererBlitCommand. */
 FtSoftwareRendererBlitCommand g_software_renderer_blit_command = {
     4u,
-    0u,
-    (FtAddress32)&g_software_renderer_blit_parameters,
-    0u
+    0,
+    &g_software_renderer_blit_parameters,
+    0
 };
 
 
@@ -301,7 +294,7 @@ uint32_t g_render_mirror_height;
 uint32_t g_software_renderer_pitch;
 
 /* Origine : 0x0050EBFC g_FtSoftwareRendererCurrentListEntry. */
-const char *g_software_renderer_current_list_entry;
+const FtSoftwareRendererSubmissionEntry *g_software_renderer_current_list_entry;
 
 /* Origine : 0x0047AED8 g_FtSoftwareRendererFixedTransformScale. */
 const float g_software_renderer_fixed_transform_scale = 65536.0f;

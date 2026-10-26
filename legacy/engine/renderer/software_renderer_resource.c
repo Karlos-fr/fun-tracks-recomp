@@ -11,54 +11,41 @@
  * Compiler profile: MSVC 4.2 /O2
  */
 
-#define FT_RESOURCE_FREE_SLOTS \
-    ((FtAddress32 *)&g_software_renderer_resource_free_slot_table_anchor)
-#define FT_RESOURCE_DESCRIPTOR_SCRATCH \
-    g_software_renderer_resource_descriptor_scratch_anchor
-#define FT_RESOURCE_HANDLE_POOL \
-    ((FtSoftwareRendererResourceHandle *)&g_software_renderer_resource_handle_pool_anchor)
-#define FT_RESOURCE_FREE_SLOT_CURSOR \
-    g_software_renderer_resource_free_slot_cursor
-
 /* Origine : 0x0045C920 InitializeSoftwareRendererResourceHandlePool. */
+/* Met les 2000 poignées dans la pile des poignées libres et prépare le descripteur de travail. */
 int32_t ft_render_initialize_software_renderer_resource_handle_pool(void)
 {
-    FtAddress32 *free_slot;
-    FtSoftwareRendererResourceHandle *record;
+    int32_t index;
 
-    record = FT_RESOURCE_HANDLE_POOL;
-    free_slot = FT_RESOURCE_FREE_SLOTS;
-    FT_RESOURCE_FREE_SLOT_CURSOR =
-        (FtAddress32)(uintptr_t)(FT_RESOURCE_FREE_SLOTS + 2000);
+    for (index = 0; index < FT_SOFTWARE_RENDERER_HANDLE_COUNT; ++index) {
+        g_software_renderer_resource_free_handles[index] = &g_software_renderer_resource_handles[index];
+        g_software_renderer_resource_handles[index].resource_id = 0;
+    }
+    g_software_renderer_resource_free_handle_count = FT_SOFTWARE_RENDERER_HANDLE_COUNT;
 
-    do {
-        *free_slot = (FtAddress32)(uintptr_t)record;
-        ++free_slot;
-        record->resource_id = 0;
-        ++record;
-    } while (free_slot < FT_RESOURCE_FREE_SLOTS + 2000);
-
-    ft_render_copy_renderer_resource_descriptor_by_index(FT_RESOURCE_DESCRIPTOR_SCRATCH, 0);
+    ft_render_copy_renderer_resource_descriptor_by_index(&g_software_renderer_resource_descriptor_scratch, 0);
     return 1;
 }
 
 /* Origine : 0x0045C960 ManageSoftwareRendererResourceHandle. */
+/* Crée (handle nul), remplace ou libère (descriptor nul) l'image d'une poignée.
+ * Rend la poignée, ou 0 (plus de poignée libre, poignée vide, ou libération). */
 FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
     const FtSpriteDescriptor *descriptor,
     FtSoftwareRendererResourceHandle *handle)
 {
+    FtRendererResourceDescriptor *scratch = &g_software_renderer_resource_descriptor_scratch;
+
     if (handle == 0) {
         if (descriptor == 0) {
             return 0;
         }
-        if (FT_RESOURCE_FREE_SLOT_CURSOR ==
-            (FtAddress32)(uintptr_t)FT_RESOURCE_FREE_SLOTS) {
+        if (g_software_renderer_resource_free_handle_count == 0) {
             return 0;
         }
 
-        FT_RESOURCE_FREE_SLOT_CURSOR -= sizeof(FtAddress32);
-        handle = (FtSoftwareRendererResourceHandle *)(uintptr_t)
-            (*(FtAddress32 *)(uintptr_t)FT_RESOURCE_FREE_SLOT_CURSOR);
+        --g_software_renderer_resource_free_handle_count;
+        handle = g_software_renderer_resource_free_handles[g_software_renderer_resource_free_handle_count];
         handle->resource_id = 0;
     } else {
         if (handle->resource_id == 0) {
@@ -69,21 +56,20 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
                 0,
                 (int32_t)handle->resource_id);
             handle->resource_id = 0;
-            *(FtAddress32 *)(uintptr_t)FT_RESOURCE_FREE_SLOT_CURSOR =
-                (FtAddress32)(uintptr_t)handle;
-            FT_RESOURCE_FREE_SLOT_CURSOR += sizeof(FtAddress32);
+            g_software_renderer_resource_free_handles[g_software_renderer_resource_free_handle_count] = handle;
+            ++g_software_renderer_resource_free_handle_count;
             return 0;
         }
     }
 
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[0] = 0;
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[1] = (uint32_t)descriptor->width;
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[2] = (uint32_t)descriptor->height;
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[3] = descriptor->reserved_0c;
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[4] = FT_RASTER_WORD(descriptor->pixels);
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[5] = (uint32_t)descriptor->pitch;
+    scratch->name = 0;
+    scratch->row_bytes = descriptor->width;
+    scratch->row_count = descriptor->height;
+    scratch->reserved_0c = descriptor->reserved_0c;
+    scratch->data = (uint8_t *)descriptor->pixels;
+    scratch->row_stride = descriptor->pitch;
     handle->resource_id = (uint32_t)ft_render_manage_renderer_resource_descriptor(
-        FT_RESOURCE_DESCRIPTOR_SCRATCH,
+        scratch,
         (int32_t)handle->resource_id);
     handle->origin_x = descriptor->origin_x;
     handle->origin_y = descriptor->origin_y;
@@ -122,17 +108,17 @@ int32_t g_render_lookup_cleared_word;
 /* Origine : 0x0051AA50 g_FtRendererScratchStateByOffset51AA50. */
 int32_t g_render_sample_cleared_word;
 
-/* The free-slot table ends where the descriptor scratch begins (the pool
- * initializer loops up to it), then the 2000 handle records follow: one
- * block in the original, kept in that layout at link time. */
+/* Recomp (étape 8.3) : l'original gardait les poignées libres dans une pile d'adresses suivie du
+ * descripteur de travail, puis des 2000 poignées (un seul bloc) ; ici trois données typées et un
+ * compte de poignées libres à la place du curseur dans la pile. */
 /* Origine : 0x00512C58 g_FtSoftwareRendererResourceFreeSlotTableAnchor. */
-FtAddress32 g_software_renderer_resource_free_slot_table_anchor[2000];
+FtSoftwareRendererResourceHandle *g_software_renderer_resource_free_handles[FT_SOFTWARE_RENDERER_HANDLE_COUNT];
 
 /* Origine : 0x00514B98 g_FtSoftwareRendererResourceDescriptorScratchAnchor. */
-uint32_t g_software_renderer_resource_descriptor_scratch_anchor[16];
+FtRendererResourceDescriptor g_software_renderer_resource_descriptor_scratch;
 
 /* Origine : 0x00514BD8 g_FtSoftwareRendererResourceHandlePoolAnchor. */
-uint32_t g_software_renderer_resource_handle_pool_anchor[6000];
+FtSoftwareRendererResourceHandle g_software_renderer_resource_handles[FT_SOFTWARE_RENDERER_HANDLE_COUNT];
 
 /* Origine : 0x0051A998 g_FtSoftwareRendererResourceFreeSlotCursor. */
-FtAddress32 g_software_renderer_resource_free_slot_cursor;
+int32_t g_software_renderer_resource_free_handle_count;
