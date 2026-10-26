@@ -1,3 +1,7 @@
+/**
+ * @file directplay.h
+ * @brief Session du jeu en réseau : listes de joueurs et codes de résultat, sur ft_net.
+ */
 #ifndef FUNTRACKS_DIRECTPLAY_H
 #define FUNTRACKS_DIRECTPLAY_H
 

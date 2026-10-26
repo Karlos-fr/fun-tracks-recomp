@@ -1,5 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0045AE80-0x0045B613 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file memory_resource_management.c
+ * @brief Arènes mémoire et registre des ressources (0x0045AE80-0x0045B613).
+ */
 #include <stdlib.h>
 #include <string.h>
 #include "platform/engine/memory_resource_management.h"
@@ -158,10 +160,6 @@ void *__cdecl ft_platform_allocate_named_memory_arena_block(int32_t arena_index,
 }
 
 /* Origine : 0x0045B0E0 AllocateFromMemoryArena. */
-/* Allocate a block from an arena and clear it.
- * Parameters: arena_index selects the arena; byte_count is the block size.
- * Returns: the block address, or 0.
- * The clear was an __asm block (REP STOSD then REP STOSB) in the original. */
 void *__cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, uint32_t byte_count)
 {
     void *allocation;
@@ -175,11 +173,6 @@ void *__cdecl ft_platform_allocate_from_memory_arena(int32_t arena_index, uint32
 }
 
 /* Origine : 0x0045B130 ReleaseTrackedAllocation. */
-/*
- * Parameters: arena_index selects an existing arena; allocation is the block
- * address to find. Returns 1 after free and size reset, or 0 when absent.
- * The address field is deliberately left unchanged, as in the original.
- */
 int32_t __cdecl ft_platform_release_tracked_allocation(uint32_t arena_index, void *allocation)
 {
     FtMemoryArena *arena = g_memory_arena_table[arena_index];

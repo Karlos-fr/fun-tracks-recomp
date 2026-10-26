@@ -1,3 +1,7 @@
+/**
+ * @file graphics_backend.h
+ * @brief Dorsal graphique du moteur, sur ft_render.
+ */
 #ifndef FUNTRACKS_GRAPHICS_BACKEND_H
 #define FUNTRACKS_GRAPHICS_BACKEND_H
 
@@ -17,6 +21,7 @@ int32_t ft_platform_initialize_graphics_display(void);
 /** Changement de mode graphique : l'image prend la taille g_graphics_width × g_graphics_height. */
 int32_t ft_platform_reinitialize_graphics_display(void);
 
+/** Ferme l'affichage (ft_render) ; rend 1. */
 int32_t ft_platform_shutdown_graphics_display(void);
 
 /** Copie un rectangle de pixels 8 bits vers une surface ; la surface primaire s'affiche aussitôt,

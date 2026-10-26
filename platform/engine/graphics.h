@@ -1,3 +1,7 @@
+/**
+ * @file graphics.h
+ * @brief Enregistrements des surfaces graphiques.
+ */
 #ifndef FUNTRACKS_GRAPHICS_H
 #define FUNTRACKS_GRAPHICS_H
 

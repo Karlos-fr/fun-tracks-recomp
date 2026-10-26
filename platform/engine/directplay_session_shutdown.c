@@ -1,4 +1,7 @@
-/* DirectPlay data storage; original ownership retained during code regrouping. */
+/**
+ * @file directplay_session_shutdown.c
+ * @brief Mode de la session réseau et joueur local.
+ */
 #include "platform/engine/directplay.h"
 #include "platform/engine/directplay_session_shutdown.h"
 

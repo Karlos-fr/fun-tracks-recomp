@@ -1,3 +1,7 @@
+/**
+ * @file base_types.h
+ * @brief Types de base du jeu (entiers de taille fixe, booléens).
+ */
 #ifndef FUNTRACKS_BASE_TYPES_H
 #define FUNTRACKS_BASE_TYPES_H
 

@@ -1,3 +1,7 @@
+/**
+ * @file file_utility.h
+ * @brief Lecture et écriture de fichiers du jeu.
+ */
 #ifndef FUNTRACKS_FILE_UTILITY_H
 #define FUNTRACKS_FILE_UTILITY_H
 

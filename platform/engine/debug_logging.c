@@ -1,4 +1,7 @@
-/* Journal storage; routines are in application_diagnostics.c. */
+/**
+ * @file debug_logging.c
+ * @brief Réglages du journal de mise au point ; les routines sont dans application_diagnostics.c.
+ */
 #include "platform/engine/application_diagnostics.h"
 #include "platform/engine/debug_logging.h"
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED

@@ -1,9 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00455BE0-0x004562A2 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/*
- * DirectInput keyboard/input backend compilation unit.
- *
- * Probable original compilation unit: 0x00455BE0-0x004562A2
+/**
+ * @file directinput_backend.c
+ * @brief Clavier : états des touches, répétition, texte tapé et codes secrets
+ * (0x00455BE0-0x004562A2).
  */
 #include "game/base_types.h"
 #include "game/data/absolute_symbols.h"
@@ -14,9 +12,8 @@
 #include <string.h>
 
 
-/* Uninitialized data of this object: the block 0x0050DE10-0x0050E67F is read
- * and written only by the routines of this file (the game reads only the key
- * states 0x0050E068, at 0x0040957B). */
+/* Données non initialisées de ce fichier : le bloc 0x0050DE10-0x0050E67F n'est lu et écrit que
+ * par ses routines (le jeu ne lit que les états des touches, en 0x0040957B). */
 /* Origine : 0x0050E270 g_FtKeyboardDirectInputAcquired. */
 int32_t g_keyboard_direct_input_acquired;
 /* Origine : 0x0050E168 g_FtKeyboardTransitionLatched. */
@@ -39,8 +36,7 @@ int ft_platform_reset_direct_input_state(void)
     return 0;
 }
 
-/* Initialized data of this object, first of the engine library: the raster
- * library's data ends at 0x004BA64F and these words precede the key text. */
+/* Données initialisées de ce fichier, premier de la bibliothèque du moteur. */
 
 /* Text for DirectInput key codes 0x00..0x53; 0xFF marks a key without text. */
 /* Origine : 0x004BA658 g_FtKeyboardCodeToText. */
@@ -168,7 +164,6 @@ void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_cod
 }
 
 /* Origine : 0x00456210 AppendKeyboardTextCode. */
-/* Append the text code of a key to the 32-byte ring (mirrored 32 bytes on). */
 void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
 {
     unsigned char mapped_code;

@@ -1,3 +1,7 @@
+/**
+ * @file joystick_devices.h
+ * @brief Manettes : état, étalonnage et échelles des axes.
+ */
 #ifndef FUNTRACKS_JOYSTICK_DEVICES_H
 #define FUNTRACKS_JOYSTICK_DEVICES_H
 
@@ -105,10 +109,15 @@ extern FtWinmmJoyInfoEx g_joystick_query_records[FT_JOYSTICK_COUNT];
 extern const FtJoystickAxisConstants g_joystick_axis_constants;
 /** Facteurs de conversion des axes en pourcentage (200 / (max - min)), un par manette. Origine : 0x0050F548 à 0x0050F598. */
 extern double g_joystick_r_axis_scale[FT_JOYSTICK_COUNT];
+/** Échelle de l'axe X de chaque manette. */
 extern double g_joystick_x_axis_scale[FT_JOYSTICK_COUNT];
+/** Échelle de l'axe Y de chaque manette. */
 extern double g_joystick_y_axis_scale[FT_JOYSTICK_COUNT];
+/** Échelle de l'axe Z de chaque manette. */
 extern double g_joystick_z_axis_scale[FT_JOYSTICK_COUNT];
+/** Échelle de l'axe U de chaque manette. */
 extern double g_joystick_u_axis_scale[FT_JOYSTICK_COUNT];
+/** Échelle de l'axe V de chaque manette. */
 extern double g_joystick_v_axis_scale[FT_JOYSTICK_COUNT];
 
 

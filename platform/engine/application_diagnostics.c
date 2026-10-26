@@ -1,11 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x0045B620-0x0045B7BD inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/*
- * Build banner and configurable console/file diagnostic logging.
- *
- * Probable original compilation unit: 0x0045B620-0x0045B7BD
- * Compiler profile: MSVC 4.2 /O2
- * The grouping is functional; the original object boundary is not proven.
+/**
+ * @file application_diagnostics.c
+ * @brief Bannière de version et journal de mise au point, vers la console ou un fichier
+ * (0x0045B620-0x0045B7BD).
  */
 #include "platform/engine/application_diagnostics.h"
 #include "platform/engine/debug_logging.h"
@@ -25,11 +21,6 @@ int32_t g_diag_registered_memory_resources_initialized[1] = { 0 };
 FtFsFile *g_diag_debug_log_stream;
 
 /* Origine : 0x0045B620 PublishBuildInformation. */
-/*
- * Print the development-system banner and copyright notice through CRT printf.
- * Parameters: none.
- * Returns: zero.
- */
 int ft_diag_publish_build_information(void)
 {
     (void)printf("\nLisa 2 Development System, %s\n", g_diag_build_compilation_label);
@@ -38,11 +29,6 @@ int ft_diag_publish_build_information(void)
 }
 
 /* Origine : 0x0045B680 InitializeDebugLog. */
-/*
- * Enable logging and open its file in binary-write mode if file output is enabled.
- * Parameters: none.
- * Returns: one on success, zero if the requested file cannot be opened.
- */
 int ft_diag_initialize_debug_log(void)
 {
     g_diag_debug_log_switches.enabled = 1;
@@ -74,13 +60,6 @@ int ft_diag_shutdown_debug_log(void)
 }
 
 /* Origine : 0x0045B6F0 DebugLog. */
-/*
- * Format a diagnostic message and write/flush each enabled output.
- * Parameters:
- *   format: CRT format string; the expanded message must fit in 200 bytes.
- *   ...: arguments matching the format.
- * Returns: zero if logging is disabled or file opening fails; otherwise one.
- */
 int ft_diag_debug_log(const char *format, ...)
 {
     char message[200];

@@ -1,12 +1,6 @@
 /**
  * @file sound_runtime.c
- * @brief Système de son : démarrage, file des sons, voix et volume (0x004578D0-0x00457C37).
- */
-/*
- * Runtime sound system entry points and active voice helpers.
- *
- * Probable original compilation unit: 0x004578D0-0x00457C38
- * Compiler profile: MSVC 4.2 /O2
+ * @brief Système de son : démarrage, file des sons, voix et volume (0x004578D0-0x00457C38).
  */
 #include <stddef.h>
 

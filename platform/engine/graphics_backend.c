@@ -1,11 +1,6 @@
-/*
- * Dorsal graphique du moteur, sur ft_render (moteur logiciel présenté par une texture).
- *
- * Recomp (étape 6) : remplace le dorsal DirectDraw d'origine, 0x0045B7C0-0x0045C912. Les
- * enregistrements de surfaces (g_graphics_surface_records) restent ceux du jeu, qui les passe à
- * la copie et à la bascule ; la surface primaire et les tampons arrière partagent l'unique image de
- * ft_render. Les cases jamais appelées par le jeu (0x00, 0x10, 0x14 BltFast, 0x24, 0x28 Lock et
- * 0x2C Unlock) ne sont plus remplies.
+/**
+ * @file graphics_backend.c
+ * @brief Dorsal graphique du moteur, sur ft_render (remplace DirectDraw, 0x0045B7C0-0x0045C912).
  */
 #include "platform/engine/graphics_backend.h"
 #include "game/application/application_main_window.h"

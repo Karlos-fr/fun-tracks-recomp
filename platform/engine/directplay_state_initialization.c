@@ -1,4 +1,7 @@
-/* DirectPlay data storage; original ownership retained during code regrouping. */
+/**
+ * @file directplay_state_initialization.c
+ * @brief Joueurs actifs de la session réseau et instance de l'application.
+ */
 #include "platform/engine/directplay.h"
 #include "platform/engine/directplay_state_initialization.h"
 

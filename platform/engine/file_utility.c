@@ -1,7 +1,6 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00457550-0x004578C2 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/*
- * Lecture et écriture des fichiers du jeu, avec les codes de résultat de 1997 (1 : réussite ;
+/**
+ * @file file_utility.c
+ * @brief Lecture et écriture des fichiers du jeu, avec les codes de résultat de 1997 (1 : réussite ;
  * 2000 à 2070 : échec, aussi notés dans g_diag_last_diagnostic_line par certaines routines).
  *
  * Origine : FUN_WIN.EXE 0x00457550-0x004578C2. En 1997, enveloppes de la CRT de fichiers (fopen,

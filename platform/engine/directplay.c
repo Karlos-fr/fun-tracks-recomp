@@ -1,7 +1,6 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00459E70-0x0045AE7C inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/*
- * Session du jeu en réseau : listes de joueurs, envoi et réception de messages, et traduction des
+/**
+ * @file directplay.c
+ * @brief Session du jeu en réseau : listes de joueurs, envoi et réception de messages, et traduction des
  * résultats en codes du jeu (3000 à 3250, notés dans g_diag_last_diagnostic_line).
  *
  * Origine : FUN_WIN.EXE 0x00459E70-0x0045AE7C. DirectPlay est retiré (étape 5) : ses appels

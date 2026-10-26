@@ -1,13 +1,7 @@
 /**
  * @file race_loading.c
  * @brief Chargement d'une course : écran de chargement, mémoire, surface et données du circuit,
- * réglages du circuit choisi et voitures des participants (0x00418450-0x0041A0A0).
- */
-/*
- * Race loading screen, asset loading and level bundle setup routines.
- *
- * Reconstructed scope: 0x004185E0-0x00419A7F; original object boundary unproven
- * Compiler profile: MSVC 4.2 /O2 /G5
+ * réglages du circuit choisi et voitures des participants (0x004185E0-0x00419A7F).
  */
 #include "game/io/le_reader.h"
 #include "game/application/race_loading.h"
