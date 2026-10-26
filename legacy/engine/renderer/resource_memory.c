@@ -1402,12 +1402,12 @@ int32_t ft_render_store_renderer_resource_record(
             if (slot > 7 &&
                 slot < FT_RENDERER_RECORD_TABLE->capacity_08) {
                 target = (FtRendererResourceRecord *)
-                    ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
+                    (FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
                 if (target != 0) {
                     ft_render_release_resource_record_allocations_by_variant((FtResourceRecordReleaseState *)target);
                 }
-                ft_render_free_memory_if_nonzero(((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot]);
-                ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot] = 0;
+                ft_render_free_memory_if_nonzero((FT_RENDERER_RECORD_TABLE->entries_0c)[slot]);
+                (FT_RENDERER_RECORD_TABLE->entries_0c)[slot] = 0;
                 if (slot < FT_RENDERER_RECORD_TABLE->cursor_00) {
                     FT_RENDERER_RECORD_TABLE->cursor_00 = slot;
                 }
@@ -1424,7 +1424,7 @@ int32_t ft_render_store_renderer_resource_record(
             slot = FT_RENDERER_RECORD_TABLE->cursor_00;
             next_slot = slot + 1;
             if (next_slot < FT_RENDERER_RECORD_TABLE->capacity_08) {
-                scan = (FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c + next_slot;
+                scan = FT_RENDERER_RECORD_TABLE->entries_0c + next_slot;
                 while (*scan != 0) {
                     ++scan;
                     ++next_slot;
@@ -1440,18 +1440,18 @@ int32_t ft_render_store_renderer_resource_record(
         break;
     }
     target = (FtRendererResourceRecord *)
-        ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
+        (FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
     if (target != 0) {
         ft_render_release_resource_record_allocations_by_variant((FtResourceRecordReleaseState *)target);
     }
 
-    if (((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot] == 0) {
-        ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot] = ft_render_allocate_memory_if_nonzero(
+    if ((FT_RENDERER_RECORD_TABLE->entries_0c)[slot] == 0) {
+        (FT_RENDERER_RECORD_TABLE->entries_0c)[slot] = ft_render_allocate_memory_if_nonzero(
             sizeof(FtRendererResourceRecord));
     }
 
     target = (FtRendererResourceRecord *)
-        ((FtAddress32 *)FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
+        (FT_RENDERER_RECORD_TABLE->entries_0c)[slot];
     *target = *((const FtRendererResourceRecord *)source_address);
     ft_render_duplicate_string_allocation(
         (const char *)((const FtRendererResourceRecord *)source_address)->name_00,
@@ -1854,9 +1854,9 @@ int32_t ft_render_lookup_packed_angle_cosine(uint32_t packed_index)
 #define FT_RESOURCE_INDEX_CHAIN_STATE (&g_render_resource_index_chain)
 #define FT_RESOURCE_INDEX_CHAIN_CURSOR (*(int32_t *)&g_render_resource_index_chain.free_slot_hint)
 #define FT_RESOURCE_INDEX_CHAIN_CAPACITY g_render_resource_index_chain.capacity
-#define FT_RESOURCE_INDEX_CHAIN_ENTRIES ((uint32_t *)(*(uint32_t *)&g_render_resource_index_chain.entries))
+#define FT_RESOURCE_INDEX_CHAIN_ENTRIES (g_render_resource_index_chain.entries)
 #define FT_RESOURCE_RECORD_CAPACITY g_render_resource_record_table.capacity
-#define FT_RESOURCE_RECORD_ENTRIES ((uint32_t *)(*(uint32_t *)&g_render_resource_record_table.entries))
+#define FT_RESOURCE_RECORD_ENTRIES (g_render_resource_record_table.entries)
 
 /* Origine : 0x004608F0 InitializeRendererStateByOffset51FE98. */
 /* Start automatic chain slot selection at index one.
@@ -2121,7 +2121,7 @@ void ft_render_release_leading_unchained_resource_references(int32_t unused)
 /* ---- Resource records, renderer descriptors and their registry, 0x00460C80..0x00461B90. */
 
 #define FT_RECORD_STATE ((FtRendererPointerTableView *)&g_render_resource_record_table)
-#define FT_RECORD_ENTRIES ((uint32_t *)(*(uint32_t *)&g_render_resource_record_table.entries))
+#define FT_RECORD_ENTRIES (g_render_resource_record_table.entries)
 #define FT_RENDERER_STATE ((FtRendererResourceTableState *)&g_render_resource_next_slot)
 
 
@@ -2439,11 +2439,11 @@ int32_t ft_render_store_resource_record_by_name_or_index(
     if (source == 0) {
         if (index > 0 || FT_RECORD_STATE->capacity_08 > index) {
             record = (FtNamedResourceRecord *)
-                ((uint32_t *)FT_RECORD_STATE->entries_0c)[index];
+                (FT_RECORD_STATE->entries_0c)[index];
             ft_render_free_memory_if_nonzero((uint32_t)record->name_00);
             ft_render_free_memory_if_nonzero((uint32_t)record->serialized_block_21);
             record = (FtNamedResourceRecord *)
-                ((uint32_t *)FT_RECORD_STATE->entries_0c)[index];
+                (FT_RECORD_STATE->entries_0c)[index];
             ft_render_free_memory_if_nonzero((uint32_t)record);
             FT_RECORD_STATE->entries_0c = 0;
             if (FT_RECORD_STATE->cursor_00 > index) {
@@ -2473,7 +2473,7 @@ int32_t ft_render_store_resource_record_by_name_or_index(
             if (length != 0) {
                 scan = 0;
                 if (FT_RECORD_STATE->capacity_08 > 0) {
-                    slot = ((uint32_t *)FT_RECORD_STATE->entries_0c);
+                    slot = (FT_RECORD_STATE->entries_0c);
                     do {
                         record = (FtNamedResourceRecord *)
                             *slot;
@@ -2505,7 +2505,7 @@ int32_t ft_render_store_resource_record_by_name_or_index(
             index = FT_RECORD_STATE->cursor_00;
             next_index = index + 1;
             while (next_index < FT_RECORD_STATE->capacity_08
-                   && ((uint32_t *)FT_RECORD_STATE->entries_0c)[next_index] != 0) {
+                   && (FT_RECORD_STATE->entries_0c)[next_index] != 0) {
                 ++next_index;
             }
             FT_RECORD_STATE->cursor_00 = next_index;
@@ -2514,7 +2514,7 @@ int32_t ft_render_store_resource_record_by_name_or_index(
         return 0;
     }
 
-    slot = ((uint32_t *)FT_RECORD_STATE->entries_0c);
+    slot = (FT_RECORD_STATE->entries_0c);
     slot += index;
     record = (FtNamedResourceRecord *)*slot;
     if (record == 0) {
@@ -2527,7 +2527,7 @@ int32_t ft_render_store_resource_record_by_name_or_index(
     }
 
     record = (FtNamedResourceRecord *)
-        ((uint32_t *)FT_RECORD_STATE->entries_0c)[index];
+        (FT_RECORD_STATE->entries_0c)[index];
     *record = *source;
     ft_render_duplicate_string_allocation(
         record->name_00,
@@ -4438,11 +4438,11 @@ uint32_t ft_render_find_hash_table_value(
 
     if (slot < table->capacity) {
         while (slot < table->capacity) {
-            if (((const FtHashTableEntry *)(uint32_t)table->entries)[slot].hash == hash) {
+            if ((table->entries)[slot].hash == hash) {
                 *slot_out = slot;
-                return ((const FtHashTableEntry *)(uint32_t)table->entries)[slot].value;
+                return (table->entries)[slot].value;
             }
-            if (((const FtHashTableEntry *)(uint32_t)table->entries)[slot].value == 0) {
+            if ((table->entries)[slot].value == 0) {
                 return 0;
             }
             ++slot;
@@ -4451,11 +4451,11 @@ uint32_t ft_render_find_hash_table_value(
 
     slot = 0;
     for (;;) {
-        if (((const FtHashTableEntry *)(uint32_t)table->entries)[slot].hash == hash) {
+        if ((table->entries)[slot].hash == hash) {
             *slot_out = slot;
-            return ((const FtHashTableEntry *)(uint32_t)table->entries)[slot].value;
+            return (table->entries)[slot].value;
         }
-        if (((const FtHashTableEntry *)(uint32_t)table->entries)[slot].value == 0) {
+        if ((table->entries)[slot].value == 0) {
             return 0;
         }
         ++slot;
@@ -4484,7 +4484,7 @@ void ft_render_remove_hash_table_value_and_compact_cluster(
     int32_t slot;
 
     hole = -1;
-    entries = (FtHashTableEntry *)(uint32_t)table->entries;
+    entries = table->entries;
     mask = (int32_t)table->mask;
     slot = (int32_t)hash;
     slot &= mask;
@@ -4583,7 +4583,7 @@ void ft_render_insert_hash_table_entry(
 
     mask = table->mask;
     slot = hash & mask;
-    entries = (FtHashTableEntry *)table->entries;
+    entries = table->entries;
 
     if (entries[slot].value != 0) {
         do {
@@ -4615,10 +4615,10 @@ void ft_render_grow_hash_table_and_reinsert_entries(FtHashTableState *table)
     int32_t old_slot_count;
     int32_t index;
 
-    old_entries = (FtHashTableEntry *)table->entries;
+    old_entries = table->entries;
     old_slot_count = table->capacity;
     new_entries = (FtHashTableEntry *)malloc(old_slot_count * 16);
-    table->entries = (uint32_t)new_entries;
+    table->entries = new_entries;
     /* Two new entries per old slot. */
     for (index = 0; index < old_slot_count; ++index) {
         new_entries[2 * index].hash = 0;
@@ -4654,10 +4654,10 @@ void ft_render_shrink_hash_table_and_reinsert_entries(FtHashTableState *table)
     int32_t old_slot_count;
     int32_t index;
 
-    old_entries = (FtHashTableEntry *)table->entries;
+    old_entries = table->entries;
     old_slot_count = table->capacity;
     new_entries = (FtHashTableEntry *)malloc(((uint32_t)old_slot_count * 8) / 2);
-    table->entries = (uint32_t)new_entries;
+    table->entries = new_entries;
     for (index = 0; index < old_slot_count / 2; ++index) {
         new_entries[index].hash = 0;
         new_entries[index].value = 0;
@@ -4688,10 +4688,10 @@ void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *sta
 {
     int32_t index;
 
-    state->entries = ft_render_allocate_memory_if_nonzero(128u);
+    state->entries = (FtHashTableEntry *)ft_render_allocate_memory_if_nonzero(128u);
     for (index = 0; index < 16; ++index) {
-        ((FtHashTableEntry *)state->entries)[index].hash = 0;
-        ((FtHashTableEntry *)state->entries)[index].value = 0;
+        (state->entries)[index].hash = 0;
+        (state->entries)[index].value = 0;
     }
 
     state->mask = 15;

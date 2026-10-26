@@ -49,7 +49,7 @@ typedef struct FtRendererPointerTableView {
     int32_t cursor_00;
     uint32_t scan_hint;
     int32_t capacity_08;
-    FtAddress32 entries_0c;
+    FtAddress32 *entries_0c;
 } FtRendererPointerTableView;
 
 typedef struct FtRendererResourceRecord {
@@ -289,12 +289,12 @@ typedef struct FtHashTableEntry {
     uint32_t value;      /* +0x04 */
 } FtHashTableEntry;
 
-/* Sixteen-byte state; entries stores the original x86 array address. */
+/* État d'une table de hachage (16 octets en 32 bits). */
 typedef struct FtHashTableState {
     int32_t capacity;            /* +0x00: number of entry slots */
     int32_t count;               /* +0x04: occupied entry count */
-    uint32_t mask;       /* +0x08: wraps the probe slot */
-    uint32_t entries;    /* +0x0C: entry-array address */
+    uint32_t mask;               /* +0x08: wraps the probe slot */
+    FtHashTableEntry *entries;   /* +0x0C: entry array */
 } FtHashTableState;
 
 
@@ -369,7 +369,7 @@ typedef struct FtRendererResourceTableState {
     int32_t next_slot_00;
     int32_t scan_hint;
     int32_t capacity_08;
-    uint32_t entries_0c;
+    FtAddress32 *entries_0c;
 } FtRendererResourceTableState;
 /* Allocation and descriptor helpers retain their proven x86 address ABI. */
 extern void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor *descriptor);
