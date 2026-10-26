@@ -13,12 +13,8 @@
 #include <string.h>
 #include <io.h>
 
-#define FT_RIFF_ID ('R' | ('I' << 8) | ('F' << 16) | ('F' << 24))
-#define FT_WAVE_ID ('W' | ('A' << 8) | ('V' << 16) | ('E' << 24))
-#define FT_FMT_ID ('f' | ('m' << 8) | ('t' << 16) | (' ' << 24))
-#define FT_DATA_ID ('d' | ('a' << 8) | ('t' << 16) | ('a' << 24))
-#define FT_SMPL_ID ('s' | ('m' << 8) | ('p' << 16) | ('l' << 24))
-#define FT_FACT_ID ('f' | ('a' << 8) | ('c' << 16) | ('t' << 24))
+#include "game/audio/sound_file.h"
+#include "game/io/le_reader.h"
 
 
 
@@ -83,7 +79,8 @@ int32_t ft_audio_load_gf1_patch_sound_resource(
     int32_t allocation_index)
 {
     char expected_signature[12];
-    FtGf1PatchSampleHeader header;
+    uint8_t header_bytes[FT_SOUND_FILE_GF1_HEADER_SIZE];
+    FtSoundFileGf1 header;
     FtSoundSampleBuffer *sample;
     FILE *stream;
     int32_t data_byte_count;
@@ -94,11 +91,14 @@ int32_t ft_audio_load_gf1_patch_sound_resource(
         return 0;
     }
 
-    if (fread(&header,sizeof(header),1,stream) == 0) {
+    /* Recomp (étape 8.4) : en-tête lu en octets puis champ par champ (game/audio/sound_file.c). */
+    if (fread(header_bytes, sizeof(header_bytes), 1, stream) == 0) {
         (void)fclose(stream);
         return 0;
     }
-    if (strcmp(expected_signature,header.signature) != 0) {
+    ft_sound_file_read_gf1(header_bytes, &header);
+    /* « GF1PATCH110 » suivi d'un zéro (l'original comparait par strcmp). */
+    if (memcmp(expected_signature, header.signature, sizeof(expected_signature)) != 0) {
         (void)fclose(stream);
         return 0;
     }
@@ -157,7 +157,8 @@ int32_t ft_audio_load_xi_sound_resource(
     int32_t block_index,
     int32_t allocation_index)
 {
-    FtXiSampleHeader header;
+    uint8_t header_bytes[FT_SOUND_FILE_XI_HEADER_SIZE];
+    FtSoundFileXi header;
     FtSoundSampleBuffer *sample;
     FILE *stream;
     int32_t data_byte_count;
@@ -169,15 +170,16 @@ int32_t ft_audio_load_xi_sound_resource(
         return 0;
     }
 
-    if (fseek(stream, 298, 0) != 0) {
+    if (fseek(stream, FT_SOUND_FILE_XI_HEADER_OFFSET, 0) != 0) {
         (void)fclose(stream);
         return 0;
     }
 
-    if (fread(&header, sizeof(header), 1, stream) == 0) {
+    if (fread(header_bytes, sizeof(header_bytes), 1, stream) == 0) {
         (void)fclose(stream);
         return 0;
     }
+    ft_sound_file_read_xi(header_bytes, &header);
 
     data_byte_count = header.data_byte_count;
     sample = ft_audio_allocate_sound_sample_buffer((uint32_t)data_byte_count);
@@ -343,11 +345,16 @@ int32_t ft_audio_load_raw8_sound_resource(
 int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     int32_t bank_index, int32_t block_index, int32_t allocation_index)
 {
-    FtWaveChunkHeader chunk;
-    FtWaveRiffHeader riff;
-    FtWaveFormatChunk format;
-    FtWaveFactChunk fact;
-    FtWaveSamplerChunk sampler;
+    uint8_t riff_bytes[12];
+    uint8_t chunk_bytes[8];
+    uint8_t format_bytes[FT_SOUND_FILE_WAVE_FORMAT_SIZE];
+    uint8_t sampler_bytes[FT_SOUND_FILE_WAVE_SAMPLER_SIZE];
+    uint8_t fact_bytes[4];
+    uint32_t riff_id, wave_id, chunk_id;
+    int32_t riff_size, chunk_size;
+    uint32_t format_id, sampler_id;
+    FtSoundFileWaveFormat format;
+    FtSoundFileWaveLoop sampler;
     int32_t consumed;
     FtSoundSampleBuffer *sample;
     int32_t data_size;
@@ -360,55 +367,65 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     /* data_size is only assigned by the data chunk (no sample without it). */
     consumed = 0;
     sample = 0;
-    /* Original initializes only the low byte of this retained header. */
-    *(unsigned char *)&format.header.id = 0;
-    sampler.header.id = 0;
+    /* Recomp (étape 8.4) : blocs lus en octets puis champ par champ (game/audio/sound_file.c).
+     * L'original n'initialisait que l'octet bas de l'identifiant du bloc « fmt ». */
+    format_id = 0;
+    sampler_id = 0;
+    memset(&format, 0, sizeof(format));
+    memset(&sampler, 0, sizeof(sampler));
     stream = fopen(file_name, "rb");
     if (!stream) return 0;
-    if (fread(&riff, 1, 12, stream) != 12) {
+    if (fread(riff_bytes, 1, 12, stream) != 12) {
         fclose(stream);
         return 0;
     }
-    if (riff.riff_id != FT_RIFF_ID || riff.wave_id != FT_WAVE_ID) {
+    riff_id = ft_le_u32_at(riff_bytes, 0);
+    riff_size = (int32_t)ft_le_u32_at(riff_bytes, 4);
+    wave_id = ft_le_u32_at(riff_bytes, 8);
+    if (riff_id != FT_SOUND_FILE_RIFF_ID || wave_id != FT_SOUND_FILE_WAVE_ID) {
         goto invalid_riff;
     }
-    while (riff.riff_size - 4 > consumed) {
-        FT_WAVE_CLOSE_IF(fread(&chunk, 8, 1, stream) != 1);
+    while (riff_size - 4 > consumed) {
+        FT_WAVE_CLOSE_IF(fread(chunk_bytes, 8, 1, stream) != 1);
+        chunk_id = ft_le_u32_at(chunk_bytes, 0);
+        chunk_size = (int32_t)ft_le_u32_at(chunk_bytes, 4);
         consumed += 8;
-        switch ((int32_t)chunk.id) {
+        switch (chunk_id) {
         default:
-            FT_WAVE_CLOSE_IF(fseek(stream, chunk.size, 1));
+            FT_WAVE_CLOSE_IF(fseek(stream, chunk_size, 1));
             break;
-        case FT_FMT_ID:
-            format.header.id = chunk.id;
-            format.header.size = chunk.size;
-            FT_WAVE_CLOSE_IF(fread(&format.payload, 16, 1, stream) != 1);
-            FT_WAVE_CLOSE_IF(chunk.size > 16 && fseek(stream, chunk.size - 16, 1) != 0);
+        case FT_SOUND_FILE_FMT_ID:
+            format_id = chunk_id;
+            FT_WAVE_CLOSE_IF(fread(format_bytes, 16, 1, stream) != 1);
+            ft_sound_file_read_wave_format(format_bytes, &format);
+            FT_WAVE_CLOSE_IF(chunk_size > 16 && fseek(stream, chunk_size - 16, 1) != 0);
             break;
-        case FT_DATA_ID:
-            data_size = chunk.size;
+        case FT_SOUND_FILE_DATA_ID:
+            data_size = chunk_size;
             sample = ft_audio_allocate_sound_sample_buffer(data_size);
             /* Allocation failure has no fclose in the original. */
             if (!sample) return 0;
             FT_WAVE_FREE_CLOSE_IF(fread(sample->samples, 1, data_size, stream) !=
                                   (uint32_t)data_size);
             break;
-        case FT_SMPL_ID:
-            sampler.header.id = chunk.id;
-            sampler.header.size = chunk.size;
-            retained_size = chunk.size;
-            if (retained_size > 84) retained_size = 84;
-            FT_WAVE_CLOSE_IF(fread(&sampler.payload, retained_size, 1, stream) != 1);
-            FT_WAVE_CLOSE_IF(chunk.size > 84 && fseek(stream, chunk.size - 84, 1) != 0);
+        case FT_SOUND_FILE_SMPL_ID:
+            sampler_id = chunk_id;
+            retained_size = chunk_size;
+            if (retained_size > FT_SOUND_FILE_WAVE_SAMPLER_SIZE) retained_size = FT_SOUND_FILE_WAVE_SAMPLER_SIZE;
+            FT_WAVE_CLOSE_IF(fread(sampler_bytes, retained_size, 1, stream) != 1);
+            /* Un bloc court laisse à 0 les champs qu'il ne contient pas (l'original y gardait
+             * le contenu précédent de la pile). */
+            ft_sound_file_read_wave_loop(sampler_bytes, retained_size > 0 ? (size_t)retained_size : 0, &sampler);
+            FT_WAVE_CLOSE_IF(chunk_size > FT_SOUND_FILE_WAVE_SAMPLER_SIZE &&
+                             fseek(stream, chunk_size - FT_SOUND_FILE_WAVE_SAMPLER_SIZE, 1) != 0);
             break;
-        case FT_FACT_ID:
-            fact.header.id = chunk.id;
-            fact.header.size = chunk.size;
-            FT_WAVE_CLOSE_IF(fread(&fact.sample_count, 4, 1, stream) != 1);
-            FT_WAVE_CLOSE_IF(chunk.size > 4 && fseek(stream, chunk.size - 4, 1) != 0);
+        case FT_SOUND_FILE_FACT_ID:
+            /* Nombre d'échantillons, jamais utilisé. */
+            FT_WAVE_CLOSE_IF(fread(fact_bytes, 4, 1, stream) != 1);
+            FT_WAVE_CLOSE_IF(chunk_size > 4 && fseek(stream, chunk_size - 4, 1) != 0);
             break;
         }
-        consumed += chunk.size;
+        consumed += chunk_size;
         /* Signed remainder is intentional; negative odd values do not pad. */
         if (consumed % 2 == 1) {
             FT_WAVE_CLOSE_IF(fseek(stream, 1, 1));
@@ -417,27 +434,27 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     }
     if (fclose(stream)) return 0;
     if (!sample) return 0;
-    if (format.header.id != FT_FMT_ID) {
+    if (format_id != FT_SOUND_FILE_FMT_ID) {
         ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
-    if (format.payload.format_tag != 1) {
+    if (format.format_tag != 1) {
         ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
-    if (format.payload.channel_count != 1) {
+    if (format.channel_count != 1) {
         ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
-    sample->sample_rate = format.payload.sample_rate;
-    rounded_bits = ((short)format.payload.bits_per_sample + 7) & 248;
+    sample->sample_rate = format.sample_rate;
+    rounded_bits = ((short)format.bits_per_sample + 7) & 248;
     sample->bits_per_sample = rounded_bits;
     sample->sample_count = (data_size * 8) / rounded_bits;
-    if (sampler.header.id == FT_SMPL_ID && sampler.payload.loop_count != 0) {
+    if (sampler_id == FT_SOUND_FILE_SMPL_ID && sampler.loop_count != 0) {
         loop_start = &sample->loop_start;
-        *loop_start = sampler.payload.loop_start;
+        *loop_start = (int32_t)sampler.loop_start;
         loop_length = &sample->loop_length;
-        *loop_length = sampler.payload.loop_end - sampler.payload.loop_start;
+        *loop_length = (int32_t)(sampler.loop_end - sampler.loop_start);
     } else {
         loop_start = &sample->loop_start;
         loop_length = &sample->loop_length;
