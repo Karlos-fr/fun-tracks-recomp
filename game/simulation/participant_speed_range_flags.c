@@ -1,4 +1,8 @@
-/* Speed-rule storage; routines are in race_session.c. */
+/**
+ * @file participant_speed_range_flags.c
+ * @brief Règles de vitesse des circuits ; les routines sont dans
+ * update_participant_speed_range_flags.c.
+ */
 #include "game/application/race_session.h"
 #include "game/simulation/participant_speed_range_flags.h"
 

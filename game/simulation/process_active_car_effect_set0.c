@@ -1,7 +1,8 @@
-/* ft_sim_process_active_car_effect_set0 (0x0042BC80-0x0042E857). Original file: pool
- * 0x0047A058-0x0047A0EF; ft_sim_update_plot_object repeats 1/1024 (0x0047A0E8 here,
- * 0x0047A0F0 there). Its constant pool is emitted by this source alone; the
- * routines without constants after it stay with it (no evidence either way).
+/**
+ * @file process_active_car_effect_set0.c
+ * @brief Effets de la voiture active (jeu 0) et objets sprites (0x0042BC80-0x0042E857).
+ *
+ * Fichier d'origine : réserve 0x0047A058-0x0047A0EF ; ft_sim_update_plot_object répète 1/1024.
  */
 #include "game/simulation/process_active_car_effect_set0.h"
 #include "game/data/global_data_links.h"
@@ -18,10 +19,6 @@
 
 
 /* Origine : 0x0042BC80 ProcessActiveCarEffectSet0. */
-/* Parameters: none. Returns: nothing.
- * Repeated blocks and separate truncations follow the original ASM.
- * Les deux groupes sont traduits. Allocation/codegen et CU restent a prouver.
- */
 void ft_sim_process_active_car_effect_set0(void)
 {
     FtSimCar *car;
@@ -68,7 +65,7 @@ void ft_sim_process_active_car_effect_set0(void)
         current_state == 25 || previous_state == 25 ||
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC != 1)
         goto first_trace;
-        /* Particle block; reload car and surface after the preceding call. */
+        /* Bloc de particules : relit la voiture et la surface après l'appel précédent. */
         angle = car->heading_rad + 1.5707963267949;
         surface = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
         lateral_x = cos(angle) * (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 8);
@@ -99,7 +96,7 @@ void ft_sim_process_active_car_effect_set0(void)
         g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)&g_sim_car_surface_effect_frames;
         g_sim_dynamic_effect_request.sprite.lifetime = (int32_t)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
-        /* Particle block; reload car and surface after the preceding call. */
+        /* Bloc de particules : relit la voiture et la surface après l'appel précédent. */
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         angle = car->heading_rad - 1.5707963267949;
         surface = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
@@ -147,18 +144,17 @@ first_trace:
         offset_x = (int32_t)lateral_x;
         lateral_z = sin(angle) * (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 8);
         offset_z = (int32_t)lateral_z;
-        /* Original negates the extended product before conversion. */
+        /* L'original change le signe du produit avant la conversion. */
         negative_x = (int32_t)-lateral_x;
         negative_z = (int32_t)-lateral_z;
         angle = atan2(negative_z_copy, random_scale) + 1.5707963267949;
         vertical_delta = (int32_t)(sin(car->pitch_rad) * 20.0 + car->position_y) - car->rear_skid_end_y;
         surface = (unsigned char *)g_race_participant_base + g_app_active_race_participant_index * 76;
-        /* Keep the byte offset separate until the spatial-object call:
-         * the original descriptor stores address the named bounds block. */
         coordinate = g_sim_skid_mark_next_index * 196;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 0) = 8;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 4) = 4;
-        /* Both trig values are stored as double; the sine is taken only after the first cosine store, as in the ASM. */
+        /* Le cosinus et le sinus sont rangés en double ; le sinus n'est calculé qu'après le premier
+         * cosinus, comme dans l'original. */
         cosine_value = cos(angle);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 8) = (int32_t)((double)offset_x + (double)(*(int32_t *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 12) = 0;
@@ -298,7 +294,7 @@ first_audio:
         offset_x = (int32_t)lateral_x;
         lateral_z = sin(angle) * (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 8);
         offset_z = (int32_t)lateral_z;
-        /* Original negates the extended product before conversion. */
+        /* L'original change le signe du produit avant la conversion. */
         negative_x = (int32_t)-lateral_x;
         negative_z = (int32_t)-lateral_z;
         angle = atan2(car->rear_axle_z - (double)car->rear_skid_last_z, car->rear_axle_x - (double)car->rear_skid_last_x);
@@ -390,7 +386,7 @@ second_group:
         current_state == 25 || previous_state == 25 ||
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC != 1)
         goto second_trace;
-        /* Particle block; reload car and surface after the preceding call. */
+        /* Bloc de particules : relit la voiture et la surface après l'appel précédent. */
         angle = car->heading_rad + 1.5707963267949;
         surface = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
         lateral_x = cos(angle) * (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 8);
@@ -421,7 +417,7 @@ second_group:
         g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)&g_sim_car_surface_effect_frames;
         g_sim_dynamic_effect_request.sprite.lifetime = (int32_t)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
-        /* Particle block; reload car and surface after the preceding call. */
+        /* Bloc de particules : relit la voiture et la surface après l'appel précédent. */
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
         angle = car->heading_rad - 1.5707963267949;
         surface = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
@@ -469,7 +465,7 @@ second_trace:
         offset_x = (int32_t)lateral_x;
         lateral_z = sin(angle) * (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 8);
         offset_z = (int32_t)lateral_z;
-        /* Original negates the extended product before conversion. */
+        /* L'original change le signe du produit avant la conversion. */
         negative_x = (int32_t)-lateral_x;
         negative_z = (int32_t)-lateral_z;
         angle = atan2(negative_z_copy, random_scale) + 1.5707963267949;
@@ -478,7 +474,8 @@ second_trace:
         coordinate = g_sim_skid_mark_next_index * 196;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 0) = 8;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 4) = 4;
-        /* Both trig values are stored as double; the sine is taken only after the first cosine store, as in the ASM. */
+        /* Le cosinus et le sinus sont rangés en double ; le sinus n'est calculé qu'après le premier
+         * cosinus, comme dans l'original. */
         cosine_value = cos(angle);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 8) = (int32_t)((double)offset_x + (double)(*(int32_t *)((unsigned char *)(((unsigned char *)g_sim_car_mesh_point_table + FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 0) * 48)) + 4)) * cosine_value);
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 12) = 0;
@@ -600,7 +597,7 @@ second_trace:
         offset_x = (int32_t)lateral_x;
         lateral_z = sin(angle) * (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(surface, 8);
         offset_z = (int32_t)lateral_z;
-        /* Original negates the extended product before conversion. */
+        /* L'original change le signe du produit avant la conversion. */
         negative_x = (int32_t)-lateral_x;
         negative_z = (int32_t)-lateral_z;
         angle = atan2(car->front_axle_z - (double)car->front_skid_last_z, car->front_axle_x - (double)car->front_skid_last_x);
@@ -661,10 +658,6 @@ second_cleanup:
 }
 
 /* Origine : 0x0042E2E0 UpdateTransparentSpriteObject. */
-/* Update the type-1 sprite record and its spatial owner. Fixed-point damping
- * uses a 32-bit integer product before signed division by 1024.
- * Parameters: object_record is a 100-byte record; object_index selects its
- * 800-byte bounds and 32-byte owner slot. Returns: nothing. */
 void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record, int32_t object_index)
 {
     int32_t next_x;
@@ -713,8 +706,6 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
         ((FtTransparentSpriteAnimationFrame *)(uintptr_t)
             state->animation_frames)[state->animation_position / 1024]
             .value_0c << 8;
-    /* Existing aliases name the same original DWORDs. The native owner pointer
-     * and width alias preserve the quotient order and slot address encoding. */
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 =
         (state->size / 32) * (g_race_view_width_scale / 32);
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 =
@@ -743,8 +734,6 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
     }
 
     velocity_x = state->velocity_x;
-    /* This one DWORD read keeps X captured before the Y/Z sums. Without it,
-     * MSVC 4.2 folds the later X store into an in-place memory ADD. */
     next_x = (*(int32_t *)&state->position_x) + velocity_x;
     velocity_y = state->velocity_y;
     next_y = state->position_y + velocity_y;
@@ -753,13 +742,9 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
     state->position_y = next_y;
     velocity_z = state->velocity_z;
     state->position_z = work_value + velocity_z;
-    /* The coordinate snapshot is consumed; reuse it for the single damping
-     * coefficient load and then for the lifetime, as in the original. */
     work_value = state->horizontal_damping;
     state->velocity_x = (work_value * velocity_x) / 1024;
     state->velocity_y = state->vertical_acceleration + velocity_y;
-    /* Keep the next Z velocity separate from its store while the independent
-     * animation and width steps are captured, as in the original. */
     velocity_z = (velocity_z * work_value) / 1024;
     velocity_x = state->animation_step;
     velocity_y = state->size_step;
@@ -864,11 +849,8 @@ void ft_sim_update_transparent_sprite_object_alt(
     // W12 PHASE: integrate_motion BEGIN
     state->position_x_04 += state->velocity_x_10;
     state->position_y_08 += state->velocity_y_14;
-    /* Keep the original Z velocity live across the first float-to-int call. */
     velocity_z = state->velocity_z_18;
     state->position_z_0c += velocity_z;
-    /* Group the velocity/damping product before the fixed-point scale:
-     * MSVC 4.2 otherwise reverses the two x87 multiplications. */
     state->velocity_x_10 = (int32_t)(
         ((double)state->velocity_x_10 * state->horizontal_damping_1c) *
         0.0009765625);

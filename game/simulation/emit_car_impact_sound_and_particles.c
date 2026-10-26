@@ -1,10 +1,9 @@
-/*
- * ft_sim_emit_car_impact_sound_and_particles (0x004242B0): an original source file of its own.
- * Boundary with the previous file (update_car_planar_response): 0.5 at 0x00479C00 and
- * 0x00479BB8; 3.0 at 0x00479C28 and 0x00479BD8.
- * Boundary with the next file (update_car_race_state): 0.5 at 0x00479C00 and 0x00479C78;
- * 30.0 at 0x00479C08 and 0x00479C58; 1024.0 at 0x00479C18 and 0x00479CF0.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file emit_car_impact_sound_and_particles.c
+ * @brief Son et particules du choc entre deux voitures (0x004242B0).
+ *
+ * Fichier d'origine à part. Limites : 0,5 et 3,0 répétés avec update_car_planar_response
+ * (avant) ; 0,5, 30,0 et 1024,0 avec update_car_race_state (après).
  */
 #include "game/simulation/emit_car_impact_sound_and_particles.h"
 #include <math.h>
@@ -14,9 +13,6 @@
 #include "game/simulation/active_car_surface_effect.h"
 
 /* Origine : 0x004242B0 EmitCarImpactSoundAndParticles. */
-/* Emit one positional impact sound and six dynamic particle records.
- * Parameters: car_a and car_b select 18508-byte car and 464-byte motion records.
- * Returns: nothing. */
 void ft_sim_emit_car_impact_sound_and_particles(int32_t car_a, int32_t car_b)
 {
     int32_t volume;

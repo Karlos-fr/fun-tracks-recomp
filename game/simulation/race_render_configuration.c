@@ -1,4 +1,7 @@
-/* Race render configuration storage; ownership and definitions preserved. */
+/**
+ * @file race_render_configuration.c
+ * @brief Configuration de rendu de la course.
+ */
 #include "game/base_types.h"
 #include "game/simulation/race_render_configuration.h"
 

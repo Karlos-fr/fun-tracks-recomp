@@ -1,6 +1,8 @@
-/* ft_sim_process_active_car_effect_set2 (0x004338D0). Original file: pool
- * 0x0047A3C0-0x0047A3E7; ft_sim_process_active_car_effect_set3 repeats 1024 (0x0047A3C8
- * here, 0x0047A400 there).
+/**
+ * @file process_active_car_effect_set2.c
+ * @brief Effets de la voiture active, jeu 2 (0x004338D0).
+ *
+ * Fichier d'origine : réserve 0x0047A3C0-0x0047A3E7 ; ft_sim_process_active_car_effect_set3 répète 1024.
  */
 #include "game/simulation/process_active_car_effect_set2.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -11,9 +13,6 @@
 
 /* process active car effect set2 */
 
-/* Compute both offsets before the coordinate conversions. This real inline
- * boundary and the consumed distance restore the original x87 lifetimes in
- * MSVC 4.2; it is not a separately identified original routine. */
 static __inline void project_surface_effect_offset(
     FtSimCar *projection_car, double *offset_x, double *offset_z)
 {
@@ -30,13 +29,6 @@ static __inline void project_surface_effect_offset(
 }
 
 /* Origine : 0x004338D0 ProcessActiveCarEffectSet2. */
-/*
- * Emits four dynamic type-1 effects around the active car when its current
- * surface state is accepted by the classification table.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_process_active_car_effect_set2(void)
 {
     FtSimCar *car;
@@ -64,8 +56,6 @@ void ft_sim_process_active_car_effect_set2(void)
         return;
     }
 
-    /* Direct command-array writes keep the original absolute stores and
-     * their scheduling under MSVC 4.2. Keep all four emission blocks. */
     /* Effect 1: retain this repeated block in original order. */
     project_surface_effect_offset(car, &lateral_x, &lateral_z);
     g_sim_dynamic_effect_request.sprite.type = one_value;
@@ -77,8 +67,6 @@ void ft_sim_process_active_car_effect_set2(void)
     g_sim_dynamic_effect_request.sprite.velocity_y = -1024;
     g_sim_dynamic_effect_request.sprite.velocity_z = (int32_t)(((double)ft_math_draw_random_unit() * 2.0 -
         1.0) * 1024.0);
-    /* Natural field order keeps the first zero after the random FMUL in
-     * MSVC 4.2. The emitted stores retain the original 8/7/9/11/10 order. */
     g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
     g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
     g_sim_dynamic_effect_request.sprite.resource_index = 4;

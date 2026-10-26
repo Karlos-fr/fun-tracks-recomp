@@ -1,6 +1,8 @@
-/* ft_sim_process_active_car_effect_set1 (0x004333E0). Original file: pool
- * 0x0047A380-0x0047A3BF; ft_sim_process_active_car_effect_set2 repeats 1024 (0x0047A3A0
- * here, 0x0047A3C8 there).
+/**
+ * @file process_active_car_effect_set1.c
+ * @brief Effets de la voiture active, jeu 1 (0x004333E0).
+ *
+ * Fichier d'origine : réserve 0x0047A380-0x0047A3BF ; ft_sim_process_active_car_effect_set2 répète 1024.
  */
 #include "game/simulation/process_active_car_effect_set1.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -10,17 +12,8 @@
 #include "game/simulation/active_car_surface_effect.h"
 
 /* Origine : 0x004333E0 ProcessActiveCarEffectSet1. */
-/*
- * Emits two dynamic type-8 effects from one of four active-car effect slots.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_process_active_car_effect_set1(void)
 {
-    /* Keep the participant byte offset separate from the table offset.
-     * Together with direct command access, this preserves the EBP address
-     * chain in the emission loop under MSVC 4.2. */
     int participant_offset;
     int table_index;
     int emit_count;
@@ -155,7 +148,6 @@ emit_loop:
             4.0 - 2.0;
         random_z = (double)ft_math_draw_random_unit() *
             4.0 - 2.0;
-        /* Capture the byte offset before publishing the command type. */
         participant_offset = g_app_active_race_participant_index * sizeof(FtSimCar);
         g_sim_dynamic_effect_request.words[0] = 8;
         car = (FtSimCar *)((unsigned char *)g_car_state_base + participant_offset);

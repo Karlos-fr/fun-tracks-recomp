@@ -1,12 +1,10 @@
-/*
- * ft_sim_emit_active_car_particle_effects (0x00443760): an original source file of its own.
- * Boundary with the previous file (emit_active_car_sound_and_particle_burst): 1024.0 at
- * 0x0047AB40 and 0x0047AB10; 30.0 at 0x0047AB58 and 0x0047AB38; 4.0 at 0x0047AB70 and
- * 0x0047AB18.
- * Boundary with the next file (spawn_active_car_dynamic_effects): 1024.0 at 0x0047AB40
- * and 0x0047ABC8; 512.0 at 0x0047AB48 and 0x0047ABD0; 572.957795130822 at 0x0047AB68 and
- * 0x0047ABE0.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file emit_active_car_particle_effects.c
+ * @brief Particules de la voiture active (0x00443760).
+ *
+ * Fichier d'origine à part. Limites : 1024,0, 30,0 et 4,0 répétés avec
+ * emit_active_car_sound_and_particle_burst (avant) ; 1024,0, 512,0 et 572,957795130822 avec
+ * spawn_active_car_dynamic_effects (après).
  */
 #include "game/simulation/emit_active_car_particle_effects.h"
 #include "game/data/global_data_links.h"
@@ -24,9 +22,6 @@
  */
 
 /* Origine : 0x00443760 EmitActiveCarParticleEffects. */
-/* Emits commands from the active car's positions, angles and effect state.
- * Parameters: none. Returns: nothing. Command words5C/60 are left untouched.
- */
 void ft_sim_emit_active_car_particle_effects(void)
 {
     FtSimCar *car;
@@ -35,7 +30,6 @@ void ft_sim_emit_active_car_particle_effects(void)
     int32_t frame_offset;
     int32_t counter;
 
-    /* Count upward: MSVC reverses this loop and restores the original registers. */
     remaining = 0;
     do {
         car = FT_SIM_ACTIVE_CAR;
@@ -104,7 +98,7 @@ void ft_sim_emit_active_car_particle_effects(void)
         car = FT_SIM_ACTIVE_CAR;
         counter = car->turbo_frames;
         frame_offset = (int32_t)(fmod((double)counter,8.0) * 0.5) * 4;
-        /* Only the low byte selects the side; counter then carries style 2. */
+        /* Seul l'octet bas choisit le côté ; le compteur porte ensuite le style 2. */
         if ((unsigned char)counter & 8) {
             g_sim_dynamic_effect_request.sprite.type = 1;
             g_sim_dynamic_effect_request.sprite.position_x = (int32_t)(car->position_x * 1024.0);

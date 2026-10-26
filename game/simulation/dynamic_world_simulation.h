@@ -1,3 +1,8 @@
+/**
+ * @file dynamic_world_simulation.h
+ * @brief Monde dynamique : objets du monde (sprites, débris, éclairs, objets de
+ * collision...), effets des voitures, météo et animations.
+ */
 #ifndef FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #define FUNTRACKS_DYNAMIC_WORLD_SIMULATION_H
 #include "game/simulation/world_object_records.h"
@@ -23,10 +28,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** segment intersection views. */
 
 
-/* clockwise angle views. */
 
 /* Un des deux corps d'un contact voiture-objet : copié avant la réponse, recopié après. */
 #pragma pack(push, 4)
@@ -49,6 +52,7 @@ typedef struct FtCollisionContact {
 
 
 
+/** Signe d'un float : -1, 0 ou 1. */
 extern int32_t ft_sim_get_float_sign(float value);
 
 /* compute collision object orientation response views. */
@@ -344,6 +348,8 @@ enum FtSimDynamicWorldUpdateConstants {
 };
 
 
+/** Applique à chaque objet lié l'écart entre deux images
+ *  enregistrées (animation des maillages du circuit). */
 extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
 
@@ -586,42 +592,82 @@ extern double __cdecl fmod(double x, double y);
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS g_sim_level_object_transforms
 #define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_sim_level_pos_entries
 
+/** Réponse de choc entre deux objets de collision ; rend 1 si
+ *  une réponse est appliquée, 0 si les tests de signe la
+ *  refusent. */
 int32_t ft_sim_compute_collision_object_contact_response(
     FtCollisionContact *object_a,
     FtCollisionContact *object_b);
+/** Croise deux contours (listes cycliques de points), range
+ *  le point de contact moyen et l'orientation de la paire
+ *  la plus écartée ; rend 1 si une orientation est produite. */
 int ft_sim_compute_collision_object_orientation_response(
     FtPoint2f *first_points,
     int first_count,
     FtPoint2f *second_points,
     int second_count);
+/** Avance les objets de collision : contacts avec les voitures, mouvement, mise à
+ *  jour de leurs objets spatiaux et effets du genre 4. */
 void ft_sim_update_collision_object(void);
+/** Fait rebondir une vitesse sur une normale (paire de triplets de doubles). */
 void ft_sim_adjust_collision_vector_pair(void *vector_pair);
+/** Règle le volume des sons des objets du monde selon leur distance aux
+ *  points de la piste ou à la voiture observée. */
 void ft_sim_update_world_object_sound_voices(void);
+/** Avance les émetteurs d'objets dynamiques et crée leurs objets. */
 void ft_sim_update_dynamic_object_emitters(void);
+/** Avance les émetteurs d'effets de la piste et crée leurs objets. */
 void ft_sim_update_track_effect_emitters(void);
+/** Effets de la voiture active, sauf pendant une remise en piste
+ *  (chute, accident, noyade). */
 void ft_sim_process_active_car_effects_if_unblocked(void);
+/** Effets de la voiture active, jeu 0 (particules selon la surface). */
 void ft_sim_process_active_car_effect_set0(void);
+/** Avance un objet sprite (genre 1) et son objet spatial ; amortissement
+ *  en virgule fixe (division par 1024). */
 void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record, int32_t object_index);
+/** Avance un objet sprite de la variante alternative et son objet
+ *  spatial. */
 void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index);
+/** Avance un objet maillé en virgule fixe, publie l'angle de son maillage et le retire
+ *  en fin de vie. */
 void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index);
+/** Avance un maillage de quatre faces : mouvement et orientation en virgule fixe. */
 void ft_sim_update_super_plot_object(
     FtSuperPlotMoveState *state,
     int32_t object_index);
+/** Avance un objet dynamique du genre 3. */
 void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_record, int32_t object_index);
+/** Avance un débris projeté (flammes et fumée). */
 void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t object_index);
+/** Avance un éclair et passe son maillage au rendu. */
 void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_t index);
+/** Avance tous les objets dynamiques du monde selon leur genre. */
 void ft_sim_update_dynamic_world_objects(void);
+/** Avance un objet dynamique du genre 7. */
 void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_record, int32_t object_index);
+/** Gerbe d'eau : prépare le maillage au premier passage, déplace
+ *  son objet spatial, avance ses deux images et le retire en
+ *  fin de vie. */
 void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
     int32_t object_index);
+/** Avance un objet dynamique du genre 10. */
 void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *object_record, int32_t object_index);
+/** Avance l'objet spatial temporaire d'une voiture. */
 void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t slot);
+/** Émet les particules de météo au dernier point de contact retenu de la
+ *  voiture active. */
 void ft_sim_spawn_weather_dynamic_objects(void);
+/** Effets de la voiture active, jeu 1 : deux effets du genre 8 depuis un
+ *  de ses quatre emplacements d'effet. */
 void ft_sim_process_active_car_effect_set1(void);
+/** Effets de la voiture active, jeu 2 : quatre effets du genre 1 autour de la
+ *  voiture quand sa surface le permet. */
 void ft_sim_process_active_car_effect_set2(void);
+/** Effets de la voiture active, jeu 3. */
 void ft_sim_process_active_car_effect_set3(void);
 /** Ajoute un objet dynamique (copie de record) : les sprites et plots loin des voitures observées sont
  * ignorés ; table pleine, il remplace l'objet de plus faible priorité s'il est moins prioritaire.
@@ -637,9 +683,15 @@ int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record);
  * Returns: nothing.
  */
 void ft_sim_update_weather_object(void);
+/** Avance la météo (pluie, neige, orage) de la course. */
 void ft_sim_update_weather_system(void);
+/** Lit la courbe en escalier g_app_quantized_curve_lookup (value × 200 en indice,
+ *  résultat × 0,005). */
 double ft_sim_evaluate_quantized_curve(double value);
+/** Change les translations de chaque séquence d'animation en
+ *  écarts cycliques (la dernière image revient à la première). */
 void ft_sim_build_cyclic_animation_translation_deltas(void);
+/** Avance les objets animés du circuit d'une image. */
 void ft_sim_update_animated_object(void);
 
 #endif

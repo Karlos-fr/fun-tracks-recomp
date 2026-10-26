@@ -1,10 +1,10 @@
-/*
- * ft_sim_emit_active_car_sound_and_particle_burst (0x00443440): an original source file of its own.
- * Boundary with the previous file (update_active_car_sound_and_particle_effects): 2.0 at
- * 0x0047AB20 and 0x0047AAC8; 20.0 at 0x0047AB28 and 0x0047AAE0.
- * Boundary with the next file (emit_active_car_particle_effects): 1024.0 at 0x0047AB10
- * and 0x0047AB40; 4.0 at 0x0047AB18 and 0x0047AB70; 2.0 at 0x0047AB20 and 0x0047AB78.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file emit_active_car_sound_and_particle_burst.c
+ * @brief Son et gerbe de particules de la voiture active (0x00443440).
+ *
+ * Fichier d'origine à part. Limites : 2,0 et 20,0 répétés avec
+ * update_active_car_sound_and_particle_effects (avant) ; 1024,0, 4,0 et 2,0 avec
+ * emit_active_car_particle_effects (après).
  */
 #include "game/simulation/emit_active_car_sound_and_particle_burst.h"
 #include <math.h>

@@ -1,12 +1,10 @@
-/*
- * ft_sim_integrate_active_car_dynamics (0x00442790): an original source file of its own.
- * Boundary with the previous file (update_active_car_simulation): 1.5707963267949 at
- * 0x0047AA38 and 0x0047A9F8; 4.7123889803847 at 0x0047AA40 and 0x0047AA00; 2.0 at
- * 0x0047AA48 and 0x0047AA08.
- * Boundary with the next file (update_active_car_sound_and_particle_effects): 0.4 at
- * 0x0047AA30 and 0x0047AAB8; 2.0 at 0x0047AA48 and 0x0047AAC8; 0.01 at 0x0047AA78 and
- * 0x0047AB00.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file integrate_active_car_dynamics.c
+ * @brief Commandes appliquées au mouvement de la voiture active (0x00442790).
+ *
+ * Fichier d'origine à part. Limites : 1,5707963267949, 4,7123889803847 et 2,0 répétés
+ * avec update_active_car_simulation (avant) ; 0,4, 2,0 et 0,01 avec
+ * update_active_car_sound_and_particle_effects (après).
  */
 #include "game/simulation/integrate_active_car_dynamics.h"
 #include <math.h>
@@ -30,10 +28,6 @@
  */
 
 /* Origine : 0x00442790 IntegrateActiveCarDynamics. */
-/* Integrates the command into active-car motion and response fields.
- * Parameters: command_value: signed control; mode_flag: caller's control mode.
- * Returns: nothing.
- */
 void ft_sim_integrate_active_car_dynamics(int32_t command_value, int32_t mode_flag)
 {
     /* Local declaration order preserves measured MSVC 4.2 codegen. */
@@ -112,7 +106,6 @@ void ft_sim_integrate_active_car_dynamics(int32_t command_value, int32_t mode_fl
         work_value = ((double)car->engine_torque_bonus +
             (double)(car->engine_overrev_bonus + scratch_words[converted_index]) + car->catch_up_bonus) *
             1000.0;
-        /* Keep the sum scaling before the final command product on x87. */
         work_value = work_value * ((double)adjusted_command * 0.01);
     }
     if (adjusted_command > 50) FT_SIM_ACTIVE_CAR->is_full_throttle = 1;

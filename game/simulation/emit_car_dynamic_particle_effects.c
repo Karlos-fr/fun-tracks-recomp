@@ -1,17 +1,10 @@
-/*
- * ft_sim_emit_car_dynamic_particle_effects, ft_sim_update_active_car_drive_response, ft_sim_update_car_direction_state:
- * one original source file (0x004449B0, 0x00444D40, 0x00444F40).
- * Boundary with the previous file (spawn_active_car_dynamic_effects): 1024.0 at
- * 0x0047ABE8 and 0x0047ABC8; 512.0 at 0x0047ABF0 and 0x0047ABD0; 572.957795130822 at
- * 0x0047AC10 and 0x0047ABE0.
- * Boundary with the next file (update_active_car_sound_response): 10.0 at 0x0047ABF8 and
- * 0x0047ACA8; 0.01 at 0x0047AC30 and 0x0047ACB8.
- * No duplicated constant between ft_sim_emit_car_dynamic_particle_effects,
- * ft_sim_update_active_car_drive_response and ft_sim_update_car_direction_state: kept together. 0.01 is
- * stored for ft_sim_update_active_car_drive_response (0x0047AC30) and ft_sim_update_active_car_sound_response
- * (0x0047ACB8), so a boundary lies between them; whether ft_sim_update_car_direction_state
- * belongs before or after it is not decided by the constants (kept here).
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file emit_car_dynamic_particle_effects.c
+ * @brief Particules des voitures, direction de la voiture active et sens de marche
+ * (0x004449B0, 0x00444D40, 0x00444F40), un seul fichier d'origine.
+ *
+ * Limites : 1024,0, 512,0 et 572,957795130822 répétés avec spawn_active_car_dynamic_effects
+ * (avant) ; 10,0 et 0,01 avec update_active_car_sound_response (après).
  */
 #include "game/simulation/emit_car_dynamic_particle_effects.h"
 #include <math.h>
@@ -136,9 +129,6 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
 
 
 /* Origine : 0x00444D40 UpdateActiveCarDriveResponse. */
-/* Update filtered input and the active car motion response.
- * Parameter: signed control input. Returns: nothing.
- * Preserve separate index/base reads and the original floating operation order. */
 void ft_sim_update_active_car_drive_response(int32_t control_value)
 {
     /* Separate input/output lifetimes allow the original three double slots. */
@@ -159,13 +149,12 @@ void ft_sim_update_active_car_drive_response(int32_t control_value)
             control) * 4.0 -
             car->steering_angle_deg) * 0.1;
 
-    /* This initialization point preserves the split immediate stores of 0.3. */
     ratio = 0.3;
     participant = &FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_PARTICIPANTS[FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX];
     parameter_index = participant->vehicle_model;
     divisor = (double)FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_STEP_COUNTS[parameter_index];
 
-    /* The integer input is consumed; reuse it for the captured control mode. */
+    /* La commande entière ne sert plus : elle garde le mode de conduite. */
     control_value = participant->driver_kind;
     if (control_value != 1) {
         car_offset = FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE;
@@ -191,8 +180,6 @@ void ft_sim_update_active_car_drive_response(int32_t control_value)
         ((FtSimCar *)(((uint8_t *)g_car_state_base) + car_offset))->grip) *
         (control * 0.01) * ratio;
     if (output == 0.0) {
-        /* This existing coefficient has its own original 0.5 address; the
-         * header declaration order preserves the divisor-first x87 product. */
         divisor *= 0.5;
     }
 
@@ -224,7 +211,6 @@ void ft_sim_update_car_direction_state(int32_t car_index)
         table_index = 199;
     }
 
-    /* Keep the table B load before the comparison with table A. */
     threshold_b = ((const short *)FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_B)[table_index];
     if (FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_A[table_index] <= threshold_b &&
             ((FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_slip_angle_rad >

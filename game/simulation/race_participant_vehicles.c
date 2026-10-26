@@ -1,4 +1,7 @@
-/* Existing vehicle tables; routine bodies belong to race_loading.c. */
+/**
+ * @file race_participant_vehicles.c
+ * @brief Tables des voitures des participants ; les routines sont dans race_loading.c.
+ */
 #include "game/application/race_loading.h"
 #include "game/simulation/race_participant_vehicles.h"
 

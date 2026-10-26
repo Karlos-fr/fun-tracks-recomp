@@ -1,8 +1,11 @@
-/* ft_sim_process_active_car_effect_set3, ft_sim_update_dynamic_world_objects and
- * ft_sim_insert_dynamic_world_object (0x00433F90-0x00434571). Original file: pool
- * 0x0047A3E8-0x0047A447, no value repeated between the three. The file ends
- * before 0x00434580 (race_session). The declarations of all the former dynamic
- * world simulation files stay in dynamic_world_simulation.h.
+/**
+ * @file dynamic_world_simulation.c
+ * @brief Monde dynamique : effets de la voiture active (jeu 3), avance et insertion des objets
+ * dynamiques (0x00433F90-0x00434571).
+ *
+ * Fichier d'origine : réserve 0x0047A3E8-0x0047A447, sans valeur répétée entre les trois routines ;
+ * il finit avant 0x00434580. dynamic_world_simulation.h garde les déclarations de tous les anciens
+ * fichiers du monde dynamique.
  */
 #include "game/simulation/dynamic_world_simulation.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -20,8 +23,6 @@
 /* Origine : 0x00433F90 ProcessActiveCarEffectSet3. */
 void ft_sim_process_active_car_effect_set3(void)
 {
-    /* Named-owner stores keep the command PUSH after fields 0x48/0x4C,
-     * matching the original MSVC 4.2 schedule. */
     FtSimCar *car;
     FtSimSpriteParticle *command;
     int32_t surface_state;
@@ -73,7 +74,6 @@ void ft_sim_process_active_car_effect_set3(void)
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->vertical_acceleration = 0;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->size = (int32_t)(((double)ft_math_draw_random_unit() *
         FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE + FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE) * 1024.0);
-    /* Literal keeps the stack value loaded before the proven 0x0047A428 constant. */
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->size_step = (int32_t)(((double)ft_math_draw_random_unit() *
         2.0 + scaled_magnitude *
         0.125) * 1024.0);
@@ -226,7 +226,7 @@ int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record)
                 goto observed_gate_done;
             }
         }
-        /* Keep the ordered test: an unordered distance requires the flag. */
+        /* Test ordonné : une distance non ordonnée (NaN) demande le drapeau. */
         if (FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_VALUE >= 120.0 ||
             FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_FLAG == 1)
             selection = 1;
@@ -250,9 +250,9 @@ int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record)
             ++index;
         } while (cursor < FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECTS + FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT);
         if (index >= FT_DYNAMIC_WORLD_OBJECT_INSERT_DYNAMIC_WORLD_OBJECT_COUNT) {
-            /* Table full: replace the first slot of lowest priority, if the
-             * new record ranks above it. chosen_slot is only set when a slot
-             * ranks below 100 (the original never initializes it). */
+            /* Table pleine : remplace le premier emplacement de plus faible priorité, si le nouvel objet le
+             * dépasse. chosen_slot n'est posé que pour une priorité inférieure à 100 (l'original ne
+             * l'initialise jamais). */
             index = record->type;
             record_priority = FT_DYNAMIC_WORLD_OBJECT_INSERT_TYPE_PRIORITY[index];
             selection = 100;

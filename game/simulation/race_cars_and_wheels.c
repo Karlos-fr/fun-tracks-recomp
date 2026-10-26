@@ -1,4 +1,10 @@
-/* Race cars and wheels setup (0x0041D180). Original file proven by its constant pool 0x00479890-0x0047994F: its 0.0 (0x004798A0) and 1.0 (0x00479908) repeat those of the preceding files. */
+/**
+ * @file race_cars_and_wheels.c
+ * @brief Préparation des voitures et des roues de la course (0x0041D180).
+ *
+ * Fichier d'origine établi par sa réserve de constantes : 0x00479890-0x0047994F ;
+ * ses 0,0 et 1,0 répètent ceux des fichiers précédents.
+ */
 #include "game/simulation/race_cars_and_wheels.h"
 #include "game/data/global_data_links.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -50,11 +56,6 @@
 #define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR(((uint8_t *)g_race_track_segments) + 4))
 
 /* Origine : 0x0041D180 InitializeRaceCarsAndWheels. */
-/*
- * Allocates race records, normalizes eleven vehicle models, binds their wheels
- * and builds participant wheel meshes, positions, physics records and bounds.
- * Parameters: none. Returns: nothing.
- */
 void ft_sim_initialize_race_cars_and_wheels(void)
 {
     int32_t *mesh_cursor;
@@ -424,7 +425,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR->nearby_border_origin_x = 0.0;
             FT_CAR->nearby_border_origin_z = 0.0;
             FT_CAR->wrong_way_frames = 0;
-            /* B8 and C0 retain the allocation's previous values in the original. */
+            /* B8 et C0 gardent les valeurs précédentes de l'allocation, comme dans l'original. */
             FT_CAR->body_roll_tenth_deg = (FT_CAR->roll_rad * FT_DEGREES_PER_RADIAN + FT_CAR->body_roll_tilt_deg) * FT_TEN;
             FT_CAR->body_pitch_tenth_deg = (FT_CAR->pitch_rad * FT_DEGREES_PER_RADIAN + FT_CAR->body_pitch_tilt_deg) * FT_TEN;
             FT_CAR->catch_up_bonus = 1.0;
