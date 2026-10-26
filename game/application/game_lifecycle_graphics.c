@@ -1,10 +1,12 @@
-/* Run the game lifecycle and initialize graphics and fonts
- * (0x004171B0-0x0041826F). Original file of ft_app_run_game_frame: its constant pool
- * 0x004797C8-0x004797FF (1, 1800, 0, -1, 0.036, 0.45, 0.5) is emitted by this
- * source alone. The routines without constants after ft_app_run_game_frame stay here:
- * nothing proves where the file ends before ft_app_update_insert_cd_loading_screen
- * (0x00418270), whose pool repeats 0.45 and 0.5 and thus belongs to another
- * file.
+/**
+ * @file game_lifecycle_graphics.c
+ * @brief Cycle de vie du jeu et initialisation des graphismes et des polices
+ * (0x004171B0-0x0041826F), avec les tables de données de la course.
+ *
+ * Fichier d'origine de ft_app_run_game_frame : sa réserve de constantes 0x004797C8-0x004797FF
+ * (1, 1800, 0, -1, 0,036, 0,45, 0,5) n'est émise que par lui. Les routines sans constante qui
+ * suivent restent ici : rien ne dit où le fichier finit avant
+ * ft_app_update_insert_cd_loading_screen (0x00418270), dont la réserve répète 0,45 et 0,5.
  */
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/race_presentation.h"
@@ -31,26 +33,23 @@
 #include "platform/engine/debug_logging.h"
 #include "platform/engine/directplay_session_shutdown.h"
 
-/* Zero padding of the fixed-size text tables. */
+/* Remplissage de zéros des tables de textes. */
 #define FT_Z1 "\0"
 #define FT_Z2 FT_Z1 FT_Z1
 #define FT_Z4 FT_Z2 FT_Z2
 #define FT_Z8 FT_Z4 FT_Z4
 #define FT_Z16 FT_Z8 FT_Z8
 
-/* Car (18508 bytes) and race participant (76 bytes) records by index and
- * byte offset, and the per-font horizontal alignment (1600-byte stride). */
+/* Voitures (18 508 octets) et participants (76 octets) par indice et décalage, et alignement
+ * horizontal de chaque police (pas de 1 600 octets). */
 #define FT_BYTE_PTR(value) ((unsigned char *)(uintptr_t)(value))
 #define FT_CAR_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*18508L+(offset)))
 #define FT_CAR_DOUBLE(index,offset) (*(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*18508L+(offset)))
 #define FT_PARTICIPANT_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_race_participant_base))+(index)*76L+(offset)))
 #define FT_FONT_ALIGNMENT(index) (*(int32_t *)(void *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4))+(index)*1600L))
 
-/* Initialized data of this file, 0x00494958-0x004949CF in the original: the
- * game version, then the game-wide state the other files declare extern
- * (explicitly zero-initialized, hence in .data rather than COMMON). Scalars
- * only: MSVC 4.2 would align an array of 8 bytes or more on 8, and several of
- * these start at 4 mod 8. */
+/* Données initialisées de ce fichier. 0x00494958-0x004949CF : version du jeu, puis l'état
+ * commun du jeu, mis à zéro explicitement (donc en .data et non en COMMON). */
 /* Origine : 0x00493CD0 g_FtObservedInitializedBlock_00493CD0. */
 /** Maillage de l'éclair passé par ft_sim_update_lightning_object au rendu : 17 sommets et 22 faces. */
 char g_sim_lightning_mesh[2032] =
@@ -1106,7 +1105,6 @@ uint32_t g_app_active_car_particle_resource_grid[36] = {
     256u, 256u, 192u, 192u, 256u, 256u
 };
 /* Origine : 0x004980F8 g_FtFlyingPartsSmokeFrames. */
-// Flying-parts smoke animation frame table recovered byte-for-byte from the original PE.
 unsigned char g_app_flying_parts_smoke_frames[400] = {
     0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 64, 0, 0, 0,
     64, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 64, 0, 0, 0,
@@ -1135,7 +1133,6 @@ unsigned char g_app_flying_parts_smoke_frames[400] = {
     192, 0, 0, 0, 192, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
 };
 /* Origine : 0x00498288 g_FtFlyingPartsFlameFrames. */
-// Flying-parts flame animation frame table recovered byte-for-byte from the original PE.
 unsigned char g_app_flying_parts_flame_frames[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 64, 0, 0, 0,
     64, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 64, 0, 0, 0,
@@ -1413,8 +1410,7 @@ int32_t ft_app_run_game_frame(void)
                 g_race_revealed_result_rows = 0;
                 g_race_result_row_count = index;
             }
-            /* The frontend result is dead here; reusing its home also retains
-             * the original memory-first comparison in the averaging loop. */
+            /* frontend_result sert ici de compteur de voitures. */
             frontend_result = 0;
             if (g_sim_active_car_count > frontend_result) {
                 do {
@@ -1667,13 +1663,6 @@ int ft_app_shutdown_game_lifecycle(void)
 }
 
 /* Origine : 0x00417DF0 InitializeGameCore. */
-/*
- * Initializes the startup file probe, memory arena allocations, graphics lookup
- * table, software render targets, system graphics, joystick and CD audio.
- *
- * Parameters: none.
- * Returns: one on completion.
- */
 int ft_app_initialize_game_core(void)
 {
     FtSpriteDescriptor sprite;
@@ -1694,7 +1683,7 @@ int ft_app_initialize_game_core(void)
     g_frame_buffer = ft_platform_allocate_from_memory_arena(g_race_memory_arena, 489600);
     g_frame_buffer += 800;
 
-    /* Preserve the original address calculation instead of folding it. */
+    /* Table alignée sur 64 Kio dans sa réserve. */
     lookup_address = (uint8_t *)(((uintptr_t)g_app_lookup_alignment_anchor + 65536u) & ~(uintptr_t)0xFFFFu);
     g_race_color_lookup_table = lookup_address;
     column = 0;
@@ -1742,8 +1731,7 @@ int ft_app_initialize_game_core(void)
     (*(int *)&g_frame_width) = 320;
     g_frame_height = 200;
     ft_render_configure_software_render_target(g_frame_buffer, 320, 320, 200, 8);
-    /* Default render target descriptor: the 16-byte record at 0x00497B98,
-       last entry of the observed block starting at 0x00497958. */
+    /* Rectangle par défaut (0x00497B98). */
     g_race_render_target_descriptor = &g_race_default_render_target_descriptor;
 
     ft_diag_initialize_debug_log();

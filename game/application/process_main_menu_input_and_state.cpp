@@ -46,11 +46,10 @@ extern "C" {
 
 #include "game/data/absolute_symbols.h"
 
-/* Menu banks 0x0047EAE0-0x004920EF: this object's initialized data. It lies
- * between the code literals of reset_menu_input_and_selection_state
- * (0x0047EA54-0x0047EADF) and update_and_render_main_menu's (0x004920F0),
- * the objects linked before and after this one, and only this object's
- * code (ft_app_initialize_track_label_record_banks, 0x00404A40) references it. */
+/* Pages des menus 0x0047EAE0-0x004920EF : données initialisées de ce fichier. Elles se placent
+ * entre les constantes de reset_menu_input_and_selection_state (0x0047EA54-0x0047EADF) et
+ * celles de update_and_render_main_menu (0x004920F0), les fichiers liés juste avant et juste
+ * après, et seul le code de ce fichier (0x00404A40) les emploie. */
 /* Origine : 0x0047EAE0 g_FtMenuTextElements_0047EAE0. */
 FtMenuTextElement g_menu_en_confirmation_yes_captions[2] = {
     { 0, -36, 15, 16, 16, 128, "YES", -20, 15, 1 },
@@ -984,9 +983,8 @@ FtMenuObjectRecord g_menu_en_main = { ft_app_update_and_render_main_menu, ft_app
 /* Origine : 0x00481868 g_FtDefaultMenuObject. */
 FtMenuObjectRecord g_menu_language_page = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_language_items, 0 };
 
-/* Bank 0 menu object pointer table, 128 entries. ft_app_move_renderer_selection
- * (0x00411580) indexes it with transition targets beyond entry 25, so the
- * whole table is one object (separate tails were padded apart by MSVC). */
+/* Table des pages de la langue 0, 128 entrées. ft_app_move_renderer_selection (0x00411580)
+ * la lit avec des cibles de transition au-delà de l'entrée 25 : la table est d'un seul tenant. */
 /* Origine : 0x00481880 g_FtMenuObjectBankStorage0. */
 FtMenuObjectRecord *g_menu_en_screens[128] = {
     &g_menu_en_multiplayer,
@@ -1030,7 +1028,7 @@ FtMenuObjectRecord *g_menu_en_screens[128] = {
     0, 0, 0, 0, 0, 0, 0
 };
 
-/* Bank 1: 0x00481A80-0x004849E8. */
+/* Langue 1 : 0x00481A80-0x004849E8. */
 /* Origine : 0x00481A80 g_FtMenuTextElements_00481A80. */
 FtMenuTextElement g_menu_de_confirmation_yes_captions[2] = {
     { 0, -36, 15, 16, 16, 128, "JA", -20, 15, 1 },
@@ -1937,9 +1935,8 @@ FtMenuObjectRecord g_menu_de_pages[24] = {
     { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_de_main_items, 0 }
 };
 
-/* Bank 1 menu object pointer table, 128 entries. ft_app_move_renderer_selection
- * (0x00411580) indexes it with transition targets beyond entry 25, so the
- * whole table is one object (separate tails were padded apart by MSVC). */
+/* Table des pages de la langue 1, 128 entrées. ft_app_move_renderer_selection (0x00411580)
+ * la lit avec des cibles de transition au-delà de l'entrée 25 : la table est d'un seul tenant. */
 /* Origine : 0x004847E8 g_FtMenuObjectBankStorage1. */
 FtMenuObjectRecord *g_menu_de_screens[128] = {
     &g_menu_de_pages[20],
@@ -1983,7 +1980,7 @@ FtMenuObjectRecord *g_menu_de_screens[128] = {
     0, 0, 0, 0, 0, 0, 0
 };
 
-/* Bank 2: 0x004849E8-0x00487950. */
+/* Langue 2 : 0x004849E8-0x00487950. */
 /* Origine : 0x004849E8 g_FtMenuTextElements_004849E8. */
 FtMenuTextElement g_menu_it_confirmation_yes_captions[2] = {
     { 0, -36, 15, 16, 16, 128, "SI", -20, 15, 1 },
@@ -2890,9 +2887,8 @@ FtMenuObjectRecord g_menu_it_pages[24] = {
     { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_it_main_items, 0 }
 };
 
-/* Bank 2 menu object pointer table, 128 entries. ft_app_move_renderer_selection
- * (0x00411580) indexes it with transition targets beyond entry 25, so the
- * whole table is one object (separate tails were padded apart by MSVC). */
+/* Table des pages de la langue 2, 128 entrées. ft_app_move_renderer_selection (0x00411580)
+ * la lit avec des cibles de transition au-delà de l'entrée 25 : la table est d'un seul tenant. */
 /* Origine : 0x00487750 g_FtMenuObjectBankStorage2. */
 FtMenuObjectRecord *g_menu_it_screens[128] = {
     &g_menu_it_pages[20],
@@ -2936,7 +2932,7 @@ FtMenuObjectRecord *g_menu_it_screens[128] = {
     0, 0, 0, 0, 0, 0, 0
 };
 
-/* Bank 3: 0x00487950-0x0048A8B8. */
+/* Langue 3 : 0x00487950-0x0048A8B8. */
 /* Origine : 0x00487950 g_FtMenuTextElements_00487950. */
 FtMenuTextElement g_menu_es_confirmation_yes_captions[2] = {
     { 0, -36, 15, 16, 16, 128, "SI", -20, 15, 1 },
@@ -3843,9 +3839,8 @@ FtMenuObjectRecord g_menu_es_pages[24] = {
     { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_es_main_items, 0 }
 };
 
-/* Bank 3 menu object pointer table, 128 entries. ft_app_move_renderer_selection
- * (0x00411580) indexes it with transition targets beyond entry 25, so the
- * whole table is one object (separate tails were padded apart by MSVC). */
+/* Table des pages de la langue 3, 128 entrées. ft_app_move_renderer_selection (0x00411580)
+ * la lit avec des cibles de transition au-delà de l'entrée 25 : la table est d'un seul tenant. */
 /* Origine : 0x0048A6B8 g_FtMenuObjectBankStorage3. */
 FtMenuObjectRecord *g_menu_es_screens[128] = {
     &g_menu_es_pages[20],
@@ -3889,7 +3884,7 @@ FtMenuObjectRecord *g_menu_es_screens[128] = {
     0, 0, 0, 0, 0, 0, 0
 };
 
-/* Bank 4: 0x0048A8B8-0x0048D820. */
+/* Langue 4 : 0x0048A8B8-0x0048D820. */
 /* Origine : 0x0048A8B8 g_FtMenuTextElements_0048A8B8. */
 FtMenuTextElement g_menu_sv_confirmation_yes_captions[2] = {
     { 0, -36, 15, 16, 16, 128, "JA", -20, 15, 1 },
@@ -4796,9 +4791,8 @@ FtMenuObjectRecord g_menu_sv_pages[24] = {
     { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_sv_main_items, 0 }
 };
 
-/* Bank 4 menu object pointer table, 128 entries. ft_app_move_renderer_selection
- * (0x00411580) indexes it with transition targets beyond entry 25, so the
- * whole table is one object (separate tails were padded apart by MSVC). */
+/* Table des pages de la langue 4, 128 entrées. ft_app_move_renderer_selection (0x00411580)
+ * la lit avec des cibles de transition au-delà de l'entrée 25 : la table est d'un seul tenant. */
 /* Origine : 0x0048D620 g_FtMenuObjectBankStorage4. */
 FtMenuObjectRecord *g_menu_sv_screens[128] = {
     &g_menu_sv_pages[20],
@@ -4842,7 +4836,7 @@ FtMenuObjectRecord *g_menu_sv_screens[128] = {
     0, 0, 0, 0, 0, 0, 0
 };
 
-/* Bank 5: 0x0048D820-0x00490788. */
+/* Langue 5 : 0x0048D820-0x00490788. */
 /* Origine : 0x0048D820 g_FtMenuTextElements_0048D820. */
 FtMenuTextElement g_menu_fr_confirmation_yes_captions[2] = {
     { 0, -36, 15, 16, 16, 128, "OUI", -20, 15, 1 },
@@ -6339,9 +6333,8 @@ FtMenuTransition g_render_default_transitions[25] = {
 
 
 
-/* Uninitialized menu/input storage (this object's .bss). Their object of
- * origin is not proven: the original interleaves them with other objects'
- * uninitialized data. */
+/* Données non initialisées du menu ; leur fichier d'origine n'est pas établi (l'original les
+ * mêle aux données non initialisées d'autres fichiers). */
 /** Pages de la langue courante, copiées depuis g_menu_language_pages au changement de langue. */
 /* Origine : 0x004BE768 g_FtObservedDataBlock_00404A40_004BE768. */
 FtMenuObjectRecord *g_menu_pages[FT_MENU_PAGE_COUNT];
@@ -6389,11 +6382,8 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     int32_t page_index;
     unsigned char initialized_groups;
 
-    /* Inside each initialised group the field assignments are written in
-     * the order that reproduces the measured MSVC 4.2 store schedule and
-     * constant registers (search on the routine distance, 2026-10-19);
-     * the natural field order compiles to different registers there. */
-    /* Track-label bank 0. */
+    /* Dans chaque groupe, les champs sont écrits dans l'ordre de l'original. */
+    /* Libellés des circuits, langue 0. */
     initialized_groups = g_menu_en_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
         g_menu_en_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
@@ -6837,7 +6827,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
         g_menu_en_best_times_track_captions[15].font_index = 2;
     }
 
-    /* Track-label bank 1. */
+    /* Libellés des circuits, langue 1. */
     initialized_groups = g_menu_de_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
         g_menu_de_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
@@ -7281,11 +7271,10 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
         g_menu_de_best_times_track_captions[15].font_index = 2;
     }
 
-    /* Track-label bank 2. */
+    /* Libellés des circuits, langue 2. */
     initialized_groups = g_menu_it_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
         g_menu_it_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
-        /* Store order measured against the original /G5 scheduling of this group. */
         g_menu_it_track_moosejaw_falls_captions[0].text = g_menu_track_display_names[7];
         g_menu_it_track_moosejaw_falls_captions[1].image_width = 16;
         g_menu_it_track_moosejaw_falls_captions[0].y = -37;
@@ -7722,7 +7711,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
         g_menu_it_best_times_track_captions[15].font_index = 2;
     }
 
-    /* Track-label bank 3. */
+    /* Libellés des circuits, langue 3. */
     initialized_groups = g_menu_es_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
         g_menu_es_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
@@ -8162,7 +8151,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
         g_menu_es_best_times_track_captions[15].font_index = 2;
     }
 
-    /* Track-label bank 4. */
+    /* Libellés des circuits, langue 4. */
     initialized_groups = g_menu_sv_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
         g_menu_sv_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
@@ -8609,7 +8598,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
         g_menu_sv_best_times_track_captions[15].font_index = 2;
     }
 
-    /* Track-label bank 5. */
+    /* Libellés des circuits, langue 5. */
     initialized_groups = g_menu_fr_track_label_loaded_groups;
     if ((initialized_groups & 1) == 0) {
         g_menu_fr_track_label_loaded_groups = (unsigned char)(initialized_groups | 1);
@@ -9188,48 +9177,19 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
 #undef FT_RENDERER_DEFAULT_TRANSITIONS_ADDRESS
 #undef FT_SYSTEM_FONT_HANDLES_ADDRESS
 
-/*
- * Advance the active render sequence and submit its software-render state.
- * Compiler profile: MSVC 4.2 /O2 /G5.
- */
 #include "game/data/absolute_symbols.h"
 
-/*
- * Processes runtime input for the main menu and related menu states.
- *
- * Probable original compilation unit: 0x004095F0-0x00409ED0
- * Compiler profile: MSVC 4.2 /O2
- */
-void *memcpy(void *, const void *, unsigned int);
-void *memset(void *, int, unsigned int);
-
-/* This declaration order restores the menu-gate loads and the secondary-list
- * owner reload under MSVC 4.2 /O2 /G5; all neighboring bodies stay unchanged. */
 
 
 
 
 
- /* 00403D10 */
 
 
 #define g_menu_needs_redraw (*(int *)&g_menu_needs_redraw)
 #define g_menu_available_car_count (*(int *)&g_menu_available_car_count)
 #define g_menu_is_track_picture_refresh_requested (*(int *)&g_menu_is_track_picture_refresh_requested)
 /* Origine : 0x004095F0 ProcessMainMenuInputAndState. */
-/*
- *
- * Two byte-sized inputs are observed in the original ABI. `input_code` is used
- * when matching entries in the current menu/list records. `command` is the
- * navigation/action byte (notably 0xFA, 0xFD, 0x06 and 0x03).
- *
- * Names are functional reconstruction names derived from local usage and existing ledgers.
- *
- * Parameters:
- *   input_code: byte matched against menu entry keys.
- *   command: signed navigation or action command byte.
- * Returns: 0x441 when input was consumed by the menu state, otherwise 0.
- */
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command)
 {
     int j;
@@ -9393,8 +9353,8 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             if (width < g_settings_menu.player_cars[1]) g_settings_menu.player_cars[1] = width;
 
             if (g_menu_is_first_frontend_entry != 0) {
-                /* Reset the frontend decoder time (double) and frame counter,
-                 * then clear the 320x200 8-bit framebuffer (16000 DWORDs). */
+                /* Remet à zéro le temps et l'image de la séquence d'accueil, puis efface l'image
+                 * 320x200 en 8 bits (16 000 mots). */
                 g_menu_intro_frame_time = 0.0;
                 g_menu_intro_frame_index = 0;
                 g_menu_voice_timer = 0.01;
