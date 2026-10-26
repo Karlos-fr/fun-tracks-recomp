@@ -56,16 +56,17 @@ typedef struct FtTrackRoadNode {
 
 typedef char FtTrackRoadNodeSizeCheck[(sizeof(FtTrackRoadNode) == 75) ? 1 : -1];
 
-/** Élément d'une liste de nœuds, vu comme son octet de genre (vidage ailists.txt). */
-typedef char *FtAiEnvironmentEntry;
+/** Élément d'une liste de nœuds : un FtTrackRoadNode ou un repère d'un octet, distingués par leur
+ *  premier octet (FtTrackNodeKind). */
+typedef unsigned char *FtTrackNodeEntry;
 
 /**
  * Liste de nœuds d'un segment (tableau de pointeurs terminé par 0, dans
  * g_track_node_pointer_pool) : nœud du sens normal, nœud du sens inverse, nœuds de partage.
  */
 typedef struct FtTrackSegmentNodes {
-    FtAddress32 forward_node; /**< +0x00, FtTrackRoadNode ou repère (FT_TRACK_NODE_MARKER). */
-    FtAddress32 reverse_node; /**< +0x04, 0 si le segment n'a qu'un sens. */
+    FtTrackNodeEntry forward_node; /**< +0x00, FtTrackRoadNode ou repère (FT_TRACK_NODE_MARKER). */
+    FtTrackNodeEntry reverse_node; /**< +0x04, 0 si le segment n'a qu'un sens. */
 } FtTrackSegmentNodes;
 
 #pragma pack(push, 4)
@@ -102,17 +103,17 @@ typedef char FtTrackOpponentStateSizeCheck[(sizeof(FtTrackOpponentState) == 0x7C
 
 /** Balayage du maillage du segment en cours (ft_track_find_mesh_edge_center). */
 typedef struct FtTrackMeshScan {
-    FtAddress32 vertices;            /**< +0x00, sommets du maillage (x, y, z). */
-    FtAddress32 mesh;                /**< +0x04, maillage : nombre de sommets, nombre de faces. */
-    FtAddress32 retained_cursor;     /**< +0x08, écriture dans g_track_retained_triangle_indices. */
-    FtAddress32 placement_position;  /**< +0x0C, position (x, y, z) du placement de l'objet. */
+    const int32_t *vertices;         /**< +0x00, sommets du maillage (x, y, z). */
+    const int32_t *mesh;             /**< +0x04, maillage : nombre de sommets, nombre de faces. */
+    int *retained_cursor;            /**< +0x08, écriture dans g_track_retained_triangle_indices. */
+    const int32_t *placement_position; /**< +0x0C, position (x, y, z) du placement de l'objet. */
     int32_t edge_center_z;              /**< +0x10, copie de edge_center_z du dernier segment, jamais relue. */
 } FtTrackMeshScan;
 
 /** Fichier .TRI chargé et centre du bord du segment balayé. */
 typedef struct FtTrackTriangleScan {
-    FtAddress32 row_table;           /**< +0x00, une ligne de 500 octets par placement. */
-    FtAddress32 file_buffer;         /**< +0x04, contenu du fichier .TRI. */
+    uint8_t **row_table;             /**< +0x00, une ligne de 500 octets par placement. */
+    uint8_t *file_buffer;            /**< +0x04, contenu du fichier .TRI. */
     int32_t edge_center_x;              /**< +0x08, moyenne en x des sommets de bord retenus. */
     int32_t edge_vertex_count;          /**< +0x0C, sommets de bord retenus (au plus 50). */
     int32_t edge_center_z;              /**< +0x10, moyenne en z. */
@@ -124,7 +125,7 @@ typedef struct FtTrackNodeSearch {
     short side;                      /**< +0x02, côté trouvé (0 sens normal, 1 inverse). */
     short placement;                 /**< +0x04, placement de l'objet de piste de ce côté. */
     short unused_6;                  /**< +0x06 */
-    FtAddress32 segment_node_lists;  /**< +0x08, copie de g_track_segment_node_lists. */
+    FtTrackNodeEntry **segment_node_lists; /**< +0x08, copie de g_track_segment_node_lists. */
 } FtTrackNodeSearch;
 
 #pragma pack(push, 4)
@@ -152,18 +153,20 @@ extern int32_t g_sim_active_car_count;
 extern int32_t g_sim_track_segment_count;
 extern FtSimRaceParticipant *g_race_participant_base;
 /** États de conduite des adversaires (FtTrackOpponentState[g_sim_active_car_count]). */
-extern FtAddress32 g_track_opponent_states;
+extern FtTrackOpponentState *g_track_opponent_states;
 /** Pool des nœuds de route (1 500 x FtTrackRoadNode). */
-extern FtAddress32 g_track_road_node_pool;
-/** Liste de nœuds de chaque segment (g_sim_track_segment_count pointeurs vers FtTrackSegmentNodes). */
-extern FtAddress32 g_track_segment_node_lists;
+extern FtTrackRoadNode *g_track_road_node_pool;
+/** Liste de nœuds de chaque segment (g_sim_track_segment_count listes dans g_track_node_pointer_pool,
+ *  commençant par FtTrackSegmentNodes). */
+extern FtTrackNodeEntry **g_track_segment_node_lists;
 /** Pool des repères d'un octet (50). */
-extern FtAddress32 g_track_marker_pool;
+extern unsigned char *g_track_marker_pool;
 /** Pool des pointeurs des listes de nœuds (3 000). */
-extern FtAddress32 g_track_node_pointer_pool;
+extern FtTrackNodeEntry *g_track_node_pointer_pool;
 extern FtTrackNodeSearch g_track_node_search;
-extern FtAddress32 g_track_road_node_cursor;
-extern FtAddress32 g_track_mesh_faces;
+extern FtTrackRoadNode *g_track_road_node_cursor;
+/** Faces du maillage balayé : 11 mots chacune (genre dans le mot haut du premier, trois sommets...). */
+extern const int32_t *g_track_mesh_faces;
 extern uint8_t *g_level_mesh_data;
 extern FtSimPlacementTable *g_sim_level_placements;
 extern char g_track_region_name[12];
@@ -183,10 +186,10 @@ extern FtTrackMeshScan g_track_mesh_scan;
 extern FtTrackTriangleScan g_track_triangle_scan;
 extern int32_t g_track_triangle_file_size;
 extern int32_t g_track_last_segment_edge_center_x;
-extern FtAddress32 g_track_marker_cursor;
+extern unsigned char *g_track_marker_cursor;
 extern int g_track_retained_triangle_indices[50];
 extern int g_track_selected_vertex_indices[50];
-extern FtAddress32 g_track_edge_vertex_cursor;
+extern int *g_track_edge_vertex_cursor;
 extern volatile int32_t g_track_retained_triangle_count;
 extern int32_t g_app_selected_track_index;
 extern int32_t g_race_memory_arena;

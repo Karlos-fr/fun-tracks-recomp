@@ -31,23 +31,23 @@ FtTrackTriangleScan g_track_triangle_scan;
 
 /** Écriture dans g_track_selected_vertex_indices. */
 /* Origine : 0x005C2D10 g_FtObservedAbsoluteData_005C2D10. */
-FtAddress32 g_track_edge_vertex_cursor;
+int *g_track_edge_vertex_cursor;
 
 /* Origine : 0x005C2D20 g_FtTrackSelectedVertexIndices. */
 int g_track_selected_vertex_indices[50];
 
 /* Origine : 0x005C2DE8 g_FtWorkAllocationByOffset5C2DE8. */
-FtAddress32 g_track_opponent_states;
+FtTrackOpponentState *g_track_opponent_states;
 
 /* Origine : 0x005C2DEC g_FtWorkAllocationByOffset5C2DEC. */
-FtAddress32 g_track_road_node_pool;
+FtTrackRoadNode *g_track_road_node_pool;
 
 /** Faces de route retenues dans le maillage balayé (au plus 50). */
 /* Origine : 0x005C2DF0 g_FtObservedAbsoluteData_005C2DF0. */
 volatile int32_t g_track_retained_triangle_count;
 
 /* Origine : 0x005C2DF4 g_FtWorkAllocationByOffset5C2DF4. */
-FtAddress32 g_track_segment_node_lists;
+FtTrackNodeEntry **g_track_segment_node_lists;
 
 /** Taille lue du fichier .TRI : 500 octets par placement, plus 4. */
 /* Origine : 0x005C2DF8 g_FtObservedAbsoluteData_005C2DF8. */
@@ -63,24 +63,24 @@ char g_track_triangle_file_name[256];
 
 /** Prochain repère libre dans g_track_marker_pool. */
 /* Origine : 0x005C2F10 g_FtObservedAbsoluteData_005C2F10. */
-FtAddress32 g_track_marker_cursor;
+unsigned char *g_track_marker_cursor;
 
 /* Origine : 0x005C2F14 g_FtWorkAllocationByOffset5C2F14. */
-FtAddress32 g_track_marker_pool;
+unsigned char *g_track_marker_pool;
 
 /* Origine : 0x005C2F18 g_FtWorkAllocationByOffset5C2F18. */
-FtAddress32 g_track_node_pointer_pool;
+FtTrackNodeEntry *g_track_node_pointer_pool;
 
 /* Origine : 0x005C2F20 g_FtObservedAbsoluteData_005C2F20. */
 FtTrackNodeSearch g_track_node_search;
 
 /** Prochain nœud libre dans g_track_road_node_pool. */
 /* Origine : 0x005C2F30 g_FtObservedAbsoluteData_005C2F30. */
-FtAddress32 g_track_road_node_cursor;
+FtTrackRoadNode *g_track_road_node_cursor;
 
 /** Faces du maillage balayé (11 mots chacune : genre, trois sommets...). */
 /* Origine : 0x005C2F34 g_FtObservedAbsoluteData_005C2F34. */
-FtAddress32 g_track_mesh_faces;
+const int32_t *g_track_mesh_faces;
 extern FtSimCar *g_car_state_base;
 extern double g_sim_vehicle_tuning_table[];
 
@@ -106,28 +106,27 @@ typedef struct FtTrackTriangleRow {
 /** Segments de piste du circuit (mot +0x20 du bloc g_track_region_name). */
 static FtSimTrackSegment *track_segments(void)
 {
-    return (FtSimTrackSegment *)(uintptr_t)g_race_track_segments;
+    return g_race_track_segments;
 }
 
 static FtSimPlacementTable *level_placements(void)
 {
-    return (FtSimPlacementTable *)(uintptr_t)g_sim_level_placements;
+    return g_sim_level_placements;
 }
 
 static FtTrackRoadNode *current_road_node(void)
 {
-    return (FtTrackRoadNode *)(uintptr_t)g_track_road_node_cursor;
+    return g_track_road_node_cursor;
 }
 
-static FtAddress32 *node_pointer_pool(void)
+static FtTrackNodeEntry *node_pointer_pool(void)
 {
-    return (FtAddress32 *)(uintptr_t)g_track_node_pointer_pool;
+    return g_track_node_pointer_pool;
 }
 
 static const FtTrackTriangleRow *triangle_row(int32_t placement_index)
 {
-    return (const FtTrackTriangleRow *)(uintptr_t)
-        ((FtAddress32 *)(uintptr_t)g_track_triangle_scan.row_table)[placement_index];
+    return (const FtTrackTriangleRow *)g_track_triangle_scan.row_table[placement_index];
 }
 
 /** Choisit le maillage du placement à balayer puis cherche le centre de son bord. */
@@ -135,19 +134,19 @@ static void scan_placement_mesh(int32_t placement_index)
 {
     FtSimPlacement *placement = &level_placements()->records[placement_index];
 
-    g_track_mesh_scan.placement_position = (FtAddress32)(uintptr_t)&placement->x;
-    g_track_mesh_scan.mesh = g_level_mesh_data + placement->mesh_index * 4;
-    g_track_mesh_scan.vertices = g_track_mesh_scan.mesh + 8;
-    g_track_mesh_faces = g_track_mesh_scan.mesh +
-        *(int32_t *)(uintptr_t)g_track_mesh_scan.mesh * 12 + 8;
+    g_track_mesh_scan.placement_position = &placement->x;
+    /* Maillage : nombre de sommets, nombre de faces, sommets (x, y, z), puis faces. */
+    g_track_mesh_scan.mesh = (const int32_t *)g_level_mesh_data + placement->mesh_index;
+    g_track_mesh_scan.vertices = g_track_mesh_scan.mesh + 2;
+    g_track_mesh_faces = g_track_mesh_scan.mesh + 2 + g_track_mesh_scan.mesh[0] * 3;
     ft_track_find_mesh_edge_center();
 }
 
 /** Remplit le nœud courant avec les deux bords donnés par la ligne .TRI du placement. */
 static void fill_road_node(FtTrackRoadNode *node, const FtTrackTriangleRow *row)
 {
-    const int32_t *vertices = (const int32_t *)(uintptr_t)g_track_mesh_scan.vertices;
-    const int32_t *position = (const int32_t *)(uintptr_t)g_track_mesh_scan.placement_position;
+    const int32_t *vertices = g_track_mesh_scan.vertices;
+    const int32_t *position = g_track_mesh_scan.placement_position;
     int32_t vertex_a = row->edge_a_vertex;
     int32_t vertex_b = row->edge_b_vertex;
 
@@ -203,9 +202,8 @@ static void compute_road_node_directions(FtTrackRoadNode *current, const FtTrack
 /** Nœud trouvé par la dernière ft_track_find_next_road_node. */
 static const FtTrackRoadNode *found_road_node(void)
 {
-    FtAddress32 *lists = (FtAddress32 *)(uintptr_t)g_track_segment_node_lists;
-    return (const FtTrackRoadNode *)(uintptr_t)
-        ((FtAddress32 *)(uintptr_t)lists[g_track_node_search.segment])[g_track_node_search.side];
+    return (const FtTrackRoadNode *)
+        g_track_segment_node_lists[g_track_node_search.segment][g_track_node_search.side];
 }
 
 /* Origine : 0x00414D80 LoadTrackTriangleData. */
@@ -228,7 +226,7 @@ int32_t ft_track_load_opponent_track_data(void)
     int32_t saved_x, saved_y, saved_z;
     const FtTrackTriangleRow *row;
     FtTrackRoadNode *node;
-    FtAddress32 *lists;
+    FtTrackNodeEntry **lists;
     FtTrackRoadNode *current;
 
     g_track_geometry_table_by_track[5] = 0;
@@ -241,9 +239,9 @@ int32_t ft_track_load_opponent_track_data(void)
     g_track_geometry_table_by_track[3] = 6;
 
     g_track_opponent_states =
-        (FtAddress32)(uintptr_t)calloc((uint32_t)g_sim_active_car_count, sizeof(FtTrackOpponentState));
-    states = (FtTrackOpponentState *)(uintptr_t)g_track_opponent_states;
-    participants = (FtSimRaceParticipant *)(uintptr_t)g_race_participant_base;
+        (FtTrackOpponentState *)calloc((uint32_t)g_sim_active_car_count, sizeof(FtTrackOpponentState));
+    states = g_track_opponent_states;
+    participants = g_race_participant_base;
 
     /* La voiture 0 (joueur) n'a pas d'état de conduite. */
     while (g_sim_active_car_count > car_index) {
@@ -278,15 +276,15 @@ int32_t ft_track_load_opponent_track_data(void)
         ++car_index;
     }
 
-    converted_seed = (int32_t)((FtSimCar *)(uintptr_t)g_car_state_base)->position_x;
+    converted_seed = (int32_t)g_car_state_base->position_x;
     srand((short)converted_seed);
 
-    g_track_road_node_pool = (FtAddress32)(uintptr_t)calloc(1500, sizeof(FtTrackRoadNode));
-    g_track_marker_pool = (FtAddress32)(uintptr_t)calloc(50, 1);
-    g_track_node_pointer_pool = (FtAddress32)(uintptr_t)calloc(3000, 4);
+    g_track_road_node_pool = (FtTrackRoadNode *)calloc(1500, sizeof(FtTrackRoadNode));
+    g_track_marker_pool = (unsigned char *)calloc(50, 1);
+    g_track_node_pointer_pool = (FtTrackNodeEntry *)calloc(3000, sizeof(FtTrackNodeEntry));
     g_track_segment_node_lists =
-        (FtAddress32)(uintptr_t)calloc((uint32_t)g_sim_track_segment_count, 4);
-    lists = (FtAddress32 *)(uintptr_t)g_track_segment_node_lists;
+        (FtTrackNodeEntry **)calloc((uint32_t)g_sim_track_segment_count, sizeof(FtTrackNodeEntry *));
+    lists = g_track_segment_node_lists;
 
     pointer_count = 0;
     g_track_marker_cursor = g_track_marker_pool;
@@ -301,19 +299,19 @@ int32_t ft_track_load_opponent_track_data(void)
     sprintf(g_track_triangle_file_name, "LEVELS\\%s%s.TRI",
         g_track_directory_prefix, g_track_region_name);
     g_track_triangle_file_size = level_placements()->count * FT_TRACK_TRIANGLE_ROW_SIZE + 4;
-    g_track_triangle_scan.file_buffer = (FtAddress32)(uintptr_t)malloc(g_track_triangle_file_size);
+    g_track_triangle_scan.file_buffer = (uint8_t *)malloc(g_track_triangle_file_size);
     g_track_triangle_scan.row_table =
-        (FtAddress32)(uintptr_t)malloc(level_placements()->count * 4);
+        (uint8_t **)malloc(level_placements()->count * sizeof(uint8_t *));
     for (placement_index = 0, row_offset = 0; level_placements()->count > placement_index;
          ++placement_index, row_offset += FT_TRACK_TRIANGLE_ROW_SIZE) {
-        ((FtAddress32 *)(uintptr_t)g_track_triangle_scan.row_table)[placement_index] =
+        g_track_triangle_scan.row_table[placement_index] =
             g_track_triangle_scan.file_buffer + row_offset + 4;
     }
     ft_file_read_exact_file_slice_at_offset(g_track_triangle_file_name,
-        (void *)(uintptr_t)g_track_triangle_scan.file_buffer, g_track_triangle_file_size, 0);
+        g_track_triangle_scan.file_buffer, g_track_triangle_file_size, 0);
 
     for (direction_index = 0; g_sim_track_segment_count > direction_index; ++direction_index) {
-        lists[direction_index] = g_track_node_pointer_pool + pointer_count * 4;
+        lists[direction_index] = g_track_node_pointer_pool + pointer_count;
 
         /* Sens normal : un nœud, ou deux quand la route se partage. */
         placement_index = track_segments()[direction_index].forward_placement;
@@ -327,9 +325,9 @@ int32_t ft_track_load_opponent_track_data(void)
             ++pointer_count;
             node->split_mode = row->split_mode;
             ++pointer_count;
-            node_pointer_pool()[pointer_count - 2] = g_track_road_node_cursor;
+            node_pointer_pool()[pointer_count - 2] = (FtTrackNodeEntry)g_track_road_node_cursor;
             node_pointer_pool()[pointer_count - 1] = 0;
-            g_track_road_node_cursor += sizeof(FtTrackRoadNode);
+            ++g_track_road_node_cursor;
             mode = row->split_mode;
             if (mode == 1) {
                 /* Premier nœud : du milieu au bord B ; second : du bord A au milieu. */
@@ -350,9 +348,9 @@ int32_t ft_track_load_opponent_track_data(void)
                 current->edge_b_y = saved_y + (node->edge_b_y - saved_y) / 2;
                 current->edge_b_z = saved_z + (node->edge_b_z - saved_z) / 2;
                 current->split_mode = row->split_mode;
-                node_pointer_pool()[pointer_count - 2] = g_track_road_node_cursor;
+                node_pointer_pool()[pointer_count - 2] = (FtTrackNodeEntry)g_track_road_node_cursor;
                 node_pointer_pool()[pointer_count - 1] = 0;
-                g_track_road_node_cursor += sizeof(FtTrackRoadNode);
+                ++g_track_road_node_cursor;
                 continue;
             }
             if (mode == 2) {
@@ -374,14 +372,14 @@ int32_t ft_track_load_opponent_track_data(void)
                 current->edge_b_y = saved_y;
                 current->edge_b_z = saved_z;
                 current->split_mode = row->split_mode;
-                node_pointer_pool()[pointer_count - 2] = g_track_road_node_cursor;
+                node_pointer_pool()[pointer_count - 2] = (FtTrackNodeEntry)g_track_road_node_cursor;
                 node_pointer_pool()[pointer_count - 1] = 0;
-                g_track_road_node_cursor += sizeof(FtTrackRoadNode);
+                ++g_track_road_node_cursor;
                 continue;
             }
         } else if (placement_index == -2) {
             /* Pas de route de ce côté : un repère d'un octet. */
-            *(unsigned char *)(uintptr_t)g_track_marker_cursor = FT_TRACK_NODE_MARKER;
+            *g_track_marker_cursor = FT_TRACK_NODE_MARKER;
             node_pointer_pool()[pointer_count] = g_track_marker_cursor;
             node_pointer_pool()[pointer_count + 1] = 0;
             pointer_count += 2;
@@ -401,12 +399,12 @@ int32_t ft_track_load_opponent_track_data(void)
             fill_road_node(node, row);
             ++pointer_count;
             node->split_mode = row->split_mode;
-            node_pointer_pool()[pointer_count - 2] = g_track_road_node_cursor;
+            node_pointer_pool()[pointer_count - 2] = (FtTrackNodeEntry)g_track_road_node_cursor;
             node_pointer_pool()[pointer_count - 1] = 0;
-            g_track_road_node_cursor += sizeof(FtTrackRoadNode);
+            ++g_track_road_node_cursor;
         } else if (placement_index == -2) {
             ++pointer_count;
-            *(unsigned char *)(uintptr_t)g_track_marker_cursor = FT_TRACK_NODE_MARKER;
+            *g_track_marker_cursor = FT_TRACK_NODE_MARKER;
             node_pointer_pool()[pointer_count - 2] = g_track_marker_cursor;
             node_pointer_pool()[pointer_count - 1] = 0;
             ++g_track_marker_cursor;
@@ -414,19 +412,19 @@ int32_t ft_track_load_opponent_track_data(void)
     }
 
     for (direction_index = 0; g_sim_track_segment_count > direction_index; ++direction_index) {
-        current = (FtTrackRoadNode *)(uintptr_t)((FtAddress32 *)(uintptr_t)lists[direction_index])[0];
+        current = (FtTrackRoadNode *)lists[direction_index][0];
         if (current->node_kind == FT_TRACK_NODE_ROAD) {
             ft_track_find_next_road_node((short)(direction_index + 1), 0, 1);
             compute_road_node_directions(current, found_road_node());
         }
-        current = (FtTrackRoadNode *)(uintptr_t)((FtAddress32 *)(uintptr_t)lists[direction_index])[1];
+        current = (FtTrackRoadNode *)lists[direction_index][1];
         if (current != 0 && current->node_kind == FT_TRACK_NODE_ROAD) {
             ft_track_find_next_road_node((short)(direction_index + 1), 1, 1);
             compute_road_node_directions(current, found_road_node());
         }
     }
-    free((void *)(uintptr_t)g_track_triangle_scan.file_buffer);
-    free((void *)(uintptr_t)g_track_triangle_scan.row_table);
+    free(g_track_triangle_scan.file_buffer);
+    free(g_track_triangle_scan.row_table);
     return 1;
 }
 
@@ -434,11 +432,11 @@ int32_t ft_track_load_opponent_track_data(void)
 /* Libère les cinq zones allouées par ft_track_load_opponent_track_data. Retour : 1. */
 int32_t ft_track_release_opponent_track_data(void)
 {
-    free((void *)(uintptr_t)g_track_opponent_states);
-    free((void *)(uintptr_t)g_track_road_node_pool);
-    free((void *)(uintptr_t)g_track_marker_pool);
-    free((void *)(uintptr_t)g_track_node_pointer_pool);
-    free((void *)(uintptr_t)g_track_segment_node_lists);
+    free(g_track_opponent_states);
+    free(g_track_road_node_pool);
+    free(g_track_marker_pool);
+    free(g_track_node_pointer_pool);
+    free(g_track_segment_node_lists);
     return 1;
 }
 
@@ -454,32 +452,30 @@ void ft_track_find_mesh_edge_center(void)
     int index, offset;
     int *cursor;
     int tag, vertex;
-    int *record;
+    const int *record;
     int references;
     int *next_vertex;
-    int *placement_z;
+    const int *placement_z;
     int remaining;
-    int *mesh = (int *)(uintptr_t)g_track_mesh_scan.mesh;
+    const int32_t *mesh = g_track_mesh_scan.mesh;
 
-    g_track_mesh_scan.retained_cursor = (FtAddress32)(uintptr_t)g_track_retained_triangle_indices;
+    g_track_mesh_scan.retained_cursor = g_track_retained_triangle_indices;
     index = 0;
     g_track_retained_triangle_count = 0;
     if (mesh[1] > index) {
-        offset = 0;
         do {
-            tag = (unsigned int)*(int *)(uintptr_t)(g_track_mesh_faces + offset) >> 16;
+            tag = (uint32_t)g_track_mesh_faces[index * 11] >> 16;
             if (tag < 40 && tag % 10 != 5 && tag % 10 != 6 && tag % 10 != 7) {
-                *(int *)(uintptr_t)g_track_mesh_scan.retained_cursor = index;
-                g_track_mesh_scan.retained_cursor += sizeof(int);
+                *g_track_mesh_scan.retained_cursor = index;
+                ++g_track_mesh_scan.retained_cursor;
                 if (++g_track_retained_triangle_count == 50)
                     break;
             }
-            offset += 44;
             ++index;
         } while (mesh[1] > index);
     }
     g_track_triangle_scan.edge_vertex_count = 0;
-    g_track_edge_vertex_cursor = (FtAddress32)(uintptr_t)g_track_selected_vertex_indices;
+    g_track_edge_vertex_cursor = g_track_selected_vertex_indices;
     vertex = 0;
     if (mesh[0] > vertex) {
         do {
@@ -488,7 +484,7 @@ void ft_track_find_mesh_edge_center(void)
             if (offset > 0) {
                 cursor = g_track_retained_triangle_indices;
                 do {
-                    record = (int *)(uintptr_t)(g_track_mesh_faces + *cursor * 44);
+                    record = g_track_mesh_faces + *cursor * 11;
                     if (record[1] == vertex) ++references;
                     if (record[2] == vertex) ++references;
                     if (record[3] == vertex) ++references;
@@ -496,8 +492,8 @@ void ft_track_find_mesh_edge_center(void)
                 } while (--offset);
             }
             if (references == 1 || references == 2) {
-                *(int *)(uintptr_t)g_track_edge_vertex_cursor = vertex;
-                g_track_edge_vertex_cursor += sizeof(int);
+                *g_track_edge_vertex_cursor = vertex;
+                ++g_track_edge_vertex_cursor;
                 if (++g_track_triangle_scan.edge_vertex_count == 50)
                     break;
             }
@@ -508,12 +504,12 @@ void ft_track_find_mesh_edge_center(void)
     g_track_triangle_scan.edge_center_z = 0;
     if (g_track_triangle_scan.edge_vertex_count > 0) {
         next_vertex = g_track_selected_vertex_indices;
-        placement_z = (int *)(uintptr_t)g_track_mesh_scan.placement_position + 2;
+        placement_z = g_track_mesh_scan.placement_position + 2;
         remaining = g_track_triangle_scan.edge_vertex_count;
         do {
-            record = (int *)(uintptr_t)g_track_mesh_scan.vertices + *next_vertex * 3;
+            record = g_track_mesh_scan.vertices + *next_vertex * 3;
             g_track_triangle_scan.edge_center_x +=
-                *(int *)(uintptr_t)g_track_mesh_scan.placement_position + record[0] + FT_TRACK_WORLD_OFFSET;
+                g_track_mesh_scan.placement_position[0] + record[0] + FT_TRACK_WORLD_OFFSET;
             g_track_triangle_scan.edge_center_z += record[2] + *placement_z + FT_TRACK_WORLD_OFFSET;
             ++next_vertex;
         } while (--remaining);
@@ -534,9 +530,9 @@ void ft_track_find_mesh_edge_center(void)
 void ft_track_find_next_road_node(short entry_index, short side,
     short step)
 {
-    int32_t *entry_row;
-    FtAddress32 *lists = (FtAddress32 *)(uintptr_t)g_track_segment_node_lists;
-    FtAddress32 *search_lists = (FtAddress32 *)(uintptr_t)g_track_node_search.segment_node_lists;
+    FtTrackNodeEntry *entry_row;
+    FtTrackNodeEntry **lists = g_track_segment_node_lists;
+    FtTrackNodeEntry **search_lists = g_track_node_search.segment_node_lists;
     /* L'index précédent et son test de signe portent sur 16 bits. */
     short previous_entry;
 
@@ -551,13 +547,12 @@ void ft_track_find_next_road_node(short entry_index, short side,
         if (previous_entry < 0) {
             previous_entry = 0;
         }
-        entry_row = (int32_t *)(uintptr_t)lists[entry_index];
+        entry_row = lists[entry_index];
         if (entry_row[side] == 0) {
             side = 1 - side;
         }
-        if (*(unsigned char *)(uintptr_t)((FtAddress32 *)(uintptr_t)search_lists[entry_index])[side] ==
-                FT_TRACK_NODE_ROAD &&
-            (entry_row[1] != 0 || ((FtAddress32 *)(uintptr_t)lists[previous_entry])[1] == 0) &&
+        if (*search_lists[entry_index][side] == FT_TRACK_NODE_ROAD &&
+            (entry_row[1] != 0 || lists[previous_entry][1] == 0) &&
             (g_app_selected_track_index != 0 || entry_index < 171 || entry_index > 173)) {
             break;
         }
@@ -578,19 +573,6 @@ void ft_track_find_next_road_node(short entry_index, short side,
     }
 }
 
-#define FT_AI_LIST_NULL_TEXT "  NULL\n"
-#define FT_AI_LIST_ENTRY_FORMAT "  0x%.8x(type%3d)"
-#define FT_AI_ENVIRONMENT_HEADER_FORMAT "appsEnv[%d]:\0110x%.8x points to:"
-#define FT_AI_LISTS_DUMP_FILE_NAME "ailists.txt"
-
-#define FT_AI_ENVIRONMENT_LISTS \
-    ((FtAiEnvironmentEntry **)(uintptr_t)g_track_segment_node_lists)
-
-#undef FT_AI_LIST_NULL_TEXT
-#undef FT_AI_LIST_ENTRY_FORMAT
-#undef FT_AI_ENVIRONMENT_HEADER_FORMAT
-#undef FT_AI_LISTS_DUMP_FILE_NAME
-#undef FT_AI_ENVIRONMENT_LISTS
 
 #include <math.h>
 #include <string.h>
@@ -615,7 +597,7 @@ extern int32_t g_sim_track_segment_count;
 #define FT_TWO_PI 6.2831853071796
 #define FT_SURFACE_INDICES ((FtSurfaceDirectionHalf *)(uintptr_t)(g_race_track_section_table))
 #define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)g_race_track_segments)
-#define FT_RELEVANT_COUNT (*(int32_t *)(void *)&(*(FtAddress32 *)&g_track_relevant_section_count))
+#define FT_RELEVANT_COUNT g_track_relevant_section_count
 /* Origine : 0x00416190 BuildTrackSurfaceGeometry. */
 /* Parameters: none. The sole original return leaves EAX zero. */
 int32_t ft_track_build_track_surface_geometry(void)

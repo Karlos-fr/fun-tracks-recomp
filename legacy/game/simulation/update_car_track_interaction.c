@@ -164,7 +164,7 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 #define FT_LONG_AT_BASE(base, offset) (*(int32_t *)(void *)(FT_BYTE_PTR(base) + (offset)))
 #define FT_SHORT_AT_BASE(base, offset) (*(short *)(void *)(FT_BYTE_PTR(base) + (offset)))
 #define FT_DOUBLE_AT_BASE(base, offset) (*(double *)(void *)(FT_BYTE_PTR(base) + (offset)))
-#define FT_ENVIRONMENT_TABLE FT_PTR(FtAddress32, g_track_segment_node_lists)
+#define FT_ENVIRONMENT_TABLE g_track_segment_node_lists
 #define FT_ENVIRONMENT_PRIMARY_INDEX g_track_node_search.segment
 #define FT_ENVIRONMENT_SECONDARY_INDEX g_track_node_search.side
 #define FT_ENVIRONMENT_DETAIL_TABLE g_track_node_search.segment_node_lists
@@ -207,7 +207,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     FtTrackRoadNode *samples[6];
     int32_t sample_index;
     int32_t next_entry;
-    FtAddress32 *detail_row;
+    FtTrackNodeEntry *detail_row;
     FtTrackRoadNode *endpoint_a;
     FtTrackRoadNode *endpoint_b;
     int32_t current_x0;
@@ -304,8 +304,7 @@ direction_selected:
         FT_ENVIRONMENT_TABLE[direction_index];
     if (environment->reverse_node != 0) {
         road_detail = (FtTrackRoadNode *)(uintptr_t)
-            ((FtTrackSegmentNodes *)
-                (uintptr_t)((FtAddress32 *)(uintptr_t)FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])->reverse_node;
+            ((FtTrackSegmentNodes *)FT_ENVIRONMENT_DETAIL_TABLE[direction_index])->reverse_node;
         if (road_detail->node_kind == 0) {
             /* 004134EC: each mode repeats the whole work-state test. */
             if (road_detail->split_mode == 1) {
@@ -401,13 +400,11 @@ direction_selected:
             ft_track_find_next_road_node((short)next_entry, selected_side, 1);
         }
         samples[sample_index] = (FtTrackRoadNode *)(uintptr_t)
-            FT_PTR(FtAddress32, FT_ENVIRONMENT_TABLE[
-                FT_ENVIRONMENT_PRIMARY_INDEX])[FT_ENVIRONMENT_SECONDARY_INDEX];
+            FT_ENVIRONMENT_TABLE[FT_ENVIRONMENT_PRIMARY_INDEX][FT_ENVIRONMENT_SECONDARY_INDEX];
     }
 
     /* 00413722: the road endpoints depend on the two separate mode gates. */
-    detail_row = FT_PTR(FtAddress32,
-        FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[direction_index]);
+    detail_row = FT_ENVIRONMENT_DETAIL_TABLE[direction_index];
     road_detail = FT_PTR(FtTrackRoadNode, detail_row[selected_side]);
     current_y0 = road_detail->edge_a_z;
     current_x0 = road_detail->edge_a_x;
@@ -440,8 +437,7 @@ direction_selected:
         next_entry -= (g_sim_track_segment_count);
     }
     if (samples[0]->split_mode == 1) {
-        detail_row = FT_PTR(FtAddress32,
-            FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[next_entry]);
+        detail_row = FT_ENVIRONMENT_DETAIL_TABLE[next_entry];
         endpoint_a = FT_PTR(FtTrackRoadNode, detail_row[1]);
         endpoint_b = FT_PTR(FtTrackRoadNode, detail_row[0]);
         next_x0 = endpoint_a->edge_a_x;
@@ -449,8 +445,7 @@ direction_selected:
         next_x1 = endpoint_b->edge_b_x;
         next_y1 = endpoint_b->edge_b_z;
     } else if (samples[0]->split_mode == 2) {
-        detail_row = FT_PTR(FtAddress32,
-            FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[next_entry]);
+        detail_row = FT_ENVIRONMENT_DETAIL_TABLE[next_entry];
         endpoint_a = FT_PTR(FtTrackRoadNode, detail_row[0]);
         endpoint_b = FT_PTR(FtTrackRoadNode, detail_row[1]);
         next_y0 = endpoint_a->edge_a_z;
@@ -571,17 +566,13 @@ crossing_found:
     /* 00413C45: the divisor is evaluated before the selected height. */
     environment = FT_PTR(FtTrackSegmentNodes,
         FT_ENVIRONMENT_TABLE[target_entry]);
-    if (FT_PTR(FtAddress32, environment)[selected_side] == 0) {
-        height_factor = (double)(FT_PTR(FtTrackRoadNode, FT_PTR(FtAddress32,
-                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])[selected_side])->edge_a_y -
-            FT_PTR(FtTrackRoadNode, FT_PTR(FtAddress32,
-                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[target_entry])[0])->edge_a_y) /
+    if (((FtTrackNodeEntry *)environment)[selected_side] == 0) {
+        height_factor = (double)(FT_PTR(FtTrackRoadNode, FT_ENVIRONMENT_DETAIL_TABLE[direction_index][selected_side])->edge_a_y -
+            FT_PTR(FtTrackRoadNode, FT_ENVIRONMENT_DETAIL_TABLE[target_entry][0])->edge_a_y) /
             ((double)selected_delta * 40.0);
     } else {
-        height_factor = (double)(FT_PTR(FtTrackRoadNode, FT_PTR(FtAddress32,
-                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[direction_index])[selected_side])->edge_a_y -
-            FT_PTR(FtTrackRoadNode, FT_PTR(FtAddress32,
-                FT_PTR(FtAddress32, FT_ENVIRONMENT_DETAIL_TABLE)[target_entry])[selected_side])->edge_a_y) /
+        height_factor = (double)(FT_PTR(FtTrackRoadNode, FT_ENVIRONMENT_DETAIL_TABLE[direction_index][selected_side])->edge_a_y -
+            FT_PTR(FtTrackRoadNode, FT_ENVIRONMENT_DETAIL_TABLE[target_entry][selected_side])->edge_a_y) /
             ((double)selected_delta * 40.0);
     }
     height_factor = height_factor * (FT_TRACK_WORK[input_index].slope_caution);
