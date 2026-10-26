@@ -395,15 +395,15 @@ void ft_app_reload_session_resources(void)
     ft_app_save_fun_win_btz_state();
 
     ft_platform_release_tracked_allocation(0, FT_SESSION_TRACKED_ALLOCATION);
-    ft_render_release_lft_font(g_race_resource_handles[17]);
-    ft_render_release_lft_font(g_race_resource_handles[23]);
-    ft_render_release_lft_font(g_race_resource_handles[26]);
-    ft_render_release_lft_font(g_race_resource_handles[18]);
-    ft_render_release_lft_font(g_race_resource_handles[24]);
-    ft_render_release_lft_font(g_race_resource_handles[27]);
-    ft_render_release_lft_font(g_race_resource_handles[19]);
-    ft_render_release_lft_font(g_race_resource_handles[25]);
-    ft_render_release_lft_font(g_race_resource_handles[28]);
+    ft_render_release_lft_font(g_race_font_handles.yellow[0]);
+    ft_render_release_lft_font(g_race_font_handles.position[0]);
+    ft_render_release_lft_font(g_race_font_handles.speed[0]);
+    ft_render_release_lft_font(g_race_font_handles.yellow[1]);
+    ft_render_release_lft_font(g_race_font_handles.position[1]);
+    ft_render_release_lft_font(g_race_font_handles.speed[1]);
+    ft_render_release_lft_font(g_race_font_handles.yellow[2]);
+    ft_render_release_lft_font(g_race_font_handles.position[2]);
+    ft_render_release_lft_font(g_race_font_handles.speed[2]);
 
     ft_app_release_session_resource_collection();
     ft_file_write_exact_file_contents(
@@ -725,6 +725,9 @@ int32_t g_race_is_lightning_flash;
 
 /* Origine : 0x005285E0 g_FtObservedAbsoluteData_005285E0. */
 FtSoftwareRendererResourceHandle *g_race_resource_handles[134];
+
+/* Recomp (étape 8.3) : polices des cases 17 à 28 de g_race_resource_handles. */
+FtRaceFontHandles g_race_font_handles;
 
 
 

@@ -1972,9 +1972,9 @@ int32_t ft_app_update_race_results_presentation(void)
             /* Top-three qualification / championship celebration. */
             local.position_x = ((*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 108) << 8;
             local.position_y = (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 102.4);
-            g_race_sprite_scale = (float)(
+            g_race_sprite_transform.scale_00 = (float)(
                 *(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) * 0.04);
-            g_race_sprite_rotation = 0.0f;
+            g_race_sprite_transform.angle_04 = 0.0f;
 
             if (g_race_render_configuration_index_table[24] == 0) {
                 ft_audio_play_cd_audio_track(8);
@@ -1986,7 +1986,7 @@ int32_t ft_app_update_race_results_presentation(void)
                 if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 118],
-                        &local.position_x, &g_race_sprite_scale);
+                        &local.position_x, &g_race_sprite_transform);
                 } else {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 118],
@@ -1997,7 +1997,7 @@ int32_t ft_app_update_race_results_presentation(void)
                 if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 119],
-                        &local.position_x, &g_race_sprite_scale);
+                        &local.position_x, &g_race_sprite_transform);
                 } else {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 119],
@@ -2008,7 +2008,7 @@ int32_t ft_app_update_race_results_presentation(void)
                 if (*(int32_t *)((unsigned char *)(uint32_t)g_car_state_base + 0x5d4) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 120],
-                        &local.position_x, &g_race_sprite_scale);
+                        &local.position_x, &g_race_sprite_transform);
                 } else {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 120],
@@ -2099,14 +2099,14 @@ int32_t ft_app_update_race_results_presentation(void)
                         *(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 0x2c);
                     g_race_hud_slot_x[i] = (int32_t)(
                         (ft_math_draw_random_unit() * 90.0 - 45.0) *
-                        g_race_sprite_scale + (double)local.car_map[0]);
+                        g_race_sprite_transform.scale_00 + (double)local.car_map[0]);
 
                     local.car_map[0] =
                         (*(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 0x38) -
                          *(int32_t *)((unsigned char *)(uint32_t)g_race_participant_base + 0x30)) / 2;
                     g_race_hud_slot_y[i] = (int32_t)(
                         (ft_math_draw_random_unit() * 90.0 - 45.0) *
-                        g_race_sprite_scale + (double)local.car_map[0]);
+                        g_race_sprite_transform.scale_00 + (double)local.car_map[0]);
 
                     if (((int32_t *)g_race_hud_slot_timers)[i] >= 100)
                         ((int32_t *)g_race_hud_slot_timers)[i] =
@@ -2116,9 +2116,9 @@ int32_t ft_app_update_race_results_presentation(void)
                 }
 
                 if (13 > ((int32_t *)g_race_hud_slot_timers)[i]) {
-                    g_race_sprite_rotation = 0.0f;
+                    g_race_sprite_transform.angle_04 = 0.0f;
                     local.position_x = g_race_hud_slot_x[i] << 8;
-                    g_race_sprite_scale = 0.5f;
+                    g_race_sprite_transform.scale_00 = 0.5f;
                     local.position_y = g_race_hud_slot_y[i] << 8;
                 }
                 i++;
@@ -2227,12 +2227,12 @@ int32_t ft_app_update_race_results_presentation(void)
             y_anchor = local.center_y - *(int32_t *)&local.swap_name[4];
             local.position_x = 0x2800;
             local.position_y = (y_anchor - 13) << 8;
-            g_race_sprite_scale = (g_graphics_mode_selection == 0) ? 0.5f : 1.0f;
-            g_race_sprite_rotation = 0.0f;
+            g_race_sprite_transform.scale_00 = (g_graphics_mode_selection == 0) ? 0.5f : 1.0f;
+            g_race_sprite_transform.angle_04 = 0.0f;
             if (3 > order_pos) {
                 ft_render_draw_software_resource(
                     g_race_resource_handles[g_sim_opponent_configuration_index * 3 + order_pos + 118],
-                    &local.position_x, &g_race_sprite_scale);
+                    &local.position_x, &g_race_sprite_transform);
             }
             /* The car marker sits right of the place marker, two pixels up. */
             local.position_x = 0x4600;
@@ -2279,12 +2279,12 @@ int32_t ft_app_update_race_results_presentation(void)
 
             local.position_x = 0x2800;
             local.position_y = (local.center_y + *(int32_t *)&local.swap_name[4] + 25) << 8;
-            g_race_sprite_scale = (g_graphics_mode_selection == 0) ? 0.5f : 1.0f;
-            g_race_sprite_rotation = 0.0f;
+            g_race_sprite_transform.scale_00 = (g_graphics_mode_selection == 0) ? 0.5f : 1.0f;
+            g_race_sprite_transform.angle_04 = 0.0f;
             if (order_pos < 3) {
                 ft_render_draw_software_resource(
                     g_race_resource_handles[g_sim_opponent_configuration_index * 3 + order_pos + 118],
-                    &local.position_x, &g_race_sprite_scale);
+                    &local.position_x, &g_race_sprite_transform);
             }
             local.position_x = 0x4600;
             local.position_y = (local.center_y + *(int32_t *)&local.swap_name[4] + 15) << 8;

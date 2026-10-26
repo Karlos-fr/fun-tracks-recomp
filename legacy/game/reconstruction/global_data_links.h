@@ -236,9 +236,18 @@ extern int32_t g_race_is_prompt_active;
 extern int32_t g_race_panel_resource_pitch;
 /** Éclair de l'orage visible (1 pendant le flash). */
 extern int32_t g_race_is_lightning_flash;
-/** Ressources du moteur de rendu de la course : sprites du tableau de bord, icônes et polices
- *  (indices fixés par ft_app_apply_race_renderer_resource_set). */
+/** Ressources du moteur de rendu de la course : sprites du tableau de bord et icônes (indices
+ *  fixés par ft_app_apply_race_renderer_resource_set). Les cases 17 à 28 de l'original gardaient les
+ *  polices : elles sont dans g_race_font_handles. */
 extern FtSoftwareRendererResourceHandle *g_race_resource_handles[134];
+
+/** Polices LFT de la course, une par définition d'écran (0 basse, 1 normale, 2 haute). */
+typedef struct FtRaceFontHandles {
+    int32_t yellow[3];   /**< Cases 17 à 19 de l'original : textes du tableau de bord. */
+    int32_t position[3]; /**< Cases 23 à 25 : rang. */
+    int32_t speed[3];    /**< Cases 26 à 28 : temps et vitesse. */
+} FtRaceFontHandles;
+extern FtRaceFontHandles g_race_font_handles;
 /** Avance accumulée de la mise à jour des voitures, par demi-pas (0,5). */
 extern double g_race_car_update_accumulator;
 /** Demi-pas en cours de la mise à jour des voitures (0 ou 1, alterné à chaque demi-pas). */
@@ -261,8 +270,8 @@ extern double g_race_editor_camera_offset_x;
 extern double g_race_editor_camera_offset_y;
 extern double g_race_editor_camera_offset_z;
 /** Échelle et rotation des sprites dessinés par l'interface (paramètres du rendu logiciel). */
-extern float g_race_sprite_scale;
-extern float g_race_sprite_rotation;
+/** Échelle et rotation des sprites du tableau de bord. */
+extern struct FtSoftwareRendererTransform g_race_sprite_transform;
 /** Position des emplacements de l'interface de course (X puis Y). */
 extern int32_t g_race_hud_slot_x[24];
 extern int32_t g_race_hud_slot_y[20];

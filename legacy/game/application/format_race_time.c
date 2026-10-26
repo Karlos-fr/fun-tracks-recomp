@@ -38,7 +38,7 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
     ((FtRaceNeedleCommand *)(void *)g_render_command_write_cursor)
 #define FT_VIEW_FONT_HANDLE(index_) \
-    (*((int32_t *)&g_race_resource_handles[26] + (index_)))
+    (g_race_font_handles.speed[(index_)])
 
 
 /* Origine : 0x004408E0 FormatRaceTime. */
