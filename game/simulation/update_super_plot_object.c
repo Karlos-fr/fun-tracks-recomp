@@ -435,7 +435,7 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
                 a = face[1] * 3;
                 b = face[2] * 3;
                 c = face[3] * 3;
-                if (((uint32_t)face[0] & 0xffff0000UL) < 2621440UL) {
+                if (((uint32_t)face[0] >> 16) < 40) {
                     sum_x += origin_x + mesh[a + 2];
                     sum_x += origin_x + mesh[b + 2];
                     sum_x += mesh[c + 2] + origin_x;
