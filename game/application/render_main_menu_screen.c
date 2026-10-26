@@ -4,6 +4,7 @@
  * (0x0040B6F0-0x0040C926).
  */
 #include "game/application/render_main_menu_screen.h"
+#include "game/text/ft_text.h"
 #include "platform/ft_input.h"
 #include "game/text/ft_language.h"
 #include "game/renderer/display_menu_runtime.h"
@@ -90,6 +91,16 @@
 /* Police système n (ft_app_load_system_fonts). */
 #define FT_MENU_FONT(n) (g_app_system_font_handles[(n)])
 
+/**
+ * @brief Texte des menus dans la langue des menus.
+ * @param index Rang du texte (0 à 49, FT_TEXT_MENU_FIRST + rang).
+ * @return Le texte, dans le codage des polices du jeu.
+ */
+static const char *menu_text(int index)
+{
+    return ft_text(FT_TEXT_MENU_FIRST + index, g_menu_language_index);
+}
+
 /* Ajoute la région de fond d'un texte de la largeur donnée, à la position (x, y) de l'écran. */
 static void append_text_region(int32_t x, int32_t y, int32_t width, int32_t is_selected)
 {
@@ -167,19 +178,18 @@ static void draw_centered_prompt(const char *text, int32_t font_index, int32_t r
  * langue, à partir de y = 70. */
 static void draw_calibration_lines(int32_t first_text, int32_t row_count)
 {
-    const char *const *texts = g_menu_texts_by_language.texts[g_menu_language_index];
     int32_t row;
     int32_t width;
 
     ft_gfx_reset_region_node_chain();
     for (row = 0; row < row_count; ++row) {
-        width = ft_render_measure_lft_text_width(texts[first_text + row], FT_MENU_FONT(3));
+        width = ft_render_measure_lft_text_width(menu_text(first_text + row), FT_MENU_FONT(3));
         append_text_region(147 - width / 2, 70 + row * FT_MENU_REGION_ROW_HEIGHT, width, 1);
     }
     ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, g_display_dimensions[g_gfx_display_mode_index].width);
     for (row = 0; row < row_count; ++row) {
-        width = ft_render_measure_lft_text_width(texts[first_text + row], FT_MENU_FONT(3));
-        ft_render_lft_text(texts[first_text + row], FT_MENU_FONT(3), 160 - width / 2,
+        width = ft_render_measure_lft_text_width(menu_text(first_text + row), FT_MENU_FONT(3));
+        ft_render_lft_text(menu_text(first_text + row), FT_MENU_FONT(3), 160 - width / 2,
                            70 + row * FT_MENU_REGION_ROW_HEIGHT);
     }
 }
@@ -198,7 +208,6 @@ static void draw_calibration_lines(int32_t first_text, int32_t row_count)
 void ft_app_render_main_menu_screen(void)
 {
     const FtDisplayDimensions *display;
-    const char *const *texts;
     const char *credits_title = 0;
     const char *credits_names[FT_MENU_CREDITS_NAME_ROWS];
     const int16_t *credits_phase = 0;
@@ -215,7 +224,6 @@ void ft_app_render_main_menu_screen(void)
     display = &g_display_dimensions[g_gfx_display_mode_index];
     ft_render_configure_software_render_target(g_menu_back_buffer, display->width, display->width, display->height, 8);
     g_render_active_color_lookup_table = g_race_color_lookup_table;
-    texts = g_menu_texts_by_language.texts[g_menu_language_index];
     is_credits = g_menu_credits_time >= FT_MENU_CREDITS_START;
 
     ft_gfx_reset_region_node_chain();
@@ -230,14 +238,14 @@ void ft_app_render_main_menu_screen(void)
         credits_phase = (const int16_t *)g_menu_credits_phases +
                         4 * ((int32_t)(g_menu_credits_time - FT_MENU_CREDITS_START) / FT_MENU_CREDITS_PHASE_LENGTH);
         if (credits_phase[0] >= 0) {
-            credits_title = texts[credits_phase[0]];
+            credits_title = menu_text(credits_phase[0]);
             ft_gfx_append_region_node(11, 3, ft_render_measure_lft_text_width(credits_title, FT_MENU_FONT(1)), 5, 0);
         }
         for (row = 0; row < FT_MENU_CREDITS_NAME_ROWS; ++row) {
             int16_t name_id = credits_phase[FT_MENU_CREDITS_NAME_ROWS - row];
 
             if (name_id >= 0) {
-                credits_names[row] = g_menu_texts_by_language.credits_names[name_id];
+                credits_names[row] = g_menu_credits_names[name_id];
                 width = ft_render_measure_lft_text_width(credits_names[row], FT_MENU_FONT(3));
                 append_text_region(283 - width, 123 + row * FT_MENU_REGION_ROW_HEIGHT, width, 1);
             }
@@ -254,20 +262,20 @@ void ft_app_render_main_menu_screen(void)
                                    123 + row * FT_MENU_REGION_ROW_HEIGHT);
             }
         }
-        width = ft_render_measure_lft_text_width(texts[1], FT_MENU_FONT(6));
-        ft_render_lft_text(texts[1], FT_MENU_FONT(6), 160 - width / 2, 191);
+        width = ft_render_measure_lft_text_width(menu_text(1), FT_MENU_FONT(6));
+        ft_render_lft_text(menu_text(1), FT_MENU_FONT(6), 160 - width / 2, 191);
     }
 
     if (!is_credits) {
         if (g_menu_is_key_conflict_shown != 0) {
-            draw_centered_prompt(texts[0], 1, 4, 2, 0, 90);
+            draw_centered_prompt(menu_text(0), 1, 4, 2, 0, 90);
         }
         if (g_menu_pages[FT_MENU_PAGE_QUIT_CONFIRMATION] == g_menu_snapshot_page) {
-            draw_centered_prompt(texts[47], 3, 3, 1, 1, 70);
+            draw_centered_prompt(menu_text(47), 3, 3, 1, 1, 70);
         } else if (g_menu_pages[FT_MENU_PAGE_RESTORE_SETTINGS_CONFIRMATION] == g_menu_snapshot_page) {
-            draw_centered_prompt(texts[48], 3, 3, 1, 1, 70);
+            draw_centered_prompt(menu_text(48), 3, 3, 1, 1, 70);
         } else if (g_menu_pages[FT_MENU_PAGE_RESET_GHOST_CONFIRMATION] == g_menu_snapshot_page) {
-            draw_centered_prompt(texts[49], 3, 3, 1, 1, 70);
+            draw_centered_prompt(menu_text(49), 3, 3, 1, 1, 70);
         }
         if (g_menu_pages[FT_MENU_PAGE_PLAYER1_JOYSTICK_CALIBRATION] == g_menu_snapshot_page ||
             g_menu_pages[FT_MENU_PAGE_PLAYER2_JOYSTICK_CALIBRATION] == g_menu_snapshot_page) {

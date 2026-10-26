@@ -10,6 +10,7 @@
 #include <math.h>
 #include "render/software/sprite_descriptor.h"
 #include "game/audio/audio.h"
+#include "game/text/ft_text.h"
 #include "game/application/menu_object_records.h"
 #include "game/settings/game_settings.h"
 #include <stdio.h>
@@ -9371,10 +9372,10 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                 {
                     int text_width;
                     text_width = ft_render_measure_lft_text_width(
-                        g_menu_texts_by_language.texts[g_menu_language_index][46],
+                        ft_text(FT_TEXT_MENU_FIRST + 46, g_menu_language_index),
                         g_app_system_font_handles[7]);
                     ft_render_lft_text(
-                        g_menu_texts_by_language.texts[g_menu_language_index][46],
+                        ft_text(FT_TEXT_MENU_FIRST + 46, g_menu_language_index),
                         g_app_system_font_handles[7], 160 - (text_width / 2), 94);
                     ft_gfx_present_software_framebuffer();
                 }

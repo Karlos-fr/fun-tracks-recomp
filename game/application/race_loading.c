@@ -7,6 +7,7 @@
 #include "game/application/race_loading.h"
 #include "tests/harness/ft_harness.h"
 #include "game/text/ft_language.h"
+#include "game/text/ft_text.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"
 #include "render/world/world_scene.h"
@@ -63,8 +64,6 @@
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
 
-#define FT_TRACK_NAME_TEXTS g_app_track_names_by_language
-#define FT_LOADING_TEXTS g_app_loading_text_by_language
 #define FT_PERCENT_FORMAT "%s"
 
 #define FT_SOURCE_PICTURE g_race_source_picture_buffer
@@ -151,11 +150,7 @@ void ft_app_draw_track_loading_screen(void)
 
     FT_ACTIVE_COLOR_LOOKUP = FT_COLOR_LOOKUP;
 
-    value = FT_LANGUAGE_INDEX;
-    value = value * 8 - value;
-    value += FT_SELECTED_TRACK_INDEX;
-    value = (value + value * 2) * 5;
-    track_name = FT_TRACK_NAME_TEXTS + value;
+    track_name = ft_text(FT_TEXT_TRACK_MOOSEJAW_FALLS + FT_SELECTED_TRACK_INDEX, FT_LANGUAGE_INDEX);
     /* The calls reuse one buffer; pending argument pushes shift ESP. */
     text = (char *)&locals[3];
     sprintf(text, FT_PERCENT_FORMAT, track_name);
@@ -196,10 +191,7 @@ void ft_app_draw_track_loading_screen(void)
         } while (count > index);
     }
 
-    value = FT_LANGUAGE_INDEX;
-    value += value;
-    value = (value + value * 2) * 5;
-    loading_text = FT_LOADING_TEXTS + value;
+    loading_text = ft_text(FT_TEXT_LOADING, FT_LANGUAGE_INDEX);
     text = (char *)&locals[3];
     sprintf(text, FT_PERCENT_FORMAT, loading_text);
 
@@ -264,7 +256,7 @@ void ft_app_update_loading_progress(int32_t scale)
         ++row;
     } while (row < 27);
 
-    offset = (int32_t)((double)((ft_render_measure_lft_text_width(g_app_loading_text_by_language + g_settings_race.language * 30, g_app_system_font_handles[1]) + 20) * scale) *
+    offset = (int32_t)((double)((ft_render_measure_lft_text_width(ft_text(FT_TEXT_LOADING, g_settings_race.language), g_app_system_font_handles[1]) + 20) * scale) *
         0.011899999999999999);
 
     ft_gfx_composite_indexed_rect_with_lookup(

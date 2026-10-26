@@ -8,6 +8,7 @@
 extern "C" {
 
 #include "game/io/le_reader.h"
+#include "game/text/ft_text.h"
 #include "game/renderer/display_modes.h"
 #include "game/application/menu_canada_resources.h"
 #include "game/application/menu_text_tables.h"
@@ -38,10 +39,10 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     } while (fill_count != 0);
 
     text_width = ft_render_measure_lft_text_width(
-        g_menu_texts_by_language.texts[g_menu_language_index][46],
+        ft_text(FT_TEXT_MENU_FIRST + 46, g_menu_language_index),
         g_app_system_font_handles[7]);
     ft_render_lft_text(
-        g_menu_texts_by_language.texts[g_menu_language_index][46],
+        ft_text(FT_TEXT_MENU_FIRST + 46, g_menu_language_index),
         g_app_system_font_handles[7],
         160 - text_width / 2,
         94);

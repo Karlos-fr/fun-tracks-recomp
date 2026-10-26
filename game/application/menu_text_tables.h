@@ -8,15 +8,9 @@
 #include "game/base_types.h"
 #include "game/renderer/display_modes.h"
 
-/* Textes des menus : une rangée de 50 textes par langue (0 anglais à 5 français), puis les
- * noms des crédits. Le code lit un texte par son rang dans la rangée de la langue courante. */
-typedef struct FtMenuTextsByLanguage {
-    const char *texts[6][50];
-    const char *credits_names[18];
-} FtMenuTextsByLanguage;
-
-/** Textes des menus, par langue. */
-extern FtMenuTextsByLanguage g_menu_texts_by_language;
+/** Noms du générique (codage des polices du jeu), terminés par un pointeur nul ; les textes des
+ *  menus par langue sont dans game/text/ft_text.c. */
+extern const char *g_menu_credits_names[18];
 /** Noms des circuits, par rang (le dernier : nom vide). */
 extern char *g_menu_track_display_names[8];
 

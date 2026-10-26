@@ -15,6 +15,7 @@
 extern "C" {
 
 #include "game/application/menu_canada_resources.h"
+#include "game/text/ft_text.h"
 #include "platform/ft_input.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/settings/game_settings.h"
@@ -152,10 +153,10 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
     }
 
     text_width = ft_render_measure_lft_text_width(
-        g_menu_texts_by_language.texts[g_menu_language_index][46],
+        ft_text(FT_TEXT_MENU_FIRST + 46, g_menu_language_index),
         g_app_system_font_handles[7]);
     ft_render_lft_text(
-        g_menu_texts_by_language.texts[g_menu_language_index][46],
+        ft_text(FT_TEXT_MENU_FIRST + 46, g_menu_language_index),
         g_app_system_font_handles[7],
         160 - text_width / 2,
         94);

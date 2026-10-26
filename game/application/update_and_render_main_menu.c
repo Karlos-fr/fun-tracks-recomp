@@ -3,6 +3,7 @@
  * @brief Image du menu principal et dessin des ressources de rendu (0x00409F90-0x0040B6E2).
  */
 #include "game/application/update_and_render_main_menu.h"
+#include "game/text/ft_text.h"
 #include "platform/ft_input.h"
 #include "platform/ft_math.h"
 #include "game/renderer/display_menu_runtime.h"
@@ -90,6 +91,16 @@
 
 
 
+
+/**
+ * @brief Texte des menus dans la langue des menus.
+ * @param index Rang du texte (0 à 49, FT_TEXT_MENU_FIRST + rang).
+ * @return Le texte, dans le codage des polices du jeu.
+ */
+static const char *menu_text(int index)
+{
+    return ft_text(FT_TEXT_MENU_FIRST + index, g_menu_language_index);
+}
 
 /* Copie un rectangle de l'image de fond des menus dans l'image affichée, par la table d'ombrage du
  * décor (les pixels nuls de l'image de fond ne sont pas copiés). */
@@ -232,7 +243,6 @@ static const int32_t k_network_player_positions[6][12] = {
  * postes ; l'échange avance d'une étape par image. */
 static void update_network_session_page(void)
 {
-    const char *const *texts = g_menu_texts_by_language.texts[g_menu_language_index];
     const char *track_name = g_menu_track_display_names[g_settings_menu.track_index];
     const FtDisplayDimensions *display = &g_display_dimensions[g_gfx_display_mode_index];
     FtLftFontSlot *name_font = &g_render_lft_font_slots[g_app_system_font_handles[7]];
@@ -256,15 +266,15 @@ static void update_network_session_page(void)
 
     /* Titre, puis « circuit : » et le nom du circuit. */
     ft_gfx_reset_region_node_chain();
-    title_width = ft_render_measure_lft_text_width(texts[7], g_app_system_font_handles[1]);
-    label_width = ft_render_measure_lft_text_width(texts[8], g_app_system_font_handles[1]);
+    title_width = ft_render_measure_lft_text_width(menu_text(7), g_app_system_font_handles[1]);
+    label_width = ft_render_measure_lft_text_width(menu_text(8), g_app_system_font_handles[1]);
     ft_gfx_append_region_node(147 - title_width / 2, 0, title_width, -2, 0);
     ft_gfx_append_region_node(11, 1, label_width, -2, 0);
     ft_gfx_append_region_node(label_width + 38, 1, ft_render_measure_lft_text_width(track_name, g_app_system_font_handles[1]),
                               -2, 1);
     ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
-    ft_render_lft_text(texts[7], g_app_system_font_handles[1], 160 - title_width / 2, 10);
-    ft_render_lft_text(texts[8], g_app_system_font_handles[0], 24, 29);
+    ft_render_lft_text(menu_text(7), g_app_system_font_handles[1], 160 - title_width / 2, 10);
+    ft_render_lft_text(menu_text(8), g_app_system_font_handles[0], 24, 29);
     ft_render_lft_text(track_name, g_app_system_font_handles[2], label_width + 51, 29);
 
     /* Voiture et nom de chaque joueur (participant piloté sur ce poste ou par un autre). */
@@ -299,9 +309,9 @@ static void update_network_session_page(void)
     /* Échange : annonce de l'hôte (en attente de joueurs, ou prêt) ou de l'invité, puis étapes 1 et 2. */
     if (g_menu_network_session.sync_stage == 0) {
         if (g_menu_network_session.role == 3) {
-            draw_network_status(g_net_active_direct_play_player_count > 0 ? texts[10] : texts[12]);
+            draw_network_status(g_net_active_direct_play_player_count > 0 ? menu_text(10) : menu_text(12));
         } else if (g_menu_network_session.role == 4) {
-            draw_network_status(texts[11]);
+            draw_network_status(menu_text(11));
         } else {
             ft_gfx_reset_region_node_chain();
             ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
@@ -310,7 +320,7 @@ static void update_network_session_page(void)
     }
     if (g_menu_network_session.sync_stage == 1) {
         if (g_menu_network_session.role == 4) {
-            draw_network_status(texts[12]);
+            draw_network_status(menu_text(12));
         } else {
             ft_gfx_reset_region_node_chain();
         }
@@ -523,8 +533,7 @@ void ft_app_update_and_render_main_menu(void)
             }
             ft_app_draw_software_resource_at_pixel_position(g_menu_car_select_sprite, 32, 122);
             if (is_split_screen_selected()) {
-                const char *prompt = g_menu_texts_by_language.texts[g_menu_language_index][
-                    g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page ? 5 : 6];
+                const char *prompt = menu_text(g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == g_menu_snapshot_page ? 5 : 6);
 
                 ft_render_lft_text(prompt, g_app_system_font_handles[6],
                                    160 - ft_render_measure_lft_text_width(prompt, g_app_system_font_handles[6]) / 2, 192);

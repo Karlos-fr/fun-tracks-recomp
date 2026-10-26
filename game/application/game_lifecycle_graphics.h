@@ -49,19 +49,10 @@ enum FtMultiplayerEvent {
     FT_MULTIPLAYER_EVENT_HOST_QUIT = 100,
     FT_MULTIPLAYER_EVENT_HOST_RESTART = 101,
     FT_MULTIPLAYER_EVENT_PARTICIPANT_QUIT = 102,
-    FT_MULTIPLAYER_NOTIFICATION_TEXT_SIZE = 50,
     FT_MULTIPLAYER_NOTIFICATION_LIFETIME = 80,
     FT_MULTIPLAYER_NOTIFICATION_DISPLAY = 8,
     FT_MULTIPLAYER_PARTICIPANT_COUNT = 8
 };
-#pragma pack(push, 8)
-typedef struct FtLocalizedMultiplayerNotificationText {
-    char text[FT_MULTIPLAYER_NOTIFICATION_TEXT_SIZE];
-    char next_language_padding[100];
-} FtLocalizedMultiplayerNotificationText;
-#pragma pack(pop)
-#pragma pack(push, 8)
-#pragma pack(pop)
 /** Démarre le jeu : état 2 (écran « insérez le CD »), menus non lancés, puis initialise le cœur
  *  du jeu et termine l'initialisation. */
 int ft_app_initialize_game_lifecycle(void);
@@ -94,8 +85,6 @@ extern int32_t g_game_paused;
 extern int32_t g_app_selected_menu_repeat;
 /** État du cycle de vie : 2 attente du CD, 1 retour aux menus demandé, 0 en marche. */
 extern int32_t g_game_lifecycle_state;
-/** Message « insérez le CD » en deux lignes, par langue. */
-extern char g_app_insert_cd_prompt_text_by_language[6][2][50];
 /** Dossier des polices (FONTS\). */
 extern char g_font_asset_directory_name[32];
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED
@@ -116,16 +105,10 @@ extern int32_t g_game_unread_cd_audio_word;
 extern uint32_t g_app_active_car_particle_resource_grid[36];
 /** Noms des modèles de voiture (dossiers de sons et de maillages), par numéro de voiture. */
 extern char g_app_car_model_names[11][9];
-/** Message de fin de championnat en sept lignes, par langue. */
-extern char g_app_championship_completed_text_by_language[6][7][35];
 /** Images par seconde mesurées, affichées en course. */
 extern int32_t g_app_current_frame_rate;
 /** Nom de la feuille de sprites de la fumée noire (DARKSMOK). */
 extern char g_app_dark_smoke_sprite_name[16];
-/** Message de fin de niveau de difficulté, par langue (lignes de 100 octets). */
-extern char g_app_difficulty_completed_text_by_language[600];
-/** Noms des quatre niveaux de difficulté (dont le mode miroir), par langue. */
-extern char g_app_difficulty_names_by_language[6][4][30];
 /** Nom de la feuille de sprites de la fumée d'explosion (EXSMOKE). */
 extern char g_app_explosion_smoke_sprite_name[16];
 /** Nom de la feuille de sprites des explosions (BOOM). */
@@ -136,60 +119,31 @@ extern unsigned char g_app_flying_parts_flame_frames[256];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
 /** Dossier des données communes (GENERAL\), préfixe des sons et sprites de course. */
 extern char g_app_general_asset_directory_name[32];
-/** Message en deux lignes « il faut la statuette d'or », par langue. */
-extern char g_app_gold_statue_requirement_line1[6][2][35];
 /** Nom de la feuille de sprites des lumières (LIGHT). */
 extern char g_app_light_sprite_name[16];
-/** Texte « chargement », par langue (lignes de 30 octets). */
-extern char g_app_loading_text_by_language[184];
 /** Textes du menu pause par langue : CONTINUER, RECOMMENCER, QUITTER, PISTE CD, REJOUER,
  *  DÉFAUT, HASARD. */
-extern char g_app_localized_pause_menu_texts[6][7][30];
 /** Nom de la feuille de sprites divers (DIVSPR). */
 extern char g_app_misc_sprite_name[16];
-/** Message « entrée pour le circuit suivant », par langue (lignes de 100 octets). */
-extern char g_app_next_track_prompt_by_language[600];
 /** Voiture suivie par la caméra (vue de la course). */
 extern int32_t g_app_observed_car_index;
 /** Images écoulées depuis le dernier changement de voiture suivie. */
 extern int32_t g_app_observed_car_switch_delay;
-/** Message en deux lignes « il faut finir troisième ou mieux », par langue. */
-extern char g_app_place_required_text_by_language[6][2][50];
-/** Question « rejouer le circuit ? (O/N) », par langue (lignes de 45 octets). */
-extern char g_app_play_track_again_prompt_by_language[272];
 /** Format « %d PTS », par langue (lignes de 16 octets). Bizarrerie d'origine : seule la première
  *  ligne (anglais) sert. */
-extern char g_app_points_format_by_language[96];
-/** Texte « appuyez sur Entrée pour continuer », par langue. */
-extern char g_app_press_return_to_continue_text[6][50];
 /** Courbe en escalier lue par ft_sim_evaluate_quantized_curve (valeur × 200 en indice, résultat
  *  × 0,005). */
 extern int32_t g_app_quantized_curve_lookup[294];
-/** Question « quitter ? (O/N) », par langue (lignes de 30 octets). */
-extern char g_app_quit_prompt_text_by_language[180];
-/** Question « recommencer ? (O/N) », par langue (lignes de 30 octets). */
-extern char g_app_restart_prompt_text_by_language[180];
 /** Numéro de la prochaine capture d'écran. */
 extern int32_t g_app_screenshot_sequence_number;
 /** Nom du fichier des réglages et meilleurs temps (fun_win.btz), relu au départ de chaque course. */
 extern char *g_app_settings_file_name;
 /** Nom de la feuille de sprites de la fumée (SMOKE). */
 extern char g_app_smoke_sprite_name[16];
-/** Titre « score total », par langue (lignes de 30 octets). */
-extern char g_app_total_score_title_by_language[184];
-/** Noms des sept circuits, par langue (lignes de 15 octets, zéro final compris). */
-extern char g_app_track_names_by_language[632];
-/** Titre « résultats du circuit », par langue (lignes de 30 octets). */
-extern char g_app_track_results_title_by_language[184];
-/** Titre « score du circuit », par langue (lignes de 30 octets). */
-extern char g_app_track_score_title_by_language[184];
-/** Format « essayez maintenant le niveau %s », par langue (lignes de 40 octets). */
-extern char g_app_try_league_message_format[240];
 /** Codes de trois lettres des voitures (dix voitures, puis IGN), quatre octets chacun. */
 extern char g_app_vehicle_code_table[11 * 4];
 /** Texte « attente de l'hôte », par langue (lignes de 30 octets). Bizarrerie d'origine : la version
  *  française dit « ECHEC DE CONNEXION ». */
-extern char g_app_waiting_for_host_text_by_language[184];
 /** Dossier des voitures (CARS\). */
 extern char g_car_asset_directory_name[32];
 /** Réglage de mise au point (0 dans l'original) : à 1, les coordonnées de la voiture s'affichent. */

@@ -10,6 +10,7 @@
  */
 #include "game/application/timed_messages.h"
 #include "game/application/game_lifecycle_graphics.h"
+#include "game/text/ft_text.h"
 #include "game/application/race_presentation.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
@@ -500,388 +501,6 @@ char g_app_car_model_names[11][9] = {
 /* Origine : 0x00494AB8 g_FtObservedPointer_00494AB8. */
 /** Nom du fichier des réglages et meilleurs temps (fun_win.btz), relu au départ de chaque course. */
 char *g_app_settings_file_name = "fun_win.btz";
-/* Origine : 0x00494AC0 g_FtString00494AC0. */
-/** Noms des sept circuits, par langue (lignes de 15 octets, zéro final compris). */
-char g_app_track_names_by_language[632] =
-    "MOOSEJAW FALLS\000"
-    "GOLD RUSH\000\000\000\000\000\000"
-    "SNAKE ISLAND\000\000\000"
-    "LOST RUINS\000\000\000\000\000"
-    "YODEL PEAKS\000\000\000\000"
-    "CAPE THOR\000\000\000\000\000\000"
-    "TOKYO BULLET\000\000\000"
-    "MOOSEJAW FALLS\000"
-    "GOLD RUSH\000\000\000\000\000\000"
-    "SNAKE ISLAND\000\000\000"
-    "LOST RUINS\000\000\000\000\000"
-    "YODEL PEAKS\000\000\000\000"
-    "CAPE THOR\000\000\000\000\000\000"
-    "TOKYO BULLET\000\000\000"
-    "MOOSEJAW FALLS\000"
-    "GOLD RUSH\000\000\000\000\000\000"
-    "SNAKE ISLAND\000\000\000"
-    "LOST RUINS\000\000\000\000\000"
-    "YODEL PEAKS\000\000\000\000"
-    "CAPE THOR\000\000\000\000\000\000"
-    "TOKYO BULLET\000\000\000"
-    "MOOSEJAW FALLS\000"
-    "GOLD RUSH\000\000\000\000\000\000"
-    "SNAKE ISLAND\000\000\000"
-    "LOST RUINS\000\000\000\000\000"
-    "YODEL PEAKS\000\000\000\000"
-    "CAPE THOR\000\000\000\000\000\000"
-    "TOKYO BULLET\000\000\000"
-    "MOOSEJAW FALLS\000"
-    "GOLD RUSH\000\000\000\000\000\000"
-    "SNAKE ISLAND\000\000\000"
-    "LOST RUINS\000\000\000\000\000"
-    "YODEL PEAKS\000\000\000\000"
-    "CAPE THOR\000\000\000\000\000\000"
-    "TOKYO BULLET\000\000\000"
-    "MOOSEJAW FALLS\000"
-    "GOLD RUSH\000\000\000\000\000\000"
-    "SNAKE ISLAND\000\000\000"
-    "LOST RUINS\000\000\000\000\000"
-    "YODEL PEAKS\000\000\000\000"
-    "CAPE THOR\000\000\000\000\000\000"
-    "TOKYO BULLET\000\000\000\000\000";
-/* Origine : 0x00494D38 g_FtLocalizedPauseMenuTexts. */
-char g_app_localized_pause_menu_texts[6][7][30] = {
-    { /* English */
-        "CONTINUE", "RESTART", "QUIT", "CD TRACK", "RETRY", "DEFAULT", "RANDOM"
-    },
-    { /* German */
-        "WEITER", "NEUSTART", "BEENDEN", "CD-TITEL", "NOCHMAL", "NORMAL", "ZUFbLLIG"
-    },
-    { /* Italian */
-        "CONTINUA", "RIAVVIA", "ESCI", "BRANO CD", "RIPROVA", "PREDEF.", "A CASO"
-    },
-    { /* Spanish */
-        "CONTINUAR", "REINICIAR", "SALIR", "PISTA CD", "REINTENTAR", "POR DEF.", "ALEATORIO"
-    },
-    { /* Swedish */
-        "FORTSbTT", "STARTA OM", "AVSLUTA", "CD-SPaR", "NYTT FcRScK", "STANDARD", "SLUMP"
-    },
-    { /* French */
-        "CONTINUER", "REDEMARRER", "QUITTER", "PISTE CD ", "REESSAYER", "DEFAUT", "ALEATOIRE"
-    }
-};
-/* Origine : 0x00495228 g_FtQuitPromptTextByLanguage. */
-char g_app_quit_prompt_text_by_language[180] =
-    "QUIT? (Y/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "BEENDEN? (J/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "ESCI? (S/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "iSALIR? (S/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "AVSLUTA? (J/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "QUITTER? (O/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
-/* Origine : 0x004952E0 g_FtRestartPromptTextByLanguage. */
-char g_app_restart_prompt_text_by_language[180] =
-    "RESTART? (Y/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "NEUSTART? (J/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "RIAVVIA? (S/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "iREINICIAR? (S/N)\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "STARTA OM? (J/N)\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-    "REDEMARRER? (O/N)\0\0\0\0\0\0\0\0\0\0\0\0";
-/* Origine : 0x00495398 g_FtString00495398. */
-/** Texte « chargement », par langue (lignes de 30 octets). */
-char g_app_loading_text_by_language[184] =
-    "LOADING\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "LADE...\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "CARICAMENTO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "CARGANDO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "LADDAR\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "CHARGEMENT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x00495450 g_FtString00495450. */
-/** Titre « résultats du circuit », par langue (lignes de 30 octets). */
-char g_app_track_results_title_by_language[184] =
-    "TRACK RESULTS\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "STRECKENERGEBNISSE\000\000\000\000\000\000\000\000\000\000\000\000"
-    "RISULTATI\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "RESULTADO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "BANRESULTAT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "RESULTATS DU CIRCUIT\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x00495508 g_FtString00495508. */
-/** Titre « score du circuit », par langue (lignes de 30 octets). */
-char g_app_track_score_title_by_language[184] =
-    "TRACK SCORE\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "STRECKENERGEBNIS\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "PUNTEGGIO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "PUNTUACION\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "BANPObNG\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "SCORE DU CIRCUIT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x004955C0 g_FtString004955C0. */
-/** Titre « score total », par langue (lignes de 30 octets). */
-char g_app_total_score_title_by_language[184] =
-    "TOTAL SCORE\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "PUNKTE GESAMT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "PUNTEGGIO TOTALE\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "PUNTUACIeN TOTAL\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "TOTAL PObNG\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "SCORE TOTAL\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x00495678 g_FtString00495678. */
-/** Question « rejouer le circuit ? (O/N) », par langue (lignes de 45 octets). */
-char g_app_play_track_again_prompt_by_language[272] =
-    "PLAY TRACK AGAIN? (Y/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "NOCHMAL FAHREN? (J/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "VUOI RIGIOCARE SULLA STESSA PISTA? (S/N)\000\000\000\000\000"
-    "iCOMPETIR OTRA VEZ? (S/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "SPELA BANAN IGEN? (J/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "RECOMMENCER LE CIRCUIT? (O/N)\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x00495788 g_FtString00495788. */
-/** Texte « attente de l'hôte », par langue (lignes de 30 octets). Bizarrerie d'origine : la version
- *  française dit « ECHEC DE CONNEXION ». */
-char g_app_waiting_for_host_text_by_language[184] =
-    "WAITING FOR HOST\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "WARTE AUF HOST\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "IN ATTESA DI UN HOST\000\000\000\000\000\000\000\000\000\000"
-    "ESPERANDO AL ANFITRION\000\000\000\000\000\000\000\000"
-    "VbNTAR Pa SERVER\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "ECHEC DE CONNEXION\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x00495840 g_FtPressReturnToContinueText. */
-char g_app_press_return_to_continue_text[6][50] = {
-    "PRESS RETURN TO CONTINUE",
-    "ENTER DRhCKEN",
-    "PREMI INVIO PER CONTINUARE",
-    "PULSA INTRO PARA CONTINUAR",
-    "TRYCK RETURN FcR ATT FORTSbTTA",
-    "APPUYEZ SUR ENTREE POUR CONTINUER"
-};
-/* Origine : 0x00495970 g_FtInsertCdPromptTextByLanguage. */
-char g_app_insert_cd_prompt_text_by_language[6][2][50] = {
-    {
-        "PLEASE INSERT THE IGNITION CD",
-        "AND PRESS RETURN."
-    },
-    {
-        "BITTE LEGEN SIE DIE BLEIFUSS FUN",
-        "CD EIN UND DRhCKEN SIE RETURN."
-    },
-    {
-        "INSERISCI IL CD DI IGNITION",
-        "E PREMI INVIO."
-    },
-    {
-        "PLEASE INSERT THE IGNITION CD",
-        "AND PRESS RETURN."
-    },
-    {
-        "PLEASE INSERT THE IGNITION CD",
-        "AND PRESS RETURN."
-    },
-    {
-        "INSEREZ LE CD-ROM FUN TRACKS ET",
-        "APPUYEZ SUR LA TOUCHE ENTREE."
-    }
-};
-/* Origine : 0x00495BC8 g_FtParticipantQuitTextsByLanguage. */
-char g_participant_quit_texts_by_language[900] =
-    "%s HAS QUIT THE GAME" FT_Z16 FT_Z8 FT_Z4 FT_Z2
-    "HOST HAS QUIT THE GAME" FT_Z16 FT_Z8 FT_Z4
-    "HOST IS RESTARTING GAME" FT_Z16 FT_Z8 FT_Z2 FT_Z1
-    "%s HAT DAS SPIEL VERLASSEN" FT_Z16 FT_Z8
-    "DER HOST HAT DAS SPIEL VERLASSEN" FT_Z16 FT_Z2
-    "DER HOST STARTET DAS SPIEL NEU" FT_Z16 FT_Z4
-    "%s HA ABBANDONATO LA PARTITA" FT_Z16 FT_Z4 FT_Z2
-    "L'HOST HA ABBANDONATO LA PARTITA" FT_Z16 FT_Z2
-    "L'HOST STA RIAVVIANDO LA PARTITA" FT_Z16 FT_Z2
-    "%s HA ABANDONADO EL JUEGO" FT_Z16 FT_Z8 FT_Z1
-    "EL ANFITRION HA ABANDONADO EL JUEGO" FT_Z8 FT_Z4 FT_Z2 FT_Z1
-    "EL ANFITRION ESTA REINICIANDO EL JUEGO" FT_Z8 FT_Z4
-    "%s HAR AVSLUTAT SPELET" FT_Z16 FT_Z8 FT_Z4
-    "VbRDDATORN HAR AVSLUTAT SPELET" FT_Z16 FT_Z4
-    "VbRDDATORN STARTAR OM SPELET" FT_Z16 FT_Z4 FT_Z2
-    "%s A QUITTE LA PARTIE" FT_Z16 FT_Z8 FT_Z4 FT_Z1
-    "LE CLIENT A QUITTE LA PARTIE" FT_Z16 FT_Z4 FT_Z2
-    "LE CLIENT REDEMARRE LA PARTIE" FT_Z16 FT_Z4 FT_Z1;
-/* Origine : 0x00495F50 g_FtString00495F50. */
-/** Message de fin de niveau de difficulté, par langue (lignes de 100 octets). */
-char g_app_difficulty_completed_text_by_language[600] =
-    "YOU HAVE COMPLETED THIS DIFFICULTY LEVEL! PRESS RETURN\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "SEHR GUT! SIE HABEN DIESEN SCHWIERIGKEITSGRAD GEMEISTERT!\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "BRAVO! HAI COMPLETATO QUESTO DIFFICILE LIVELLO!\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "jBIEN HECHO HAS COMPLETADO ESTE DIFICIL NIVEL! PULSA INTRO\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "DU HAR KLARAT DENNA NIVa! TRYCK RETURN\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "VOUS AVEZ TERMINE CE NIVEAU DE DIFFICULTE! APPUYEZ SUR ENTREE\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x004961A8 g_FtString004961A8. */
-/** Message « entrée pour le circuit suivant », par langue (lignes de 100 octets). */
-char g_app_next_track_prompt_by_language[600] =
-    "WELL DONE! PRESS RETURN TO ADVANCE TO NEXT TRACK\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "MIT ENTER GEHT\264S ZUR NbCHSTEN STRECKE\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "PREMI INVIO PER ACCEDERE ALLA PISTA SUCCESSIVA\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "PULSA INTRO PARA AVANZAR A LA SIGUIENTE PISTA\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "BRA GJORT! TRYCK RETURN FcR ATT KOMMA TILL NbSTA BANA\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "APPUYEZ SUR ENTREE POUR AVANCER JUSQU'AU CIRCUIT SUIVANT\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x00496400 g_FtString00496400. */
-/** Message en deux lignes « il faut finir troisième ou mieux », par langue. */
-char g_app_place_required_text_by_language[6][2][50] = {
-    {
-        "SORRY, YOU MUST REACH THIRD",
-        "PLACE OR BETTER TO PROCEED."
-    },
-    {
-        "SIE MhSSEN MINDESTENS DEN DRITTEN",
-        "PLATZ ERREICHEN UM WEITERZUKOMMEN."
-    },
-    {
-        "CI DISPIACE, DEVI ARRIVARE ALMENO",
-        "TERZO PER POTER CONTINUARE."
-    },
-    {
-        "LO SIENTO, DEBES OBTENER LA TERCERA",
-        "PLAZA O UNA MEJOR PARA CONTINUAR"
-    },
-    {
-        "TYVbRR, DU MaSTE Na TREDJE PLATS",
-        "ELLER BbTTRE FcR ATT Fa FORTSbTTA"
-    },
-    {
-        "DESOLE, VOUS DEVEZ ARRIVER AU",
-        "MOINS TROISIEME POUR CONTINUER"
-    }
-};
-/* Origine : 0x00496658 g_FtString00496658. */
-/** Noms des quatre niveaux de difficulté (dont le mode miroir), par langue. */
-char g_app_difficulty_names_by_language[6][4][30] = {
-    {
-        "NOVICE",
-        "AMATEUR",
-        "PRO",
-        "MIRROR MODE"
-    },
-    {
-        "ANFbNGER",
-        "AMATEUR",
-        "PROFI",
-        "SPIEGELMODUS"
-    },
-    {
-        "PRINCIPIANTI",
-        "DILETTANTI",
-        "PRO",
-        "SPECCHIO"
-    },
-    {
-        "NOVATO",
-        "AMATEUR",
-        "PRO",
-        "MODO ESPEJO"
-    },
-    {
-        "NYBcRJAR",
-        "AMATcR",
-        "PRO",
-        "SPEGEL"
-    },
-    {
-        "DEBUTANT",
-        "AMATEUR",
-        "PRO",
-        "MODE MIRROIR"
-    }
-};
-/* Origine : 0x00496928 g_FtString00496928. */
-/** Format « %d PTS », par langue (lignes de 16 octets). Bizarrerie d'origine : seule la première
- *  ligne (anglais) sert. */
-char g_app_points_format_by_language[96] =
-    "%d PTS\000\000\000\000\000\000\000\000\000"
-    "%d PUNKT.\000\000\000\000\000\000"
-    "%d PTS\000\000\000\000\000\000\000\000\000"
-    "%d PTS\000\000\000\000\000\000\000\000\000"
-    "%d PObNG\000\000\000\000\000\000\000"
-    "%d POINTS\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x00496988 g_FtString00496988. */
-/** Message de fin de championnat en sept lignes, par langue. */
-char g_app_championship_completed_text_by_language[6][7][35] = {
-    {
-        "CONGRATULATIONS!",
-        "YOU HAVE COMPLETED THE",
-        "%s CHAMPIONSHIP",
-        "AT FIRST PLACE WITH",
-        "AT SECOND PLACE WITH",
-        "AT THIRD PLACE WITH",
-        "A SCORE OF %d PTS."
-    },
-    {
-        "SUPER!",
-        "SIE HABEN DIE",
-        "%s MEISTERSCHAFT",
-        "AUF DEM ERSTEN PLATZ",
-        "AUF DEM ZWEITEN PLATZ",
-        "AUF DEM DRITTEN PLATZ",
-        "MIT %d PUNKTEN GESCHAFFT!"
-    },
-    {
-        "CONGRATULAZIONI!",
-        "HAI COMPLETATO IL",
-        "CAMPIONATO %s",
-        "PRIMO CLASSIFICATO CON",
-        "SECONDO CLASSIFICATO CON",
-        "TERZO CLASSIFICATO CON",
-        "UN PUNTEGGIO DI %d PUNTI"
-    },
-    {
-        "jFELICIDADES!",
-        "HAS COMPLETADO EL",
-        "CAMPEONATO %s",
-        "EN PRIMERA POSICION CON",
-        "EN SEGUNDA POSICION CON",
-        "EN TERCERA POSICION CON",
-        "UNA PUNTUACION DE %d PTS."
-    },
-    {
-        "GRATTIS!",
-        "DU HAR KLARAT",
-        "%s-NIVaN",
-        "Pa FcRSTA PLATS",
-        "Pa ANDRA PLATS",
-        "Pa TREDJE PLATS",
-        "MED %d PObNG."
-    },
-    {
-        "FELICITATIONS !",
-        "VOUS AVEZ TERMINE LE",
-        "CHAMPIONNAT %s",
-        "A LA PREMIERE PLACE AVEC",
-        "A LA SECONDE PLACE AVEC",
-        "A LA TROISIEME PLACE AVEC",
-        "UN SCORE DE %d POINTS."
-    }
-};
-/* Origine : 0x00496F48 g_FtTryLeagueMessageFormat. */
-char g_app_try_league_message_format[240] =
-    "NOW TRY THE %s LEAGUE!\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "VERSUCHEN SIE JETZT DIE %s STUFE\000\000\000\000\000\000\000\000"
-    "ORA PROVA IL CAMPIONATO %s!\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "AHORA PRUEBA LA LIGA %s!\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "NU KAN DU PROVA %s-NIVaN!\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000"
-    "ESSAYEZ LE CHAMPIONNAT %s!\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* Origine : 0x00497038 g_FtGoldStatueRequirementLine1. */
-char g_app_gold_statue_requirement_line1[6][2][35] = {
-    {
-        "YOU MUST ACHIEVE THE",
-        "GOLD STATUE TO ADVANCE."
-    },
-    {
-        "SIE MhSSEN DEN GOLD-POKAL GEWINNEN",
-        "UM ZUR NbCHSTEN STUFE ZU GELANGEN."
-    },
-    {
-        "PER POTER AVANZARE DEVI",
-        "OTTENERE LA STATUA D'ORO."
-    },
-    {
-        "DEBES OBTENER LA ESTATUA",
-        "DE ORO PARA AVANZAR."
-    },
-    {
-        "DU MaSTE Fa GULDSTATYETTEN",
-        "FcR ATT FORTSbTTA."
-    },
-    {
-        "VOUS DEVEZ ATTEINDRE LA",
-        "STATUE D'OR POUR AVANCER."
-    }
-};
 /* Origine : 0x004971E0 g_FtVehicleCodeTable. */
 /* Eleven codes of four characters: the ten vehicles, then IGN. */
 char g_app_vehicle_code_table[11 * 4] =
@@ -1504,12 +1123,7 @@ int32_t ft_app_run_game_frame(void)
                     ++row;
                 } while (row < ((int32_t)g_frame_height));
             }
-            if (g_settings_race.language == 0) sprintf(text,"WAITING FOR OTHER PLAYERS");
-            else if (g_settings_race.language == 1) sprintf(text,"WARTE AUF WEITERE SPIELER");
-            else if (g_settings_race.language == 2) sprintf(text,"IN ATTESA DI ALTRI GIOCATORI");
-            else if (g_settings_race.language == 3) sprintf(text,"ESPERANDO A OTROS JUGADORES");
-            else if (g_settings_race.language == 4) sprintf(text,"VbNTAR Pa ANDRA SPELARE");
-            else if (g_settings_race.language == 5) sprintf(text,"ATTENTE DES AUTRES JOUEURS");
+            sprintf(text, "%s", ft_text(FT_TEXT_WAITING_FOR_PLAYERS, g_settings_race.language));
             FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 1;
             ft_render_lft_text(text,g_app_system_font_handles[7],(int32_t)((double)((int32_t)g_frame_width)*0.5),(int32_t)((double)((int32_t)g_frame_height)*0.45));
             FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 0;
@@ -1598,7 +1212,7 @@ void ft_app_process_pending_multiplayer_notification(void)
     if (g_app_pending_multiplayer_event_code == FT_MULTIPLAYER_EVENT_HOST_QUIT &&
         g_app_host_quit_notification_age == 0) {
         ft_app_add_timed_message(
-            ((const FtLocalizedMultiplayerNotificationText *)          (g_participant_quit_texts_by_language + 50))[g_settings_race.language].text,
+            ft_text(FT_TEXT_HOST_QUIT, g_settings_race.language),
             FT_MULTIPLAYER_NOTIFICATION_LIFETIME,
             FT_MULTIPLAYER_NOTIFICATION_DISPLAY,
             -1);
@@ -1609,7 +1223,7 @@ void ft_app_process_pending_multiplayer_notification(void)
             FT_MULTIPLAYER_EVENT_HOST_RESTART &&
         g_app_host_restart_notification_age == 0) {
         ft_app_add_timed_message(
-            ((const FtLocalizedMultiplayerNotificationText *)          (g_participant_quit_texts_by_language + 100))[g_settings_race.language].text,
+            ft_text(FT_TEXT_HOST_RESTARTING, g_settings_race.language),
             FT_MULTIPLAYER_NOTIFICATION_LIFETIME,
             FT_MULTIPLAYER_NOTIFICATION_DISPLAY,
             -1);
@@ -1631,7 +1245,7 @@ void ft_app_process_pending_multiplayer_notification(void)
         g_race_participant_base;
     sprintf(
         message,
-        ((const FtLocalizedMultiplayerNotificationText *)          g_participant_quit_texts_by_language)[g_settings_race.language].text,
+        ft_text(FT_TEXT_PLAYER_QUIT, g_settings_race.language),
         participants[g_app_pending_multiplayer_participant_index].name);
     ft_app_add_timed_message(
         message,

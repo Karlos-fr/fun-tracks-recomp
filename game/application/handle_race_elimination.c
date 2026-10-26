@@ -7,6 +7,7 @@
  * garde une copie de chaque constante par fichier, les deux routines étaient donc dans deux fichiers.
  */
 #include "game/application/timed_messages.h"
+#include "game/text/ft_text.h"
 #include "game/audio/audio.h"
 #include "game/application/handle_race_elimination.h"
 #include "game/application/race_participant.h"
@@ -114,19 +115,8 @@ void ft_app_handle_race_elimination(void)
         }
     }
 
-    if (g_settings_race.language == 0) {
-        sprintf(message, "%s IS OUT", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
-    } else if (g_settings_race.language == 1) {
-        sprintf(message, "%s IST AUSGESCHIEDEN", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
-    } else if (g_settings_race.language == 2) {
-        sprintf(message, "%s \310 FUORI", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
-    } else if (g_settings_race.language == 3) {
-        sprintf(message, "%s ESTA FUERA", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
-    } else if (g_settings_race.language == 4) {
-        sprintf(message, "%s bR UTE", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
-    } else if (g_settings_race.language == 5) {
-        sprintf(message, "%s EST ELIMINE", FT_ELIMINATION_PARTICIPANTS[selected_index].name);
-    }
+    sprintf(message, ft_text(FT_TEXT_PLAYER_ELIMINATED, g_settings_race.language),
+            FT_ELIMINATION_PARTICIPANTS[selected_index].name);
 
     if (g_race_is_two_players == 0) {
         ft_app_add_timed_message(message, 80, 8, -1);

@@ -1,0 +1,915 @@
+/**
+ * @file ft_text.c
+ * @brief Textes du jeu dans ses six langues (anglais, allemand, italien, espagnol, suédois,
+ * français), écrits en clair et compilés dans l'exécutable.
+ *
+ * Origine : textes des tables de 1997 (game_lifecycle_graphics.c, menu_text_tables.c), réunis
+ * par la recomp (docs/LANGUAGES_PLAN.md, étape 3). Une correction : la version française disait
+ * « ECHEC DE CONNEXION » en attendant l'hôte d'une partie en réseau.
+ */
+#include "game/text/ft_text.h"
+
+#include <stddef.h>
+#include <string.h>
+
+/** Traductions de chaque texte, dans l'ordre des langues (FtLanguage). */
+static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
+    [FT_TEXT_TRACK_MOOSEJAW_FALLS] = {
+        "MOOSEJAW FALLS",
+        "MOOSEJAW FALLS",
+        "MOOSEJAW FALLS",
+        "MOOSEJAW FALLS",
+        "MOOSEJAW FALLS",
+        "MOOSEJAW FALLS"
+    },
+    [FT_TEXT_TRACK_GOLD_RUSH] = {
+        "GOLD RUSH",
+        "GOLD RUSH",
+        "GOLD RUSH",
+        "GOLD RUSH",
+        "GOLD RUSH",
+        "GOLD RUSH"
+    },
+    [FT_TEXT_TRACK_SNAKE_ISLAND] = {
+        "SNAKE ISLAND",
+        "SNAKE ISLAND",
+        "SNAKE ISLAND",
+        "SNAKE ISLAND",
+        "SNAKE ISLAND",
+        "SNAKE ISLAND"
+    },
+    [FT_TEXT_TRACK_LOST_RUINS] = {
+        "LOST RUINS",
+        "LOST RUINS",
+        "LOST RUINS",
+        "LOST RUINS",
+        "LOST RUINS",
+        "LOST RUINS"
+    },
+    [FT_TEXT_TRACK_YODEL_PEAKS] = {
+        "YODEL PEAKS",
+        "YODEL PEAKS",
+        "YODEL PEAKS",
+        "YODEL PEAKS",
+        "YODEL PEAKS",
+        "YODEL PEAKS"
+    },
+    [FT_TEXT_TRACK_CAPE_THOR] = {
+        "CAPE THOR",
+        "CAPE THOR",
+        "CAPE THOR",
+        "CAPE THOR",
+        "CAPE THOR",
+        "CAPE THOR"
+    },
+    [FT_TEXT_TRACK_TOKYO_BULLET] = {
+        "TOKYO BULLET",
+        "TOKYO BULLET",
+        "TOKYO BULLET",
+        "TOKYO BULLET",
+        "TOKYO BULLET",
+        "TOKYO BULLET"
+    },
+    [FT_TEXT_PAUSE_CONTINUE] = {
+        "CONTINUE",
+        "WEITER",
+        "CONTINUA",
+        "CONTINUAR",
+        "FORTSÄTT",
+        "CONTINUER"
+    },
+    [FT_TEXT_PAUSE_RESTART] = {
+        "RESTART",
+        "NEUSTART",
+        "RIAVVIA",
+        "REINICIAR",
+        "STARTA OM",
+        "REDEMARRER"
+    },
+    [FT_TEXT_PAUSE_QUIT] = {
+        "QUIT",
+        "BEENDEN",
+        "ESCI",
+        "SALIR",
+        "AVSLUTA",
+        "QUITTER"
+    },
+    [FT_TEXT_PAUSE_CD_TRACK] = {
+        "CD TRACK",
+        "CD-TITEL",
+        "BRANO CD",
+        "PISTA CD",
+        "CD-SPÅR",
+        "PISTE CD "
+    },
+    [FT_TEXT_PAUSE_RETRY] = {
+        "RETRY",
+        "NOCHMAL",
+        "RIPROVA",
+        "REINTENTAR",
+        "NYTT FÖRSÖK",
+        "REESSAYER"
+    },
+    [FT_TEXT_PAUSE_DEFAULT] = {
+        "DEFAULT",
+        "NORMAL",
+        "PREDEF.",
+        "POR DEF.",
+        "STANDARD",
+        "DEFAUT"
+    },
+    [FT_TEXT_PAUSE_RANDOM] = {
+        "RANDOM",
+        "ZUFÄLLIG",
+        "A CASO",
+        "ALEATORIO",
+        "SLUMP",
+        "ALEATOIRE"
+    },
+    [FT_TEXT_QUIT_PROMPT] = {
+        "QUIT? (Y/N)",
+        "BEENDEN? (J/N)",
+        "ESCI? (S/N)",
+        "¿SALIR? (S/N)",
+        "AVSLUTA? (J/N)",
+        "QUITTER? (O/N)"
+    },
+    [FT_TEXT_RESTART_PROMPT] = {
+        "RESTART? (Y/N)",
+        "NEUSTART? (J/N)",
+        "RIAVVIA? (S/N)",
+        "¿REINICIAR? (S/N)",
+        "STARTA OM? (J/N)",
+        "REDEMARRER? (O/N)"
+    },
+    [FT_TEXT_LOADING] = {
+        "LOADING",
+        "LADE...",
+        "CARICAMENTO",
+        "CARGANDO",
+        "LADDAR",
+        "CHARGEMENT"
+    },
+    [FT_TEXT_TRACK_RESULTS] = {
+        "TRACK RESULTS",
+        "STRECKENERGEBNISSE",
+        "RISULTATI",
+        "RESULTADO",
+        "BANRESULTAT",
+        "RESULTATS DU CIRCUIT"
+    },
+    [FT_TEXT_TRACK_SCORE] = {
+        "TRACK SCORE",
+        "STRECKENERGEBNIS",
+        "PUNTEGGIO",
+        "PUNTUACION",
+        "BANPOÄNG",
+        "SCORE DU CIRCUIT"
+    },
+    [FT_TEXT_TOTAL_SCORE] = {
+        "TOTAL SCORE",
+        "PUNKTE GESAMT",
+        "PUNTEGGIO TOTALE",
+        "PUNTUACIÓN TOTAL",
+        "TOTAL POÄNG",
+        "SCORE TOTAL"
+    },
+    [FT_TEXT_PLAY_TRACK_AGAIN] = {
+        "PLAY TRACK AGAIN? (Y/N)",
+        "NOCHMAL FAHREN? (J/N)",
+        "VUOI RIGIOCARE SULLA STESSA PISTA? (S/N)",
+        "¿COMPETIR OTRA VEZ? (S/N)",
+        "SPELA BANAN IGEN? (J/N)",
+        "RECOMMENCER LE CIRCUIT? (O/N)"
+    },
+    [FT_TEXT_WAITING_FOR_HOST] = {
+        "WAITING FOR HOST",
+        "WARTE AUF HOST",
+        "IN ATTESA DI UN HOST",
+        "ESPERANDO AL ANFITRION",
+        "VÄNTAR PÅ SERVER",
+        "ATTENTE DE L'HOTE"
+    },
+    [FT_TEXT_PRESS_RETURN_TO_CONTINUE] = {
+        "PRESS RETURN TO CONTINUE",
+        "ENTER DRÜCKEN",
+        "PREMI INVIO PER CONTINUARE",
+        "PULSA INTRO PARA CONTINUAR",
+        "TRYCK RETURN FÖR ATT FORTSÄTTA",
+        "APPUYEZ SUR ENTREE POUR CONTINUER"
+    },
+    [FT_TEXT_INSERT_CD_LINE1] = {
+        "PLEASE INSERT THE IGNITION CD",
+        "BITTE LEGEN SIE DIE BLEIFUSS FUN",
+        "INSERISCI IL CD DI IGNITION",
+        "PLEASE INSERT THE IGNITION CD",
+        "PLEASE INSERT THE IGNITION CD",
+        "INSEREZ LE CD-ROM FUN TRACKS ET"
+    },
+    [FT_TEXT_INSERT_CD_LINE2] = {
+        "AND PRESS RETURN.",
+        "CD EIN UND DRÜCKEN SIE RETURN.",
+        "E PREMI INVIO.",
+        "AND PRESS RETURN.",
+        "AND PRESS RETURN.",
+        "APPUYEZ SUR LA TOUCHE ENTREE."
+    },
+    [FT_TEXT_PLAYER_QUIT] = {
+        "%s HAS QUIT THE GAME",
+        "%s HAT DAS SPIEL VERLASSEN",
+        "%s HA ABBANDONATO LA PARTITA",
+        "%s HA ABANDONADO EL JUEGO",
+        "%s HAR AVSLUTAT SPELET",
+        "%s A QUITTE LA PARTIE"
+    },
+    [FT_TEXT_HOST_QUIT] = {
+        "HOST HAS QUIT THE GAME",
+        "DER HOST HAT DAS SPIEL VERLASSEN",
+        "L'HOST HA ABBANDONATO LA PARTITA",
+        "EL ANFITRION HA ABANDONADO EL JUEGO",
+        "VÄRDDATORN HAR AVSLUTAT SPELET",
+        "LE CLIENT A QUITTE LA PARTIE"
+    },
+    [FT_TEXT_HOST_RESTARTING] = {
+        "HOST IS RESTARTING GAME",
+        "DER HOST STARTET DAS SPIEL NEU",
+        "L'HOST STA RIAVVIANDO LA PARTITA",
+        "EL ANFITRION ESTA REINICIANDO EL JUEGO",
+        "VÄRDDATORN STARTAR OM SPELET",
+        "LE CLIENT REDEMARRE LA PARTIE"
+    },
+    [FT_TEXT_DIFFICULTY_COMPLETED] = {
+        "YOU HAVE COMPLETED THIS DIFFICULTY LEVEL! PRESS RETURN",
+        "SEHR GUT! SIE HABEN DIESEN SCHWIERIGKEITSGRAD GEMEISTERT!",
+        "BRAVO! HAI COMPLETATO QUESTO DIFFICILE LIVELLO!",
+        "¡BIEN HECHO HAS COMPLETADO ESTE DIFICIL NIVEL! PULSA INTRO",
+        "DU HAR KLARAT DENNA NIVÅ! TRYCK RETURN",
+        "VOUS AVEZ TERMINE CE NIVEAU DE DIFFICULTE! APPUYEZ SUR ENTREE"
+    },
+    [FT_TEXT_NEXT_TRACK] = {
+        "WELL DONE! PRESS RETURN TO ADVANCE TO NEXT TRACK",
+        "MIT ENTER GEHT´S ZUR NÄCHSTEN STRECKE",
+        "PREMI INVIO PER ACCEDERE ALLA PISTA SUCCESSIVA",
+        "PULSA INTRO PARA AVANZAR A LA SIGUIENTE PISTA",
+        "BRA GJORT! TRYCK RETURN FÖR ATT KOMMA TILL NÄSTA BANA",
+        "APPUYEZ SUR ENTREE POUR AVANCER JUSQU'AU CIRCUIT SUIVANT"
+    },
+    [FT_TEXT_PLACE_REQUIRED_LINE1] = {
+        "SORRY, YOU MUST REACH THIRD",
+        "SIE MÜSSEN MINDESTENS DEN DRITTEN",
+        "CI DISPIACE, DEVI ARRIVARE ALMENO",
+        "LO SIENTO, DEBES OBTENER LA TERCERA",
+        "TYVÄRR, DU MÅSTE NÅ TREDJE PLATS",
+        "DESOLE, VOUS DEVEZ ARRIVER AU"
+    },
+    [FT_TEXT_PLACE_REQUIRED_LINE2] = {
+        "PLACE OR BETTER TO PROCEED.",
+        "PLATZ ERREICHEN UM WEITERZUKOMMEN.",
+        "TERZO PER POTER CONTINUARE.",
+        "PLAZA O UNA MEJOR PARA CONTINUAR",
+        "ELLER BÄTTRE FÖR ATT FÅ FORTSÄTTA",
+        "MOINS TROISIEME POUR CONTINUER"
+    },
+    [FT_TEXT_DIFFICULTY_NOVICE] = {
+        "NOVICE",
+        "ANFÄNGER",
+        "PRINCIPIANTI",
+        "NOVATO",
+        "NYBÖRJAR",
+        "DEBUTANT"
+    },
+    [FT_TEXT_DIFFICULTY_AMATEUR] = {
+        "AMATEUR",
+        "AMATEUR",
+        "DILETTANTI",
+        "AMATEUR",
+        "AMATÖR",
+        "AMATEUR"
+    },
+    [FT_TEXT_DIFFICULTY_PRO] = {
+        "PRO",
+        "PROFI",
+        "PRO",
+        "PRO",
+        "PRO",
+        "PRO"
+    },
+    [FT_TEXT_DIFFICULTY_MIRROR] = {
+        "MIRROR MODE",
+        "SPIEGELMODUS",
+        "SPECCHIO",
+        "MODO ESPEJO",
+        "SPEGEL",
+        "MODE MIRROIR"
+    },
+    [FT_TEXT_POINTS_FORMAT] = {
+        "%d PTS",
+        "%d PUNKT.",
+        "%d PTS",
+        "%d PTS",
+        "%d POÄNG",
+        "%d POINTS"
+    },
+    [FT_TEXT_CHAMPIONSHIP_CONGRATULATIONS] = {
+        "CONGRATULATIONS!",
+        "SUPER!",
+        "CONGRATULAZIONI!",
+        "¡FELICIDADES!",
+        "GRATTIS!",
+        "FELICITATIONS !"
+    },
+    [FT_TEXT_CHAMPIONSHIP_COMPLETED_THE] = {
+        "YOU HAVE COMPLETED THE",
+        "SIE HABEN DIE",
+        "HAI COMPLETATO IL",
+        "HAS COMPLETADO EL",
+        "DU HAR KLARAT",
+        "VOUS AVEZ TERMINE LE"
+    },
+    [FT_TEXT_CHAMPIONSHIP_CHAMPIONSHIP_NAME] = {
+        "%s CHAMPIONSHIP",
+        "%s MEISTERSCHAFT",
+        "CAMPIONATO %s",
+        "CAMPEONATO %s",
+        "%s-NIVÅN",
+        "CHAMPIONNAT %s"
+    },
+    [FT_TEXT_CHAMPIONSHIP_FIRST_PLACE] = {
+        "AT FIRST PLACE WITH",
+        "AUF DEM ERSTEN PLATZ",
+        "PRIMO CLASSIFICATO CON",
+        "EN PRIMERA POSICION CON",
+        "PÅ FÖRSTA PLATS",
+        "A LA PREMIERE PLACE AVEC"
+    },
+    [FT_TEXT_CHAMPIONSHIP_SECOND_PLACE] = {
+        "AT SECOND PLACE WITH",
+        "AUF DEM ZWEITEN PLATZ",
+        "SECONDO CLASSIFICATO CON",
+        "EN SEGUNDA POSICION CON",
+        "PÅ ANDRA PLATS",
+        "A LA SECONDE PLACE AVEC"
+    },
+    [FT_TEXT_CHAMPIONSHIP_THIRD_PLACE] = {
+        "AT THIRD PLACE WITH",
+        "AUF DEM DRITTEN PLATZ",
+        "TERZO CLASSIFICATO CON",
+        "EN TERCERA POSICION CON",
+        "PÅ TREDJE PLATS",
+        "A LA TROISIEME PLACE AVEC"
+    },
+    [FT_TEXT_CHAMPIONSHIP_SCORE] = {
+        "A SCORE OF %d PTS.",
+        "MIT %d PUNKTEN GESCHAFFT!",
+        "UN PUNTEGGIO DI %d PUNTI",
+        "UNA PUNTUACION DE %d PTS.",
+        "MED %d POÄNG.",
+        "UN SCORE DE %d POINTS."
+    },
+    [FT_TEXT_TRY_LEAGUE] = {
+        "NOW TRY THE %s LEAGUE!",
+        "VERSUCHEN SIE JETZT DIE %s STUFE",
+        "ORA PROVA IL CAMPIONATO %s!",
+        "AHORA PRUEBA LA LIGA %s!",
+        "NU KAN DU PROVA %s-NIVÅN!",
+        "ESSAYEZ LE CHAMPIONNAT %s!"
+    },
+    [FT_TEXT_GOLD_STATUE_LINE1] = {
+        "YOU MUST ACHIEVE THE",
+        "SIE MÜSSEN DEN GOLD-POKAL GEWINNEN",
+        "PER POTER AVANZARE DEVI",
+        "DEBES OBTENER LA ESTATUA",
+        "DU MÅSTE FÅ GULDSTATYETTEN",
+        "VOUS DEVEZ ATTEINDRE LA"
+    },
+    [FT_TEXT_GOLD_STATUE_LINE2] = {
+        "GOLD STATUE TO ADVANCE.",
+        "UM ZUR NÄCHSTEN STUFE ZU GELANGEN.",
+        "OTTENERE LA STATUA D'ORO.",
+        "DE ORO PARA AVANZAR.",
+        "FÖR ATT FORTSÄTTA.",
+        "STATUE D'OR POUR AVANCER."
+    },
+    [FT_TEXT_PLAYER_ELIMINATED] = {
+        "%s IS OUT",
+        "%s IST AUSGESCHIEDEN",
+        "%s È FUORI",
+        "%s ESTA FUERA",
+        "%s ÄR UTE",
+        "%s EST ELIMINE"
+    },
+    [FT_TEXT_WAITING_FOR_PLAYERS] = {
+        "WAITING FOR OTHER PLAYERS",
+        "WARTE AUF WEITERE SPIELER",
+        "IN ATTESA DI ALTRI GIOCATORI",
+        "ESPERANDO A OTROS JUGADORES",
+        "VÄNTAR PÅ ANDRA SPELARE",
+        "ATTENTE DES AUTRES JOUEURS"
+    },
+    [FT_TEXT_MENU_00_KEY_ALREADY_ASSIGNED] = {
+        "KEY ALREADY ASSIGNED",
+        "BELEGTE TASTE",
+        "TASTO GIA ASSEGNATO",
+        "TECLA YA DEFINIDA",
+        "TANGENTEN ANVÄNDS REDAN",
+        "TOUCHE DEJA DEFINIE"
+    },
+    [FT_TEXT_MENU_01_PRESS_ANY_KEY] = {
+        "PRESS ANY KEY",
+        "TASTE DRÜCKEN",
+        "PREMI UN TASTO QUALSIASI",
+        "PULSA UNA TECLA",
+        "TRYCK PÅ VALFRI TANGENT",
+        "APPUYEZ SUR UNE TOUCHE"
+    },
+    [FT_TEXT_MENU_02_EMPTY_2] = {
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    },
+    [FT_TEXT_MENU_03_EMPTY_3] = {
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    },
+    [FT_TEXT_MENU_04_EMPTY_4] = {
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    },
+    [FT_TEXT_MENU_05_PLAYER_1_SELECT_YOUR_CAR] = {
+        "PLAYER 1, SELECT YOUR CAR",
+        "SPIELER 1, WAGEN WÄHLEN",
+        "GIOCATORE 1, SELEZIONA LA VETTURA",
+        "JUGADOR 1, SELECCIONA TU COCHE",
+        "SPELARE 1, VÄLJ BIL",
+        "JOUEUR 1, CHOISISSEZ VOTRE VOITURE"
+    },
+    [FT_TEXT_MENU_06_PLAYER_2_SELECT_YOUR_CAR] = {
+        "PLAYER 2, SELECT YOUR CAR",
+        "SPIELER 2, WAGEN WÄHLEN",
+        "GIOCATORE 2, SELEZIONA LA VETTURA",
+        "JUGADOR 2, SELECCIONA TU COCHE",
+        "SPELARE 2, VÄLJ BIL",
+        "JOUEUR 2, CHOISISSEZ VOTRE VOITURE"
+    },
+    [FT_TEXT_MENU_07_NETWORK_GAME] = {
+        "NETWORK GAME",
+        "NETZWERKSPIEL",
+        "PARTITA IN RETE",
+        "JUEGO DE RED",
+        "NÄTVERKSSPEL",
+        "JEU RESEAU"
+    },
+    [FT_TEXT_MENU_08_TRACK] = {
+        "TRACK",
+        "STRECKE",
+        "PISTA",
+        "PISTA",
+        "BANA",
+        "CIRCUIT"
+    },
+    [FT_TEXT_MENU_09_PLAYERS] = {
+        "PLAYERS",
+        "SPIELER",
+        "GIOCATORI",
+        "JUGADORES",
+        "SPELARE",
+        "JOUEURS"
+    },
+    [FT_TEXT_MENU_10_PRESS_RETURN_TO_START] = {
+        "PRESS RETURN TO START",
+        "ENTER ZUM STARTEN",
+        "PREMI INVIO PER INIZIARE",
+        "PULSA INTRO PARA EMPEZAR",
+        "RETURN FÖR ATT STARTA",
+        "APPUYEZ SUR ENTREE"
+    },
+    [FT_TEXT_MENU_11_CONNECTING_TO_HOST] = {
+        "CONNECTING TO HOST...",
+        "VERBINDE MIT HOST...",
+        "COLLEGAM. CON L'HOST",
+        "CONECTANDO CON ANFITRIÓN...",
+        "ANSLUTER TILL SERVER...",
+        "CONNEXION CLIENT..."
+    },
+    [FT_TEXT_MENU_12_WAITING_FOR_PLAYERS] = {
+        "WAITING FOR PLAYERS",
+        "WARTE AUF SPIELER",
+        "IN ATTESA DI GIOCATORI",
+        "ESPERANDO A LOS JUGADORES",
+        "VÄNTAR PÅ SPELARE",
+        "ATTENTE DES JOUEURS"
+    },
+    [FT_TEXT_MENU_13_GAME_DESIGN] = {
+        "GAME DESIGN",
+        "SPIELDESIGN",
+        "DESIGN DI GIOCO",
+        "DISEÑO DEL JUEGO",
+        "SPELDESIGN",
+        "CONCEPTION JEU"
+    },
+    [FT_TEXT_MENU_14_INTRO_ANIMATION] = {
+        "INTRO ANIMATION",
+        "INTRO-ANIMATION",
+        "ANIMAZIONE INTRODUTTIVA",
+        "ANIMACIÓN INTRODUCTORIA",
+        "INTRO-ANIMATION",
+        "ANIMATION D'INTRO"
+    },
+    [FT_TEXT_MENU_15_PRODUCER] = {
+        "PRODUCER",
+        "PRODUZENT",
+        "PRODUTTORE",
+        "PRODUCTOR",
+        "PRODUCENT",
+        "PRODUCTEUR"
+    },
+    [FT_TEXT_MENU_16_INTERNAL_PRODUCER] = {
+        "INTERNAL PRODUCER",
+        "INTERNER PRODUZENT",
+        "PRODUTTORE INTERNO",
+        "PRODUCTOR INTERNO",
+        "INTERNPRODUCENT",
+        "PRODUCTEUR INTERNE"
+    },
+    [FT_TEXT_MENU_17_TEAM_LEADER] = {
+        "TEAM LEADER",
+        "TEAMLEITUNG",
+        "CAPO SQUADRA",
+        "LIDER DE EQUIPO",
+        "TEAMCHEF",
+        "CHEF DE PROJET"
+    },
+    [FT_TEXT_MENU_18_GRAPHICS] = {
+        "GRAPHICS",
+        "GRAFIK",
+        "GRAFICA",
+        "GRAFICOS",
+        "GRAFIK",
+        "INFOGRAPHIE"
+    },
+    [FT_TEXT_MENU_19_ADDITIONAL_PROGRAMMING] = {
+        "ADDITIONAL PROGRAMMING",
+        "KOMPL. PROGRAMMIERUNG",
+        "PROGR. ADDIZIONALE",
+        "PROGRAMACION ADICIONAL",
+        "KOMPL. PROGRAMMERING",
+        "PROGRAMMATION SUPPL."
+    },
+    [FT_TEXT_MENU_20_MUSIC_AND_SOUND_FX] = {
+        "MUSIC AND SOUND FX",
+        "MUSIK UND SOUNDEFFEKTE",
+        "MUSICA ED EFFETTI SONORI",
+        "MUSICA Y EFECTOS DE SON.",
+        "MUSIK OCH LJUDEFFEKTER",
+        "MUSIQUE ET EFFETS SON."
+    },
+    [FT_TEXT_MENU_21_LISA_TEAM] = {
+        "LISA TEAM",
+        "LISA-TEAM",
+        "TEAM LISA",
+        "EQUIPO DE LISA",
+        "LISATEAMET",
+        "LISA TEAM"
+    },
+    [FT_TEXT_MENU_22_PRODUCTION_ASSISTANT] = {
+        "PRODUCTION ASSISTANT",
+        "PRODUKTIONSASSISTENZ",
+        "ASS. ALLA PRODUZIONE",
+        "ASISTENTE DE PRODUCCIÓN",
+        "PRODUKTIONSASSISTENT",
+        "ASSISTANT DE PRODUCTION"
+    },
+    [FT_TEXT_MENU_23_ADDITIONAL_GRAPHICS] = {
+        "ADDITIONAL GRAPHICS",
+        "ZUSÄTZLICHE GRAFIKEN",
+        "GRAFICA ADDIZIONALE",
+        "GRAFICOS ADICIONALES",
+        "KOMPL. GRAFIK",
+        "INFOGRAPHIE SUPPL."
+    },
+    [FT_TEXT_MENU_24_ASSISTANT_PRODUCER] = {
+        "ASSISTANT PRODUCER",
+        "WEITERE PRODUKTION",
+        "VICE-PRODUTTORE",
+        "PRODUCTOR ASISTENTE",
+        "ASSISTERANDE PRODUCENT",
+        "PRODUCTEUR ASSISTANT"
+    },
+    [FT_TEXT_MENU_25_PUSH_THE_JOYSTICK] = {
+        "PUSH THE JOYSTICK",
+        "JOYSTICK IN ALLE",
+        "SPINGI IL JOYSTICK",
+        "EMPUJA EL JOYSTICK EN",
+        "RÖR JOYSTICKEN TILL",
+        "POUSSEZ LE JOYSTICK"
+    },
+    [FT_TEXT_MENU_26_TO_ALL_ITS_MAXIMUM] = {
+        "TO ALL ITS MAXIMUM",
+        "EXTREMPOSITIONEN FÜHREN,",
+        "FINO AI PUNTI",
+        "TODAS LAS POSICIONES,",
+        "ALLA DESS MAXPUNKTER,",
+        "AU MAXIMUM DE SES"
+    },
+    [FT_TEXT_MENU_27_POSITIONS_THEN_CENTER] = {
+        "POSITIONS, THEN CENTER",
+        "DANN ZENTRIEREN UND",
+        "MASSIMI, POI CENTRALO",
+        "LUEGO CENTRALO Y",
+        "CENTRERA SEDAN OCH",
+        "POSITIONS, PUIS CENTREZ"
+    },
+    [FT_TEXT_MENU_28_AND_PRESS_A_BUTTON] = {
+        "AND PRESS A BUTTON.",
+        "EINEN KNOPF DRÜCKEN.",
+        "E PREMI IL PULSANTE A.",
+        "PULSA UN BOTON.",
+        "TRYCK PÅ EN KNAPP.",
+        "ET APPUYEZ SUR UN BOUTON"
+    },
+    [FT_TEXT_MENU_29_EMPTY_29] = {
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    },
+    [FT_TEXT_MENU_30_PLEASE_CALIBRATE] = {
+        "PLEASE CALIBRATE",
+        "BITTE KALIBRIEREN SIE",
+        "CALIBRA IL",
+        "POR FAVOR CALIBRA",
+        "V.G. KALIBRERA",
+        "CALIBREZ LE JOYSTICK"
+    },
+    [FT_TEXT_MENU_31_THE_JOYSTICK_IN] = {
+        "THE JOYSTICK IN",
+        "DEN JOYSTICK MIT",
+        "JOYSTICK SUL",
+        "EL JOYSTICK EN EL",
+        "JOYSTICKEN I",
+        "A PARTIR DU PANNEAU"
+    },
+    [FT_TEXT_MENU_32_THE_WINDOWS_95] = {
+        "THE WINDOWS 95",
+        "HILFE DER WINDOWS-",
+        "PANNELLO DI CONTROLLO ",
+        "PANEL DE CONTROL",
+        "KONTROLLPANELEN",
+        "DE CONFIGURATION"
+    },
+    [FT_TEXT_MENU_33_CONTROL_PANEL] = {
+        "CONTROL PANEL.",
+        "SYSTEMSTEUERUNG.",
+        "DI WINDOWS 95.",
+        "DE WINDOWS 95.",
+        "I WINDOWS 95.",
+        "DE WINDOWS 95."
+    },
+    [FT_TEXT_MENU_34_EMPTY_34] = {
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    },
+    [FT_TEXT_MENU_35_TURN_THE_WHEEL_TO_ITS] = {
+        "TURN THE WHEEL TO ITS",
+        "DREHEN SIE DAS LENKRAD",
+        "GIRA IL VOLANTE FINO AL",
+        "GIRA EL VOLANTE A",
+        "STYR RATTEN SÅ LÅNGT DET",
+        "TOURNEZ LE VOLANT A SES"
+    },
+    [FT_TEXT_MENU_36_MAXIMUM_LEFT_AND_RIGHT] = {
+        "MAXIMUM LEFT AND RIGHT",
+        "IN DIE EXTREMPOSITIONEN.",
+        "PUNTO MASSIMO A SINISTRA",
+        "IZQUIERDA Y DERECHA",
+        "GÅR ÅT BÅDA HÅLL OCH",
+        "MAXIMUMS, POUSSEZ LES"
+    },
+    [FT_TEXT_MENU_37_AND_PUSH_BOTH_PEDALS] = {
+        "AND PUSH BOTH PEDALS",
+        "TRETEN SIE BEIDE PEDALE",
+        "E DESTRA E PREMI",
+        "Y PULSA AMBOS PEDALES",
+        "TRYCK BÅDA PEDALERNA I",
+        "PEDALES VERS LE BAS,"
+    },
+    [FT_TEXT_MENU_38_TO_THE_FLOOR_THEN_CENTER] = {
+        "TO THE FLOOR, THEN CENTER",
+        "DURCH. DANACH ZENTRIEREN",
+        "ENTRAMBI I PEDALI FINO",
+        "HASTA EL SUELO, LUEGO",
+        "GOLVET. CENTRERA SEDAN",
+        "PUIS CENTREZ-LE ET"
+    },
+    [FT_TEXT_MENU_39_AND_PRESS_A_BUTTON] = {
+        "AND PRESS A BUTTON.",
+        "UND EINEN KNOPF DRÜCKEN.",
+        "IN FONDO, POI CENTRALO",
+        "CENTRA Y PULSA UN BOTON.",
+        "OCH TRYCK PÅ EN KNAPP.",
+        "APPUYEZ SUR UN BOUTON."
+    },
+    [FT_TEXT_MENU_40_PLEASE_CALIBRATE] = {
+        "PLEASE CALIBRATE",
+        "BITTE KALIBRIEREN",
+        "CALIBRA IL",
+        "PULSA CALIBRAR",
+        "V.G.",
+        "CALIBREZ LE VOLANT"
+    },
+    [FT_TEXT_MENU_41_THE_STEERING_WHEEL] = {
+        "THE STEERING-WHEEL",
+        "SIE DAS LENKRAD",
+        "VOLANTE E I",
+        "EL VOLANTE",
+        "KALIBRERA",
+        "ET LES PEDALES A"
+    },
+    [FT_TEXT_MENU_42_AND_PEDALS_IN] = {
+        "AND PEDALS IN",
+        "UND DIE PEDALE",
+        "PEDALI SUL",
+        "Y LOS PEDALES EN",
+        "RATTEN I",
+        "PARTIR DU PANNEAU"
+    },
+    [FT_TEXT_MENU_43_THE_WINDOWS_95] = {
+        "THE WINDOWS 95",
+        "IN DER WINDOWS-",
+        "PANNELLO DI CONTROLLO",
+        "EL PANEL DE CONTROL",
+        "KONTROLLPANELEN",
+        "DE CONFIGURATION"
+    },
+    [FT_TEXT_MENU_44_CONTROL_PANEL] = {
+        "CONTROL PANEL.",
+        "SYSTEMSTEUERUNG.",
+        "DI WINDOWS 95.",
+        "DE WINDOWS 95.",
+        "I WINDOWS 95.",
+        "DE WINDOWS 95."
+    },
+    [FT_TEXT_MENU_45_PLEASE_WAIT] = {
+        "PLEASE WAIT",
+        "PLEASE WAIT",
+        "ATTENDI",
+        "PLEASE WAIT",
+        "VAR GOD VÄNTA",
+        "PLEASE WAIT"
+    },
+    [FT_TEXT_MENU_46_LOADING] = {
+        "LOADING",
+        "LADE...",
+        "CARICAMENTO IN CORSO",
+        "CARGANDO",
+        "LADDAR",
+        "CHARGEMENT"
+    },
+    [FT_TEXT_MENU_47_QUIT] = {
+        "QUIT?",
+        "BEENDEN?",
+        "ESCI?",
+        "¿SALIR?",
+        "AVSLUTA?",
+        "QUITTER?"
+    },
+    [FT_TEXT_MENU_48_RESTORE_SETTINGS] = {
+        "RESTORE SETTINGS?",
+        "EINSTELLUNGEN LÖSCHEN?",
+        "RIPRISTINI LE IMPOSTAZIONI?",
+        "¿RECUPERAR VALORES?",
+        "ÅTERSTÄLL INST.?",
+        "RESTAURER PARAMETRES?"
+    },
+    [FT_TEXT_MENU_49_RESET_GHOST_CAR] = {
+        "RESET GHOST CAR?",
+        "GEISTERWAGEN-RESET?",
+        "RESETTA LA V. FANTASMA?",
+        "¿RESET COCHE FANTASMA?",
+        "ÅTERSTÄLL SPÖKBIL?",
+        "REINIT. VOITURE FANTOME?"
+    },
+};
+
+/** Lettre accentuée (point de code) et son code dans les polices du jeu. */
+typedef struct FontLetter {
+    unsigned code_point;
+    char font_code;
+} FontLetter;
+
+/** Lettres accentuées des polices du jeu. */
+static const FontLetter s_font_letters[] = {
+    { 0x00C4, 'b' }, /* Ä */
+    { 0x00C5, 'a' }, /* Å */
+    { 0x00D6, 'c' }, /* Ö */
+    { 0x00DC, 'h' }, /* Ü */
+    { 0x00D3, 'e' }, /* Ó */
+    { 0x00D1, 'f' }, /* Ñ */
+    { 0x00BF, 'i' }, /* ¿ */
+    { 0x00A1, 'j' } /* ¡ */
+};
+
+/** Textes convertis pour les polices, faits au premier appel de ft_text. */
+static char *s_font_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT];
+/** Mémoire des textes convertis. */
+static char s_font_text_storage[16384];
+
+/**
+ * @brief Convertit un texte UTF-8 dans le codage des polices du jeu (lettres accentuées en
+ *        minuscules, autres lettres Latin-1 telles quelles, le reste en « ? »).
+ * @param utf8 Texte UTF-8.
+ * @param font_text Reçoit le texte converti (zéro final compris).
+ * @param capacity Taille de font_text.
+ */
+void ft_text_encode_for_font(const char *utf8, char *font_text, int capacity)
+{
+    const unsigned char *in = (const unsigned char *)utf8;
+    int length = 0;
+
+    while (*in != 0 && length + 1 < capacity) {
+        unsigned code_point = *in++;
+        size_t index;
+
+        if (code_point >= 0x80) {
+            /* Suite UTF-8 de deux octets (les lettres des polices sont toutes sous U+0800). */
+            if ((code_point & 0xE0) == 0xC0 && (*in & 0xC0) == 0x80) {
+                code_point = ((code_point & 0x1F) << 6) | (*in++ & 0x3F);
+            } else {
+                while ((*in & 0xC0) == 0x80) {
+                    ++in;
+                }
+                code_point = '?';
+            }
+            for (index = 0; index < sizeof(s_font_letters) / sizeof(s_font_letters[0]); ++index) {
+                if (s_font_letters[index].code_point == code_point) {
+                    break;
+                }
+            }
+            if (index < sizeof(s_font_letters) / sizeof(s_font_letters[0])) {
+                font_text[length++] = s_font_letters[index].font_code;
+            } else {
+                /* Autre caractère Latin-1 (È, ´…) : son octet, comme dans les textes d'origine. */
+                font_text[length++] = code_point < 0x100 ? (char)code_point : '?';
+            }
+            continue;
+        }
+        font_text[length++] = (char)code_point;
+    }
+    font_text[length] = '\0';
+}
+
+/** @brief Convertit tous les textes pour les polices du jeu. */
+static void convert_texts(void)
+{
+    size_t used = 0;
+    int id;
+    int language;
+
+    for (id = 0; id < FT_TEXT_COUNT; ++id) {
+        for (language = 0; language < FT_LANGUAGE_COUNT; ++language) {
+            char *text = s_font_text_storage + used;
+            int capacity = (int)(sizeof(s_font_text_storage) - used);
+
+            ft_text_encode_for_font(s_texts[id][language], text, capacity);
+            s_font_texts[id][language] = text;
+            used += strlen(text) + 1;
+        }
+    }
+}
+
+/**
+ * @brief Texte dans une langue, dans le codage des polices du jeu.
+ * @param id Texte.
+ * @param language Langue (FtLanguage) ; hors limites : anglais.
+ * @return Le texte, valable jusqu'à la fin du programme ; "" si id est hors limites.
+ */
+const char *ft_text(int id, int language)
+{
+    if (id < 0 || id >= FT_TEXT_COUNT) {
+        return "";
+    }
+    if (language < 0 || language >= FT_LANGUAGE_COUNT) {
+        language = FT_LANGUAGE_ENGLISH;
+    }
+    if (s_font_texts[0][0] == NULL) {
+        convert_texts();
+    }
+    return s_font_texts[id][language];
+}

@@ -7,6 +7,7 @@
  * ft_app_run_game_frame, les deux routines étaient donc dans deux fichiers.
  */
 #include "game/application/update_insert_cd_loading_screen.h"
+#include "game/text/ft_text.h"
 #include "platform/ft_input.h"
 #include "render/software/graphics_dispatch.h"
 #include "game/audio/cd_audio.h"
@@ -27,12 +28,13 @@ void ft_app_update_insert_cd_loading_screen(void)
     g_render_active_color_lookup_table = g_race_color_lookup_table;
     g_render_lft_font_slots[g_app_system_font_handles[6]].horizontal_alignment = 1;
 
-    sprintf(text, g_app_insert_cd_prompt_text_by_language[5][0]);
+    /* La version française affichait toujours la langue 5. */
+    sprintf(text, "%s", ft_text(FT_TEXT_INSERT_CD_LINE1, ft_language_current()));
     ft_render_lft_text(text, g_app_system_font_handles[6],
         (int32_t)((double)((int32_t)g_frame_width) * 0.5),
         (int32_t)((double)((int32_t)g_frame_height) * 0.45));
 
-    sprintf(text, g_app_insert_cd_prompt_text_by_language[5][1]);
+    sprintf(text, "%s", ft_text(FT_TEXT_INSERT_CD_LINE2, ft_language_current()));
     ft_render_lft_text(text, g_app_system_font_handles[6],
         (int32_t)((double)((int32_t)g_frame_width) * 0.5),
         (int32_t)((double)((int32_t)g_frame_height) * 0.55));
