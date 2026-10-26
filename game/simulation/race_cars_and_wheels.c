@@ -387,7 +387,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR->unused_cleared_at_restart_a = 0;
             FT_CAR->unused_cleared_at_restart_b = 0;
             FT_CAR->gear = 1;
-            FT_CAR->unused_cleared_at_start_a = 0.0;
+            FT_CAR->gauge_needle_angle_deg = 0.0;
             FT_CAR->gear_display = (double)(FT_CAR->gear * 5 - 5);
             FT_CAR->is_just_recovered = 0;
             FT_CAR->track_segment = FT_CAR->start_track_segment;

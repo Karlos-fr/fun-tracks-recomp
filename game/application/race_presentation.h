@@ -99,12 +99,6 @@ typedef struct FtRaceSpeedTextLayout {
     int32_t speed_text_y;                 /**< +0x1C. */
 } FtRaceSpeedTextLayout;
 
-typedef struct FtRaceCarGaugeView {
-    uint8_t car_state_before_gauge[0x288];
-    double gauge_target;                  /**< Valeur visée du compteur (× 2,7 = degrés) ; +0x288. */
-    double needle_angle_deg;              /**< Angle lissé de l'aiguille, borné à 270° ; +0x290. */
-} FtRaceCarGaugeView;
-
 typedef struct FtRaceCarSpeedView {
     uint8_t motion_state_before_speed[0x98];
     double speed;                         /**< Vitesse (× 3,6 = km/h affichés) ; +0x98. */

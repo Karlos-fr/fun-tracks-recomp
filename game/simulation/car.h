@@ -140,7 +140,7 @@ typedef struct FtSimCar {
     int32_t gear;                                       /**< +0x027C, Rapport engagé : 0 marche arrière, 1 et 2 marche avant. */
     double gear_display;                             /**< +0x0280, Position de l'aiguille du rapport au tableau de bord (5 x rapport - 5, lissée). */
     double engine_rpm_percent;                       /**< +0x0288, Régime moteur affiché et entendu, 0 à 100. */
-    double unused_cleared_at_start_a;                /**< +0x0290, 0 au départ, jamais lu par le code connu. */
+    double gauge_needle_angle_deg;                   /**< +0x0290, Angle lissé de l'aiguille du compteur (régime × 2,7, borné à 270°), 0 au départ. */
     int32_t is_rear_skidding;                           /**< +0x0298, 1 tant que l'arrière dérape (trace et son de dérapage). */
     int32_t is_front_skidding;                          /**< +0x029C, 1 tant que l'avant dérape. */
     int32_t rear_skid_end_x[4];                         /**< +0x02A0, Bord de la dernière trace arrière : X des quatre coins. */

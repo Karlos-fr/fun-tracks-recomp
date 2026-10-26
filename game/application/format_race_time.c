@@ -39,7 +39,6 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 
 
 #define FT_VIEW_CAR_AUXILIARY_STRIDE 200
-#define FT_VIEW_CAR_STATE_STRIDE (int32_t)sizeof(FtSimCar)
 #define FT_VIEW_CAR_MOTION_STRIDE 464
 
 #define FT_VIEW_CAR_MOTION(index_) \
@@ -94,7 +93,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     FtRaceSpeedTextLayout *text_view_state;
     const FtRaceSpeedGaugeLayout *view_state;
     FtRaceParticipant *participant;
-    FtRaceCarGaugeView *car_state;
+    FtSimCar *car_state;
     FtRaceCarSpeedView *car_motion;
     FtSoftwareRenderParameters *render_state;
     int32_t participant_x;
@@ -164,20 +163,16 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
         point,
         0);
 
-    /* Reuse the finished auxiliary offset; materialize the car byte stride. */
-    auxiliary_offset = car_index * FT_VIEW_CAR_STATE_STRIDE;
-    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
-    car_state->needle_angle_deg = car_state->needle_angle_deg +
-        (car_state->gauge_target * 2.7 - car_state->needle_angle_deg) *
+    /* L'aiguille rejoint le quart de l'écart au régime affiché (× 2,7 degrés) à chaque image. */
+    car_state = &g_car_state_base[car_index];
+    car_state->gauge_needle_angle_deg = car_state->gauge_needle_angle_deg +
+        (car_state->engine_rpm_percent * 2.7 - car_state->gauge_needle_angle_deg) *
             0.25;
-    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
-    angle_value = &car_state->needle_angle_deg;
+    angle_value = &car_state->gauge_needle_angle_deg;
     if (*angle_value > 270.0) {
         /* L'original écrit 270.0 en deux mots immédiats. */
         *angle_value = 270.0;
     }
-    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
-    angle_value = &car_state->needle_angle_deg;
 
     view_state = ((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration);
     scaled_angle = (*angle_value + 180.0) *
