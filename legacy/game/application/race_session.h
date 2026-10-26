@@ -251,7 +251,6 @@ extern FtAddress32 g_car_motion_base;
 extern FtAddress32 g_sim_car_camera_base;
 
 
-extern unsigned char *g_world_renderer_state;
 
 
 

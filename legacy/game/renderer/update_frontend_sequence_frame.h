@@ -2,12 +2,12 @@
 #define FUNTRACKS_RENDERER_UPDATE_FRONTEND_SEQUENCE_FRAME_H
 
 #include "renderer/display_menu_runtime.h"
+#include "application/menu_canada_resources.h"
 #include "renderer/sprite_descriptor.h"
 
 extern int32_t g_menu_is_ambient_sound_pending;
 extern char g_menu_table_path[23];
 extern char g_menu_color_file_path[23];
-extern FtAddress32 g_menu_world_object_records;
 extern int32_t g_menu_sound_output_level;
 extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
@@ -26,7 +26,6 @@ extern int32_t g_menu_language_index;
 extern int32_t g_menu_pending_network_role_selection;
 extern FtAddress32 g_menu_car_texture_allocation;
 extern int32_t g_game_skip_display_mode_prepass_once;
-extern FtAddress32 g_game_main_render_state_address;
 extern uint8_t *g_menu_track_sprites;
 extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
 extern int32_t g_menu_is_settings_saved;

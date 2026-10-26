@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/render_main_menu_screen.h"
+#include "application/menu_canada_resources.h"
 #include "renderer/sprite_descriptor.h"
 #include "application/menu_object_records.h"
 #include "application/script_player_runtime.h"
@@ -485,15 +486,11 @@ char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 #include "base_types.h"
 
 /* This existing declaration order preserves the preview's final SIB byte. */
-extern FtAddress32 g_menu_world_object_records;
-
-extern FtAddress32 g_world_record_pool_base;
 
 
 
-extern FtAddress32 g_game_main_render_state_address;
 
-extern FtAddress32 g_world_dword_pool1500;
+
 
 #define FT_SOFTWARE_RENDER_STATE \
     ((FtMenuPreviewRenderState *)&g_software_render_parameters.world_record_pool_base)
@@ -523,13 +520,12 @@ void ft_app_render_menu_world_object_preview(
     /* Local order preserves the original lookup registers in MSVC 4.2. */
     int32_t slot_index;
     int display_width;
-    FtAddress32 object_records;
+    FtAnimatedObjectTransform *object;
     int32_t converted_value;
     int selected_slot;
     FtAddress32 search_cursor;
     int32_t framebuffer_offset;
     FtAddress32 framebuffer_origin;
-    int32_t object_offset;
     int32_t display_height;
 
     slot_index = 0;
@@ -573,26 +569,21 @@ void ft_app_render_menu_world_object_preview(
     g_software_render_parameters.viewport_top = 0;
     g_software_render_parameters.viewport_right = display_width;
     g_software_render_parameters.viewport_bottom = display_height;
-    *(double *)(uintptr_t)(g_game_main_render_state_address + 8) =
-        (double)converted_value;
+    g_game_main_render_state_address->position[1] = (double)converted_value;
 
     converted_value =
         (int32_t)(-460.0 / preview_scale + 1000.0);
-    *(double *)(uintptr_t)(g_game_main_render_state_address + 16) =
-        (double)converted_value;
+    g_game_main_render_state_address->position[2] = (double)converted_value;
 
-    object_offset = selected_slot << 5;
-    object_records = g_menu_world_object_records;
-    *(int32_t *)(uintptr_t)(object_records + object_offset + 20) += angle_delta;
-    object_records = g_menu_world_object_records;
-    if (*(int32_t *)(uintptr_t)(object_records + object_offset + 20) >= 3600) {
-        *(int32_t *)(uintptr_t)(object_records + object_offset + 20) -= 3600;
+    /* La voiture tourne sur elle-même ; elle est le seul objet proche de la vue. */
+    object = &g_menu_world_object_records[selected_slot];
+    object->angle_y += angle_delta;
+    if (object->angle_y >= 3600) {
+        object->angle_y -= 3600;
     }
-
-    ft_scene_move_world_object((void *)(uintptr_t)(g_menu_world_object_records + object_offset));
-    *(FtAddress32 *)(uintptr_t)g_world_dword_pool1500 =
-        *(FtAddress32 *)(uintptr_t)(g_menu_world_object_records + object_offset);
-    *(int32_t *)(uintptr_t)(g_game_main_render_state_address + 96) = 1;
+    ft_scene_move_world_object(object);
+    g_world_dword_pool1500[0] = object->spatial_object;
+    g_game_main_render_state_address->near_object_count = 1;
     (*(int32_t *)&g_raster_clip_max_x_fixed) = 76800;
     /* Recomp (étape 8.2) : l'origine de l'aperçu est déplacée de (x_offset - largeur / 2,
      * y_offset - hauteur / 2) dans l'image (framebuffer_offset) ; la vue 3D l'est d'autant. En mode

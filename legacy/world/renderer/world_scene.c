@@ -274,253 +274,176 @@ static int32_t s_texel17_texel_row;
 
 /* Origine : 0x00446800 RenderCurrentWorldScene. */
 /*
- * Updates fixed clipping limits, runs the enabled world-renderer stages, flushes
- * spatial bucket payloads, and advances the random memory sampler counter.
- *
- * Parameters: none.
- * Returns: current world record output pool base.
+ * Fixe les limites du découpage, exécute les étapes activées du rendu du monde, puis range dans
+ * g_world_record_pool_base les commandes des seaux de profondeur, du plus lointain au plus proche
+ * (liste terminée par un pointeur nul). Lit aussi au hasard quelques octets des réserves de mémoire
+ * (bizarrerie d'origine sans effet). Rend la liste des commandes.
  */
-FtAddress32 ft_scene_render_current_world_scene(void)
+void **ft_scene_render_current_world_scene(void)
 {
-    int32_t *renderer_state;
-    int32_t bucket_index;
-    int32_t *bucket_head;
-    FtRendererBucketNodeForScene *node;
+    FtRendererBucketNode **bucket_head;
     int32_t output_index;
-    int32_t descriptor_index;
     int32_t region_count;
-    int32_t iteration_count;
-    signed char *region_base;
-    int32_t region_size;
+    int32_t rounds;
 
     g_raster_clip_min_x_fixed = g_software_render_parameters.viewport_left << 8;
     g_raster_clip_min_y_fixed = g_software_render_parameters.viewport_top << 8;
     g_raster_clip_max_x_fixed = (g_software_render_parameters.viewport_right + 1) << 8;
     g_raster_clip_max_y_fixed = (g_software_render_parameters.viewport_bottom + 1) << 8;
 
-    renderer_state = (int32_t *)g_world_renderer_state;
-    if (renderer_state[14] != 0) {
+    if (g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_ORIENTATION] != 0) {
         ft_scene_update_orientation_angles();
-        renderer_state = (int32_t *)g_world_renderer_state;
     }
-    if (renderer_state[15] != 0) {
+    if (g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_VIEW] != 0) {
         ft_scene_build_world_renderer_view_transform();
-        renderer_state = (int32_t *)g_world_renderer_state;
     }
-    if (renderer_state[16] != 0) {
+    if (g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_POLYGONS] != 0) {
         ft_scene_build_world_renderer_polygon_commands();
-        renderer_state = (int32_t *)g_world_renderer_state;
     }
-    if (renderer_state[20] != 0) {
+    if (g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_COMMANDS] != 0) {
         ft_scene_dispatch_world_renderer_command_lists();
-        renderer_state = (int32_t *)g_world_renderer_state;
     }
 
-    output_index = 0;
-    if (renderer_state[21] != 0) {
-        bucket_index = 5999;
-        bucket_head = (int32_t *)g_gfx_spatial_bucket_head_table_base + 5999;
-        do {
-            node = (FtRendererBucketNodeForScene *)*bucket_head;
-            if (node != 0) {
-                ((FtAddress32 *)g_world_record_pool_base)[output_index++] = node->payload;
-                while (node->next != 0) {
-                    node = (FtRendererBucketNodeForScene *)node->next;
-                    ((FtAddress32 *)g_world_record_pool_base)[output_index++] = node->payload;
-                }
+    if (g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_COLLECT] != 0) {
+        output_index = 0;
+        for (bucket_head = g_gfx_spatial_bucket_head_table_base + 5999; bucket_head >= g_gfx_spatial_bucket_head_table_base;
+             --bucket_head) {
+            const FtRendererBucketNode *node;
+
+            for (node = *bucket_head; node != 0; node = node->next) {
+                g_world_record_pool_base[output_index++] = node->payload;
             }
             *bucket_head = 0;
-            bucket_head--;
-            bucket_index--;
-        } while (bucket_index >= 0);
-        ((FtAddress32 *)g_world_record_pool_base)[output_index] = 0;
+        }
+        g_world_record_pool_base[output_index] = 0;
     }
 
-    /* Sample random bytes of the world memory regions: 40 rounds during
-     * the first frames, then 2 per frame. */
+    /* Lecture au hasard de trois octets des réserves : 40 tours pendant les dix premières images,
+     * puis 2 par image, jusqu'à la centième. */
     if (g_scene_memory_sample_frame != 0) {
-        if (g_scene_memory_sample_frame < 10) {
-            region_count = g_world_memory_pool_descriptor_count / 2;
-            if (region_count > 0) {
-                iteration_count = 40;
-                do {
-                    descriptor_index = rand() % region_count;
-                    region_base = (signed char *)g_world_memory_region_descriptors[descriptor_index].base;
-                    region_size = g_world_memory_region_descriptors[descriptor_index].size;
-                    g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-                    g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-                    g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-                } while (--iteration_count != 0);
-            }
-        } else {
-            region_count = g_world_memory_pool_descriptor_count / 2;
-            if (region_count > 0) {
-                iteration_count = 2;
-                do {
-                    descriptor_index = rand() % region_count;
-                    region_base = (signed char *)g_world_memory_region_descriptors[descriptor_index].base;
-                    region_size = g_world_memory_region_descriptors[descriptor_index].size;
-                    g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-                    g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-                    g_scene_random_memory_sample_accumulator += region_base[(rand() << 10) % region_size];
-                } while (--iteration_count != 0);
+        region_count = g_world_memory_pool_descriptor_count / 2;
+        if (region_count > 0) {
+            for (rounds = g_scene_memory_sample_frame < 10 ? 40 : 2; rounds > 0; --rounds) {
+                const FtWorldMemoryRegionDescriptor *region = &g_world_memory_region_descriptors[rand() % region_count];
+
+                g_scene_random_memory_sample_accumulator += region->base[(rand() << 10) % region->size];
+                g_scene_random_memory_sample_accumulator += region->base[(rand() << 10) % region->size];
+                g_scene_random_memory_sample_accumulator += region->base[(rand() << 10) % region->size];
             }
         }
         g_scene_memory_sample_frame++;
     }
-
     if (g_scene_memory_sample_frame == 100) {
         g_scene_memory_sample_frame = 0;
     }
-
-    return g_world_record_pool_base;
+    void **g_world_record_pool_base;
 }
 
 
-/* Origine : 0x00446A00 InitializeWorldMemoryPools. */
-/* Allocate the shared pools, register owned allocations, set defaults and build
- * 8100 sine samples. No parameters; return the renderer state, or zero. */
-void *__cdecl ft_scene_initialize_world_memory_pools(void)
+/* Inscrit une zone de mémoire parmi celles que la scène lit au hasard (deux mots par zone). */
+static void add_memory_region(void *base, int32_t size)
 {
-    FtAddress32 *owned;
-    FtAddress32 *regions;
-    uint32_t *state;
+    FtWorldMemoryRegionDescriptor *region = &g_world_memory_region_descriptors[g_world_memory_pool_descriptor_count / 2];
+
+    region->base = (const signed char *)base;
+    region->size = size;
+    g_world_memory_pool_descriptor_count += 2;
+}
+
+/* Inscrit une allocation à libérer à l'arrêt du monde. */
+static void add_owned_allocation(void *allocation)
+{
+    g_world_owned_allocation_table[g_world_owned_allocation_count++] = allocation;
+}
+
+/* Origine : 0x00446A00 InitializeWorldMemoryPools. */
+/* Alloue les réserves du monde, les inscrit, règle l'état du rendu par défaut et calcule la table des
+ * sinus (8100 valeurs, de -180 à 630 degrés par dixième). Rend l'état du rendu, ou 0. */
+FtWorldRendererState *__cdecl ft_scene_initialize_world_memory_pools(void)
+{
+    FtWorldRendererState *state;
     float *sines;
-    FtAddress32 sine_allocation, renderer_allocation, twelve_allocation, thousand_allocation;
-    int32_t angle, descriptor_slot, owned_count;
+    int32_t angle;
+    int32_t stage;
 
-    g_world_owned_allocation_table=(FtAddress32)calloc(5000,4);
-    g_world_owned_allocation_count=0;
-    g_world_dword_pool1500=(FtAddress32)calloc(1500,4);
-    g_world_dword_pool3000=(FtAddress32)calloc(3000,4);
-    {
-        FtAddress32 bucket_allocation;
-        bucket_allocation = (FtAddress32)calloc(6200,4);
-        descriptor_slot=g_world_memory_pool_descriptor_count;
-        ++descriptor_slot;
-        ++descriptor_slot;
-        g_gfx_spatial_bucket_head_table_base = bucket_allocation;
-        g_world_memory_pool_descriptor_count=descriptor_slot;
-        regions=(FtAddress32 *)g_world_memory_region_descriptors;
-        regions[descriptor_slot-2]=bucket_allocation;
-        regions[descriptor_slot-1]=6800;
-        memset((void *)bucket_allocation,0,6000*4);
+    g_world_owned_allocation_table = (void **)calloc(5000, sizeof(void *));
+    g_world_owned_allocation_count = 0;
+    g_world_dword_pool1500 = (FtSpatialObject **)calloc(1500, sizeof(FtSpatialObject *));
+    g_world_dword_pool3000 = (FtAddress32)calloc(3000, 4);
+    g_gfx_spatial_bucket_head_table_base = (FtRendererBucketNode **)calloc(6200, sizeof(FtRendererBucketNode *));
+    add_memory_region(g_gfx_spatial_bucket_head_table_base, 6800);
+    memset(g_gfx_spatial_bucket_head_table_base, 0, 6000 * sizeof(FtRendererBucketNode *));
+    g_world_renderer_state = (FtWorldRendererState *)calloc(1, sizeof(FtWorldRendererState));
+    g_world_twelve_byte_record_pool = (FtAddress32)calloc(20000, 12);
+    g_world_eight_byte_record_pool = (FtRendererBucketNode *)calloc(14000, sizeof(FtRendererBucketNode));
+    g_world_dword_pool1000 = (FtAddress32)calloc(1000, 4);
+    add_memory_region(g_world_dword_pool1000, 4000);
+    g_world_record_pool_base = (void **)g_world_twelve_byte_record_pool;
+    g_render_command_write_cursor = (uint8_t *)calloc(150000, 4);
+    g_world_sine_table_base = (float *)calloc(8100, sizeof(float));
+    add_memory_region(g_world_sine_table_base, 10800);
+    add_owned_allocation(g_world_dword_pool1500);
+    add_owned_allocation(g_world_dword_pool3000);
+    add_owned_allocation(g_gfx_spatial_bucket_head_table_base);
+    add_owned_allocation(g_world_renderer_state);
+    add_owned_allocation(g_world_twelve_byte_record_pool);
+    add_owned_allocation(g_world_eight_byte_record_pool);
+    add_owned_allocation(g_world_dword_pool1000);
+    add_owned_allocation(g_render_command_write_cursor);
+    add_owned_allocation(g_world_sine_table_base);
+
+    if (g_world_renderer_state == 0 || g_world_twelve_byte_record_pool == 0 || g_world_eight_byte_record_pool == 0 ||
+        g_world_dword_pool1500 == 0 || g_render_command_write_cursor == 0 || g_gfx_spatial_bucket_head_table_base == 0 ||
+        g_world_sine_table_base == 0 || g_world_dword_pool1000 == 0) {
+        return 0;
     }
-    g_world_renderer_state=(FtAddress32)calloc(1,168);
-    g_world_twelve_byte_record_pool=(FtAddress32)calloc(20000,12);
-    g_world_eight_byte_record_pool=(FtAddress32)calloc(14000,8);
-    thousand_allocation=(FtAddress32)calloc(1000,4);
-    descriptor_slot=g_world_memory_pool_descriptor_count;
-    regions[descriptor_slot]=thousand_allocation;
-    ++descriptor_slot;
-    g_world_dword_pool1000=thousand_allocation;
-    regions[descriptor_slot]=4000;
-    ++descriptor_slot;
-    g_world_memory_pool_descriptor_count=descriptor_slot;
-    g_world_record_pool_base=g_world_twelve_byte_record_pool;
-    g_render_command_write_cursor=(FtAddress32)calloc(150000,4);
-    sine_allocation=(FtAddress32)calloc(8100,4);
-    g_world_sine_table_base=sine_allocation;
-    descriptor_slot=g_world_memory_pool_descriptor_count;
-    ++descriptor_slot;
-    /* Capture registration state after all allocations, before publishing
-     * the final descriptor pair; these arrays cannot alias the globals. */
-    owned_count=g_world_owned_allocation_count;
-    ++descriptor_slot;
-    owned=(FtAddress32 *)g_world_owned_allocation_table;
-    regions[descriptor_slot-2]=sine_allocation;
-    regions[descriptor_slot-1]=10800;
-    g_world_memory_pool_descriptor_count=descriptor_slot;
-    owned[owned_count++]=g_world_dword_pool1500;
-    owned[owned_count++]=g_world_dword_pool3000;
-    owned[owned_count++]=g_gfx_spatial_bucket_head_table_base;
-    owned[owned_count++]=(renderer_allocation=g_world_renderer_state);
-    owned[owned_count++]=(twelve_allocation=g_world_twelve_byte_record_pool);
-    owned[owned_count++]=g_world_eight_byte_record_pool;
-    owned[owned_count++]=(thousand_allocation=
-        g_world_dword_pool1000);
-    owned[owned_count++]=g_render_command_write_cursor;
-    owned[owned_count++]=sine_allocation;
-    g_world_owned_allocation_count=owned_count;
 
-    /* L ASM conserve le dernier calloc dans EDX et republie cette base entre les tests. */
-    if(!renderer_allocation) return 0;
-    g_world_sine_table_base=sine_allocation;
-    if(!twelve_allocation) return 0;
-    g_world_sine_table_base=sine_allocation;
-    if(!g_world_eight_byte_record_pool) return 0;
-    g_world_sine_table_base=sine_allocation;
-    if(!g_world_dword_pool1500) return 0;
-    g_world_sine_table_base=sine_allocation;
-    if(!g_render_command_write_cursor) return 0;
-    g_world_sine_table_base=sine_allocation;
-    if(!g_gfx_spatial_bucket_head_table_base) return 0;
-    g_world_sine_table_base=sine_allocation;
-    if(!sine_allocation) return 0;
-    g_world_sine_table_base=sine_allocation;
-    if(!thousand_allocation) return 0;
-    g_world_sine_table_base=sine_allocation;
+    state = g_world_renderer_state;
+    for (stage = 0; stage < 9; ++stage) {
+        state->stage_enabled[stage] = 1;
+    }
+    state->flags_8c[0] = 1;
+    state->flags_8c[1] = 1;
+    state->flags_8c[2] = 1;
+    state->scaled_width = 253;
+    state->scaled_height = 207;
+    state->combined_dimension_scale = 44;
+    state->value_98 = 10;
+    state->angles[0] = 0.0;
+    state->angles[1] = 0.0;
+    state->angles[2] = 0.0;
+    state->position[0] = 0.0;
+    state->position[1] = 0.0;
+    state->position[2] = 0.0;
+    state->view_cell_span = 0;
+    state->half_width = 160;
+    state->projection_scale = 1.0;
+    state->half_height = 100;
 
-    /* This legacy slot view preserves the separated low/high writes at +0x30.
-     * A natural double store emits an additional noncontiguous constant pool;
-     * a typed extern store also regresses code and exact neighbors (summary).
-     * Recovering a typed initializer with the original schedule remains open. */
-    state=(uint32_t *)renderer_allocation;
-    state[14]=1; state[15]=1; state[16]=1;
-    state[17]=1; state[18]=1; state[19]=1;
-    state[20]=1; state[21]=1; state[22]=1;
-    state[35]=1; state[36]=1; state[37]=1;
-    state[32]=253; state[33]=207; state[34]=44; state[38]=10;
-    *(double *)&state[6]=0.0; *(double *)&state[8]=0.0; *(double *)&state[10]=0.0;
-    *(double *)&state[0]=0.0; *(double *)&state[2]=0.0; *(double *)&state[4]=0.0;
-    state[41]=0;
-    state[39]=160; *(double *)&state[12]=1.0; state[40]=100;
-
-
-    sines=(float *)sine_allocation;
-    for(angle=-1800;angle<6300;angle++)
-        /* Parentheses necessaires pour FMUL 0.1 puis FMUL radians, dans cet ordre. */
-        sines[angle+1800]=(float)sin(0.017453292519943334*
-            ((double)angle*0.1));
-    g_world_sine_table_base=sine_allocation;
-    g_world_sine_table_offset900=sine_allocation+3600;
-
+    sines = g_world_sine_table_base;
+    for (angle = -1800; angle < 6300; angle++) {
+        /* Parenthèses nécessaires : 0,1 puis radians, dans cet ordre. */
+        sines[angle + 1800] = (float)sin(0.017453292519943334 * ((double)angle * 0.1));
+    }
+    g_world_sine_table_offset900 = sines + 900;
     return state;
 }
 
 
 /* Origine : 0x00446D60 ShutdownWorldMemoryPools. */
-/* Release registered allocations and their table, then reset pool counters and
- * world flags. No parameters or return value. */
+/* Libère les allocations inscrites et leur table, puis remet à zéro les compteurs et les drapeaux. */
 void ft_scene_shutdown_world_memory_pools(void)
 {
-    int32_t table;
-    int32_t index, count;
-    int32_t byte_offset;
-    uint32_t entry;
+    int32_t index;
 
-    table = (int32_t)g_world_owned_allocation_table;
-    index = 0;
-    if (table != 0) {
-        count = g_world_owned_allocation_count;
-        if (count > index) {
-            byte_offset = 0;
-            do {
-                /* Cancelling offsets preserve the original EDI+EAX encoding.
-                 * Three simpler address forms change one byte under /O2 /G5. */
-                entry = *(uint32_t *)((unsigned char *)(uintptr_t)(byte_offset + 1) + (table - 1u));
-                if (entry != 0) {
-                    free((void *)entry);
-                    table = (int32_t)g_world_owned_allocation_table;
-                    count = g_world_owned_allocation_count;
-                }
-                byte_offset += 4;
-                ++index;
-            } while (count > index);
+    if (g_world_owned_allocation_table != 0) {
+        for (index = 0; index < g_world_owned_allocation_count; ++index) {
+            if (g_world_owned_allocation_table[index] != 0) {
+                free(g_world_owned_allocation_table[index]);
+            }
         }
-        free((void *)table);
+        free(g_world_owned_allocation_table);
     }
-
     g_world_owned_allocation_table = 0;
     g_world_owned_allocation_count = 0;
     g_world_memory_pool_descriptor_count = 0;
@@ -529,506 +452,295 @@ void ft_scene_shutdown_world_memory_pools(void)
 }
 
 
+/* Fin de la pile des objets spatiaux libres. */
+#define FT_SPATIAL_FREE_LIST_END ((FtSpatialObject *)(intptr_t)-1)
+
 /* Origine : 0x00446DD0 InitializeWorldSpatialIndex. */
-/* Build cell heads and a free list of 42-byte records. Width/height are world
- * units; capacity counts records. Return zero, or -1 on allocation failure. */
+/* Crée la grille (cellules de 256 unités) et la pile des objets spatiaux libres. Rend 0, ou -1 si une
+ * allocation échoue. */
 int32_t ft_scene_initialize_world_spatial_index(
     int32_t world_width,
     int32_t world_height,
     int32_t object_capacity)
 {
-    FtAddress32 *free_list;
-    FtAddress32 *free_cursor;
-    FtAddress32 *owned_allocations;
-    unsigned char *object_pool;
-    unsigned char *object_cursor;
-    FtAddress32 *cell_heads;
-    int32_t allocation_count;
-    unsigned int remaining;
     int32_t grid_height;
+    int32_t index;
 
     g_world_spatial_width_units = world_width;
     g_world_spatial_height_units = world_height;
-    /* Reuse the width parameter for the rounded grid width, as in the ASM. */
-    world_width = (world_width + FT_WORLD_SPATIAL_CELL_UNITS - 1) /
-        FT_WORLD_SPATIAL_CELL_UNITS;
-    g_world_spatial_grid_width = world_width;
-
-    grid_height = (world_height + FT_WORLD_SPATIAL_CELL_UNITS - 1) /
-        FT_WORLD_SPATIAL_CELL_UNITS;
-    g_world_spatial_cell_heads = (FtAddress32)calloc(
-        grid_height * world_width,
-        sizeof(FtAddress32));
-
-    g_world_spatial_free_list = (FtAddress32)calloc(
-        object_capacity + 5,
-        sizeof(FtAddress32));
-
-    /* The calloc count has its own unsigned range across both calls. This
-     * preserves EDI for the argument/countdown and ESI for the signed guard
-     * and sentinel; only positive capacities enter the countdown loop. */
-    remaining = object_capacity;
-    object_pool = (unsigned char *)calloc(
-        remaining,
-        sizeof(FtSpatialObject));
-    free_list = (FtAddress32 *)g_world_spatial_free_list;
-    /* These single DWORD reads preserve the original capture order in MSVC
-     * 4.2. Ordinary reads merge the increments and reorder the publication. */
-    cell_heads = (FtAddress32 *)g_world_spatial_cell_heads;
-    allocation_count = g_world_owned_allocation_count;
-    owned_allocations = (FtAddress32 *)g_world_owned_allocation_table;
-    g_world_spatial_object_pool = (FtAddress32)object_pool;
-    g_world_spatial_free_cursor = (FtAddress32)free_list;
-    owned_allocations[allocation_count++] = (FtAddress32)cell_heads;
-    owned_allocations[allocation_count++] = (FtAddress32)free_list;
-    owned_allocations[allocation_count++] = (FtAddress32)object_pool;
-    g_world_owned_allocation_count = allocation_count;
-
-    if (cell_heads == 0 || object_pool == 0 || free_list == 0) {
+    g_world_spatial_grid_width = (world_width + FT_WORLD_SPATIAL_CELL_UNITS - 1) / FT_WORLD_SPATIAL_CELL_UNITS;
+    grid_height = (world_height + FT_WORLD_SPATIAL_CELL_UNITS - 1) / FT_WORLD_SPATIAL_CELL_UNITS;
+    g_world_spatial_cell_heads =
+        (FtSpatialObject **)calloc(grid_height * g_world_spatial_grid_width, sizeof(FtSpatialObject *));
+    g_world_spatial_free_list = (FtSpatialObject **)calloc(object_capacity + 5, sizeof(FtSpatialObject *));
+    g_world_spatial_object_pool = (FtSpatialObject *)calloc((unsigned int)object_capacity, sizeof(FtSpatialObject));
+    g_world_spatial_free_cursor = g_world_spatial_free_list;
+    add_owned_allocation(g_world_spatial_cell_heads);
+    add_owned_allocation(g_world_spatial_free_list);
+    add_owned_allocation(g_world_spatial_object_pool);
+    if (g_world_spatial_cell_heads == 0 || g_world_spatial_object_pool == 0 || g_world_spatial_free_list == 0) {
         return -1;
     }
 
-    if (object_capacity > 0) {
-        free_cursor = free_list;
-        object_cursor = object_pool;
-        do {
-            *free_cursor++ = (FtAddress32)object_cursor;
-            object_cursor += sizeof(FtSpatialObject);
-            --remaining;
-        } while (remaining != 0);
+    for (index = 0; index < object_capacity; ++index) {
+        g_world_spatial_free_list[index] = &g_world_spatial_object_pool[index];
     }
-    free_list[object_capacity] = (FtAddress32)-1;
+    g_world_spatial_free_list[object_capacity] = FT_SPATIAL_FREE_LIST_END;
     return 0;
 }
 
 
+/* Plus grande distance d'un sommet au centre (sommets dont |x| + |y| + |z| dépasse le maximum courant),
+ * au moins -1000. */
+static int32_t mesh_radius(const FtWorldMesh *mesh)
+{
+    int32_t maximum_radius = -1000;
+    int32_t index;
+
+    for (index = 0; index < mesh->vertex_count; ++index) {
+        int32_t x = mesh->vertices[index][0];
+        int32_t y = mesh->vertices[index][1];
+        int32_t z = mesh->vertices[index][2];
+
+        if (abs(x) + abs(y) + abs(z) > maximum_radius) {
+            int32_t radius = (int32_t)sqrt(((double)y * (double)y + (double)x * (double)x) + (double)z * (double)z);
+
+            if (radius > maximum_radius) {
+                maximum_radius = radius;
+            }
+        }
+    }
+    return maximum_radius;
+}
+
 /* Origine : 0x00446EC0 AllocateWorldSpatialObject. */
-/* Take one free spatial record and initialize it from the owner and bounds.
- * The last four cdecl slots supply short fields. Return zero, or -1 if full. */
+/* Prend un objet spatial libre pour le propriétaire owner, de maillage mesh ; un rayon -1 est calculé
+ * d'après les sommets. Rend 0, ou -1 si la réserve est vide. */
 int32_t ft_scene_allocate_world_spatial_object(
-    FtAddress32 owner_slot,
-    FtAddress32 bounds,
+    FtAnimatedObjectTransform *owner,
+    const FtWorldMesh *mesh,
     int32_t user,
     uint32_t object_tag,
     uint32_t placement_component,
     int32_t radius,
     uint32_t visibility_group)
 {
-    FtSpatialObject *record;
-    FtWorldSpatialBoundsPartial *bounds_record;
-    FtAddress32 record_address;
-    FtAddress32 *free_cursor;
-    FtAnimatedObjectTransform *owner;
+    FtSpatialObject *object = *g_world_spatial_free_cursor;
 
-    free_cursor = (FtAddress32 *)g_world_spatial_free_cursor;
-    record_address = *free_cursor;
-    if (record_address == (FtAddress32)-1) {
+    if (object == FT_SPATIAL_FREE_LIST_END) {
         return -1;
     }
-    g_world_spatial_free_cursor =
-        (FtAddress32)(free_cursor + 1);
+    ++g_world_spatial_free_cursor;
 
-    record = (FtSpatialObject *)record_address;
-    record->user_08 = user;
-    bounds_record = (FtWorldSpatialBoundsPartial *)bounds;
-    record->link_or_self_00 = record_address;
-    record->mesh_04 = bounds;
-    owner = (FtAnimatedObjectTransform *)owner_slot;
-    {
-        /* The consumed coordinates carry the successive owner angles. */
-        int32_t y = owner->position_y;
-        int x = owner->position_x;
-        int z = owner->position_z;
-        record->coord_0c = x;
-        record->coord_10 = y;
-        x = owner->angle_x;
-        record->angle_x = (short)x;
-        y = owner->angle_y;
-        record->coord_14 = z;
-        record->angle_y = (short)y;
-        z = owner->angle_z;
-        record->angle_z = (short)z;
-        record->object_tag = (short)object_tag;
-        owner->spatial_object = record_address;
-        record->placement_component = (short)placement_component;
-        /* Keep the radius value available for the word comparison below. */
-        record->radius_22 = (short)radius;
-        record->next_26 = 0;
-        record->visibility_group = (short)visibility_group;
-        owner->movement_mode = 0;
+    object->user_08 = user;
+    object->link_or_self_00 = object;
+    object->mesh_04 = mesh;
+    object->coord_0c = owner->position_x;
+    object->coord_10 = owner->position_y;
+    object->coord_14 = owner->position_z;
+    object->angle_x = (int16_t)owner->angle_x;
+    object->angle_y = (int16_t)owner->angle_y;
+    object->angle_z = (int16_t)owner->angle_z;
+    object->object_tag = (int16_t)object_tag;
+    object->placement_component = (int16_t)placement_component;
+    object->radius_22 = (int16_t)radius;
+    object->next_26 = 0;
+    object->visibility_group = (int16_t)visibility_group;
+    owner->spatial_object = object;
+    owner->movement_mode = 0;
+    if ((int16_t)radius == -1) {
+        object->radius_22 = (int16_t)mesh_radius(mesh);
     }
-
-    if ((short)radius == -1) {
-        int maximum_radius;
-        int remaining;
-        int32_t (*vertex)[3];
-        /* Keep the vertex temporaries in the scan scope: MSVC 4.2 then
-         * preserves the original X/Y/Z absolute-value and x87 sequence. */
-        int z;
-        int y;
-        int x;
-        int coordinate_sum;
-
-        maximum_radius = -1000;
-        if (bounds_record->vertex_count_00 > 0) {
-            remaining = bounds_record->vertex_count_00;
-            vertex = bounds_record->vertices_08;
-            do {
-                x = (*vertex)[0];
-                y = (*vertex)[1];
-                z = (*vertex)[2];
-                coordinate_sum =
-                    abs(x) + abs(y) + abs(z);
-                if (coordinate_sum > maximum_radius) {
-
-                    /* Reuse the consumed Z for the radius to preserve CMP order.
-                     * FILD y, x, z; the squared Z is reloaded from memory. */
-                    z = (int32_t)sqrt(
-                        ((double)y * (double)y + (double)x * (double)x) +
-                        (double)(*vertex)[2] * (double)(*vertex)[2]);
-                    if (z > maximum_radius) {
-                        maximum_radius = z;
-                    }
-                }
-                ++vertex;
-                --remaining;
-            } while (remaining != 0);
-        }
-        record->radius_22 = (short)maximum_radius;
-    }
-
     return 0;
 }
 
 
-/* Origine : 0x00446FE0 InsertWorldSpatialObject. */
-/*
- * Copy the owner coordinates and three short fields into its spatial object,
- * then prepend the object to the cell selected by signed X/Z division by 256.
- * Parameters: owner_slot, a 32-byte owner record; inserted == 1 skips insertion.
- * Returns: always 0.
- */
-int32_t ft_scene_insert_world_spatial_object(FtSpatialOwnerSlot *owner_slot)
+/* Cellule de la grille qui contient la position (x, z). */
+static FtSpatialObject **spatial_cell(int32_t x, int32_t z)
 {
-    /* Keep the row multiply before X division, as in the original. */
-    int32_t coord_10;
-    int32_t coord_0c;
-    int32_t inserted;
-    int32_t cell_index;
+    return &g_world_spatial_cell_heads[(z / FT_WORLD_SPATIAL_CELL_UNITS) * g_world_spatial_grid_width +
+                                       x / FT_WORLD_SPATIAL_CELL_UNITS];
+}
+
+/* Retire un objet de la liste de sa cellule. */
+static void unlink_spatial_object(FtSpatialObject **cell, FtSpatialObject *object)
+{
+    FtSpatialObject *current = *cell;
+
+    if (current == object) {
+        *cell = object->next_26;
+        return;
+    }
+    while (current->next_26 != object) {
+        current = current->next_26;
+    }
+    current->next_26 = object->next_26;
+}
+
+/* Origine : 0x00446FE0 InsertWorldSpatialObject. */
+/* Recopie la position et l'orientation du propriétaire dans son objet spatial, puis l'ajoute en tête
+ * de sa cellule, sauf s'il y est déjà (movement_mode à 1). Rend 0. */
+int32_t ft_scene_insert_world_spatial_object(FtAnimatedObjectTransform *owner)
+{
     FtSpatialObject *object;
-    FtAddress32 *heads;
-    inserted = owner_slot->inserted;
-    /* MSVC 4.2 retains the original register load for the flag this way. */
-    if ((inserted ? inserted : inserted) != 1) {
-        object = (FtSpatialObject *)(uint32_t)owner_slot->object;
-        coord_0c = owner_slot->coord_0c;
-        coord_10 = owner_slot->coord_10;
-        object->angle_x = (short)owner_slot->angle_x;
-        object->angle_y = (short)owner_slot->angle_y;
-        object->angle_z = (short)owner_slot->angle_z;
-        object->coord_0c = coord_0c;
-        object->coord_10 = coord_10;
-        coord_10 = owner_slot->coord_14;
-        object->coord_14 = coord_10;
-        cell_index = coord_10 / 256;
-        cell_index *= g_world_spatial_grid_width;
-        cell_index += coord_0c / 256;
-        /* Prepend through a pointer to the cell head, as in the ASM (load the
-         * head, then take its address). The remaining gap is MSVC's EAX/EDX
-         * choice for coord_10/angle_x and the head (444 -> 264). */
-        heads = (FtAddress32 *)(uint32_t)g_world_spatial_cell_heads + cell_index;
-        owner_slot->inserted = 1;
-        object->next_26 = *heads;
-        *heads = (FtAddress32)object;
+    FtSpatialObject **cell;
+
+    if (owner->movement_mode != 1) {
+        object = owner->spatial_object;
+        object->angle_x = (int16_t)owner->angle_x;
+        object->angle_y = (int16_t)owner->angle_y;
+        object->angle_z = (int16_t)owner->angle_z;
+        object->coord_0c = owner->position_x;
+        object->coord_10 = owner->position_y;
+        object->coord_14 = owner->position_z;
+        cell = spatial_cell(object->coord_0c, object->coord_14);
+        owner->movement_mode = 1;
+        object->next_26 = *cell;
+        *cell = object;
     }
     return 0;
 }
 
 
 /* Origine : 0x00447060 MoveWorldObject. */
-/* Move the owner record, checking world extents and relinking its grid cell
- * when needed. Return zero for a valid position, otherwise -1. */
+/* Déplace l'objet spatial du propriétaire à sa position ; s'il est dans la grille et change de cellule,
+ * il y est déplacé. Rend 0, ou -1 hors du monde (rien n'est alors changé). */
 int32_t ft_scene_move_world_object(FtAnimatedObjectTransform *transform)
 {
-    /* Keep the previous X coordinate separate from its cell column. Together
-     * with the row-value reuse below, this preserves MSVC 4.2's registers. */
-    FtSpatialObject *current;
-    FtAddress32 *cell_heads;
-    int32_t world_extent;
-    int new_y;
-    FtAddress32 *cell_head;
-    int old_cell_index;
-    FtSpatialObject *object;
-    int32_t new_x;
-    int new_z;
-    int old_x;
-    int old_cell_x;
-    int row_width;
-    int32_t new_cell_x;
+    FtSpatialObject *object = transform->spatial_object;
+    int32_t old_x = object->coord_0c;
+    int32_t old_z = object->coord_14;
+    int32_t new_x = transform->position_x;
+    int32_t new_z = transform->position_z;
 
-    object = (FtSpatialObject *)transform->spatial_object;
-    old_x = object->coord_0c;
-    /* This local holds the previous Z until relink_cell, then the grid width.
-     * Dividing it before overwriting it preserves the original MOV order. */
-    row_width = object->coord_14;
-    new_x = transform->position_x;
-
-    /* The forward exits share the invalid-position epilogue. Direct returns
-     * were compared and regress this routine and the exact dimension neighbor. */
-    if (new_x < 0) {
-        goto invalid_position;
-    }
-    new_z = transform->position_z;
-    if (new_z < 0) {
-        goto invalid_position;
-    }
-    world_extent = g_world_spatial_width_units;
-    if (world_extent < new_x) {
-        goto invalid_position;
-    }
-    world_extent = g_world_spatial_height_units;
-    if (world_extent < new_z) {
-        goto invalid_position;
+    if (new_x < 0 || new_z < 0 || g_world_spatial_width_units < new_x || g_world_spatial_height_units < new_z) {
+        return -1;
     }
 
-    new_y = transform->position_y;
     object->coord_0c = new_x;
-    object->coord_10 = new_y;
+    object->coord_10 = transform->position_y;
     object->coord_14 = new_z;
-    object->angle_x = (short)transform->angle_x;
-    object->angle_y = (short)transform->angle_y;
-    object->angle_z = (short)transform->angle_z;
+    object->angle_x = (int16_t)transform->angle_x;
+    object->angle_y = (int16_t)transform->angle_y;
+    object->angle_z = (int16_t)transform->angle_z;
 
-    if (transform->movement_mode != 1) {
-        goto moved;
+    if (transform->movement_mode == 1 &&
+        (new_x / FT_WORLD_SPATIAL_CELL_UNITS != old_x / FT_WORLD_SPATIAL_CELL_UNITS ||
+         new_z / FT_WORLD_SPATIAL_CELL_UNITS != old_z / FT_WORLD_SPATIAL_CELL_UNITS)) {
+        FtSpatialObject **cell;
+
+        unlink_spatial_object(spatial_cell(old_x, old_z), object);
+        cell = spatial_cell(new_x, new_z);
+        object->next_26 = *cell;
+        *cell = object;
     }
-
-    new_cell_x = new_x / FT_WORLD_SPATIAL_CELL_UNITS;
-    old_cell_x = old_x / FT_WORLD_SPATIAL_CELL_UNITS;
-    if (new_cell_x != old_cell_x) {
-        goto relink_cell;
-    }
-    /* The previous X is consumed; reuse its local for the new Z quotient. */
-    if ((old_x = new_z / FT_WORLD_SPATIAL_CELL_UNITS) ==
-        row_width / FT_WORLD_SPATIAL_CELL_UNITS) {
-        goto moved;
-    }
-
-relink_cell:
-    old_cell_index = row_width / FT_WORLD_SPATIAL_CELL_UNITS;
-    row_width = g_world_spatial_grid_width;
-    old_cell_index = old_cell_index * row_width + old_cell_x;
-    cell_heads = (FtAddress32 *)g_world_spatial_cell_heads;
-    cell_head = &cell_heads[old_cell_index];
-    current = (FtSpatialObject *)*cell_head;
-    if (current == object) {
-        *cell_head = object->next_26;
-    } else {
-        if ((FtSpatialObject *)current->next_26 != object) {
-            do {
-                current = (FtSpatialObject *)current->next_26;
-            } while ((FtSpatialObject *)current->next_26 != object);
-        }
-        current->next_26 = object->next_26;
-    }
-
-    cell_head = &cell_heads[
-        (new_z / FT_WORLD_SPATIAL_CELL_UNITS) * row_width + new_cell_x];
-    object->next_26 = *cell_head;
-    *cell_head = (FtAddress32)object;
-
-moved:
     return 0;
-
-invalid_position:
-    return -1;
 }
 
 
 /* Origine : 0x004471A0 InitializeSpatialObject. */
-/*
- * Replace the mesh and short fields of an allocated spatial record.
- * Parameters: owner holds the record; mesh supplies integer vertices;
- * user, object_id, placement_component and visibility_group are copied to the record;
- * radius_or_auto is the radius, or -1 to calculate it from the vertices.
- * Returns: zero.
- */
+/* Remplace le maillage et les champs courts de l'objet spatial du propriétaire ; un rayon -1 est
+ * calculé d'après les sommets. Rend 0. */
 int ft_scene_initialize_spatial_object(
-    FtSpatialObjectOwnerPartial *owner,
-    FtMeshVertexListPartial *mesh,
+    FtAnimatedObjectTransform *owner,
+    const FtWorldMesh *mesh,
     int32_t user,
     unsigned short object_id,
     unsigned short placement_component,
     short radius_or_auto,
     unsigned short visibility_group)
 {
-    FtSpatialObjectRecordPartial *record;
-    FtSpatialMeshVertex *vertex;
-    int32_t remaining;
-    int32_t maximum_radius;
+    FtSpatialObject *object = owner->spatial_object;
 
-    record = (FtSpatialObjectRecordPartial *)owner->spatial_record_00;
-    record->mesh_04 = (FtAddress32)mesh;
-    record->user = user;
-    record->object_id_1e = object_id;
-    record->radius_22 = radius_or_auto;
-    record->placement_component = placement_component;
-    record->visibility_group = visibility_group;
-
+    object->mesh_04 = mesh;
+    object->user_08 = user;
+    object->object_tag = (int16_t)object_id;
+    object->radius_22 = radius_or_auto;
+    object->placement_component = (int16_t)placement_component;
+    object->visibility_group = (int16_t)visibility_group;
     if (radius_or_auto == -1) {
-        maximum_radius = -1000;
-        if (mesh->vertex_count_00 > 0) {
-            remaining = mesh->vertex_count_00;
-            vertex = mesh->vertices_08;
-            do {
-                int32_t z;
-                int32_t y;
-                int32_t x;
-                int32_t coordinate_sum;
+        int32_t maximum_radius = -1000;
+        int32_t index;
 
-                x = vertex->x;
-                y = vertex->y;
-                z = vertex->z;
-                coordinate_sum =
-                    abs(x) +
-                    abs(y) +
-                    abs(z);
-                if (coordinate_sum > maximum_radius) {
-                    /* Preserve the x87 sum order (X squared + Z squared) + Y squared.
-                     * Reusing the consumed Z local preserves the final CMP operands. */
-                    z = (int32_t)sqrt(
-                        ((double)x * x + (double)z * z) +
-                        (double)y * y);
-                    if (maximum_radius < z) {
-                        maximum_radius = z;
-                    }
+        /* Même calcul que mesh_radius, sommes dans un autre ordre (x² + z²) + y². */
+        for (index = 0; index < mesh->vertex_count; ++index) {
+            int32_t x = mesh->vertices[index][0];
+            int32_t y = mesh->vertices[index][1];
+            int32_t z = mesh->vertices[index][2];
+
+            if (abs(x) + abs(y) + abs(z) > maximum_radius) {
+                int32_t radius = (int32_t)sqrt(((double)x * x + (double)z * z) + (double)y * y);
+
+                if (maximum_radius < radius) {
+                    maximum_radius = radius;
                 }
-                ++vertex;
-                --remaining;
-            } while (remaining != 0);
+            }
         }
-        record->radius_22 = (short)maximum_radius;
+        object->radius_22 = (int16_t)maximum_radius;
     }
-
     return 0;
 }
 
 
 /* Origine : 0x00447280 RemoveWorldSpatialObject. */
-/*
- * Removes an inserted spatial object from its grid-cell linked list.
- *
- * Parameters:
- *   owner: owner slot whose +0x1c flag says whether object_00 is linked.
- * Returns: always 0.
- */
-int32_t __cdecl ft_scene_remove_world_spatial_object(FtWorldSpatialOwnerSlotPartial *owner)
+/* Retire de la grille l'objet spatial du propriétaire, s'il y est. Rend 0. */
+int32_t __cdecl ft_scene_remove_world_spatial_object(FtAnimatedObjectTransform *owner)
 {
-    FtWorldSpatialObjectLinkPartial *object;
-    FtWorldSpatialObjectLinkPartial *current;
-    FtWorldSpatialObjectLinkPartial *first_next;
-    FtWorldSpatialObjectLinkPartial **cell;
-    FtWorldSpatialObjectLinkPartial **row;
-    int32_t cell_row;
-    int32_t cell_column;
-    int32_t inserted;
+    if (owner->movement_mode == 1) {
+        FtSpatialObject *object = owner->spatial_object;
 
-    inserted = owner->inserted_1c;
-    if ((inserted ? inserted : inserted) == 1) {
-        object = owner->object_00;
-        cell_row = object->position_z_14 / 256;
-        cell_row *= g_world_spatial_grid_width;
-        cell_column = object->position_x_0c / 256;
-        row = (FtWorldSpatialObjectLinkPartial **)g_world_spatial_cell_heads + cell_row;
-        cell = row + cell_column + 1;
-        current = cell[-1];
-        --cell;
-
-        if (object == *cell) {
-            *cell = object->next_26;
-        } else {
-            first_next = current->next_26;
-            if (first_next != object) {
-                do {
-                    current = current->next_26;
-                } while (current->next_26 != object);
-            }
-            current->next_26 = object->next_26;
-        }
-        owner->inserted_1c = 0;
+        unlink_spatial_object(spatial_cell(object->coord_0c, object->coord_14), object);
+        owner->movement_mode = 0;
     }
     return 0;
 }
 
 
 /* Origine : 0x004472F0 ReturnWorldSpatialObjectToPool. */
-/* Push the owner's spatial record back onto the pool free stack; return zero. */
-int32_t ft_scene_return_world_spatial_object_to_pool(FtAddress32 owner_slot_address)
+/* Rend l'objet spatial du propriétaire à la réserve. Rend 0. */
+int32_t ft_scene_return_world_spatial_object_to_pool(FtAnimatedObjectTransform *owner)
 {
-    FtAddress32 cursor_address;
-    FtAddress32 *free_slot;
-    FtAddress32 *owner_slot;
-    FtAddress32 object_address;
-
-    cursor_address = g_world_spatial_free_cursor;
-    owner_slot = (FtAddress32 *)owner_slot_address;
-    cursor_address -= sizeof(FtAddress32);
-    g_world_spatial_free_cursor = cursor_address;
-    free_slot = (FtAddress32 *)cursor_address;
-    object_address = *owner_slot;
-    *free_slot = object_address;
+    *--g_world_spatial_free_cursor = owner->spatial_object;
     return 0;
 }
 
 
 /* Origine : 0x00447310 ConfigureWorldRendererDimensions. */
 /*
- * Set normalized dimensions, combined scale and half dimensions in the state.
- * Parameters: width and height in pixels. Returns: zero.
- * Float temporaries and explicit product association preserve the FPU order.
- * The two 0.5f literals share the original four-byte compiler constant pool.
+ * Règle les dimensions de la vue : échelles de projection (253 et 207,46 pour 320 × 200), profondeur
+ * minimale et centre de l'écran. Rend 0.
  */
 int32_t ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height)
 {
-    FtWorldRendererDimensionFields *state;
-    float width_value;
-    float height_value;
-    double normalized_width;
-    double normalized_height;
-    int32_t scaled_width;
+    float width_value = (float)width;
+    float height_value = (float)height;
+    double normalized_width = width_value * 0.003125;
+    double normalized_height = height_value * 0.005;
 
-    width_value = (float)width;
-    height_value = (float)height;
-    normalized_width = width_value * 0.003125;
-    normalized_height = height_value * 0.005;
-    scaled_width = (int32_t)(normalized_width * 253.0);
-    state = ((FtWorldRendererDimensionFields *)g_world_renderer_state);
-    state->scaled_width_80 = scaled_width;
-    state->scaled_height_84 = (int32_t)(normalized_height * 207.45999999999998);
-    state->combined_dimension_scale_88 = (int32_t)(((
-        normalized_width +
-        height_value * 0.004166666666666667) *
-        0.3333333333333333) * 40.0);
-    state->half_width_9c = (int32_t)(width_value * 0.5f);
-    state->half_height_a0 = (int32_t)(height_value * 0.5f);
+    g_world_renderer_state->scaled_width = (int32_t)(normalized_width * 253.0);
+    g_world_renderer_state->scaled_height = (int32_t)(normalized_height * 207.45999999999998);
+    g_world_renderer_state->combined_dimension_scale =
+        (int32_t)(((normalized_width + height_value * 0.004166666666666667) * 0.3333333333333333) * 40.0);
+    g_world_renderer_state->half_width = (int32_t)(width_value * 0.5f);
+    g_world_renderer_state->half_height = (int32_t)(height_value * 0.5f);
     return 0;
 }
 
 
 /* Origine : 0x005C43C4 g_FtWorldSineTableBase. */
-FtAddress32 g_world_sine_table_base;
+float *g_world_sine_table_base;
 
 /* Origine : 0x005C43C8 g_FtWorldSineTableOffset900. */
-FtAddress32 g_world_sine_table_offset900;
+float *g_world_sine_table_offset900;
 
 /* Origine : 0x005C43D0 g_FtWorldEightByteRecordPool. */
-FtAddress32 g_world_eight_byte_record_pool;
+FtRendererBucketNode *g_world_eight_byte_record_pool;
 
 /* Origine : 0x005C5398 g_FtWorldDwordPool1000. */
-FtAddress32 g_world_dword_pool1000;
+uint8_t **g_world_dword_pool1000;
 
 /* Origine : 0x005C539C g_FtWorldDwordPool1500. */
-FtAddress32 g_world_dword_pool1500;
+FtSpatialObject **g_world_dword_pool1500;
 
 /* Origine : 0x005C53BC g_FtWorldTwelveByteRecordPool. */
 FtAddress32 g_world_twelve_byte_record_pool;
@@ -1040,25 +752,25 @@ FtAddress32 g_world_dword_pool3000;
 int32_t g_world_memory_pool_descriptor_count;
 
 /* Origine : 0x005C53A0 g_FtWorldOwnedAllocationTable. */
-FtAddress32 g_world_owned_allocation_table;
+void **g_world_owned_allocation_table;
 
 /* Origine : 0x005C53A4 g_FtWorldOwnedAllocationCount. */
 int32_t g_world_owned_allocation_count;
 
 /* Origine : 0x005C43BC g_FtWorldSpatialCellHeads. */
-FtAddress32 g_world_spatial_cell_heads;
+FtSpatialObject **g_world_spatial_cell_heads;
 
 /* Origine : 0x005C5388 g_FtWorldSpatialGridWidth. */
 int32_t g_world_spatial_grid_width;
 
 /* Origine : 0x005C5390 g_FtWorldSpatialFreeList. */
-FtAddress32 g_world_spatial_free_list;
+FtSpatialObject **g_world_spatial_free_list;
 
 /* Origine : 0x005C53AC g_FtWorldSpatialObjectPool. */
-FtAddress32 g_world_spatial_object_pool;
+FtSpatialObject *g_world_spatial_object_pool;
 
 /* Origine : 0x005C53B8 g_FtWorldSpatialFreeCursor. */
-FtAddress32 g_world_spatial_free_cursor;
+FtSpatialObject **g_world_spatial_free_cursor;
 
 /* Origine : 0x005C53D8 g_FtWorldSpatialWidthUnits. */
 int32_t g_world_spatial_width_units;
@@ -1091,7 +803,7 @@ enum FtScenePaletteLimits {
 /* These aliases describe the shared allocation tables, not private storage. */
 #define FT_WORLD_MEMORY_REGIONS g_world_memory_region_descriptors
 #define FT_WORLD_MEMORY_REGION_COUNT g_world_memory_pool_descriptor_count
-#define FT_WORLD_OWNED_ALLOCATIONS ((FtAddress32 *)g_world_owned_allocation_table)
+#define FT_WORLD_OWNED_ALLOCATIONS g_world_owned_allocation_table
 #define FT_WORLD_OWNED_ALLOCATION_COUNT g_world_owned_allocation_count
 
 /* Origine : 0x004473B0 BuildTextureMipmaps. */
@@ -2183,11 +1895,12 @@ void ft_scene_accumulate_random_world_memory_samples(int32_t iteration_count)
 /* Layout checks follow the bodies: moving these typedef assertions before
  * the bodies changes MSVC 4.2 optimizer context. All fields/strides are checked. */
 /* Décalages des vues partielles de l'état de rendu et des objets spatiaux. */
-typedef char FtSceneLayoutCheckLink[offsetof(FtWorldSpatialObjectLinkPartial, next_26) == 0x26 ? 1 : -1];
-typedef char FtSceneLayoutCheckRecord[offsetof(FtSpatialObjectRecordPartial, object_id_1e) == 0x1e ? 1 : -1];
-typedef char FtSceneLayoutCheckRecordUser[offsetof(FtSpatialObjectRecordPartial, user) == 0x08 ? 1 : -1];
-typedef char FtSceneLayoutCheckOwner[offsetof(FtWorldSpatialOwnerSlotPartial, inserted_1c) == 0x1c ? 1 : -1];
-typedef char FtSceneLayoutCheckDimensions[offsetof(FtWorldRendererDimensionFields, view_cell_span) == 0xa4 ? 1 : -1];
+#if UINTPTR_MAX == 0xFFFFFFFFu
+typedef char FtSceneLayoutCheckLink[offsetof(FtSpatialObject, next_26) == 0x26 ? 1 : -1];
+typedef char FtSceneLayoutCheckRecord[offsetof(FtSpatialObject, object_tag) == 0x1e ? 1 : -1];
+typedef char FtSceneLayoutCheckOwner[offsetof(FtAnimatedObjectTransform, movement_mode) == 0x1c ? 1 : -1];
+#endif
+typedef char FtSceneLayoutCheckDimensions[offsetof(FtWorldRendererState, view_cell_span) == 0xa4 ? 1 : -1];
 typedef char FtSceneLayoutCheckCollect[offsetof(FtWorldRendererSpatialCollectState, nearby_count) == 0x60 ? 1 : -1];
 typedef char FtSceneLayoutCheckView[offsetof(FtWorldRendererViewTransformState, projection_scale_x) == 0x80 ? 1 : -1];
 typedef char FtSceneLayoutCheckViewSpan[offsetof(FtWorldRendererViewTransformState, view_cell_span) == 0xa4 ? 1 : -1];
@@ -2731,7 +2444,7 @@ int32_t g_scene_memory_sample_frame = 1;
 int32_t g_scene_view_planes_dirty = 1;
 
 /* Origine : 0x005C53C0 g_FtWorldRendererState. */
-FtAddress32 g_world_renderer_state;
+FtWorldRendererState *g_world_renderer_state;
 
 /* Origine : 0x00448AC0 UpdateOrientationAngles. */
 int32_t ft_scene_update_orientation_angles(void)
@@ -3782,7 +3495,7 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
         input_offset=0;
         do {
             state=FT_POLYGON_STATE;
-            object=(FtSpatialObject *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(input_offset + g_world_dword_pool1500);
+            object=(FtSpatialObject *)(uintptr_t)*(FtAddress32 *)((uint8_t *)g_world_dword_pool1500 + input_offset);
             command=(FtAddress32 *)(uintptr_t)(command_offset + g_world_dword_pool3000);
             mesh=(int32_t *)(uintptr_t)object->mesh_04;
             old_count=state->vertex_count;
@@ -3912,7 +3625,7 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
         command_offset=0;
         input_offset=0;
         do {
-            object=(FtSpatialObject *)(uintptr_t)*(FtAddress32 *)(uintptr_t)(input_offset + g_world_dword_pool1500);
+            object=(FtSpatialObject *)(uintptr_t)*(FtAddress32 *)((uint8_t *)g_world_dword_pool1500 + input_offset);
             command=(FtAddress32 *)(uintptr_t)(command_offset + g_world_dword_pool3000);
             mesh=(int32_t *)(uintptr_t)object->mesh_04;
             state=FT_BATCH_STATE;
@@ -4422,7 +4135,7 @@ int32_t __cdecl ft_scene_collect_and_clear_renderer_bucket_payloads(void)
     FtValueNode *node;
     int32_t outer_count;
 
-    head = (FtValueNode **)(g_gfx_spatial_bucket_head_table_base + 23996);
+    head = (FtValueNode **)&g_gfx_spatial_bucket_head_table_base[5999];
     outer_count = 5999;
     output = (uint32_t *)g_world_record_pool_base;
     output_count = 0;
@@ -4987,7 +4700,7 @@ int ft_scene_dispatch_world_renderer_command_lists(void)
         record_offset = 0;
         do
         {
-            g_render_current_world_record = *(uint32_t *)(g_world_dword_pool1500 + record_offset);
+            g_render_current_world_record = *(uint32_t *)((uint8_t *)g_world_dword_pool1500 + record_offset);
             header = *(FtRendererCommandListHeader **)(g_world_dword_pool3000 + entry_offset);
             g_render_current_resource_data = ((uint32_t *)g_world_dword_pool1000)
                 [((FtRendererWorldRecordHeader *)g_render_current_world_record)->resource_index];
@@ -5465,7 +5178,7 @@ void __cdecl ft_scene_emit_overlay_triangle(
     kind = *(short *)(g_render_current_world_record + 30);
     if (bucket <= 720 &&
         (kind < 100 || kind == 200 || (kind >= 300 && kind <= 302)) &&
-        *(int32_t *)(g_world_renderer_state + 88) != 0 &&
+        g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_PERSPECTIVE] != 0 &&
         ((uint32_t)command[0] & 0xffff0000UL) != 0x004d0000UL) {
         if (bucket <= 480) {
             payload[4] = first_z;
@@ -5747,7 +5460,7 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
         payload->second_y_28 = command->second_y_14;
         payload->render_data_30 = (unsigned char *)g_world_color_blend_table;
 
-        world_value = *(int32_t *)(g_world_renderer_state + 132);
+        world_value = g_world_renderer_state->scaled_height;
         numerator = (int32_t)((0.003952569328248501f * (float)world_value) *
                            (double)command->scale_a_1c);
         payload->zero_38 = 0;
@@ -6042,7 +5755,7 @@ accepted:
             } else {
                 s_depth21_detail_slot = -5;
             }
-            if (*(int32_t *)(g_world_renderer_state + 88) == 0) goto simple_payload;
+            if (g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_PERSPECTIVE] == 0) goto simple_payload;
             z = *(short *)(g_render_current_world_record + 30);
             s_depth21_world_kind = z;
             if (s_depth21_bucket <= 720 &&

@@ -13,15 +13,22 @@ typedef struct FtDynamicWorldObject {
 } FtDynamicWorldObject;
 
 
+/* Maillage d'un objet du monde, tel que le lisent les routines spatiales et de rendu : nombre de
+ * sommets, nombre de commandes de rendu, sommets (x, y, z entiers), puis les commandes. */
+typedef struct FtWorldMesh {
+    int32_t vertex_count;
+    int32_t command_count;
+    int32_t vertices[1][3];
+} FtWorldMesh;
+
 /*
- * 0x00446DD0 allocates these records as count * 0x2A bytes.  0x00446EC0
- * fills the fields and 0x00446FE0 links them into a 256-unit spatial grid.
- * Several field meanings are still unknown, so names remain offset-oriented.
+ * Objet de la grille spatiale du monde (42 octets en 32 bits ; 0x00446DD0 en alloue une réserve).
+ * 0x00446EC0 le remplit et 0x00446FE0 le chaîne dans sa cellule de 256 unités.
  */
 #pragma pack(push, 1)
 typedef struct FtSpatialObject {
-    FtAddress32 link_or_self_00; /* +0x00 */
-    FtAddress32 mesh_04;         /* +0x04 */
+    struct FtSpatialObject *link_or_self_00; /* +0x00 lui-même */
+    const FtWorldMesh *mesh_04;  /* +0x04 */
     int32_t user_08;             /* +0x08 : ressource de l'objet (indice dans la table des ressources du décor) */
     int32_t coord_0c;            /* +0x0C */
     int32_t coord_10;            /* +0x10 */
@@ -37,7 +44,7 @@ typedef struct FtSpatialObject {
     int16_t radius_22;           /* +0x22, derived from bounds if -1 */
     int16_t visibility_group;    /* +0x24, 0 toujours dessiné, sinon seulement quand il vaut le
                                     groupe visible courant */
-    FtAddress32 next_26;         /* +0x26, intentionally unaligned */
+    struct FtSpatialObject *next_26; /* +0x26 suivant de la même cellule (non aligné) */
 } FtSpatialObject;
 #pragma pack(pop)
 
@@ -60,8 +67,10 @@ typedef struct FtAnimationSequencePartial {
     FtAnimationFrame frames[1];
 } FtAnimationSequencePartial;
 
+/* Objet placé dans le monde (32 octets) : son objet spatial, sa position et son orientation (dixièmes
+ * de degré) ; movement_mode vaut 1 quand l'objet est chaîné dans la grille. */
 typedef struct FtAnimatedObjectTransform {
-    FtAddress32 spatial_object;
+    FtSpatialObject *spatial_object;
     int32_t position_x;
     int32_t position_y;
     int32_t position_z;

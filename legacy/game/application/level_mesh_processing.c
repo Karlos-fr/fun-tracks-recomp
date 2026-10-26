@@ -5,6 +5,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include <stdlib.h>
+#include "renderer/world_scene.h"
 
 #include "base_types.h"
 #include "application/level_mesh_processing.h"
@@ -44,7 +45,6 @@ typedef struct FtWorldSpatialMeshSource {
     (*(FtNestedAllocationRecord **)((char *)FT_NESTED_RECORD_TABLE + (unsigned int)(byte_offset)))
 
 /* Defined by the world scene file (0x005C5390). */
-extern FtAddress32 g_world_spatial_free_list;
 /* Defined by the palette file (its first datum, 0x0047C67C). */
 extern FtAddress32 g_gfx_secondary_signed_square_lookup_center_pointer;
 

@@ -25,7 +25,7 @@ void ft_gfx_submit_software_render_command11(
 {
     *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
         g_render_command_write_cursor;
-    *(FtAddress32 *)(uintptr_t)(g_world_record_pool_base + 4) = 0;
+    g_world_record_pool_base[1] = 0;
 
     *(uint32_t *)(uintptr_t)g_render_command_write_cursor = 11;
     *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 4) = x0 << 8;
@@ -49,7 +49,7 @@ void ft_gfx_submit_software_render_command1(
 {
     *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
         g_render_command_write_cursor;
-    *(FtAddress32 *)(uintptr_t)(g_world_record_pool_base + 4) = 0;
+    g_world_record_pool_base[1] = 0;
 
     *(uint32_t *)(uintptr_t)g_render_command_write_cursor = 1;
     *(int32_t *)(uintptr_t)(g_render_command_write_cursor + 4) = x << 8;

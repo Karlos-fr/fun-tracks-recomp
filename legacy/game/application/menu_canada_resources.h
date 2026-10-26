@@ -44,11 +44,10 @@ extern int32_t g_menu_car_mesh_file_size;
 extern int32_t g_menu_car_placement_file_size;
 extern int32_t g_menu_car_texture_size;
 extern FtAddress32 g_menu_car_texture_allocation;
-extern FtAddress32 g_world_dword_pool1000;
 extern uint8_t *g_gfx_active_level_shadow_data;
-extern FtAddress32 g_game_main_render_state_address;
+extern FtWorldRendererState *g_game_main_render_state_address;
 extern uint32_t g_gfx_display_mode_index;
-extern FtAddress32 g_menu_world_object_records;
+extern FtAnimatedObjectTransform *g_menu_world_object_records;
 extern char g_app_canada_texture_file_names[];
 extern char g_app_canada_shadow_file_name[];
 

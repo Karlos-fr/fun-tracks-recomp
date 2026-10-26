@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "renderer/world_scene.h"
 #include "renderer/sprite_descriptor.h"
 #include "world/world_geometry_pipeline.h"
 #include "simulation/world_object_pools.h"
@@ -511,7 +512,6 @@ extern int g_app_host_quit_notification_age;
 extern char g_track_directory_prefix[64];
 extern int g_app_host_restart_notification_age;
 extern int g_net_session_player_ready_flags[237];
-extern FtAddress32 g_world_spatial_object_pool;
 
 #define FT_ARENA_ALLOCATED_BYTES g_game_arena_allocated_byte_count
 #define FT_LEVEL_SURFACE_FORMAT "LEVELS\\%s%s.SRF"

@@ -8,15 +8,17 @@
  */
 
 #include <stdlib.h>
-#include "renderer/sprite_descriptor.h"
-#include "settings/game_settings.h"
-#include "renderer/software_render_parameters.h"
 #include <string.h>
 
 /* Compiled as C++ for operator new and delete (0x004695E0, 0x004695F0,
  * called by the original routines); every name keeps C linkage. */
 extern "C" {
 
+#include "application/menu_canada_resources.h"
+#include "renderer/sprite_descriptor.h"
+#include "settings/game_settings.h"
+#include "renderer/software_render_parameters.h"
+#include "renderer/lft_font.h"
 #include "renderer/update_frontend_sequence_frame.h"
 #include "application/menu_pages.h"
 #include "renderer/configure_current_display_mode.h"
@@ -50,7 +52,8 @@ char g_menu_color_file_path[23] = "baltazar\\data\\menu.col";
  * (0x00402980, operator new and store) and registers $E2 in .CRT$XCU, the
  * single entry the original holds at 0x0047C004 between __xc_a and __xc_z. */
 /* Origine : 0x004BE570 g_FtMenuWorldObjectRecords. */
-FtAddress32 g_menu_world_object_records = (FtAddress32)(uintptr_t)operator new(352);
+FtAnimatedObjectTransform *g_menu_world_object_records =
+    (FtAnimatedObjectTransform *)operator new(11 * sizeof(FtAnimatedObjectTransform));
 
 extern int32_t g_menu_sound_output_level;
 
@@ -83,7 +86,6 @@ extern FtAddress32 g_menu_car_texture_allocation;
 extern int32_t g_game_skip_display_mode_prepass_once;
 
 
-extern FtAddress32 g_game_main_render_state_address;
 
 extern uint8_t *g_menu_track_sprites;
 extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
@@ -125,7 +127,7 @@ extern int32_t g_menu_is_key_conflict_shown;
  */
 int32_t ft_gfx_initialize_menu_scene_resources(void)
 {
-    FtAddress32 render_target;
+    uint8_t *render_target;
     int32_t text_width;
     int32_t entry_offset;
 
@@ -144,23 +146,20 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
 
     g_gfx_software_framebuffer =
         (FtAddress32)(uintptr_t)operator new(0xfb41);
-    render_target = (FtAddress32)ft_scene_initialize_world_memory_pools();
+    g_game_main_render_state_address = ft_scene_initialize_world_memory_pools();
     g_game_skip_display_mode_prepass_once = 1;
-    g_game_main_render_state_address = render_target;
     ft_gfx_configure_current_display_mode();
     ft_render_upload_graphics_palette(g_menu_palette);
 
     if (g_menu_is_first_frontend_entry != 0) {
-        FtAddress32 cursor;
+        int32_t slot;
 
         g_menu_language_index = 5;
-        /* Mots +0x0C et +0x10 de chaque police (FtLftFontSlot, 0x640 octets). */
-        cursor = (FtAddress32)g_render_lft_font_slots + 0x4 + 8;
-        do {
-            *(int32_t *)cursor = 1;
-            cursor += 0x640;
-            *(int32_t *)(cursor - 0x63c) = 0;
-        } while (cursor < (FtAddress32)g_render_lft_font_slots + 0x4 + 16008);
+        /* Les dix premières polices : largeurs variables, sans espace entre les glyphes. */
+        for (slot = 0; slot < 10; ++slot) {
+            ((FtLftFontSlot *)(void *)g_render_lft_font_slots)[slot].use_variable_widths = 1;
+            ((FtLftFontSlot *)(void *)g_render_lft_font_slots)[slot].glyph_spacing = 0;
+        }
     }
 
     g_menu_color_table.allocation =
@@ -198,7 +197,7 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
 
     ft_gfx_present_software_framebuffer();
     ft_scene_initialize_world_spatial_index(0x7d0, 0x7d0, 0xb);
-    *(FtAddress32 *)(uintptr_t)(g_game_main_render_state_address + 0x3c) = 0;
+    g_game_main_render_state_address->stage_enabled[FT_WORLD_STAGE_VIEW] = 0;
     g_software_render_parameters.workspace_a = g_gfx_software_framebuffer;
 
     entry_offset = g_gfx_display_mode_index << 3;

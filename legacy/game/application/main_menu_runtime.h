@@ -4,6 +4,8 @@
  * process_main_menu_input_and_state.c, update_and_render_main_menu.c and
  * render_main_menu_screen.c. */
 #include "renderer/display_modes.h"
+#include "application/menu_canada_resources.h"
+#include "renderer/world_scene.h"
 #include "base_types.h"
 #include "application/update_and_render_main_menu.h"
 #include "application/process_main_menu_input_and_state.h"
@@ -200,10 +202,6 @@ extern uint8_t *g_keyboard_scan_code_names[256];
 extern int32_t g_render_lft_font_slots[13093];
 extern FtMenuTransitionCallback g_menu_default_transition_callbacks[5];
 extern uint8_t g_menu_default_assignable_keys[256];
-extern FtAddress32 g_world_record_pool_base;
-extern FtAddress32 g_menu_world_object_records;
-extern FtAddress32 g_game_main_render_state_address;
-extern FtAddress32 g_world_dword_pool1500;
 
 #endif
 #endif

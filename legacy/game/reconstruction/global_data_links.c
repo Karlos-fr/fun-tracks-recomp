@@ -725,7 +725,7 @@ int32_t g_game_skip_display_mode_prepass_once;
 /* Origine : 0x004BE72C g_FtObservedAbsoluteData_004BE72C. */
 int32_t g_menu_frame_count;
 /* Origine : 0x004BE818 g_FtMainRenderStateAddress. */
-FtAddress32 g_game_main_render_state_address;
+FtWorldRendererState *g_game_main_render_state_address;
 /** Contenu de baltazar/data/trk_spr.pic : vignettes des pistes du menu. */
 /* Origine : 0x004BE820 g_FtObservedAbsoluteData_004BE820+0x0. */
 uint8_t *g_menu_track_sprites;

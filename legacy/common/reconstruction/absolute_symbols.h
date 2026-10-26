@@ -11,6 +11,7 @@
 #define FUNTRACKS_ABSOLUTE_SYMBOLS_H
 
 #include "base_types.h"
+#include "renderer/world_scene.h"
 #include "renderer/resource_memory.h"
 #include "application/menu_object_records.h"
 #include "renderer/software_render_parameters.h"
@@ -133,8 +134,6 @@ extern FtCodePtr32 g_raster_span_head_jump_3; /* 0x005C431C, proven_role_not_nam
 extern FtAddress32 g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
 extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
 extern uint8_t *g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */
-extern FtAddress32 g_world_record_pool_base; /* 0x005C538C, proven */
-extern FtAddress32 g_world_owned_allocation_table; /* 0x005C53A0, proven */
 extern int32_t g_world_owned_allocation_count; /* 0x005C53A4, proven */
 extern struct FtFsFile *g_diag_debug_log_stream; /* 0x005C5458, proven */
 extern FtAddress32 g_memory_arena_table[256]; /* 0x005C5470, proven */

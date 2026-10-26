@@ -18,8 +18,6 @@ extern uint32_t g_frame_height;
 extern uint8_t *g_level_color_file_buffer;
 extern uint32_t g_frame_width;
 
-extern FtAddress32 g_world_record_pool_base;
-extern FtAddress32 g_render_command_write_cursor;
 extern uint8_t *g_level_shadow_data;
 
 #pragma pack(push,4)

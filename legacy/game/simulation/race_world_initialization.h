@@ -68,8 +68,6 @@ extern uint32_t g_game_arena_allocated_byte_count;
 extern uint8_t *g_race_transparent_overlay_table;
 extern uint8_t *g_race_color_blend_table;
 extern uint8_t *g_world_color_blend_table;
-extern FtAddress32 g_world_renderer_state;
-extern FtAddress32 g_world_dword_pool1000;
 extern uint8_t *g_level_color_file_buffer;
 extern int32_t g_race_render_configuration_group;
 extern int32_t g_race_is_two_players;

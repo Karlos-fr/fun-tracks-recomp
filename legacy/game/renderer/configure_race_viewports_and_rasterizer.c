@@ -125,7 +125,7 @@ void ft_gfx_submit_empty_software_render_command_stream(void)
 {
     *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
         g_render_command_write_cursor;
-    *(FtAddress32 *)(uintptr_t)(g_world_record_pool_base + 4) = 0;
+    g_world_record_pool_base[1] = 0;
 
     *(FtAddress32 *)(uintptr_t)g_render_command_write_cursor = 0;
     *(FtAddress32 *)(uintptr_t)(g_render_command_write_cursor + 4) = 0;

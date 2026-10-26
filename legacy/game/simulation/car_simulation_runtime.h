@@ -630,8 +630,6 @@ typedef struct FtGhostMeshHeader {
 } FtGhostMeshHeader;
 /* Routine interfaces and references to storage retained in its owners. */
 
-extern FtAddress32 g_world_dword_pool1500;
-extern FtAddress32 g_world_renderer_state;
 extern double g_sim_track_edge_work[];
 extern int32_t g_game_paused;
 extern int32_t g_app_selected_menu_repeat;

@@ -225,7 +225,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     render_state->viewport_bottom = participant->view_bottom - 1;
 
     *(FtAddress32 *)(void *)motion_value = g_render_command_write_cursor;
-    *(int32_t *)(void *)(g_world_record_pool_base + 4) = 0;
+    g_world_record_pool_base[1] = 0;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->opcode = 15;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->tip_x = projected_a << 8;
     FT_VIEW_RENDER_COMMAND_PAYLOAD->tip_y = projected_b << 8;

@@ -126,7 +126,6 @@ extern int32_t g_menu_is_key_conflict_shown;
 
 /* Menu scene, display, sound and shutdown state. */
 extern int32_t g_game_skip_display_mode_prepass_once;
-extern FtAddress32 g_game_main_render_state_address;
 extern uint8_t *g_game_active_palette_buffer_address;
 extern uint32_t g_gfx_display_mode_index;
 #include "platform/graphics.h"
@@ -210,7 +209,6 @@ extern FtAddress32 g_app_canada_shadow_workspace_allocation;
 extern FtAddress32 g_menu_car_texture_allocation;
 extern unsigned char g_graphics_backend_config_block[768];
 extern uint8_t *g_render_active_color_lookup_table;
-extern FtAddress32 g_menu_world_object_records;
 extern void ft_raster_initialize_kernels(uint32_t width, uint32_t height, FtAddress32 context);
 extern int abs(int value);
 

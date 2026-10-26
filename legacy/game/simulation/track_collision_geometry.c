@@ -56,7 +56,7 @@ int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
         vertical_threshold = 2500;
     }
     record_index = 0;
-    record_count = (int32_t *)((unsigned char *)g_world_renderer_state + 0x60);
+    record_count = &g_world_renderer_state->near_object_count;
     if (*record_count > 0) {
         record_cursor = (unsigned char **)g_world_dword_pool1500;
         do {

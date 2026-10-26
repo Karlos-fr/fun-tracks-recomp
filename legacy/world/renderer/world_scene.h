@@ -4,103 +4,17 @@
 #include "world/world.h"
 #include "renderer/software_render_parameters.h"
 
-typedef struct FtRendererBucketNodeForScene {
-    FtAddress32 payload; /* 0x00 */
-    FtAddress32 next;    /* 0x04 */
-} FtRendererBucketNodeForScene;
+/* Nœud d'un seau de profondeur : commande de rendu et nœud suivant. */
+typedef struct FtRendererBucketNode {
+    void *payload;
+    struct FtRendererBucketNode *next;
+} FtRendererBucketNode;
 
-
+/* Zone de mémoire lue au hasard par la scène (bizarrerie d'origine sans effet). */
 typedef struct FtWorldMemoryRegionDescriptor {
-    FtAddress32 base;
+    const signed char *base;
     int32_t size;
 } FtWorldMemoryRegionDescriptor;
-
-/*
- * Maillage d'un objet du monde, tel que le lisent les routines spatiales et de rendu : nombre de
- * sommets, nombre de commandes de rendu, sommets (x, y, z entiers), puis les commandes.
- */
-#pragma pack(push, 4)
-typedef struct FtWorldSpatialBoundsPartial {
-    int32_t vertex_count_00;
-    int32_t command_count;
-    int32_t vertices_08[1][3];
-} FtWorldSpatialBoundsPartial;
-#pragma pack(pop)
-
-/** Propriétaire d'un objet spatial (32 octets, même disposition que FtAnimatedObjectTransform). */
-typedef struct FtSpatialOwnerSlot {
-    FtAddress32 object;
-    int32_t coord_0c;
-    int32_t coord_10;
-    int32_t coord_14;
-    int32_t angle_x;
-    int32_t angle_y;
-    int32_t angle_z;
-    int32_t inserted;
-} FtSpatialOwnerSlot;
-
-#pragma pack(push, 4)
-typedef struct FtSpatialObjectOwnerPartial {
-    FtAddress32 spatial_record_00;
-} FtSpatialObjectOwnerPartial;
-
-/** Vue de FtSpatialObject (world.h) employée par ft_scene_initialize_spatial_object. */
-typedef struct FtSpatialObjectRecordPartial {
-    FtAddress32 link_or_self;
-    FtAddress32 mesh_04;
-    int32_t user;
-    int32_t coord_0c;
-    int32_t coord_10;
-    int32_t coord_14;
-    short angle_x;
-    short angle_y;
-    short angle_z;
-    unsigned short object_id_1e;
-    unsigned short placement_component;
-    short radius_22;
-    unsigned short visibility_group;
-} FtSpatialObjectRecordPartial;
-
-typedef struct FtSpatialMeshVertex {
-    int32_t x;
-    int32_t y;
-    int32_t z;
-} FtSpatialMeshVertex;
-
-typedef struct FtMeshVertexListPartial {
-    int32_t vertex_count_00;
-    int32_t command_count;
-    FtSpatialMeshVertex vertices_08[1];
-} FtMeshVertexListPartial;
-#pragma pack(pop)
-
-#pragma pack(push,1)
-/** Vue de FtSpatialObject (world.h) employée par ft_scene_remove_world_spatial_object. */
-typedef struct FtWorldSpatialObjectLinkPartial {
-    FtAddress32 link_or_self;
-    FtAddress32 mesh;
-    FtAddress32 user;
-    int32_t position_x_0c;
-    int32_t position_y;
-    int32_t position_z_14;
-    short angle_x;
-    short angle_y;
-    short angle_z;
-    short object_tag;
-    short placement_component;
-    short radius;
-    short visibility_group;
-    struct FtWorldSpatialObjectLinkPartial *next_26;
-} FtWorldSpatialObjectLinkPartial;
-
-/** Vue de FtSpatialOwnerSlot employée par ft_scene_remove_world_spatial_object. */
-typedef struct FtWorldSpatialOwnerSlotPartial {
-    FtWorldSpatialObjectLinkPartial *object_00;
-    int32_t position[3];
-    int32_t angles[3];
-    int32_t inserted_1c;
-} FtWorldSpatialOwnerSlotPartial;
-#pragma pack(pop)
 
 /*
  * État du rendu du monde (g_world_renderer_state, 168 octets), vu ici par plusieurs structures
@@ -114,75 +28,98 @@ typedef struct FtWorldSpatialOwnerSlotPartial {
  *   +0x80, +0x84 échelles de projection ; +0x88 profondeur minimale ; +0x9C, +0xA0 centre de
  *   l'écran ; +0xA4 portée de vue en cellules (0 : fenêtre selon la direction).
  */
-typedef struct FtWorldRendererDimensionFields {
-    unsigned char camera_and_stages[0x80]; /**< +0x00..+0x7F, voir la disposition ci-dessus. */
-    int32_t scaled_width_80;
-    int32_t scaled_height_84;
-    int32_t combined_dimension_scale_88;
-    unsigned char unused_8c[16];           /**< +0x8C..+0x9B : aucun lecteur connu. */
-    int32_t half_width_9c;
-    int32_t half_height_a0;
-    int32_t view_cell_span;
-} FtWorldRendererDimensionFields;
+/* Étapes du rendu du monde (FtWorldRendererState.stage_enabled). */
+enum FtWorldRendererStage {
+    FT_WORLD_STAGE_ORIENTATION = 0,
+    FT_WORLD_STAGE_VIEW = 1,
+    FT_WORLD_STAGE_POLYGONS = 2,
+    FT_WORLD_STAGE_COMMANDS = 6,
+    FT_WORLD_STAGE_COLLECT = 7,
+    FT_WORLD_STAGE_PERSPECTIVE = 8
+};
+
+typedef struct FtWorldRendererState {
+    double position[3];                /* +0x00 */
+    double angles[3];                  /* +0x18, dixièmes de degré */
+    double projection_scale;           /* +0x30, 1 ou -1 (miroir) */
+    int32_t stage_enabled[9];          /* +0x38, FtWorldRendererStage */
+    int32_t projected_vertex_count;    /* +0x5C */
+    int32_t near_object_count;         /* +0x60 */
+    int32_t near_object_count_copy;    /* +0x64 */
+    int32_t emitted_bucket_count;      /* +0x68 */
+    int32_t unknown_6c;                /* +0x6C */
+    int32_t target[3];                 /* +0x70 */
+    int32_t roll;                      /* +0x7C */
+    int32_t scaled_width;              /* +0x80 */
+    int32_t scaled_height;             /* +0x84 */
+    int32_t combined_dimension_scale;  /* +0x88 */
+    int32_t flags_8c[3];               /* +0x8C, 1 ; aucun lecteur connu */
+    int32_t value_98;                  /* +0x98, 10 ; aucun lecteur connu */
+    int32_t half_width;                /* +0x9C */
+    int32_t half_height;               /* +0xA0 */
+    int32_t view_cell_span;            /* +0xA4 */
+} FtWorldRendererState;
+
+typedef char FtWorldRendererState_size_must_be_168[(sizeof(FtWorldRendererState) == 168) ? 1 : -1];
 
 extern int32_t g_raster_clip_min_x_fixed;
 extern int32_t g_raster_clip_min_y_fixed;
 extern int32_t g_raster_clip_max_x_fixed;
 extern int32_t g_raster_clip_max_y_fixed;
 extern int32_t g_scene_memory_sample_frame;
-extern FtAddress32 g_world_renderer_state;
-extern FtAddress32 g_gfx_spatial_bucket_head_table_base;
-extern FtAddress32 g_world_record_pool_base;
+extern FtWorldRendererState *g_world_renderer_state;
+extern FtRendererBucketNode **g_gfx_spatial_bucket_head_table_base;
+extern void **g_world_record_pool_base;
 /* Keep the measured order of these existing pool declarations: MSVC 4.2
  * uses it for allocation captures in ft_scene_initialize_world_memory_pools. */
-extern FtAddress32 g_render_command_write_cursor;
-extern FtAddress32 g_world_sine_table_base;
-extern FtAddress32 g_world_sine_table_offset900;
-extern FtAddress32 g_world_eight_byte_record_pool;
-extern FtAddress32 g_world_dword_pool1000;
-extern FtAddress32 g_world_dword_pool1500;
-extern FtAddress32 g_world_owned_allocation_table;
+extern uint8_t *g_render_command_write_cursor;
+extern float *g_world_sine_table_base;
+extern float *g_world_sine_table_offset900;
+extern FtRendererBucketNode *g_world_eight_byte_record_pool;
+extern uint8_t **g_world_dword_pool1000;
+extern FtSpatialObject **g_world_dword_pool1500;
+extern void **g_world_owned_allocation_table;
 extern FtAddress32 g_world_dword_pool3000;
 extern FtWorldMemoryRegionDescriptor g_world_memory_region_descriptors[500];
 extern int32_t g_world_memory_pool_descriptor_count;
 extern FtAddress32 g_world_twelve_byte_record_pool;
 extern int32_t g_world_owned_allocation_count;
 extern int32_t g_scene_texture_detail_enabled;
-extern FtAddress32 g_world_spatial_cell_heads;
+extern FtSpatialObject **g_world_spatial_cell_heads;
 extern int32_t g_world_spatial_grid_width;
-extern FtAddress32 g_world_spatial_free_list;
-extern FtAddress32 g_world_spatial_object_pool;
-extern FtAddress32 g_world_spatial_free_cursor;
+extern FtSpatialObject **g_world_spatial_free_list;
+extern FtSpatialObject *g_world_spatial_object_pool;
+extern FtSpatialObject **g_world_spatial_free_cursor;
 extern int32_t g_world_spatial_width_units;
 extern int32_t g_world_spatial_height_units;
 
-FtAddress32 ft_scene_render_current_world_scene(void);
-void *__cdecl ft_scene_initialize_world_memory_pools(void);
+void **ft_scene_render_current_world_scene(void);
+FtWorldRendererState *__cdecl ft_scene_initialize_world_memory_pools(void);
 void ft_scene_shutdown_world_memory_pools(void);
 int32_t ft_scene_initialize_world_spatial_index(
     int32_t world_width,
     int32_t world_height,
     int32_t object_capacity);
 int32_t ft_scene_allocate_world_spatial_object(
-    FtAddress32 owner_slot,
-    FtAddress32 bounds,
+    FtAnimatedObjectTransform *owner,
+    const FtWorldMesh *mesh,
     int32_t user,
     uint32_t object_tag,
     uint32_t placement_component,
     int32_t radius,
     uint32_t visibility_group);
-int32_t ft_scene_insert_world_spatial_object(FtSpatialOwnerSlot *owner_slot);
+int32_t ft_scene_insert_world_spatial_object(FtAnimatedObjectTransform *owner);
 int32_t ft_scene_move_world_object(FtAnimatedObjectTransform *transform);
 int ft_scene_initialize_spatial_object(
-    FtSpatialObjectOwnerPartial *owner,
-    FtMeshVertexListPartial *mesh,
+    FtAnimatedObjectTransform *owner,
+    const FtWorldMesh *mesh,
     int32_t user,
     unsigned short object_id,
     unsigned short placement_component,
     short radius_or_auto,
     unsigned short visibility_group);
-int32_t __cdecl ft_scene_remove_world_spatial_object(FtWorldSpatialOwnerSlotPartial *owner);
-int32_t ft_scene_return_world_spatial_object_to_pool(FtAddress32 owner_slot_address);
+int32_t __cdecl ft_scene_remove_world_spatial_object(FtAnimatedObjectTransform *owner);
+int32_t ft_scene_return_world_spatial_object_to_pool(FtAnimatedObjectTransform *owner);
 int32_t ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height);
 
 void ft_scene_accumulate_random_world_memory_samples(int32_t);
