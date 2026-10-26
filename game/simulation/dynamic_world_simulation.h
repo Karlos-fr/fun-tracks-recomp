@@ -45,13 +45,9 @@ typedef struct FtCollisionContact {
 
 
 
-extern double atan2(double y, double x);
 
-extern double cos(double value);
 
-extern double sin(double value);
 
-extern double sqrt(double value);
 
 extern int32_t ft_sim_get_float_sign(float value);
 
@@ -543,7 +539,6 @@ enum FtSimDynamicWorldInsertConstants {
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_TYPE_PRIORITY g_dynamic_world_object_type_priority
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_VALUE g_dynamic_world_object_distance_gate_value
 #define FT_DYNAMIC_WORLD_OBJECT_INSERT_DISTANCE_GATE_FLAG g_dynamic_world_object_distance_gate_flag
-extern int abs(int value);
 
 /* weather object update views. */
 

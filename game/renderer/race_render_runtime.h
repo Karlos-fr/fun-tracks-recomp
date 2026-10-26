@@ -1,5 +1,6 @@
 #ifndef FUNTRACKS_RACE_RENDER_RUNTIME_H
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
+#include <stdio.h>
 #include "game/base_types.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"
@@ -63,7 +64,6 @@ extern void ft_raster_initialize_kernels(
 /** Palette RGB (256 × 3 octets) rendue par ft_gfx_blend_rgb_palette_toward_color. */
 extern uint8_t g_gfx_blended_palette[768];
 
-extern int sprintf(char *destination, const char *format, ...);
 
 
 

@@ -1,5 +1,6 @@
 #ifndef FUNTRACKS_RACE_WORLD_INITIALIZATION_H
 #define FUNTRACKS_RACE_WORLD_INITIALIZATION_H
+#include <stdio.h>
 #include "game/base_types.h"
 #include "game/renderer/palette.h"
 #include "game/application/race_loading.h"
@@ -60,7 +61,6 @@ uint8_t *ft_sim_initialize_renderer_byte_lookup(void);
  * L'appelant (0x00418BD0) ignore le résultat. */
 void ft_sim_create_world_objects(void);
 
-extern int sprintf(char *, const char *, ...);
 /** Disposition de la réserve des objets dynamiques (world_object_pools.c). */
 enum FtSimDynamicWorldPoolLayout {
     FT_DYNAMIC_WORLD_OBJECT_COUNT = 200,
@@ -83,7 +83,6 @@ enum FtSimSkidMarkPoolLayout {
     FT_SIM_SKID_MARK_GEOMETRY_SIZE = 196,
     FT_SIM_SKID_MARK_GEOMETRY_STORAGE_SIZE = FT_SIM_SKID_MARK_COUNT * FT_SIM_SKID_MARK_GEOMETRY_SIZE
 };
-extern int abs(int value);
 extern int32_t g_sim_first_car_start_position[3];
 
 /** Composantes du genre de chaque objet de placement. */

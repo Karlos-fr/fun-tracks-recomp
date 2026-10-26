@@ -3,6 +3,7 @@
  * @brief Chargement des données de la course : placements, maillages, textures, polices et images de
  * l'interface (0x00419A80-0x0041B344).
  */
+#include <string.h>
 #include "game/io/le_reader.h"
 #include "game/application/session_asset_loading.h"
 #include "game/simulation/car.h"
@@ -175,8 +176,6 @@ void ft_app_load_mesh_data(void)
 /* Source: src/application/texture_data_loading.c */
 
 
-extern char *strcpy(char *destination, const char *source);
-extern char *strcat(char *destination, const char *source);
 
 
 

@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 #define FUNTRACKS_CAR_SIMULATION_RUNTIME_H
 
+#include <math.h>
 #include "game/simulation/world_object_records.h"
 #include "game/simulation/dynamic_world_simulation.h"
 #include "render/world/world_scene.h"
@@ -417,7 +418,6 @@ typedef struct FtGhostMeshHeader {
 
 #include "platform/engine/joystick_devices.h"
 
-extern double cos(double value);
 
 
 
@@ -431,14 +431,12 @@ typedef struct FtSimTrackSurfaceResult {
 /** Définie par update_car_track_collision_state.c (déclarée ici, à côté de son type). */
 extern FtSimTrackSurfaceResult g_sim_track_surface_result;
 
-extern double sin(double value);
 
 
 
 
 
 
-extern double fmod(double value, double divisor);
 
 
 

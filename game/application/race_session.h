@@ -6,6 +6,7 @@
 #ifndef FUNTRACKS_RACE_SESSION_H
 #define FUNTRACKS_RACE_SESSION_H
 
+#include <stdio.h>
 #include "game/base_types.h"
 #include "game/simulation/dynamic_world_object.h"
 #include "game/world/world.h"
@@ -66,9 +67,7 @@ extern int32_t g_race_timing_state;
  *  seule réponse par écran). */
 extern int32_t g_app_simulation_threshold_reached;
 #include "platform/engine/joystick_devices.h"
-extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
-extern int sprintf(char *buffer, const char *format, ...);
 /** Maillages des quatre roues du fantôme (2 080 octets chacun, à partir de l'octet 8). Bizarrerie
  *  d'origine : le code les adresse depuis 32 octets avant chaque maillage, donc avant le début du
  *  tableau pour le premier. */

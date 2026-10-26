@@ -1,5 +1,8 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00411FE0-0x00412499 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file application_main_window.c
+ * @brief Fenêtre principale et boucle du jeu : WinMain, événements, horloge, initialisation et arrêt
+ * des sous-systèmes (0x00411FE0-0x00412499).
+ */
 #include "game/application/application_main_window.h"
 #include "platform/engine/directinput_backend.h"
 #include "platform/ft_time.h"
@@ -8,11 +11,10 @@
 #include "game/application/directplay_session_enumeration.h"
 #include "platform/engine/directplay_state_initialization.h"
 
-/* The WinMain file defined the DirectX GUIDs (INITGUID): the original keeps
- * them in this object's constants, 0x004793D8-0x00479567, right after those
- * of the preceding file (cubic_interpolation_segments, 0x004793C8), in
- * header order: ddraw.h, dinput.h (both removed, steps 5 and 6), then the game's DirectPlay application
- * GUID, which WinMain uses. */
+/* Le fichier de WinMain définissait les GUID DirectX (INITGUID) : l'original les garde dans les
+ * constantes de ce fichier, 0x004793D8-0x00479567, juste après celles du fichier précédent
+ * (cubic_interpolation_segments, 0x004793C8), dans l'ordre des en-têtes : ddraw.h, dinput.h
+ * (retirés aux étapes 5 et 6), puis le GUID DirectPlay du jeu, que WinMain emploie. */
 
 /* Origine : 0x00479558 g_net_direct_play_application_guid. */
 /* GUID {1D29FDA4-955E-11D0-9833-00400523DFFD}, dans l'ordre de ses octets en mémoire. */

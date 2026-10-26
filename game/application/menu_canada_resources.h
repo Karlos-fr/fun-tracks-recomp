@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_MENU_CANADA_RESOURCES_H
 #define FUNTRACKS_MENU_CANADA_RESOURCES_H
 
+#include <string.h>
 #include "game/renderer/display_modes.h"
 #include "game/renderer/display_menu_runtime.h"
 #include "game/base_types.h"
@@ -18,7 +19,6 @@
 #define FT_CANADA_SHADOW_BLOCK_SIZE 65536
 #define FT_CANADA_SHADE_ROW_SIZE 256
 
-extern void *memset(void *destination, int value, uint32_t count);
 
 
 void ft_app_initialize_menu_canada_scene_resources(void);

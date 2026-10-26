@@ -39,7 +39,6 @@
 
 #include "game/base_types.h"
 
-extern int sprintf(char *destination, const char *format, ...);
 
 #include "game/data/absolute_symbols.h"
 

@@ -1,5 +1,8 @@
 #ifndef FUNTRACKS_DISPLAY_MENU_RUNTIME_H
 #define FUNTRACKS_DISPLAY_MENU_RUNTIME_H
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "game/renderer/display_modes.h"
 #include "game/application/menu_object_records.h"
 #include "game/base_types.h"
@@ -71,16 +74,12 @@ typedef struct FtLongPairPartial {
 #include "platform/engine/graphics.h"
 
 
-extern int sprintf(char *destination, const char *format, ...);
-extern double asin(double value);
-extern double cos(double value);
 
 
 /* Front-end dependencies re-declared with their parameter names, as the
  * proven build declares them. */
 
 extern void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *context);
-extern int abs(int value);
 
 
 

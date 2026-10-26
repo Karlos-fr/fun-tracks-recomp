@@ -40,7 +40,6 @@
 
 #include "game/base_types.h"
 
-void *memset(void *, int, unsigned int);
 
 
 
@@ -411,7 +410,6 @@ void ft_app_render_race_results(void)
 #undef g_render_active_color_lookup_table
 #undef g_gfx_active_level_shadow_data
 
-extern int sprintf(char *destination, const char *format, ...);
 
 #define FT_RACE_RESULT_TIME_TEXT_BUFFER g_race_result_time_text_buffer
 /* Origine : 0x0040C3F0 FormatDurationForRaceResults. */

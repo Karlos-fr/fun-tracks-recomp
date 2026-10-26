@@ -1,29 +1,16 @@
-/*
- * Menu texts and menu tables: the initialized data of one original object,
- * 0x0047C680-0x0047E91F, with no code of its own.
+/**
+ * @file menu_text_tables.c
+ * @brief Textes et tables des menus : les données initialisées d'un fichier d'origine sans code
+ * (0x0047C680-0x0047E91F).
  *
- * Proof of the object (2026-10-22). MSVC 4.2 (/O2 implies /Gf) emits each
- * string literal as a COMDAT section; the literals that appear in data
- * initializers precede the object's variables, in the reverse order of their
- * first appearance, and LINK keeps the first copy in link order. In the
- * original, the 300 strings of 0x0047C680-0x0047DC27 are all reached by the
- * 349 pointer slots of 0x0047DC28-0x0047E91F, and their first-appearance
- * order is exactly the reverse of their addresses (no exception): they are
- * the initializer literals of one object whose variables begin at
- * 0x0047DC28. An object's .data is contiguous, so every datum between its
- * first literal and its last table (0x0047E587) is its own: the cheat-code
- * table, the menu byte lookups and callbacks, the display dimensions.
- * The object follows level_mesh_processing's data (0x0047C044-0x0047C67F)
- * and precedes the code literals of update_frontend_sequence_frame
- * (0x0047E920 "baltazar\data\menu.tab"); cursor_segment_traversal and
- * palette, linked between them, have no initialized data. The words of
- * 0x0047E588-0x0047E91F lie between this object's last table and those
- * literals: this object or update_frontend_sequence_frame, the same layout
- * either way. Nothing distinguishes a separate data-only object from the
- * head of update_frontend_sequence_frame's data; kept as its own file.
- *
- * Other objects use some of these texts as literals too ("LOADING", "",
- * the menu element texts): LINK keeps this object's copy, the first.
+ * Preuve (2026-10-22) : MSVC 4.2 émet chaque chaîne littérale à part ; celles des
+ * initialisations précèdent les variables du fichier, dans l'ordre inverse de leur première
+ * apparition. Dans l'original, les 300 chaînes de 0x0047C680-0x0047DC27 sont toutes atteintes
+ * par les 349 pointeurs de 0x0047DC28-0x0047E91F, exactement dans l'ordre inverse de leurs
+ * adresses : ce sont les chaînes d'un seul fichier dont les variables commencent en 0x0047DC28.
+ * Le fichier suit les données de level_mesh_processing (0x0047C044-0x0047C67F) et précède les
+ * constantes de update_frontend_sequence_frame (0x0047E920) ; d'autres fichiers emploient
+ * aussi certains de ces textes, et l'éditeur de liens garde la première copie, celle-ci.
  */
 
 #include "game/renderer/display_modes.h"

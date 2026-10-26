@@ -1,5 +1,8 @@
-/* Audit 2026-10-17: reconstructed bodies 0x004185E0-0x00419A7F inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
+/**
+ * @file race_loading.c
+ * @brief Chargement d'une course : écran de chargement, mémoire, surface et données du circuit,
+ * réglages du circuit choisi et voitures des participants (0x00418450-0x0041A0A0).
+ */
 /*
  * Race loading screen, asset loading and level bundle setup routines.
  *
@@ -54,19 +57,13 @@
  * les conversions en long des macros ci-dessous, qui gardent l'arithmétique signée. */
 #include "game/data/absolute_symbols.h"
 #include "game/audio/cd_audio.h"
-/*
- * Draws the track loading screen and composes its progress text regions.
- *
- * Probable original compilation unit: 0x00418450-0x00418BD0
- * Compiler profile: MSVC 4.2 /O2 /G5
- */
 
 #include "game/base_types.h"
 
-extern int sprintf(char *destination, const char *format, ...);
-
+#include <stdio.h>
+#include <stdlib.h>
 #include "game/renderer/region_rendering.h"
-extern int ft_gfx_present_frame_impl(void);
+#include "game/renderer/race_render_runtime.h"
 
 #define FT_UCHAR_PTR(address) ((unsigned char *)(uintptr_t)(address))
 
@@ -93,13 +90,6 @@ extern int ft_gfx_present_frame_impl(void);
 #define FT_ACTIVE_COLOR_LOOKUP g_render_active_color_lookup_table
 
 /* Origine : 0x004185E0 DrawTrackLoadingScreen. */
-/*
- * Draws the localized track loading screen, including the background frame,
- * title text, loading caption, progress regions and final frame presentation.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_draw_track_loading_screen(void)
 {
     int locals[16];
@@ -308,7 +298,6 @@ enum FtRaceWorkBufferConstant {
     FT_GRAPHICS_COLOR_DEPTH_8 = 8
 };
 
-extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 
 
@@ -439,7 +428,6 @@ enum FtRaceLoadingConstant {
     FT_SESSION_ENTRY_FLAG_COUNT = 23
 };
 
-extern int sprintf(char *destination, const char *format, ...);
 
 extern void ft_sim_build_cyclic_animation_translation_deltas(void);
 
@@ -472,12 +460,6 @@ extern void ft_sim_build_cyclic_animation_translation_deltas(void);
 #define FT_WORLD_SPATIAL_OBJECT_POOL g_world_spatial_object_pool
 
 /* Origine : 0x00418C30 LoadLevelSurface. */
-/*
- * Initializes the level surface, world records and per-race transient state.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_load_level_surface(void)
 {
     char surface_path[52];
@@ -573,19 +555,11 @@ void ft_app_load_level_surface(void)
 #define FT_PARTICIPANT(offset) \
     ((FtRaceParticipant *)((unsigned char *)g_race_participant_base + (offset)))
 #define FT_TRACK_REGION_VALUE_80 g_graphics_mode_selection
-/* The configuration sources advance by four bytes independently of the record. */
+/* Les sources de configuration avancent de quatre octets, indépendamment de l'enregistrement. */
 #define FT_CONFIG_WORD(symbol, offset) \
     (*(int32_t *)(void *)((unsigned char *)(symbol) + (offset)))
 
 /* Origine : 0x00418DC0 LoadLevelDataBundle. */
-/*
- * Loads level data files for the active race: COL, PAN, PIC, SHD, TAB and POS,
- * then dispatches placement, mesh, texture, font and panorama loaders.
- *
- * Parameters: none.
- * Returns zero when graphics initialization fails; callers ignore the result.
- * The original success path has no defined result assignment.
- */
 void ft_app_load_level_data_bundle(void)
 {
     /* Original PIC buffer starts 60 bytes above the common path buffer. */
@@ -748,13 +722,6 @@ void ft_app_load_level_data_bundle(void)
 
 
 /* Origine : 0x00419250 LoadSelectedTrackConfiguration. */
-/*
- * Reads the selected track settings, publishes race options, and fills the
- * participant records from the loaded configuration arrays.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_app_load_selected_track_configuration(void)
 {
     int non_computer_count;
@@ -775,14 +742,14 @@ void ft_app_load_selected_track_configuration(void)
     file = ft_fs_open_read(g_app_settings_file_name);
     if (file == NULL) {
         ft_diag_debug_log("Error while trying to read %s\n", g_app_settings_file_name);
-        _exit(1);
+        _Exit(1);
     }
     file_size = ft_file_get_file_size_by_path(g_app_settings_file_name);
     ft_fs_close(file);
     /* L'original lisait le fichier entier sur g_settings_race, quelle que soit sa taille. */
     if (ft_file_read_settings(g_app_settings_file_name, &g_settings_race) == 0) {
         ft_diag_debug_log("LOAD ERROR\n");
-        _exit(1);
+        _Exit(1);
     }
 
     switch ((uint32_t)g_settings_race.game_mode) {
@@ -866,8 +833,6 @@ void ft_app_load_selected_track_configuration(void)
     other_value = (other_value + other_value * 4) * 2;
     third_value = g_race_sound_effects_volume;
     g_race_cd_music_volume = other_value;
-    /* MSVC 4.2 hoists the zero arm between the first scale calculation and
-     * its publication. Keep both arms to preserve the original scheduling. */
     if (third_value == 0) {
         g_race_is_sound_effects_enabled = 0;
     } else {
@@ -970,15 +935,11 @@ void ft_app_load_selected_track_configuration(void)
  * then initialize their setup and tuning. Parameters: none. Returns: nothing. */
 void ft_app_configure_race_participant_vehicles(void)
 {
-    /* Keep the participant index separate from the scan counters: MSVC 4.2
-     * can then load both loop counters before publishing either increment.
-     * Five stack-displacement bytes still differ from the original. */
     struct FtVehicleAssignmentScan {
         int32_t participant_offset;
         int32_t player_count;
     } scan;
     int32_t participant_index;
-    /* This declaration order preserves the original first-pass register use. */
     int32_t player_vehicle_ids[FT_PARTICIPANT_COUNT_LIMIT];
     int32_t *control_cursor;
     int32_t remaining;
@@ -986,7 +947,6 @@ void ft_app_configure_race_participant_vehicles(void)
     int32_t candidate_is_unused;
     int32_t initial_count;
     int32_t computer_index, replacement_index;
-    /* This order retains EDI for the flag and EBP for the search cursor. */
     int32_t *search_cursor;
     int32_t candidate_vehicle;
     int32_t search_index;
@@ -1043,8 +1003,7 @@ void ft_app_configure_race_participant_vehicles(void)
                             ++search_index;
                         } while (search_index < scan.player_count);
                     }
-                    /* Use the old index before advancing it. MSVC schedules
-                     * INC first and retains -1 in the address calculation. */
+                    /* Emploie l'ancien indice avant de l'avancer. */
                     participant->vehicle_id = FT_COMPUTER_ASSIGNMENTS[FT_OPPONENT_CONFIGURATION*10+replacement_index];
                     ++replacement_index;
                 } else {
@@ -1168,8 +1127,6 @@ void ft_app_set_selected_track_asset_names(void)
     }
 }
 
-/* Data of this object in original address order, moved from the
- * reconstruction scaffolding (original .data layout). */
 
 
 
