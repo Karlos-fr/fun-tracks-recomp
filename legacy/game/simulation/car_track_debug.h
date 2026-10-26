@@ -2,17 +2,7 @@
 #define FUNTRACKS_CAR_TRACK_DEBUG_H
 #include "base_types.h"
 #include "world/world.h"
-#pragma pack(push, 1)
-typedef struct FtBitmapFontAtlasPartial {
-    unsigned char unread_header[2]; /* +0x00, non lus par le dessin du texte. */
-    short glyph_height;
-    short glyph_spacing;
-    signed char glyph_widths[192];
-    signed char character_to_glyph[256];
-    int glyph_bitmap_offsets[224];
-    unsigned char bitmap_pixels[1];
-} FtBitmapFontAtlasPartial;
-#pragma pack(pop)
+#include "game/io/le_reader.h"
 /* Après les types partagés : les en-têtes suivants les emploient (inclusions croisées). */
 #include "simulation/update_active_car_simulation.h"
 #include "renderer/lft_font.h"
