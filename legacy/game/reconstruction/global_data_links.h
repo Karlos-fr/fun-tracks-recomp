@@ -223,7 +223,8 @@ extern int32_t g_render_world_object_filter;
 /** Indice de table de géométrie de chaque circuit. */
 extern int16_t g_track_geometry_table_by_track[8];
 /** Résultats et positions X des collisions avec la piste. */
-extern int32_t g_sim_track_collision_results[16];
+/** Résultat commun des recherches de sol sous les sondes des voitures. */
+extern struct FtSimTrackContact g_sim_track_collision_results;
 extern int32_t g_sim_track_collision_positions_x[10];
 
 /* --- Session et présentation de course (race_session.c, race_presentation.c, HUD) -------------- */

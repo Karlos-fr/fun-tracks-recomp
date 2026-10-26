@@ -31,8 +31,8 @@ typedef struct FtSpatialObject {
     int16_t object_tag;          /* +0x1E, moins de 100 : décor fixe (type du placement), dont la
                                     géométrie est reprise pour la piste ; 100 + rang d'une
                                     voiture, 200 et 210 : objets mobiles */
-    int16_t placement_component; /* +0x20, donné par l'appelant (composant du placement, sinon
-                                    0) ; aucun lecteur trouvé */
+    int16_t placement_component; /* +0x20, donné par l'appelant : segment de piste d'un objet de
+                                    piste (lu par les recherches de sol), sinon 0 */
     int16_t radius_22;           /* +0x22, derived from bounds if -1 */
     int16_t visibility_group;    /* +0x24, 0 toujours dessiné, sinon seulement quand il vaut le
                                     groupe visible courant */

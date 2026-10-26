@@ -26,7 +26,7 @@ typedef struct FtSimTrackContact {
     int32_t surface_code;   /**< Code de surface du triangle (mot haut de sa face) ; -1 : aucun. */
     int32_t normal[3];      /**< Normale (x, y, z) non normée ; normal[1] sert de diviseur. */
     int32_t vertices[3][3]; /**< Les trois sommets (x, y, z) dans le monde. */
-    int32_t object_id;      /**< Premier mot de l'objet de piste. */
+    const struct FtSpatialObject *object; /**< Objet de piste du triangle. */
     int32_t track_segment;  /**< Segment de piste de l'objet ; 10000 : aucun. */
     int32_t object_kind;    /**< Genre de l'objet : moins de 100 piste, 300 à 349 objet spécial. */
 } FtSimTrackContact;
@@ -185,8 +185,8 @@ typedef struct FtSimCar {
     double lap_time_s;                               /**< +0x03AC, Temps du tour en cours. */
     double lap_times_s[4];                           /**< +0x03B4, [0] dernier tour, [n] tour n (1 à 3). */
     double lap_start_race_time_s;                    /**< +0x03D4, Temps de course au début du tour en cours. */
-    FtAddress32 probe_contact_objects[4][10];        /**< +0x03DC, Par sonde : objets de piste touchés (liste terminée par 0). */
-    FtAddress32 probe_contact_faces[4][10];          /**< +0x047C, Par sonde : face touchée de chacun de ces objets. */
+    const struct FtSpatialObject *probe_contact_objects[4][10]; /**< +0x03DC, Par sonde : objets de piste touchés (liste terminée par 0). */
+    const int32_t *probe_contact_faces[4][10];       /**< +0x047C, Par sonde : face touchée de chacun de ces objets. */
     int32_t engine_overrev_bonus;                       /**< +0x051C, Bonus de couple gagné en restant en haut du régime ; divisé par deux sinon. */
     int32_t engine_overrev_frames;                      /**< +0x0520, Pas passés en haut du régime depuis le dernier bonus. */
     int32_t engine_torque_bonus;                        /**< +0x0524, Bonus de couple fixe, ajouté à la courbe. */
@@ -389,8 +389,7 @@ typedef char FtSimCarCameraSizeCheck[(sizeof(FtSimCarCamera) == 0xC8) ? 1 : -1];
 typedef char FtSimRaceParticipantSizeCheck[(sizeof(FtSimRaceParticipant) == 0x4C) ? 1 : -1];
 
 /*
- * Accès aux enregistrements par index. Les tableaux sont rangés dans des adresses 32 bits
- * (FtAddress32, jusqu'à l'étape 8) : ces macros en font des pointeurs typés. Elles lisent la
+ * Accès aux enregistrements par index. Elles lisent la
  * déclaration de g_car_state_base, g_car_motion_base, g_sim_car_camera_base,
  * g_race_participant_base et g_app_active_race_participant_index visible au point d'emploi.
  */

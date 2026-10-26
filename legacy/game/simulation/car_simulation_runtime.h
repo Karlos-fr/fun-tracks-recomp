@@ -154,7 +154,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 /** Demi-mot d'un objet de piste (FtSpatialObject) à un décalage d'octets. */
 #define FT_SIM_OBJECT_SHORT(object, offset) (*(short *)(void *)((unsigned char *)(object) + (offset)))
 /** Résultat commun des recherches de sol. */
-#define FT_SIM_TRACK_PROBE_RESULT ((FtSimTrackContact *)(void *)g_sim_track_collision_results)
+#define FT_SIM_TRACK_PROBE_RESULT (&g_sim_track_collision_results)
 /** X des trois sommets du triangle essayé. */
 #define FT_SIM_TRACK_PROBE_TRIANGLE_X ((int32_t *)(void *)g_sim_track_collision_positions_x)
 
@@ -372,18 +372,6 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 // SIZE 0xA8
 /* FtSimWorldViewState (vue du rendu du monde) : simulation/world_object_records.h. */
 
-/** Objet de piste proche (FtSpatialObject) tel que le lit la recherche de surface spéciale. */
-typedef struct FtSurfaceLookupObject {
-    int32_t object_id;                  /**< +0x00, Premier mot de l'objet. */
-    FtAddress32 mesh;                /**< +0x04, Maillage (FtSurfaceLookupMesh). */
-    unsigned char unread_08[4];      /**< +0x08, Non lu ici. */
-    int32_t position_x;                 /**< +0x0C */
-    int32_t position_y;                 /**< +0x10, Hauteur. */
-    int32_t position_z;                 /**< +0x14 */
-    unsigned char unread_18[6];      /**< +0x18, Non lu ici. */
-    short kind;                      /**< +0x1E, Genre de l'objet (300 à 349 : spécial). */
-    short track_segment;             /**< +0x20, Segment de piste de l'objet. */
-} FtSurfaceLookupObject;
 
 /** Face d'un maillage de piste (44 octets). */
 typedef struct FtSurfaceLookupFace {
@@ -490,7 +478,14 @@ extern int32_t g_sim_track_probe_triangle_y[3];
 extern int32_t g_sim_track_probe_triangle_z[10];
 extern FtSimTrackContact g_sim_track_probe_candidates[10];
 extern FtSimCarCamera *g_sim_car_camera_base;
-extern int32_t g_sim_track_surface_result[];
+/** Résultat de ft_sim_find_track_surface_near_car, puis X et Y des sommets du triangle essayé
+ *  (3 mots servent de chaque tableau). */
+typedef struct FtSimTrackSurfaceResult {
+    FtSimTrackContact contact;
+    int32_t triangle_x[10];
+    int32_t triangle_y[164];
+} FtSimTrackSurfaceResult;
+extern FtSimTrackSurfaceResult g_sim_track_surface_result;
 extern uint8_t *g_level_mesh_data;
 
 extern double sin(double value);

@@ -292,7 +292,7 @@ FtWorldMesh *g_car_mesh_table[11];
 /* Origine : 0x004C5488 g_FtObservedAbsoluteData_004C5488. */
 int16_t g_track_geometry_table_by_track[8];
 /* Origine : 0x004C5498 g_FtObservedAbsoluteData_004C5488. */
-int32_t g_sim_track_collision_results[16];
+FtSimTrackContact g_sim_track_collision_results;
 /* Origine : 0x004C54D8 g_FtObservedAbsoluteData_004C5488. */
 int32_t g_sim_track_collision_positions_x[10];
 

@@ -110,7 +110,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
     int ab_y;
     int32_t vertex_b;
     int32_t cb_z;
-    unsigned char *record;
+    const FtSpatialObject *record;
     int32_t cb_y;
     candidate_count = 0;
     special_found = 0;
@@ -122,12 +122,12 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
     if (FT_SIM_NEARBY_OBJECT_COUNT > 0) {
         do {
 
-            record = FT_SIM_NEARBY_OBJECTS[record_index];
-            center_x = FT_SIM_OBJECT_LONG(record, 0x0c);
-            center_y = FT_SIM_OBJECT_LONG(record, 0x10);
-            center_z = FT_SIM_OBJECT_LONG(record, 0x14);
-            mesh = (int32_t *)FT_SIM_OBJECT_LONG(record, 4);
-            if (FT_SIM_OBJECT_SHORT(record, 0x1e) < 100) {
+            record = g_world_dword_pool1500[record_index];
+            center_x = record->coord_0c;
+            center_y = record->coord_10;
+            center_z = record->coord_14;
+            mesh = (int32_t *)record->mesh_04;
+            if (record->object_tag < 100) {
                 face = mesh + 2 + mesh[0] * 3;
                 x = x - (center_x);
                 y -= center_y;
@@ -170,10 +170,10 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
                                     surface_bits = (uint32_t)face[0] & 0xffff0000;
                                     if (surface_bits < 0x00280000 || 0x004f0000 < surface_bits) {
                                         if (pointer_slot > 0) {
-                                            ((FtAddress32 *)FT_SIM_ACTIVE_CAR->probe_contact_objects)[candidate_count + pointer_slot * 10] =
-                                                (FtAddress32)(uintptr_t)record;
-                                            ((FtAddress32 *)FT_SIM_ACTIVE_CAR->probe_contact_faces)[candidate_count + pointer_slot * 10] =
-                                                (FtAddress32)(uintptr_t)face;
+                                            (&FT_SIM_ACTIVE_CAR->probe_contact_objects[0][0])[candidate_count + pointer_slot * 10] =
+                                                record->link_or_self_00;
+                                            (&FT_SIM_ACTIVE_CAR->probe_contact_faces[0][0])[candidate_count + pointer_slot * 10] =
+                                                face;
                                         }
                                         candidate->surface_code = (uint32_t)face[0] >> 16;
                                         candidate->normal[0] = center_x;
@@ -188,11 +188,11 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
                                         candidate->vertices[2][0] = FT_SIM_TRACK_PROBE_TRIANGLE_X[2];
                                         candidate->vertices[2][1] = g_sim_track_probe_triangle_y[2];
                                         candidate->vertices[2][2] = g_sim_track_probe_triangle_z[2];
-                                        candidate->object_id = FT_SIM_OBJECT_LONG(record, 0);
-                                        candidate->track_segment = FT_SIM_OBJECT_SHORT(record, 0x20);
+                                        candidate->object = record->link_or_self_00;
+                                        candidate->track_segment = record->placement_component;
                                         /* The cursor advances before the last field, then the count. */
                                         candidate++;
-                                        candidate[-1].object_kind = FT_SIM_OBJECT_SHORT(record, 0x1e);
+                                        candidate[-1].object_kind = record->object_tag;
                                         candidate_count++;
                                         if ((unsigned char *)candidate > (unsigned char *)g_sim_track_probe_candidates + 512)
                                             ft_diag_debug_log("N\344, nu g\345r det f\366rl\345ngt\012");
@@ -207,7 +207,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
                 x += center_x;
                 y += center_y;
                 z = z + (center_z);
-            } else if (FT_SIM_OBJECT_SHORT(record, 0x1e) >= 300 && FT_SIM_OBJECT_SHORT(record, 0x1e) < 350 &&
+            } else if (record->object_tag >= 300 && record->object_tag < 350 &&
                        FT_SIM_TRACK_PROBE_RESULT->surface_code < 350 && FT_SIM_TRACK_PROBE_RESULT->surface_code >= 0) {
                 face = mesh + 2 + mesh[0] * 3;
                 x -= (center_x);
@@ -246,7 +246,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
                             } while (point < 3);
                             if (inside) {
                                 special_found = 1;
-                                FT_SIM_TRACK_PROBE_RESULT->surface_code = FT_SIM_OBJECT_SHORT(record, 0x1e);
+                                FT_SIM_TRACK_PROBE_RESULT->surface_code = record->object_tag;
                                 FT_SIM_TRACK_PROBE_RESULT->normal[0] = center_x;
                                 FT_SIM_TRACK_PROBE_RESULT->normal[1] = center_y;
                                 FT_SIM_TRACK_PROBE_RESULT->normal[2] = center_z;
@@ -259,9 +259,9 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
                                 FT_SIM_TRACK_PROBE_RESULT->vertices[2][0] = FT_SIM_TRACK_PROBE_TRIANGLE_X[2];
                                 FT_SIM_TRACK_PROBE_RESULT->vertices[2][1] = g_sim_track_probe_triangle_y[2];
                                 FT_SIM_TRACK_PROBE_RESULT->vertices[2][2] = g_sim_track_probe_triangle_z[2];
-                                FT_SIM_TRACK_PROBE_RESULT->object_id = FT_SIM_OBJECT_LONG(record, 0);
-                                FT_SIM_TRACK_PROBE_RESULT->track_segment = FT_SIM_OBJECT_SHORT(record, 0x20);
-                                FT_SIM_TRACK_PROBE_RESULT->object_kind = FT_SIM_OBJECT_SHORT(record, 0x1e);
+                                FT_SIM_TRACK_PROBE_RESULT->object = record->link_or_self_00;
+                                FT_SIM_TRACK_PROBE_RESULT->track_segment = record->placement_component;
+                                FT_SIM_TRACK_PROBE_RESULT->object_kind = record->object_tag;
                                 break;
                             }
                             face += 11;
@@ -277,8 +277,8 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
         } while (record_index < FT_SIM_NEARBY_OBJECT_COUNT);
     }
     if (pointer_slot > 0) {
-        ((FtAddress32 *)FT_SIM_ACTIVE_CAR->probe_contact_objects)[candidate_count + pointer_slot * 10] = 0;
-        ((FtAddress32 *)FT_SIM_ACTIVE_CAR->probe_contact_faces)[candidate_count + pointer_slot * 10] = 0;
+        (&FT_SIM_ACTIVE_CAR->probe_contact_objects[0][0])[candidate_count + pointer_slot * 10] = 0;
+        (&FT_SIM_ACTIVE_CAR->probe_contact_faces[0][0])[candidate_count + pointer_slot * 10] = 0;
     }
     if (candidate_count > 0 && special_found == 0) {
         selected_index = 0;
@@ -329,7 +329,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
             FT_SIM_TRACK_PROBE_RESULT->vertices[2][0] = cx + center_x;
             FT_SIM_TRACK_PROBE_RESULT->vertices[2][1] = cy - center_y;
             FT_SIM_TRACK_PROBE_RESULT->vertices[2][2] = cz + center_z;
-            FT_SIM_TRACK_PROBE_RESULT->object_id = g_sim_track_probe_candidates[selected_index].object_id;
+            FT_SIM_TRACK_PROBE_RESULT->object = g_sim_track_probe_candidates[selected_index].object;
             FT_SIM_TRACK_PROBE_RESULT->track_segment = g_sim_track_probe_candidates[selected_index].track_segment;
             FT_SIM_TRACK_PROBE_RESULT->object_kind = g_sim_track_probe_candidates[selected_index].object_kind;
         } else FT_SIM_TRACK_PROBE_RESULT->surface_code = -1;
@@ -369,19 +369,19 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     int32_t distance_limit;
     FtSimCar *cars;
     FtSimWorldViewState *renderer;
-    FtSurfaceLookupObject *object;
-    FtAddress32 *nearby;
+    const FtSpatialObject *object;
+    FtSpatialObject **nearby;
     int object_y;
-    FtSurfaceLookupMesh * mesh;
+    const FtSurfaceLookupMesh *mesh;
     int32_t edge_other;
-    FtSurfaceLookupFace *face;
+    const FtSurfaceLookupFace *face;
     int32_t *triangle_x;
     int32_t *triangle_y;
     int32_t vertex_1;
     int32_t object_index;
     int32_t edge_index;
     int crossing_x;
-    int32_t *result;
+    FtSimTrackSurfaceResult *result;
     int32_t found;
     int32_t inside;
     int32_t near_enough;
@@ -393,11 +393,11 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     int32_t vertex_2;
     int32_t vertex_3;
 
-    result = g_sim_track_surface_result;
+    result = &g_sim_track_surface_result;
     triangle_z = (int32_t *)&g_sim_track_edge_work[3];
-    triangle_x = result + 16;
+    triangle_x = result->triangle_x;
     found = 0;
-    triangle_y = 26 + result;
+    triangle_y = result->triangle_y;
     cars = (FtSimCar *)(uint32_t)g_car_state_base;
     near_enough = 0;
     /* CMP/SBB tests the unsigned value against one: every nonzero value wins. */
@@ -444,17 +444,17 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     nearby_count = &renderer->nearby_count;
     object_index = 0;
     if (object_index < *nearby_count) {
-        nearby = (FtAddress32 *)(uint32_t)g_world_dword_pool1500;
+        nearby = g_world_dword_pool1500;
         for (; object_index < *nearby_count; ++object_index) {
-            object = (FtSurfaceLookupObject *)(uint32_t)nearby[object_index];
-            if (object->kind < 300 || object->kind >= 350)
+            object = nearby[object_index];
+            if (object->object_tag < 300 || object->object_tag >= 350)
                 continue;
 
-            object_z = object->position_z;
-            object_x = object->position_x;
-            object_y = object->position_y;
-            mesh = (FtSurfaceLookupMesh *)(uint32_t)object->mesh;
-            face = (FtSurfaceLookupFace *)&mesh->vertices[mesh->vertex_count];
+            object_z = object->coord_14;
+            object_x = object->coord_0c;
+            object_y = object->coord_10;
+            mesh = (const FtSurfaceLookupMesh *)object->mesh_04;
+            face = (const FtSurfaceLookupFace *)&mesh->vertices[mesh->vertex_count];
             /* The original moves the coordinate arguments into object space in
              * place and restores them after every tested object. */
             position_z -= object_z;
@@ -498,23 +498,23 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
                         }
                     }
                     if (inside) {
-                        result[0] = object->kind;
+                        result->contact.surface_code = object->object_tag;
                         found = 1;
-                        result[1] = object_x;
-                        result[2] = object_y;
-                        result[3] = object_z;
-                        result[4] = triangle_x[0];
-                        result[5] = triangle_y[0];
-                        result[6] = triangle_z[0];
-                        result[7] = triangle_x[1];
-                        result[8] = triangle_y[1];
-                        result[9] = triangle_z[1];
-                        result[10] = triangle_x[2];
-                        result[11] = triangle_y[2];
-                        result[12] = triangle_z[2];
-                        result[13] = object->object_id;
-                        result[14] = object->track_segment;
-                        result[15] = object->kind;
+                        result->contact.normal[0] = object_x;
+                        result->contact.normal[1] = object_y;
+                        result->contact.normal[2] = object_z;
+                        result->contact.vertices[0][0] = triangle_x[0];
+                        result->contact.vertices[0][1] = triangle_y[0];
+                        result->contact.vertices[0][2] = triangle_z[0];
+                        result->contact.vertices[1][0] = triangle_x[1];
+                        result->contact.vertices[1][1] = triangle_y[1];
+                        result->contact.vertices[1][2] = triangle_z[1];
+                        result->contact.vertices[2][0] = triangle_x[2];
+                        result->contact.vertices[2][1] = triangle_y[2];
+                        result->contact.vertices[2][2] = triangle_z[2];
+                        result->contact.object = object->link_or_self_00;
+                        result->contact.track_segment = object->placement_component;
+                        result->contact.object_kind = object->object_tag;
                         break;
                     }
                 }
@@ -526,8 +526,8 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
     }
 
     if (!found)
-        result[0] = -1;
-    return (FtSimTrackContact *)result;
+        result->contact.surface_code = -1;
+    return &result->contact;
 }
 
 
@@ -551,7 +551,7 @@ int32_t g_sim_track_probe_triangle_z[10];
  * X (mot 16) et Z (mot 26) des sommets du triangle essayé.
  */
 /* Origine : 0x004C57D0 g_FtObservedAbsoluteData_004C57D0. */
-int32_t g_sim_track_surface_result[190];
+FtSimTrackSurfaceResult g_sim_track_surface_result;
 
 /**
  * Travail de ft_sim_collect_nearby_track_collision_geometry : arêtes de cinq doubles (marque de
