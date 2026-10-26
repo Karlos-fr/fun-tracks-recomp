@@ -165,7 +165,7 @@ void ft_sim_update_car_looping_sound_voices(void)
 
 /* Shade each polygon field of one wheel mesh. The destination offset is
  * measured in longs; the historical wheel shade stride is 2080 bytes. */
-static __inline void shade_ghost_wheel_mesh(FtAddress32 *slot, int32_t shade, int32_t word_offset)
+static __inline void shade_ghost_wheel_mesh(FtWorldMesh **slot, int32_t shade, int32_t word_offset)
 {
     int32_t shade_offset;
     FtGhostMeshHeader *mesh;

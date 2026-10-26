@@ -206,7 +206,7 @@ extern unsigned char g_sim_skid_mark_geometry[];
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(p, o) (*(int32_t *)((unsigned char *)(p) + (o)))
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC ((unsigned char *)g_sim_car_mesh_point_table +     ((int32_t *)g_race_participant_base)[g_app_active_race_participant_index * 19] * 48)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC ((unsigned char *)g_sim_skid_mark_spatial_slots +     g_sim_skid_mark_next_index * 32)
+#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC (&g_sim_skid_mark_spatial_slots[g_sim_skid_mark_next_index])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC g_race_has_skid_marks
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(t) (g_car_effect_state_configuration[48 + (t)])
@@ -221,16 +221,6 @@ enum FtSimSpriteSlotStrides {
 #pragma pack(push, 4)
 
 
-typedef struct FtDynamicWorldOwnerSlotPartial {
-    struct FtSpatialObject *spatial_object_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t orientation_x_10;
-    int32_t orientation_y_14;
-    int32_t orientation_z_18;
-    int32_t linked_1c;
-} FtDynamicWorldOwnerSlotPartial;
 
 
 /**
@@ -292,16 +282,6 @@ enum FtSimSpriteAltSlotStrides {
 
 
 
-typedef struct FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial {
-    struct FtSpatialObject *spatial_object_00;
-    int32_t position_x_04;
-    int32_t position_y_08;
-    int32_t position_z_0c;
-    int32_t orientation_x_10;
-    int32_t orientation_y_14;
-    int32_t orientation_z_18;
-    int32_t linked_1c;
-} FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial;
 
 
 #pragma pack(pop)
@@ -313,7 +293,7 @@ extern const double g_sim_transparent_sprite_one_over_1024;
 /* Native aliases preserve MSVC 4.2 reloads and address-register allocation.
  * Their existing declarations map to the same external storage. */
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE \
-    ((FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))
+    g_sim_dynamic_world_owner_slots
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_WIDTH_SCALE \
     g_race_view_width_scale
 #define FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_WORLD_RENDER_HEIGHT_SCALE \
@@ -703,7 +683,7 @@ extern int g_race_speed_range_rule_mode;
 extern int32_t g_sim_weather_phase;
 extern double g_ghost_frame_time;
 extern int g_sim_participant0_speed_range_flag;
-extern uint8_t g_sim_weather_sound_handles[8];
+extern int32_t g_sim_weather_sound_handles[2];
 #define FT_WEATHER_OBJECT_UPDATE_I(addr) (*(int *)(addr))
 #define FT_WEATHER_OBJECT_UPDATE_D(addr) (*(double *)(addr))
 #define FT_WEATHER_OBJECT_UPDATE_P(addr) ((int *)(addr))

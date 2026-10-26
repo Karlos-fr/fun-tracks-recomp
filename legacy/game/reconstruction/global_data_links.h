@@ -173,7 +173,7 @@ extern int32_t g_race_wheel_offsets_x[44];
  *  _n ou _h). */
 extern const int32_t *g_race_hud_configuration;
 /** Table des sections de piste (enregistrements de 12 octets), construite au chargement. */
-extern FtAddress32 g_race_track_section_table;
+extern uint8_t *g_race_track_section_table;
 /** Objets des noms de voiture (32 octets par participant). */
 extern FtAnimatedObjectTransform *g_race_car_name_objects;
 /** Largeur en octets de l'image du tableau de bord active (56, 112 ou 256). */
@@ -183,9 +183,9 @@ extern int32_t g_race_editor_mode;
 /** Dernière touche traitée par la boucle de course, pour ne pas répéter une touche maintenue. */
 extern int32_t g_race_last_key_code;
 /** Bornes secondaires des objets de la météo. */
-extern FtAddress32 g_sim_weather_secondary_bounds;
+extern uint8_t *g_sim_weather_secondary_bounds;
 /** Informations du niveau chargé (FtLevelInfo). */
-extern FtAddress32 g_race_level_info;
+extern uint8_t *g_race_level_info;
 /** État de la séquence d'apparition de l'interface de course. */
 extern int32_t g_race_hud_sequence_state;
 /** Descripteur de la cible de rendu active (par défaut g_race_default_render_target_descriptor). */
@@ -209,7 +209,7 @@ extern int32_t g_race_end_request;
 /** Rectangles du tableau de bord actifs (g_race_panel_layout_s, _n ou _h). */
 extern const FtImageRect *g_race_panel_layout;
 /** Table des points de maillage des voitures (enregistrements de 12 octets par état). */
-extern FtAddress32 g_sim_car_mesh_point_table;
+extern uint8_t *g_sim_car_mesh_point_table;
 /** Largeur de la bande du tableau des résultats en cours d'apparition (319 au début). */
 extern int32_t g_race_result_reveal_width;
 /** Mot remis à 0 au départ de la course et lu par aucun code. */
@@ -336,7 +336,7 @@ extern FtWorldMesh *g_ghost_wheel_mesh_table_anchor[44];
 /** Séquence d'animation de chaque objet de placement (-1 : aucune). */
 extern int32_t *g_sim_level_pos_entries;
 /** Objets spatiaux des traces de pneus. */
-extern uint8_t *g_sim_skid_mark_spatial_slots;
+extern FtAnimatedObjectTransform *g_sim_skid_mark_spatial_slots;
 /** Composantes du genre de chaque objet de placement. */
 extern FtWorldObjectComponents *g_world_object_component_table;
 

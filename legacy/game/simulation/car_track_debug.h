@@ -14,7 +14,7 @@ typedef struct FtIndexedTripletValue {
 /* Enregistrement spatial de l'objet qui porte le triangle (même disposition que FtSpatialOwner). */
 typedef struct FtIndexedTripletOwner {
     uint32_t record_id;     /* +0x00 */
-    FtAddress32 values_04;       /* +0x04, maillage : deux compteurs puis les sommets */
+    const int32_t *values_04;    /* +0x04, maillage : deux compteurs puis les sommets */
     uint32_t resource_index; /* +0x08 */
     int32_t origin_x;               /* +0x0C */
     int32_t bias_10;                /* +0x10, hauteur de l'origine de l'objet */
@@ -29,8 +29,8 @@ typedef struct FtTripletIndices {
 #pragma pack(pop)
 #pragma pack(push, 8)
 typedef struct FtIndexedTripletContext {
-    FtAddress32 owner_00;
-    FtAddress32 indices_04;
+    const struct FtIndexedTripletOwner *owner_00;
+    const struct FtTripletIndices *indices_04;
 } FtIndexedTripletContext;
 #pragma pack(pop)
 #pragma pack(push, 1)

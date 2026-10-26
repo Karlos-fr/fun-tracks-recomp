@@ -53,7 +53,7 @@ extern int32_t g_race_speed_range_rule_mode;
 extern int32_t g_sim_weather_phase;
 extern int32_t g_sim_participant0_speed_range_flag;
 extern int32_t g_sim_participant1_speed_range_flag;
-extern uint8_t g_sim_weather_sound_handles[8];
+extern int32_t g_sim_weather_sound_handles[2];
 extern FtSimPlacementTable *g_sim_level_placements;
 extern int32_t g_race_memory_arena;
 extern uint32_t g_game_arena_allocated_byte_count;
@@ -118,9 +118,9 @@ enum FtSimDynamicWorldPoolLayout {
 extern unsigned char g_dynamic_world_object_bounds_storage[0x27100];
 extern FtAnimatedObjectTransform *g_sim_dynamic_world_owner_slots;
 extern FtDynamicWorldObject g_dynamic_world_objects[200];
-static __inline void ensure_dynamic_world_owner_slots(uint32_t allocation)
+static __inline void ensure_dynamic_world_owner_slots(const FtAnimatedObjectTransform *allocation)
 {
-    if (allocation == 0u) {
+    if (allocation == 0) {
         ft_app_fatal_out_of_memory();
     }
 }

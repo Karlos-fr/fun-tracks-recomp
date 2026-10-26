@@ -20,8 +20,8 @@ void ft_sim_process_active_car_effect_set0(void)
     FtSimCar *car;
     unsigned char *surface;
     unsigned char *geometry;
-    unsigned char *slot;
-    unsigned char *voice;
+    FtAnimatedObjectTransform *slot;
+    FtAudioVoice *voice;
     int32_t current_state;
     int32_t previous_state;
     int32_t mapped_state;
@@ -199,18 +199,18 @@ first_trace:
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 176) = 7;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 180) = mapped_state;
         geometry = g_sim_skid_mark_geometry + coordinate;
-        ft_scene_initialize_spatial_object(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, geometry, 0, 200, 0, 20, 0);
+        ft_scene_initialize_spatial_object(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, (const FtWorldMesh *)geometry, 0, 200, 0, 20, 0);
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 4) = (int32_t)car->rear_axle_x;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_x = (int32_t)car->rear_axle_x;
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 8) = (int32_t)(sin(car->pitch_rad) * 20.0 + (double)(int32_t)car->position_y);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_y = (int32_t)(sin(car->pitch_rad) * 20.0 + (double)(int32_t)car->position_y);
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 12) = (int32_t)car->rear_axle_z;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 16) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 20) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 24) = 0;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_z = (int32_t)car->rear_axle_z;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_x = 0;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_y = 0;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_z = 0;
         slot = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC;
-        if (FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(slot, 28) != 0) {
+        if (slot->movement_mode != 0) {
             if (ft_scene_move_world_object(slot) != 0)
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT SLADD OBJ 1\n");
         } else {
@@ -273,10 +273,10 @@ first_audio:
             voice = ft_audio_resolve_sound_voice_handle(car->rear_skid_sound_handle);
             if (voice == 0) goto second_group;
             car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-            FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(voice, 16) = (int32_t)((double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(sound_type) + car->speed_kmh * 25.0);
+            voice->playback_rate_hz = (int32_t)((double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(sound_type) + car->speed_kmh * 25.0);
         } else {
             voice = ft_audio_resolve_sound_voice_handle(car->rear_skid_sound_handle);
-            if (voice != 0) FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(voice, 16) = 0;
+            if (voice != 0) voice->playback_rate_hz = 0;
             car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
             car->rear_skid_sound_handle = ft_sound_start_positional_sound(0, 1, sound_type, -1,
             FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(sound_type),
@@ -357,7 +357,7 @@ first_audio:
 first_cleanup:
     if (car->is_rear_skidding == 1) {
         voice = ft_audio_resolve_sound_voice_handle(car->rear_skid_sound_handle);
-        if (voice != 0) FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(voice, 16) = 0;
+        if (voice != 0) voice->playback_rate_hz = 0;
     }
     car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
     car->is_rear_skidding = 0;
@@ -519,18 +519,18 @@ second_trace:
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 176) = 7;
         FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(g_sim_skid_mark_geometry + coordinate, 180) = mapped_state;
         geometry = g_sim_skid_mark_geometry + coordinate;
-        ft_scene_initialize_spatial_object(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, geometry, 0, 200, 0, 20, 0);
+        ft_scene_initialize_spatial_object(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, (const FtWorldMesh *)geometry, 0, 200, 0, 20, 0);
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 4) = (int32_t)car->front_axle_x;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_x = (int32_t)car->front_axle_x;
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 8) = (int32_t)(sin(car->pitch_rad) * 20.0 + (double)(int32_t)car->position_y);
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_y = (int32_t)(sin(car->pitch_rad) * 20.0 + (double)(int32_t)car->position_y);
         car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 12) = (int32_t)car->front_axle_z;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 16) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 20) = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, 24) = 0;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_z = (int32_t)car->front_axle_z;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_x = 0;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_y = 0;
+        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_z = 0;
         slot = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC;
-        if (FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_L42BC(slot, 28) != 0) {
+        if (slot->movement_mode != 0) {
             if (ft_scene_move_world_object(slot) != 0)
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT SLADD OBJ 2\n");
         } else {
@@ -686,7 +686,7 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].width_30 = 0;
         FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].height_34 = 0;
         ft_scene_initialize_spatial_object(
-            (void *)&((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index],
+            (void *)&g_sim_dynamic_world_owner_slots[object_index],
             &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->resource_index, 200, 0, 20, 0);
     }
 
@@ -714,24 +714,24 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
         (state->size / 32) *
         (FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_WORLD_RENDER_HEIGHT_SCALE / 32);
 
-    ((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].position_x_04 =
+    g_sim_dynamic_world_owner_slots[object_index].position_x =
         state->position_x / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].position_y_08 =
+    g_sim_dynamic_world_owner_slots[object_index].position_y =
         state->position_y / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].position_z_0c =
+    g_sim_dynamic_world_owner_slots[object_index].position_z =
         state->position_z / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].orientation_x_10 = state->angle_x;
-    ((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].orientation_y_14 = state->angle_y;
-    ((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].orientation_z_18 = state->angle_z;
+    g_sim_dynamic_world_owner_slots[object_index].angle_x = state->angle_x;
+    g_sim_dynamic_world_owner_slots[object_index].angle_y = state->angle_y;
+    g_sim_dynamic_world_owner_slots[object_index].angle_z = state->angle_z;
 
     {
-        work_value = ((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index].linked_1c;
+        work_value = g_sim_dynamic_world_owner_slots[object_index].movement_mode;
         if (work_value != 0) {
-            if (ft_scene_move_world_object(&((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index]) != 0) {
+            if (ft_scene_move_world_object(&g_sim_dynamic_world_owner_slots[object_index]) != 0) {
                 ft_diag_debug_log("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");
             }
         } else {
-            ft_scene_insert_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index]);
+            ft_scene_insert_world_spatial_object(&g_sim_dynamic_world_owner_slots[object_index]);
         }
     }
 
@@ -763,7 +763,7 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
     state->size = velocity_y;
     ++state->age;
     if (state->age >= work_value) {
-        ft_scene_remove_world_spatial_object(&((FtDynamicWorldOwnerSlotPartial *)((uint8_t *)g_sim_dynamic_world_owner_slots))[object_index]);
+        ft_scene_remove_world_spatial_object(&g_sim_dynamic_world_owner_slots[object_index]);
         state->type = 0;
     }
 }
@@ -774,7 +774,7 @@ void ft_sim_update_transparent_sprite_object_alt(
     int32_t object_index)
 {
     FtSimSpriteMesh *bounds;
-    FtTransparentSpriteObjectDynamicWorldOwnerSlotPartial *owner_base;
+    FtAnimatedObjectTransform *owner_base;
     int32_t owner_linked;
     int32_t velocity_z;
 
@@ -831,19 +831,19 @@ void ft_sim_update_transparent_sprite_object_alt(
     // W12 PHASE: apply_animation_frame END
 
     // W12 PHASE: synchronize_spatial_slot BEGIN
-    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].position_x_04 =
+    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].position_x =
         state->position_x_04 / 1024;
-    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].position_y_08 =
+    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].position_y =
         state->position_y_08 / 1024;
-    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].position_z_0c =
+    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].position_z =
         state->position_z_0c / 1024;
-    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].orientation_x_10 = 0;
-    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].orientation_y_14 = 0;
-    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].orientation_z_18 = 0;
+    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].angle_x = 0;
+    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].angle_y = 0;
+    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE[object_index].angle_z = 0;
 
     {
         owner_base = FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_BASE;
-        owner_linked = owner_base[object_index].linked_1c;
+        owner_linked = owner_base[object_index].movement_mode;
         if (owner_linked != 0) {
             if (ft_scene_move_world_object(&owner_base[object_index]) != 0) {
                 ft_diag_debug_log("FEL VID LI_MOVEOBJECT TRAN SPRITE\n");

@@ -23,7 +23,7 @@ FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
 
 /* Origine : 0x00525E50 g_FtOpaqueZeroFillRegion_00525E50. */
 /** Sons de la météo (pluie, orage), un identifiant de voix par caméra. */
-uint8_t g_sim_weather_sound_handles[8];
+int32_t g_sim_weather_sound_handles[2];
 
 
 

@@ -4,14 +4,13 @@
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
 #define FT_LONG_PTR(address) ((int32_t *)(uintptr_t)(address))
-#define FT_ADDRESS_PTR(address) ((FtAddress32 *)(uintptr_t)(address))
 #define FT_PARTICIPANT_RECORD_SIZE 76
 #define FT_CAR_STATE_STRIDE 18508
 #define FT_CAR_MOTION_STRIDE 464
 #define FT_CAR_MESH_ASSET_SLOT_SIZE 4
 #define FT_TRACK_PLACEMENT_RECORD_SIZE 20
 #define FT_CAR_MESH_RECORD_STRIDE 12
-#define FT_WHEEL_RECORD_BASE (*((FtAddress32 *)(uintptr_t)((uint8_t *)&g_sim_car_mesh_point_table)))
+#define FT_WHEEL_RECORD_BASE g_sim_car_mesh_point_table
 #define FT_WHEEL_X(index) (((int32_t *)(uintptr_t)((uint8_t *)&g_race_wheel_offsets_x[0]))[index])
 #define FT_WHEEL_Z(index) (((int32_t *)(uintptr_t)((uint8_t *)&g_race_wheel_offsets_z[0]))[index])
 #undef FT_PLACEMENT
@@ -140,7 +139,7 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 if (FT_PLACEMENT(body_offset, 8) == model_code) {
                     found_body = 1;
                     g_car_mesh_table[car_index] =
-                        g_car_mesh_data + FT_PLACEMENT(body_offset, 4) * 4;
+                        (FtWorldMesh *)(g_car_mesh_data + FT_PLACEMENT(body_offset, 4) * 4);
                     mesh_values = FT_LONG_PTR(g_car_mesh_data + FT_PLACEMENT(body_offset, 4) * 4);
                     mesh_count = mesh_values[0];
                     maximum_value = -1000;
@@ -187,8 +186,8 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                                 if (FT_PLACEMENT(copy_index, 8) - wheel_index - model_code == 1) {
                                     mesh_values = FT_LONG_PTR(g_car_mesh_data + FT_PLACEMENT(copy_index, 4) * 4);
                                     found_wheel = 1;
-                                    FT_ADDRESS_PTR(&g_ghost_wheel_mesh_table_anchor)[wheel_table_index + wheel_index] =
-                                        (FtAddress32)(uintptr_t)mesh_values;
+                                    g_ghost_wheel_mesh_table_anchor[wheel_table_index + wheel_index] =
+                                        (FtWorldMesh *)mesh_values;
                                     if (3 * mesh_values[0] + 11 * mesh_values[1] + 2 > 520) {
                                         ft_diag_debug_log("TOO LITTLE WHEEL MSH MEMORY!!\n");
                                         exit(1);

@@ -1424,7 +1424,7 @@ bloc21_after_scan_nearby_cars:
 bloc21_lane_copy_loop:
         table_index = lane_index + participant->vehicle_model * 4;
         source_words = (int32_t *)(void *)
-            ((FtAddress32 *)(void *)&g_ghost_wheel_mesh_table_anchor)[table_index];
+            g_ghost_wheel_mesh_table_anchor[table_index];
         table_count = FT_CAR_STATE_MOTION_WHEEL_MESH_COUNTS[table_index * 3];
         copy_step = 0;
         if (table_count <= 0) {
@@ -1542,7 +1542,7 @@ void ft_sim_rebuild_car_mesh(int32_t car_index)
     int32_t *destination_vertex;
     int32_t *source_vertex;
     int32_t vertex_index;
-    FtAddress32 object_base;
+    FtAnimatedObjectTransform *object_base;
 
     source = (FtCarMeshAssetPartial *)(uintptr_t)
         FT_CAR_STATE_MOTION_MESH_ASSET_TABLE[FT_CAR_STATE_MOTION_MESH_PARTICIPANTS[car_index].vehicle_model];
@@ -1575,8 +1575,8 @@ void ft_sim_rebuild_car_mesh(int32_t car_index)
 
     object_base = FT_CAR_STATE_MOTION_CAR_WORLD_OBJECT_BASE;
     if (ft_scene_initialize_spatial_object(
-            (void *)(uintptr_t)(object_base + car_index * 0x20),
-            &FT_CAR_STATE_MOTION_CAR_MESH_BUFFERS[car_index], 1,
+            &object_base[car_index],
+            (const FtWorldMesh *)&FT_CAR_STATE_MOTION_CAR_MESH_BUFFERS[car_index], 1,
             (unsigned short)(car_index + 100), 0, -1, 0) != 0) {
         ft_diag_debug_log(FT_CAR_STATE_MOTION_CAR_MESH_CHANGE_ERROR);
     }

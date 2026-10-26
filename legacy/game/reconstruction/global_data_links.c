@@ -411,7 +411,7 @@ uint8_t g_sim_saved_car_command_sets[176];
 /* Origine : 0x00553780 g_FtObservedAbsoluteData_00553780. */
 const int32_t *g_race_hud_configuration;
 /* Origine : 0x00553784 g_FtObservedAbsoluteData_00553780. */
-FtAddress32 g_race_track_section_table;
+uint8_t *g_race_track_section_table;
 /* Origine : 0x00553788 g_FtObservedAbsoluteData_00553780. */
 FtAnimatedObjectTransform *g_race_car_name_objects;
 
@@ -435,9 +435,9 @@ FtSimWorldObjectKindRecord *g_race_world_object_kind_table;
 int32_t g_race_view_size_index;
 
 /* Origine : 0x00563C30 g_FtObservedAbsoluteData_00563C30. */
-FtAddress32 g_sim_weather_secondary_bounds;
+uint8_t *g_sim_weather_secondary_bounds;
 /* Origine : 0x00563C34 g_FtObservedAbsoluteData_00563C30. */
-FtAddress32 g_race_level_info;
+uint8_t *g_race_level_info;
 /* Origine : 0x00563C38 g_FtObservedAbsoluteData_00563C30. */
 int32_t g_race_hud_sequence_state;
 
@@ -531,7 +531,7 @@ int32_t g_race_track_scores[8];
 
 
 /* Origine : 0x00563DAC g_FtObservedAbsoluteData_00563DAC. */
-FtAddress32 g_sim_car_mesh_point_table;
+uint8_t *g_sim_car_mesh_point_table;
 
 /* Origine : 0x005C53A8 g_FtObservedAbsoluteData_005C53A8. */
 int32_t g_render_world_object_filter;

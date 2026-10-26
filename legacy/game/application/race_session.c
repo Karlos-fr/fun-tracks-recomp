@@ -251,7 +251,7 @@ void ft_app_load_ghost_car_recording(void)
         transform_offset = 0;
         while (frame_offset < 8320) {
             body_mesh = (unsigned char *)(uintptr_t)
-                ((FtAddress32 *)(void *)&g_ghost_wheel_mesh_table_anchor)
+                g_ghost_wheel_mesh_table_anchor
                     [track_index + g_ghost_playback_car_index * 4];
             body_mesh_value_count =
                 *(int32_t *)(void *)body_mesh * 3 +

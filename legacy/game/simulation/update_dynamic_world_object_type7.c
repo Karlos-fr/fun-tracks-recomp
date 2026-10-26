@@ -631,8 +631,7 @@ void ft_sim_update_dynamic_world_object_spatial_state(
 
     int bounds_offset;
     int vertex_3_z;
-    FtDynamicWorldOwnerSlotPartial *owner_slot;
-    int32_t owner_offset;
+    FtAnimatedObjectTransform *owner_slot;
     FtTransparentSpriteAnimationFrame *frame;
     vertex_0_x = state->vertex_0_x_04;
     vertex_0_y = state->vertex_0_y_08;
@@ -684,23 +683,21 @@ void ft_sim_update_dynamic_world_object_spatial_state(
         ((FtDynamicMeshBoundsPartial *)(g_dynamic_world_object_bounds_storage + bounds_offset))->polygon_1_field_8c = mesh_field;
 
         ft_scene_initialize_spatial_object(
-            ((uint8_t *)g_sim_dynamic_world_owner_slots) +
-                object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE,
-            g_dynamic_world_object_bounds_storage + bounds_offset, mesh_field, 200, 0, 20, 0);
+            &g_sim_dynamic_world_owner_slots[object_index],
+            (const FtWorldMesh *)(g_dynamic_world_object_bounds_storage + bounds_offset), mesh_field, 200, 0, 20, 0);
     }
 
-    owner_offset = object_index * FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE;
     /* The native pointer alias restores the original 831-byte body size.
      * Preserve the repeated base reads; spatial calls can replace this base. */
-    ((FtDynamicWorldOwnerSlotPartial *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset))->position_x_04 = position_x / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset))->position_y_08 = position_y / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset))->position_z_0c = position_z / 1024;
-    ((FtDynamicWorldOwnerSlotPartial *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_x_10 = 0;
-    ((FtDynamicWorldOwnerSlotPartial *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_y_14 = 0;
-    ((FtDynamicWorldOwnerSlotPartial *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset))->orientation_z_18 = 0;
+    (&g_sim_dynamic_world_owner_slots[object_index])->position_x = position_x / 1024;
+    (&g_sim_dynamic_world_owner_slots[object_index])->position_y = position_y / 1024;
+    (&g_sim_dynamic_world_owner_slots[object_index])->position_z = position_z / 1024;
+    (&g_sim_dynamic_world_owner_slots[object_index])->angle_x = 0;
+    (&g_sim_dynamic_world_owner_slots[object_index])->angle_y = 0;
+    (&g_sim_dynamic_world_owner_slots[object_index])->angle_z = 0;
 
-    owner_slot = (FtDynamicWorldOwnerSlotPartial *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset);
-    if (owner_slot->linked_1c == 0) {
+    owner_slot = &g_sim_dynamic_world_owner_slots[object_index];
+    if (owner_slot->movement_mode == 0) {
         ft_scene_insert_world_spatial_object(owner_slot);
     } else if (ft_scene_move_world_object(owner_slot) != 0) {
         ft_diag_debug_log(FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_MOVE_OBJECT_WATER_SPLASH_DIAGNOSTIC);
@@ -725,7 +722,7 @@ void ft_sim_update_dynamic_world_object_spatial_state(
     ++age;
     if (age >= lifetime) {
         /* The spatial helpers can change the global owner base. */
-        ft_scene_remove_world_spatial_object((void *)(((uint8_t *)g_sim_dynamic_world_owner_slots) + owner_offset));
+        ft_scene_remove_world_spatial_object(&g_sim_dynamic_world_owner_slots[object_index]);
         state->type_00 = 0;
     }
     state->age_50 = age;

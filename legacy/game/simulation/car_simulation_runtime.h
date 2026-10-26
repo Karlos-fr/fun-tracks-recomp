@@ -199,7 +199,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH_35910 ((unsigned char *)(uintptr_t)g_level_mesh_data)
 
-#define FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910 ((FtAddress32 *)(void *)&g_ghost_wheel_mesh_table_anchor)
+#define FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910 (g_ghost_wheel_mesh_table_anchor)
 
 #define FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910 g_car_mesh_table
 
@@ -233,7 +233,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS ((int32_t *)(uintptr_t)g_sim_car_mesh_point_table)
 
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE ((FtAddress32 *)&g_ghost_wheel_mesh_table_anchor)
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_TABLE (g_ghost_wheel_mesh_table_anchor)
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_TRANSLATION_X ((int32_t *)&g_race_wheel_offsets_x[0])
 
@@ -278,7 +278,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_TYPE_WORD g_sim_dynamic_effect_request.type
 
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_RESOURCE \
-    ((FtAddress32)(uintptr_t)&g_app_active_car_particle_resource_grid[0])
+    ((const FtTransparentSpriteAnimationFrame *)g_app_active_car_particle_resource_grid)
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_MOTION_BASE ((FtSimCarBody *)(uintptr_t)g_car_motion_base)
 
@@ -286,7 +286,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND (&g_sim_dynamic_effect_request.sprite)
 
-#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE ((FtAddress32)(uintptr_t)&g_app_flying_parts_smoke_frames[0])
+#define FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE ((const FtTransparentSpriteAnimationFrame *)g_app_flying_parts_smoke_frames)
 
 #define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_THRESHOLDS g_app_drive_response_thresholds
 
@@ -344,7 +344,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 /** Objets de la voiture fantôme : caisse puis quatre roues. */
 #define FT_SIM_GHOST_OBJECTS ((FtAnimatedObjectTransform *)(uintptr_t)g_ghost_object_transforms)
 
-#define FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_MESH_TABLE ((FtAddress32 *)&g_ghost_wheel_mesh_table_anchor)
+#define FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_MESH_TABLE (g_ghost_wheel_mesh_table_anchor)
 
 #define FT_GHOST_CAR_PLAYBACK_GHOST_WHEEL_SHADE ((int32_t *)(g_race_ghost_wheel_meshes + 0x20))
 

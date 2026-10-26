@@ -16,7 +16,7 @@ extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];
 extern uint8_t g_menu_credits_phases[128];
 extern double g_sim_player_car_friction_table[44];
 extern FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
-extern uint8_t g_sim_weather_sound_handles[8];
+extern int32_t g_sim_weather_sound_handles[2];
 extern uint8_t g_race_ghost_wheel_meshes[8328];
 extern uint8_t g_sim_car_direction_tables[13200];
 extern uint8_t g_race_hud_slot_timers[80];

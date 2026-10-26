@@ -59,7 +59,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         command->animation_step = 0x200;
         command->size = 0x3E800;
         command->size_step = -0x1800;
-        command->animation_frames = (FtAddress32)(uintptr_t)g_app_flying_parts_flame_frames;
+        command->animation_frames = (const FtTransparentSpriteAnimationFrame *)g_app_flying_parts_flame_frames;
         command->animation_position = 0;
 
         value = (double)ft_math_draw_random_unit() * 10.0;
@@ -105,7 +105,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         (&g_sim_dynamic_effect_request.sprite)->size = 0x25800;
         (&g_sim_dynamic_effect_request.sprite)->size_step = 0x1000;
         (&g_sim_dynamic_effect_request.sprite)->animation_frames =
-            (FtAddress32)(uintptr_t)g_app_flying_parts_smoke_frames;
+            (const FtTransparentSpriteAnimationFrame *)g_app_flying_parts_smoke_frames;
         command->vertical_acceleration = 0;
         command->animation_position = 0;
 

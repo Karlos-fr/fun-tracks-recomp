@@ -75,12 +75,10 @@ int32_t ft_sim_average_indexed_triplet_value_with_bias(
     (void)unused_2;
 
     /* Initialize the value base before the indices to preserve registers. */
-    owner = (const FtIndexedTripletOwner *)(uintptr_t)
-        context->owner_00;
-    values = (const FtIndexedTripletValue *)(uintptr_t)
-        (owner->values_04 + 8);
-    indices = (const FtTripletIndices *)(uintptr_t)
-        context->indices_04;
+    owner = context->owner_00;
+    /* Après les deux compteurs du maillage. */
+    values = (const FtIndexedTripletValue *)(owner->values_04 + 2);
+    indices = context->indices_04;
     first = values[indices->indices_04_0c[0]].value_04;
     second = values[indices->indices_04_0c[1]].value_04;
     first += second;

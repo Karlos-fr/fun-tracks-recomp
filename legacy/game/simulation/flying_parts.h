@@ -23,7 +23,7 @@ typedef struct FtFlyingPartsMesh {
 /* Emplacement de propriétaire spatial (32 octets) d'un débris, même disposition que
  * FtAnimatedObjectTransform. */
 typedef struct FtFlyingPartsOwner {
-    FtAddress32 spatial_object; /* +0x00, enregistrement spatial */
+    struct FtSpatialObject *spatial_object; /* +0x00, enregistrement spatial */
     int32_t position_x;         /* +0x04 */
     int32_t position_y;         /* +0x08 */
     int32_t position_z;         /* +0x0C */
