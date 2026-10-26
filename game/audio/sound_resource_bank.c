@@ -6,9 +6,9 @@
 #include "game/audio/sound_resource_bank.h"
 #include "game/math/fixed_point.h"
 #include <stdio.h>
+#include "platform/ft_fs.h"
 #include <stdlib.h>
 #include <string.h>
-#include <io.h>
 
 #include "game/audio/sound_file.h"
 #include "game/io/le_reader.h"
@@ -65,39 +65,39 @@ int32_t ft_audio_load_gf1_patch_sound_resource(
     uint8_t header_bytes[FT_SOUND_FILE_GF1_HEADER_SIZE];
     FtSoundFileGf1 header;
     FtSoundSampleBuffer *sample;
-    FILE *stream;
+    FtFsFile *stream;
     int32_t data_byte_count;
 
     memcpy(expected_signature, "GF1PATCH110", sizeof(expected_signature));
-    stream = fopen(file_name, "rb");
+    stream = ft_fs_open_read(file_name);
     if (stream == 0) {
         return 0;
     }
 
     /* Recomp (étape 8.4) : en-tête lu en octets puis champ par champ (game/audio/sound_file.c). */
-    if (fread(header_bytes, sizeof(header_bytes), 1, stream) == 0) {
-        (void)fclose(stream);
+    if (ft_fs_read(stream, header_bytes, sizeof(header_bytes)) != (size_t)sizeof(header_bytes)) {
+        (void)ft_fs_close(stream);
         return 0;
     }
     ft_sound_file_read_gf1(header_bytes, &header);
     /* « GF1PATCH110 » suivi d'un zéro (l'original comparait par strcmp). */
     if (memcmp(expected_signature, header.signature, sizeof(expected_signature)) != 0) {
-        (void)fclose(stream);
+        (void)ft_fs_close(stream);
         return 0;
     }
     data_byte_count = header.data_byte_count;
     sample = ft_audio_allocate_sound_sample_buffer((uint32_t)data_byte_count);
     if (sample == 0) {
-        (void)fclose(stream);
+        (void)ft_fs_close(stream);
         return 0;
     }
 
-    if (data_byte_count != (int32_t)fread(sample->samples, 1, (uint32_t)data_byte_count, stream)) {
+    if (data_byte_count != (int32_t)ft_fs_read(stream, sample->samples, (uint32_t)data_byte_count)) {
         (void)ft_audio_free_memory_and_return_success(sample);
-        (void)fclose(stream);
+        (void)ft_fs_close(stream);
         return 0;
     }
-    if (fclose(stream) != 0) {
+    if (!ft_fs_close(stream)) {
         (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
@@ -138,23 +138,23 @@ int32_t ft_audio_load_xi_sound_resource(
     uint8_t header_bytes[FT_SOUND_FILE_XI_HEADER_SIZE];
     FtSoundFileXi header;
     FtSoundSampleBuffer *sample;
-    FILE *stream;
+    FtFsFile *stream;
     int32_t data_byte_count;
     int32_t bytes_read;
     int32_t index;
 
-    stream = fopen(file_name, "rb");
+    stream = ft_fs_open_read(file_name);
     if (stream == 0) {
         return 0;
     }
 
-    if (fseek(stream, FT_SOUND_FILE_XI_HEADER_OFFSET, 0) != 0) {
-        (void)fclose(stream);
+    if (!ft_fs_seek(stream, FT_SOUND_FILE_XI_HEADER_OFFSET)) {
+        (void)ft_fs_close(stream);
         return 0;
     }
 
-    if (fread(header_bytes, sizeof(header_bytes), 1, stream) == 0) {
-        (void)fclose(stream);
+    if (ft_fs_read(stream, header_bytes, sizeof(header_bytes)) != (size_t)sizeof(header_bytes)) {
+        (void)ft_fs_close(stream);
         return 0;
     }
     ft_sound_file_read_xi(header_bytes, &header);
@@ -162,22 +162,18 @@ int32_t ft_audio_load_xi_sound_resource(
     data_byte_count = header.data_byte_count;
     sample = ft_audio_allocate_sound_sample_buffer((uint32_t)data_byte_count);
     if (sample == 0) {
-        (void)fclose(stream);
+        (void)ft_fs_close(stream);
         return 0;
     }
 
-    bytes_read = fread(
-        sample->samples,
-        1,
-        (uint32_t)data_byte_count,
-        stream);
+    bytes_read = ft_fs_read(stream, sample->samples, (uint32_t)data_byte_count);
     if (data_byte_count != bytes_read) {
         (void)ft_audio_free_memory_and_return_success(sample);
-        (void)fclose(stream);
+        (void)ft_fs_close(stream);
         return 0;
     }
 
-    if (fclose(stream) != 0) {
+    if (!ft_fs_close(stream)) {
         (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
@@ -243,19 +239,13 @@ int32_t ft_audio_load_raw8_sound_resource(
     int32_t allocation_index)
 {
     FtSoundSampleBuffer *sample;
-    FILE *stream;
-    int32_t file_handle;
+    FtFsFile *stream;
     int32_t data_byte_count;
     int32_t bytes_read;
 
-    file_handle = open(file_name, 0x8000);
-    if (file_handle == -1) {
-        return 0;
-    }
-
-    data_byte_count = filelength(file_handle);
-    (void)close(file_handle);
-    if (file_handle == 0) {
+    /* open, filelength, close en 1997 : seule la taille du fichier est lue ici. */
+    data_byte_count = (int32_t)ft_fs_get_file_size(file_name);
+    if (data_byte_count == -1) {
         return 0;
     }
 
@@ -264,20 +254,20 @@ int32_t ft_audio_load_raw8_sound_resource(
         return 0;
     }
 
-    stream = fopen(file_name, "rb");
+    stream = ft_fs_open_read(file_name);
     if (stream == 0) {
         (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
 
-    bytes_read = (int32_t)fread(sample->samples, 1, (uint32_t)data_byte_count, stream);
+    bytes_read = (int32_t)ft_fs_read(stream, sample->samples, (uint32_t)data_byte_count);
     if (data_byte_count != bytes_read) {
         (void)ft_audio_free_memory_and_return_success(sample);
-        (void)fclose(stream);
+        (void)ft_fs_close(stream);
         return 0;
     }
 
-    if (fclose(stream) != 0) {
+    if (!ft_fs_close(stream)) {
         (void)ft_audio_free_memory_and_return_success(sample);
         return 0;
     }
@@ -306,9 +296,9 @@ int32_t ft_audio_load_raw8_sound_resource(
 
 /* Échecs de la boucle des blocs : ferme le fichier (et libère l'échantillon). */
 #define FT_WAVE_CLOSE_IF(failed) \
-    do { if (failed) { fclose(stream); return 0; } } while (0)
+    do { if (failed) { (void)ft_fs_close(stream); return 0; } } while (0)
 #define FT_WAVE_FREE_CLOSE_IF(failed) \
-    do { if (failed) { ft_audio_free_memory_and_return_success(sample); fclose(stream); return 0; } } while (0)
+    do { if (failed) { ft_audio_free_memory_and_return_success(sample); (void)ft_fs_close(stream); return 0; } } while (0)
 
 /* Origine : 0x00458900 LoadWaveSoundResource. */
 /** Charge un fichier WAV mono ; rend 1, ou 0. */
@@ -328,7 +318,7 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     int32_t consumed;
     FtSoundSampleBuffer *sample;
     int32_t data_size;
-    FILE *stream;
+    FtFsFile *stream;
     int32_t retained_size;
     int32_t rounded_bits;
     int32_t *loop_start;
@@ -343,10 +333,10 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     sampler_id = 0;
     memset(&format, 0, sizeof(format));
     memset(&sampler, 0, sizeof(sampler));
-    stream = fopen(file_name, "rb");
+    stream = ft_fs_open_read(file_name);
     if (!stream) return 0;
-    if (fread(riff_bytes, 1, 12, stream) != 12) {
-        fclose(stream);
+    if (ft_fs_read(stream, riff_bytes, 12) != 12) {
+        (void)ft_fs_close(stream);
         return 0;
     }
     riff_id = ft_le_u32_at(riff_bytes, 0);
@@ -356,53 +346,53 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
         goto invalid_riff;
     }
     while (riff_size - 4 > consumed) {
-        FT_WAVE_CLOSE_IF(fread(chunk_bytes, 8, 1, stream) != 1);
+        FT_WAVE_CLOSE_IF(ft_fs_read(stream, chunk_bytes, 8) != (size_t)8);
         chunk_id = ft_le_u32_at(chunk_bytes, 0);
         chunk_size = (int32_t)ft_le_u32_at(chunk_bytes, 4);
         consumed += 8;
         switch (chunk_id) {
         default:
-            FT_WAVE_CLOSE_IF(fseek(stream, chunk_size, 1));
+            FT_WAVE_CLOSE_IF(!ft_fs_skip(stream, chunk_size));
             break;
         case FT_SOUND_FILE_FMT_ID:
             format_id = chunk_id;
-            FT_WAVE_CLOSE_IF(fread(format_bytes, 16, 1, stream) != 1);
+            FT_WAVE_CLOSE_IF(ft_fs_read(stream, format_bytes, 16) != (size_t)16);
             ft_sound_file_read_wave_format(format_bytes, &format);
-            FT_WAVE_CLOSE_IF(chunk_size > 16 && fseek(stream, chunk_size - 16, 1) != 0);
+            FT_WAVE_CLOSE_IF(chunk_size > 16 && !ft_fs_skip(stream, chunk_size - 16));
             break;
         case FT_SOUND_FILE_DATA_ID:
             data_size = chunk_size;
             sample = ft_audio_allocate_sound_sample_buffer(data_size);
-            /* Allocation failure has no fclose in the original. */
+            /* En cas d'échec d'allocation, l'original ne ferme pas le fichier. */
             if (!sample) return 0;
-            FT_WAVE_FREE_CLOSE_IF(fread(sample->samples, 1, data_size, stream) !=
+            FT_WAVE_FREE_CLOSE_IF(ft_fs_read(stream, sample->samples, data_size) !=
                                   (uint32_t)data_size);
             break;
         case FT_SOUND_FILE_SMPL_ID:
             sampler_id = chunk_id;
             retained_size = chunk_size;
             if (retained_size > FT_SOUND_FILE_WAVE_SAMPLER_SIZE) retained_size = FT_SOUND_FILE_WAVE_SAMPLER_SIZE;
-            FT_WAVE_CLOSE_IF(fread(sampler_bytes, retained_size, 1, stream) != 1);
+            FT_WAVE_CLOSE_IF(ft_fs_read(stream, sampler_bytes, retained_size) != (size_t)retained_size);
             /* Un bloc court laisse à 0 les champs qu'il ne contient pas (l'original y gardait
              * le contenu précédent de la pile). */
             ft_sound_file_read_wave_loop(sampler_bytes, retained_size > 0 ? (size_t)retained_size : 0, &sampler);
             FT_WAVE_CLOSE_IF(chunk_size > FT_SOUND_FILE_WAVE_SAMPLER_SIZE &&
-                             fseek(stream, chunk_size - FT_SOUND_FILE_WAVE_SAMPLER_SIZE, 1) != 0);
+                             !ft_fs_skip(stream, chunk_size - FT_SOUND_FILE_WAVE_SAMPLER_SIZE));
             break;
         case FT_SOUND_FILE_FACT_ID:
             /* Nombre d'échantillons, jamais utilisé. */
-            FT_WAVE_CLOSE_IF(fread(fact_bytes, 4, 1, stream) != 1);
-            FT_WAVE_CLOSE_IF(chunk_size > 4 && fseek(stream, chunk_size - 4, 1) != 0);
+            FT_WAVE_CLOSE_IF(ft_fs_read(stream, fact_bytes, 4) != (size_t)4);
+            FT_WAVE_CLOSE_IF(chunk_size > 4 && !ft_fs_skip(stream, chunk_size - 4));
             break;
         }
         consumed += chunk_size;
         /* Signed remainder is intentional; negative odd values do not pad. */
         if (consumed % 2 == 1) {
-            FT_WAVE_CLOSE_IF(fseek(stream, 1, 1));
+            FT_WAVE_CLOSE_IF(!ft_fs_skip(stream, 1));
             ++consumed;
         }
     }
-    if (fclose(stream)) return 0;
+    if (!ft_fs_close(stream)) return 0;
     if (!sample) return 0;
     if (format_id != FT_SOUND_FILE_FMT_ID) {
         ft_audio_free_memory_and_return_success(sample);
@@ -440,7 +430,7 @@ int32_t ft_audio_load_wave_sound_resource(const char *file_name,
     }
     return 1;
 invalid_riff:
-    fclose(stream);
+    (void)ft_fs_close(stream);
     return 0;
 }
 
@@ -521,6 +511,89 @@ int32_t ft_audio_release_sound_resource_allocation_by_index(
     return 1;
 }
 
+/** Dossier en cours de chargement (load_sound_file, load_sound_directory). */
+typedef struct FtSoundDirectoryLoad {
+    const char *directory_path; /**< Chemin du dossier, avec ou sans « \\ » final. */
+    int32_t bank_index;         /**< Banque (0 à 7). */
+    int32_t resource_index;     /**< Bloc de la banque (0 à 127). */
+    int32_t has_failed;         /**< 1 si un fichier n'a pas pu être chargé. */
+} FtSoundDirectoryLoad;
+
+/* Nombre écrit en tête d'un nom (« 12.wav » : 12). */
+static int32_t leading_number(const char *name)
+{
+    int32_t value = 0;
+
+    while (*name >= '0' && *name <= '9') {
+        value = value * 10 + (*name - '0');
+        ++name;
+    }
+    return value;
+}
+
+/* Chemin du dossier suivi de « \\ » et d'un nom. */
+static void join_path(char *path, const char *directory_path, const char *name)
+{
+    size_t length;
+
+    strcpy(path, directory_path);
+    length = strlen(path);
+    if (length == 0 || path[length - 1] != '\\') {
+        path[length] = '\\';
+        path[length + 1] = 0;
+    }
+    strcat(path, name);
+}
+
+/* Charge un fichier de sons numéroté du dossier selon son extension ; arrête la liste au
+ * premier échec. */
+static bool load_sound_file(const char *file_name, void *context)
+{
+    FtSoundDirectoryLoad *load = (FtSoundDirectoryLoad *)context;
+    char extension[20];
+    char path[256];
+    int32_t allocation_index;
+    int32_t dot_index;
+    int32_t index;
+    int32_t loaded;
+
+    if (file_name[0] < '0' || file_name[0] > '9') {
+        return true;
+    }
+    allocation_index = leading_number(file_name);
+    join_path(path, load->directory_path, file_name);
+
+    dot_index = 0;
+    while (file_name[dot_index] != '.' && file_name[dot_index] != 0) {
+        ++dot_index;
+    }
+    strncpy(extension, file_name + dot_index, sizeof(extension) - 1);
+    extension[sizeof(extension) - 1] = 0;
+    /* strupr en 1997. */
+    for (index = 0; extension[index] != 0; ++index) {
+        if (extension[index] >= 'a' && extension[index] <= 'z') {
+            extension[index] = (char)(extension[index] - 'a' + 'A');
+        }
+    }
+
+    /* Original fixed CMPSB counts include each extension's NUL. */
+    loaded = 1;
+    if (memcmp(extension, ".WAV", 5) == 0) {
+        loaded = ft_audio_load_wave_sound_resource(path, load->bank_index, load->resource_index, allocation_index);
+    } else if (memcmp(extension, ".PAT", 5) == 0) {
+        loaded = ft_audio_load_gf1_patch_sound_resource(path, load->bank_index, load->resource_index, allocation_index);
+    } else if (memcmp(extension, ".RW8", 5) == 0) {
+        loaded = ft_audio_load_raw8_sound_resource(path, load->bank_index, load->resource_index, allocation_index);
+    } else if (memcmp(extension, ".XI", 4) == 0) {
+        loaded = ft_audio_load_xi_sound_resource(path, load->bank_index, load->resource_index, allocation_index);
+    }
+    if (loaded != 1) {
+        load->has_failed = 1;
+        return false;
+    }
+    return true;
+}
+
 /* Origine : 0x00458F30 LoadSoundResourceDirectorySlot. */
 /** Charge les fichiers numérotés d'un dossier dans une place de banque
  *  (banque 0 à 7, ressource 0 à 127) ; rend 0 sur un indice invalide
@@ -530,100 +603,35 @@ int32_t ft_audio_load_sound_resource_directory_slot(
     int32_t bank_index,
     int32_t resource_index)
 {
-    char wildcard_suffix[5];
-    char extension[20];
-    char path[256];
-    struct _finddata_t find_data;
-    intptr_t search_handle;
-    int32_t find_status;
-    int32_t allocation_index;
-    int32_t name_index;
-    int32_t dot_index;
-    int32_t bank;
-    int32_t path_length;
+    FtSoundDirectoryLoad load;
 
-
-    memcpy(wildcard_suffix, "\\*.*", 5);
-    bank = bank_index;
-    if (bank < 0 || bank > 7 ||
+    if (bank_index < 0 || bank_index > 7 ||
         resource_index < 0 || resource_index > 127)
         return 0;
 
-    (void)ft_audio_release_sound_resource_block_by_index(bank, resource_index);
+    (void)ft_audio_release_sound_resource_block_by_index(bank_index, resource_index);
 
-    strcpy(path, directory_path);
-    path_length = 0;
-    while (path[path_length] != 0)
-        ++path_length;
-    if (path[path_length - 1] == '\\')
-        --path_length;
-    /* "\\*.*": four characters, then the terminating NUL. */
-    memcpy(path + path_length, wildcard_suffix, 4);
-    path[path_length + 4] = 0;
+    /* Recomp (étape 10) : _findfirst/_findnext sur « \\*.* » en 1997, ft_fs_list_directory
+     * aujourd'hui (même ordre, sans les dossiers). */
+    load.directory_path = directory_path;
+    load.bank_index = bank_index;
+    load.resource_index = resource_index;
+    load.has_failed = 0;
+    (void)ft_fs_list_directory(directory_path, load_sound_file, &load);
+    return load.has_failed ? 0 : 1;
+}
 
-    /* find_status suit _findnext : 0 tant qu'un fichier est trouvé, -1 à la fin. */
-    search_handle = _findfirst(path, &find_data);
-    if (search_handle == -1)
-        find_status = -1;
-    else
-        find_status = 0;
+/* Charge un sous-dossier de sons d'une banque, numéroté par son nom. */
+static bool load_sound_directory(const char *directory_name, void *context)
+{
+    FtSoundDirectoryLoad *load = (FtSoundDirectoryLoad *)context;
+    char path[256];
 
-    while (find_status == 0) {
-        if ((find_data.attrib & 0x16) == 0 &&
-            find_data.name[0] >= '0' &&
-            find_data.name[0] <= '9') {
-            allocation_index = 0;
-            name_index = 0;
-            while (find_data.name[name_index] >= '0' &&
-                   find_data.name[name_index] <= '9') {
-                allocation_index = allocation_index * 10 +
-                    (find_data.name[name_index] - '0');
-                ++name_index;
-            }
-
-            strcpy(path, directory_path);
-            path_length = 0;
-            while (path[path_length] != 0)
-                ++path_length;
-            if (path[path_length - 1] != '\\') {
-                path[path_length] = '\\';
-                path[path_length + 1] = 0;
-            }
-            strcat(path, find_data.name);
-
-            dot_index = 0;
-            while (find_data.name[dot_index] != '.') {
-                if (find_data.name[dot_index] == 0)
-                    break;
-                ++dot_index;
-            }
-            strcpy(extension, find_data.name + dot_index);
-            (void)strupr(extension);
-
-            /* Original fixed CMPSB counts include each extension's NUL. */
-            if (memcmp(extension, ".WAV", 5) == 0) {
-                if (ft_audio_load_wave_sound_resource(path, bank,
-                        resource_index, allocation_index) != 1)
-                    return 0;
-            } else if (memcmp(extension, ".PAT", 5) == 0) {
-                if (ft_audio_load_gf1_patch_sound_resource(path, bank,
-                        resource_index, allocation_index) != 1)
-                    return 0;
-            } else if (memcmp(extension, ".RW8", 5) == 0) {
-                if (ft_audio_load_raw8_sound_resource(path, bank,
-                        resource_index, allocation_index) != 1)
-                    return 0;
-            } else if (memcmp(extension, ".XI", 4) == 0) {
-                if (ft_audio_load_xi_sound_resource(path, bank,
-                        resource_index, allocation_index) != 1)
-                    return 0;
-            }
-        }
-        find_status = _findnext(search_handle, &find_data);
+    if (directory_name[0] != '.') {
+        join_path(path, load->directory_path, directory_name);
+        (void)ft_audio_load_sound_resource_directory_slot(path, load->bank_index, leading_number(directory_name));
     }
-
-    (void)_findclose(search_handle);
-    return 1;
+    return true;
 }
 
 /* Origine : 0x00459270 LoadSoundResourceBankDirectory. */
@@ -633,65 +641,18 @@ int32_t ft_audio_load_sound_resource_bank_directory(
     const char *base_path,
     int32_t bank_index)
 {
-    char wildcard_suffix[5];
-    char path[256];
-    struct _finddata_t find_data;
-    intptr_t search_handle;
-    int32_t find_status;
-    int32_t name_index;
-    int32_t resource_index;
-    int32_t path_length;
+    FtSoundDirectoryLoad load;
 
-    memcpy(wildcard_suffix, "\\*.*", 5);
     if (bank_index < 0 || bank_index > 7)
         return 0;
 
     (void)ft_audio_release_sound_resource_bank(bank_index);
 
-    strcpy(path, base_path);
-    path_length = 0;
-    while (path[path_length] != 0)
-        ++path_length;
-    if (path[path_length - 1] == '\\')
-        --path_length;
-    memcpy(path + path_length, wildcard_suffix, 4);
-    path[path_length + 4] = 0;
-
-    /* find_status suit _findnext : 0 tant qu'un fichier est trouvé, -1 à la fin. */
-    search_handle = _findfirst(path, &find_data);
-    if (search_handle == -1)
-        find_status = -1;
-    else
-        find_status = 0;
-
-    while (find_status == 0) {
-        if ((find_data.attrib & FT_FIND_ATTRIBUTE_DIRECTORY) != 0 &&
-            find_data.name[0] != '.') {
-            resource_index = 0;
-            name_index = 0;
-            while (find_data.name[name_index] >= '0' &&
-                   find_data.name[name_index] <= '9') {
-                resource_index = resource_index * 10 +
-                    (find_data.name[name_index] - '0');
-                ++name_index;
-            }
-
-            strcpy(path, base_path);
-            path_length = 0;
-            while (path[path_length] != 0)
-                ++path_length;
-            if (path[path_length - 1] != '\\') {
-                path[path_length] = '\\';
-                path[path_length + 1] = 0;
-            }
-            strcat(path, find_data.name);
-            (void)ft_audio_load_sound_resource_directory_slot(
-                path, bank_index, resource_index);
-        }
-        find_status = _findnext(search_handle, &find_data);
-    }
-
-    (void)_findclose(search_handle);
+    load.directory_path = base_path;
+    load.bank_index = bank_index;
+    load.resource_index = 0;
+    load.has_failed = 0;
+    (void)ft_fs_list_subdirectories(base_path, load_sound_directory, &load);
     return 1;
 }
 

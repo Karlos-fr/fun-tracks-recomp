@@ -68,9 +68,9 @@ endif()
 # Réglages propres au poste (chemins), non versionnés : voir local/settings.cmake.example.
 include(${CMAKE_CURRENT_SOURCE_DIR}/local/settings.cmake OPTIONAL)
 
-# Jeu complet (code reconstruit du decomp) : Windows 32 et 64 bits (étape 8.6).
+# Jeu complet (code reconstruit du decomp) : Windows 32 et 64 bits (étape 8.6), Android (étape 10).
 option(FT_LEGACY "Construire le jeu complet (code reconstruit du decomp)" ON)
-if(FT_LEGACY AND NOT FT_CORE_ONLY AND WIN32)
+if(FT_LEGACY AND NOT FT_CORE_ONLY)
     enable_language(CXX)
     include(${CMAKE_CURRENT_SOURCE_DIR}/game/game.cmake)
 endif()

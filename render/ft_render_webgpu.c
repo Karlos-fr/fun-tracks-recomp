@@ -124,7 +124,7 @@ static void on_log(WGPULogLevel level, WGPUStringView message, void *userdata)
     SDL_Log("wgpu (%d) : %.*s", (int)level, (int)message.length, message.data);
 }
 
-/** @brief Surface WebGPU de la fenêtre SDL (Windows : HWND et HINSTANCE). */
+/** @brief Surface WebGPU de la fenêtre SDL (Windows : HWND et HINSTANCE ; Android : fenêtre native). */
 static WGPUSurface create_window_surface(SDL_Window *window)
 {
     WGPUSurfaceDescriptor descriptor = WGPU_SURFACE_DESCRIPTOR_INIT;
@@ -134,6 +134,16 @@ static WGPUSurface create_window_surface(SDL_Window *window)
 
     source.hwnd = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
     source.hinstance = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_INSTANCE_POINTER, NULL);
+    descriptor.nextInChain = &source.chain;
+    return wgpuInstanceCreateSurface(s_instance, &descriptor);
+#elif defined(SDL_PLATFORM_ANDROID)
+    WGPUSurfaceSourceAndroidNativeWindow source = WGPU_SURFACE_SOURCE_ANDROID_NATIVE_WINDOW_INIT;
+
+    source.window = SDL_GetPointerProperty(SDL_GetWindowProperties(window),
+                                           SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, NULL);
+    if (source.window == NULL) {
+        return NULL;
+    }
     descriptor.nextInChain = &source.chain;
     return wgpuInstanceCreateSurface(s_instance, &descriptor);
 #else
@@ -360,6 +370,11 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
      * que les shaders sont traduits) : Vulkan à la place, même code par ailleurs. */
     extras.chain.sType = (WGPUSType)WGPUSType_InstanceExtras;
     extras.backends = sizeof(void *) == 8 ? WGPUInstanceBackend_DX12 : WGPUInstanceBackend_Vulkan;
+    instance_descriptor.nextInChain = &extras.chain;
+#elif defined(SDL_PLATFORM_ANDROID)
+    /* Android : Vulkan (consoles portables récentes, Vulkan 1.1 au moins). */
+    extras.chain.sType = (WGPUSType)WGPUSType_InstanceExtras;
+    extras.backends = WGPUInstanceBackend_Vulkan;
     instance_descriptor.nextInChain = &extras.chain;
 #endif
     wgpuSetLogCallback(on_log, NULL);

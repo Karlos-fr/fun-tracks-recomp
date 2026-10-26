@@ -84,6 +84,14 @@ long ft_fs_get_size(FtFsFile *file);
 bool ft_fs_seek(FtFsFile *file, long offset);
 
 /**
+ * @brief Avance (ou recule) la position de lecture ou d'écriture.
+ * @param file Fichier ouvert, ou NULL.
+ * @param offset Décalage en octets depuis la position courante.
+ * @return true si la position est prise.
+ */
+bool ft_fs_skip(FtFsFile *file, long offset);
+
+/**
  * @brief Lit des octets à la position courante.
  * @param file Fichier ouvert, ou NULL.
  * @param destination Mémoire qui reçoit les octets.
@@ -131,6 +139,16 @@ bool ft_fs_close(FtFsFile *file);
  * @return true pour un fichier existant (un dossier ne compte pas).
  */
 bool ft_fs_exists(const char *game_path);
+
+/**
+ * @brief Chemin réel d'un fichier du jeu, pour une bibliothèque qui ouvre elle-même ses fichiers
+ *        (stb_vorbis).
+ * @param game_path Chemin du jeu.
+ * @param real_path Reçoit le chemin sur le disque (racine des données comprise, casse retrouvée).
+ * @param capacity Taille de real_path.
+ * @return true si le fichier existe.
+ */
+bool ft_fs_get_real_path(const char *game_path, char *real_path, size_t capacity);
 
 /**
  * @brief Taille d'un fichier désigné par son chemin.
@@ -199,6 +217,15 @@ typedef bool (*FtFsListFn)(const char *file_name, void *context);
  *       toutes les plateformes. Les fichiers cachés ou système ne sont plus écartés.
  */
 bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void *context);
+
+/**
+ * @brief Liste les sous-dossiers d'un dossier (dossiers de sons d'une banque).
+ * @param game_directory Chemin du jeu du dossier.
+ * @param callback Appelée une fois par sous-dossier, dans le même ordre que ft_fs_list_directory().
+ * @param context Passé tel quel à callback.
+ * @return false si le dossier ne se lit pas.
+ */
+bool ft_fs_list_subdirectories(const char *game_directory, FtFsListFn callback, void *context);
 
 /**
  * @brief Renomme un fichier.

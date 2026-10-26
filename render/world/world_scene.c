@@ -1628,7 +1628,7 @@ static __inline uint32_t compute_palette_checksum(const FtPaletteRgbBytes *palet
     int32_t offset = 0;
     do {
         checksum += palette->values[offset];
-        checksum = _rotl(checksum, 1);
+        checksum = (checksum << 1) | (checksum >> 31);
         ++offset;
     } while (offset < FT_PALETTE_BYTE_COUNT);
     return checksum & 0xffff;
@@ -1662,8 +1662,8 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
     transferred = 0;
     file_name[0] = '\0';
     strcat(file_name, ".\\levels\\");
-    /* Ancien nom, résolu par OLDNAMES.LIB. */
-    ultoa((uint32_t)checksum, checksum_text, 16);
+    /* ultoa(checksum, texte, 16) dans l'original : hexadécimal en minuscules. */
+    snprintf(checksum_text, sizeof(checksum_text), "%x", (unsigned int)checksum);
     strcat(file_name, checksum_text);
     strcat(file_name, "conv");
     strcat(file_name, ".tab");

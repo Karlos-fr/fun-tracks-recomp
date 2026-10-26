@@ -8,6 +8,8 @@
 
 #include <SDL3/SDL.h>
 
+#include "platform/ft_fs.h"
+
 /** Nombre maximal de réglages gardés. */
 #define MAX_SETTINGS 32
 /** Longueur maximale d'un nom ou d'une valeur. */
@@ -59,7 +61,8 @@ static char *find_char(char *start, char *end, char c)
 static void load_settings(void)
 {
     size_t size = 0;
-    char *text = (char *)SDL_LoadFile(FT_SETTINGS_FILE_NAME, &size);
+    /* Lu par ft_fs : à côté des données du jeu, sur toutes les plateformes. */
+    char *text = (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size);
     char *line;
     char *end;
 
@@ -90,7 +93,7 @@ static void load_settings(void)
         }
         line = line_end + 1;
     }
-    SDL_free(text);
+    ft_fs_free_file_contents(text);
 }
 
 /**

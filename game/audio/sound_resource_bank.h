@@ -9,7 +9,6 @@
 
 #define FT_SOUND_BANK_COUNT 8
 #define FT_SOUND_RESOURCE_BLOCK_COUNT 128
-#define FT_FIND_ATTRIBUTE_DIRECTORY 0x10
 /* Sons d'un bloc (allocation de 64 octets en 32 bits). */
 #define FT_SOUND_BLOCK_RESOURCE_COUNT 16
 

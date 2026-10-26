@@ -1,0 +1,107 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Le jeu (libmain.so) est construit par le CMake du dépôt, comme sous Windows ; SDL3, wgpu-native et
+// stb_vorbis y sont liés en statique. Seule l'architecture des consoles portables (ARM 64 bits) est
+// construite ; Android 10 au minimum, pour un Vulkan fiable.
+android {
+    namespace = 'com.karlos.funtracks'
+    compileSdk = 37
+    buildToolsVersion = '36.0.0'
+    ndkVersion = '30.0.16248370'
+
+    defaultConfig {
+        applicationId = 'com.karlos.funtracks'
+        minSdk = 29
+        targetSdk = 35
+        versionCode = 1
+        versionName = '0.1.0'
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_PLATFORM=android-29', '-DANDROID_STL=c++_static'
+                targets 'fun_tracks_legacy'
+                abiFilters 'arm64-v8a'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            // Paquet pour usage privé : signé avec la clé de débogage.
+            signingConfig = signingConfigs.debug
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file('../../CMakeLists.txt')
+            version = '4.1.2'
+        }
+    }
+
+    lint {
+        abortOnError = false
+    }
+}
+
+// Partie Java de SDL3 (activité, surface, son, manettes) : reprise à la construction de l'archive de
+// la version de SDL compilée avec le jeu (FT_SDL3_TAG de platform/platform.cmake), vérifiée par son
+// empreinte, plutôt que copiée dans le dépôt.
+def sdlTag = (rootProject.file('../platform/platform.cmake').text =~ /set\(FT_SDL3_TAG "([^"]+)"/)[0][1]
+def sdlSha256 = [
+    'release-3.4.8': '9ff97fce9ffb64abd071de3e177a26fa6c9f1283a56ed166889345666ba3ef9b'
+][sdlTag]
+if (sdlSha256 == null) {
+    throw new GradleException("Empreinte de l'archive de SDL ${sdlTag} inconnue : l'ajouter dans android/app/build.gradle.")
+}
+def sdlArchive = layout.buildDirectory.file("downloads/SDL-${sdlTag}.zip").get().asFile
+def sdlJavaDir = layout.buildDirectory.dir('generated/sdl-java').get().asFile
+def extractSdlJava = tasks.register('extractSdlJava') {
+    inputs.property('sdlTag', sdlTag)
+    outputs.dir(sdlJavaDir)
+    doLast {
+        if (!sdlArchive.exists()) {
+            sdlArchive.parentFile.mkdirs()
+            new URL("https://github.com/libsdl-org/SDL/archive/refs/tags/${sdlTag}.zip").withInputStream { input ->
+                sdlArchive.withOutputStream { output -> output << input }
+            }
+        }
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(sdlArchive.bytes)
+        def actual = digest.collect { String.format('%02x', it) }.join()
+        if (actual != sdlSha256) {
+            sdlArchive.delete()
+            throw new GradleException("Archive de SDL ${sdlTag} inattendue (empreinte ${actual}).")
+        }
+        delete(sdlJavaDir)
+        copy {
+            from(zipTree(sdlArchive)) {
+                include "SDL-${sdlTag}/android-project/app/src/main/java/**"
+                eachFile { it.path = it.path - "SDL-${sdlTag}/android-project/app/src/main/java/" }
+                includeEmptyDirs = false
+            }
+            into(sdlJavaDir)
+        }
+    }
+}
+android.sourceSets.main.java.srcDir(sdlJavaDir)
+
+// Icône du lanceur : l'icône du jeu d'origine (FT_ICON_FILE de local/settings.cmake, non versionné),
+// convertie par tools/make_icons.py.
+def localSettings = rootProject.file('../local/settings.cmake')
+def iconMatch = localSettings.exists() ? (localSettings.text =~ /set\(FT_ICON_FILE "([^"]+)"/) : null
+def iconFile = iconMatch != null && iconMatch.find() ? iconMatch.group(1) : null
+if (iconFile == null || !file(iconFile).exists()) {
+    throw new GradleException("Icône du jeu introuvable : régler FT_ICON_FILE dans local/settings.cmake " +
+        "(resources/fun_tracks.ico de la décompilation, voir local/settings.cmake.example).")
+}
+def iconResDir = layout.buildDirectory.dir('generated/icon-res').get().asFile
+def generateIcons = tasks.register('generateLauncherIcons', Exec) {
+    inputs.file(iconFile)
+    inputs.file(rootProject.file('../tools/make_icons.py'))
+    outputs.dir(iconResDir)
+    commandLine 'python', rootProject.file('../tools/make_icons.py').path, iconFile, iconResDir.path
+}
+android.sourceSets.main.res.srcDir(iconResDir)
+tasks.named('preBuild') { dependsOn generateIcons, extractSdlJava }

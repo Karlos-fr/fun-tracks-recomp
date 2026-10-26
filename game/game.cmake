@@ -57,10 +57,20 @@ function(ft_original_target target)
     set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
     target_include_directories(${target} PRIVATE
         ${PROJECT_SOURCE_DIR})
-    target_compile_definitions(${target} PRIVATE WIN32 _WINDOWS NDEBUG _CRT_SECURE_NO_WARNINGS)
-    target_compile_options(${target} PRIVATE
-        $<$<COMPILE_LANGUAGE:C,CXX>:/O2 /W3 /utf-8 /Zi>
-        $<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>)
+    target_compile_definitions(${target} PRIVATE NDEBUG _CRT_SECURE_NO_WARNINGS)
+    if(MSVC)
+        target_compile_definitions(${target} PRIVATE WIN32 _WINDOWS)
+        target_compile_options(${target} PRIVATE
+            $<$<COMPILE_LANGUAGE:C,CXX>:/O2 /W3 /utf-8 /Zi>
+            $<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>)
+    else()
+        # gcc et clang hors Windows : pas de multiplication-addition fusionnée, pour garder le même
+        # calcul au bit près qu'en SSE2 sous Windows ; les déclarations implicites restent des
+        # erreurs (un pointeur rendu par une fonction non déclarée serait tronqué en 64 bits).
+        target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:-O2 -g -fwrapv
+            -ffp-contract=off -fno-strict-aliasing -Werror=implicit-function-declaration
+            -Wno-format-security>)
+    endif()
     # Étape 8.6 : le 32 bits calcule en SSE2 comme le 64 bits (et non plus en x87) et la
     # trigonométrie passe par platform/ft_math : les deux builds font les mêmes calculs, au bit près.
     if(NOT FT_GAME_64)
@@ -69,7 +79,7 @@ function(ft_original_target target)
     # clang (build UBSan) : ces écarts de types, tolérés par MSVC, restent des avertissements ; ils
     # disparaissent avec le nommage et les vraies structures de l'étape 4. -fwrapv : le code de 1997
     # compte sur le rebouclage des entiers signés (calculs en virgule fixe), comme MSVC le fait.
-    if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
+    if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND MSVC)
         target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:-fwrapv
             -Wno-error=incompatible-pointer-types -Wno-error=incompatible-function-pointer-types
             -Wno-error=int-conversion -Wno-error=implicit-function-declaration
@@ -96,27 +106,44 @@ foreach(part WORLD RASTER ENGINE)
     ft_original_target(ft_${name})
 endforeach()
 
-add_executable(fun_tracks_legacy WIN32 ${FT_LEGACY_GAME_SOURCES}
-    ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c
-    ${PROJECT_SOURCE_DIR}/tests/harness/crash_report.c)
+if(ANDROID)
+    # Android : SDL charge le jeu comme bibliothèque partagée libmain.so (SDL_main).
+    add_library(fun_tracks_legacy SHARED ${FT_LEGACY_GAME_SOURCES}
+        ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c
+        ${PROJECT_SOURCE_DIR}/tests/harness/crash_report.c)
+    set_target_properties(fun_tracks_legacy PROPERTIES OUTPUT_NAME main)
+else()
+    add_executable(fun_tracks_legacy WIN32 ${FT_LEGACY_GAME_SOURCES}
+        ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c
+        ${PROJECT_SOURCE_DIR}/tests/harness/crash_report.c)
+endif()
 if(FT_SANITIZER STREQUAL "undefined")
     target_sources(fun_tracks_legacy PRIVATE ${PROJECT_SOURCE_DIR}/tests/harness/ubsan_minimal_handlers.c)
     set_source_files_properties(${PROJECT_SOURCE_DIR}/tests/harness/ubsan_minimal_handlers.c
         PROPERTIES COMPILE_OPTIONS "-fno-sanitize=all")
 endif()
 ft_original_target(fun_tracks_legacy)
-if(FT_RESOURCE_FILE)
-    target_sources(fun_tracks_legacy PRIVATE ${FT_RESOURCE_FILE})
+if(FT_RESOURCE_FILE AND WIN32)
+    # Ressources compilées (.res : icône, dialogue réseau) données telles quelles à l'éditeur de
+    # liens : comme source, le générateur Visual Studio les rangeait sans les lier.
+    target_link_options(fun_tracks_legacy PRIVATE "${FT_RESOURCE_FILE}")
+    set_property(TARGET fun_tracks_legacy APPEND PROPERTY LINK_DEPENDS "${FT_RESOURCE_FILE}")
 endif()
 # Le harnais de comparaison (tests/harness) est lié au jeu ; il ne s'active qu'avec FT_HARNESS_SCRIPT.
 target_link_libraries(fun_tracks_legacy PRIVATE
-    ft_world ft_raster ft_engine ft_harness ft_render ft_platform ft_game
-    kernel32 user32 gdi32)
-# Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
-if(NOT FT_GAME_64)
-    target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO)
+    ft_world ft_raster ft_engine ft_harness ft_render ft_platform ft_game)
+if(WIN32)
+    target_link_libraries(fun_tracks_legacy PRIVATE kernel32 user32 gdi32)
+else()
+    target_link_libraries(fun_tracks_legacy PRIVATE m $<$<BOOL:${ANDROID}>:android log>)
 endif()
-# PDB pour les rapports de plantage (tests/harness/crash_report.c), sans changer le code produit.
-target_link_options(fun_tracks_legacy PRIVATE /DEBUG /OPT:REF /OPT:ICF)
-target_link_options(fun_tracks_legacy PRIVATE /DYNAMICBASE:NO /NXCOMPAT:NO
-    /MAP:$<TARGET_FILE_DIR:fun_tracks_legacy>/fun_tracks_legacy.map)
+# Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
+if(MSVC)
+    if(NOT FT_GAME_64)
+        target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO)
+    endif()
+    # PDB pour les rapports de plantage (tests/harness/crash_report.c), sans changer le code produit.
+    target_link_options(fun_tracks_legacy PRIVATE /DEBUG /OPT:REF /OPT:ICF)
+    target_link_options(fun_tracks_legacy PRIVATE /DYNAMICBASE:NO /NXCOMPAT:NO
+        /MAP:$<TARGET_FILE_DIR:fun_tracks_legacy>/fun_tracks_legacy.map)
+endif()

@@ -1,0 +1,4 @@
+// Projet Android de Fun Tracks (étape 10) : emballe le jeu (libmain.so, construit par le CMake du
+// dépôt) dans l'activité de SDL3.
+rootProject.name = 'FunTracks'
+include ':app'

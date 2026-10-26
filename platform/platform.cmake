@@ -63,8 +63,26 @@ add_library(ft_platform STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_settings.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_math.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_time.c
-    ${CMAKE_CURRENT_LIST_DIR}/ft_window.c)
+    ${CMAKE_CURRENT_LIST_DIR}/ft_window.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_window_icon.c)
 target_include_directories(ft_platform PUBLIC ${PROJECT_SOURCE_DIR})
 target_link_libraries(ft_platform PUBLIC SDL3::SDL3-static PRIVATE ft_stb_vorbis)
 set_property(TARGET ft_platform PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_platform)
+
+# Icône de la fenêtre (étape 10) : l'icône du jeu d'origine (.ico, extraite par la décompilation),
+# chemin propre au poste (local/settings.cmake), intégrée au programme sous forme de tableau d'octets.
+set(FT_ICON_FILE "" CACHE FILEPATH "Icône du jeu d'origine (.ico), facultative")
+if(FT_ICON_FILE AND EXISTS "${FT_ICON_FILE}")
+    file(READ "${FT_ICON_FILE}" ft_icon_hex HEX)
+    string(LENGTH "${ft_icon_hex}" ft_icon_hex_length)
+    math(EXPR ft_icon_size "${ft_icon_hex_length} / 2")
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," ft_icon_bytes "${ft_icon_hex}")
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/ft_icon_data.c
+        "/* Produit par platform/platform.cmake depuis FT_ICON_FILE. */\n"
+        "const unsigned char g_ft_icon_data[] = {${ft_icon_bytes}};\n"
+        "const unsigned int g_ft_icon_size = ${ft_icon_size};\n")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${FT_ICON_FILE}")
+    target_sources(ft_platform PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/ft_icon_data.c)
+    target_compile_definitions(ft_platform PRIVATE FT_HAS_ICON)
+endif()

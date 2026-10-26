@@ -22,6 +22,14 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+/* Rétablit la double précision du coprocesseur x87 (Windows 32 bits) ; sans objet ailleurs, où
+ * les calculs flottants passent par SSE2 ou par les registres ARM. */
+#if defined(_MSC_VER) && defined(_M_IX86)
+#define FT_RESTORE_DOUBLE_PRECISION() _controlfp(_PC_53, _MCW_PC)
+#else
+#define FT_RESTORE_DOUBLE_PRECISION() ((void)0)
+#endif
 #include <string.h>
 
 #if defined(_M_IX86)
@@ -228,15 +236,15 @@ static int verify_command(const FtRenderCommandList *list, const FtRenderCommand
     }
     /* Le noyau d'origine du type 20 laisse le coprocesseur en précision étendue : les deux tracés
      * partent ici de la double précision, celle du C. */
-    _controlfp(_PC_53, _MCW_PC);
+    FT_RESTORE_DOUBLE_PRECISION();
     memcpy(saved, target->pixels + first, size);
     draw_command_in_c(list, target, record);
     memcpy(drawn, target->pixels + first, size);
     memcpy(target->pixels + first, saved, size);
     single[0] = record;
-    _controlfp(_PC_53, _MCW_PC);
+    FT_RESTORE_DOUBLE_PRECISION();
     result = dispatch_with_kernel(single_list);
-    _controlfp(_PC_53, _MCW_PC);
+    FT_RESTORE_DOUBLE_PRECISION();
     ++s_verify_counts[type];
     for (index = 0; index < size; ++index) {
         if (drawn[index] != target->pixels[first + index]) {
@@ -394,6 +402,6 @@ int ft_raster_draw_command_list(const void *list_address, int skip_scene_command
      * dépendait du code du compilateur (valeur gardée en registre ou relue en mémoire). La
      * précision double est rétablie après chaque liste : calculs identiques quel que soit le code
      * généré, en mode d'origine comme en mode 3D (où ce tracé ne passe plus) et en 64 bits (SSE). */
-    _controlfp(_PC_53, _MCW_PC);
+    FT_RESTORE_DOUBLE_PRECISION();
     return result;
 }

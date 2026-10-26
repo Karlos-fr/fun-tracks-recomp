@@ -8,7 +8,10 @@
 include(FetchContent)
 
 set(FT_WGPU_NATIVE_VERSION "v29.0.1.1" CACHE STRING "Version de wgpu-native liée au jeu")
-if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+if(ANDROID)
+    set(FT_WGPU_NATIVE_ARCHIVE "wgpu-android-aarch64-release.zip")
+    set(FT_WGPU_NATIVE_SHA256 "721741f1b05a20c1738166bedf7a5efb2ba4b382da689526d3fc33de22bdd573")
+elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
     set(FT_WGPU_NATIVE_ARCHIVE "wgpu-windows-i686-msvc-release.zip")
     set(FT_WGPU_NATIVE_SHA256 "ad59d4eadfcfe667999a37e096cc551ecf3f56c387b5a7fd5f61baebf105f54a")
 else()
@@ -20,12 +23,20 @@ FetchContent_Declare(wgpu_native
     URL_HASH SHA256=${FT_WGPU_NATIVE_SHA256})
 FetchContent_MakeAvailable(wgpu_native)
 add_library(ft_wgpu_native STATIC IMPORTED)
-set_target_properties(ft_wgpu_native PROPERTIES
-    IMPORTED_LOCATION ${wgpu_native_SOURCE_DIR}/lib/wgpu_native.lib
-    INTERFACE_INCLUDE_DIRECTORIES ${wgpu_native_SOURCE_DIR}/include)
-# Bibliothèques système dont wgpu-native (Rust) a besoin sous Windows.
-set_property(TARGET ft_wgpu_native PROPERTY INTERFACE_LINK_LIBRARIES
-    d3dcompiler ws2_32 userenv bcrypt ntdll opengl32 propsys runtimeobject ole32 oleaut32 advapi32 user32)
+if(WIN32)
+    set_target_properties(ft_wgpu_native PROPERTIES
+        IMPORTED_LOCATION ${wgpu_native_SOURCE_DIR}/lib/wgpu_native.lib
+        INTERFACE_INCLUDE_DIRECTORIES ${wgpu_native_SOURCE_DIR}/include)
+    # Bibliothèques système dont wgpu-native (Rust) a besoin sous Windows.
+    set_property(TARGET ft_wgpu_native PROPERTY INTERFACE_LINK_LIBRARIES
+        d3dcompiler ws2_32 userenv bcrypt ntdll opengl32 propsys runtimeobject ole32 oleaut32 advapi32 user32)
+else()
+    set_target_properties(ft_wgpu_native PROPERTIES
+        IMPORTED_LOCATION ${wgpu_native_SOURCE_DIR}/lib/libwgpu_native.a
+        INTERFACE_INCLUDE_DIRECTORIES ${wgpu_native_SOURCE_DIR}/include)
+    # Vulkan est chargé à l'exécution par wgpu-native ; il lui faut dl, log et android.
+    set_property(TARGET ft_wgpu_native PROPERTY INTERFACE_LINK_LIBRARIES dl m $<$<BOOL:${ANDROID}>:android log>)
+endif()
 
 add_library(ft_render STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_render.c

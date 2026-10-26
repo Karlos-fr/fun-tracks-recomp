@@ -5,7 +5,6 @@
 #ifndef FUNTRACKS_APPLICATION_MAIN_WINDOW_H
 #define FUNTRACKS_APPLICATION_MAIN_WINDOW_H
 
-#include <windows.h>
 #include <string.h>
 
 #include "game/data/absolute_symbols.h"
@@ -49,9 +48,6 @@ extern int32_t g_app_fullscreen_graphics_mode_enabled;
 #define FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS 0x004120BAu
 #define FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS 0x0019FF74u
 
-/** Point d'entrée Windows : initialise les sous-systèmes, fait tourner la boucle des
- *  événements et des images, puis arrête le jeu. */
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show_command);
 /** Une itération de la boucle principale hors événements : initialisation au
  *  premier passage, puis une image de jeu. Rend 0 quand le jeu doit s'arrêter. */
 int32_t ft_app_idle_frame_dispatch(void);

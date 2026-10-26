@@ -137,7 +137,7 @@ int32_t __cdecl ft_platform_initialize_joystick_input_devices(void)
 /* Un axe brut converti en pourcentage centré, borné à [-100, 100]. */
 static short convert_axis(uint32_t raw_position, double scale)
 {
-    __int64 raw_axis;
+    int64_t raw_axis;
     short axis;
 
     raw_axis = raw_position;

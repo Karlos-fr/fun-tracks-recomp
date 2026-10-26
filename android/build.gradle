@@ -1,0 +1,17 @@
+// Greffon Android de Gradle (version récente : le Java d'Android Studio est la version 25).
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

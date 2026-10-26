@@ -34,6 +34,48 @@
 #include "game/ui/pause_menu_overlay.h"
 #define FT_FRAME_BUFFER_BYTES ((unsigned char *)(uintptr_t)g_frame_buffer)
 
+/* Recomp (étape 10) : touches données aux boutons de la manette pendant la course.
+ * En conduite, avec les touches réglées pour le joueur 1 : croix et stick gauche dirigent, A et
+ * gâchette droite accélèrent, B et gâchette gauche freinent, X donne le turbo, LB et RB changent de
+ * rapport, Y montre le rétroviseur ; Start met en pause (Échap). Un bouton choisi dans la page
+ * des touches (FT_KEY_PAD_*) fait l'action choisie.
+ * En pause et sur l'écran des résultats : A valide, B revient. Question oui/non : A répond oui
+ * (touche de la langue), B répond non. */
+static void set_race_gamepad_keys(void)
+{
+    static const int yes_keys[6] = {FT_KEY_Y, FT_KEY_J, FT_KEY_S, FT_KEY_S, FT_KEY_J, FT_KEY_O};
+    FtInputGamepadKeys keys = {0};
+
+    if (g_race_is_prompt_active == 1) {
+        keys.a = g_settings_race.language >= 0 && g_settings_race.language < 6 ?
+                     yes_keys[g_settings_race.language] : FT_KEY_Y;
+        keys.b = FT_KEY_N;
+    } else if (g_game_paused != 0 || g_race_results_screen_step != 0) {
+        keys.a = FT_KEY_RETURN;
+        keys.b = FT_KEY_ESCAPE;
+        keys.start = FT_KEY_ESCAPE;
+    } else {
+        const unsigned char *bindings = FT_SIM_PARTICIPANT(0)->key_bindings;
+
+        keys.left = bindings[FT_RACE_KEY_LEFT];
+        keys.right = bindings[FT_RACE_KEY_RIGHT];
+        keys.up = bindings[FT_RACE_KEY_ACCELERATE];
+        keys.down = bindings[FT_RACE_KEY_BRAKE];
+        keys.a = bindings[FT_RACE_KEY_ACCELERATE];
+        keys.right_trigger = bindings[FT_RACE_KEY_ACCELERATE];
+        keys.b = bindings[FT_RACE_KEY_BRAKE];
+        keys.left_trigger = bindings[FT_RACE_KEY_BRAKE];
+        keys.x = bindings[FT_RACE_KEY_TURBO];
+        keys.right_shoulder = bindings[FT_RACE_KEY_GEAR_UP];
+        keys.left_shoulder = bindings[FT_RACE_KEY_GEAR_DOWN];
+        keys.y = bindings[FT_RACE_KEY_REAR_VIEW];
+        keys.start = FT_KEY_ESCAPE;
+        keys.bound_keys = bindings;
+        keys.bound_key_count = FT_RACE_KEY_COUNT;
+    }
+    ft_input_set_gamepad_keys(&keys);
+}
+
 /* Origine : 0x00420EA0 ProcessRaceFrameInputAndState. */
 /** Traite les touches de la course : pause, questions, écrans de fin,
  *  captures d'écran et changement de vue. */
@@ -48,6 +90,9 @@ void ft_app_process_race_frame_input_and_state(void)
     int32_t participant_index;
 
     handled = 0;
+
+    /* Recomp (étape 10) : boutons de la manette selon l'état de la course (platform/ft_input). */
+    set_race_gamepad_keys();
 
     /* Bloc 01: key FT_KEY_P toggles pause and clears transient overlay state. */
     if (ft_platform_get_keyboard_key_state(FT_KEY_P) == 1) {

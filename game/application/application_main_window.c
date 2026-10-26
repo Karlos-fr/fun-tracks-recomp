@@ -4,6 +4,9 @@
  * des sous-systèmes (0x00411FE0-0x00412499).
  */
 #include "game/application/application_main_window.h"
+
+#include <SDL3/SDL_main.h>
+
 #include "platform/engine/directinput_backend.h"
 #include "tests/harness/crash_report.h"
 #include "platform/ft_time.h"
@@ -27,18 +30,20 @@ const FtNetApplicationId g_net_direct_play_application_guid = {{
  * Recomp (étape 5) : la fenêtre et ses événements viennent de ft_window (SDL3) ; plus de classe
  * de fenêtre ni de boucle PeekMessage/GetMessage. Comme en 1997 : fenêtre active, un événement
  * en attente est traité, sinon une image du jeu est jouée ; fenêtre inactive, on attend.
+ * Recomp (étape 10) : point d'entrée main de SDL (SDL_main.h fournit WinMain sous Windows et
+ * l'entrée de l'activité Android), le même sur toutes les plateformes.
  */
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show_command)
+/** Point d'entrée : initialise les sous-systèmes, fait tourner la boucle des événements et des
+ *  images, puis arrête le jeu. */
+int main(int argc, char *argv[])
 {
     FtWindowEvent event;
 
-    (void)previous;
-    (void)command_line;
-    (void)show_command;
+    (void)argc;
+    (void)argv;
 
     ft_crash_report_install();
     g_direct_play_application_guid_pointer = &g_net_direct_play_application_guid;
-    g_application_instance_handle = instance;
 
     if (!ft_window_initialize()) {
         return 0;

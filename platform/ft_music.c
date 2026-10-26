@@ -16,6 +16,7 @@
 #include "stb_vorbis.c"
 
 #include "platform/ft_audio.h"
+#include "platform/ft_fs.h"
 #include "tests/harness/ft_harness.h"
 
 /** Gabarit du chemin d'une piste, relatif au dossier du jeu. */
@@ -61,15 +62,20 @@ static void format_track_path(int track_number, char *path)
 static stb_vorbis *open_track_decoder(int track_number)
 {
     char path[FT_MUSIC_TRACK_PATH_SIZE];
+    char real_path[512];
     int error = 0;
 
     format_track_path(track_number, path);
-    return stb_vorbis_open_filename(path, &error, NULL);
+    /* stb_vorbis ouvre lui-même le fichier : chemin réel, à côté des données du jeu. */
+    if (!ft_fs_get_real_path(path, real_path, sizeof(real_path))) {
+        return NULL;
+    }
+    return stb_vorbis_open_filename(real_path, &error, NULL);
 }
 
 /**
  * @brief Ouvre le « lecteur » : relève les fichiers Music/track01.ogg à track99.ogg du dossier
- *        courant (le dossier du jeu) et la durée de chacun.
+ *        des données du jeu (ft_fs) et la durée de chacun.
  * @return true si au moins une piste est trouvée, ou avec le harnais (lecteur vide).
  * @note Déjà ouvert : ne fait rien et rend le même résultat.
  */

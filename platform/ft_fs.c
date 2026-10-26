@@ -16,6 +16,7 @@
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_system.h>
 
 /** Taille des chemins construits ici, terminateur compris. */
 #define FT_FS_PATH_CAPACITY 1024
@@ -28,6 +29,23 @@ struct FtFsFile {
 
 /** Dossier racine des données, en « / », sans « / » final ; vide : le dossier courant. */
 static char s_root[FT_FS_PATH_CAPACITY];
+
+/* Racine des données : celle de ft_fs_mount, sinon le dossier courant ; sous Android, où un chemin
+ * relatif désignerait un fichier du paquet APK, le dossier de l'appli sur la mémoire partagée
+ * (Android/data/<paquet>/files), où le joueur copie les données du jeu. */
+static const char *data_root(void)
+{
+#ifdef SDL_PLATFORM_ANDROID
+    if (s_root[0] == '\0') {
+        const char *external = SDL_GetAndroidExternalStoragePath();
+
+        if (external != NULL) {
+            SDL_strlcpy(s_root, external, sizeof(s_root));
+        }
+    }
+#endif
+    return s_root;
+}
 
 /** Recherche d'un nom sans la casse dans un dossier (find_entry_callback). */
 typedef struct FtFsEntrySearch {
@@ -154,8 +172,8 @@ static void resolve_path(const char *game_path, char *resolved)
         if (root_length == 2) {
             append_text(resolved, "/");
         }
-    } else if (s_root[0] != '\0') {
-        append_text(resolved, s_root);
+    } else if (data_root()[0] != '\0') {
+        append_text(resolved, data_root());
         append_text(resolved, "/");
     }
 
@@ -322,6 +340,20 @@ bool ft_fs_seek(FtFsFile *file, long offset)
         return false;
     }
     return SDL_SeekIO(file->stream, (Sint64)offset, SDL_IO_SEEK_SET) >= 0;
+}
+
+/**
+ * @brief Avance (ou recule) la position de lecture ou d'écriture.
+ * @param file Fichier ouvert, ou NULL.
+ * @param offset Décalage en octets depuis la position courante.
+ * @return true si la position est prise.
+ */
+bool ft_fs_skip(FtFsFile *file, long offset)
+{
+    if (file == NULL) {
+        return false;
+    }
+    return SDL_SeekIO(file->stream, (Sint64)offset, SDL_IO_SEEK_CUR) >= 0;
 }
 
 /**
@@ -545,6 +577,23 @@ bool ft_fs_delete(const char *game_path)
     return SDL_RemovePath(path);
 }
 
+/**
+ * @brief Chemin réel d'un fichier du jeu, pour une bibliothèque qui ouvre elle-même ses fichiers
+ *        (stb_vorbis).
+ * @param game_path Chemin du jeu.
+ * @param real_path Reçoit le chemin sur le disque (racine des données comprise, casse retrouvée).
+ * @param capacity Taille de real_path.
+ * @return true si le fichier existe.
+ */
+bool ft_fs_get_real_path(const char *game_path, char *real_path, size_t capacity)
+{
+    char path[FT_FS_PATH_CAPACITY];
+
+    resolve_path(game_path, path);
+    SDL_strlcpy(real_path, path, capacity);
+    return SDL_GetPathInfo(path, NULL);
+}
+
 /** Noms des fichiers d'un dossier, gardés par list_entry_callback. */
 typedef struct FtFsNameList {
     const char *directory; /**< Chemin réel du dossier listé. */
@@ -552,9 +601,10 @@ typedef struct FtFsNameList {
     size_t count;          /**< Noms gardés. */
     size_t capacity;       /**< Places de names. */
     bool has_failed;       /**< Vrai si une allocation a échoué. */
+    SDL_PathType kind;     /**< Entrées gardées : fichiers ou dossiers. */
 } FtFsNameList;
 
-/* Garde le nom d'une entrée qui est un fichier. */
+/* Garde le nom d'une entrée du genre voulu (fichier ou dossier). */
 static SDL_EnumerationResult SDLCALL list_entry_callback(void *user_data, const char *directory,
                                                          const char *entry_name)
 {
@@ -566,7 +616,7 @@ static SDL_EnumerationResult SDLCALL list_entry_callback(void *user_data, const 
     SDL_strlcpy(path, list->directory, sizeof(path));
     append_text(path, "/");
     append_text(path, entry_name);
-    if (!SDL_GetPathInfo(path, &info) || info.type != SDL_PATHTYPE_FILE) {
+    if (!SDL_GetPathInfo(path, &info) || info.type != list->kind) {
         return SDL_ENUM_CONTINUE;
     }
     if (list->count == list->capacity) {
@@ -602,16 +652,9 @@ static int SDLCALL compare_names_upper(const void *left, const void *right)
     return SDL_toupper(*a) - SDL_toupper(*b);
 }
 
-/**
- * @brief Liste les fichiers d'un dossier (banques de sons, rangées par fichier numéroté).
- * @param game_directory Chemin du jeu du dossier.
- * @param callback Appelée une fois par fichier ; les sous-dossiers ne sont pas listés.
- * @param context Passé tel quel à callback.
- * @return false si le dossier ne se lit pas.
- * @note Ordre des noms comparés en majuscules, celui de _findfirst sur NTFS en 1997, le même sur
- *       toutes les plateformes. Les fichiers cachés ou système ne sont plus écartés.
- */
-bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void *context)
+/* Liste les entrées d'un genre (fichier ou dossier), dans l'ordre des noms en majuscules. */
+static bool list_entries(const char *game_directory, SDL_PathType kind, FtFsListFn callback,
+                         void *context)
 {
     char path[FT_FS_PATH_CAPACITY];
     FtFsNameList list;
@@ -625,6 +668,7 @@ bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void 
     }
     SDL_zero(list);
     list.directory = path;
+    list.kind = kind;
     is_listed = SDL_EnumerateDirectory(path, list_entry_callback, &list) && !list.has_failed;
     if (is_listed) {
         SDL_qsort(list.names, list.count, sizeof(*list.names), compare_names_upper);
@@ -637,6 +681,32 @@ bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void 
     }
     SDL_free(list.names);
     return is_listed;
+}
+
+/**
+ * @brief Liste les fichiers d'un dossier (banques de sons, rangées par fichier numéroté).
+ * @param game_directory Chemin du jeu du dossier.
+ * @param callback Appelée une fois par fichier ; les sous-dossiers ne sont pas listés.
+ * @param context Passé tel quel à callback.
+ * @return false si le dossier ne se lit pas.
+ * @note Ordre des noms comparés en majuscules, celui de _findfirst sur NTFS en 1997, le même sur
+ *       toutes les plateformes. Les fichiers cachés ou système ne sont plus écartés.
+ */
+bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void *context)
+{
+    return list_entries(game_directory, SDL_PATHTYPE_FILE, callback, context);
+}
+
+/**
+ * @brief Liste les sous-dossiers d'un dossier (dossiers de sons d'une banque).
+ * @param game_directory Chemin du jeu du dossier.
+ * @param callback Appelée une fois par sous-dossier, dans le même ordre que ft_fs_list_directory().
+ * @param context Passé tel quel à callback.
+ * @return false si le dossier ne se lit pas.
+ */
+bool ft_fs_list_subdirectories(const char *game_directory, FtFsListFn callback, void *context)
+{
+    return list_entries(game_directory, SDL_PATHTYPE_DIRECTORY, callback, context);
 }
 
 /**

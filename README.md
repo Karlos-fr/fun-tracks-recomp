@@ -20,6 +20,24 @@ cmake --build --preset windows-x86
 
 Le jeu importé du decomp est `build/windows-x86/Release/fun_tracks_legacy.exe` : le lancer depuis le dossier d'une installation de Fun Tracks. Sous Windows 10/11, ce jeu 8 bits DirectDraw demande la compatibilité `DWM8And16BitMitigation` (variable `__COMPAT_LAYER` ou onglet Compatibilité). Les ressources d'origine (icône, dialogue du multijoueur) sont facultatives : voir `local/settings.cmake.example`.
 
+### Android (consoles portables à manette)
+
+Prérequis : Android Studio (SDK, NDK 30 et CMake 4.1 installés par son gestionnaire de SDK), Python, et
+l'icône du jeu d'origine réglée dans `local/settings.cmake` (`FT_ICON_FILE`, voir
+`local/settings.cmake.example`). Avec le Java d'Android Studio (`JAVA_HOME`) :
+
+```
+cd android
+gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Le paquet (ARM 64 bits, Android 10 au minimum) ne contient pas les données du jeu : copier le dossier
+d'une installation de Fun Tracks dans `Android/data/com.karlos.funtracks/files/` de l'appareil
+(adb ou câble USB). Les boutons de la manette sont changés en touches du jeu ; la page des touches du
+jeu accepte aussi les boutons (« PAD A »...). La partie Java de SDL est reprise de son archive à la
+construction.
+
 Vérification complète avant un commit : `powershell -File tools\check.ps1`.
 Détecteurs d'erreurs (AddressSanitizer, UndefinedBehaviorSanitizer) sur les scénarios du harnais : `powershell -File tools\check_sanitizers.ps1 -GameDir <dossier du jeu>` (LLVM installé pour clang-cl).
 Conventions de code : [CONVENTIONS.md](CONVENTIONS.md).

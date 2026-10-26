@@ -16,6 +16,7 @@ extern "C" {
 #include "game/application/li03_record_table.h"
 #include "game/application/race_session_loading.h"
 #include "game/application/script_player_initialization.h"
+#include "platform/ft_input.h"
 #include "render/ft_render_primitives.h"
 #include "game/application/script_player_memory.h"
 #include "game/application/script_player_runtime.h"
@@ -938,6 +939,13 @@ void ft_app_snapshot_renderer_state(void)
     g_menu_snapshot_entry_index = g_menu_active_entry_index;
     g_menu_snapshot_selection_index = g_menu_previous_entry_index;
     g_menu_snapshot_player_mode = g_menu_player_mode;
+    /* Recomp (étape 10) : page des touches en attente d'une touche (mode 3) : les boutons de la
+     * manette y donnent leur propre code. */
+    if (g_menu_player_mode == 3 &&
+        (g_menu_active_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS] ||
+         g_menu_active_page == g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS])) {
+        ft_input_set_gamepad_capture();
+    }
 }
 
 
@@ -1623,18 +1631,18 @@ uint8_t * g_keyboard_scan_code_names[256] = {
     g_keyboard_key_name_storage + 144,
     g_keyboard_key_name_storage + 136,
     g_keyboard_key_name_storage + 128,
-    g_keyboard_key_name_storage + 120,
-    g_keyboard_key_name_storage + 112,
-    g_keyboard_key_name_storage + 104,
-    g_keyboard_key_name_storage + 96,
-    g_keyboard_key_name_storage + 88,
-    g_keyboard_key_name_storage + 80,
-    g_keyboard_key_name_storage + 72,
-    g_keyboard_key_name_storage + 64,
-    g_keyboard_key_name_storage + 56,
-    g_keyboard_key_name_storage + 48,
-    g_keyboard_key_name_storage + 40,
-    g_keyboard_key_name_storage + 32,
+    (uint8_t *)"PAD A", /* recomp : bouton de manette */
+    (uint8_t *)"PAD B", /* recomp : bouton de manette */
+    (uint8_t *)"PAD X", /* recomp : bouton de manette */
+    (uint8_t *)"PAD Y", /* recomp : bouton de manette */
+    (uint8_t *)"PAD LB", /* recomp : bouton de manette */
+    (uint8_t *)"PAD RB", /* recomp : bouton de manette */
+    (uint8_t *)"PAD LT", /* recomp : bouton de manette */
+    (uint8_t *)"PAD RT", /* recomp : bouton de manette */
+    (uint8_t *)"PAD HAUT", /* recomp : bouton de manette */
+    (uint8_t *)"PAD BAS", /* recomp : bouton de manette */
+    (uint8_t *)"PAD GAUCHE", /* recomp : bouton de manette */
+    (uint8_t *)"PAD DROITE", /* recomp : bouton de manette */
     g_keyboard_key_name_storage + 24,
     g_keyboard_key_name_storage + 16,
     g_keyboard_key_name_storage + 8,

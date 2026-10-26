@@ -4,7 +4,9 @@
  * code, l'adresse fautive et la pile d'appels (noms et lignes lus dans le PDB) dans ce fichier.
  *
  * Outil de mise au point (étape 8.6, passage au 64 bits) ; sans la variable, rien n'est installé.
+ * Windows seulement : ailleurs, ft_crash_report_install ne fait rien.
  */
+#ifdef _WIN32
 #include <windows.h>
 #include <dbghelp.h>
 #include <stdio.h>
@@ -97,3 +99,12 @@ void ft_crash_report_install(void)
         SetUnhandledExceptionFilter(report_crash);
     }
 }
+
+#else
+
+/** Hors Windows : pas de rapport de plantage. */
+void ft_crash_report_install(void)
+{
+}
+
+#endif

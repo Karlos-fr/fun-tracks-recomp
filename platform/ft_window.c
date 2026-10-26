@@ -7,6 +7,7 @@
  * dans 0x0045B870 (InitializeDirectDrawDisplay).
  */
 #include "platform/ft_window.h"
+#include "platform/ft_window_icon.h"
 
 #include "platform/ft_input.h"
 
@@ -92,6 +93,10 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
     SDL_Rect bounds;
 
     display = SDL_GetPrimaryDisplay();
+#ifdef SDL_PLATFORM_ANDROID
+    /* Android : toujours sur tout l'écran. */
+    is_fullscreen = 1;
+#endif
     s_is_fullscreen = is_fullscreen;
     if (is_fullscreen) {
         /* Fenêtre sans bord sur tout l'écran (WS_POPUP en 1997) ; l'écran garde sa résolution,
@@ -104,6 +109,10 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
             return 0;
         }
         SDL_SetWindowPosition(s_window, bounds.x, bounds.y);
+#ifdef SDL_PLATFORM_ANDROID
+        /* Mode immersif : les barres d'état et de navigation d'Android sont cachées. */
+        SDL_SetWindowFullscreen(s_window, true);
+#endif
     } else {
         /* Zone cliente de la taille demandée, en haut à gauche de la zone de travail. */
         s_window = SDL_CreateWindow(title, client_width, client_height, SDL_WINDOW_HIDDEN);
@@ -114,6 +123,7 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
             SDL_SetWindowPosition(s_window, bounds.x, bounds.y);
         }
     }
+    ft_window_icon_apply(s_window);
 #ifdef _WIN32
     s_sdl_window_proc = (WNDPROC)SetWindowLongPtrW(
         (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL),
@@ -222,6 +232,14 @@ static int translate_event(const SDL_Event *source, FtWindowEvent *event)
     case SDL_EVENT_WINDOW_RESIZED:
         event->kind = FT_WINDOW_EVENT_MOVED;
         return 1;
+    case SDL_EVENT_GAMEPAD_ADDED:
+    case SDL_EVENT_GAMEPAD_REMOVED:
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+    case SDL_EVENT_GAMEPAD_BUTTON_UP:
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        /* Manettes : leurs boutons deviennent des touches du jeu (ft_input). */
+        ft_input_handle_gamepad_event(source);
+        return 0;
     case SDL_EVENT_KEY_DOWN:
         /* Les touches vont à ft_input ; les répétitions automatiques sont refaites par le jeu. */
         if (!source->key.repeat) {

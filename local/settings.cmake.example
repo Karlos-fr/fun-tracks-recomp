@@ -2,3 +2,7 @@
 
 # Facultatif : ressources compilées du jeu d'origine (.res).
 # set(FT_RESOURCE_FILE "C:/chemin/vers/FUN_WIN.res" CACHE FILEPATH "" FORCE)
+
+# Facultatif : icône du jeu d'origine (.ico, resources/fun_tracks.ico de la décompilation), pour la
+# fenêtre sur toutes les plateformes et le lanceur Android (tools/make_icons.py).
+# set(FT_ICON_FILE "C:/chemin/vers/fun_tracks.ico" CACHE FILEPATH "" FORCE)

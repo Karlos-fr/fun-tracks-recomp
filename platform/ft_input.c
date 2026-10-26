@@ -10,6 +10,7 @@
 #include <SDL3/SDL.h>
 
 #include "tests/harness/ft_harness.h"
+#include "platform/ft_settings.h"
 
 /** Taille de la file des touches (le tampon de DirectInput en tenait 32). */
 #define FT_INPUT_KEY_QUEUE_SIZE 64
@@ -24,6 +25,41 @@ static int s_key_queue_count;
 static unsigned int s_next_sequence;
 /** Manettes ouvertes (NULL : absente). */
 static SDL_Joystick *s_joysticks[FT_INPUT_JOYSTICK_COUNT];
+
+/** Manettes ouvertes par SDL_Gamepad pour leurs boutons changés en touches. */
+#define FT_INPUT_GAMEPAD_MAX 4
+/** Durée de validité des touches données par le jeu, en millisecondes. */
+#define FT_INPUT_GAMEPAD_KEYS_LIFETIME_MS 500
+/** Seuils des sticks et des gâchettes (sur 32767) : enfoncé au-delà du premier, relâché sous le
+ *  second. */
+#define FT_INPUT_AXIS_PRESS 16000
+#define FT_INPUT_AXIS_RELEASE 8000
+
+/** Directions et gâchettes tenues comme des touches. */
+enum FtInputAxisKey {
+    FT_INPUT_AXIS_LEFT,
+    FT_INPUT_AXIS_RIGHT,
+    FT_INPUT_AXIS_UP,
+    FT_INPUT_AXIS_DOWN,
+    FT_INPUT_AXIS_LEFT_TRIGGER,
+    FT_INPUT_AXIS_RIGHT_TRIGGER,
+    FT_INPUT_AXIS_KEY_COUNT
+};
+
+/** Manettes ouvertes (NULL : place libre). */
+static SDL_Gamepad *s_gamepads[FT_INPUT_GAMEPAD_MAX];
+/** Touches des boutons données par le jeu, et l'instant de ce choix. */
+static FtInputGamepadKeys s_gamepad_keys;
+static Uint64 s_gamepad_keys_time_ms;
+static bool s_has_gamepad_keys;
+/** Touches réglées par le joueur, copiées de FtInputGamepadKeys::bound_keys. */
+static unsigned char s_bound_keys[16];
+/** Instant du dernier ft_input_set_gamepad_capture() (0 : jamais). */
+static Uint64 s_capture_time_ms;
+/** Touche envoyée par chaque bouton enfoncé (0 : aucune), relâchée avec lui. */
+static int s_button_keys[SDL_GAMEPAD_BUTTON_COUNT];
+/** Touche tenue par chaque direction ou gâchette (0 : aucune). */
+static int s_axis_keys[FT_INPUT_AXIS_KEY_COUNT];
 
 /** Une correspondance entre code de SDL (position de la touche) et code de DirectInput. */
 typedef struct FtInputKeyMapping {
@@ -71,6 +107,8 @@ static const FtInputKeyMapping s_key_mappings[] = {
     {SDL_SCANCODE_APPLICATION, FT_KEY_APPS},
 };
 
+static void queue_key_code(int key_code, int is_pressed, unsigned int timestamp_ms);
+
 /** @brief Code de DirectInput d'une touche de SDL, ou 0 pour une touche que le jeu ignore. */
 static int key_code_of(SDL_Scancode scancode)
 {
@@ -99,6 +137,8 @@ int ft_input_initialize(void)
         return 1;
     }
     /* Manettes : ouvertes une fois, gardées d'un changement de mode graphique à l'autre. */
+    /* Manettes reconnues par SDL (ft_input_handle_gamepad_event) : arrivent par SDL_EVENT_GAMEPAD_ADDED. */
+    (void)SDL_InitSubSystem(SDL_INIT_GAMEPAD);
     if (!SDL_InitSubSystem(SDL_INIT_JOYSTICK)) {
         return 1;
     }
@@ -127,10 +167,14 @@ void ft_input_release_keyboard(void)
  */
 void ft_input_queue_keyboard_event(int scancode, int is_pressed, unsigned int timestamp_ms)
 {
-    FtInputKeyEvent *event;
-    int key_code;
+    queue_key_code(key_code_of((SDL_Scancode)scancode), is_pressed, timestamp_ms);
+}
 
-    key_code = key_code_of((SDL_Scancode)scancode);
+/* Range un changement de touche (code DirectInput) dans la file ; 0 est ignoré. */
+static void queue_key_code(int key_code, int is_pressed, unsigned int timestamp_ms)
+{
+    FtInputKeyEvent *event;
+
     if (key_code == 0) {
         return;
     }
@@ -144,6 +188,240 @@ void ft_input_queue_keyboard_event(int scancode, int is_pressed, unsigned int ti
     event->timestamp_ms = timestamp_ms;
     event->sequence = s_next_sequence++;
     ++s_key_queue_count;
+}
+
+/* Touches des boutons pour l'état courant : celles du jeu si elles sont récentes, sinon celles des
+ * menus. */
+static FtInputGamepadKeys current_gamepad_keys(void)
+{
+    FtInputGamepadKeys keys;
+
+    if (s_has_gamepad_keys && SDL_GetTicks() - s_gamepad_keys_time_ms < FT_INPUT_GAMEPAD_KEYS_LIFETIME_MS) {
+        return s_gamepad_keys;
+    }
+    SDL_zero(keys);
+    keys.a = FT_KEY_RETURN;
+    keys.b = FT_KEY_ESCAPE;
+    keys.start = FT_KEY_RETURN;
+    return keys;
+}
+
+/* Vrai si la page des touches attend une touche. */
+static bool is_capturing(void)
+{
+    return s_capture_time_ms != 0 && SDL_GetTicks() - s_capture_time_ms < FT_INPUT_GAMEPAD_KEYS_LIFETIME_MS;
+}
+
+/* Code propre d'un bouton, ou celui de sa touche dans l'état courant : le code propre pendant
+ * la saisie d'une touche, ou s'il fait partie des touches réglées par le joueur. */
+static int resolve_key(int pad_code, int key_code)
+{
+    int index;
+
+    if (is_capturing()) {
+        return pad_code;
+    }
+    if (s_has_gamepad_keys && SDL_GetTicks() - s_gamepad_keys_time_ms < FT_INPUT_GAMEPAD_KEYS_LIFETIME_MS) {
+        for (index = 0; index < s_gamepad_keys.bound_key_count; ++index) {
+            if (s_bound_keys[index] == pad_code) {
+                return pad_code;
+            }
+        }
+    }
+    return key_code;
+}
+
+/* Touche d'une direction : celle donnée par le jeu, sinon la flèche. */
+static int direction_key(int key_code, int arrow)
+{
+    return key_code != 0 ? key_code : arrow;
+}
+
+/* Touche d'un bouton dans l'état courant (0 : aucune). */
+static int key_of_button(int button)
+{
+    FtInputGamepadKeys keys = current_gamepad_keys();
+
+    switch (button) {
+    case SDL_GAMEPAD_BUTTON_SOUTH:
+        return resolve_key(FT_KEY_PAD_A, keys.a);
+    case SDL_GAMEPAD_BUTTON_EAST:
+        return resolve_key(FT_KEY_PAD_B, keys.b);
+    case SDL_GAMEPAD_BUTTON_WEST:
+        return resolve_key(FT_KEY_PAD_X, keys.x);
+    case SDL_GAMEPAD_BUTTON_NORTH:
+        return resolve_key(FT_KEY_PAD_Y, keys.y);
+    case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
+        return resolve_key(FT_KEY_PAD_LB, keys.left_shoulder);
+    case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:
+        return resolve_key(FT_KEY_PAD_RB, keys.right_shoulder);
+    case SDL_GAMEPAD_BUTTON_START:
+        return is_capturing() ? 0 : keys.start;
+    case SDL_GAMEPAD_BUTTON_BACK:
+        return is_capturing() ? 0 : keys.select;
+    case SDL_GAMEPAD_BUTTON_DPAD_UP:
+        return resolve_key(FT_KEY_PAD_UP, direction_key(keys.up, FT_KEY_UP));
+    case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
+        return resolve_key(FT_KEY_PAD_DOWN, direction_key(keys.down, FT_KEY_DOWN));
+    case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
+        return resolve_key(FT_KEY_PAD_LEFT, direction_key(keys.left, FT_KEY_LEFT));
+    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
+        return resolve_key(FT_KEY_PAD_RIGHT, direction_key(keys.right, FT_KEY_RIGHT));
+    default:
+        return 0;
+    }
+}
+
+/* Enfonce ou relâche une direction ou une gâchette tenue comme une touche. */
+static void set_axis_key(int slot, int is_pressed, int key_code, unsigned int timestamp_ms)
+{
+    if (is_pressed && s_axis_keys[slot] == 0 && key_code != 0) {
+        s_axis_keys[slot] = key_code;
+        queue_key_code(key_code, 1, timestamp_ms);
+    } else if (!is_pressed && s_axis_keys[slot] != 0) {
+        queue_key_code(s_axis_keys[slot], 0, timestamp_ms);
+        s_axis_keys[slot] = 0;
+    }
+}
+
+/* Axe à deux sens (stick) : la direction négative ou positive, avec hystérésis. */
+static void handle_stick_axis(int value, int negative_slot, int negative_key, int positive_slot,
+                              int positive_key, unsigned int timestamp_ms)
+{
+    if (value <= -FT_INPUT_AXIS_PRESS) {
+        set_axis_key(negative_slot, 1, negative_key, timestamp_ms);
+    } else if (value > -FT_INPUT_AXIS_RELEASE) {
+        set_axis_key(negative_slot, 0, 0, timestamp_ms);
+    }
+    if (value >= FT_INPUT_AXIS_PRESS) {
+        set_axis_key(positive_slot, 1, positive_key, timestamp_ms);
+    } else if (value < FT_INPUT_AXIS_RELEASE) {
+        set_axis_key(positive_slot, 0, 0, timestamp_ms);
+    }
+}
+
+/* Gâchette (0 à 32767) : enfoncée au-delà du seuil. */
+static void handle_trigger_axis(int value, int slot, int key_code, unsigned int timestamp_ms)
+{
+    if (value >= FT_INPUT_AXIS_PRESS) {
+        set_axis_key(slot, 1, key_code, timestamp_ms);
+    } else if (value < FT_INPUT_AXIS_RELEASE) {
+        set_axis_key(slot, 0, 0, timestamp_ms);
+    }
+}
+
+/**
+ * @brief Traite un événement de manette de SDL (usage interne de ft_window) : branchement, bouton
+ *        ou axe, changé en touches du jeu.
+ * @param event Événement de SDL.
+ * @note Les manettes ne donnent pas de touches avec le réglage « manette_clavier = 0 ».
+ */
+void ft_input_handle_gamepad_event(const SDL_Event *event)
+{
+    unsigned int timestamp_ms = (unsigned int)(event->common.timestamp / SDL_NS_PER_MS);
+    FtInputGamepadKeys keys;
+    int index;
+
+    if (SDL_strcmp(ft_settings_get("manette_clavier", "1"), "0") == 0) {
+        return;
+    }
+    switch (event->type) {
+    case SDL_EVENT_GAMEPAD_ADDED:
+        for (index = 0; index < FT_INPUT_GAMEPAD_MAX; ++index) {
+            if (s_gamepads[index] != NULL && SDL_GetGamepadID(s_gamepads[index]) == event->gdevice.which) {
+                return;
+            }
+        }
+        for (index = 0; index < FT_INPUT_GAMEPAD_MAX; ++index) {
+            if (s_gamepads[index] == NULL) {
+                s_gamepads[index] = SDL_OpenGamepad(event->gdevice.which);
+                return;
+            }
+        }
+        return;
+    case SDL_EVENT_GAMEPAD_REMOVED:
+        for (index = 0; index < FT_INPUT_GAMEPAD_MAX; ++index) {
+            if (s_gamepads[index] != NULL && SDL_GetGamepadID(s_gamepads[index]) == event->gdevice.which) {
+                SDL_CloseGamepad(s_gamepads[index]);
+                s_gamepads[index] = NULL;
+            }
+        }
+        return;
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+        if (event->gbutton.button < SDL_GAMEPAD_BUTTON_COUNT && s_button_keys[event->gbutton.button] == 0) {
+            s_button_keys[event->gbutton.button] = key_of_button(event->gbutton.button);
+            queue_key_code(s_button_keys[event->gbutton.button], 1, timestamp_ms);
+        }
+        return;
+    case SDL_EVENT_GAMEPAD_BUTTON_UP:
+        if (event->gbutton.button < SDL_GAMEPAD_BUTTON_COUNT) {
+            queue_key_code(s_button_keys[event->gbutton.button], 0, timestamp_ms);
+            s_button_keys[event->gbutton.button] = 0;
+        }
+        return;
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        keys = current_gamepad_keys();
+        switch (event->gaxis.axis) {
+        case SDL_GAMEPAD_AXIS_LEFTX:
+            handle_stick_axis(event->gaxis.value,
+                              FT_INPUT_AXIS_LEFT, resolve_key(FT_KEY_PAD_LEFT, direction_key(keys.left, FT_KEY_LEFT)),
+                              FT_INPUT_AXIS_RIGHT, resolve_key(FT_KEY_PAD_RIGHT, direction_key(keys.right, FT_KEY_RIGHT)),
+                              timestamp_ms);
+            break;
+        case SDL_GAMEPAD_AXIS_LEFTY:
+            handle_stick_axis(event->gaxis.value,
+                              FT_INPUT_AXIS_UP, resolve_key(FT_KEY_PAD_UP, direction_key(keys.up, FT_KEY_UP)),
+                              FT_INPUT_AXIS_DOWN, resolve_key(FT_KEY_PAD_DOWN, direction_key(keys.down, FT_KEY_DOWN)),
+                              timestamp_ms);
+            break;
+        case SDL_GAMEPAD_AXIS_LEFT_TRIGGER:
+            handle_trigger_axis(event->gaxis.value, FT_INPUT_AXIS_LEFT_TRIGGER,
+                                resolve_key(FT_KEY_PAD_LT, keys.left_trigger), timestamp_ms);
+            break;
+        case SDL_GAMEPAD_AXIS_RIGHT_TRIGGER:
+            handle_trigger_axis(event->gaxis.value, FT_INPUT_AXIS_RIGHT_TRIGGER,
+                                resolve_key(FT_KEY_PAD_RT, keys.right_trigger), timestamp_ms);
+            break;
+        default:
+            break;
+        }
+        return;
+    default:
+        return;
+    }
+}
+
+/**
+ * @brief Touches des boutons de la manette pour l'état courant du jeu (course, pause, question).
+ * @param keys Touches voulues.
+ * @note À redonner à chaque image : sans nouvel appel pendant une demi-seconde, les touches des
+ *       menus reviennent (A : Entrée, B : Échap, Start : Entrée).
+ */
+void ft_input_set_gamepad_keys(const FtInputGamepadKeys *keys)
+{
+    int count = keys->bound_keys != NULL ? keys->bound_key_count : 0;
+
+    if (count > (int)sizeof(s_bound_keys)) {
+        count = (int)sizeof(s_bound_keys);
+    }
+    if (count > 0) {
+        SDL_memcpy(s_bound_keys, keys->bound_keys, (size_t)count);
+    }
+    s_gamepad_keys = *keys;
+    s_gamepad_keys.bound_keys = s_bound_keys;
+    s_gamepad_keys.bound_key_count = count;
+    s_gamepad_keys_time_ms = SDL_GetTicks();
+    s_has_gamepad_keys = true;
+}
+
+/**
+ * @brief Page des touches en attente d'une touche : chaque bouton donne son propre code
+ *        (FT_KEY_PAD_*), que le jeu enregistre comme une touche.
+ * @note À redonner à chaque image, comme ft_input_set_gamepad_keys().
+ */
+void ft_input_set_gamepad_capture(void)
+{
+    s_capture_time_ms = SDL_GetTicks();
 }
 
 /**
