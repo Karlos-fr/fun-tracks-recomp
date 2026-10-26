@@ -1,7 +1,9 @@
+/**
+ * @file world_geometry_pipeline.h
+ * @brief Chargement des données SRF du circuit (grille des triangles qui sert à trouver le sol).
+ */
 #ifndef FUNTRACKS_WORLD_GEOMETRY_PIPELINE_H
 #define FUNTRACKS_WORLD_GEOMETRY_PIPELINE_H
-
-/* Load the SRF level data (grid of triangle bounds used to find the ground). */
 
 #include "game/base_types.h"
 #include "platform/engine/memory_resource_management.h"
@@ -21,6 +23,7 @@ extern FtSrfLevel g_world_geometry_collection_state;
  * manque ou est incohérent (l'original ne contrôlait rien).
  */
 int32_t ft_track_load_srf_level_data(const char *file_name, FtSpatialObject *owner_base);
+/** Libère la grille SRF du circuit (fin de course). */
 void ft_track_release_loaded_srf_buffer(void);
 
 #endif /* FUNTRACKS_WORLD_GEOMETRY_PIPELINE_H */

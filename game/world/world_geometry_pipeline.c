@@ -1,7 +1,6 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00412580-0x00412EF8 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/* Load, serialize and collect world geometry.
- * Canonical grouping 00412580..00412CB0; original object boundary unproven.
+/**
+ * @file world_geometry_pipeline.c
+ * @brief Chargement et libération de la grille SRF du circuit (0x00412580-0x00412EF8).
  */
 #include "game/world/world_geometry_pipeline.h"
 #include "game/math/fixed_point.h"

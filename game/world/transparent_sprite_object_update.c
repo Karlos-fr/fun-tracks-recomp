@@ -1,5 +1,8 @@
-/* Existing data storage retained after the routine bodies moved to
- * dynamic_world_simulation. Original object layout is not established. */
+/**
+ * @file transparent_sprite_object_update.c
+ * @brief Échelle de largeur de la vue de course ; les routines sont dans
+ * dynamic_world_simulation.c.
+ */
 #include "game/base_types.h"
 #include "game/world/transparent_sprite_object_update.h"
 

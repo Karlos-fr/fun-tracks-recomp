@@ -166,6 +166,9 @@ void ft_track_find_mesh_edge_center(void);
  */
 void ft_track_find_next_road_node(short entry_index, short side,
     short step);
+/** Prépare la géométrie des segments de piste : centre le maillage de chaque placement sur la
+ *  moyenne de ses faces de route, puis enchaîne les placements, du départ au plus proche
+ *  suivant, pour remplir le cap de chaque sens de segment (embranchements compris). Rend 0. */
 int32_t ft_track_build_track_surface_geometry(void);
 
 /** États de conduite des adversaires (FtTrackOpponentState[g_sim_active_car_count]). */
@@ -179,6 +182,7 @@ extern FtTrackNodeEntry **g_track_segment_node_lists;
 extern unsigned char *g_track_marker_pool;
 /** Pool des pointeurs des listes de nœuds (3 000). */
 extern FtTrackNodeEntry *g_track_node_pointer_pool;
+/** Résultat de la dernière recherche de ft_track_find_next_road_node. */
 extern FtTrackNodeSearch g_track_node_search;
 /** Prochain nœud libre dans g_track_road_node_pool. */
 extern FtTrackRoadNode *g_track_road_node_cursor;
@@ -186,6 +190,7 @@ extern FtTrackRoadNode *g_track_road_node_cursor;
 extern const int32_t *g_track_mesh_faces;
 /** Maillage du placement en cours de balayage. */
 extern FtTrackMeshScan g_track_mesh_scan;
+/** Lignes du fichier .TRI et centre du bord retenu par le dernier balayage. */
 extern FtTrackTriangleScan g_track_triangle_scan;
 /** Taille lue du fichier .TRI : 500 octets par placement, plus 4. */
 extern int32_t g_track_triangle_file_size;
@@ -193,7 +198,9 @@ extern int32_t g_track_triangle_file_size;
 extern int32_t g_track_last_segment_edge_center_x;
 /** Prochain repère libre dans g_track_marker_pool. */
 extern unsigned char *g_track_marker_cursor;
+/** Faces de route retenues pendant le balayage d'un maillage. */
 extern int g_track_retained_triangle_indices[50];
+/** Sommets de bord retenus pendant le balayage d'un maillage. */
 extern int g_track_selected_vertex_indices[50];
 /** Écriture dans g_track_selected_vertex_indices. */
 extern int *g_track_edge_vertex_cursor;

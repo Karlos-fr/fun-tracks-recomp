@@ -68,7 +68,7 @@ int32_t g_track_triangle_file_size;
 /* Origine : 0x005C2E00 g_FtObservedAbsoluteData_005C2E00. */
 int32_t g_track_last_segment_edge_center_x;
 
-/* Name of the level's .TRI file; 256 bytes up to the next datum (0x005C2F10). */
+/** Nom du fichier .TRI du circuit ; 256 octets jusqu'à la donnée suivante (0x005C2F10). */
 /* Origine : 0x005C2E10 g_FtTrackTriangleFileName. */
 char g_track_triangle_file_name[256];
 
@@ -578,8 +578,6 @@ void ft_track_find_next_road_node(short entry_index, short side,
 #define FT_PLACEMENT_BASE ((uint8_t *)g_sim_level_placements)
 #define FT_PLACEMENT_COUNT (*(int32_t *)(void *)FT_PLACEMENT_BASE)
 #define FT_PLACEMENT_LONG(offset,field) (*(int32_t *)(void *)(FT_PLACEMENT_BASE+(offset)+(field)))
-/* Native pointer lvalue views preserve the repeated pointer reads observed in
- * this phase. The x86 address words stay in their existing storage owners. */
 #define FT_MESH_LONG(offset) ((*(int32_t **)&g_level_mesh_data)[offset])
 #define FT_ZERO 0.0
 #define FT_TWO_PI 6.2831853071796
@@ -587,11 +585,8 @@ void ft_track_find_next_road_node(short entry_index, short side,
 #define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)g_race_track_segments)
 #define FT_RELEVANT_COUNT g_track_relevant_section_count
 /* Origine : 0x00416190 BuildTrackSurfaceGeometry. */
-/* Parameters: none. The sole original return leaves EAX zero. */
 int32_t ft_track_build_track_surface_geometry(void)
 {
-    /* Keep the work values and the staged distance sums: their lifetimes
-     * control the measured MSVC 4.2 stack and x87 allocation. */
     double heading, distance, best_distance;
     int32_t dx, dy, dz;
     int32_t branch_cursor;
@@ -605,13 +600,10 @@ int32_t ft_track_build_track_surface_geometry(void)
     int32_t sum_x, sum_z, sum_y;
     int32_t vertex_index, vertex_offset;
     int32_t placement_offset;
-    /* Measured local stack groups, not game object types: keep the two
-     * loop-counter homes adjacent and the traversal controls together. */
+    /* Groupes de variables de travail (pas des types du jeu). */
     struct FtTrackSurfaceLoopCounts { int32_t sample_count, placement_index; } loop_counts;
     struct FtTrackSurfaceTraversal { int32_t relevant_count, branch_byte_origin, loop_limit; } traversal;
-    /* These two real header values share the mesh-processing lifetime.
-     * Keeping them together improves allocation; this is a local work group,
-     * not a recovered game record. Their finished slots also serve the fork. */
+    /* En-tête du maillage en cours ; ses champs resservent ensuite pour l'embranchement. */
     struct FtTrackSurfaceMeshWork { int32_t facet_count, mesh_index; } mesh_work;
     unsigned char visited[1500];
 
@@ -644,8 +636,6 @@ int32_t ft_track_build_track_surface_geometry(void)
                     if (model[0] > vertex_index) {
                         int vertex_remaining;
                         vertex_coordinates = model+2;
-                        /* Keep this vertex countdown separate from the later
-                         * facet counter; MSVC 4.2 assigns different registers. */
                         vertex_remaining = model[0];
                         do {
                             sum_x += vertex_coordinates[0];
@@ -700,13 +690,11 @@ int32_t ft_track_build_track_surface_geometry(void)
                 sum_x = 0;
                 sum_y = 0;
                 sum_z = 0;
-                /* The original reads the facet count after clearing the sums. */
                 mesh_work.facet_count = model[1];
                 loop_counts.sample_count = 0;
                 if (mesh_work.facet_count > 0) {
                     facet = &FT_MESH_LONG(facet_offset+1);
-                    /* The previous vertex counter is free for this facet walk;
-                     * the next vertex traversal initializes it again. */
+                    /* vertex_index sert ici de compteur de faces. */
                     vertex_index = mesh_work.facet_count;
                     do {
                         classification = (uint32_t)facet[-1] >> 16;
@@ -774,8 +762,6 @@ int32_t ft_track_build_track_surface_geometry(void)
                     facet_offset = mesh_work.mesh_index + FT_MESH_LONG(mesh_work.mesh_index)*3 + 2;
                     if (mesh_work.facet_count > 0) {
                         facet = &FT_MESH_LONG(facet_offset+1);
-                        /* This last narrow read retains the measured fallback
-                         * allocation; an ordinary read adds spills with MSVC 4.2. */
                         vertex_index = *(int32_t *)&mesh_work.facet_count;
                         /* All facets contribute three vertex indices here. */
                         loop_counts.sample_count = vertex_index*3;
@@ -796,15 +782,15 @@ int32_t ft_track_build_track_surface_geometry(void)
 
                         } while (--vertex_index);
                     }
-                    /* No zero-divisor guard is present in the original fallback. */
+                    /* Pas de garde contre une division par zéro (comme l'original). */
                     FT_PLACEMENT_LONG(placement_offset,12) = sum_x/loop_counts.sample_count;
                     FT_PLACEMENT_LONG(placement_offset,16) = sum_y/loop_counts.sample_count;
                     FT_PLACEMENT_LONG(placement_offset,20) = sum_z/loop_counts.sample_count;
                 }
-                /* Undo with the newly stored means, rather than the old translation. */
+                /* Recentre les sommets sur les moyennes qui viennent d'être rangées. */
                 mesh_work.mesh_index = FT_PLACEMENT_LONG(placement_offset,4);
                 vertex_index = 0;
-                vertex_offset = 0; /* cleared before the test, as in the original */
+                vertex_offset = 0;
                 if (FT_MESH_LONG(mesh_work.mesh_index) > vertex_index) {
                     do {
                         FT_MESH_LONG(FT_PLACEMENT_LONG(placement_offset,4)+vertex_offset+2) -= FT_PLACEMENT_LONG(placement_offset,12);
@@ -828,7 +814,7 @@ int32_t ft_track_build_track_surface_geometry(void)
         *(int32_t *)((unsigned char *)FT_SURFACE_INDICES+vertex_offset) = 10000; /* Byte cursor; no quotient. */
         vertex_offset += 12;
     } while (vertex_offset < 18000);
-    /* Both searches start from zero, cleared together in the original. */
+    /* Cherche le placement de départ (genre 0) et le premier placement de genre 1. */
     start_placement = 0;
     current = 0;
     while (FT_PLACEMENT_LONG(start_placement*20,8) != 0)
@@ -868,7 +854,7 @@ int32_t ft_track_build_track_surface_geometry(void)
                             dy = FT_PLACEMENT_LONG(current*20,16)-scan_record[2];
                             dy += dy;
                             dz = FT_PLACEMENT_LONG(current*20,20)-scan_record[3];
-                            /* Complete X/Y before Z, as in the original x87 sum. */
+                            /* x et y d'abord, puis z, dans l'ordre de l'original. */
                             distance = (double)dx*dx + (double)dy*dy;
                             distance = sqrt(distance + (double)dz*dz);
                             if (distance < best_distance) {
@@ -899,8 +885,7 @@ int32_t ft_track_build_track_surface_geometry(void)
             ++direction_count;
             current = nearest;
             if (FT_PLACEMENT_LONG(current*20,8) == 3) {
-                /* Reuse finished mesh locals for the branch origin and saved
-                 * direction count, matching the measured MSVC 4.2 slot sharing. */
+                /* Embranchement : mesh_work garde le placement et le nombre de directions. */
                 mesh_work.facet_count = current;
                 traversal.branch_byte_origin = direction_count*24;
                 mesh_work.mesh_index = direction_count;
@@ -954,8 +939,7 @@ int32_t ft_track_build_track_surface_geometry(void)
                     ++loop_counts.placement_index;
                 } while (1);
                 current = mesh_work.facet_count;
-                /* Preserve the forward end count while the reverse pass reuses
-                 * mesh_work.facet_count as its byte cursor. The previous cursor is finished. */
+                /* Passe en sens inverse depuis l'origine de l'embranchement. */
                 branch_cursor = direction_count;
                 mesh_work.facet_count = traversal.branch_byte_origin;
                 direction_count = mesh_work.mesh_index;

@@ -1,3 +1,7 @@
+/**
+ * @file world.h
+ * @brief Maillage d'un objet du monde, tel que le lisent les routines spatiales et de rendu.
+ */
 #ifndef FUNTRACKS_WORLD_H
 #define FUNTRACKS_WORLD_H
 

@@ -84,7 +84,6 @@ set(FT_LEGACY_GAME_SOURCES
     game/simulation/update_plot_object.c
     game/simulation/update_super_plot_object.c
     game/simulation/update_flying_parts_object.c
-    game/world/deferred_dynamic_world_object_update.c
     game/simulation/update_lightning_object.c
     game/simulation/quantized_curve.c
     game/simulation/update_dynamic_world_object_type7.c

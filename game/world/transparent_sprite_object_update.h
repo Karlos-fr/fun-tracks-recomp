@@ -1,6 +1,6 @@
 /**
  * @file transparent_sprite_object_update.h
- * @brief Données globales définies par transparent_sprite_object_update.c.
+ * @brief Échelle de largeur de la vue de course.
  */
 #ifndef FT_GAME_WORLD_TRANSPARENT_SPRITE_OBJECT_UPDATE_H
 #define FT_GAME_WORLD_TRANSPARENT_SPRITE_OBJECT_UPDATE_H
