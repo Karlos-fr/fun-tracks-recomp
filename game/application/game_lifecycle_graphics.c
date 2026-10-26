@@ -1290,7 +1290,7 @@ int32_t ft_app_run_game_frame(void)
     int32_t participant_offset;
     int32_t frontend_result, placement_index, offset, index;
     int32_t remaining, now;
-    unsigned char *car_cursor;
+    FtSimCar *car_cursor;
     FtAnimatedObjectTransform *name_object;
     double frame_delta;
     char text[100];
@@ -1378,7 +1378,7 @@ int32_t ft_app_run_game_frame(void)
             if (g_race_network_mode != 2) {
                 if (g_app_pending_multiplayer_event_code != 0)
                     ft_app_process_pending_multiplayer_notification();
-                FT_CAR_DOUBLE(0,0x614) = g_ghost_frame_time;
+                ((FtSimCar *)g_car_state_base)[0].weather_values[1] = g_ghost_frame_time;
                 if (g_race_network_mode == 3) {
                     placement_index = 0;
                     if (g_sim_active_car_count > placement_index) {
@@ -1402,13 +1402,13 @@ int32_t ft_app_run_game_frame(void)
                 index = 0;
                 remaining = g_sim_active_car_count;
                 if (remaining > 0) {
-                    car_cursor = FT_BYTE_PTR(((uint8_t *)g_car_state_base))+0x528;
+                    car_cursor = (FtSimCar *)g_car_state_base;
                     do {
-                        if (*(int32_t *)(void *)car_cursor == 1)
+                        if (car_cursor->has_finished == 1)
                             ++index;
-                        if (*(int32_t *)(void *)(car_cursor+0x431c) == 10 && g_race_timing_state == 0)
+                        if (car_cursor->network_event == 10 && g_race_timing_state == 0)
                             g_race_timing_state = 1;
-                        car_cursor += (int32_t)sizeof(FtSimCar);
+                        ++car_cursor;
                         --remaining;
                     } while (remaining != 0);
                 }
@@ -1427,12 +1427,12 @@ int32_t ft_app_run_game_frame(void)
             g_app_active_race_participant_index = 0;
             if (g_sim_active_car_count > 0) {
                 do {
-                    if (FT_CAR_DOUBLE(g_app_active_race_participant_index,8) > 1800.0)
+                    if (((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].position_y > 1800.0)
                         ft_sim_update_car_mesh_state();
-                    if (FT_CAR_LONG(g_app_active_race_participant_index,0x354) == 0 && FT_CAR_LONG(g_app_active_race_participant_index,0x358) == 0) {
+                    if (((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].is_recovering_fall == 0 && ((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].is_recovering_crash == 0) {
                         ft_sim_update_car_and_wheel_objects(g_app_active_race_participant_index);
                     } else {
-                        FT_CAR_DOUBLE(g_app_active_race_participant_index,0x118) = 0.0;
+                        ((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].speed_kmh = 0.0;
                         if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index != 0) {
                             name_object = &g_race_car_name_objects[g_app_active_race_participant_index];
                             if (name_object->movement_mode == 1 && ft_scene_remove_world_spatial_object(name_object) != 0)
@@ -1462,7 +1462,7 @@ int32_t ft_app_run_game_frame(void)
                     g_app_active_race_participant_index = 0;
                     if (g_sim_active_car_count > 0) {
                         do {
-                            if (FT_CAR_LONG(g_app_active_race_participant_index,0x604) == 0 &&
+                            if (((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].is_qualified == 0 &&
                                 (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 0 ||
                                 (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,4) == 2 && g_app_active_race_participant_index == 0)))
                                 ft_app_update_active_participant_controls();
@@ -1471,7 +1471,7 @@ int32_t ft_app_run_game_frame(void)
                                 if (FT_PARTICIPANT_LONG(g_app_active_race_participant_index,0) == 8)
                                     ft_sim_spawn_active_car_dynamic_effects();
                             }
-                            if (FT_CAR_LONG(g_app_active_race_participant_index,0x350) == 1)
+                            if (((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].is_just_recovered == 1)
                                 ft_sim_update_car_mesh_state();
                             ++g_app_active_race_participant_index;
                         } while (g_sim_active_car_count > g_app_active_race_participant_index);

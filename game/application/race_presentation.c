@@ -1162,13 +1162,13 @@ void ft_app_update_race_results_presentation(void)
 
     car_index = 0;
     if (g_sim_active_car_count > car_index) {
-        unsigned char *car_flag = (unsigned char *)((uint8_t *)g_car_state_base) + 0x528;
+        const FtSimCar *car_flag = (const FtSimCar *)g_car_state_base;
         unsigned char *participant_field = (unsigned char *)g_race_participant_base + 4;
         do {
-            if (*(int32_t *)car_flag == 0 && *(int32_t *)participant_field == 0)
+            if (car_flag->has_finished == 0 && *(int32_t *)participant_field == 0)
                 return;
             participant_field += 0x4c;
-            car_flag += (int32_t)sizeof(FtSimCar);
+            ++car_flag;
             ++car_index;
         } while (g_sim_active_car_count > car_index);
     }
@@ -1191,8 +1191,7 @@ void ft_app_update_race_results_presentation(void)
         row = 0;
         while (g_race_result_row_count > row) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
-                int32_t value = *(int32_t *)((unsigned char *)g_car_state_base +
-                    car_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
+                int32_t value = ((FtSimCar *)g_car_state_base)[car_index].finish_position;
                 if (value - row == 1)
                     break;
             }
@@ -1311,8 +1310,7 @@ void ft_app_update_race_results_presentation(void)
         row = 0;
         while (row < g_race_result_row_count) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
-                int32_t value = *(int32_t *)((unsigned char *)g_car_state_base +
-                    car_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
+                int32_t value = ((FtSimCar *)g_car_state_base)[car_index].finish_position;
                 if (value - row == 1)
                     break;
             }
@@ -1376,8 +1374,7 @@ void ft_app_update_race_results_presentation(void)
         row = 0;
         while (row < g_race_result_row_count) {
             for (car_index = 0; car_index < g_sim_active_car_count; ++car_index) {
-                int32_t value = *(int32_t *)((unsigned char *)g_car_state_base +
-                    car_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
+                int32_t value = ((FtSimCar *)g_car_state_base)[car_index].finish_position;
                 if (value - row == 1)
                     break;
             }
@@ -1401,7 +1398,7 @@ void ft_app_update_race_results_presentation(void)
         qualifies = 0;
         if (g_sim_active_car_count > 0) {
             int32_t repeat = g_sim_active_car_count;
-            int32_t first_rank = *(int32_t *)((unsigned char *)g_car_state_base + 0x3a0);
+            int32_t first_rank = ((FtSimCar *)g_car_state_base)->finish_position;
             do {
                 if (first_rank < 4 ||
                     (*(int32_t *)((unsigned char *)g_car_state_base + 0x4bec) < 4 &&
@@ -1492,7 +1489,7 @@ void ft_app_update_race_results_presentation(void)
         qualifies = 0;
         if (g_sim_active_car_count > 0) {
             int32_t repeat = g_sim_active_car_count;
-            int32_t first_rank = *(int32_t *)((unsigned char *)g_car_state_base + 0x3a0);
+            int32_t first_rank = ((FtSimCar *)g_car_state_base)->finish_position;
             do {
                 if (first_rank < 4 ||
                     (*(int32_t *)((unsigned char *)g_car_state_base + 0x4bec) < 4 &&
@@ -1525,7 +1522,7 @@ void ft_app_update_race_results_presentation(void)
 
             /* L'original range les scores un mot après la base de la table. */
             for (score_index = 0; score_index < g_sim_active_car_count; ++score_index) {
-                int rank = *(int32_t *)((unsigned char *)g_car_state_base + score_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
+                int rank = ((FtSimCar *)g_car_state_base)[score_index].finish_position;
                 g_race_result_order[score_index] = score_index;
                 g_race_result_scores[score_index] =
                     g_race_points_by_place[rank - 1] + g_race_track_scores[score_index];
@@ -1580,8 +1577,7 @@ void ft_app_update_race_results_presentation(void)
 
         /* Build local score/order arrays. */
         for (score_index = 0; score_index < g_sim_active_car_count; ++score_index) {
-            int32_t rank = *(int32_t *)((unsigned char *)g_car_state_base +
-                score_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
+            int32_t rank = ((FtSimCar *)g_car_state_base)[score_index].finish_position;
             local.scores[score_index] =
                 g_race_points_by_place[rank - 1] + g_race_track_scores[score_index];
             local.car_map[score_index] = score_index;
@@ -1627,8 +1623,7 @@ void ft_app_update_race_results_presentation(void)
             /* A failed search leaves selected_car == g_sim_active_car_count. */
             if (g_race_game_mode != 3) {
                 for (selected_car = 0; selected_car < g_sim_active_car_count; ++selected_car) {
-                    int32_t order = *(int32_t *)((unsigned char *)g_car_state_base +
-                        selected_car * (int32_t)sizeof(FtSimCar) + 0x3a0);
+                    int32_t order = ((FtSimCar *)g_car_state_base)[selected_car].finish_position;
                     if (order - row == 1)
                         break;
                 }
@@ -1659,15 +1654,14 @@ void ft_app_update_race_results_presentation(void)
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 113, y);
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                     sprintf(local.message, "%s",
-                        ft_app_format_race_time(*(double *)((unsigned char *)
-                            ((uint8_t *)g_car_state_base) + selected_car * (int32_t)sizeof(FtSimCar) + 0x3a4)));
+                        ft_app_format_race_time(((FtSimCar *)g_car_state_base)[selected_car].race_time_s));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
                 } else {
                     /* Comparaison avec le fantôme : la ligne elle-même décide de l'ordre (0 ou 1). */
                     row = 0;
                     if ((double)(g_race_ghost_time_cs) * 0.01 <=
-                        *(double *)((unsigned char *)g_car_state_base + 0x3a4))
+                        ((FtSimCar *)g_car_state_base)->race_time_s)
                         row = 1;
 
                     local.position_x = 0x100;
@@ -1684,8 +1678,7 @@ void ft_app_update_race_results_presentation(void)
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 113, y);
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                     sprintf(local.message, "%s",
-                        ft_app_format_race_time(*(double *)((unsigned char *)
-                            ((uint8_t *)g_car_state_base) + 0x3a4)));
+                        ft_app_format_race_time(((FtSimCar *)g_car_state_base)->race_time_s));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
@@ -1731,8 +1724,7 @@ void ft_app_update_race_results_presentation(void)
                 y = row * 60 + 52;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 147, y);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
-                rank = *(int32_t *)((unsigned char *)g_car_state_base +
-                    selected_car * (int32_t)sizeof(FtSimCar) + 0x3a0);
+                rank = ((FtSimCar *)g_car_state_base)[selected_car].finish_position;
                 sprintf(local.message, "%d", g_race_points_by_place[rank - 1]);
                 FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                 ft_render_lft_text(local.message, g_app_system_font_handles[1], 207, y);
@@ -1767,8 +1759,7 @@ void ft_app_update_race_results_presentation(void)
             }
             } else {
                 for (selected_car = 0; selected_car < g_sim_active_car_count; ++selected_car) {
-                    int32_t order = *(int32_t *)((unsigned char *)g_car_state_base +
-                        selected_car * (int32_t)sizeof(FtSimCar) + 0x3a0);
+                    int32_t order = ((FtSimCar *)g_car_state_base)[selected_car].finish_position;
                     if (order + row == 6)
                         break;
                 }
@@ -1812,14 +1803,14 @@ void ft_app_update_race_results_presentation(void)
     i = 0; /* car byte offset, held in a in the original */
     while (local.scores[0] < g_sim_active_car_count) {
         int32_t record_car = local.scores[0];
-        if (*(int32_t *)((unsigned char *)g_car_state_base + i + 0x528) == 1 &&
+        if (((FtSimCar *)((unsigned char *)g_car_state_base + i))->has_finished == 1 &&
             0 == g_race_is_best_time_recorded[record_car] &&
             *(int32_t *)((unsigned char *)g_race_participant_base + 4) == 0 &&
             (record_car == 0 || (record_car == 1 && g_race_is_two_players == 1))) {
             char *record_name = ((char *)&g_settings_race.participant_names[0][0]) + record_car * 15;
             g_race_is_best_time_recorded[record_car] = 1;
             FT_RESULTS_INSERT_RECORD_DIRECT(
-                *(double *)((unsigned char *)g_car_state_base + i + 0x3a4),
+                ((FtSimCar *)((unsigned char *)g_car_state_base + i))->race_time_s,
                 &g_settings_race.track_records[g_app_selected_track_index].race, record_name);
             FT_RESULTS_INSERT_RECORD_DIRECT(
                 *(double *)((unsigned char *)g_car_state_base + i + 0x3bc),
@@ -1873,7 +1864,7 @@ void ft_app_update_race_results_presentation(void)
         int32_t top_three;
 
         top_three = 0;
-        if (*(int32_t *)((unsigned char *)g_car_state_base + 0x3a0) < 4)
+        if (((FtSimCar *)g_car_state_base)->finish_position < 4)
             top_three = 1;
         if (top_three == 0) {
             if (0 >= g_race_championship_retries_left &&
@@ -2014,7 +2005,7 @@ void ft_app_update_race_results_presentation(void)
                 (*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 68,
                 (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.4 - 5.0));
 
-            i = g_race_points_by_place[*(int32_t *)((unsigned char *)g_car_state_base + 0x3a0) - 1] +
+            i = g_race_points_by_place[((FtSimCar *)g_car_state_base)->finish_position - 1] +
                 g_race_track_scores[0];
             if (g_race_result_order[0] == 0)
                 sprintf(local.message, FT_RESULTS_LOCALIZED245(g_app_championship_completed_text_by_language[0][3]), i);
@@ -2126,8 +2117,7 @@ void ft_app_update_race_results_presentation(void)
         car_index = 0;
         while (car_index < g_sim_active_car_count) {
             int32_t rank;
-            rank = *(int32_t *)((unsigned char *)g_car_state_base +
-                car_index * (int32_t)sizeof(FtSimCar) + 0x3a0);
+            rank = ((FtSimCar *)g_car_state_base)[car_index].finish_position;
             g_race_result_order[car_index] = car_index;
             g_race_result_scores[car_index] =
                 g_race_points_by_place[rank - 1] + g_race_track_scores[car_index];
@@ -2171,8 +2161,8 @@ void ft_app_update_race_results_presentation(void)
         {
             int32_t rank0;
             int32_t rank1;
-            rank0 = *(int32_t *)((unsigned char *)g_car_state_base + 0x3a0);
-            rank1 = *(int32_t *)((unsigned char *)g_car_state_base + (int32_t)sizeof(FtSimCar) + 0x3a0);
+            rank0 = ((FtSimCar *)g_car_state_base)[0].finish_position;
+            rank1 = ((FtSimCar *)g_car_state_base)[1].finish_position;
             if (g_race_points_by_place[rank0 - 1] + g_race_track_scores[0] >=
                 g_race_points_by_place[rank1 - 1] + g_race_track_scores[1]) {
                 car_index = 0;
@@ -2226,8 +2216,7 @@ void ft_app_update_race_results_presentation(void)
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
 
             sprintf(local.message, g_app_points_format_by_language,
-                g_race_points_by_place[*(int32_t *)((unsigned char *)g_car_state_base +
-                    display_car * (int32_t)sizeof(FtSimCar) + 0x3a0) - 1] + g_race_track_scores[display_car]);
+                g_race_points_by_place[((FtSimCar *)g_car_state_base)[display_car].finish_position - 1] + g_race_track_scores[display_car]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
             ft_gfx_append_region_node(175, 0, text_width, y_anchor - 23, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
@@ -2277,8 +2266,7 @@ void ft_app_update_race_results_presentation(void)
             FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
 
             sprintf(local.message, g_app_points_format_by_language,
-                g_race_track_scores[display_car] + g_race_points_by_place[*(int32_t *)((unsigned char *)g_car_state_base +
-                    display_car * (int32_t)sizeof(FtSimCar) + 0x3a0) - 1]);
+                g_race_track_scores[display_car] + g_race_points_by_place[((FtSimCar *)g_car_state_base)[display_car].finish_position - 1]);
             text_width = ft_render_measure_lft_text_width(local.message, g_app_system_font_handles[1]);
             ft_gfx_append_region_node(175, 0, text_width, local.center_y + *(int32_t *)&local.swap_name[4] + 7, 0);
             ft_gfx_render_region_node_chain_to_buffer(g_race_large_work_buffer, 0x140);
@@ -2327,8 +2315,7 @@ void ft_app_update_race_results_presentation(void)
             /* Locate the car whose race-order field is row+1. */
             local.car_map[0] = 0;
             while (local.car_map[0] < g_sim_active_car_count) {
-                if (*(int32_t *)((unsigned char *)g_car_state_base +
-                        local.car_map[0] * (int32_t)sizeof(FtSimCar) + 0x3a0) - car_index == 1)
+                if (((FtSimCar *)g_car_state_base)[local.car_map[0]].finish_position - car_index == 1)
                     break;
                 ++local.car_map[0];
             }
