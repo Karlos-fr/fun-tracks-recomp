@@ -12,7 +12,9 @@
 extern "C" {
 #endif
 
+/** Géométries des traces de pneus, 700 × 196 octets. */
 extern uint8_t g_sim_skid_mark_geometry[];
+/** Prochain emplacement de l'anneau des traces de pneus (0 à 699). */
 extern int32_t g_sim_skid_mark_next_index;
 /** Objets spatiaux des traces de pneus. */
 extern FtAnimatedObjectTransform *g_sim_skid_mark_spatial_slots;

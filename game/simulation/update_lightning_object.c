@@ -1,6 +1,8 @@
-/* ft_sim_update_lightning_object (0x00430300). Original file: pool
- * 0x0047A210-0x0047A277; ft_sim_update_dynamic_world_object_type7 repeats 1024
- * (0x0047A218 here, 0x0047A278 there).
+/**
+ * @file update_lightning_object.c
+ * @brief Éclairs (0x00430300).
+ *
+ * Fichier d'origine : réserve 0x0047A210-0x0047A277 ; ft_sim_update_dynamic_world_object_type7 répète 1024.
  */
 #include "game/simulation/update_lightning_object.h"
 #include "game/data/global_data_links.h"
@@ -95,7 +97,7 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
             ft_sim_insert_dynamic_world_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);
             --fixed_count;
         } while (fixed_count != 0);
-        /* The original initial-step branch skips this flag write on later steps. */
+        /* Hors premier pas, l'original saute l'écriture de ce drapeau. */
         g_race_is_lightning_flash = 1;
     }
 
@@ -155,8 +157,6 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
     }
 
     ++current_step;
-    /* Reuse the finished slot argument for the captured limit: this keeps
-     * the original CMP operand order under MSVC 4.2. */
     index = *(int32_t *)&step_limit;
     if (current_step >= index) {
         ft_scene_remove_world_spatial_object(owner);

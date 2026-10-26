@@ -1,11 +1,9 @@
-/*
- * ft_sim_update_car_camera (0x0043CA20): an original source file of its own.
- * Boundary with the previous file (update_car_mesh_state): 6.2831853071796 at 0x0047A710
- * and 0x0047A550; 1.5707963267949 at 0x0047A748 and 0x0047A540.
- * Boundary with the next file (update_car_and_wheel_objects): -0.5 at 0x0047A6E0 and
- * 0x0047A7C0.
- * Routines of other units come before it.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_car_physics_state.c
+ * @brief Caméra de la voiture active (0x0043CA20).
+ *
+ * Fichier d'origine à part. Limites : 6,2831853071796 et 1,5707963267949 répétés avec
+ * update_car_mesh_state (avant) ; -0,5 avec update_car_and_wheel_objects (après).
  */
 #include "game/simulation/update_car_physics_state.h"
 #include <math.h>
@@ -21,12 +19,6 @@
 
 
 /* Origine : 0x0043CA20 UpdateCarPhysicsState. */
-/*
- * Updates the active car camera state from the active car state.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_sim_update_car_camera(void)
 {
     /* MSVC reuses one stack slot for angle, vertical contribution and limit. */
@@ -151,7 +143,7 @@ projection_done:
 
     car = FT_SIM_ACTIVE_CAR;
     state = car->track_segment;
-    /* The ASM tests == 3 and jumps away: the two direction cases come first. */
+    /* L'original teste d'abord 3 et saute : les deux cas de sens viennent avant. */
     if (car->track_segment_kind != 3) {
         if (state >= 0) {
             table_record = state;

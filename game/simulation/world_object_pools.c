@@ -1,4 +1,10 @@
-/* World object pools, weather and cameras (0x0041CD60-0x0041D17F). Original file proven by its constant pool 0x00479880-0x0047988F: 0.0 and 0.0f, second copies after those of ft_sim_create_world_objects (0x00479850, 0x00479870). */
+/**
+ * @file world_object_pools.c
+ * @brief Réserves des objets du monde, météo et caméras (0x0041CD60-0x0041D17F).
+ *
+ * Fichier d'origine établi par sa réserve 0x00479880-0x0047988F : 0,0 et 0,0f, secondes copies
+ * après celles de ft_sim_create_world_objects.
+ */
 #include "game/simulation/world_object_pools.h"
 #include "game/data/global_data_links.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -21,10 +27,6 @@
     (&g_dynamic_world_objects[200])
 
 /* Origine : 0x0041CD60 InitializeDynamicWorldObjectPool. */
-/* Initialize the slot pool, allocate its owners and create each spatial object.
- * Parameters: none.
- * Returns: nothing; allocation/creation failures invoke the original handlers.
- */
 void ft_sim_initialize_dynamic_world_object_pool(void)
 {
     FtDynamicWorldObject *object;
@@ -124,7 +126,6 @@ void ft_sim_initialize_world_weather_and_cameras(void)
     uint8_t *bounds;
     int32_t remaining;
     int32_t owner_index;
-    /* This position preserves the original loop CMP operands in the merged CU. */
     int32_t bounds_camera_index;
     int32_t camera_index;
     int32_t zero;

@@ -1,9 +1,9 @@
-/* ft_sim_update_weather_system, animated objects and quantized curve
- * (0x00435350-0x0043590A). Original file: pool 0x0047A4D8-0x0047A53F, no value
- * repeated between ft_sim_update_weather_system and ft_sim_evaluate_quantized_curve; the file
- * ends before car_simulation_runtime (0x00435910). Its constant pool is
- * emitted by this source alone; the routines without constants after it stay
- * with it (no evidence either way).
+/**
+ * @file update_weather_system.c
+ * @brief Météo, objets animés et courbe en escalier (0x00435350-0x0043590A).
+ *
+ * Fichier d'origine : réserve 0x0047A4D8-0x0047A53F ; il finit avant car_simulation_runtime
+ * (0x00435910).
  */
 #include "game/simulation/update_weather_system.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -64,8 +64,6 @@ check_two_player_weather_gate:
     if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[0].has_finished != 1) goto increment_frame_counters;
     if (FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS[1].has_finished != 1) goto increment_frame_counters;
 weather_gate_open:
-    /* Reuse the finished angle temporary: MSVC 4.2 then keeps the
-     * original value-first FPU comparison without another stack slot. */
     wrapped_value = FT_WEATHER_SYSTEM_UPDATE_DISTANCE_GATE_VALUE;
     if (wrapped_value < 120.0) goto increment_frame_counters;
     if (FT_WEATHER_SYSTEM_UPDATE_SIMULATION_THRESHOLD_REACHED != 0) goto increment_frame_counters;
@@ -144,7 +142,7 @@ void ft_sim_build_cyclic_animation_translation_deltas(void)
                     frame += 6;
                     ++frame_index;
                     next_frame += 6;
-                    /* The original reloads the count after each frame write. */
+                    /* L'original relit le nombre après chaque écriture d'image. */
                 } while (sequence[0] - 1 > frame_index);
             }
             frame = frames + frame_index * 6;

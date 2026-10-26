@@ -1,6 +1,8 @@
-/* ft_sim_update_plot_object (0x0042E860). Original file: its only constant 1/1024
- * (0x0047A0F0) is repeated by the routines before and after it (0x0047A0E8,
- * 0x0047A0F8).
+/**
+ * @file update_plot_object.c
+ * @brief Objets maillés en virgule fixe (0x0042E860).
+ *
+ * Fichier d'origine : sa seule constante, 1/1024 (0x0047A0F0), se répète dans les fichiers voisins.
  */
 #include "game/simulation/update_plot_object.h"
 #include "game/simulation/dynamic_world_object_pool.h"
@@ -19,7 +21,6 @@ void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index)
     double scaled_x;
     double scaled_z;
 
-    /* Preserve the original angle-before-angular-velocity reads. */
     angle = state->angle_24;
     angular_velocity = state->angular_velocity_28;
     shape_variant = state->shape_variant_2c;

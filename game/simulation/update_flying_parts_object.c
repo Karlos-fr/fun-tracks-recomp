@@ -1,6 +1,8 @@
-/* ft_sim_update_flying_parts_object (0x0042FC80). Original file: pool
- * 0x0047A1C0-0x0047A20F; ft_sim_update_lightning_object repeats 4 (0x0047A1D8 here,
- * 0x0047A210 there).
+/**
+ * @file update_flying_parts_object.c
+ * @brief Débris projetés (0x0042FC80).
+ *
+ * Fichier d'origine : réserve 0x0047A1C0-0x0047A20F ; ft_sim_update_lightning_object répète 4.
  */
 #include "game/simulation/update_flying_parts_object.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -133,7 +135,7 @@ void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t obj
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT FLYING PARTS\n");
         }
     }
-    /* Publish the old position above; integrate the next state only now. */
+    /* Publie l'ancienne position plus haut ; l'état suivant n'est calculé qu'ici. */
     x+=vx; y+=vy; z+=vz;
     vx=(int32_t)((double)vx*damping*0.0009765625);
     vy+=accel;

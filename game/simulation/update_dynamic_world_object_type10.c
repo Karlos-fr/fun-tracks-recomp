@@ -1,8 +1,8 @@
-/* ft_sim_update_dynamic_world_object_type10 (0x00432040-0x00432F1F). Original file: pool
- * 0x0047A2C0-0x0047A337; ft_sim_spawn_weather_dynamic_objects repeats 1024 (0x0047A2F8
- * here, 0x0047A350 there). Its constant pool is emitted by this source alone;
- * the routines without constants after it stay with it (no evidence either
- * way).
+/**
+ * @file update_dynamic_world_object_type10.c
+ * @brief Objets dynamiques du genre 10 (0x00432040-0x00432F1F).
+ *
+ * Fichier d'origine : réserve 0x0047A2C0-0x0047A337 ; ft_sim_spawn_weather_dynamic_objects répète 1024.
  */
 #include "game/simulation/update_dynamic_world_object_type10.h"
 #include "game/application/process_main_menu_input_and_state.h"
@@ -85,7 +85,6 @@ void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *objec
     if (mode <= 30) {
         steps = 30 - mode;
         if (steps > 10) steps = 10;
-        /* The scratch double is reused for heading/elapsed later in the ASM. */
         motion_step = (double)steps;
         ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->recovery_start_x =
             motion_step + ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->recovery_start_x;

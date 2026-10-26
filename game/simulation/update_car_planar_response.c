@@ -1,12 +1,10 @@
-/*
- * ft_sim_update_car_vertical_transition, ft_sim_integrate_car_planar_position, ft_sim_update_car_planar_response: one
- * original source file (0x00423EA0, 0x00423F00, 0x00423F70).
- * Boundary with the next file (emit_car_impact_sound_and_particles): 0.5 at 0x00479BB8
- * and 0x00479C00; 3.0 at 0x00479BD8 and 0x00479C28.
- * No duplicated constant between ft_sim_update_car_vertical_transition (5.0),
- * ft_sim_integrate_car_planar_position (1/72) and ft_sim_update_car_planar_response: no proven
- * boundary, kept together; the three pools follow each other (0x00479BA8-0x00479C00).
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_car_planar_response.c
+ * @brief Transition verticale, position dans le plan et réponse d'une voiture à son point
+ * de référence (0x00423EA0, 0x00423F00, 0x00423F70), un seul fichier d'origine.
+ *
+ * Limite : 0,5 et 3,0 répétés avec emit_car_impact_sound_and_particles (après) ; les trois réserves
+ * se suivent (0x00479BA8-0x00479C00).
  */
 #include "game/simulation/update_car_planar_response.h"
 #include <math.h>
@@ -23,11 +21,6 @@
  */
 
 /* Origine : 0x00423EA0 UpdateCarVerticalTransition. */
-/*
- * Release state_270 when the car crosses its vertical transition margin.
- * Parameters: car_index selects a 18508-byte car record.
- * Returns: nothing.
- */
 void ft_sim_update_car_vertical_transition(int32_t car_index)
 {
     int32_t car_offset;
@@ -44,11 +37,6 @@ void ft_sim_update_car_vertical_transition(int32_t car_index)
 }
 
 /* Origine : 0x00423F00 IntegrateCarPlanarPosition. */
-/*
- * Integrate the two planar coordinates while state_4848 is zero.
- * Parameters: car_index selects the 18508-byte state and 464-byte motion records.
- * Returns: nothing.
- */
 void __cdecl ft_sim_integrate_car_planar_position(int32_t car_index)
 {
     if (((FtSimCar *)g_car_state_base)[car_index].is_network_driven == 0) {
@@ -62,14 +50,6 @@ void __cdecl ft_sim_integrate_car_planar_position(int32_t car_index)
 }
 
 /* Origine : 0x00423F70 UpdateCarPlanarResponse. */
-/*
- * Bound the difference from a car's reference point, rotate it into two
- * response components, and update projected values for type 7 participants.
- *
- * Parameters:
- *   car_index: zero-based index in the car and participant arrays.
- * Returns: nothing.
- */
 void __cdecl ft_sim_update_car_planar_response(int car_index)
 {
     /* Local order and store placement preserve the measured MSVC 4.2 allocation. */
@@ -102,7 +82,6 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
     sine_term = sin(heading) * difference_18;
     response_delta = sine_term + cos(heading) * difference_28;
     car->body_roll_tilt_deg = response_delta * -3.0 + car->body_roll_tilt_deg;
-    /* This exact period literal keeps MSVC's second angle on the x87 stack. */
     next_heading = 6.2831853071796;
 
     heading = next_heading - FT_CAR_STATE_MOTION_CAR->heading_rad;
@@ -132,8 +111,6 @@ void __cdecl ft_sim_update_car_planar_response(int car_index)
     }
 
     if (7 == FT_CAR_STATE_MOTION_PARTICIPANTS[car_index].vehicle_model) {
-        /* A distinct projection pointer keeps the index in EDX and the car
-         * offset in ECX, as in the original. */
         int32_t output_offset = car_index * 200;
         FtSimCar *projection_car = FT_CAR_STATE_MOTION_CAR;
 

@@ -1,8 +1,8 @@
-/* ft_sim_update_dynamic_world_object_type7 (0x004307B0-0x0043203E). Original file: pool
- * 0x0047A270-0x0047A2BF; ft_sim_update_dynamic_world_object_type10 repeats 359
- * (0x0047A280 here, 0x0047A2F0 there). Its constant pool is emitted by this
- * source alone; the routines without constants after it stay with it (no
- * evidence either way).
+/**
+ * @file update_dynamic_world_object_type7.c
+ * @brief Objets dynamiques du genre 7 (0x004307B0-0x0043203E).
+ *
+ * Fichier d'origine : réserve 0x0047A270-0x0047A2BF ; ft_sim_update_dynamic_world_object_type10 répète 359.
  */
 #include "game/simulation/update_dynamic_world_object_type7.h"
 #include "game/data/global_data_links.h"
@@ -450,7 +450,7 @@ void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
         direction = ((FtSimCar *)(void *)car)->track_segment;
         magnitude = direction < 0 ? -direction : direction;
-        /* The track base is reloaded in every arm in the original. */
+        /* L'original relit la base de la piste dans chaque branche. */
         if (magnitude + 2 < g_sim_track_segment_count) {
             if (direction >= 0) {
                 heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_D4307(((unsigned char *)(uintptr_t)g_race_track_segments) + direction * 24, 0x34) - 1.5707963267949;
@@ -603,8 +603,6 @@ void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
     int32_t object_index)
 {
-    /* This local and independent calculation order improves the measured
-     * MSVC 4.2 allocation; keep the arithmetic and captured reads intact. */
     int32_t vertex_0_x;
     int32_t position_x;
     int32_t vertex_1_y;
@@ -624,8 +622,6 @@ void ft_sim_update_dynamic_world_object_spatial_state(
     /* Original stores the cursor, then reloads it for signed /1024. */
     int32_t animation_position;
     int32_t animation_step;
-    /* This declaration order keeps the captured mesh in ECX and the last
-     * vertex Z in EDX through initialization under MSVC 4.2. */
     int32_t mesh_field;
     int lifetime;
 
@@ -687,8 +683,6 @@ void ft_sim_update_dynamic_world_object_spatial_state(
             (const FtWorldMesh *)(g_dynamic_world_object_bounds_storage + bounds_offset), mesh_field, 200, 0, 20, 0);
     }
 
-    /* The native pointer alias restores the original 831-byte body size.
-     * Preserve the repeated base reads; spatial calls can replace this base. */
     (&g_sim_dynamic_world_owner_slots[object_index])->position_x = position_x / 1024;
     (&g_sim_dynamic_world_owner_slots[object_index])->position_y = position_y / 1024;
     (&g_sim_dynamic_world_owner_slots[object_index])->position_z = position_z / 1024;

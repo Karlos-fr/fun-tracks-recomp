@@ -1,7 +1,9 @@
-/* ft_sim_update_world_object_sound_voices (0x0042AA00). Original file: pool
- * 0x00479F30-0x00479F67. Its own 0.0 (0x00479F50, between 1.0 and 0.75) is a
- * second copy of the 0.0 of ft_sim_update_collision_object (0x00479EB8): MSVC 4.2 keeps
- * one copy of a constant per file, so the two routines were separate files.
+/**
+ * @file update_world_object_sound_voices.c
+ * @brief Sons des objets du monde (0x0042AA00).
+ *
+ * Fichier d'origine : réserve 0x00479F30-0x00479F67 ; son 0,0 est une seconde copie de celui de
+ * ft_sim_update_collision_object : les deux routines étaient dans deux fichiers.
  */
 #include "game/simulation/update_world_object_sound_voices.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -76,7 +78,7 @@ void ft_sim_update_world_object_sound_voices(void)
             goto use_observed_car;
         }
 use_track_reference:
-        /* The variant bound applies to both race modes in the original. */
+        /* Dans l'original, la borne de la variante vaut pour les deux modes de course. */
         if (FT_WORLD_OBJECT_SOUND_VOICES_ROUTE_REFERENCE_VARIANT >= 3) {
             goto use_observed_car;
         }
@@ -143,8 +145,6 @@ compute_attenuation:
                 secondary_attenuation = 1.0;
             }
 
-            /* Reuse the gain temporary for a fresh primary snapshot. This
-             * retains FLD primary / FCOMP secondary and the unordered branch. */
             scaled_attenuation = *(double *)&attenuation;
             if (!(scaled_attenuation >= secondary_attenuation)) {
                 attenuation = secondary_attenuation;
@@ -152,7 +152,6 @@ compute_attenuation:
         }
 
         if (voice != 0) {
-            /* Keep the two multiplies separate to retain their original order. */
             scaled_attenuation = attenuation * 0.75;
             voice->volume = (uint32_t)(int32_t)(scaled_attenuation * 65536.0);
             if (object_table_offset < 16 && FT_WORLD_OBJECT_SOUND_VOICES_SELECTED_TRACK_INDEX == 4) {

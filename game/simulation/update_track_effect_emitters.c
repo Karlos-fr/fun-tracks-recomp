@@ -1,8 +1,8 @@
-/* ft_sim_update_track_effect_emitters (0x0042B5D0-0x0042BC70). Original file: pool
- * 0x00479FD8-0x0047A057; ft_sim_process_active_car_effect_set0 repeats 1024 (0x00479FF8
- * here, 0x0047A098 there). Its constant pool is emitted by this source alone;
- * the routines without constants after it stay with it (no evidence either
- * way).
+/**
+ * @file update_track_effect_emitters.c
+ * @brief Émetteurs d'effets de la piste (0x0042B5D0-0x0042BC70).
+ *
+ * Fichier d'origine : réserve 0x00479FD8-0x0047A057 ; ft_sim_process_active_car_effect_set0 répète 1024.
  */
 #include "game/simulation/update_track_effect_emitters.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -16,7 +16,6 @@
 void ft_sim_update_track_effect_emitters(void)
 {
     int32_t entry_offset;
-    /* This local order preserves the original final CMP operand order. */
     int32_t entry_index;
     int32_t object_index;
     int32_t object_offset;
@@ -171,8 +170,8 @@ void ft_sim_update_track_effect_emitters(void)
                         2.0 -
                         1.0) *
                         1024.0);
-                    /* The random term has a zero scale: MSVC 4.2 keeps the
-                     * call, drops its result and still adds 0.0 + 10.0. */
+                    /* Le terme aléatoire a un facteur nul : l'appel reste, son résultat est perdu et 0,0 + 10,0
+                     * est quand même ajouté. */
                     g_sim_dynamic_effect_request.sprite.velocity_y = (int32_t)((double)((double)ft_math_draw_random_unit() *
                         0.0 +
                         10.0) *

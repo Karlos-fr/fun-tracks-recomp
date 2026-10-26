@@ -1,5 +1,8 @@
-/* ft_sim_update_weather_object (0x00434840). Original file: pool 0x0047A448-0x0047A4D7;
- * ft_sim_update_weather_system repeats 120 (0x0047A448 here, 0x0047A518 there).
+/**
+ * @file update_weather_object.c
+ * @brief Objets de météo (0x00434840).
+ *
+ * Fichier d'origine : réserve 0x0047A448-0x0047A4D7 ; ft_sim_update_weather_system répète 120.
  */
 #include "game/simulation/update_weather_object.h"
 #include "game/data/global_data_links.h"

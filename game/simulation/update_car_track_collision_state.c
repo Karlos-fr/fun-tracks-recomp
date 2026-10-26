@@ -1,15 +1,9 @@
-/*
- * ft_sim_update_car_pair_averages, ft_sim_update_car_track_collision_state, ft_sim_find_track_surface_near_car,
- * ft_sim_collect_nearby_track_collision_geometry: one original source file (0x00427D70, 0x00427DC0,
- * 0x00428730, 0x00428B90).
- * Boundary with the previous file (change_car_mesh_for_state): 0.5 at 0x00479E08 and
- * 0x00479DF0.
- * No duplicated constant between ft_sim_update_car_pair_averages (0.5) and ft_sim_find_track_surface_near_car
- * (500.0); ft_sim_update_car_track_collision_state and ft_sim_collect_nearby_track_collision_geometry read no
- * constant: kept together. Their .bss follows the code order and 0x004C5AE0 is shared
- * by ft_sim_find_track_surface_near_car and ft_sim_collect_nearby_track_collision_geometry.
- * Routines of other units follow (0x004290A0...).
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_car_track_collision_state.c
+ * @brief Moyennes des essieux, contact avec la piste, sol sous la voiture et bords
+ * proches (0x00427D70, 0x00427DC0, 0x00428730, 0x00428B90), un seul fichier d'origine.
+ *
+ * Limite : 0,5 répété avec change_car_mesh_for_state (avant).
  */
 #include "game/simulation/update_car_track_collision_state.h"
 #include <math.h>
@@ -20,11 +14,6 @@
 #include "game/simulation/active_car_auxiliary_position.h"
 
 /* Origine : 0x00427D70 UpdateCarPairAverages. */
-/*
- * Store the two pair averages at +0x640 and +0x648 in the car state.
- * Parameters: car_index selects a 18508-byte car record.
- * Returns: nothing.
- */
 void __cdecl ft_sim_update_car_pair_averages(int32_t car_index)
 {
     ((FtSimCar *)g_car_state_base)[car_index].mean_axle_velocity_x =
@@ -37,7 +26,6 @@ void __cdecl ft_sim_update_car_pair_averages(int32_t car_index)
         0.5;
 }
 
-/* Keep checks after the bodies: declaration context affects MSVC 4.2. */
 
 
 
@@ -64,17 +52,9 @@ void __cdecl ft_sim_update_car_pair_averages(int32_t car_index)
 /* Indexing beyond the first record is observed, without proving a larger owner. */
 
 /* Origine : 0x00427DC0 UpdateCarTrackCollisionState. */
-/* Scan regular and special track faces, then return the shared 16-DWORD result.
- * Parameters: x,y,z tested integer coordinates; pointer_slot positive enables
- * car pointer lists at slot*10; height_bias enters the signed candidate metric.
- * Returns: shared result; its first word is -1 when no usable face is found.
- */
 FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y, int32_t z,
                                          int32_t pointer_slot, int32_t height_bias)
 {
-    /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen;
-     * scan and product_a/product_b are unused but their removal shifts the
-     * compiler's hidden numbering for the whole unit. */
     int cb_x;
     int *face;
     int32_t *mesh;
@@ -119,7 +99,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
 
     if (FT_SIM_ACTIVE_CAR->is_on_upper_level) threshold = 900;
     else threshold = 600;
-    /* The record counter is cleared before the count test, as in a for loop. */
+    /* Le compteur est remis à zéro avant le test, comme dans une boucle for. */
     record_index = 0;
     if (FT_SIM_NEARBY_OBJECT_COUNT > 0) {
         do {
@@ -192,7 +172,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
                                         candidate->vertices[2][2] = g_sim_track_probe_triangle_z[2];
                                         candidate->object = record->link_or_self_00;
                                         candidate->track_segment = record->placement_component;
-                                        /* The cursor advances before the last field, then the count. */
+                                        /* Le curseur avance avant le dernier champ, puis le compteur. */
                                         candidate++;
                                         candidate[-1].object_kind = record->object_tag;
                                         candidate_count++;
@@ -298,7 +278,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
                 selected_index = record_index;
             }
         }
-        /* The original indexes the candidate table directly by selection. */
+        /* L'original lit directement la table des candidats à l'indice choisi. */
         ax = g_sim_track_probe_candidates[selected_index].vertices[0][0];
         bx = g_sim_track_probe_candidates[selected_index].vertices[1][0];
         by = g_sim_track_probe_candidates[selected_index].vertices[1][1];
@@ -348,24 +328,12 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
 // SIZE 0x2c
 
 /* Origine : 0x00428730 FindTrackSurfaceNearCar. */
-/*
- * Tests nearby world-object triangles against a position and copies a covering
- * triangle from each matching object into the shared surface-result record.
- *
- * Parameters:
- *   position_x: first coordinate, passed from car field 0x00.
- *   position_y: second coordinate, passed from car field 0x08.
- *   position_z: third coordinate, passed from car field 0x10.
- *   car_index: selects the car and auxiliary state for the spatial query.
- * Returns: address of the shared surface-result record; its first field is -1
- *   when no triangle was found.
- */
 FtSimTrackContact *ft_sim_find_track_surface_near_car(
     int32_t position_x, int32_t position_y, int32_t position_z,
     int32_t car_index)
 {
 
-    /* Local order and 32-bit spellings preserve measured MSVC 4.2 codegen. */    /* Original stack arguments 1..3 are coordinates; argument 4 selects the car. */
+    /* Les arguments 1 à 3 sont les coordonnées ; le 4 choisit la voiture. */
     FtSimCarCamera *auxiliary_cars;
     int32_t distance_limit;
     FtSimCar *cars;
@@ -441,7 +409,7 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
 
     ft_scene_collect_nearby_world_spatial_objects();
     renderer = (FtSimWorldViewState *)g_world_renderer_state;
-    /* The pool pointer is read only once the loop is known to run. */
+    /* La réserve n'est lue qu'une fois la boucle assurée de tourner. */
     nearby_count = &renderer->nearby_count;
     object_index = 0;
     if (object_index < *nearby_count) {
@@ -456,14 +424,13 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
             object_y = object->coord_10;
             mesh = (const FtSurfaceLookupMesh *)object->mesh_04;
             face = (const FtSurfaceLookupFace *)&mesh->vertices[mesh->vertex_count];
-            /* The original moves the coordinate arguments into object space in
-             * place and restores them after every tested object. */
+            /* L'original ramène les coordonnées dans le repère de l'objet sur place et les rétablit après
+             * chaque objet essayé. */
             position_z -= object_z;
             position_y -= object_y;
             position_x -= object_x;
             if ((position_y < 0 ? -position_y : position_y) < 190)
                 near_enough = 1;
-            /* Nested tests keep the original jumps to the restore block. */
             if ((position_x < 0 ? -position_x : position_x) < distance_limit)
             if ((position_z < 0 ? -position_z : position_z) < distance_limit)
             if (near_enough == 1) {
@@ -484,7 +451,7 @@ FtSimTrackContact *ft_sim_find_track_surface_near_car(
                     /* The previous corner trails the current one, starting at 2. */
                     edge_other = 2;
                     for (edge_index = 0; edge_index < 3; edge_other = edge_index, ++edge_index) {
-                        /* The edge crosses the horizontal line through the position. */
+                        /* Le bord croise la ligne horizontale qui passe par la position. */
                         if ((triangle_z[edge_index] <= position_z &&
                              triangle_z[edge_other] > position_z) ||
                             (triangle_z[edge_other] <= position_z &&

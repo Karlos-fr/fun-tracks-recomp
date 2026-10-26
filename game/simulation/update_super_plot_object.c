@@ -1,7 +1,9 @@
-/* ft_sim_update_super_plot_object and ft_sim_update_dynamic_world_object_type3
- * (0x0042EA60-0x0042FC74). Original file: pool 0x0047A0F8-0x0047A1BF, no value
- * repeated between the two; ft_sim_update_flying_parts_object repeats 5 (0x0047A120
- * here, 0x0047A1C0 there).
+/**
+ * @file update_super_plot_object.c
+ * @brief Maillages de quatre faces et objets du genre 3 (0x0042EA60-0x0042FC74).
+ *
+ * Fichier d'origine : réserve 0x0047A0F8-0x0047A1BF, sans valeur répétée entre les deux routines ;
+ * ft_sim_update_flying_parts_object répète 5.
  */
 #include "game/simulation/update_super_plot_object.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -141,9 +143,6 @@ void ft_sim_update_super_plot_object(
 /* Origine : 0x0042ED60 UpdateDynamicWorldObjectType3. */
 void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_record, int32_t object_index)
 {
-    /* Named-array stores preserve the original command scheduling;
-     * the captured pointer is passed to the insertion calls. */
-    /* Keep the measured local and independent capture order under MSVC 4.2. */
     int32_t z_value;
     FtType3WorldObjectPartial *record;
     int32_t lifetime;
@@ -359,8 +358,6 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
     }
     if (mode <= 20) {
-        /* The base is fetched after the random call in the original.
-         * Explicit grouping keeps MSVC 4.2 from multiplying the constant first. */
         curve = ft_math_draw_random_unit();
         FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED((unsigned char *)(uintptr_t)g_sim_car_camera_base + car_index * 200,
             0x38) = (curve * (20 - mode)) * 25.0;
@@ -390,7 +387,7 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
         car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
         direction = ((FtSimCar *)(void *)car)->track_segment;
         magnitude = direction < 0 ? -direction : direction;
-        /* The track base is reloaded in every arm in the original. */
+        /* L'original relit la base de la piste dans chaque branche. */
         if (magnitude + 2 < g_sim_track_segment_count) {
             if (direction >= 0) {
                 heading = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_D42ED(((unsigned char *)(uintptr_t)g_race_track_segments) + direction * 24, 0x34) - 1.5707963267949;

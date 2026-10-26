@@ -1,12 +1,10 @@
-/*
- * ft_sim_update_car_race_state, ft_sim_rebuild_car_mesh: one original source file (0x00424570, 0x004269A0).
- * Boundary with the previous file (emit_car_impact_sound_and_particles): 50.0 at
- * 0x00479C48 and 0x00479C38; 30.0 at 0x00479C58 and 0x00479C08; 0.5 at 0x00479C78 and
- * 0x00479C00.
- * Boundary with the next file (change_car_mesh_for_state): 50.0 at 0x00479C48 and
- * 0x00479D80; 20.0 at 0x00479C70 and 0x00479D88; 0.5 at 0x00479C78 and 0x00479DF0.
- * No duplicated constant between ft_sim_update_car_race_state and ft_sim_rebuild_car_mesh: kept together.
- * Compiler profile: MSVC 4.2 /O2 /G5.
+/**
+ * @file update_car_race_state.c
+ * @brief État de course d'une voiture et reconstruction de son maillage (0x00424570,
+ * 0x004269A0), un seul fichier d'origine.
+ *
+ * Limites : 50,0, 30,0 et 0,5 répétés avec emit_car_impact_sound_and_particles (avant) ; 50,0, 20,0
+ * et 0,5 avec change_car_mesh_for_state (après).
  */
 #include "game/application/timed_messages.h"
 #include "game/simulation/car_collision_spatial_kernel.h"
@@ -498,7 +496,6 @@ void ft_sim_update_car_race_state(int32_t car_index)
             result_word_08 = spatial_result->normal[1];
 
             normal_y_1 = (double)result_word_08;
-            /* fsubrp keeps the edge difference before the world displacement. */
             projection_value = ((double)(spatial_result->vertices[1][2] - result_word_18) -
                 (world_y_9c - (double)result_word_18)) *
                 (double)spatial_result->normal[2];
@@ -1550,8 +1547,6 @@ bloc22_after_random_effect:
 }
 
 /* Origine : 0x004269A0 RebuildCarMesh. */
-/* Copy and scale the selected car mesh, rebuild its spatial object and play
- * its positional sound. Parameter: car_index selects the car. Returns: nothing. */
 void ft_sim_rebuild_car_mesh(int32_t car_index)
 {
     FtCarMeshAssetPartial *source;

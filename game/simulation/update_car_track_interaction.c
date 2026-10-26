@@ -1,9 +1,10 @@
-/* Car/track interaction update, bitmap font text and debug labels: original
- * code 0x004132C0-0x00414B9F. Original source file proven by the compiler
- * constant pool of 0x00413420 (0x00479568-0x0047975F, 63 doubles emitted in
- * this order, 100000.0 included); 100.0 and 0.5 repeat in the next file
- * (0x00479768, 0x00479778). The constant-free routines 0x004132C0,
- * 0x00413310, 0x00414AA0 and 0x00414B20 stay with it (no proof either way).
+/**
+ * @file update_car_track_interaction.c
+ * @brief Interaction voiture-piste, texte en police bitmap et étiquettes de mise au point
+ * (0x004132C0-0x00414B9F).
+ *
+ * Fichier d'origine établi par la réserve de 0x00413420 (0x00479568-0x0047975F, 63 doubles) ; 100,0
+ * et 0,5 se répètent dans le fichier suivant.
  */
 #include <math.h>
 #include "game/data/global_data_links.h"
@@ -48,10 +49,9 @@ FtSimOpponentSpeedLimit g_sim_opponent_speed_limits[FT_SIM_SPEED_LIMIT_TRACK_COU
 #define FT_TUNING_DEFAULTS \
     0.9, 0.8, 0.4, 0.6, 0.75, 0.5, 5.0, 0.6, 0.6
 
-/* One record of nine doubles per vehicle (track loading reads the whole
- * record, race loading sets value 5). The original block holds eleven
- * records (0x00493940-0x00493C57), one more than the ten vehicles; the use
- * of the last one is not known. */
+/* Neuf doubles par voiture (le chargement du circuit lit tout l'enregistrement, celui de la
+ * course règle la valeur 5). Le bloc d'origine (0x00493940-0x00493C57) en a onze, un de plus
+ * que les dix voitures ; l'emploi du dernier n'est pas connu. */
 /* Origine : 0x00493940 g_FtVehicleTuningTable. */
 double g_sim_vehicle_tuning_table[(10 + 1) * 9] = {
     FT_TUNING_DEFAULTS, FT_TUNING_DEFAULTS, FT_TUNING_DEFAULTS,
@@ -63,9 +63,6 @@ double g_sim_vehicle_tuning_table[(10 + 1) * 9] = {
 uint8_t *g_sim_ignition_bitmap_font_data;
 
 /* Origine : 0x004132C0 AverageIndexedTripletValueWithBias. */
-/* Parameters: hit gives the world object and its triangle (kind word, then
- * three vertex indices); the other two ABI arguments are unused. Returns the
- * sum of the three vertex heights divided by -3, plus the object height. */
 int32_t ft_sim_average_indexed_triplet_value_with_bias(
     const FtSpatialHit *hit,
     int32_t unused_1,
@@ -87,12 +84,6 @@ int32_t ft_sim_average_indexed_triplet_value_with_bias(
 }
 
 /* Origine : 0x00413310 DrawBitmapFontTextTo8BitSurface. */
-/* Draw nonzero glyph pixels, adding the palette bias modulo 256.
- * Parameters: x/y are the destination origin, text is NUL-terminated,
- * surface has stride bytes per row, font_data is the packed font atlas,
- * and color_bias is the palette offset. No clipping is performed.
- * Returns: nothing.
- */
 void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     int32_t x,
     int32_t y,
@@ -153,7 +144,7 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
 }
 
 #define FT_PTR(type, address) ((type *)(uintptr_t)(address))
-/* The game's own (slightly off) value of pi, as stored in the constant pool. */
+/* La valeur de pi du jeu (un peu fausse), telle qu'elle est dans ses constantes. */
 #define FT_PI 3.141596
 #define FT_TWO_PI (FT_PI * 2.0)
 #define FT_HALF_PI (FT_PI / 2.0)
@@ -174,14 +165,6 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     g_settings_race.difficulty
 
 /* Origine : 0x00413420 UpdateCarTrackInteraction. */
-/*
- * Updates the per-car track interaction state, road-side direction and active
- * control values used by the car simulation step.
- *
- * Parameters:
- *   car_index: signed car slot index; original reads the low byte.
- * Returns: nothing.
- */
 void ft_sim_update_car_track_interaction(char car_index)
 {
     /* Existing local declarations ordered by whole-unit MSVC 4.2 comparison. */
@@ -346,11 +329,11 @@ direction_selected:
         }
     }
 
-    /* 00413588: the counter is cleared before the track index is read. */
+    /* 00413588 : le compteur est remis à zéro avant de lire l'indice de piste. */
     selected_direction = 0;
     track_selector = g_app_selected_track_index;
     table_index = *(short *)(void *)(((uint8_t *)&g_track_geometry_table_by_track[0]) + track_selector * 2);
-    /* 004135A1: the matching entry is handled inside the search loop. */
+    /* 004135A1 : l'entrée trouvée est traitée dans la boucle de recherche. */
     for (; selected_direction < 4; selected_direction++) {
         if (g_track_interaction_configuration[
                 table_index * 12 + selected_direction * 3 + 8] == direction_index) {
@@ -382,7 +365,7 @@ direction_selected:
         }
     }
 
-    /* The lookup mutates the two owner indices; reload them after every call. */
+    /* La recherche modifie les deux indices du propriétaire : les relire après chaque appel. */
     for (sample_index = 0; sample_index < 6; sample_index++) {
         next_entry = g_track_interaction_configuration[sample_index] + direction_index;
         if (next_entry >= g_sim_track_segment_count) {
@@ -426,7 +409,7 @@ direction_selected:
     } else if (2 == road_detail->split_mode) {
         endpoint_a = FT_PTR(FtTrackRoadNode, detail_row[0]);
         endpoint_b = FT_PTR(FtTrackRoadNode, detail_row[1]);
-        /* 00413796: y0 before x0, so only the x1/y1 tail is shared. */
+        /* 00413796 : y0 avant x0. */
         current_y0 = endpoint_a->edge_a_z;
         current_x0 = endpoint_a->edge_a_x;
         current_x1 = endpoint_b->edge_b_x;
@@ -483,12 +466,10 @@ direction_selected:
         heading_delta -= FT_TWO_PI;
     }
 
-    /* 004139BD: after an accepted crossing, candidate is decremented while
-     * the midpoint still belongs to the previously tested sample. */
+    /* 004139BD : après un croisement accepté, candidate diminue tant que le milieu appartient encore
+     * à l'échantillon essayé avant. */
     car = (FtSimCar *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base)) + car_offset);
-    /* Reload after the work-state store: original 00413987 also reloads the owner. */
-    /* 00413987: the original walks the four current contact slots but never
-     * uses the result; MSVC 4.2 keeps only the empty counted loop. */
+    /* 00413987 : l'original parcourt les quatre contacts en cours sans employer le résultat. */
     next_entry = 0;
     for (sample_index = 0; sample_index < 4; sample_index++) {
         if (car->wheel_surface_codes[sample_index] != 0) {
@@ -569,7 +550,7 @@ crossing_found:
     }
     curve_factor = (weight + 0.8) * curve_factor + 1.0;
 
-    /* 00413C45: the divisor is evaluated before the selected height. */
+    /* 00413C45 : le diviseur est calculé avant la hauteur choisie. */
     environment = FT_PTR(FtTrackSegmentNodes,
         FT_ENVIRONMENT_TABLE[target_entry]);
     if (((FtTrackNodeEntry *)environment)[selected_side] == 0) {
@@ -604,7 +585,7 @@ crossing_found:
     if (control_value < 0.0) {
         control_value = 0.0;
     }
-    /* 00413DAF: control_value / target_value is formed before the field product. */
+    /* 00413DAF : control_value / target_value est calculé avant le produit. */
     control_scale = control_work->top_speed_factor * (control_value / target_value) * 1.5 +
         1.0;
     control_value = (base_control * control_scale + (control_scale - 1.0) *
@@ -613,13 +594,11 @@ crossing_found:
         control_value = 100.0;
     }
 
-    /* 00413E03: eight independent overrides, so the last matching pair wins.
-     * This is an address view of the existing owner, not new table storage. */
+    /* 00413E03 : huit remplacements indépendants ; la dernière paire qui convient l'emporte. */
     table_index = *(short *)(void *)(((uint8_t *)&g_track_geometry_table_by_track[0]) +
         g_app_selected_track_index * 2);
     selected_direction = signed_direction & 0xFFFFFFFE;
     special_value = -1.0;
-    /* The row start stays in each displacement: index the table directly. */
     if (g_sim_opponent_speed_limits[table_index][0].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][0].speed_limit_kmh;
     if (g_sim_opponent_speed_limits[table_index][1].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][1].speed_limit_kmh;
     if (g_sim_opponent_speed_limits[table_index][2].segment_index == selected_direction) special_value = g_sim_opponent_speed_limits[table_index][2].speed_limit_kmh;
@@ -769,8 +748,7 @@ crossing_found:
     }
     control_work->steering_command = output;
 
-    /* 0041467C: the stuck timer advances directly from one combined test.
-     * Reload the work owner at each access, as in the original. */
+    /* 0041467C : le compteur de blocage avance d'un seul test combiné. */
 #define FT_CURRENT_WORK \
     ((FtTrackOpponentState *)(FT_BYTE_PTR(g_track_opponent_states) + work_offset))
     if (fabs(road_delta) > 1.4 ||

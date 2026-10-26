@@ -1,6 +1,8 @@
-/* ft_sim_update_dynamic_object_emitters (0x0042ACB0). Original file: pool
- * 0x00479F68-0x00479FD7; ft_sim_update_track_effect_emitters repeats 1.0 (0x00479FA0
- * here, 0x00479FD8 there).
+/**
+ * @file update_dynamic_object_emitters.c
+ * @brief Émetteurs d'objets dynamiques (0x0042ACB0).
+ *
+ * Fichier d'origine : réserve 0x00479F68-0x00479FD7 ; ft_sim_update_track_effect_emitters répète 1,0.
  */
 #include "game/simulation/update_dynamic_object_emitters.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -12,9 +14,6 @@
 /* Origine : 0x0042ACB0 UpdateDynamicObjectEmitters. */
 void ft_sim_update_dynamic_object_emitters(void)
 {
-    /* Named-array stores preserve the original command scheduling;
-     * the captured pointer is passed to the insertion calls. */
-    /* Group the product to keep both original coefficient reads (no factoring). */
     int32_t position_z;
     int32_t initial_count;
     int32_t object_index;
@@ -51,8 +50,6 @@ void ft_sim_update_dynamic_object_emitters(void)
                 if ((double)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter >
                         (double)ft_math_draw_random_unit() *
                         3.0 + 2.0) {
-                    /* Keep the byte offset across random calls. The unsigned
-                     * address additions retain the original SIB base/index order. */
                     object_index <<= 5;
                     animated_object = (FtEmitterTransform *)(void *)(
                         FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (uint32_t)object_index);
@@ -128,8 +125,6 @@ void ft_sim_update_dynamic_object_emitters(void)
                 if ((double)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter >
                         (double)ft_math_draw_random_unit() *
                         3.0 + 2.0) {
-                    /* Keep the ordinary index here: MSVC then consumes EBX
-                     * for the transform address, preserving the original body. */
                     animated_object = FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_RECORD;
                     /* Convert the captured coordinates before command stores. */
                     position_x = animated_object->x << 10;
