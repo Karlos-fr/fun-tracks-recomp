@@ -1,17 +1,26 @@
 /**
  * @file software_rasterizer_command_list.c
- * @brief Distributeur des listes de commandes du rastériseur, en C (étape 8.2).
+ * @brief Distributeur des listes de commandes du rastériseur, en C (étapes 8.2 et 8.6).
  *
  * Il remplace l'appel direct du distributeur assembleur par 0x004380D0 et 0x0040C5F0 ; harnais exact.
+ *
+ * Vérification (32 bits) : avec la variable d'environnement FT_RASTER_VERIFY (chemin d'un
+ * journal), chaque commande d'un type porté en C est aussi tracée par le noyau assembleur
+ * d'origine ; les deux images sont comparées et chaque écart est noté dans le journal avec la
+ * commande. L'image de l'assembleur est gardée : le harnais reste exact pendant la vérification.
  */
 #include "render/software/raster/software_rasterizer_command_list.h"
 #include "game/data/kernel_workspaces.h"
 
 #include "render/ft_render_primitives.h"
 #include "render/software/ft_render_flat.h"
+#include "render/software/ft_render_tint.h"
 
 #include <float.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #if defined(_M_IX86)
 extern int ft_raster_dispatch_commands(void);
@@ -42,6 +51,146 @@ static int dispatch_with_kernel(const FtRenderCommandList *list)
 }
 #endif
 
+/** Trace une commande dont le type a une version en C ; rend 0 si le type n'en a pas. */
+static int draw_command_in_c(const FtRenderCommandList *list, const FtRenderFlatTarget *target,
+                             const uint32_t *record)
+{
+    int32_t xy[6];
+    int vertex;
+
+    switch (record[0]) {
+    case FT_RENDER_COMMAND_TINT_PIXEL: {
+        const FtRenderCommandTintPixel *tint = (const FtRenderCommandTintPixel *)record;
+
+        ft_render_tint_pixel(target, tint->point.x_fixed8, tint->point.y_fixed8, tint->tint_table, tint->tint_row);
+        return 1;
+    }
+    case FT_RENDER_COMMAND_FLAT_TRIANGLE: {
+        const FtRenderCommandFlatTriangle *triangle = (const FtRenderCommandFlatTriangle *)record;
+
+        for (vertex = 0; vertex < 3; ++vertex) {
+            xy[vertex * 2] = triangle->vertices[vertex].position.x_fixed8;
+            xy[vertex * 2 + 1] = triangle->vertices[vertex].position.y_fixed8;
+        }
+        ft_render_draw_flat_triangle(target, xy,
+                                     ft_render_flat_shade_color(list->shade_table, triangle->shade_row,
+                                                                triangle->shade_column));
+        return 1;
+    }
+    case FT_RENDER_COMMAND_TINT_TRIANGLE: {
+        const FtRenderCommandTintTriangle *triangle = (const FtRenderCommandTintTriangle *)record;
+
+        for (vertex = 0; vertex < 3; ++vertex) {
+            xy[vertex * 2] = triangle->vertices[vertex].x_fixed8;
+            xy[vertex * 2 + 1] = triangle->vertices[vertex].y_fixed8;
+        }
+        ft_render_tint_triangle(target, xy, triangle->tint_table, triangle->tint_row);
+        return 1;
+    }
+    default:
+        return 0;
+    }
+}
+
+#if defined(_M_IX86)
+/** Journal de la vérification (FT_RASTER_VERIFY). */
+static FILE *s_verify_log;
+/** 1 : vérification active ; 0 : inactive ; -1 : variable pas encore lue. */
+static int s_verify_state = -1;
+/** Commandes comparées et commandes avec écart, par type. */
+static unsigned long s_verify_counts[32];
+static unsigned long s_verify_mismatches[32];
+
+/** Chemin du bilan de la vérification (journal suivi de « .bilan »). */
+static char s_verify_report_path[512];
+
+/** Réécrit le bilan de la vérification (le jeu sort sans passer par atexit). */
+static void verify_report(void)
+{
+    FILE *report = fopen(s_verify_report_path, "w");
+    uint32_t type;
+
+    if (report == NULL) {
+        return;
+    }
+    for (type = 0; type < 32; ++type) {
+        if (s_verify_counts[type] != 0) {
+            fprintf(report, "type %u : %lu commandes, %lu avec écart\n", type, s_verify_counts[type],
+                    s_verify_mismatches[type]);
+        }
+    }
+    fclose(report);
+}
+
+/** Lit FT_RASTER_VERIFY une fois ; rend 1 si la vérification est active. */
+static int verify_enabled(void)
+{
+    if (s_verify_state < 0) {
+        const char *path = getenv("FT_RASTER_VERIFY");
+
+        s_verify_state = 0;
+        if (path != NULL && path[0] != '\0') {
+            s_verify_log = fopen(path, "w");
+            if (s_verify_log != NULL) {
+                s_verify_state = 1;
+                snprintf(s_verify_report_path, sizeof(s_verify_report_path), "%s.bilan", path);
+            }
+        }
+    }
+    return s_verify_state;
+}
+
+/**
+ * Trace une commande en C dans l'image puis la remet, la trace par l'assembleur, et note dans le
+ * journal un écart dans le rectangle de découpe. Rend le résultat de l'assembleur.
+ */
+static int verify_command(const FtRenderCommandList *list, const FtRenderCommandList *single_list,
+                          const uint32_t **single, const FtRenderFlatTarget *target, const uint32_t *record)
+{
+    static uint8_t *saved;
+    static uint8_t *drawn;
+    static size_t capacity;
+    size_t first = (size_t)target->clip_min_y * (size_t)target->pitch;
+    size_t size = (size_t)(target->clip_max_y - target->clip_min_y + 1) * (size_t)target->pitch;
+    uint32_t type = record[0] & 31u;
+    int result;
+    size_t index;
+
+    if (size > capacity) {
+        free(saved);
+        free(drawn);
+        saved = (uint8_t *)malloc(size);
+        drawn = (uint8_t *)malloc(size);
+        capacity = size;
+    }
+    memcpy(saved, target->pixels + first, size);
+    draw_command_in_c(list, target, record);
+    memcpy(drawn, target->pixels + first, size);
+    memcpy(target->pixels + first, saved, size);
+    single[0] = record;
+    result = dispatch_with_kernel(single_list);
+    ++s_verify_counts[type];
+    for (index = 0; index < size; ++index) {
+        if (drawn[index] != target->pixels[first + index]) {
+            int word;
+
+            if (s_verify_mismatches[type]++ < 50) {
+                fprintf(s_verify_log, "type %u : écart en (%d, %d), C %u, assembleur %u ; commande", record[0],
+                        (int)(index % (size_t)target->pitch), target->clip_min_y + (int)(index / (size_t)target->pitch),
+                        drawn[index], target->pixels[first + index]);
+                for (word = 0; word < 24; ++word) {
+                    fprintf(s_verify_log, " %08X", record[word]);
+                }
+                fprintf(s_verify_log, "\n");
+                fflush(s_verify_log);
+            }
+            break;
+        }
+    }
+    return result;
+}
+#endif
+
 /** Trace une liste de commandes ; avec skip_scene_commands, seules les commandes de remplissage. */
 static int draw_command_list(const void *list_address, int skip_scene_commands)
 {
@@ -50,6 +199,7 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
     const uint32_t *single[2];
     FtRenderCommandList single_list;
     FtRenderFlatTarget target;
+    int verified = 0;
 
     /* Liste vide d'abord : le distributeur d'origine pose ses variables (image, découpe) que
      * d'autres routines lisent ensuite. */
@@ -68,44 +218,44 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
     for (command = list->commands; *command != 0; ++command) {
         const uint32_t *record = *command;
 
-        switch (record[0]) {
-        case FT_RENDER_COMMAND_FILL: {
+        if (record[0] == FT_RENDER_COMMAND_FILL) {
             const FtRenderCommandFill *fill = (const FtRenderCommandFill *)record;
 
             ft_render_fill_clip_rectangle(&target, ft_render_fill_shade_color(list->shade_table, fill->shade_row,
                                                                               fill->shade_column_fixed8));
-            break;
+            continue;
         }
-        case FT_RENDER_COMMAND_FLAT_TRIANGLE: {
-            const FtRenderCommandFlatTriangle *triangle = (const FtRenderCommandFlatTriangle *)record;
-            int32_t xy[6];
-            int vertex;
-
-            if (skip_scene_commands) {
-                break;
-            }
-            for (vertex = 0; vertex < 3; ++vertex) {
-                xy[vertex * 2] = triangle->vertices[vertex].position.x_fixed8;
-                xy[vertex * 2 + 1] = triangle->vertices[vertex].position.y_fixed8;
-            }
-            ft_render_draw_flat_triangle(&target, xy,
-                                         ft_render_flat_shade_color(list->shade_table, triangle->shade_row,
-                                                                    triangle->shade_column));
-            break;
+        if (skip_scene_commands && record[0] <= 22) {
+            continue;
         }
-        default:
-            if (skip_scene_commands && record[0] <= 22) {
-                break;
-            }
-            /* Autres types : une commande à la fois par le distributeur d'origine (qui rend -1
-             * sur un type inconnu). */
-            single[0] = record;
-            if (dispatch_with_kernel(&single_list) != 0) {
+#if defined(_M_IX86)
+        /* Types portés en 8.6, comparés à l'assembleur sur demande. */
+        if ((record[0] == FT_RENDER_COMMAND_TINT_PIXEL || record[0] == FT_RENDER_COMMAND_TINT_TRIANGLE) &&
+            verify_enabled()) {
+            if (verify_command(list, &single_list, single, &target, record) != 0) {
                 return -1;
             }
-            break;
+            verified = 1;
+            continue;
+        }
+#endif
+        if (draw_command_in_c(list, &target, record)) {
+            continue;
+        }
+        /* Autres types : une commande à la fois par le distributeur d'origine (qui rend -1 sur un
+         * type inconnu). */
+        single[0] = record;
+        if (dispatch_with_kernel(&single_list) != 0) {
+            return -1;
         }
     }
+#if defined(_M_IX86)
+    if (verified) {
+        verify_report();
+    }
+#else
+    (void)verified;
+#endif
     return 0;
 }
 
