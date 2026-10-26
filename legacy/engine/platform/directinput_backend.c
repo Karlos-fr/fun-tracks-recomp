@@ -12,7 +12,6 @@
 
 #include <string.h>
 
-typedef void (*FtKeyboardEventHook)(uint32_t pressed, uint32_t key_code);
 
 /* Uninitialized data of this object: the block 0x0050DE10-0x0050E67F is read
  * and written only by the routines of this file (the game reads only the key
@@ -53,7 +52,7 @@ uint8_t g_keyboard_code_to_text[84] =
 uint8_t *g_keyboard_text_ring_cursor;
 
 /* Origine : 0x0050DE14 g_FtKeyboardEventHookByOffset50DE14. */
-FtCodePtr32 g_keyboard_event_hook;
+FtKeyboardEventHook g_keyboard_event_hook;
 
 /* Origine : 0x00455BF0 InitializeDirectInput. */
 /* Recomp (étape 5) : le clavier vient de ft_input (SDL3) ; l'état du jeu est remis à zéro comme
@@ -65,7 +64,7 @@ int32_t ft_platform_initialize_direct_input(uint32_t repeat_delay, uint32_t repe
     if (!ft_input_initialize())
         return 0;
     g_keyboard_direct_input_acquired = 1;
-    g_keyboard_text_ring_cursor = (FtAddress32)g_keyboard_text_ring;
+    g_keyboard_text_ring_cursor = g_keyboard_text_ring;
     memset(g_keyboard_text_ring, 0xff, 64);
     g_keyboard_text_ring[64] = 0;
     memset(g_input_repeat_state_bytes, 0, 256);
@@ -161,7 +160,7 @@ void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_cod
 {
     FtKeyboardEventHook hook;
 
-    hook = (FtKeyboardEventHook)g_keyboard_event_hook;
+    hook = g_keyboard_event_hook;
     if (hook != 0) {
         hook(pressed, key_code);
     }
@@ -180,8 +179,8 @@ void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
         cursor[0] = mapped_code;
         cursor[32] = mapped_code;
         ++g_keyboard_text_ring_cursor;
-        if (g_keyboard_text_ring_cursor == (FtAddress32)&g_keyboard_text_ring[32]) {
-            g_keyboard_text_ring_cursor = (FtAddress32)&g_keyboard_text_ring[0];
+        if (g_keyboard_text_ring_cursor == &g_keyboard_text_ring[32]) {
+            g_keyboard_text_ring_cursor = &g_keyboard_text_ring[0];
         }
     }
 }

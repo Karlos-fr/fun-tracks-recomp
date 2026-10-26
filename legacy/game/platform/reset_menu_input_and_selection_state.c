@@ -16,7 +16,7 @@
 
 /* Persistent input configuration fields (unaligned DWORDs in the bank). */
 #define FT_DIRECTPLAY_MODE_SELECTION g_menu_pending_network_role_selection
-#define FT_SESSION_SELECTION_STATE_ADDRESS ((FtAddress32)(uintptr_t)&g_menu_network_session)
+#define FT_SESSION_SELECTION_STATE_ADDRESS ((uint8_t *)&g_menu_network_session)
 #define FT_DIRECTPLAY_LIST_REFRESH_FLAG g_menu_network_session.sync_stage
 /* Double view of input rate B (low dword symbol at 0x004BE8A0). */
 

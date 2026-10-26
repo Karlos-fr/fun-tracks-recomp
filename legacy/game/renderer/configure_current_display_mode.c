@@ -26,7 +26,7 @@
 #define FT_DISPLAY_MODE_INDEX g_gfx_display_mode_index
 #define FT_SOFTWARE_FRAMEBUFFER g_gfx_software_framebuffer
 #define FT_GRAPHICS_SURFACE_STATE_ADDRESS \
-    ((FtAddress32)(uint32_t)g_graphics_surface_records.back_buffers)
+    ((uint8_t *)g_graphics_surface_records.back_buffers)
 #define FT_SOUND_WARNING_ACKNOWLEDGED g_sound_card_warning_acknowledged
 #define FT_MINI_FONT_ALIGNMENT \
     (*(int32_t *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4)) + \

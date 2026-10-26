@@ -29,7 +29,7 @@ void ft_sim_update_world_object_sound_voices(void)
     double scaled_attenuation;
     int32_t reference_byte_offset;
     int32_t observed_index;
-    FtAddress32 car_base;
+    uint8_t *car_base;
 
     object_index = 0;
     if (FT_WORLD_OBJECT_SOUND_VOICES_WORLD_OBJECT_SOUND_COUNT <= 0) {

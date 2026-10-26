@@ -57,7 +57,7 @@ extern void ft_gfx_append_region_node(
     int vertical_offset,
     int remap_mode);
 extern void ft_gfx_render_region_node_chain_to_buffer(
-    FtAddress32 target_base,
+    uint8_t *target_base,
     int row_stride_bytes);
 extern int ft_gfx_present_frame_impl(void);
 
@@ -493,7 +493,7 @@ extern uint32_t g_game_arena_allocated_byte_count;
 extern int g_app_pending_multiplayer_event_code;
 extern int g_app_pending_multiplayer_participant_index;
 extern double g_race_start_countdown_time;
-extern FtAddress32 g_app_timed_message_slots_address;
+extern uint8_t *g_app_timed_message_slots_address;
 extern char g_track_region_name[12];
 extern int32_t g_race_end_fade_countdown;
 extern int32_t g_race_view_height;
@@ -556,7 +556,7 @@ void ft_app_load_level_surface(void)
     int race_mode;
     int session_stage;
     int cd_audio_media_present;
-    FtAddress32 timed_message_slots;
+    uint8_t *timed_message_slots;
 
     ft_sim_build_cyclic_animation_translation_deltas();
     ft_track_load_opponent_track_data();
@@ -592,7 +592,7 @@ void ft_app_load_level_surface(void)
     ft_app_update_loading_progress(100);
     ft_gfx_configure_race_graphics_mode();
 
-    timed_message_slots = ft_platform_allocate_from_memory_arena(
+    timed_message_slots = (uint8_t *)ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
         FT_TIMED_MESSAGE_SLOT_COUNT * FT_TIMED_MESSAGE_SLOT_BYTES);
     FT_TIMED_MESSAGE_SLOTS_ADDRESS = timed_message_slots;

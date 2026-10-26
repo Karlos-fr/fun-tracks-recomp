@@ -219,7 +219,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 if (car->finish_position < 4 ||
                         (g_race_is_two_players == 1 &&
                          ((FtSimCar *)
-                          ((unsigned char *)*(FtAddress32 *)&g_car_state_base +
+                          ((unsigned char *)g_car_state_base +
                            0x484c))->finish_position < 4)) {
                     g_race_revealed_result_rows = 0;
                     g_race_result_reveal_row = g_sim_active_car_count - 1;
@@ -663,7 +663,7 @@ void ft_app_save_ghost_car_recording(void)
 {
     /* Captures before local advances preserve the measured copy scheduling. */
     char file_name[52];
-    FtAddress32 arena;
+    int32_t arena;
     unsigned char *recording;
     int32_t frame_offset;
     int32_t cursor;

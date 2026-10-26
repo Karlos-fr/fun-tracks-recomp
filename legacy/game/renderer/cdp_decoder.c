@@ -59,13 +59,14 @@ int32_t ft_gfx_decode_next_cdp_frame(FtCdpDecoder *decoder)
 
     /* Recomp (étape 8.1) : le noyau assembleur 0x00499AB4 est remplacé par
      * ft_video_decode_cdp_frame (game/video), vérifié contre lui par tests/units. */
-    stream.frames_start = (const uint8_t *)(uintptr_t)decoder->frame_stream_start;
-    stream.cursor = (const uint8_t *)(uintptr_t)decoder->frame_stream_cursor;
+    stream.frames_start = decoder->frame_stream_start;
+    stream.cursor = decoder->frame_stream_cursor;
     stream.frame_count = decoder->frame_count;
     stream.frame_index = decoder->frame_index;
     stream.loop_mode = decoder->loop_mode;
-    result = ft_video_decode_cdp_frame(&stream, (uint8_t *)(uintptr_t)decoder->output_pixels);
-    decoder->frame_stream_cursor = (FtAddress32)(uintptr_t)stream.cursor;
+    result = ft_video_decode_cdp_frame(&stream, decoder->output_pixels);
+    /* Le flux des images est dans le fichier chargé, que le décodeur ne modifie pas. */
+    decoder->frame_stream_cursor = (uint8_t *)stream.cursor;
     decoder->frame_index = stream.frame_index;
     return result;
 }

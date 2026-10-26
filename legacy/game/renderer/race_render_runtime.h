@@ -84,7 +84,7 @@ extern FtSimRaceParticipant *g_race_participant_base;
 extern void ft_raster_initialize_kernels(
     uint32_t width,
     uint32_t height,
-    FtAddress32 context);
+    uint8_t *context);
 
 
 

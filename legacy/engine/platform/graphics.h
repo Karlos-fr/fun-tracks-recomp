@@ -17,14 +17,14 @@ typedef struct FtGraphicsSurfaceRecord {
     int32_t restore_pending;        /**< 1 après création ou restauration (contenu à redessiner). */
     int32_t locked;                 /**< 1 pendant un Lock. */
     int32_t lock_mode;              /**< 0 libre, 1 lecture, 2 lecture-écriture, 3 écriture. */
-    FtAddress32 lock_address;       /**< Pixels rendus par Lock en mode 1 ou 2, sinon 0. */
-    FtAddress32 pixels;             /**< Pixels accessibles en écriture (mode 2 ou 3), sinon 0. */
+    uint8_t *lock_address;          /**< Pixels rendus par Lock en mode 1 ou 2, sinon 0. */
+    uint8_t *pixels;                /**< Pixels accessibles en écriture (mode 2 ou 3), sinon 0. */
     int32_t pitch_bytes;            /**< lPitch rendu par Lock : octets d'une ligne. */
     int32_t width;                  /**< Largeur en pixels. */
     int32_t height;                 /**< Hauteur en pixels. */
     int32_t color_depth;            /**< Bits par pixel. */
     uint32_t pool;                  /**< FtGraphicsSurfacePool. */
-    FtAddress32 surface;            /**< +0x2C : IDirectDrawSurface. */
+    void *surface;                  /**< +0x2C : IDirectDrawSurface. */
 } FtGraphicsSurfaceRecord;
 
 /** Nombre maximal de tampons arrière et de surfaces hors écran. */

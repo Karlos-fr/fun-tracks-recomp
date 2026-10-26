@@ -85,8 +85,8 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
         g_app_screenshot_sequence_number++);
 
     byte_count = count_screenshot_pixels() + 0x312u;
-    output = (uint8_t *)(uintptr_t)ft_platform_allocate_from_memory_arena(
-        (FtAddress32)arena_index,
+    output = (uint8_t *)ft_platform_allocate_from_memory_arena(
+        arena_index,
         byte_count);
 
     output[0] = 0;

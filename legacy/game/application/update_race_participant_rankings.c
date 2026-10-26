@@ -192,8 +192,7 @@ void ft_app_update_race_participant_rankings(void)
                         /* Keep the two observed base reads distinct. The
                          * finished outer pointer then holds the copy base. */
                         inner_participant = (FtSimCar *)
-                            ((unsigned char *)(uintptr_t)
-                             *(FtAddress32 *)&g_car_state_base + inner_offset);
+                            ((unsigned char *)g_car_state_base + inner_offset);
                         if (inner_participant->has_finished == 1) {
                             outer_participant = (FtSimCar *)(uintptr_t)g_car_state_base;
                             if (((FtSimCar *)

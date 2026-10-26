@@ -235,9 +235,9 @@ extern int32_t g_sim_track_segment_count;
 extern const int32_t *g_sim_active_race_render_configuration;
 extern double g_app_simulation_frame_delta;
 extern unsigned char g_race_hud_slot_timers[80];
-extern FtAddress32 g_app_timed_message_slots_address;
+extern uint8_t *g_app_timed_message_slots_address;
 extern int32_t g_race_display_mode_code;
-extern FtAddress32 g_app_timed_message_slots_address;
+extern uint8_t *g_app_timed_message_slots_address;
 extern char g_race_result_time_text_buffer[32];
 extern char g_race_time_text_buffer[32];
 extern FtSimCarBody *g_car_motion_base;
@@ -250,7 +250,7 @@ extern double cos(double value);
 extern int sprintf(char *destination, const char *format, ...);
 extern void ft_gfx_append_region_node(
     int32_t x, int32_t row, int32_t width, int32_t unknown, int32_t selected);
-extern void ft_gfx_render_region_node_chain_to_buffer(FtAddress32 target, int32_t stride);
+extern void ft_gfx_render_region_node_chain_to_buffer(uint8_t *target, int32_t stride);
 extern void ft_gfx_reset_region_node_chain(void);
 extern double sin(double);
 

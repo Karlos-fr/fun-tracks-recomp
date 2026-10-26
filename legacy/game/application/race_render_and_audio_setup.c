@@ -33,14 +33,14 @@ void ft_app_select_race_render_configuration(void)
         *(int32_t *)&g_race_display_mode_code = 7;
     }
     if (configuration_index == 0) {
-        g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset0;
+        g_sim_active_race_render_configuration = g_race_render_configuration_preset0;
     }
     if (configuration_index == 1) {
-        g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset1;
+        g_sim_active_race_render_configuration = g_race_render_configuration_preset1;
     }
     g_race_render_configuration_index = configuration_index;
     if (configuration_index == 2) {
-        g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset2;
+        g_sim_active_race_render_configuration = g_race_render_configuration_preset2;
     }
 }
 /* Origine : 0x0041F400 ApplyRaceRendererResourceSet. */
@@ -143,7 +143,7 @@ void ft_app_initialize_game_audio_assets(void)
     int32_t coordinate_value;
     int32_t car_offset;
     int32_t active_car_index;
-    FtAddress32 engine_info;
+    uint8_t *engine_info;
     int32_t sound_car_offset;
     int32_t name_offset;
     int32_t sample_index;
@@ -220,13 +220,13 @@ void ft_app_initialize_game_audio_assets(void)
             do {
                 /* ENGINE.INF : quatre tables de 200 octets, dans l'ordre des champs. */
                 FT_AUDIO_CAR_AT(sound_car_offset)->engine_pitch_table_a[sample_index] =
-                    ((signed char *)(uintptr_t)engine_info)[sample_index];
+                    ((signed char *)engine_info)[sample_index];
                 FT_AUDIO_CAR_AT(sound_car_offset)->engine_volume_table_a[sample_index] =
-                    ((signed char *)(uintptr_t)engine_info)[sample_index + 200];
+                    ((signed char *)engine_info)[sample_index + 200];
                 FT_AUDIO_CAR_AT(sound_car_offset)->engine_pitch_table_b[sample_index] =
-                    ((signed char *)(uintptr_t)engine_info)[sample_index + 400];
+                    ((signed char *)engine_info)[sample_index + 400];
                 FT_AUDIO_CAR_AT(sound_car_offset)->engine_volume_table_b[sample_index] =
-                    ((signed char *)(uintptr_t)engine_info)[sample_index + 600];
+                    ((signed char *)engine_info)[sample_index + 600];
                 ++sample_index;
             } while (sample_index < FT_ENGINE_SAMPLE_BYTES);
 

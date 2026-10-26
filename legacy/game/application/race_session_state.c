@@ -102,10 +102,9 @@ void ft_app_initialize_race_session_state(void)
         allocation = (unsigned char *)ft_platform_allocate_from_memory_arena(
             g_race_memory_arena,
             302400u);
-        /* Preserve the 32-bit address view of the existing buffer global. */
-        g_ghost_frame_buffer = (FtAddress32)allocation;
+        g_ghost_frame_buffer = allocation;
         g_game_arena_allocated_byte_count += 302400u;
-        if (g_ghost_frame_buffer == (FtAddress32)zero) {
+        if (g_ghost_frame_buffer == 0) {
             ft_app_fatal_out_of_memory();
         }
     }
@@ -173,13 +172,13 @@ void ft_app_initialize_800x405_byte_band_lookup(void)
     int32_t index;
     uint8_t *lookup;
 
-    FT_BYTE_BAND_LOOKUP_BASE = (FtAddress32)ft_platform_allocate_from_memory_arena(
+    FT_BYTE_BAND_LOOKUP_BASE = (uint8_t *)ft_platform_allocate_from_memory_arena(
         FT_BYTE_BAND_LOOKUP_ARENA_INDEX,
         0x4F1A0u);
 
     index = 0;
     do {
-        lookup = (uint8_t *)(uintptr_t)FT_BYTE_BAND_LOOKUP_BASE;
+        lookup = FT_BYTE_BAND_LOOKUP_BASE;
         lookup[index] = 20;
         ++index;
     } while (index < 0x4F1A0);

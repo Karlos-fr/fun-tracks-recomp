@@ -31,7 +31,7 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
     int32_t fixed_count;
     int32_t zero_value;
     uint32_t runtime_offset;
-    FtAddress32 runtime_record_address;
+    uint8_t *runtime_record_address;
 
     object = (FtLightningObjectPartial *)object_arg;
     coordinate_y = object->position_y_08;

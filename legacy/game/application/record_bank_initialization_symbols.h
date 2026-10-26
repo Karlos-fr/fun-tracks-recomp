@@ -57,7 +57,7 @@ extern struct FtMenuObjectRecord *g_menu_it_screens[128];
 extern struct FtMenuObjectRecord *g_menu_es_screens[128];
 extern struct FtMenuObjectRecord *g_menu_sv_screens[128];
 extern struct FtMenuObjectRecord *g_menu_fr_screens[128];
-#define FT_ADDRESS_OF(storage) ((FtAddress32)(storage))
+#define FT_ADDRESS_OF(storage) ((void *)(storage))
 #define FT_INITIAL_MENU_OBJECT0_ADDRESS FT_ADDRESS_OF(&g_menu_en_main)
 #define FT_INITIAL_MENU_OBJECT1_ADDRESS FT_ADDRESS_OF(&g_menu_en_options)
 #define FT_INITIAL_MENU_OBJECT2_ADDRESS FT_ADDRESS_OF(&g_menu_en_multiplayer)

@@ -935,7 +935,7 @@ void ft_app_render_pause_menu_overlay(void)
     char cd_value[12];
 
     temporary = (uint32_t *)(uintptr_t)(FT_PAUSE_RACE_WORK_BUFFER + 153600u);
-    ft_render_configure_software_render_target((FtAddress32)temporary, 320, 320, 480, 8);
+    ft_render_configure_software_render_target((uint8_t *)temporary, 320, 320, 480, 8);
     FT_PAUSE_ACTIVE_COLOR_LOOKUP = FT_PAUSE_COLOR_LOOKUP;
     for (i = 0; i < 8000; ++i) {
         temporary[i] = 0;
@@ -964,7 +964,7 @@ void ft_app_render_pause_menu_overlay(void)
     cd_label_width = ft_render_measure_lft_text_width(
         FT_PAUSE_LOCALIZED(FT_PAUSE_CD_TRACK_BASE), FT_PAUSE_PROMPT_FONT);
     ft_gfx_append_region_node(57, 3, cd_label_width, 0, 0);
-    ft_gfx_render_region_node_chain_to_buffer((FtAddress32)temporary, 320);
+    ft_gfx_render_region_node_chain_to_buffer((uint8_t *)temporary, 320);
     ft_gfx_reset_region_node_chain();
 
     /* Les appels restent dans les branches pour conserver les pushes ASM. */
@@ -974,7 +974,7 @@ void ft_app_render_pause_menu_overlay(void)
         ft_render_measure_lft_text_width(FT_PAUSE_LOCALIZED(FT_PAUSE_RANDOM_BASE), FT_PAUSE_BLUE_LIGHT_FONT) :
         ft_render_measure_lft_text_width(FT_PAUSE_TWO_DIGIT_PLACEHOLDER, FT_PAUSE_BLUE_LIGHT_FONT);
     ft_gfx_append_region_node(cd_label_width + 87, 3, cd_value_width, 0, 1);
-    ft_gfx_render_region_node_chain_to_buffer((FtAddress32)temporary, 320);
+    ft_gfx_render_region_node_chain_to_buffer((uint8_t *)temporary, 320);
     ft_gfx_reset_region_node_chain();
 
     if (FT_PAUSE_PAUSE_MENU_SELECTION == 0) {
@@ -1049,7 +1049,7 @@ void ft_app_render_pause_menu_overlay(void)
 
     /* Same width at 0x00553000: the existing alias preserves the original
      * independent reads for the destination stride and centered X. */
-    ft_gfx_composite_indexed_rect_with_lookup((FtAddress32)temporary, 0, 0, 320, 100, g_frame_buffer,
+    ft_gfx_composite_indexed_rect_with_lookup((uint8_t *)temporary, 0, 0, 320, 100, g_frame_buffer,
                  (int32_t)g_frame_width / 2 - 160,
                  (int32_t)g_frame_height / 2 - 50,
                  FT_PAUSE_RENDERER_STATE, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
@@ -1067,15 +1067,15 @@ void ft_app_render_pause_menu_overlay(void)
  * Parameters: none. Returns: nothing. */
 void ft_app_render_confirmation_prompt_overlay(void)
 {
-    FtAddress32 overlay_buffer;
+    uint8_t *overlay_buffer;
     int32_t prompt_width;
     int32_t font_slot;
     int32_t prompt_mode;
 
-    overlay_buffer = (FtAddress32)(
+    overlay_buffer = (uint8_t *)(
         FT_PROMPT_RACE_LARGE_WORK_BUFFER + FT_PROMPT_OVERLAY_BUFFER_OFFSET);
     ft_render_configure_software_render_target(
-        (FtAddress32)(uintptr_t)overlay_buffer,
+        overlay_buffer,
         FT_PROMPT_OVERLAY_WIDTH,
         FT_PROMPT_OVERLAY_WIDTH,
         480,
@@ -1099,7 +1099,7 @@ void ft_app_render_confirmation_prompt_overlay(void)
 
     ft_gfx_append_region_node(148 - prompt_width / 2, 0, prompt_width, 0, 0);
     ft_gfx_render_region_node_chain_to_buffer(
-        (FtAddress32)(uintptr_t)overlay_buffer,
+        overlay_buffer,
         FT_PROMPT_OVERLAY_WIDTH);
     ft_gfx_reset_region_node_chain();
 
@@ -1128,7 +1128,7 @@ void ft_app_render_confirmation_prompt_overlay(void)
     font_slot = FT_PROMPT_PROMPT_FONT_SLOT;
     FT_PROMPT_FONT_HORIZONTAL_ALIGNMENT(font_slot) = 0;
     ft_gfx_composite_indexed_rect_with_lookup(
-        (FtAddress32)(uintptr_t)overlay_buffer,
+        overlay_buffer,
         0,
         0,
         FT_PROMPT_OVERLAY_WIDTH,

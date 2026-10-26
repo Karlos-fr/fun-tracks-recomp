@@ -32,7 +32,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     (void)show_command;
 
     g_direct_play_application_guid_pointer = &g_net_direct_play_application_guid;
-    g_application_instance_handle = (FtAddress32)(uintptr_t)instance;
+    g_application_instance_handle = instance;
 
     if (!ft_window_initialize()) {
         return 0;

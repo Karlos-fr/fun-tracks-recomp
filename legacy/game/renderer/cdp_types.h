@@ -16,17 +16,17 @@ typedef struct FtCdpFileHeader {
 } FtCdpFileHeader;
 
 typedef struct FtCdpDecoder {
-    FtAddress32 file_data;
-    FtAddress32 output_pixels;
+    uint8_t *file_data;
+    uint8_t *output_pixels;
     uint16_t frame_count;
     uint16_t loop_mode;
     uint16_t width;
     uint16_t height;
-    FtAddress32 palette;
+    uint8_t *palette;
     uint16_t frame_index;
     uint32_t is_valid;
-    FtAddress32 frame_stream_start;
-    FtAddress32 frame_stream_cursor;
+    uint8_t *frame_stream_start;
+    uint8_t *frame_stream_cursor;
 } FtCdpDecoder;
 #pragma pack(pop)
 

@@ -24,7 +24,5 @@ void ft_gfx_cdp_decode_end_of_frame(void);
 
 /* 256 handler addresses indexed by opcode (0x00499B8D) and the decoder saved
  * by the kernel entry (0x00499F8D); both follow the kernel in the original. */
-extern FtAddress32 g_gfx_cdp_decode_dispatch_table[256];
-extern FtAddress32 g_gfx_cdp_decode_kernel_decoder;
 
 #endif

@@ -1632,7 +1632,7 @@ int ft_app_initialize_game_core(void)
     int descriptor_value;
     int source_offset;
     int descriptor_height;
-    FtAddress32 lookup_address;
+    uint8_t *lookup_address;
 
     file_handle = ft_fs_open_read("LEVELS\\JAPAN\\JAPAN.COL");
     if (file_handle == NULL) {
@@ -1644,7 +1644,7 @@ int ft_app_initialize_game_core(void)
     g_frame_buffer += 800;
 
     /* Preserve the original address calculation instead of folding it. */
-    lookup_address = (FtAddress32)(((uintptr_t)g_app_lookup_alignment_anchor + 65536u) & ~(uintptr_t)0xFFFFu);
+    lookup_address = (uint8_t *)(((uintptr_t)g_app_lookup_alignment_anchor + 65536u) & ~(uintptr_t)0xFFFFu);
     g_race_color_lookup_table = lookup_address;
     column = 0;
     row_offset = 0;

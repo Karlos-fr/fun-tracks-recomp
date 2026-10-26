@@ -80,7 +80,7 @@ void ft_app_load_ghost_car_recording(void)
     int copied_values;
     int body_mesh_value_count;
     unsigned char *body_mesh;
-    FtAddress32 recording_arena;
+    int32_t recording_arena;
     int32_t polygon_offset;
     int32_t polygon_index;
     int32_t vertex_triplets;
@@ -361,12 +361,10 @@ void ft_app_load_ghost_car_recording(void)
     }
 
 cleanup:
-    ft_platform_release_named_memory_arena((FtAddress32)recording_arena);
+    ft_platform_release_named_memory_arena(recording_arena);
 }
 #define FT_FRAME_BUFFER_BYTE_COUNT 0x75300
 #define FT_FUN_WIN_BTZ_SIZE 1431
-#define FT_SESSION_DWORD(block, index) \
-    (((FtAddress32 *)(void *)(block))[index])
 #define FT_GRAPHICS_BACKEND_CONFIG_ADDRESS \
     ((uint32_t)(uintptr_t)g_graphics_backend_config_block)
 #define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
@@ -549,7 +547,6 @@ void ft_app_release_renderer_session_resources(void)
 #undef FT_GHOST_BODY_MESH_STORAGE_BASE
 #undef FT_FRAME_BUFFER_BYTE_COUNT
 #undef FT_FUN_WIN_BTZ_SIZE
-#undef FT_SESSION_DWORD
 #undef FT_GRAPHICS_BACKEND_CONFIG_ADDRESS
 #undef FT_SESSION_TRACKED_ALLOCATION
 #undef FT_FUN_WIN_BTZ_BUFFER

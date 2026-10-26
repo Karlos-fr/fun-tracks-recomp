@@ -90,7 +90,7 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
 int32_t ft_gfx_initialize_software_rasterizer_for_frame(
     uint32_t width,
     uint32_t height,
-    FtAddress32 context)
+    uint8_t *context)
 {
 #if defined(_MSC_VER) && defined(_M_IX86)
     /* Recomp (étape 3) : le noyau appelé peut écraser EBX, ESI et EDI sans les rendre. Les
@@ -123,13 +123,13 @@ int32_t ft_gfx_present_frame(void)
  * Parameters: none. Returns: nothing. */
 void ft_gfx_submit_empty_software_render_command_stream(void)
 {
-    *(FtAddress32 *)(uintptr_t)g_world_record_pool_base =
-        g_render_command_write_cursor;
+    /* Une seule commande, vide (trois mots nuls). */
+    g_world_record_pool_base[0] = g_render_command_write_cursor;
     g_world_record_pool_base[1] = 0;
 
-    *(FtAddress32 *)(uintptr_t)g_render_command_write_cursor = 0;
-    *(FtAddress32 *)(uintptr_t)(g_render_command_write_cursor + 4) = 0;
-    *(FtAddress32 *)(uintptr_t)(g_render_command_write_cursor + 8) = 0;
+    ((uint32_t *)g_render_command_write_cursor)[0] = 0;
+    ((uint32_t *)g_render_command_write_cursor)[1] = 0;
+    ((uint32_t *)g_render_command_write_cursor)[2] = 0;
 
     ft_app_process_software_render_command_stream(&g_software_render_parameters);
 }

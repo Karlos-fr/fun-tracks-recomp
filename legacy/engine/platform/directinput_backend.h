@@ -13,8 +13,10 @@
 #endif
 #endif
 
-/** Rappel facultatif appelé à chaque touche (pressée, code) ; remis à zéro, jamais posé par le jeu. Origine : 0x0050DE14. */
-extern FtCodePtr32 g_keyboard_event_hook;
+/** Rappel facultatif appelé à chaque touche (pressée, code). */
+typedef void (*FtKeyboardEventHook)(uint32_t pressed, uint32_t key_code);
+/** Rappel des touches ; remis à zéro, jamais posé par le jeu. Origine : 0x0050DE14. */
+extern FtKeyboardEventHook g_keyboard_event_hook;
 /** Délai avant la première répétition d'une touche tenue (ms). Origine : 0x0050DF64. */
 extern uint32_t g_keyboard_repeat_delay_ms;
 /** Intervalle entre deux répétitions d'une touche tenue (ms). Origine : 0x0050E274. */

@@ -20,7 +20,7 @@ typedef struct FtSoftwareRendererConfig {
     int32_t viewport_bottom_18;    /* +0x18 */
     uint32_t pitch_1c;             /* +0x1C */
     uint32_t mode_20;              /* +0x20; getter writes constant 3 */
-    FtAddress32 buffer_24;         /* +0x24 */
+    uint8_t *buffer_24;            /* +0x24 */
 } FtSoftwareRendererConfig;
 
 

@@ -2,8 +2,8 @@
 #
 # Parcourt les .c, .cpp et .h de game/, render/, platform/, tests/ et legacy/. Les fichiers importés
 # du decomp pas encore renommés sont listés dans docs/NAME_EXCEPTIONS.txt (un chemin ou motif par
-# ligne) ; cette liste doit être vide à la fin de l'étape 4 du plan. Dans legacy/, la règle
-# FtAddress32 attend l'étape 8 (adresses 32 bits remplacées par de vrais pointeurs).
+# ligne) ; cette liste doit être vide à la fin de l'étape 4 du plan. La règle FtAddress32 vaut aussi
+# pour legacy/ depuis l'étape 8.3 (adresses 32 bits remplacées par de vrais pointeurs).
 # Code de sortie : 0 si rien n'est trouvé, 1 sinon.
 param([string]$Root = (Split-Path -Parent $PSScriptRoot))
 
@@ -16,7 +16,7 @@ $rules = @(
     @{ Name = 'accès par décalage brut (FT_LONG_AT, FT_DWORD_AT, ...)'; Pattern = '\bFT_(?:LONG|DWORD|WORD|BYTE|DOUBLE|FLOAT)_(?:AT|IN)\s*\(' },
     @{ Name = 'champ sans nom (field_XX, unknown_XX)'; Pattern = '\b(?:field|unknown|unk|pad)_[0-9A-Fa-f]+\b' },
     @{ Name = 'structure, union ou enum anonyme'; Pattern = '\b(?:struct|union|enum)\s*\{' },
-    @{ Name = 'adresse rangée dans un entier (FtAddress32)'; Pattern = '\bFtAddress32\b' }
+    @{ Name = 'adresse rangée dans un entier (FtAddress32, FtCodePtr32)'; Pattern = '\bFt(?:Address|CodePtr)32\b' }
 )
 
 $exceptionsFile = Join-Path $Root 'docs/NAME_EXCEPTIONS.txt'
@@ -38,7 +38,6 @@ foreach ($dir in 'game', 'render', 'platform', 'tests', 'legacy') {
             # Les commentaires d'origine citent le nom du decomp, par définition.
             if ($line -match 'Origine : 0x[0-9A-Fa-f]{8}') { continue }
             foreach ($rule in $rules) {
-                if ($rule.Name -like '*FtAddress32*' -and $relative.StartsWith('legacy/')) { continue }
                 if ($line -cmatch $rule.Pattern) {
                     Write-Output ("{0}:{1}: {2}: {3}" -f $relative, $lineNumber, $rule.Name, $line.Trim())
                     $found++

@@ -62,7 +62,6 @@ extern int32_t g_menu_input_lock_time; /* 0x004C4E5C, proven_role_not_named */
 extern int32_t g_menu_sound_queue_flag_address; /* 0x004C50F4, proven_role_not_named */
 extern int32_t g_application_subsystems_initialized; /* 0x004C5390, proven */
 extern uint8_t *g_keyboard_text_ring_cursor; /* 0x0050DE10, proven */
-extern FtCodePtr32 g_keyboard_event_hook; /* 0x0050DE14, proven_role_not_named */
 extern uint8_t g_keyboard_text_ring[65]; /* 0x0050DE18, proven */
 extern uint8_t g_keyboard_key_states[256]; /* 0x0050DE60, proven */
 extern uint32_t g_keyboard_repeat_delay_ms; /* 0x0050DF64, proven_role_not_named */
@@ -113,14 +112,6 @@ extern int32_t g_game_lifecycle_state; /* 0x005C2164, proven */
 extern int32_t g_script_player_memory_arena_index; /* 0x005C30D0, proven */
 extern uint8_t *g_raster_plain_edge_rows; /* 0x005C42E8, proven_role_not_named */
 extern uint8_t *g_raster_textured_edge_rows; /* 0x005C42EC, proven_role_not_named */
-extern FtCodePtr32 g_raster_span_tail_jump_0; /* 0x005C42F0, proven_role_not_named */
-extern FtCodePtr32 g_raster_span_tail_jump_1; /* 0x005C42F4, proven_role_not_named */
-extern FtCodePtr32 g_raster_span_tail_jump_2; /* 0x005C42F8, proven_role_not_named */
-extern FtCodePtr32 g_raster_span_tail_jump_3; /* 0x005C42FC, proven_role_not_named */
-extern FtCodePtr32 g_raster_span_head_jump_0; /* 0x005C4310, proven_role_not_named */
-extern FtCodePtr32 g_raster_span_head_jump_1; /* 0x005C4314, proven_role_not_named */
-extern FtCodePtr32 g_raster_span_head_jump_2; /* 0x005C4318, proven_role_not_named */
-extern FtCodePtr32 g_raster_span_head_jump_3; /* 0x005C431C, proven_role_not_named */
 extern uint8_t *g_race_world_render_data; /* 0x005C43C0, proven_role_not_named */
 extern int32_t g_world_memory_pool_descriptor_count; /* 0x005C5380, proven */
 extern uint8_t *g_world_transparent_overlay_table; /* 0x005C5384, proven_role_not_named */
