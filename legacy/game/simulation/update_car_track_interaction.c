@@ -99,7 +99,7 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     int bitmap_offset;
     int row_end;
     char character;
-    const FtBitmapFontAtlasPartial *font;
+    const unsigned char *font;
     const unsigned char *glyph_pixels;
     int base_row_offset;
     signed char glyph_width;
@@ -110,15 +110,18 @@ void ft_sim_draw_bitmap_font_text_to_8bit_surface(
     int row_offset;
     short glyph_height;
 
-    font = (const FtBitmapFontAtlasPartial *)font_data;
+    /* Police lue octet par octet (petit-boutiste) : hauteur (+2) et espacement (+4) sur 16 bits,
+     * largeurs signées (+6, 192 octets), glyphe de chaque caractère (+198, 256 octets, indexé
+     * par le caractère signé comme dans l'original), décalages des pixels (+454, 32 bits),
+     * pixels (+1350). */
+    font = (const unsigned char *)font_data;
     base_row_offset = stride * y;
-    glyph_spacing = font->glyph_spacing;
-    glyph_height = font->glyph_height;
+    glyph_spacing = (short)ft_le_u16_at(font, 4);
+    glyph_height = (short)ft_le_u16_at(font, 2);
     while ((character = *text) != '\0') {
-        glyph_index = font->character_to_glyph[character];
-        glyph_width = font->glyph_widths[glyph_index];
-        glyph_pixels = font->bitmap_pixels +
-            font->glyph_bitmap_offsets[glyph_index];
+        glyph_index = (signed char)font[198 + character];
+        glyph_width = (signed char)font[6 + glyph_index];
+        glyph_pixels = font + 1350 + (int32_t)ft_le_u32_at(font, (size_t)(454 + glyph_index * 4));
         row_end = base_row_offset + glyph_height * stride;
         row_offset = base_row_offset;
         bitmap_offset = 0;

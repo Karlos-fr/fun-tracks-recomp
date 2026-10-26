@@ -6,6 +6,8 @@
  * 1 (0x00479A28 here, 0x00479A60 there). The routines without constants after
  * it stay with it (no evidence either way).
  */
+#include <stdio.h>
+#include "game/race/ghost_file.h"
 #include "application/process_race_frame_input_and_state.h"
 #include "application/race_participant.h"
 #include "reconstruction/global_data_links.h"
@@ -672,7 +674,7 @@ void ft_app_save_ghost_car_recording(void)
     int source_index;
     short word;
     int32_t remaining;
-    unsigned char *destination;
+    FtGhostFileHeader ghost_header;
     int32_t score;
     unsigned char *participant;
     int32_t car_state;
@@ -705,36 +707,15 @@ void ft_app_save_ghost_car_recording(void)
             arena = ft_platform_create_named_memory_arena(0);
             recording = (unsigned char *)(uintptr_t)ft_platform_allocate_from_memory_arena(
                 arena, 0x49D4C);
-            *(short *)(void *)(recording + 0) =
-                (short)*(int32_t *)(uintptr_t)FT_PARTICIPANT_BASE_FOR_GHOST;
-            *(short *)(void *)(recording + 2) = (short)FT_SELECTED_TRACK_FOR_GHOST;
-            *(short *)(void *)(recording + 4) =
-                (short)((double)(*(double *)(void *)((unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A4)) *
+            /* Fichier écrit champ par champ (game/race/ghost_file.c). */
+            ghost_header.car_index = (int16_t)*(int32_t *)(uintptr_t)FT_PARTICIPANT_BASE_FOR_GHOST;
+            ghost_header.track_index = (int16_t)FT_SELECTED_TRACK_FOR_GHOST;
+            ghost_header.time_cs =
+                (int16_t)((double)(*(double *)(void *)((unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A4)) *
                     100.0);
-            sprintf((char *)(recording + 6),
-                "%s",
+            snprintf(ghost_header.driver_name, sizeof(ghost_header.driver_name), "%s",
                 (char *)(uintptr_t)(((uint8_t *)FT_PARTICIPANT_BASE_FOR_GHOST) + 0x3C));
-
-            destination = recording + 10;
-            frame_offset = 0;
-            do {
-                word = *(short *)(FT_SAVE_FRAME_BYTES + frame_offset);
-                destination += FT_GHOST_FRAME_SIZE;
-                *(short *)(destination - 14) = word;
-                frame_offset += FT_GHOST_FRAME_SIZE;
-                word = *(short *)(FT_SAVE_FRAME_BYTES + frame_offset -12);
-                *(short *)(destination -12) = word;
-                word = *(short *)(FT_SAVE_FRAME_BYTES + frame_offset -10);
-                *(short *)(destination -10) = word;
-                word = *(short *)(FT_SAVE_FRAME_BYTES + frame_offset -8);
-                *(short *)(destination -8) = word;
-                word = *(short *)(FT_SAVE_FRAME_BYTES + frame_offset -6);
-                *(short *)(destination -6) = word;
-                word = *(short *)(FT_SAVE_FRAME_BYTES + frame_offset -4);
-                *(short *)(destination -4) = word;
-                word = *(short *)(FT_SAVE_FRAME_BYTES + frame_offset -2);
-                *(short *)(destination -2) = word;
-            } while (frame_offset < 302400);
+            ft_ghost_file_encode(&ghost_header, (const int16_t *)(const void *)FT_SAVE_FRAME_BYTES, recording);
 
             sprintf(file_name, "GHOSTS\\%s.GST", g_track_level_name);
             if (ft_file_write_exact_file_contents(file_name, recording, 0x49D4C) == 0) {
@@ -849,7 +830,7 @@ void ft_app_save_fun_win_btz_state(void)
     /* La taille de vue et la résolution changées pendant la course sont gardées. */
     g_settings_race.view_size_index = FT_SESSION_SAVE_SOURCE_STATE;
     g_settings_race.resolution = FT_GRAPHICS_MODE_SELECTION;
-    ft_file_write_exact_file_contents(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race, sizeof(g_settings_race));
+    ft_file_write_settings(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race);
 }
 #undef FT_FUN_WIN_BTZ_ORDER
 #undef FT_FUN_WIN_BTZ_FILE_NAME

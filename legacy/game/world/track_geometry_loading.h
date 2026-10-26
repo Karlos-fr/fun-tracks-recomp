@@ -11,6 +11,7 @@
 #include "simulation/car.h"
 #include "world/world.h"
 #include "reconstruction/global_data_links.h"
+#include "game/world/tri_file.h"
 
 /** Genre d'un élément des listes de nœuds (premier octet de l'élément). */
 enum FtTrackNodeKind {
@@ -112,8 +113,8 @@ typedef struct FtTrackMeshScan {
 
 /** Fichier .TRI chargé et centre du bord du segment balayé. */
 typedef struct FtTrackTriangleScan {
-    uint8_t **row_table;             /**< +0x00, une ligne de 500 octets par placement. */
-    uint8_t *file_buffer;            /**< +0x04, contenu du fichier .TRI. */
+    FtTrackTriangleRow *rows;        /**< Lignes du fichier .TRI, une par placement (+0x00 et +0x04 :
+                                          lignes et fichier chargé dans l'original). */
     int32_t edge_center_x;              /**< +0x08, moyenne en x des sommets de bord retenus. */
     int32_t edge_vertex_count;          /**< +0x0C, sommets de bord retenus (au plus 50). */
     int32_t edge_center_z;              /**< +0x10, moyenne en z. */

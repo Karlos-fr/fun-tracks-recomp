@@ -18,32 +18,23 @@ int32_t ft_gfx_upload_cdp_palette(const FtCdpDecoder *decoder)
  */
 int32_t ft_gfx_initialize_cdp_decoder_from_file_data(FtCdpDecoder *decoder)
 {
-    const FtCdpFileHeader *header;
+    FtCdpFileInfo info;
 
-    header = (const FtCdpFileHeader *)decoder->file_data;
     decoder->is_valid = 0;
-    /* Signature: "CDP" followed by a zero byte. */
-    if (header->signature[0] == 'C' &&
-        header->signature[1] == 'D' &&
-        header->signature[2] == 'P' &&
-        header->signature[3] == 0) {
-        if (header->version != 100) {
-            return 0;
-        }
-
-        decoder->palette = decoder->file_data + 16;
-        decoder->frame_stream_start = decoder->file_data + 784;
-        decoder->frame_stream_cursor = decoder->file_data + 784;
-        decoder->frame_count = header->frame_count;
-        decoder->loop_mode = header->loop_mode;
-        decoder->width = header->width;
-        decoder->height = header->height;
-        decoder->is_valid = 1;
-        decoder->frame_index = 0;
-        return 1;
+    /* En-tête lu champ par champ (game/video/cdp_file.c). */
+    if (ft_cdp_file_read_header(decoder->file_data, FT_CDP_FILE_FRAMES_OFFSET, &info) == 0) {
+        return 0;
     }
-
-    return 0;
+    decoder->palette = decoder->file_data + FT_CDP_FILE_PALETTE_OFFSET;
+    decoder->frame_stream_start = decoder->file_data + FT_CDP_FILE_FRAMES_OFFSET;
+    decoder->frame_stream_cursor = decoder->file_data + FT_CDP_FILE_FRAMES_OFFSET;
+    decoder->frame_count = info.frame_count;
+    decoder->loop_mode = info.loop_mode;
+    decoder->width = info.width;
+    decoder->height = info.height;
+    decoder->is_valid = 1;
+    decoder->frame_index = 0;
+    return 1;
 }
 
 /* The frame decoder kernel takes the decoder in EAX. */

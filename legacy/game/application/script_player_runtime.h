@@ -32,11 +32,9 @@
 
 /* ---- Types ---------------------------------------------------------- */
 
-typedef struct FtLiChunkHeader {
-    uint32_t tag;
-    int32_t payload_size;
-    uint8_t payload[1];
-} FtLiChunkHeader;
+/* Bloc LI du script (identifiant, taille, contenu) : lu par game/ui/li_chunk.h, jamais posé
+ * comme une structure. */
+typedef struct FtLiChunkHeader FtLiChunkHeader;
 
 /* Enregistrement li00 : FtRenderCommandSourceRecord (renderer/software_render_command_stream.h). */
 typedef FtRenderCommandSourceRecord FtLi00Record;

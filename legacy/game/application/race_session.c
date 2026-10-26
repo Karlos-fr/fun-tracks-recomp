@@ -6,6 +6,7 @@
  * race_session.h.
  */
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
+#include "game/race/ghost_file.h"
 #include "application/race_session.h"
 #include "renderer/sprite_descriptor.h"
 #include "reconstruction/global_data_links.h"
@@ -73,8 +74,8 @@ void ft_app_load_ghost_car_recording(void)
      * original body-copy source/destination registers. */
     /* Local order and independent wheel-offset advances retain closer MSVC codegen. */
     char local_frame[52];
+    FtGhostFileHeader ghost_header;
     int source_polygon_offset;
-    unsigned char *frame_source;
     int32_t frame_offset;
     unsigned char *recording;
     int copied_values;
@@ -124,35 +125,16 @@ void ft_app_load_ghost_car_recording(void)
         goto cleanup;
     }
 
-    g_ghost_playback_car_index = (int32_t)*(short *)(void *)recording;
-    track_index = (int32_t)*(short *)(void *)(recording + 2);
-    g_race_ghost_time_cs =
-        (int32_t)*(short *)(void *)(recording + 4);
-    sprintf(g_race_ghost_driver_name,
-        "%s",
-        recording + 6);
+    /* Fichier lu champ par champ (game/race/ghost_file.c). */
+    ft_ghost_file_decode(recording, &ghost_header, 0);
+    g_ghost_playback_car_index = ghost_header.car_index;
+    track_index = ghost_header.track_index;
+    g_race_ghost_time_cs = ghost_header.time_cs;
+    sprintf(g_race_ghost_driver_name, "%s", ghost_header.driver_name);
 
     if (g_app_selected_track_index == track_index) {
-        frame_source = recording + 10;
-        frame_offset = 0;
-        while (frame_offset < FT_GHOST_FRAME_BYTES) {
-            *(short *)(void *)(FT_GHOST_FRAME_BUFFER_BYTES + frame_offset) =
-                *(short *)(void *)(frame_source);
-            *(short *)(void *)(FT_GHOST_FRAME_BUFFER_BYTES + frame_offset + 2) =
-                *(short *)(void *)(frame_source + 2);
-            *(short *)(void *)(FT_GHOST_FRAME_BUFFER_BYTES + frame_offset + 4) =
-                *(short *)(void *)(frame_source + 4);
-            *(short *)(void *)(FT_GHOST_FRAME_BUFFER_BYTES + frame_offset + 6) =
-                *(short *)(void *)(frame_source + 6);
-            *(short *)(void *)(FT_GHOST_FRAME_BUFFER_BYTES + frame_offset + 8) =
-                *(short *)(void *)(frame_source + 8);
-            *(short *)(void *)(FT_GHOST_FRAME_BUFFER_BYTES + frame_offset + 10) =
-                *(short *)(void *)(frame_source + 10);
-            *(short *)(void *)(FT_GHOST_FRAME_BUFFER_BYTES + frame_offset + 12) =
-                *(short *)(void *)(frame_source + 12);
-            frame_source += FT_GHOST_FRAME_STRIDE;
-            frame_offset += FT_GHOST_FRAME_STRIDE;
-        }
+        /* Les images, entiers de 16 bits, dans la mémoire des images du fantôme. */
+        ft_ghost_file_decode(recording, &ghost_header, (int16_t *)(void *)g_ghost_frame_buffer);
 
         g_ghost_object_transforms = ft_platform_allocate_from_memory_arena(
             g_race_memory_arena,
@@ -364,9 +346,7 @@ cleanup:
     ft_platform_release_named_memory_arena(recording_arena);
 }
 #define FT_FRAME_BUFFER_BYTE_COUNT 0x75300
-#define FT_FUN_WIN_BTZ_SIZE 1431
 #define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
-#define FT_FUN_WIN_BTZ_BUFFER ((void *)&g_settings_race)
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena
 
@@ -402,10 +382,7 @@ void ft_app_reload_session_resources(void)
     ft_render_release_lft_font(g_race_font_handles.speed[2]);
 
     ft_app_release_session_resource_collection();
-    ft_file_write_exact_file_contents(
-        FT_FUN_WIN_BTZ_FILE_NAME,
-        FT_FUN_WIN_BTZ_BUFFER,
-        FT_FUN_WIN_BTZ_SIZE);
+    ft_file_write_settings(FT_FUN_WIN_BTZ_FILE_NAME, &g_settings_race);
     for (byte_index = 0;
          byte_index < FT_FRAME_BUFFER_BYTE_COUNT;
          ++byte_index) {
@@ -544,9 +521,7 @@ void ft_app_release_renderer_session_resources(void)
 #undef FT_GHOST_WHEEL_MESH_COPY_BASE
 #undef FT_GHOST_BODY_MESH_STORAGE_BASE
 #undef FT_FRAME_BUFFER_BYTE_COUNT
-#undef FT_FUN_WIN_BTZ_SIZE
 #undef FT_SESSION_TRACKED_ALLOCATION
-#undef FT_FUN_WIN_BTZ_BUFFER
 #undef FT_FUN_WIN_BTZ_FILE_NAME
 #undef FT_MAIN_MEMORY_ARENA
 #define FT_FRAME_RATE_SAMPLE_TOTAL g_frame_rate_sample_total

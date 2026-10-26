@@ -26,7 +26,6 @@ int32_t g_render_font_is_initialized = 0;
 #define FT_LFT_FONT_CLEANUP_NAME g_render_lft_font_cleanup_name
 #define FT_LFT_FONT_CLEANUP_CALLBACK g_render_lft_font_cleanup_callback
 #define FT_LFT_FONT_CLEANUP_CONTEXT g_render_lft_font_cleanup_value
-#define FT_LFT_FONT_MAGIC "LFT"
 #define FT_LAST_DIAGNOSTIC_LINE g_diag_last_diagnostic_line
 #define FT_LFT_FONT_SLOTS ((FtLftFontSlot *)(void *)&g_render_lft_font_slots)
 #define FT_LFT_FONT_SLOTS_END (FT_LFT_FONT_SLOTS + FT_LFT_FONT_SLOT_COUNT)
@@ -128,14 +127,14 @@ int32_t ft_render_shutdown_lft_font_system(void)
  *   option: unused option value preserved from the original call shape.
  * Returns: font slot index, or -1 on validation/slot failure.
  */
-int32_t ft_render_register_lft_font_data(uint8_t *font_data, int32_t option)
+int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_size, int32_t option)
 {
     int slot_index;
     int saved_index;
     int glyph_index;
     FtLftFontSlot *slot;
-    const uint16_t *glyph_widths;
-    const uint8_t *glyph_pixels;
+    FtLftFile font;
+    FtLftFileResult result;
     FtSpriteDescriptor descriptor;
 
     (void)option;
@@ -143,11 +142,14 @@ int32_t ft_render_register_lft_font_data(uint8_t *font_data, int32_t option)
         ft_render_initialize_lft_font_system();
     }
 
-    if (memcmp((const void *)(uintptr_t)font_data, FT_LFT_FONT_MAGIC, 4) != 0) {
+    /* Recomp (étape 8.4) : le fichier est lu champ par champ (game/ui/lft_file.c). Un fichier
+     * incomplet, que l'original lisait au-delà de sa fin, est refusé comme un en-tête faux. */
+    result = ft_lft_file_parse(font_data, font_size, &font);
+    if (result == FT_LFT_FILE_BAD_MAGIC || result == FT_LFT_FILE_TRUNCATED) {
         FT_LAST_DIAGNOSTIC_LINE = 1050;
         return -1;
     }
-    if (*(const uint16_t *)((uintptr_t)font_data + 4) != FT_LFT_FILE_VERSION) {
+    if (result == FT_LFT_FILE_BAD_VERSION) {
         FT_LAST_DIAGNOSTIC_LINE = 1060;
         return -1;
     }
@@ -168,36 +170,28 @@ int32_t ft_render_register_lft_font_data(uint8_t *font_data, int32_t option)
 
     /* The original saves the scan index only after the free slot is found. */
     saved_index = slot_index;
-    FT_LFT_SLOT_AT_OFFSET->header_metric =
-        *(const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_HEADER_METRIC_OFFSET);
-    FT_LFT_SLOT_AT_OFFSET->default_glyph_width =
-        *(const int16_t *)((uintptr_t)font_data + FT_LFT_FILE_DEFAULT_WIDTH_OFFSET);
-    FT_LFT_SLOT_AT_OFFSET->glyph_height =
-        *(const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_HEIGHT_OFFSET);
-    glyph_widths = (const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_GLYPH_WIDTHS_OFFSET);
+    FT_LFT_SLOT_AT_OFFSET->header_metric = font.header_metric;
+    FT_LFT_SLOT_AT_OFFSET->default_glyph_width = font.default_glyph_width;
+    FT_LFT_SLOT_AT_OFFSET->glyph_height = font.glyph_height;
 
     glyph_index = 0;
     do {
-        FT_LFT_SLOT_AT_OFFSET->glyph_widths[glyph_index] = (int16_t)glyph_widths[glyph_index];
+        FT_LFT_SLOT_AT_OFFSET->glyph_widths[glyph_index] = (int16_t)font.glyph_widths[glyph_index];
         ++glyph_index;
     } while (glyph_index < FT_LFT_FONT_GLYPH_COUNT);
 
-    /* Keep the offset-array view inline: a cached pointer changes scheduling. */
-    glyph_pixels = (const uint8_t *)((uintptr_t)font_data + FT_LFT_FILE_PIXELS_OFFSET);
     glyph_index = 0;
     do {
-        if (((const int32_t *)((uintptr_t)font_data + FT_LFT_FILE_GLYPH_OFFSETS_OFFSET))[glyph_index] == -1) {
+        if (font.glyph_offsets[glyph_index] == -1) {
             FT_LFT_SLOT_AT_OFFSET->glyph_active[glyph_index] = 0;
             FT_LFT_SLOT_AT_OFFSET->glyph_resources[glyph_index] = 0;
         } else {
             FT_LFT_SLOT_AT_OFFSET->glyph_active[glyph_index] = 1;
-            descriptor.width = (int16_t)glyph_widths[glyph_index];
-            descriptor.height =
-                (int16_t)*(const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_HEIGHT_OFFSET);
+            descriptor.width = (int16_t)font.glyph_widths[glyph_index];
+            descriptor.height = (int16_t)font.glyph_height;
             descriptor.reserved_0c = 0;
-            descriptor.pixels =
-                glyph_pixels + ((const int32_t *)((uintptr_t)font_data + FT_LFT_FILE_GLYPH_OFFSETS_OFFSET))[glyph_index];
-            descriptor.pitch = (int16_t)glyph_widths[glyph_index];
+            descriptor.pixels = font.pixels + font.glyph_offsets[glyph_index];
+            descriptor.pitch = (int16_t)font.glyph_widths[glyph_index];
             descriptor.origin_x = 0;
             descriptor.origin_y = 0;
             FT_LFT_SLOT_AT_OFFSET->glyph_resources[glyph_index] =
@@ -230,7 +224,8 @@ int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
         return -1;
     }
 
-    font_handle = ft_render_register_lft_font_data(font_data, option);
+    font_handle = ft_render_register_lft_font_data(font_data, (size_t)ft_file_get_file_size_by_path(file_name),
+                                                   option);
     ft_platform_release_tracked_allocation(0u, font_data);
     return font_handle;
 }

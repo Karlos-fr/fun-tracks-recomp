@@ -52,5 +52,7 @@ int main(void)
     failures += ft_unit_test_sprite_blit();
     failures += ft_unit_test_rotated_sprite();
     failures += ft_unit_test_flat();
+    failures += ft_unit_test_settings_file();
+    failures += ft_unit_test_ghost_file();
     return failures != 0;
 }

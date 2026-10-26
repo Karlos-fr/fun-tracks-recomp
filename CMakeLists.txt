@@ -30,7 +30,15 @@ add_library(ft_game STATIC
     game/audio/sound_voice_mixer.c
     game/video/cdp_frame_decoder.c
     game/simulation/spatial_bounds.c
-    game/math/fixed_point.c)
+    game/math/fixed_point.c
+    game/io/le_reader.c
+    game/world/srf_file.c
+    game/settings/settings_file.c
+    game/race/ghost_file.c
+    game/world/tri_file.c
+    game/ui/lft_file.c
+    game/video/cdp_file.c
+    game/audio/sound_file.c)
 target_include_directories(ft_game PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # CRT statique, comme le jeu importé qui lie cette bibliothèque (legacy/legacy.cmake).
 set_property(TARGET ft_game PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
@@ -41,6 +49,14 @@ if(FT_FORBID_PLATFORM_HEADERS)
     target_include_directories(ft_game BEFORE PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/forbidden_headers)
 endif()
+
+# Outil de l'étape 8.4 : empreinte de tout ce que les lecteurs de game/ lisent dans les fichiers du
+# jeu ; ses sorties en 32 et en 64 bits doivent être identiques (tools/check_asset_reading.ps1).
+add_executable(ft_asset_dump tests/assets/asset_dump.c)
+target_link_libraries(ft_asset_dump PRIVATE ft_game)
+target_compile_definitions(ft_asset_dump PRIVATE _CRT_SECURE_NO_WARNINGS)
+set_property(TARGET ft_asset_dump PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+ft_set_warnings(ft_asset_dump)
 
 if(NOT FT_CORE_ONLY)
     add_executable(fun_tracks platform/main.c)

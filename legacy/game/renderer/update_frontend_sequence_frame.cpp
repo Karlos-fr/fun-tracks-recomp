@@ -424,7 +424,7 @@ decoder_finished:
                 g_menu_quit_fade_time = g_menu_quit_fade_time + g_menu_frame_time_step;
                 if (g_menu_quit_fade_time >= 28.8) {
                     ft_sys_reset_menu_input_and_selection_state();
-                    ft_file_write_exact_file_contents("fun_win.btz", ((void *)&g_settings_menu), 1431);
+                    ft_file_write_settings("fun_win.btz", &g_settings_menu);
                     g_menu_is_settings_saved = 1;
                     g_menu_frontend_result = 3;
                 }
@@ -441,7 +441,7 @@ decoder_finished:
                     if (g_menu_network_session.sync_stage == 1) {
                         ft_app_process_multiplayer_sync_stage2(&g_menu_network_session, (FtSettings *)(void *)&g_settings_menu);
                     }
-                    ft_file_write_exact_file_contents("fun_win.btz", ((void *)&g_settings_menu), 1431);
+                    ft_file_write_settings("fun_win.btz", &g_settings_menu);
                     g_menu_is_first_frontend_entry = 0;
                     g_menu_is_settings_saved = 1;
                     g_menu_frontend_result = 2;

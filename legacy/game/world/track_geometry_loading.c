@@ -86,22 +86,8 @@ extern double g_sim_vehicle_tuning_table[];
 
 /** Coefficients de conduite par modèle dans g_sim_vehicle_tuning_table. */
 #define FT_TRACK_TUNING_VALUES_PER_VEHICLE 9
-/** Taille d'une ligne du fichier .TRI (une par placement). */
-#define FT_TRACK_TRIANGLE_ROW_SIZE 500
 /** Décalage des coordonnées des placements vers celles du monde. */
 #define FT_TRACK_WORLD_OFFSET 25600
-
-#pragma pack(push, 1)
-/** Début d'une ligne du fichier .TRI, telle que la lit le chargement des nœuds. */
-typedef struct FtTrackTriangleRow {
-    unsigned char surface_code;  /* +0 */
-    short edge_a_vertex;         /* +1, sommet du bord A dans le maillage du placement. */
-    unsigned char unread_3[20];  /* +3 */
-    short edge_b_vertex;         /* +23, sommet du bord B. */
-    unsigned char unread_25[84]; /* +25 */
-    unsigned char split_mode;    /* +109 */
-} FtTrackTriangleRow;
-#pragma pack(pop)
 
 /** Segments de piste du circuit (mot +0x20 du bloc g_track_region_name). */
 static FtSimTrackSegment *track_segments(void)
@@ -126,7 +112,7 @@ static FtTrackNodeEntry *node_pointer_pool(void)
 
 static const FtTrackTriangleRow *triangle_row(int32_t placement_index)
 {
-    return (const FtTrackTriangleRow *)g_track_triangle_scan.row_table[placement_index];
+    return &g_track_triangle_scan.rows[placement_index];
 }
 
 /** Choisit le maillage du placement à balayer puis cherche le centre de son bord. */
@@ -222,7 +208,8 @@ int32_t ft_track_load_opponent_track_data(void)
     int32_t converted_seed;
     int32_t mode;
     int32_t direction_index;
-    int32_t placement_index, row_offset;
+    int32_t placement_index;
+    uint8_t *file_buffer;
     int32_t saved_x, saved_y, saved_z;
     const FtTrackTriangleRow *row;
     FtTrackRoadNode *node;
@@ -298,17 +285,16 @@ int32_t ft_track_load_opponent_track_data(void)
 
     sprintf(g_track_triangle_file_name, "LEVELS\\%s%s.TRI",
         g_track_directory_prefix, g_track_region_name);
-    g_track_triangle_file_size = level_placements()->count * FT_TRACK_TRIANGLE_ROW_SIZE + 4;
-    g_track_triangle_scan.file_buffer = (uint8_t *)malloc(g_track_triangle_file_size);
-    g_track_triangle_scan.row_table =
-        (uint8_t **)malloc(level_placements()->count * sizeof(uint8_t *));
-    for (placement_index = 0, row_offset = 0; level_placements()->count > placement_index;
-         ++placement_index, row_offset += FT_TRACK_TRIANGLE_ROW_SIZE) {
-        g_track_triangle_scan.row_table[placement_index] =
-            g_track_triangle_scan.file_buffer + row_offset + 4;
-    }
+    /* Une ligne par placement, lue champ par champ (game/world/tri_file.c). */
+    g_track_triangle_file_size = level_placements()->count * FT_TRI_FILE_ROW_SIZE + FT_TRI_FILE_HEADER_SIZE;
+    file_buffer = (uint8_t *)calloc((size_t)g_track_triangle_file_size, 1);
+    g_track_triangle_scan.rows =
+        (FtTrackTriangleRow *)malloc(level_placements()->count * sizeof(FtTrackTriangleRow));
     ft_file_read_exact_file_slice_at_offset(g_track_triangle_file_name,
-        g_track_triangle_scan.file_buffer, g_track_triangle_file_size, 0);
+        file_buffer, g_track_triangle_file_size, 0);
+    ft_tri_file_decode_rows(file_buffer, (size_t)g_track_triangle_file_size, level_placements()->count,
+                            g_track_triangle_scan.rows);
+    free(file_buffer);
 
     for (direction_index = 0; g_sim_track_segment_count > direction_index; ++direction_index) {
         lists[direction_index] = g_track_node_pointer_pool + pointer_count;
@@ -423,8 +409,8 @@ int32_t ft_track_load_opponent_track_data(void)
             compute_road_node_directions(current, found_road_node());
         }
     }
-    free(g_track_triangle_scan.file_buffer);
-    free(g_track_triangle_scan.row_table);
+    free(g_track_triangle_scan.rows);
+    g_track_triangle_scan.rows = 0;
     return 1;
 }
 

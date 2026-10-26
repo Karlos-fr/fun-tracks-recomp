@@ -11,6 +11,7 @@
  * called by the original routines); every name keeps C linkage. */
 extern "C" {
 
+#include "game/io/le_reader.h"
 #include "renderer/display_modes.h"
 #include "application/menu_canada_resources.h"
 #include "application/menu_text_tables.h"
@@ -68,6 +69,7 @@ void ft_app_initialize_menu_canada_scene_resources(void)
         g_render_sequence_record_table,
         (uint32_t)g_render_sequence_record_table_byte_size,
         0);
+    ft_le_decode_words(g_render_sequence_record_table, (size_t)g_render_sequence_record_table_byte_size);
     g_render_sequence_record_index = 0;
     g_render_sequence_frame_index = 0;
 
@@ -97,6 +99,7 @@ void ft_app_initialize_menu_canada_scene_resources(void)
         (void *)g_menu_car_placement_file,
         (uint32_t)g_menu_car_placement_file_size,
         0);
+    ft_le_decode_words(g_menu_car_placement_file, (size_t)g_menu_car_placement_file_size);
 
     g_menu_car_mesh_file_size = ft_file_get_file_size_by_path("baltazar\\data\\menucar.msh");
     g_menu_car_mesh_file = (uint8_t *)operator new(
@@ -106,6 +109,7 @@ void ft_app_initialize_menu_canada_scene_resources(void)
         (void *)g_menu_car_mesh_file,
         (uint32_t)g_menu_car_mesh_file_size,
         0);
+    ft_le_decode_words(g_menu_car_mesh_file, (size_t)g_menu_car_mesh_file_size);
 
     /* Texture des voitures, alignée sur une page de 64 Kio : page 0 des textures du monde. */
     (g_menu_car_texture_size) = ft_file_get_file_size_by_path("baltazar\\data\\menucar.tex");

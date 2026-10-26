@@ -58,6 +58,12 @@ int ft_unit_test_rotated_sprite(void);
 /** @brief Banc des tracés d'une couleur (render/software/ft_render_flat). @return 0 si réussi. */
 int ft_unit_test_flat(void);
 
+/** @brief Banc de la lecture de fun_win.btz (game/settings/settings_file). @return 0 si réussi. */
+int ft_unit_test_settings_file(void);
+
+/** @brief Banc des fichiers fantômes (game/race/ghost_file). @return 0 si réussi. */
+int ft_unit_test_ghost_file(void);
+
 #ifdef __cplusplus
 }
 #endif
