@@ -7,6 +7,7 @@
  * et 0,5 avec change_car_mesh_for_state (après).
  */
 #include "game/application/timed_messages.h"
+#include "platform/ft_math.h"
 #include "game/simulation/car_collision_spatial_kernel.h"
 #include "game/simulation/update_car_race_state.h"
 #include "game/data/global_data_links.h"
@@ -189,8 +190,8 @@ void ft_sim_update_car_race_state(int32_t car_index)
             ((unsigned char *)(void *)(*(FtSimCar * *)&g_car_state_base) + car_offset_b8);
 
         /* Bloc 02: premiere construction FPU et appel 0x00412F00. */
-        angle_cos = cos(car->heading_rad);
-        angle_sin = sin(car->heading_rad);
+        angle_cos = ft_cos(car->heading_rad);
+        angle_sin = ft_sin(car->heading_rad);
         temp_a = scan_car->body_corner_x[0] * angle_cos -
             scan_car->body_corner_z[0] * angle_sin;
 
@@ -791,8 +792,8 @@ void ft_sim_update_car_race_state(int32_t car_index)
         scan_car = (FtSimCar *)(void *)
             ((unsigned char *)(void *)(*(FtSimCar * *)&g_car_state_base) + second_sample_offset);
 
-        angle_cos = cos(car->heading_rad);
-        angle_sin = sin(car->heading_rad);
+        angle_cos = ft_cos(car->heading_rad);
+        angle_sin = ft_sin(car->heading_rad);
         temp_a = scan_car->body_corner_x[0] * angle_cos -
             scan_car->body_corner_z[0] * angle_sin;
 
@@ -1077,7 +1078,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
             slope_ratio = -0.95;
         }
 
-        transition_value_c4 = asin(slope_ratio);
+        transition_value_c4 = ft_asin(slope_ratio);
         if (transition_value_c4 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad > 0.1) {
             transition_value_c4 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->pitch_rad + 0.1;
         }
@@ -1096,7 +1097,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
             slope_ratio = -0.95;
         }
 
-        angle_108 = asin(slope_ratio * (-0.6));
+        angle_108 = ft_asin(slope_ratio * (-0.6));
         if (angle_108 - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad > 0.1) {
             angle_108 = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->roll_rad + 0.1;
         }

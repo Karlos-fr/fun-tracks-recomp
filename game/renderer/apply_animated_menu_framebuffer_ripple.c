@@ -8,6 +8,7 @@
  */
 
 #include <stdlib.h>
+#include "platform/ft_math.h"
 #include "game/renderer/apply_animated_menu_framebuffer_ripple.h"
 #include "game/renderer/configure_current_display_mode.h"
 #include "game/renderer/update_frontend_sequence_frame.h"
@@ -85,10 +86,10 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
             {
                 double angle;
                 double span_width;
-                angle = asin(((((double)row - ((double)half_height - radius)) /
+                angle = ft_asin(((((double)row - ((double)half_height - radius)) /
                               (radius * 2.0)) - 0.5) * 2.0);
                 span_width = (double)((int32_t (*)[2])g_display_dimensions)[mode][0];
-                angle = cos(angle);
+                angle = ft_cos(angle);
                 span = (int32_t)((span_width * angle / (double)height) *
                               radius * 0.75);
             }

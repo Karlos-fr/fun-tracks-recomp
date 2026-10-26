@@ -7,6 +7,7 @@
  * dans leurs propres fichiers.
  */
 #include "game/simulation/car_collision_spatial_kernel.h"
+#include "platform/ft_math.h"
 #include "game/simulation/update_collision_object.h"
 #include "game/data/global_data_links.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -69,29 +70,29 @@ void ft_sim_update_collision_object(void)
                                 object = FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 + object_offset;
                                 if (fabs(((FtSimCar *)(car))->position_x - FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c)) < 150.0 &&
                                     fabs(((FtSimCar *)(car))->position_z - FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c)) < 150.0) {
-                                    cosine_product = cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[0];
+                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[0];
                                     g_sim_collision_overlap_quads[0].x = (float)(cosine_product -
-                                        sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[0] + ((FtSimCar *)(car))->position_x);
-                                    cosine_product = cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[0];
-                                    g_sim_collision_overlap_quads[0].y = (float)(sin(((FtSimCar *)(car))->heading_rad) *
+                                        ft_sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[0] + ((FtSimCar *)(car))->position_x);
+                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[0];
+                                    g_sim_collision_overlap_quads[0].y = (float)(ft_sin(((FtSimCar *)(car))->heading_rad) *
                                         ((FtSimCar *)(car))->body_corner_x[0] + cosine_product + ((FtSimCar *)(car))->position_z);
-                                    cosine_product = cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[1];
+                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[1];
                                     g_sim_collision_overlap_quads[1].x = (float)(cosine_product -
-                                        sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[1] + ((FtSimCar *)(car))->position_x);
-                                    cosine_product = cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[1];
-                                    g_sim_collision_overlap_quads[1].y = (float)(sin(((FtSimCar *)(car))->heading_rad) *
+                                        ft_sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[1] + ((FtSimCar *)(car))->position_x);
+                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[1];
+                                    g_sim_collision_overlap_quads[1].y = (float)(ft_sin(((FtSimCar *)(car))->heading_rad) *
                                         ((FtSimCar *)(car))->body_corner_x[1] + cosine_product + ((FtSimCar *)(car))->position_z);
-                                    cosine_product = cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[2];
+                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[2];
                                     g_sim_collision_overlap_quads[2].x = (float)(cosine_product -
-                                        sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[2] + ((FtSimCar *)(car))->position_x);
-                                    cosine_product = cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[2];
-                                    g_sim_collision_overlap_quads[2].y = (float)(sin(((FtSimCar *)(car))->heading_rad) *
+                                        ft_sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[2] + ((FtSimCar *)(car))->position_x);
+                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[2];
+                                    g_sim_collision_overlap_quads[2].y = (float)(ft_sin(((FtSimCar *)(car))->heading_rad) *
                                         ((FtSimCar *)(car))->body_corner_x[2] + cosine_product + ((FtSimCar *)(car))->position_z);
-                                    cosine_product = cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[3];
+                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_x[3];
                                     g_sim_collision_overlap_quads[3].x = (float)(cosine_product -
-                                        sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[3] + ((FtSimCar *)(car))->position_x);
-                                    cosine_product = cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[3];
-                                    g_sim_collision_overlap_quads[3].y = (float)(sin(((FtSimCar *)(car))->heading_rad) *
+                                        ft_sin(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[3] + ((FtSimCar *)(car))->position_x);
+                                    cosine_product = ft_cos(((FtSimCar *)(car))->heading_rad) * ((FtSimCar *)(car))->body_corner_z[3];
+                                    g_sim_collision_overlap_quads[3].y = (float)(ft_sin(((FtSimCar *)(car))->heading_rad) *
                                         ((FtSimCar *)(car))->body_corner_x[3] + cosine_product + ((FtSimCar *)(car))->position_z);
                                     g_sim_collision_overlap_quads[4].x = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x0c) - 30.0);
                                     g_sim_collision_overlap_quads[4].y = (float)(FT_UPDATE_COLLISION_OBJECT_D(object, 0x1c) - 30.0);

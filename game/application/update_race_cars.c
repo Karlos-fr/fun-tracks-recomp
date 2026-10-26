@@ -6,6 +6,7 @@
  * répète 5, et ft_app_handle_race_elimination, qui répète 0,0 et 1,0, était dans son propre fichier.
  */
 #include "game/application/update_race_cars.h"
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "game/application/update_script_player_object_transforms.h"
 #include "game/application/update_script_player_animation.h"
@@ -338,10 +339,10 @@ void ft_app_update_race_cars(double delta)
                 ((FtSimCar *)(car))->position_z = FT_D(body, 0x70) * 21.76;
 
                 car = FT_CAR_BASE + car_offset;
-                front_x = ((FtSimCar *)(car))->position_x - cos(((FtSimCar *)(car))->heading_rad) * (double)((FtSimCar *)(car))->rear_axle_distance;
-                front_z = ((FtSimCar *)(car))->position_z - sin(((FtSimCar *)(car))->heading_rad) * (double)((FtSimCar *)(car))->rear_axle_distance;
-                rear_x = cos(((FtSimCar *)(car))->heading_rad) * (double)((FtSimCar *)(car))->front_axle_distance + ((FtSimCar *)(car))->position_x;
-                rear_z = sin(((FtSimCar *)(car))->heading_rad) * (double)((FtSimCar *)(car))->front_axle_distance + ((FtSimCar *)(car))->position_z;
+                front_x = ((FtSimCar *)(car))->position_x - ft_cos(((FtSimCar *)(car))->heading_rad) * (double)((FtSimCar *)(car))->rear_axle_distance;
+                front_z = ((FtSimCar *)(car))->position_z - ft_sin(((FtSimCar *)(car))->heading_rad) * (double)((FtSimCar *)(car))->rear_axle_distance;
+                rear_x = ft_cos(((FtSimCar *)(car))->heading_rad) * (double)((FtSimCar *)(car))->front_axle_distance + ((FtSimCar *)(car))->position_x;
+                rear_z = ft_sin(((FtSimCar *)(car))->heading_rad) * (double)((FtSimCar *)(car))->front_axle_distance + ((FtSimCar *)(car))->position_z;
                 ((FtSimCar *)(car))->rear_axle_velocity_x = front_x - ((FtSimCar *)(car))->rear_axle_x;
                 car = FT_CAR_BASE + car_offset;
                 ((FtSimCar *)(car))->rear_axle_velocity_z = front_z - ((FtSimCar *)(car))->rear_axle_z;
@@ -366,7 +367,7 @@ void ft_app_update_race_cars(double delta)
                 if (((FtSimCar *)(car))->velocity_z == 0.0 && ((FtSimCar *)(car))->velocity_x == 0.0) {
                     ((FtSimCar *)(car))->motion_heading_rad = 0.0;
                 } else {
-                    ((FtSimCar *)(car))->motion_heading_rad = atan2(((FtSimCar *)(car))->velocity_z, ((FtSimCar *)(car))->velocity_x);
+                    ((FtSimCar *)(car))->motion_heading_rad = ft_atan2(((FtSimCar *)(car))->velocity_z, ((FtSimCar *)(car))->velocity_x);
                 }
                 car = FT_CAR_BASE + car_offset;
                 body = FT_BODY_BASE + body_offset;
@@ -375,7 +376,7 @@ void ft_app_update_race_cars(double delta)
                 if (((FtSimCar *)(car))->rear_axle_velocity_z == 0.0 && ((FtSimCar *)(car))->rear_axle_velocity_x == 0.0) {
                     ((FtSimCar *)(car))->rear_motion_heading_rad = 0.0;
                 } else {
-                    ((FtSimCar *)(car))->rear_motion_heading_rad = atan2(((FtSimCar *)(car))->rear_axle_velocity_z, ((FtSimCar *)(car))->rear_axle_velocity_x);
+                    ((FtSimCar *)(car))->rear_motion_heading_rad = ft_atan2(((FtSimCar *)(car))->rear_axle_velocity_z, ((FtSimCar *)(car))->rear_axle_velocity_x);
                 }
                 if (g_race_network_mode == 2 ||
                         (g_race_network_mode == 3 && FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) == 1) ||
@@ -388,7 +389,7 @@ void ft_app_update_race_cars(double delta)
                 if (((FtSimCar *)(car))->front_axle_velocity_z == 0.0 && ((FtSimCar *)(car))->front_axle_velocity_x == 0.0) {
                     ((FtSimCar *)(car))->front_motion_heading_rad = 0.0;
                 } else {
-                    ((FtSimCar *)(car))->front_motion_heading_rad = atan2(((FtSimCar *)(car))->front_axle_velocity_z, ((FtSimCar *)(car))->front_axle_velocity_x);
+                    ((FtSimCar *)(car))->front_motion_heading_rad = ft_atan2(((FtSimCar *)(car))->front_axle_velocity_z, ((FtSimCar *)(car))->front_axle_velocity_x);
                 }
                 if (g_race_network_mode == 2 ||
                         (g_race_network_mode == 3 && FT_L(FT_PARTICIPANT_BASE, participant_offset + 4) == 1) ||

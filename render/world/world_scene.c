@@ -8,6 +8,7 @@
  * 0x0047ADC0-0x0047AEBF garde chaque valeur une fois, dans l'ordre de premier emploi.
  */
 #include <math.h>
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "render/software/software_render_parameters.h"
 #include <stdio.h>
@@ -439,7 +440,7 @@ FtWorldRendererState *__cdecl ft_scene_initialize_world_memory_pools(void)
     sines = g_world_sine_table_base;
     for (angle = -1800; angle < 6300; angle++) {
         /* Parenthèses nécessaires : 0,1 puis radians, dans cet ordre. */
-        sines[angle + 1800] = (float)sin(0.017453292519943334 * ((double)angle * 0.1));
+        sines[angle + 1800] = (float)ft_sin(0.017453292519943334 * ((double)angle * 0.1));
     }
     g_world_sine_table_offset900 = sines + 900;
     return state;
@@ -2261,13 +2262,13 @@ int32_t ft_scene_update_orientation_angles(void)
 
     if (dy > 0 && horizontal > 0.0f) {
         state->pitch_tenths = (double)(int32_t)(
-            atan((double)dy / (double)horizontal) *
+            ft_atan((double)dy / (double)horizontal) *
             572.957795130822);
         goto pitch_done;
     }
     if (dy < 0 && horizontal > 0.0f) {
         state->pitch_tenths = (double)(int32_t)(
-            atan((double)horizontal / (double)(-dy)) *
+            ft_atan((double)horizontal / (double)(-dy)) *
             572.957795130822 + 2700.0);
         goto pitch_done;
     }
@@ -2290,25 +2291,25 @@ pitch_done:
 
     if (dx > 0 && dz > 0) {
         state->heading_tenths = (double)(int32_t)(
-            atan((double)dx / (double)dz) *
+            ft_atan((double)dx / (double)dz) *
             572.957795130822);
         goto heading_done;
     }
     if (dz < 0 && dx > 0) {
         state->heading_tenths = (double)(int32_t)(
-            atan((double)(-dz) / (double)dx) *
+            ft_atan((double)(-dz) / (double)dx) *
             572.957795130822 + 900.0);
         goto heading_done;
     }
     if (dx < 0 && dz < 0) {
         state->heading_tenths = (double)(int32_t)(
-            atan((double)dx / (double)dz) *
+            ft_atan((double)dx / (double)dz) *
             572.957795130822 + 1800.0);
         goto heading_done;
     }
     if (dz > 0 && dx < 0) {
         state->heading_tenths = (double)(int32_t)(
-            atan((double)dz / (double)(-dx)) *
+            ft_atan((double)dz / (double)(-dx)) *
             572.957795130822 + 2700.0);
         goto heading_done;
     }
@@ -2511,11 +2512,11 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
         span_third=initial_span/3;
         span_factor=(double)span_third;
         half_span=FT_VIEW_SPAN/2;
-        cell_index=(int32_t)(cos(angle)*span_factor);
+        cell_index=(int32_t)(ft_cos(angle)*span_factor);
         cell_index += (((int32_t)state->position_z/256));
         cell_index-=half_span;
         cell_index *= (g_world_spatial_grid_width);
-        cell_index += ((int32_t)(sin(angle)*span_factor));
+        cell_index += ((int32_t)(ft_sin(angle)*span_factor));
         cell_index += ((int32_t)state->position_x/256);
         cell_index -= (half_span);
         cell=g_world_spatial_cell_heads+cell_index;
@@ -2848,17 +2849,17 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
     pitch=state->angle_x*(-0.0017453292519943333);
     center_x=state->center_x;
     s_view_center_x_fixed8=center_x<<8;
-    cp=cos(pitch);
+    cp=ft_cos(pitch);
     center_y=state->center_y;
     s_view_center_y_fixed8=center_y<<8;
     yaw=state->angle_y*(-0.0017453292519943333);
     /* Capture roll before yaw's trig uses for the measured x87 lifetimes. */
     roll=state->angle_z*(-0.0017453292519943333);
-    cy=cos(yaw);
-    sp=sin(pitch);
-    sy=sin(yaw);
-    cr=(float)cos(roll);
-    sr=sin(roll);
+    cy=ft_cos(yaw);
+    sp=ft_sin(pitch);
+    sy=ft_sin(yaw);
+    cr=(float)ft_cos(roll);
+    sr=ft_sin(roll);
     sp_sy=(float)(sp*sy);
     scale_x=(float)((double)-initial_scale_x * *projection_scale*1024.0);
     scale_y=(float)((double)-state->scale_y*1024.0);
@@ -2970,15 +2971,15 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     center_x=state->center_x;
     pitch=state->angle_x*(-0.0017453292519943333);
     s_view_center_x_fixed8=center_x<<8;
-    cp=cos(pitch);
+    cp=ft_cos(pitch);
     s_view_center_y_fixed8=state->center_y<<8;
     yaw=state->angle_y * (-0.0017453292519943333);
-    cy=cos(yaw);
+    cy=ft_cos(yaw);
     roll=state->angle_z*(-0.0017453292519943333);
-    sp=sin(pitch);
-    sy=sin(yaw);
-    cr=(float)cos(roll);
-    sr=sin(roll);
+    sp=ft_sin(pitch);
+    sy=ft_sin(yaw);
+    cr=(float)ft_cos(roll);
+    sr=ft_sin(roll);
     sp_sy=(float)(sp * sy);
     scale_x=(float)((double)-state->scale_x*state->projection_scale*256.0);
     scale_y=(float)((double)-state->scale_y*256.0);
@@ -3355,16 +3356,16 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     state = FT_WORLD_RENDERER_STATE;
     angle_x = state->rotation_x_tenths_degrees_18 *
         FT_WORLD_RENDERER_ANGLE_SCALE;
-    cosine_x = cos(angle_x);
+    cosine_x = ft_cos(angle_x);
     angle_y = state->rotation_y_tenths_degrees_20 *
         FT_WORLD_RENDERER_ANGLE_SCALE;
-    cosine_y = cos(angle_y);
+    cosine_y = ft_cos(angle_y);
     angle_z = state->rotation_z_tenths_degrees_28 *
         FT_WORLD_RENDERER_ANGLE_SCALE;
-    cosine_z = cos(angle_z);
-    sine_x = sin(angle_x);
-    sine_y = sin(angle_y);
-    sine_z = sin(angle_z);
+    cosine_z = ft_cos(angle_z);
+    sine_x = ft_sin(angle_x);
+    sine_y = ft_sin(angle_y);
+    sine_z = ft_sin(angle_z);
 
     matrix->m00 = (int32_t)((cosine_z * cosine_y -
                              (sine_x_sine_y = sine_x * sine_y) * sine_z) *

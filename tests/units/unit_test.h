@@ -64,6 +64,9 @@ int ft_unit_test_settings_file(void);
 /** @brief Banc des fichiers fantômes (game/race/ghost_file). @return 0 si réussi. */
 int ft_unit_test_ghost_file(void);
 
+/** @brief Banc des fonctions trigonométriques (platform/ft_math). @return 0 si réussi. */
+int ft_unit_test_math(void);
+
 #ifdef __cplusplus
 }
 #endif

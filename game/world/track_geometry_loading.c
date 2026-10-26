@@ -8,6 +8,7 @@
  * Profil du compilateur d'origine : MSVC 4.2 /O2 /G5.
  */
 #include "game/world/track_geometry_loading.h"
+#include "platform/ft_math.h"
 #include "platform/engine/memory_resource_management.h"
 #include "platform/engine/file_utility.h"
 #include "game/data/global_data_links.h"
@@ -165,37 +166,37 @@ static void compute_road_node_directions(FtTrackRoadNode *current, const FtTrack
     /* Les demi-différences signées sont gardées : une coordonnée impaire tronque. */
     int32_t delta_z, delta_x;
 
-    current->edge_a_heading_rad = (float)atan2((double)(next->edge_a_z - current->edge_a_z),
+    current->edge_a_heading_rad = (float)ft_atan2((double)(next->edge_a_z - current->edge_a_z),
         (double)(next->edge_a_x - current->edge_a_x));
     delta_z = (next->edge_b_z - next->edge_a_z) / 2 + (current->edge_a_z - current->edge_b_z) / 2;
     delta_z = delta_z - current->edge_a_z + next->edge_a_z;
     delta_x = (current->edge_a_x - current->edge_b_x) / 2 + (next->edge_b_x - next->edge_a_x) / 2;
     delta_x = delta_x - current->edge_a_x + next->edge_a_x;
-    current->heading_rad = (float)atan2((double)delta_z, (double)delta_x);
-    current->edge_b_heading_rad = (float)atan2((double)(next->edge_b_z - current->edge_b_z),
+    current->heading_rad = (float)ft_atan2((double)delta_z, (double)delta_x);
+    current->edge_b_heading_rad = (float)ft_atan2((double)(next->edge_b_z - current->edge_b_z),
         (double)(next->edge_b_x - current->edge_b_x));
-    current->edge_a_slope_rad = (float)atan2((double)(next->edge_a_y - current->edge_a_y),
+    current->edge_a_slope_rad = (float)ft_atan2((double)(next->edge_a_y - current->edge_a_y),
         (double)(next->edge_a_x - current->edge_a_x));
     delta_z = (current->edge_a_y - current->edge_b_y) / 2 + (next->edge_b_y - next->edge_a_y) / 2;
     delta_z = delta_z - current->edge_a_y + next->edge_a_y;
     delta_x = (current->edge_a_x - current->edge_b_x) / 2 + (next->edge_b_x - next->edge_a_x) / 2;
     delta_x = delta_x - current->edge_a_x + next->edge_a_x;
-    current->slope_rad = (float)atan2((double)delta_z, (double)delta_x);
-    current->edge_b_slope_rad = (float)atan2((double)(next->edge_b_y - current->edge_b_y),
+    current->slope_rad = (float)ft_atan2((double)delta_z, (double)delta_x);
+    current->edge_b_slope_rad = (float)ft_atan2((double)(next->edge_b_y - current->edge_b_y),
         (double)(next->edge_b_x - current->edge_b_x));
-    current->across_heading_rad = (float)atan2((double)(current->edge_b_z - current->edge_a_z),
+    current->across_heading_rad = (float)ft_atan2((double)(current->edge_b_z - current->edge_a_z),
         (double)(current->edge_b_x - current->edge_a_x));
-    current->across_reverse_heading_rad = (float)atan2(
+    current->across_reverse_heading_rad = (float)ft_atan2(
         (double)(current->edge_a_z - current->edge_b_z),
         (double)(current->edge_a_x - current->edge_b_x));
     current->inner_a_x = (int32_t)((double)current->edge_a_x +
-        cos((double)current->across_heading_rad) * 18.0);
+        ft_cos((double)current->across_heading_rad) * 18.0);
     current->inner_a_z = (int32_t)((double)current->edge_a_z +
-        sin((double)current->across_heading_rad) * 18.0);
+        ft_sin((double)current->across_heading_rad) * 18.0);
     current->inner_b_x = (int32_t)((double)current->edge_b_x +
-        cos((double)current->across_reverse_heading_rad) * 18.0);
+        ft_cos((double)current->across_reverse_heading_rad) * 18.0);
     current->inner_b_z = (int32_t)((double)current->edge_b_z +
-        sin((double)current->across_reverse_heading_rad) * 18.0);
+        ft_sin((double)current->across_reverse_heading_rad) * 18.0);
 }
 
 /** Nœud trouvé par la dernière ft_track_find_next_road_node. */
@@ -831,7 +832,7 @@ int32_t ft_track_build_track_surface_geometry(void)
     dx = FT_PLACEMENT_LONG(start_placement*20,12)-FT_PLACEMENT_LONG(current*20,12);
     dz = FT_PLACEMENT_LONG(start_placement*20,20)-FT_PLACEMENT_LONG(current*20,20);
     /* The observed FPU operand order is -atan2(X difference,Z difference). */
-    heading = -atan2((double)dx,(double)dz);
+    heading = -ft_atan2((double)dx,(double)dz);
     if (heading < FT_ZERO)
         heading += FT_TWO_PI;
     if (heading >= FT_TWO_PI)
@@ -877,7 +878,7 @@ int32_t ft_track_build_track_surface_geometry(void)
             dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(nearest*20,12);
             dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
             /* The observed FPU operand order is -atan2(X difference,Z difference). */
-            heading = -atan2((double)dx,(double)dz);
+            heading = -ft_atan2((double)dx,(double)dz);
             if (heading < FT_ZERO)
                 heading += FT_TWO_PI;
             if (heading >= FT_TWO_PI)
@@ -926,7 +927,7 @@ int32_t ft_track_build_track_surface_geometry(void)
                     dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(nearest*20,12);
                     dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
                     /* The observed FPU operand order is -atan2(X difference,Z difference). */
-                    heading = -atan2((double)dx,(double)dz);
+                    heading = -ft_atan2((double)dx,(double)dz);
                     if (heading < FT_ZERO)
                         heading += FT_TWO_PI;
                     if (heading >= FT_TWO_PI)
@@ -979,7 +980,7 @@ int32_t ft_track_build_track_surface_geometry(void)
                     dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(nearest*20,12);
                     dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
                     /* The observed FPU operand order is -atan2(X difference,Z difference). */
-                    heading = -atan2((double)dx,(double)dz);
+                    heading = -ft_atan2((double)dx,(double)dz);
                     if (heading < FT_ZERO)
                         heading += FT_TWO_PI;
                     if (heading >= FT_TWO_PI)
@@ -1027,7 +1028,7 @@ int32_t ft_track_build_track_surface_geometry(void)
                 dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(20 * nearest,12);
                 dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
                 /* The observed FPU operand order is -atan2(X difference,Z difference). */
-                heading = -atan2((double)dx,(double)dz);
+                heading = -ft_atan2((double)dx,(double)dz);
                 if (heading < FT_ZERO)
                     heading += FT_TWO_PI;
                 if (heading >= FT_TWO_PI)
@@ -1058,7 +1059,7 @@ int32_t ft_track_build_track_surface_geometry(void)
     dx = FT_PLACEMENT_LONG(current*20,12)-FT_PLACEMENT_LONG(nearest*20,12);
     dz = FT_PLACEMENT_LONG(current*20,20)-FT_PLACEMENT_LONG(nearest*20,20);
     /* The observed FPU operand order is -atan2(X difference,Z difference). */
-    heading = -atan2((double)dx,(double)dz);
+    heading = -ft_atan2((double)dx,(double)dz);
     if (heading < FT_ZERO)
         heading += FT_TWO_PI;
     if (heading >= FT_TWO_PI)

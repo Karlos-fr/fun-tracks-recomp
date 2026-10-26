@@ -61,8 +61,10 @@ function(ft_original_target target)
     target_compile_options(${target} PRIVATE
         $<$<COMPILE_LANGUAGE:C,CXX>:/O2 /W3 /utf-8 /Zi>
         $<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>)
+    # Étape 8.6 : le 32 bits calcule en SSE2 comme le 64 bits (et non plus en x87) et la
+    # trigonométrie passe par platform/ft_math : les deux builds font les mêmes calculs, au bit près.
     if(NOT FT_GAME_64)
-        target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:/arch:IA32>)
+        target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:/arch:SSE2>)
     endif()
     # clang (build UBSan) : ces écarts de types, tolérés par MSVC, restent des avertissements ; ils
     # disparaissent avec le nommage et les vraies structures de l'étape 4. -fwrapv : le code de 1997

@@ -6,6 +6,7 @@
  * le fichier finit avant race_session (0x00440DB0).
  */
 #include "game/application/format_race_time.h"
+#include "platform/ft_math.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
 #include "render/software/software_render_parameters.h"
@@ -180,20 +181,20 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     radius_a = (double)view_state->needle_length;
     /* Keep the centers unrounded for all three coordinate pairs. */
     center_x = (double)(view_state->needle_center_x + participant_x);
-    projected_a = (int32_t)(cos(scaled_angle) * radius_a + center_x);
+    projected_a = (int32_t)(ft_cos(scaled_angle) * radius_a + center_x);
     center_y = (double)(((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration)->needle_center_y + participant_y);
-    projected_b = (int32_t)(sin(scaled_angle) * radius_a + center_y);
+    projected_b = (int32_t)(ft_sin(scaled_angle) * radius_a + center_y);
 
     angle_a = (*angle_value + 90.0) *
         0.017453292519943334;
     radius_b = (double)(((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration))->needle_half_width;
-    projected_c = (int32_t)(cos(angle_a) * radius_b + center_x);
-    projected_d = (int32_t)(sin(angle_a) * radius_b + center_y);
+    projected_c = (int32_t)(ft_cos(angle_a) * radius_b + center_x);
+    projected_d = (int32_t)(ft_sin(angle_a) * radius_b + center_y);
 
     /* The final pair uses radius A again, not the second pair's radius B. */
     angle_b = *angle_value * 0.017453292519943334;
-    projected_e = (int32_t)(cos(angle_b) * radius_a + center_x);
-    text_x = (int32_t)(sin(angle_b) * radius_a + center_y);
+    projected_e = (int32_t)(ft_cos(angle_b) * radius_a + center_x);
+    text_x = (int32_t)(ft_sin(angle_b) * radius_a + center_y);
 
     render_state = FT_VIEW_RENDER_WORLD_STATE;
     g_software_render_parameters.command_list = g_world_record_pool_base;

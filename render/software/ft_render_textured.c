@@ -89,10 +89,13 @@ typedef struct SpanCursor {
 static TexturedRows s_textured_rows;
 static PlainRows s_plain_rows;
 
-/** Addition et soustraction sur 32 bits qui débordent en boucle (sans comportement indéfini). */
+/** Addition sur 32 bits qui déborde en boucle (sans comportement indéfini). */
 static int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
+/** Soustraction sur 32 bits qui déborde en boucle. */
 static int32_t sub32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uint32_t)b); }
+/** Multiplication sur 32 bits qui déborde en boucle. */
 static int32_t mul32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a * (uint32_t)b); }
+/** Décalage à gauche sur 32 bits, sans comportement indéfini pour les négatifs. */
 static int32_t shl32(int32_t a, int count) { return (int32_t)((uint32_t)a << count); }
 
 /** Bits 16 à 47 d'un produit signé (imul, puis shl edx,16 / shr eax,16 / or). */

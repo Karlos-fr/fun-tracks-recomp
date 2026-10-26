@@ -6,6 +6,7 @@
  * ses 0,0 et 1,0 répètent ceux des fichiers précédents.
  */
 #include "game/simulation/race_cars_and_wheels.h"
+#include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/process_main_menu_input_and_state.h"
@@ -337,18 +338,18 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                 half_rank = rank / 2;
                 lateral = (uint32_t)(half_rank * 2 - rank) < 1 ? 60 : -60;
                 longitudinal = -half_rank * 180 - 200;
-                origin_x = origin_x + ((double)longitudinal * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) -
-                    (double)lateral * sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
-                origin_z = origin_z + ((double)longitudinal * sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) +
-                    (double)lateral * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
+                origin_x = origin_x + ((double)longitudinal * ft_cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) -
+                    (double)lateral * ft_sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
+                origin_z = origin_z + ((double)longitudinal * ft_sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) +
+                    (double)lateral * ft_cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
             } else {
                 start_offset = *FT_LONG_PTR(g_race_track_segments) * 20;
                 origin_x = (double)(*FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 12) + 25600);
                 origin_y = (double)(40 - *FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 16));
                 origin_z = (double)(*FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
-                origin_x = origin_x + cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
-                origin_z = origin_z + (sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);
+                origin_x = origin_x + ft_cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
+                origin_z = origin_z + (ft_sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);
             }
             FT_CAR->start_track_segment = 0;
             FT_CAR->position_x = origin_x;
@@ -359,10 +360,10 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             FT_CAR->motion_heading_rad = 0.0;
             FT_CAR->pitch_rad = 0.0;
             /* This first geometry uses car ordinal, not participant model ID. */
-            FT_CAR->rear_axle_x = FT_CAR->position_x - cos(angle) * (double)radius_x[car_index];
-            FT_CAR->rear_axle_z = FT_CAR->position_z - sin(angle) * (double)radius_x[car_index];
-            FT_CAR->front_axle_x = FT_CAR->position_x + cos(angle) * (double)radius_z[car_index];
-            FT_CAR->front_axle_z = FT_CAR->position_z + sin(angle) * (double)radius_z[car_index];
+            FT_CAR->rear_axle_x = FT_CAR->position_x - ft_cos(angle) * (double)radius_x[car_index];
+            FT_CAR->rear_axle_z = FT_CAR->position_z - ft_sin(angle) * (double)radius_x[car_index];
+            FT_CAR->front_axle_x = FT_CAR->position_x + ft_cos(angle) * (double)radius_z[car_index];
+            FT_CAR->front_axle_z = FT_CAR->position_z + ft_sin(angle) * (double)radius_z[car_index];
             FT_CAR->rear_axle_velocity_x = 0.0;
             FT_CAR->rear_axle_velocity_z = 0.0;
             FT_CAR->front_axle_velocity_x = 0.0;

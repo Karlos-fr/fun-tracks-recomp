@@ -51,9 +51,7 @@ void ft_sim_update_dynamic_object_emitters(void)
                 if ((double)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->counter >
                         (double)ft_math_draw_random_unit() *
                         3.0 + 2.0) {
-                    object_index <<= 5;
-                    animated_object = (FtEmitterTransform *)(void *)(
-                        FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (uint32_t)object_index);
+                    animated_object = ((FtEmitterTransform *)(void *)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + object_index);
                     /* Independent captures keep the measured MSVC 4.2 allocation. */
                     position_x = animated_object->x;
                     position_y = animated_object->y;
@@ -68,12 +66,10 @@ void ft_sim_update_dynamic_object_emitters(void)
                             100.0 + (double)position_x +
                             250.0);
                         position_y = (int32_t)((double)ft_math_draw_random_unit() *
-                            100.0 + (double)((FtEmitterTransform *)(void *)(
-                                FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (uint32_t)object_index))->y -
+                            100.0 + (double)(((FtEmitterTransform *)(void *)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + object_index))->y -
                             150.0);
                         position_z = (int32_t)((double)ft_math_draw_random_unit() *
-                            100.0 + (double)((FtEmitterTransform *)(void *)(
-                                FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + (uint32_t)object_index))->z +
+                            100.0 + (double)(((FtEmitterTransform *)(void *)FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_TRANSFORM_BASE + object_index))->z +
                             250.0);
                     }
                     if (FT_UPDATE_DYNAMIC_OBJECT_EMITTERS_EMITTER_RECORD->type == 1) {

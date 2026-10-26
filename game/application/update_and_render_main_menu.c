@@ -3,6 +3,7 @@
  * @brief Image du menu principal et dessin des ressources de rendu (0x00409F90-0x0040B6E2).
  */
 #include "game/application/update_and_render_main_menu.h"
+#include "platform/ft_math.h"
 #include "game/renderer/display_menu_runtime.h"
 #include "game/application/menu_object_records.h"
 #include "game/application/multiplayer_sync.h"
@@ -174,7 +175,7 @@ static void draw_car_carousel(int32_t player)
         return;
     }
 
-    phase_sine = sin((double)g_menu_car_spin_time * 0.00392699081698725);
+    phase_sine = ft_sin((double)g_menu_car_spin_time * 0.00392699081698725);
     if (g_menu_car_carousel_direction < 0) {
         for (index = 0; index < 4; ++index) {
             cars[index] = carousel_car(selected, index - 1);

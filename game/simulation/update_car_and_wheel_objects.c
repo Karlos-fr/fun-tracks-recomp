@@ -6,6 +6,7 @@
  * Limite : -0,5 répété avec update_car_physics_state (avant).
  */
 #include "game/simulation/update_car_and_wheel_objects.h"
+#include "platform/ft_math.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -64,8 +65,8 @@ void ft_sim_update_car_and_wheel_objects(int32_t car_index)
     }
 
     car = FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR;
-    angle_cos = cos(car->steering_angle_deg*0.017453292519943334);
-    angle_sin = sin(car->steering_angle_deg*0.017453292519943334);
+    angle_cos = ft_cos(car->steering_angle_deg*0.017453292519943334);
+    angle_sin = ft_sin(car->steering_angle_deg*0.017453292519943334);
     if (car->flattened_frames == 0) {
         point_index = 0;
         if (FT_UPDATE_CAR_AND_WHEEL_OBJECTS_POINT_COUNTS[FT_SIM_PARTICIPANT(car_index)->vehicle_model*12+0] > 0) {

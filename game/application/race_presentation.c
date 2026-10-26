@@ -8,6 +8,7 @@
  * race_presentation.h garde les déclarations de tous les anciens fichiers de présentation.
  */
 #include "game/application/race_presentation.h"
+#include "platform/ft_math.h"
 #include "game/renderer/region_rendering.h"
 #include "game/simulation/world_object_records.h"
 #include "render/ft_render.h"
@@ -432,7 +433,7 @@ void ft_app_render_race_frame(double delta)
         pulse = FT_FRAME_PULSE;
         pulse += 0.1;
         FT_FRAME_PULSE = (float)pulse;
-        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x30) = sin(pulse);
+        FT_FRAME_DOUBLE(FT_FRAME_RENDERER, 0x30) = ft_sin(pulse);
     }
     if (g_game_paused == 1) {
         x = 0;
@@ -528,9 +529,9 @@ void ft_app_render_race_frame(double delta)
         camera_yaw = FT_FRAME_DOUBLE(auxiliary, 0x70);
     }
     if (FT_FRAME_CHEAT_OVERHEAD == 1) {
-        camera_x = cos(((FtSimCar *)(car))->heading_rad) * (-150.0) + ((FtSimCar *)(car))->position_x;
+        camera_x = ft_cos(((FtSimCar *)(car))->heading_rad) * (-150.0) + ((FtSimCar *)(car))->position_x;
         camera_y = ((FtSimCar *)(car))->position_y + 100.0;
-        camera_z = sin(((FtSimCar *)(car))->heading_rad) * (-150.0) + ((FtSimCar *)(car))->position_z;
+        camera_z = ft_sin(((FtSimCar *)(car))->heading_rad) * (-150.0) + ((FtSimCar *)(car))->position_z;
         camera_pitch = 150.0;
         camera_yaw = ((FtSimCar *)(car))->heading_rad * (-572.957795130822) + 900.0;
         while (!(camera_yaw >= 0.0)) camera_yaw += 3600.0;
@@ -552,9 +553,9 @@ void ft_app_render_race_frame(double delta)
             secondary_yaw = FT_FRAME_DOUBLE(auxiliary, 0x70);
         }
         if (FT_FRAME_CHEAT_OVERHEAD == 1) {
-            secondary_x = cos(((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad) * (-150.0) + ((FtSimCar *)(FT_FRAME_CAR(1)))->position_x;
+            secondary_x = ft_cos(((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad) * (-150.0) + ((FtSimCar *)(FT_FRAME_CAR(1)))->position_x;
             secondary_y = ((FtSimCar *)(FT_FRAME_CAR(1)))->position_y + 100.0;
-            secondary_z = sin(((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad) * (-150.0) + ((FtSimCar *)(FT_FRAME_CAR(1)))->position_z;
+            secondary_z = ft_sin(((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad) * (-150.0) + ((FtSimCar *)(FT_FRAME_CAR(1)))->position_z;
             secondary_pitch = 150.0;
             secondary_yaw = ((FtSimCar *)(FT_FRAME_CAR(1)))->heading_rad * (-572.957795130822) + 900.0;
             while (!(secondary_yaw >= 0.0)) secondary_yaw += 3600.0;
@@ -578,7 +579,7 @@ void ft_app_render_race_frame(double delta)
         if (FT_FRAME_CYCLE != 3) {
             record = FT_FRAME_TRACK * 3 + FT_FRAME_CYCLE;
             camera_x = FT_FRAME_CAMERA(record).x;
-            bob = sin(g_ghost_frame_time * 0.05) * 8.0;
+            bob = ft_sin(g_ghost_frame_time * 0.05) * 8.0;
             camera_z = FT_FRAME_CAMERA(record).z;
             camera_pitch = FT_FRAME_CAMERA(record).pitch_rad * 1.8e+02f * 3.1830988618379;
             camera_y = bob + FT_FRAME_CAMERA(record).y;
@@ -599,7 +600,7 @@ void ft_app_render_race_frame(double delta)
                 record = FT_FRAME_TRACK * 3;
                 scratch_x = FT_FRAME_CAMERA(record).x;
                 camera_x = scratch_x;
-                scratch_y = sin(g_ghost_frame_time * 0.05) * 8.0 + FT_FRAME_CAMERA(record).y;
+                scratch_y = ft_sin(g_ghost_frame_time * 0.05) * 8.0 + FT_FRAME_CAMERA(record).y;
                 scratch_z = FT_FRAME_CAMERA(record).z;
                 camera_y = scratch_y;
                 camera_z = scratch_z;
@@ -875,7 +876,7 @@ void ft_app_apply_framebuffer_warp_blend(int32_t amount)
 
         if (y > HVAL / 2 - amount && y < HVAL / 2 + amount) {
             normalized = ((double)(y - HVAL / 2 + amount) / ((double)amount * 2.0) - 0.5) * 2.0;
-            inset = (int32_t)((double)amount * (double)g_frame_width * cos(asin(normalized)) / (double)HVAL * 0.75);
+            inset = (int32_t)((double)amount * (double)g_frame_width * ft_cos(ft_asin(normalized)) / (double)HVAL * 0.75);
         } else {
             inset = 0;
         }
@@ -1866,7 +1867,7 @@ void ft_app_update_race_results_presentation(void)
                 g_app_simulation_threshold_reached == 0 && g_race_is_results_retry_taken == 0) {
                 local.position_x = ((*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 76) << 8;
                 local.position_y = (int32_t)(
-                    (sin(g_race_results_panel_angle_rad) * (double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.6 - 51.0) *
+                    (ft_sin(g_race_results_panel_angle_rad) * (double)(*(int32_t *)(unsigned char *)&g_frame_height) * 0.6 - 51.0) *
                     256.0);
                 ft_render_draw_software_resource(
                     g_race_resource_handles[109], &local.position_x, 0);
