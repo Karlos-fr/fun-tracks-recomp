@@ -1,13 +1,7 @@
-/* Audit 2026-10-17: reconstructed bodies 0x00450050-0x00452927 inclusive; 1 physical run(s).
- * Original object boundary remains unproven; see reconstruction/reports/UNIT_AUDIT.md. */
-/*
- * Initialize scratch buffers and prepare software triangle rasterization.
- *
- * Probable original compilation unit: unproven; functional grouping
- * of FPO routines 0x00450050-0x004528A0.
- * Compiler profile: MSVC 4.2 /O2 /G5
- * Non-FPO kernels remain separate,
- * and shared data retain their existing storage owners.
+/**
+ * @file software_triangle_rasterizer.c
+ * @brief Préparation des triangles du rastériseur logiciel : tri des sommets, bords et
+ * découpe en lignes (0x00450050-0x00452927).
  */
 #include "render/software/raster/software_triangle_rasterizer.h"
 #include <stdlib.h>
@@ -19,8 +13,8 @@
 /* Origine : 0x0047AEC0 g_FtRdataConstantBlock_0047AEC0. */
 const FtRasterUnitConstant g_raster_unit_constant = { 1.0f, 0.0f };
 
-/* Edge deltas of the last prepared triangle: three separate words (the
- * scan conversion reads the third one under its own name). */
+/* Écarts des bords du dernier triangle préparé : trois mots distincts (la découpe en lignes lit le
+ * troisième sous son nom). */
 /* Origine : 0x005C4328 g_FtObservedAbsoluteData_005C4328. */
 int32_t g_raster_scan_delta_z_23;
 /* Origine : 0x005C432C g_FtObservedAbsoluteData_005C432C. */
@@ -47,7 +41,6 @@ int32_t g_raster_scan_delta_y_23;
 #define V3 (*(int32_t *)(g_render_triangle_rasterizer_state + 80))
 #define DU13 (*(int32_t *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 24))
 #define DV13 (*(int32_t *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 28))
-/* This ordinary store lets MSVC schedule the second depth load before it. */
 #define DU12 (*(int32_t *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 32))
 #define DV12 (*(int32_t *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 36))
 #define DZ13 (*(int32_t *)((g_raster_triangle_scan_workspace.bytes + 0x80) + 40))
@@ -83,16 +76,9 @@ int32_t g_raster_scan_delta_y_23;
 #define FT_SOFTWARE_TRIANGLE_OUTPUT ((int32_t *)(g_raster_triangle_scan_workspace.bytes + 0xc0))
 
 /* Origine : 0x004510C0 PrepareSoftwareTriangleEdges. */
-/* Prepare mapping differences, perspective factors, and three edge slopes.
- * Parameters: none; consumes the sorted triangle scratch state.
- * Returns: nothing; publishes scan-conversion scratch values and side flag.
- */
 void __cdecl ft_raster_prepare_software_triangle_edges(void)
 {
 
-    /* Keep the two maximum expressions as values: MSVC then holds the
-     * first extent in ECX and gives reciprocal1 its original stack home.
-     * Local order also preserves the neighboring sorter and scan converter. */
     int32_t max12;
     double z2;
     int32_t dy12;
@@ -153,9 +139,6 @@ void __cdecl ft_raster_prepare_software_triangle_edges(void)
 
     z2 = (double)Z2;
     reciprocal2 = ENTRY_ONE / z2;
-    /* Fixed-size clears avoid the unused float-zero pool. Keep the spans and
-     * dy publications interleaved: grouping the clears shares a zero register
-     * and changes the original immediate stores and conversion scheduling. */
     memset(&SLOPE23, 0, sizeof(SLOPE23));
     memset(&SLOPE13, 0, sizeof(SLOPE13));
     PIXEL_SPAN12 = PIXEL_Y2 - PIXEL_Y1;
@@ -177,8 +160,6 @@ void __cdecl ft_raster_prepare_software_triangle_edges(void)
     LENGTH23_Z = (float)((reciprocal2 * length23) * z3);
     NEG_DZ23 = (float)((double)(-dz23) * reciprocal2);
 
-    /* The mapping snapshot is finished. Reuse it for the first endpoint of
-     * each Y guard, then the final X test, to retain the measured load order. */
     first_coordinate = Y1;
     if (first_coordinate != Y3) {
         inverse_y = UNIT_VALUE / (double)dy13;
@@ -207,15 +188,6 @@ void __cdecl ft_raster_prepare_software_triangle_edges(void)
 }
 
 /* Origine : 0x00451410 SortSoftwareTriangleVertices. */
-/*
- * Selects the minimum, middle and maximum comparison vertices, copies their
- * coordinate and mapping fields into the rasterizer scratch state, then mirrors
- * the five minimum-vertex scratch words to the software triangle output table.
- *
- * Parameters:
- *   primitive: software triangle primitive submitted by ft_raster_rasterize_software_triangle.
- * Returns: nothing.
- */
 void ft_raster_sort_software_triangle_vertices(
     const FtSoftwareTrianglePrimitive *primitive)
 {
@@ -253,7 +225,6 @@ void ft_raster_sort_software_triangle_vertices(
     middle_index = abs(minimum_index - maximum_index);
     if (minimum_index + maximum_index == 3) middle_index = 3;
 
-    /* Retain the original reloads from scratch after the scalar stores. */
     state = (int32_t *)FT_SOFTWARE_RASTERIZER_STATE;
     minimum_cursor = base + minimum_index * 3;
     state[6] = minimum_cursor[-3];
@@ -289,7 +260,6 @@ void ft_raster_sort_software_triangle_vertices(
     output[1] = state[7];
     output[2] = state[8];
     output[3] = state[9];
-    /* Original keeps this word in ECX instead of reloading scratch[10]. */
     output[4] = minimum_mapping_second;
 }
 
@@ -298,8 +268,6 @@ static __inline void copy_second_triangle_edge(int32_t previous_start, int32_t c
 {
     int32_t saved_slope_or_depth;
     int32_t saved_u_or_length;
-    /* This existing scalar alias lets MSVC publish the count before the
-     * pending x87 result stores, as in the original scan-conversion body. */
     DY23 = previous_start;
     (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0x64)) = copied_word;
     (*(int32_t *)(g_raster_triangle_scan_workspace.bytes + 0x68)) = FT_SCAN_STATE[12];
@@ -324,14 +292,6 @@ static __inline void copy_second_triangle_edge(int32_t previous_start, int32_t c
 }
 
 /* Origine : 0x004515A0 PrepareSoftwareTriangleScanConversion. */
-/*
- * Clips the prepared triangle edge spans against the vertical raster bounds,
- * fills the scan-conversion working records, and dispatches each visible span
- * to the x87 runtime scan kernel.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_raster_prepare_software_triangle_scan_conversion(void)
 {
     int32_t minimum_clip_delta;
@@ -354,8 +314,7 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
         maximum_clip_delta = 0;
     }
 
-    /* First span: only when it reaches below the top clip and is not empty.
-     * The else arm covers both skipped cases. */
+    /* Première demi-hauteur : seulement si elle descend sous le haut de la découpe et n'est pas vide. */
     previous_end = DY12;
     if (previous_end > minimum_clip_delta && FT_SCAN_STATE[0] != 0) {
         previous_start = DY23;
@@ -398,8 +357,7 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
 
         ft_raster_prepare_fpu_triangle_scan();
 
-        /* Read the span words back after the call, the second span count
-         * first since the next test uses it. */
+        /* Relit les mots de la ligne après l'appel, le second nombre d'abord car le test suivant l'emploie. */
         previous_start = DY23;
         maximum_clip_delta = FT_SCAN_STATE[5];
         minimum_clip_delta = FT_SCAN_STATE[4];
@@ -453,10 +411,6 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
 }
 
 /* Origine : 0x00451820 RasterizeSoftwareTriangle. */
-/* Publish the primitive flags, sort its vertices, prepare edges and convert spans.
- * Parameters: primitive: native x86 triangle record, at least 72 bytes.
- * Returns: nothing.
- */
 void ft_raster_rasterize_software_triangle(
     const FtSoftwareTrianglePrimitive *primitive)
 {

@@ -1,10 +1,9 @@
-/*
- * Scratch-buffer initializer 0x00450050: a file of its own. It is compiled
- * code (FPO record) placed between two assembler sections of the
- * rasterizer library, right before 0x00450090 (software_rasterizer_dispatch_entries_asm.asm);
- * LINK keeps an object's code in one piece, so no other C routine of
- * the library can share its object.
- * Compiler profile: MSVC 4.2 /O2 /G5
+/**
+ * @file software_rasterizer_scratch_init.c
+ * @brief Zones de travail du rastériseur (0x00450050).
+ *
+ * Fichier d'origine à part : code compilé placé entre deux sections assembleur, juste avant
+ * 0x00450090.
  */
 #include "render/software/raster/software_rasterizer_scratch_init.h"
 #include <stdlib.h>

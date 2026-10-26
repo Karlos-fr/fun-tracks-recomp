@@ -1,3 +1,7 @@
+/**
+ * @file software_rasterizer_setup.c
+ * @brief Tables du rastériseur remplies par son noyau d'initialisation (assembleur).
+ */
 #include "game/data/absolute_symbols.h"
 #include "game/data/kernel_workspaces.h"
 

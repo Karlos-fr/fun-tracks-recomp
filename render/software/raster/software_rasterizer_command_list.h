@@ -1,3 +1,8 @@
+/**
+ * @file software_rasterizer_command_list.h
+ * @brief Distributeur des listes de commandes du rastériseur et préparation de ses
+ * tables.
+ */
 #ifndef FUNTRACKS_SOFTWARE_RASTERIZER_COMMAND_LIST_H
 #define FUNTRACKS_SOFTWARE_RASTERIZER_COMMAND_LIST_H
 

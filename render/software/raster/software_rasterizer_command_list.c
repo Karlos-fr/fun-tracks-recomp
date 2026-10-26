@@ -1,6 +1,9 @@
-/* Recomp (étape 8.2) : distributeur des listes de commandes en C (voir l'en-tête). Il remplace
- * l'appel direct du distributeur assembleur par ProcessSoftwareRenderCommandStream 0x004380D0 et
- * SubmitSoftwareRenderState (0x0040C5F0) ; harnais exact. */
+/**
+ * @file software_rasterizer_command_list.c
+ * @brief Distributeur des listes de commandes du rastériseur, en C (étape 8.2).
+ *
+ * Il remplace l'appel direct du distributeur assembleur par 0x004380D0 et 0x0040C5F0 ; harnais exact.
+ */
 #include "render/software/raster/software_rasterizer_command_list.h"
 #include "game/data/kernel_workspaces.h"
 

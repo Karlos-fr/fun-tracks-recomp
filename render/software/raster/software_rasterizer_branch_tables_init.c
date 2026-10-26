@@ -1,21 +1,15 @@
-/*
- * Scratch-buffer initializer 0x004528A0: a file of its own. It is compiled
- * code (FPO record) placed between two assembler sections of the
- * rasterizer library, right before 0x00452930 (software_rasterizer_dispatch_block_asm.asm);
- * LINK keeps an object's code in one piece, so no other C routine of
- * the library can share its object.
- * Compiler profile: MSVC 4.2 /O2 /G5
+/**
+ * @file software_rasterizer_branch_tables_init.c
+ * @brief Zones de travail et sauts du noyau de ligne texturée (0x004528A0).
+ *
+ * Fichier d'origine à part : code compilé placé entre deux sections assembleur de la bibliothèque du
+ * rastériseur, juste avant 0x00452930.
  */
 #include "render/software/raster/software_rasterizer_branch_tables_init.h"
 #include <stdlib.h>
 #include "game/data/absolute_symbols.h"
 
 /* Origine : 0x004528A0 InitializeSoftwareRasterizerScratchBuffersAndBranchTables. */
-/* Initialize scratch buffers and eight runtime branch targets.
- * Parameters: none.
- * Returns: nothing.
- * The targets are entries of the assembler block 0x00454678
- * (software_rasterizer_textured_span_block_asm.asm), public labels there. */
 void ft_raster_initialize_software_rasterizer_scratch_buffers_and_branch_tables(void)
 {
     extern char ft_raster_textured_span_head_1[];

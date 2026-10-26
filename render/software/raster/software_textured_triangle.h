@@ -1,3 +1,7 @@
+/**
+ * @file software_textured_triangle.h
+ * @brief Triangle texturé du rastériseur et son état.
+ */
 #ifndef FUNTRACKS_SOFTWARE_TEXTURED_TRIANGLE_H
 #define FUNTRACKS_SOFTWARE_TEXTURED_TRIANGLE_H
 
@@ -21,7 +25,9 @@ extern int32_t g_raster_triangle_min_x;
  * Origine : 0x005C4300, 0x005C4320 et 0x005C42E4.
  */
 extern int32_t g_raster_triangle_a_index;
+/** Indice du sommet du milieu. */
 extern int32_t g_raster_triangle_b_index;
+/** Indice du sommet du bas. */
 extern int32_t g_raster_triangle_c_index;
 /**
  * Paramètres d'un parcours d'arête : x0, y0, x1, y1, puis u0, v0, u1, v1 pour une arête
@@ -38,18 +44,31 @@ extern int32_t g_raster_framebuffer;
  * largeur signée du triangle à la ligne du sommet du milieu (calculée par le noyau de préparation).
  */
 extern int32_t g_raster_triangle_a_x;
+/** Y du sommet du haut (16.16). */
 extern int32_t g_raster_triangle_a_y;
+/** X du sommet du milieu (16.16). */
 extern int32_t g_raster_triangle_b_x;
+/** Y du sommet du milieu (16.16). */
 extern int32_t g_raster_triangle_b_y;
+/** X du sommet du bas (16.16). */
 extern int32_t g_raster_triangle_c_x;
+/** Y du sommet du bas (16.16). */
 extern int32_t g_raster_triangle_c_y;
+/** U de texture du sommet du haut. */
 extern int32_t g_raster_triangle_a_u;
+/** V de texture du sommet du haut. */
 extern int32_t g_raster_triangle_a_v;
+/** U de texture du sommet du milieu. */
 extern int32_t g_raster_triangle_b_u;
+/** V de texture du sommet du milieu. */
 extern int32_t g_raster_triangle_b_v;
+/** U de texture du sommet du bas. */
 extern int32_t g_raster_triangle_c_u;
+/** V de texture du sommet du bas. */
 extern int32_t g_raster_triangle_c_v;
+/** Texture du triangle en cours. */
 extern int32_t g_raster_triangle_texture;
+/** Largeur de la ligne du sommet du milieu. */
 extern int32_t g_raster_triangle_middle_span;
 
 /*
@@ -69,7 +88,11 @@ extern void ft_raster_walk_plain_edge_clipped(void);
 /** Trace les lignes d'un demi-triangle texturé, de droite à gauche (ABI registres). */
 extern void ft_raster_draw_textured_spans(void);
 
+/** Alloue les zones de travail du second chemin du rastériseur. */
 void ft_raster_initialize_textured_triangle_edge_rows(void);
+/** Trace un triangle texturé : sommets (x, y) en [0..5], table des
+ *  coordonnées de texture en [7], texture en [8] ; tri, découpe puis
+ *  noyaux des deux demi-triangles. */
 void ft_raster_rasterize_textured_triangle(int32_t *vertex);
 
 #endif

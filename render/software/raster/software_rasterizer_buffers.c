@@ -1,8 +1,11 @@
+/**
+ * @file software_rasterizer_buffers.c
+ * @brief Zones de travail des bords de triangles du rastériseur.
+ */
 #include "render/software/raster/software_rasterizer_buffers.h"
 
-/* The span kernel branch table 0x005C42F0..0x005C431F lives with the
- * assembler state (software_rasterizer_bss_asm.asm): the kernel indexes it
- * across all its entries. */
+/* La table des sauts du noyau de ligne (0x005C42F0..0x005C431F) est avec l'état
+ * assembleur : le noyau la parcourt en entier. */
 
 /* Existing storage owner; original contiguous data contribution remains unproven. */
 /* Origine : 0x005C42E8 g_FtSoftwareRasterizerScratchBufferByOffset5C42E8. */

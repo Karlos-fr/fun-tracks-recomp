@@ -1,23 +1,12 @@
-/* World code of the original: scene, memory pools, spatial grid, indexed
- * texture preparation, renderer geometry and renderer commands, one source
- * file, bodies 0x00446800-0x0044F19D in address order.
- * Proof (2026-10-22/23): the uninitialized zone of the original .data
- * (0x004BCC40-0x00525BF0) holds the .bss sections of the objects in LINK pull
- * order, one object per block, then the COMMON symbols (0x00525E58-0x005C80A8).
- * MSVC 4.2 puts only uninitialized `static` variables in .bss (a zero
- * initializer goes to .data, an uninitialized extern becomes COMMON), so every
- * datum of the block 0x004CDBA8-0x0050DE0C is a file static; it is read and
- * written only by the routines below (scene: palette table 0x004CDD18 and
- * sampler accumulator 0x0050DD4C; geometry and commands: the rest, interleaved
- * at 4-byte granularity) and is bounded by race_render_runtime's statics
- * (0x004CD8A8+768) and directinput_backend's (0x0050DE10). The constant pool
- * 0x0047ADC0-0x0047AEBF holds each value once, in first-use order of these
- * routines. The sampler 0x00448A40, referenced by nothing, is placed by LINK
- * with its object after ft_scene_find_nearest_palette_color_index.
- * MSVC 4.2 orders a file's .bss statics by name, not by declaration (measured
- * on this toolchain), so the static block below is declared in original
- * address order for reading and compared member by member.
- * MSVC 4.2 /O2 /G5. */
+/**
+ * @file world_scene.c
+ * @brief Monde du jeu : scène, réserves mémoire, grille spatiale, préparation des textures,
+ * géométrie et commandes de rendu (0x00446800-0x0044F19D), un seul fichier d'origine.
+ *
+ * Preuve (2026-10-22/23) : les données non initialisées 0x004CDBA8-0x0050DE0C sont les variables
+ * statiques de ce fichier, lues et écrites par ses seules routines ; sa réserve de constantes
+ * 0x0047ADC0-0x0047AEBF garde chaque valeur une fois, dans l'ordre de premier emploi.
+ */
 #include <math.h>
 #include "game/data/global_data_links.h"
 #include "render/software/software_render_parameters.h"
@@ -809,23 +798,6 @@ enum FtScenePaletteLimits {
 /* These aliases describe the shared allocation tables, not private storage. */
 
 /* Origine : 0x004473B0 BuildTextureMipmaps. */
-/*
- * Allocates a mipmap descriptor block, builds up to four reduced indexed-image
- * levels, and optionally expands the original texture into four interpolated
- * palette planes.
- *
- * Parameters:
- *   texture_slot: address of the source texture pointer; receives the plane table.
- *   scale_seed: observed seed for the first conversion budget.
- *   unused_parameter: not read by the recovered assembly.
- *   mip_level_count: number of mip entries requested by the caller.
- *   source_width: width passed to the dither conversion kernels.
- *   source_height: height passed to the dither conversion kernels.
- *   plane_height: height used for allocated 256-byte rows and interpolation.
- *   unused_context: forwarded to conversion helpers but not read by their current bodies.
- *   palette_rgb: 256 RGB triplets copied into a local RGBA table.
- * Returns: zero.
- */
 int32_t ft_scene_build_texture_mipmaps(
     uint8_t **texture_slot,
     int32_t scale_seed,
@@ -1007,8 +979,6 @@ void ft_scene_build_palette_interpolated_texture_blocks(
     int source_height,
     uint8_t **output_block_planes)
 {
-    /* Keep this declaration order for the measured MSVC 4.2
-     * stack and allocation of the palette interpolation loops. */
     FtPaletteInterpolationCacheRecord *record;
     FtPaletteInterpolationCacheRecord *cache;
     uint8_t **output_planes;
@@ -1045,8 +1015,6 @@ void ft_scene_build_palette_interpolated_texture_blocks(
     output_planes = output_block_planes;
     block_start = 0;
     do {
-        /* Both sizes are written per block; MSVC hoists them separately and
-         * rereads source_height, as the original prologue does. */
         padded_allocation_size = source_height * FT_OUTPUT_BYTES_PER_SOURCE_ROW + 65535;
         raw_output = (unsigned char *)calloc(
             (unsigned int)padded_allocation_size, 1);
@@ -1064,7 +1032,6 @@ void ft_scene_build_palette_interpolated_texture_blocks(
 
         row = 0;
         while (row < source_height) {
-            /* Recomputed per row: MSVC turns it into the original row IV. */
             output_row = output_base + row * FT_OUTPUT_BYTES_PER_SOURCE_ROW;
             error.rgb.red = 0;
             error.rgb.green = 0;
@@ -1326,10 +1293,6 @@ void ft_scene_build_palette_interpolated_texture_blocks(
 }
 
 /* Origine : 0x004480E0 ConvertIndexedImageWithPaletteDither. */
-/* Convert an indexed image using four neighboring palette samples and carry
- * half the quantization error to the next pixel. Error resets at each row.
- * Parameters: source/destination byte images, signed width/height and row stride,
- * four-byte palette entries and one unused context DWORD. Returns: nothing. */
 void ft_scene_convert_indexed_image_with_palette_dither(
     const unsigned char *source,
     unsigned char *destination,
@@ -1339,8 +1302,6 @@ void ft_scene_convert_indexed_image_with_palette_dither(
     const unsigned char *palette_entries,
     const void *unused_context)
 {
-    /* Function-scope edge limits keep the original CMP orientations in MSVC
-     * 4.2: last_y before y gives CMP [y],last_y; last_x after y gives x first. */
     int32_t last_y;
     int32_t y;
     int32_t last_x;
@@ -1351,7 +1312,6 @@ void ft_scene_convert_indexed_image_with_palette_dither(
         int32_t x;
 
         x = 0;
-        /* The intrinsic emits the observed LEA and three indirect zero stores. */
         memset(error, 0, sizeof(error));
 
         if (width > 0) {
@@ -1420,8 +1380,6 @@ void ft_scene_convert_indexed_image_with_palette_dither(
                     + (((uint32_t)component_totals[2] & 0x3f0u) >> 4)];
                 *destination = (unsigned char)palette_index;
 
-                /* Keep the byte offset independent of the palette channel, as
-                 * in the original. Both arrays remain aligned long[3] values. */
                 error_offset = 0;
                 component = 0;
                 do {
@@ -1449,10 +1407,7 @@ void ft_scene_convert_indexed_image_with_palette_dither(
 }
 
 /* Origine : 0x00448320 ConvertIndexedImageWithRadiusPaletteDither. */
-/* The original clamps x-radius and y-radius with strict >0 tests.
- * Source stays fixed: the eight row pointers/offsets advance by row_stride.
- * unused_context is not read; radius supplies the corner displacement.
- */
+/* Rayons x et y bornés par des tests > 0 stricts, comme dans l'original. */
 void ft_scene_convert_indexed_image_with_radius_palette_dither(
     const unsigned char *source,
     unsigned char *destination,
@@ -1581,9 +1536,8 @@ void ft_scene_convert_indexed_image_with_radius_palette_dither(
                             *cursor += palette_index;
 
                             if (x + radius < width) {
-                                /* At the bottom border, +0x2BE reads the first
-                                 * source row; only the right-edge fallback
-                                 * below includes bottom_row_offset. */
+                                /* Au bord bas, +0x2BE lit la première ligne source ; seul le repli du bord droit ajoute
+                                 * bottom_row_offset. */
                                 source_index = source[x + radius];
                             } else {
                                 source_index = source[
@@ -1649,8 +1603,6 @@ void ft_scene_convert_indexed_image_with_radius_palette_dither(
     }
 }
 
-/* Fully inlined: the original has no checksum call. Keeping the checksum
- * locals here restores the caller's SIB encodings and text-buffer slots. */
 static __inline uint32_t compute_palette_checksum(const FtPaletteRgbBytes *palette)
 {
     uint32_t checksum = 0;
@@ -1689,9 +1641,7 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
     transferred = 0;
     file_name[0] = '\0';
     strcat(file_name, ".\\levels\\");
-    /* Old name, resolved by OLDNAMES.LIB: the original holds xtoa.obj
-     * after the second-pass import thunks, where LINK puts what OLDNAMES
-     * sends back to LIBC.LIB. */
+    /* Ancien nom, résolu par OLDNAMES.LIB. */
     ultoa((uint32_t)checksum, checksum_text, 16);
     strcat(file_name, checksum_text);
     strcat(file_name, "conv");
@@ -1744,8 +1694,6 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
     }
 }
 
-/* Layout checks follow the bodies: moving these typedef assertions before
- * the bodies changes MSVC 4.2 optimizer context. All fields/strides are checked. */
 /* Décalages des vues partielles de l'état de rendu et des objets spatiaux. */
 #if UINTPTR_MAX == 0xFFFFFFFFu
 typedef char FtSceneLayoutCheckLink[offsetof(FtSpatialObject, next_26) == 0x26 ? 1 : -1];
@@ -2371,17 +2319,9 @@ heading_done:
 #define FT_SPATIAL_ANGLE_SCALE 0.01
 #define FT_SPATIAL_ROWS ((const int32_t *)(const void *)g_scene_view_window_rows)
 
-/* Renderer state, cell-head table and output list are separate allocations
- * (world_scene.c). This local alias setting restores the conversion setup. */
 /* Origine : 0x00448D60 CollectNearbyWorldSpatialObjects. */
-/* Parameters: none. Returns zero.
- * A non-self-linked cell head rejects the whole chain. Later non-self-linked
- * nodes are skipped individually. The two filter paths retain the ASM order.
- */
 int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 {
-    /* Declaration order preserves the conversion and list registers.
-     * After the direction lookup, direction is reused as the column index. */
     int32_t direction;
     FtWorldRendererSpatialCollectState *state;
     double angle_sample;
@@ -2401,7 +2341,7 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
     direction = (int32_t)angle_sample;
     direction *= 36;
     direction += (int32_t)(state->angle_y * FT_SPATIAL_ANGLE_SCALE);
-    /* The original indexes the pair table with a byte offset. */
+    /* L'original indexe la table des paires par un décalage en octets. */
     direction *= 8;
     cell_base = *(const int32_t *)(const void *)(g_scene_view_direction_cell_offsets + direction + 4) + (int32_t)state->position_z / 256;
     cell_base += FT_SPATIAL_ROWS[1];
@@ -2437,8 +2377,6 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
                     }
                 }
                 ring_index++;
-                /* One narrow width read restores both row transitions;
-                 * ordinary reads keep the addresses but reorder the loads. */
                 row_step = FT_SPATIAL_ROWS[ring_index] +
                     *(const int32_t *)&g_world_spatial_grid_width;
                 ring_index++;
@@ -2497,20 +2435,10 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 #define FT_VIEW_ROWS ((const int32_t *)(const void *)g_scene_view_window_rows)
 #define FT_VIEW_DIRECTION_PAIRS ((const int32_t *)(const void *)g_scene_view_direction_cell_offsets)
 
-/* Retain the span reloads observed in the ASM; only this field uses a
- * view to prevent MSVC from reusing the initial snapshot. */
 #define FT_VIEW_SPAN (*(const int32_t *)(const void *)&state->view_cell_span)
 
-/* The renderer state, cell heads and output list are separate allocations
- * (world_scene.c). This local alias setting restores the measured x87 setup
- * and collection registers under MSVC 4.2; later code still differs. */
 
 /* Origine : 0x00448FA0 BuildWorldRendererViewTransform. */
-/* Parameters: none. Returns zero.
- * nearby_count_mirror receives the candidate count before projection filtering.
- * A non-self-linked cell head rejects its whole chain; later nodes are skipped
- * individually. Keep the four collection paths in the original order.
- */
 int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
 {
     FtSpatialObject **cell;
@@ -2547,7 +2475,6 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
     int dy;
     int32_t dz;
     int32_t depth;
-    /* Keep margin before radius for the measured MSVC 4.2 allocation. */
     int margin;
     int32_t radius;
     int projected;
@@ -2662,8 +2589,6 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
                     /* Reuse the finished span temporary for the column guard. */
                     initial_span=FT_VIEW_ROWS[ring_index];
                     if(initial_span > 0) {
-                        /* This capture separates the list/cell lifetimes;
-                         * MSVC hoists its single read before the row loop. */
                         output=g_world_dword_pool1500;
                         columns=initial_span;
                         do {
@@ -2746,8 +2671,6 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
     clip_max_y=g_raster_clip_max_y_fixed>>8;
     ft_scene_build_world_renderer_fixed_rotation_matrix_3x3((FtFixedRotationMatrix3x3 *)matrix);
     state=(FtWorldRendererViewTransformState *)(uintptr_t)g_world_renderer_state;
-    /* Reuse the finished ring scalar for the tested count. The projection
-     * decrement starts only under the positive guard, as in the original. */
     ring_index=state->nearby_count;
     state->nearby_count_mirror=ring_index;
     state->nearby_count=0;
@@ -2766,7 +2689,7 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
             if(depth < depth_bias) depth=depth_bias;
             projected=((dz*matrix[2]+dy*matrix[1]+dx*matrix[0])>>15)*negative_scale_x/depth+center_x;
             margin=2-negative_scale_x*radius/depth;
-            /* The horizontal ASM rejects only when both comparisons hold. */
+            /* Le rejet horizontal ne se fait que si les deux comparaisons sont vraies. */
             if(projected+margin<clip_min_x && projected-margin>clip_max_x)
                 goto next_view_object;
             projected=((dz*matrix[5]+dy*matrix[4]+dx*matrix[3])>>15)*negative_scale_y/depth+center_y;
@@ -2801,7 +2724,6 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 
-/* Keep the distinct state reloads present around the CRT conversions. */
 #define FT_POLYGON_STATE ((FtPolygonRendererState *)g_world_renderer_state)
 
 /* Recomp (étape 7) : donne à ft_render la caméra et les objets visibles de la vue, avant la
@@ -2866,14 +2788,8 @@ static void submit_render_scene_view(void)
 }
 
 /* Origine : 0x00449FA0 BuildWorldRendererPolygonCommands. */
-/* Parameters: none. No return value.
- * Commands contain a mesh pointer and its projected vertex pointer, stride8.
- * A nonzero object short at +18/+1A/+1C uses the original variant callee.
- */
 void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
 {
-    /* Keep the measured local and independent update order for
-     * MSVC 4.2 allocation in this compilation unit. */
     FtPolygonRendererState *state;
     double *projection_scale;
     double pitch,yaw,roll; float cp,cy,sp,sy,sr;
@@ -3005,14 +2921,8 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
 #define FT_BATCH_SINGLE(value) (value)
 
 /* Origine : 0x0044A500 ProcessWorldRendererPolygonBatch. */
-/* Parameters: none. Returns zero.
- * Commands contain a mesh pointer and its projected vertex pointer, stride8.
- * A nonzero object short at +18/+1A/+1C uses the original variant callee.
- */
 int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
 {
-    /* Keep the measured local and independent update order for
-     * MSVC 4.2 allocation in this compilation unit. */
     FtPolygonBatchState *state;
     double pitch,yaw,roll,cp,cy,sp,sy,sr;
     int32_t center_x;
@@ -3042,7 +2952,6 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     sy=sin(yaw);
     cr=(float)cos(roll);
     sr=sin(roll);
-    /* Keep this rounded product before the scales for the x87 lifetimes. */
     sp_sy=(float)(sp * sy);
     scale_x=(float)((double)-state->scale_x*state->projection_scale*256.0);
     scale_y=(float)((double)-state->scale_y*256.0);
@@ -3055,7 +2964,6 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
     s_view_rotation[4]=(float)(FT_BATCH_SINGLE(scale_y)*cp*cr);
     s_view_rotation[6]=(float)((-(cp * sy))*262144.0);
     s_view_rotation[5]=(float)((sr*sy-cr*sp_cy)*FT_BATCH_SINGLE(scale_y));
-    /* Keep this independent row after the scaled rows for its x87 lifetime. */
     s_view_rotation[7]=(float)(sp*262144.0);
     s_view_rotation[8]=(float)(cp*cy*262144.0);
     s_view_fixed_matrix[0]=(int32_t)s_view_rotation[0];
@@ -3111,8 +3019,6 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
                         x_numerator=vz*s_view_fixed_matrix[2]+vy*s_view_fixed_matrix[1]+vx*s_view_fixed_matrix[0]-s_view_translation_x;
                         depth=s_view_depth_bias+((vz*s_view_fixed_matrix[8]+vy*s_view_fixed_matrix[7]+vx*s_view_fixed_matrix[6]-s_view_translation_z)>>16);
                         if(s_view_depth_bias > depth) depth=s_view_depth_bias;
-                        /* Consume the numerators before their stores, so DEC
-                         * follows the second IDIV and supplies the loop flags. */
                         x_numerator /= depth;
                         vertex += 3;
                         vertex[-3]=s_view_center_x_fixed8+x_numerator*4;
@@ -3132,10 +3038,6 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
 
 
 /* Origine : 0x0044AA30 TransformWorldRendererPolygonVariantA. */
-/* Parameters: integer displacement dx/dy/dz, spatial object, mesh DWORD stream.
- * Returns zero. Normalizes the object's three angle shorts in place, including
- * the original inclusive 3600 endpoint. Mesh vertices begin at DWORD2.
- */
 int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     int32_t dx,int32_t dy,int32_t dz,FtSpatialObject *object,int32_t *mesh)
 {
@@ -3146,10 +3048,7 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     unsigned short numerator,quotient,period;
     float *cosine_table,*sine_table;
     float cp,cy,cr,sy,sp,sr;
-    /* The ASM reuses the product slot for the nine fixed coefficients.
-     * The union makes these disjoint lifetimes share the same storage. */
     union FtScenePolygonCoefficients { float product; int32_t fixed[9]; } coefficients;
-    /* Row1 col2 remains in sp, as in the x87 stack; the other slots are stored. */
     float rotation[9];
     /* Keep all nine fixed coefficients in their original stack slots. */
     int32_t mesh_index,remaining,old_count;
@@ -3163,7 +3062,7 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     angle_x=object->angle_x;
     angle_y=object->angle_y;
     angle_z=object->angle_z;
-    /* The sign-extended short OR is compared as unsigned in the original. */
+    /* Le OU des shorts étendus est comparé en non signé dans l'original. */
     if((uint32_t)(int32_t)(short)(angle_x|angle_y|angle_z)>3600) {
         if(0 > angle_x) {
             numerator=(unsigned short)(3599-angle_x);
@@ -3210,8 +3109,8 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     cosine_table=(float *)(uintptr_t)g_world_sine_table_offset900;
     offset_z=(int32_t)object->angle_z*4;
     sine_table=(float *)(uintptr_t)g_world_sine_table_base;
-    /* Table initialization proves these reads: cp/cy/cr are cosines;
-     * sp/sy are negative sines, sr is the positive sine of angle Z. */
+    /* L'initialisation des tables le montre : cp, cy, cr sont des cosinus ; sp, sy des sinus négatifs,
+     * sr le sinus positif de l'angle Z. */
     cy=*(float *)((unsigned char *)cosine_table+21600-offset_y);
     cp=*(float *)((unsigned char *)cosine_table+21600-offset_x);
     cr=*(float *)((unsigned char *)cosine_table+7200+offset_z);
@@ -3224,13 +3123,10 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     rotation[2]=(float)(cp*sy);
     rotation[3]=(float)(-(sr * cp));
     rotation[4]=(float)(-(cp*cr));
-    /* Keep the float snapshot and the extended first use as separate work. */
     coefficients.product=(float)(sp*cy);
     rotation[6]=(float)((sp * cy)*sr-sy*cr);
     rotation[7]=(float)(sy*sr+coefficients.product*cr);
     rotation[8]=(float)(cp * cy);
-    /* The remaining coefficient is sp itself, held by the original x87 stack.
-     * Keep these nine compositions explicit, with their observed sum order. */
     coefficients.fixed[0]=(int32_t)((rotation[6]*s_view_rotation[2]+rotation[3]*s_view_rotation[1])+rotation[0]*s_view_rotation[0]);
     coefficients.fixed[1]=(int32_t)((rotation[7]*s_view_rotation[2]+rotation[4]*s_view_rotation[1])+rotation[1]*s_view_rotation[0]);
     coefficients.fixed[2]=(int32_t)((rotation[8]*s_view_rotation[2]+rotation[2]*s_view_rotation[0])+s_view_rotation[1]*sp);
@@ -3246,7 +3142,6 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
         state=(FtPolygonVariantState *)(uintptr_t)g_world_renderer_state;
         old_count=state->vertex_count;
         vertex=g_world_projected_vertices+old_count*3;
-        /* Consume the old count after forming the output address. */
         old_count+=remaining;
         state->vertex_count=old_count;
         do {
@@ -3274,15 +3169,9 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
 
 
 /* Origine : 0x0044AF50 TransformWorldRendererPolygonVariantB. */
-/* Parameters: integer displacement dx/dy/dz, spatial object, mesh DWORD stream.
- * Returns zero. Normalizes the object's three angle shorts in place, including
- * the original inclusive 3600 endpoint. Mesh vertices begin at DWORD2.
- */
 int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     int32_t dx,int32_t dy,int32_t dz,FtSpatialObject *object,int32_t *mesh)
 {
-    /* Keep the measured local and independent update order for
-     * MSVC 4.2 allocation in this compilation unit. */
     int32_t translation_x,translation_y,translation_z;
     short angle_z,angle_x,angle_y;
     float *cosine_table,*sine_table;
@@ -3291,7 +3180,6 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     float cp,cy,cr,sp,sy,sr;
     /* Product and fixed coefficients have disjoint lifetimes in the ASM. */
     union FtScenePolygonCoefficients { float product; int32_t fixed[9]; } coefficients;
-    /* Row1 col2 remains in sp, as in the x87 stack; the other slots are stored. */
     float rotation[9];
     /* Keep all nine fixed coefficients in their original stack slots. */
     int32_t mesh_index,remaining,old_count;
@@ -3305,7 +3193,7 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     angle_x=object->angle_x;
     angle_y=object->angle_y;
     angle_z=object->angle_z;
-    /* The sign-extended short OR is compared as unsigned in the original. */
+    /* Le OU des shorts étendus est comparé en non signé dans l'original. */
     if((uint32_t)(int32_t)(short)(angle_x|angle_y|angle_z)>3600) {
         if(angle_x<0) {
             period=3600;
@@ -3352,8 +3240,8 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     sine_table=(float *)(uintptr_t)g_world_sine_table_base;
     cosine_table=(float *)(uintptr_t)g_world_sine_table_offset900;
     offset_y=(int32_t)object->angle_y*4;
-    /* Table initialization proves these reads: cp/cy/cr are cosines;
-     * sp/sy are negative sines, sr is the positive sine of angle Z. */
+    /* L'initialisation des tables le montre : cp, cy, cr sont des cosinus ; sp, sy des sinus négatifs,
+     * sr le sinus positif de l'angle Z. */
     cy=*(float *)((unsigned char *)cosine_table+21600-offset_y);
     cp=*(float *)((unsigned char *)cosine_table+21600-offset_x);
     cr=*(float *)((unsigned char *)cosine_table+7200+offset_z);
@@ -3366,13 +3254,10 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     rotation[2]=(float)(cp*sy);
     rotation[3]=(float)(-(sr*cp));
     rotation[4]=(float)(-(cp*cr));
-    /* Keep the float snapshot and the extended first use as separate work. */
     coefficients.product=(float)(sp*cy);
     rotation[6]=(float)((sp*cy)*sr-sy*cr);
     rotation[7]=(float)(sy*sr+coefficients.product*cr);
     rotation[8]=(float)(cp*cy);
-    /* The remaining coefficient is sp itself, held by the original x87 stack.
-     * Keep these nine compositions explicit, with their observed sum order. */
     coefficients.fixed[0]=(int32_t)((rotation[6]*s_view_rotation[2]+rotation[3]*s_view_rotation[1])+rotation[0]*s_view_rotation[0]);
     coefficients.fixed[1]=(int32_t)((rotation[7]*s_view_rotation[2]+rotation[4]*s_view_rotation[1])+rotation[1]*s_view_rotation[0]);
     coefficients.fixed[2]=(int32_t)((rotation[8]*s_view_rotation[2]+rotation[2]*s_view_rotation[0])+s_view_rotation[1]*sp);
@@ -3401,7 +3286,6 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
             depth=s_view_depth_bias+((vy*coefficients.fixed[7]+vz*coefficients.fixed[8]+vx*coefficients.fixed[6]+translation_z)>>16);
             if(depth < s_view_depth_bias) depth=s_view_depth_bias;
             vertex += 3;
-            /* Multiply the quotient after the signed division, as in the ASM. */
             vertex[-3]=s_view_center_x_fixed8+(x_numerator/depth)*4;
             vertex[-1]=depth;
             vertex[-2]=s_view_center_y_fixed8+(y_numerator/depth)*4;
@@ -3415,17 +3299,9 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     ((FtWorldRendererStatePartial *)(uintptr_t)g_world_renderer_state)
 #define FT_WORLD_RENDERER_ANGLE_SCALE (-0.0017453292519943333)
 #define FT_WORLD_RENDERER_MATRIX_SCALE 16384.0
-/* This sixteen-parameter inline is not emitted. It preserves the measured
- * MSVC 4.2 x87 allocation; it is not an original routine declaration. */
 
 
 /* Origine : 0x0044B470 BuildWorldRendererFixedRotationMatrix3x3. */
-/*
- * Build the fixed-point rotation matrix from the renderer angles.
- *
- * Parameters: matrix receives the nine coefficients, scaled by 16384.
- * Returns: nothing.
- */
 void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     FtFixedRotationMatrix3x3 *matrix)
 {
@@ -3461,12 +3337,10 @@ void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     matrix->m00 = (int32_t)((cosine_z * cosine_y -
                              (sine_x_sine_y = sine_x * sine_y) * sine_z) *
                             FT_WORLD_RENDERER_MATRIX_SCALE);
-    /* The negated product folds the scale into one -16384.0 literal. */
     matrix->m01 = (int32_t)(-(cosine_x * sine_z) * 16384.0);
     matrix->m02 = (int32_t)((cosine_z * sine_y +
                              (sine_x_cosine_y = sine_x * cosine_y) * sine_z) *
                             FT_WORLD_RENDERER_MATRIX_SCALE);
-    /* Keep this product separate so it precedes the reloaded double product. */
     cosine_y_sine_z = cosine_y * sine_z;
     matrix->m10 = (int32_t)((cosine_y_sine_z +
                              cosine_z * sine_x_sine_y) *
@@ -3497,7 +3371,7 @@ int32_t g_scene_depth_bias_minus_quarter;
 /* Origine : 0x0044B5B0 SelectWorldRendererRasterizerCallbacks. */
 void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void)
 {
-    /* Word offsets 34/22/26/27 are the original fields 88/58/68/6C. */
+    /* Les décalages en mots 34, 22, 26, 27 sont les champs 88, 58, 68, 6C de l'original. */
     int32_t *renderer_state;
     int32_t count;
     int32_t quarter_count;
@@ -3594,9 +3468,6 @@ void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void)
 }
 
 /* Origine : 0x0044B7C0 EmitPairedTripletRendererBucketPayload40ZeroTail. */
-/* Emit paired-triplet payload40 with two zero tail words when depth sum>400.
- * Parameters: none. Returns: nothing. Always advance command by 16 bytes.
- */
 void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(void)
 {
     int32_t *command;
@@ -3649,10 +3520,6 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40_zero_tail(vo
 
 
 /* Origine : 0x0044B8A0 EmitTriangleRendererBucketPayload48. */
-/* Emit a 48-byte triangle payload after four clip tests and orientation/depth
- * rejection. Parameters: none. Returns: nothing. Advance command by 20 bytes.
- * Payload gaps +12/+24/+36 remain untouched, as in the original.
- */
 void __cdecl ft_scene_emit_triangle_renderer_bucket_payload48(void)
 {
     int32_t *command;
@@ -3739,10 +3606,6 @@ clip_rejected:
 }
 
 /* Origine : 0x0044BAB0 EmitZeroPaddedTriangleRendererBucketPayload56. */
-/* Emit a 56-byte triangle payload after four clip tests and orientation/depth
- * rejection. Parameters: none. Returns: nothing. Advance command by 20 bytes.
- * Payload gaps +12/+28/+44 remain untouched, as in the original.
- */
 void __cdecl ft_scene_emit_zero_padded_triangle_renderer_bucket_payload56(void)
 {
     int32_t *command;
@@ -3831,11 +3694,6 @@ clip_rejected:
 }
 
 /* Origine : 0x0044BCC0 EmitDepthInterpolatedType17TriangleCommandBuckets. */
-/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
- * Parameters: none; command, triplet, world, resource and buckets are global.
- * Returns: nothing. Remaining count includes the first unconsumed command.
- * Full clipping remains active after a clipped rejection, as in the ASM.
- */
 void __cdecl ft_scene_emit_depth_interpolated_type17_triangle_command_buckets(void)
 {
     int32_t *vertices;
@@ -3961,8 +3819,7 @@ accepted:
         if (depth_sum > 600 && area > 0) {
             s_depth17_bucket = depth_sum >> 4;
             payload = (int32_t *)g_render_bucket_node_allocation_cursor->payload;
-            /* Detail slot: compare the screen area of the triangle with the
-             * area of its texture coordinates (both in 1/256 units). */
+            /* Détail : compare l'aire du triangle à l'écran à celle de ses coordonnées de texture (en 1/256). */
             if (g_scene_texture_detail_enabled == 1) {
                 x1 = vertices[first] >> 8;
                 y1 = vertices[first + 1] >> 8;
@@ -4070,13 +3927,6 @@ accepted:
 }
 
 /* Origine : 0x0044C320 DispatchWorldRendererCommandLists. */
-/*
- * Publishes each world renderer command list, dispatches every opcode callback,
- * and stores the number of emitted eight-byte bucket records.
- *
- * Parameters: none.
- * Returns: zero.
- */
 int ft_scene_dispatch_world_renderer_command_lists(void)
 {
     const FtRendererCommandListEntry *entry;
@@ -4108,11 +3958,6 @@ int ft_scene_dispatch_world_renderer_command_lists(void)
 
 
 /* Origine : 0x0044C410 EmitTriangleCommandBucketPayloads. */
-/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
- * Parameters: none; command, triplets, world, resource and buckets are global.
- * Returns: nothing. Remaining count includes the first unconsumed command.
- * After a clipped rejection, subsequent commands reenter full clipping.
- */
 void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
 {
     int32_t *command;
@@ -4282,10 +4127,6 @@ void __cdecl ft_scene_emit_triangle_command_bucket_payloads(void)
 }
 
 /* Origine : 0x0044C740 EmitType17TriangleCommandBuckets. */
-/* Consume consecutive 44-byte commands tagged 17 and emit accepted triangles.
- * Parameters: none; command, triplet, resource and bucket state are global.
- * Returns: nothing. Remaining count includes the first unconsumed command.
- */
 void ft_scene_emit_type17_triangle_command_buckets(void)
 {
     int32_t *command;
@@ -4485,9 +4326,6 @@ void ft_scene_emit_race_overlay_triangle_nearer(void)
 }
 
 /* Origine : 0x0044CC50 ProcessRenderDataByOffset44CC50. */
-/* render_data is copied into the payload; bucket_offset adjusts its list.
- * Clipped/rejected commands still advance the captured cursor by 44 bytes.
- */
 void __cdecl ft_scene_emit_overlay_triangle(
     const uint8_t *render_data, int32_t bucket_offset)
 {
@@ -4625,9 +4463,6 @@ clipped:
 
 
 /* Origine : 0x0044D030 EmitTriangleRendererBucketPayload36. */
-/* No parameters or return value. Consume one command even when clipped.
- * Orientation uses the unshifted coordinates, unlike the adjacent family.
- */
 void __cdecl ft_scene_emit_triangle_renderer_bucket_payload36(void)
 {
     int32_t second;
@@ -4714,9 +4549,6 @@ clipped:
 }
 
 /* Origine : 0x0044D220 EmitOpcode7RendererBucketPayload68. */
-/* Emit a 68-byte opcode-7 payload and link it by depth when depth exceeds 200.
- * Parameters: none. Returns: nothing. Consume one 36-byte command.
- */
 void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
 {
     FtRendererOpcode7Command *command;
@@ -4791,13 +4623,6 @@ void __cdecl ft_scene_emit_opcode7_renderer_bucket_payload68(void)
 }
 
 /* Origine : 0x0044D360 EmitRendererOpcode8Primitive. */
-/*
- * Emits one opcode 8 renderer primitive into the depth bucket list when the
- * selected triplet depth is greater than 200.
- *
- * Parameters: none.
- * Returns: nothing.
- */
 void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
 {
     FtRendererOpcode8Command *command;
@@ -4878,9 +4703,6 @@ void __cdecl ft_scene_emit_renderer_opcode8_primitive(void)
 
 
 /* Origine : 0x0044D4D0 EmitPairedTripletRendererBucketPayload36. */
-/* Emit a paired-triplet payload if the sum of depths exceeds 400.
- * Parameters: none. Returns: nothing. Always advance the command by 16 bytes.
- */
 void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void)
 {
     int32_t *command;
@@ -4932,9 +4754,6 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload36(void)
 
 
 /* Origine : 0x0044D5A0 EmitPairedTripletRendererBucketPayload40. */
-/* Emit a 40-byte paired-triplet payload when the depth sum exceeds 400.
- * Parameters: none. Returns: nothing. Always advance the command by 24 bytes.
- */
 void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void)
 {
     int32_t *command;
@@ -4981,11 +4800,6 @@ void __cdecl ft_scene_emit_paired_triplet_renderer_bucket_payload40(void)
 
 
 /* Origine : 0x0044D680 ProcessRendererOpcode21. */
-/* Consume consecutive 44-byte commands tagged21 and emit accepted triangles.
- * Parameters: none; command, triplet, world, resource and buckets are global.
- * Returns: nothing. Remaining count is decremented only when another type-21 command follows and count >=3.
- * Full clipping remains active after a clipped rejection, as in the ASM.
- */
 void __cdecl ft_scene_process_renderer_opcode21(void)
 {
     int32_t *command;
@@ -5221,10 +5035,6 @@ simple_payload:
 }
 
 /* Origine : 0x0044DCE0 EmitType2RendererBucketPayload. */
-/*
- * Emit a type-2 payload and link it into the clamped depth bucket when depth>200.
- * Parameters: none. Returns: nothing. Always advance the command by 12 bytes.
- */
 void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
 {
     int32_t triplet_offset;
@@ -5269,11 +5079,6 @@ void __cdecl ft_scene_emit_type2_renderer_bucket_payload(void)
 
 
 /* Origine : 0x0044DD90 RasterizeWorldRendererTriangleVariantDD90. */
-/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
- * Parameters: none; command, triplet, world, resource and buckets are global.
- * Returns: nothing. Remaining count includes the first unconsumed command.
- * Full clipping remains active after a clipped rejection, as in the ASM.
- */
 void __cdecl ft_scene_rasterize_world_renderer_triangle_variant_dd_90(void)
 {
     int32_t *command;
@@ -5473,11 +5278,6 @@ accepted:
 }
 
 /* Origine : 0x0044E2E0 EmitResourceDetailInterpolatedTriangleCommands. */
-/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
- * Parameters: none; command, triplet, world, resource and buckets are global.
- * Returns: nothing. Remaining count includes the first unconsumed command.
- * Full clipping remains active after a clipped rejection, as in the ASM.
- */
 void __cdecl ft_scene_emit_resource_detail_interpolated_triangle_commands(void)
 {
     int32_t *vertices;
@@ -5742,11 +5542,6 @@ accepted:
 }
 
 /* Origine : 0x0044EA30 EmitBiasedResourceDetailTriangleCommands. */
-/* Consume consecutive 44-byte commands tagged17 and emit accepted triangles.
- * Parameters: none; command, triplet, world, resource and buckets are global.
- * Returns: nothing. Remaining count includes the first unconsumed command.
- * Full clipping remains active after a clipped rejection, as in the ASM.
- */
 void __cdecl ft_scene_emit_biased_resource_detail_triangle_commands(void)
 {
     int32_t *vertices;
@@ -5990,7 +5785,7 @@ accepted:
                 payload += 9;
             }
             next_node->payload = payload;
-            /* This variant biases every bucket before the world-kind bias. */
+            /* Cette variante décale chaque seau avant le décalage du genre de monde. */
             s_texel_depth21_bucket -= 80;
             if (kind >= 100) {
                 if (kind == 210) s_texel_depth21_bucket -= 84;

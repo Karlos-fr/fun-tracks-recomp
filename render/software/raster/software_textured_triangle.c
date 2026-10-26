@@ -1,13 +1,9 @@
-/*
- * Scratch-buffer initializer 0x00452140 and textured triangle 0x00452180:
- * one file. 0x00452180 is a C function with __asm blocks (no FPO record; see
- * reconstruction/ASM_ROUTINES_INVENTORY.md): the compiler's EBP frame, its
- * scheduled prologue, its register choices in the vertex and texture copies
- * are cl's; the blocks only save the registers around the register-ABI
- * kernels of the assembler modules. One object for both: LINK then pulls
- * 0x00452140 right before 0x00452180, as in the original; as two objects it
- * pulls 0x00452140 after 0x004528A0.
- * Compiler profile: MSVC 4.2 /O2 /G5
+/**
+ * @file software_textured_triangle.c
+ * @brief Zones de travail et triangle texturé (0x00452140, 0x00452180), un seul fichier.
+ *
+ * 0x00452180 est une fonction C avec des blocs __asm qui sauvent les registres autour des noyaux
+ * assembleur.
  */
 #include "render/software/raster/software_textured_triangle.h"
 #include <stdlib.h>
@@ -16,10 +12,6 @@
 #include "render/world/world_scene.h"
 
 /* Origine : 0x00452140 InitializeSoftwareRasterizerScratchBuffersByOffset452140. */
-/* Initialize the same scratch buffers for the second rasterizer path.
- * Parameters: none.
- * Returns: nothing.
- */
 void ft_raster_initialize_textured_triangle_edge_rows(void)
 {
     if (g_raster_edge_rows_allocated == 0) {
@@ -30,13 +22,6 @@ void ft_raster_initialize_textured_triangle_edge_rows(void)
 }
 
 /* Origine : 0x00452180 RasterizeTexturedTriangleByOffset452180. */
-/* Rasterize one textured triangle.
- * Parameters: vertex: x,y pairs of the three vertices at [0..5], the texture
- *   coordinate table at [7] (14-bit u,v words) and the texture at [8].
- * Returns: nothing.
- * The vertices are sorted, the triangle is clipped against the renderer
- * rectangle in one of two orientations, then the setup kernel and the two
- * half-triangle edge and span kernels run. */
 void ft_raster_rasterize_textured_triangle(int32_t *vertex)
 {
     int32_t a = 1, b = 3, c = 5;
@@ -250,7 +235,7 @@ void ft_raster_rasterize_textured_triangle(int32_t *vertex)
         return;
     }
 
-    /* The other orientation of the triangle against the clip rectangle. */
+    /* L'autre orientation du triangle face au rectangle de découpe. */
     if (((g_raster_clip_max_x_fixed - g_raster_triangle_min_x) | (g_raster_clip_max_y_fixed - ya)
          | (yc - g_raster_clip_min_y_fixed) | (g_raster_triangle_max_x - g_raster_clip_min_x_fixed)) >= 0) {
         g_raster_triangle_texture = vertex[8];
