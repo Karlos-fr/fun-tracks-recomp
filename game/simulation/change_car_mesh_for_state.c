@@ -6,6 +6,7 @@
  * répétés ; avec le suivant (update_car_track_collision_state) : 0,5 répété.
  */
 #include "game/simulation/car_collision_spatial_kernel.h"
+#include "game/audio/audio.h"
 #include "platform/ft_math.h"
 #include "game/simulation/change_car_mesh_for_state.h"
 #include "game/data/global_data_links.h"
@@ -303,7 +304,7 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
     car = FT_SIM_CAR(car_index);
     if (state_value == 2 && car->is_airborne == 0 && car->position_y - car->ground_height < 50.0 &&
             g_sim_bump_sound_cooldown == 0) {
-        ft_sound_start_positional_sound(1, 0, 8, 0, 65536, 22000, 0,
+        ft_sound_start_positional_sound(1, 0, 8, 0, 65536, FT_SOUND_RATE_HZ, 0,
                             (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
         g_sim_bump_sound_cooldown = 15;
     }
@@ -343,7 +344,7 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
             ft_diag_debug_log("Error while changing car mesh\n");
         }
         car = FT_SIM_CAR(car_index);
-        ft_sound_start_positional_sound(0, 2, 6, 0, 36864, 22000, 0,
+        ft_sound_start_positional_sound(0, 2, 6, 0, 36864, FT_SOUND_RATE_HZ, 0,
                             (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
     }
 
@@ -372,7 +373,7 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
             }
             FT_SIM_CAR(car_index)->flattened_frames = 0;
             car = FT_SIM_CAR(car_index);
-            ft_sound_start_positional_sound(0, 2, 7, 0, 36864, 22000, 0,
+            ft_sound_start_positional_sound(0, 2, 7, 0, 36864, FT_SOUND_RATE_HZ, 0,
                                 (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
         }
         if ((int32_t)(ft_math_draw_random_unit() * 6.0) == 0) {

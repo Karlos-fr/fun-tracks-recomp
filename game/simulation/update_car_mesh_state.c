@@ -144,7 +144,7 @@ void ft_sim_update_car_mesh_state(void)
         vertex_a = triangle_cursor[1];
         vertex_b = triangle_cursor[2];
         vertex_c = triangle_cursor[3];
-        if (((uint32_t)triangle_cursor[0] & 0xffff0000UL) < 0x280000UL) {
+        if (((uint32_t)triangle_cursor[0] & 0xffff0000UL) < 2621440UL) {
             vertex_sum_x += mesh->vertices[vertex_a][0] + origin_x;
             vertex_sum_x += mesh->vertices[vertex_b][0] + origin_x;
             vertex_sum_x += mesh->vertices[vertex_c][0] + origin_x;

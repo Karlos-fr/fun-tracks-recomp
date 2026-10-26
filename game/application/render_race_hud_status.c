@@ -5,6 +5,7 @@
  * Fichier d'origine : réserve 0x0047A8B0-0x0047A947 ; ft_app_format_race_time répète 100.
  */
 #include "game/application/timed_messages.h"
+#include "game/audio/audio.h"
 #include "game/application/render_race_hud_status.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
@@ -65,7 +66,7 @@
 #define FT_HUD_g_FtHudPrimitiveStorage ((unsigned char *)(uintptr_t)g_render_command_write_cursor)
 
 #define FT_HUD_FT_CAR_STATUS_STRIDE (int32_t)sizeof(FtSimCar)
-#define FT_HUD_FT_HUD_RECT_STRIDE 0x4c
+#define FT_HUD_FT_HUD_RECT_STRIDE 76
 #define FT_HUD_FT_RACE_BODY_STRIDE 200
 #define FT_HUD_FT_CAR_BASE ((unsigned char *)(void *)g_car_state_base)
 #define FT_HUD_FT_RECT_BASE ((unsigned char *)(void *)g_race_participant_base)
@@ -464,7 +465,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
                 g_race_start_countdown_time < 150.0) {
             if (FT_HUD_g_FtHudSequenceState == 0) {
                 car = FT_HUD_FT_CAR_BASE+car_offset;
-                ft_sound_start_positional_sound(0, 4, 0, 0, 0x10000, 0x55f0, 0,
+                ft_sound_start_positional_sound(0, 4, 0, 0, 65536, FT_SOUND_RATE_HZ, 0,
                     (float)(int32_t)((FtSimCar *)(car))->rear_axle_x,
                     (float)(int32_t)((FtSimCar *)(car))->rear_axle_z);
                 FT_HUD_g_FtHudSequenceState = 1;
@@ -480,7 +481,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
                    g_race_start_countdown_time < 200.0) {
             if (FT_HUD_g_FtHudSequenceState == 1) {
                 car = FT_HUD_FT_CAR_BASE+car_offset;
-                ft_sound_start_positional_sound(0, 4, 0, 0, 0x10000, 0x55f0, 0,
+                ft_sound_start_positional_sound(0, 4, 0, 0, 65536, FT_SOUND_RATE_HZ, 0,
                     (float)(int32_t)((FtSimCar *)(car))->rear_axle_x,
                     (float)(int32_t)((FtSimCar *)(car))->rear_axle_z);
                 FT_HUD_g_FtHudSequenceState = 2;
@@ -496,7 +497,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
                    g_ghost_frame_time < 250.0) {
             if (FT_HUD_g_FtHudSequenceState == 2) {
                 car = FT_HUD_FT_CAR_BASE+car_offset;
-                ft_sound_start_positional_sound(0, 4, 1, 0, 0x10000, 0x55f0, 0,
+                ft_sound_start_positional_sound(0, 4, 1, 0, 65536, FT_SOUND_RATE_HZ, 0,
                     (float)(int32_t)((FtSimCar *)(car))->rear_axle_x,
                     (float)(int32_t)((FtSimCar *)(car))->rear_axle_z);
                 FT_HUD_g_FtHudSequenceState = 3;
@@ -544,7 +545,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
             }
             if (FT_HUD_g_FtHudSlotTimers[car_index * 10] >= 100 && FT_HUD_g_FtHudSlotTriggered[car_index] == 0) {
                 car = FT_HUD_FT_CAR_BASE+car_offset;
-                ft_sound_start_positional_sound(0, 4, 5, 0, 0x10000, 0x55f0, 0,
+                ft_sound_start_positional_sound(0, 4, 5, 0, 65536, FT_SOUND_RATE_HZ, 0,
                     (float)(int32_t)((FtSimCar *)(car))->rear_axle_x,
                     (float)(int32_t)((FtSimCar *)(car))->rear_axle_z);
                 FT_HUD_g_FtHudSlotTriggered[car_index] = 1;

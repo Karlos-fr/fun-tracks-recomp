@@ -7,6 +7,7 @@
  * (avant) ; 10,0 et 0,01 avec update_active_car_sound_response (après).
  */
 #include "game/simulation/emit_car_dynamic_particle_effects.h"
+#include "game/audio/audio.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,7 +45,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         value -= 512.0;
         value += car->velocity_x * 512.0;
         converted = (int32_t)value;
-        command->velocity_y = converted ? 0x400 : 0x400;
+        command->velocity_y = converted ? 1024 : 1024;
         command->velocity_x = converted;
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
@@ -54,11 +55,11 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         command->velocity_z = (int32_t)value;
 
         command->vertical_acceleration = 0;
-        command->horizontal_damping = 0x400;
+        command->horizontal_damping = 1024;
         command->resource_index = 7;
-        command->animation_step = 0x200;
-        command->size = 0x3E800;
-        command->size_step = -0x1800;
+        command->animation_step = 512;
+        command->size = 256000;
+        command->size_step = -6144;
         command->animation_frames = (const FtTransparentSpriteAnimationFrame *)g_app_flying_parts_flame_frames;
         command->animation_position = 0;
 
@@ -91,7 +92,7 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         value += car->velocity_x * 512.0;
         converted = (int32_t)value;
         command->velocity_x = converted;
-        command->velocity_y = 0x400;
+        command->velocity_y = 1024;
 
         value = (double)ft_math_draw_random_unit() * 1024.0;
         value -= 512.0;
@@ -99,11 +100,11 @@ void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index)
         value += car->velocity_z * 512.0;
         command->velocity_z = (int32_t)value;
 
-        command->horizontal_damping = 0x400;
+        command->horizontal_damping = 1024;
         (&g_sim_dynamic_effect_request.sprite)->resource_index = 5;
-        (&g_sim_dynamic_effect_request.sprite)->animation_step = 0x133;
-        (&g_sim_dynamic_effect_request.sprite)->size = 0x25800;
-        (&g_sim_dynamic_effect_request.sprite)->size_step = 0x1000;
+        (&g_sim_dynamic_effect_request.sprite)->animation_step = 307;
+        (&g_sim_dynamic_effect_request.sprite)->size = 153600;
+        (&g_sim_dynamic_effect_request.sprite)->size_step = 4096;
         (&g_sim_dynamic_effect_request.sprite)->animation_frames =
             (const FtTransparentSpriteAnimationFrame *)g_app_flying_parts_smoke_frames;
         command->vertical_acceleration = 0;
@@ -237,7 +238,7 @@ void ft_sim_update_car_direction_state(int32_t car_index)
         if (FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].gear != next_state &&
             participant->driver_kind != 1) {
             ft_sound_start_positional_sound(
-                0, 4, 2, 0, 0xD000u, 0x55F0u, 0,
+                0, 4, 2, 0, 53248u, FT_SOUND_RATE_HZ, 0,
                 (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_axle_x,
                 (float)(int32_t)FT_CAR_DIRECTION_STATE_DIRECTION_STATE[car_index].rear_axle_z);
         }

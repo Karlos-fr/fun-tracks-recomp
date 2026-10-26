@@ -100,17 +100,17 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
     g_gfx_display_mode_index = 0;
 
     g_menu_palette_resources.palette =
-        (uint8_t *)operator new(0x300);
+        (uint8_t *)operator new(768);
     ft_file_read_exact_file_slice_at_offset(
         g_menu_color_file_path,
         (void *)g_menu_palette_resources.palette,
-        0x300,
+        768,
         8);
     g_menu_palette =
         g_menu_palette_resources.palette;
 
     g_gfx_software_framebuffer =
-        (uint8_t *)operator new(0xfb41);
+        (uint8_t *)operator new(64321);
     g_game_main_render_state_address = ft_scene_initialize_world_memory_pools();
     g_game_skip_display_mode_prepass_once = 1;
     ft_gfx_configure_current_display_mode();
@@ -129,11 +129,11 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
 
     g_menu_color_table.allocation =
         (uint8_t *)operator new(0x1ffff);
-    g_menu_color_table.table = ft_align_address(g_menu_color_table.allocation, 0x10000u);
+    g_menu_color_table.table = ft_align_address(g_menu_color_table.allocation, 65536u);
     ft_file_read_exact_file_slice_at_offset(
         g_menu_table_path,
         (void *)g_menu_color_table.table,
-        0x10000,
+        65536,
         0);
     g_gfx_active_level_shadow_data = g_menu_color_table.table;
     g_render_active_color_lookup_table = g_menu_color_table.table;
@@ -147,7 +147,7 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
         8);
 
     render_target = g_gfx_software_framebuffer;
-    for (entry_offset = 0; entry_offset < 0xfa00; entry_offset += 4) {
+    for (entry_offset = 0; entry_offset < 64000; entry_offset += 4) {
         *(int32_t *)(render_target + entry_offset) = 0;
     }
 
@@ -161,7 +161,7 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
         94);
 
     ft_gfx_present_software_framebuffer();
-    ft_scene_initialize_world_spatial_index(0x7d0, 0x7d0, 0xb);
+    ft_scene_initialize_world_spatial_index(2000, 2000, 11);
     g_game_main_render_state_address->stage_enabled[FT_WORLD_STAGE_VIEW] = 0;
     g_software_render_parameters.workspace_a = g_gfx_software_framebuffer;
 

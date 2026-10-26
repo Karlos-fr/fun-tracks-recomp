@@ -151,7 +151,7 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
                                 } while (point < 3);
                                 if (inside) {
                                     surface_bits = (uint32_t)face[0] & 0xffff0000;
-                                    if (surface_bits < 0x00280000 || 0x004f0000 < surface_bits) {
+                                    if (surface_bits < 2621440 || 5177344 < surface_bits) {
                                         if (pointer_slot > 0) {
                                             (&FT_SIM_ACTIVE_CAR->probe_contact_objects[0][0])[candidate_count + pointer_slot * 10] =
                                                 record->link_or_self_00;

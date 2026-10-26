@@ -242,7 +242,7 @@ void ft_app_load_ghost_car_recording(void)
 cleanup:
     ft_platform_release_named_memory_arena(recording_arena);
 }
-#define FT_FRAME_BUFFER_BYTE_COUNT 0x75300
+#define FT_FRAME_BUFFER_BYTE_COUNT 480000
 #define FT_SESSION_TRACKED_ALLOCATION g_race_source_picture_buffer
 #define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
 #define FT_MAIN_MEMORY_ARENA g_race_memory_arena

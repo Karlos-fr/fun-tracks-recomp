@@ -36,7 +36,7 @@ void ft_sim_update_track_effect_emitters(void)
     entry_offset = 0;
     do {
         entry = (FtSimTrackEffectEmitter *)(void *)((unsigned char *)g_race_track_effect_emitters + entry_offset);
-        if (entry->object_type == 0x12e) {
+        if (entry->object_type == 302) {
             object_index = entry->object_index;
             entry->frame_counter++;
             /* Original AH41 rejects equality and unordered values. */
@@ -62,11 +62,11 @@ void ft_sim_update_track_effect_emitters(void)
                     0.5) *
                     1024.0);
                 g_sim_dynamic_effect_request.sprite.velocity_z = 0;
-                g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
+                g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
                 g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
                 g_sim_dynamic_effect_request.sprite.resource_index = 4;
                 g_sim_dynamic_effect_request.sprite.animation_position = 0;
-                g_sim_dynamic_effect_request.sprite.animation_step = 0x10f;
+                g_sim_dynamic_effect_request.sprite.animation_step = 271;
                 g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((double)ft_math_draw_random_unit() *
                     150.0 +
                     150.0) *
@@ -118,7 +118,7 @@ void ft_sim_update_track_effect_emitters(void)
                     20.0 -
                     10.0) *
                     1024.0);
-                g_sim_dynamic_effect_request.words[7] = 0x400;
+                g_sim_dynamic_effect_request.words[7] = 1024;
                 g_sim_dynamic_effect_request.words[8] = -460;
                 g_sim_dynamic_effect_request.words[9] = 0;
                 g_sim_dynamic_effect_request.words[10] = 0;
@@ -146,7 +146,7 @@ void ft_sim_update_track_effect_emitters(void)
         }
 
         entry = (FtSimTrackEffectEmitter *)(void *)((unsigned char *)g_race_track_effect_emitters + entry_offset);
-        if (entry->object_type == 0x131) {
+        if (entry->object_type == 305) {
             object_index = entry->object_index;
             entry->frame_counter++;
             if (entry->frame_counter > 40 && entry->burst_step == 0) {
@@ -181,11 +181,11 @@ void ft_sim_update_track_effect_emitters(void)
                         2.0 -
                         1.0) *
                         1024.0);
-                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
+                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
                     g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
                     g_sim_dynamic_effect_request.sprite.resource_index = 4;
                     g_sim_dynamic_effect_request.sprite.animation_position = 0;
-                    g_sim_dynamic_effect_request.sprite.animation_step = 0x18f;
+                    g_sim_dynamic_effect_request.sprite.animation_step = 399;
                     g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((double)ft_math_draw_random_unit() *
                         150.0 +
                         100.0) *

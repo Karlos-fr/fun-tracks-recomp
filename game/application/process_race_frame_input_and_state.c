@@ -236,7 +236,7 @@ void ft_app_process_race_frame_input_and_state(void)
                     g_race_result_reveal_row = g_sim_active_car_count - 1;
                     g_sim_trackside_camera_index++;
                     g_race_results_screen_step = 4;
-                    g_race_result_reveal_width = 0x13f;
+                    g_race_result_reveal_width = 319;
                     if (g_sim_trackside_camera_index > 3) {
                         g_sim_trackside_camera_index = 0;
                     }
@@ -445,14 +445,14 @@ void ft_app_process_race_frame_input_and_state(void)
                     g_game_mode7_output_flag = 1;
                     g_app_simulation_threshold_reached = 1;
                 } else {
-                    g_app_pending_multiplayer_event_code = 0x65;
+                    g_app_pending_multiplayer_event_code = 101;
                     g_app_host_restart_notification_age = 1;
                 }
                 handled = 1;
             } else if (g_ui_confirmation_prompt_mode == 2) {
                 g_game_mode7_output_flag = 1;
                 if (g_race_network_mode == 3) {
-                    g_app_pending_multiplayer_event_code = 0x65;
+                    g_app_pending_multiplayer_event_code = 101;
                 }
                 if (g_race_game_mode == 0) {
                     g_race_pause_restart_ticks = 1;
@@ -465,7 +465,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 if (g_race_network_mode == 3) {
                     g_app_pending_multiplayer_event_code = 100;
                 } else if (g_race_network_mode == 4) {
-                    g_app_pending_multiplayer_event_code = 0x66;
+                    g_app_pending_multiplayer_event_code = 102;
                     g_app_pending_multiplayer_participant_index = 0;
                 } else {
                     g_race_end_request = 1;
@@ -538,7 +538,7 @@ void ft_app_process_active_car_keyboard_controls(void)
             } else {
                 car->keyboard_steering_target_rad = g_race_track_segments[abs(heading_index)].reverse_heading_rad - 1.5707963267949;
             }
-            FT_ACTIVE_CAR21BC0->keyboard_steering_hold = 0x32;
+            FT_ACTIVE_CAR21BC0->keyboard_steering_hold = 50;
             FT_ACTIVE_CAR21BC0->keyboard_steering = -100;
         }
 
@@ -551,7 +551,7 @@ void ft_app_process_active_car_keyboard_controls(void)
             } else {
                 car->keyboard_steering_target_rad = g_race_track_segments[abs(heading_index)].reverse_heading_rad - 1.5707963267949;
             }
-            FT_ACTIVE_CAR21BC0->keyboard_steering_hold = -0x32;
+            FT_ACTIVE_CAR21BC0->keyboard_steering_hold = -50;
             FT_ACTIVE_CAR21BC0->keyboard_steering = 100;
         }
 
@@ -691,7 +691,7 @@ void ft_app_save_ghost_car_recording(void)
 
             arena = ft_platform_create_named_memory_arena(0);
             recording = (unsigned char *)(uintptr_t)ft_platform_allocate_from_memory_arena(
-                arena, 0x49D4C);
+                arena, 302412);
             /* Fichier écrit champ par champ (game/race/ghost_file.c). */
             ghost_header.car_index = (int16_t)*(int32_t *)(uintptr_t)FT_PARTICIPANT_BASE_FOR_GHOST;
             ghost_header.track_index = (int16_t)FT_SELECTED_TRACK_FOR_GHOST;
@@ -699,11 +699,11 @@ void ft_app_save_ghost_car_recording(void)
                 (int16_t)((double)(*(double *)(void *)((unsigned char *)FT_PRIMARY_CAR_STATE + offsetof(FtSimCar, race_time_s))) *
                     100.0);
             snprintf(ghost_header.driver_name, sizeof(ghost_header.driver_name), "%s",
-                (char *)(uintptr_t)(((uint8_t *)FT_PARTICIPANT_BASE_FOR_GHOST) + 0x3C));
+                (char *)(uintptr_t)(((uint8_t *)FT_PARTICIPANT_BASE_FOR_GHOST) + 60));
             ft_ghost_file_encode(&ghost_header, (const int16_t *)(const void *)FT_SAVE_FRAME_BYTES, recording);
 
             sprintf(file_name, "GHOSTS\\%s.GST", g_track_level_name);
-            if (ft_file_write_exact_file_contents(file_name, recording, 0x49D4C) == 0) {
+            if (ft_file_write_exact_file_contents(file_name, recording, 302412) == 0) {
                 ft_diag_debug_log("Error while saving ghostcar!\n");
                 exit(1);
             }

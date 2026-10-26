@@ -22,7 +22,7 @@
 /* Shared declarations for the session asset loading compilation unit. */
 
 enum FtSessionAssetConstant {
-    FT_TEXTURE_ALIGNMENT_BYTES = 0x10000
+    FT_TEXTURE_ALIGNMENT_BYTES = 65536
 };
 
 

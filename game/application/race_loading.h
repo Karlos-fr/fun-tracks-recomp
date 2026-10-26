@@ -42,7 +42,7 @@ void ft_app_load_selected_track_configuration(void);
 
 enum FtRaceVehicleSetupConstant {
     FT_PARTICIPANT_COUNT_LIMIT = 8,
-    FT_PARTICIPANT_STRIDE = 0x4C,
+    FT_PARTICIPANT_STRIDE = 76,
     /* FT_CAR_STATE_STRIDE : simulation/car.h. */
     FT_VEHICLE_COUNT = 10,
     FT_VEHICLE_CODE_SIZE = 4,

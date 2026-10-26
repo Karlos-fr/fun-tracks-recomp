@@ -525,7 +525,7 @@ int32_t ft_app_initialize_renderer_interaction_state(void)
     FtMenuObjectRecord *root_page;
 
     /* Bloc de 0x300 octets alloué et libéré par le menu, jamais lu. */
-    g_menu_resource_pair_allocation = operator new(0x300u);
+    g_menu_resource_pair_allocation = operator new(768u);
     g_menu_player_mode = 0;
     root_page = g_menu_root_page;
     g_menu_is_exit_requested = 0;
@@ -794,7 +794,7 @@ void ft_app_update_and_render_script_player(void)
         if (g_menu_active_page->process_input != 0) {
             ft_app_snapshot_renderer_state();
             if (g_menu_active_page->process_input((unsigned char)input_index,
-                                                  (signed char)g_menu_script_input_states[input_index]) == 1089) {
+                                                  (signed char)g_menu_script_input_states[input_index]) == FT_MENU_INPUT_HANDLED) {
                 continue;
             }
         }

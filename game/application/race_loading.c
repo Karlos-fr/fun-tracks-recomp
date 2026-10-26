@@ -256,7 +256,7 @@ void ft_app_update_loading_progress(int32_t scale)
         do {
             index = row * FT_LOADING_FRAME_WIDTH + x;
             /* Pixel de même place dans l'image de fond, décalée de 0x34E octets. */
-            ((unsigned char *)g_frame_buffer)[index] = g_race_source_picture_buffer[index + 0x34e];
+            ((unsigned char *)g_frame_buffer)[index] = g_race_source_picture_buffer[index + 846];
             ++x;
         } while (x < 295);
         ++row;
@@ -282,12 +282,12 @@ void ft_app_update_loading_progress(int32_t scale)
 #include "game/data/absolute_symbols.h"
 
 enum FtRaceWorkBufferConstant {
-    FT_RACE_SMALL_WORK_BUFFER_SIZE = 0x13880,
-    FT_RACE_LARGE_WORK_BUFFER_SIZE = 0x77880,
-    FT_RACE_LARGE_WORK_BUFFER_OFFSET = 0x320,
-    FT_RACE_PARTICIPANT_STORAGE_SIZE = 0x344,
-    FT_PANORAMA_ALIGNMENT_BYTES = 0x10000,
-    FT_SHADOW_ALIGNMENT_BYTES = 0x100,
+    FT_RACE_SMALL_WORK_BUFFER_SIZE = 80000,
+    FT_RACE_LARGE_WORK_BUFFER_SIZE = 489600,
+    FT_RACE_LARGE_WORK_BUFFER_OFFSET = 800,
+    FT_RACE_PARTICIPANT_STORAGE_SIZE = 836,
+    FT_PANORAMA_ALIGNMENT_BYTES = 65536,
+    FT_SHADOW_ALIGNMENT_BYTES = 256,
     FT_GRAPHICS_WIDTH_320 = 320,
     FT_GRAPHICS_HEIGHT_200 = 200,
     FT_GRAPHICS_COLOR_DEPTH_8 = 8

@@ -68,10 +68,10 @@ void ft_sim_process_active_car_effect_set3(void)
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->velocity_y = (int32_t)(((double)ft_math_draw_random_unit() *
         0.5 - 1.0) * 1024.0);
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->velocity_z = 0;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->horizontal_damping = 0x3F5;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->horizontal_damping = 1013;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->resource_index = 4;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->animation_position = 0x800;
-    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->animation_step = 0x3D;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->animation_position = 2048;
+    FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->animation_step = 61;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->vertical_acceleration = 0;
     FT_ACTIVE_CAR_SURFACE_EFFECT_EFFECT_COMMAND->size = (int32_t)(((double)ft_math_draw_random_unit() *
         FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE + FT_ACTIVE_CAR_SURFACE_EFFECT_RANDOM_RANGE) * 1024.0);

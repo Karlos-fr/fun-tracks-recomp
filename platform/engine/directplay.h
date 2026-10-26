@@ -47,8 +47,8 @@ enum FtNetMode {
 
 /** Messages système DirectPlay traités par ft_net_classify_direct_play_receive_result. */
 enum FtNetSystemMessage {
-    FT_NET_DPSYS_SESSIONLOST = 0x0031,  /**< La session est perdue. */
-    FT_NET_DPSYS_HOST = 0x0101          /**< Ce poste devient l'hôte. */
+    FT_NET_DPSYS_SESSIONLOST = 49,  /**< La session est perdue. */
+    FT_NET_DPSYS_HOST = 257          /**< Ce poste devient l'hôte. */
 };
 
 

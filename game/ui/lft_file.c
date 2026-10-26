@@ -14,9 +14,9 @@
 /** Positions dans le fichier. */
 enum FtLftFileLayout {
     LFT_VERSION = 100,
-    LFT_GLYPH_OFFSETS = 0x0C,
-    LFT_GLYPH_WIDTHS = 0x68C,
-    LFT_PIXELS = 0x84C
+    LFT_GLYPH_OFFSETS = 12,
+    LFT_GLYPH_WIDTHS = 1676,
+    LFT_PIXELS = 2124
 };
 
 /**

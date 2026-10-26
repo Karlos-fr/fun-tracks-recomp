@@ -8,6 +8,7 @@
  * update_active_car_simulation (après).
  */
 #include "game/simulation/update_active_car_input_and_audio.h"
+#include "game/audio/audio.h"
 #include "platform/ft_input.h"
 #include "platform/ft_math.h"
 #include "game/simulation/update_active_car_simulation.h"
@@ -153,7 +154,7 @@ actions_done:
                 --*selected_item;
                 if (g_app_active_race_participant_index == 0 || (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
                     active_car = FT_SIM_ACTIVE_CAR;
-                    ft_sound_start_positional_sound(0, 4, 2, 0, 53248, 22000, 0,
+                    ft_sound_start_positional_sound(0, 4, 2, 0, 53248, FT_SOUND_RATE_HZ, 0,
                         (float)(int32_t)active_car->rear_axle_x,
                         (float)(int32_t)active_car->rear_axle_z);
                 }
@@ -164,7 +165,7 @@ actions_done:
                 ++*selected_item;
                 if (g_app_active_race_participant_index == 0 || (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
                     active_car = FT_SIM_ACTIVE_CAR;
-                    ft_sound_start_positional_sound(0, 4, 2, 0, 53248, 22000, 0,
+                    ft_sound_start_positional_sound(0, 4, 2, 0, 53248, FT_SOUND_RATE_HZ, 0,
                         (float)(int32_t)active_car->rear_axle_x,
                         (float)(int32_t)active_car->rear_axle_z);
                 }

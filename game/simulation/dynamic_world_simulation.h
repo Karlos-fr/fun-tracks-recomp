@@ -65,9 +65,9 @@ typedef struct FtPoint2f {
 
 
 
-#define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 0x98
+#define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 152
 #define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 (int32_t)sizeof(FtSimCar)
-#define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 0x1d0
+#define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 464
 #define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)(g_sim_collision_object_table))
 #define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
 #define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_car_motion_base)
@@ -148,8 +148,8 @@ typedef struct FtEmitterTransform {
 
 /** Tailles des emplacements spatial (32 octets) et de maillage (800 octets) d'un objet dynamique. */
 enum FtSimSpriteSlotStrides {
-    FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
-    FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
+    FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_OWNER_STRIDE = 32,
+    FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_BOUNDS_STRIDE = 800
 };
 #pragma pack(push, 4)
 
@@ -176,7 +176,7 @@ typedef struct FtSimSpriteMesh {
     int32_t polygon_reserved;       /**< +0x2C, toujours écrit à 0. */
     int32_t width_30;               /**< +0x30, largeur à l'écran. */
     int32_t height_34;              /**< +0x34, hauteur à l'écran. */
-    unsigned char unused_slot_tail[FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x38];
+    unsigned char unused_slot_tail[FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_DYNAMIC_WORLD_BOUNDS_STRIDE - 56];
 } FtSimSpriteMesh;
 #pragma pack(pop)
 
@@ -190,8 +190,8 @@ typedef struct FtSimSpriteMesh {
 
 /** Mêmes tailles, vues par la variante 0x0042E5A0. */
 enum FtSimSpriteAltSlotStrides {
-    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
-    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
+    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 32,
+    FT_TRANSPARENT_SPRITE_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 800
 };
 #pragma pack(push, 4)
 
@@ -217,7 +217,7 @@ enum FtSimSpriteAltSlotStrides {
 
 enum FtPlotObjectLayout {
     FT_PLOT_OBJECT_UPDATE_PLOT_OBJECT_COUNT = 200,
-    FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
+    FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 800
 };
 #pragma pack(push, 4)
 
@@ -231,7 +231,7 @@ typedef struct FtPlotBoundsRecordPartial {
     int32_t polygon_field_14;
     int32_t polygon_field_18;
     int32_t polygon_field_1c;
-    unsigned char tail[FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x20]; /* Non lu par ces routines. */
+    unsigned char tail[FT_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 32]; /* Non lu par ces routines. */
 } FtPlotBoundsRecordPartial;
 #pragma pack(pop)
 
@@ -242,7 +242,7 @@ typedef struct FtPlotBoundsRecordPartial {
 
 
 enum FtSuperPlotObjectLayout {
-    FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
+    FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 800
 };
 #pragma pack(push, 4)
 
@@ -274,7 +274,7 @@ typedef struct FtSuperPlotBoundsRecordPartial {
     int32_t polygon_3_variant_5c;
     int32_t polygon_3_index_60;
     int32_t polygon_3_angle_64;
-    unsigned char tail[FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x68]; /* Non lu par ces routines. */
+    unsigned char tail[FT_SUPER_PLOT_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 104]; /* Non lu par ces routines. */
 } FtSuperPlotBoundsRecordPartial;
 #pragma pack(pop)
 
@@ -380,8 +380,8 @@ extern void ft_app_apply_nested_allocation_record_frame_deltas(void);
 
 
 enum FtDeferredDynamicWorldObjectLayout {
-    FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 0x20,
-    FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320
+    FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_OWNER_STRIDE = 32,
+    FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE = 800
 };
 #pragma pack(push, 4)
 
@@ -425,7 +425,7 @@ typedef struct FtDynamicMeshBoundsPartial {
     int32_t polygon_1_value_4_84;
     int32_t polygon_1_value_5_88;
     int32_t polygon_1_field_8c;
-    unsigned char tail[FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 0x90]; /* Non lu par ces routines. */
+    unsigned char tail[FT_DEFERRED_DYNAMIC_WORLD_OBJECT_UPDATE_DYNAMIC_WORLD_BOUNDS_STRIDE - 144]; /* Non lu par ces routines. */
 } FtDynamicMeshBoundsPartial;
 #pragma pack(pop)
 

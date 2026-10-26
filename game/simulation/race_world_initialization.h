@@ -45,7 +45,7 @@ typedef struct FtWeatherBoundsHeader { int32_t first; int32_t second; } FtWeathe
 
 /** Tailles des enregistrements de voiture. */
 enum FtSimCarRecordSize {
-    FT_CAR_AUXILIARY_STATE_SIZE = 0xC8,
+    FT_CAR_AUXILIARY_STATE_SIZE = 200,
     FT_CAR_STATE_SIZE = (int32_t)sizeof(FtSimCar)
 };
 #pragma pack(pop)
@@ -70,8 +70,8 @@ enum FtSimDynamicWorldPoolLayout {
     FT_DYNAMIC_WORLD_OBJECT_COUNT = 200,
     FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE = (int)sizeof(FtAnimatedObjectTransform),
     FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE = FT_DYNAMIC_WORLD_OBJECT_COUNT * FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE,
-    FT_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320,
-    FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE = 0x27100
+    FT_DYNAMIC_WORLD_BOUNDS_STRIDE = 800,
+    FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE = 160000
 };
 static __inline void ensure_dynamic_world_owner_slots(const FtAnimatedObjectTransform *allocation)
 {

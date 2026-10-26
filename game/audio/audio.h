@@ -8,6 +8,9 @@
 #include <stddef.h>
 #include "game/base_types.h"
 
+/** Fréquence de lecture normale des sons du jeu, en hertz (échantillons à 22 kHz). */
+#define FT_SOUND_RATE_HZ 22000
+
 /** Réglages passés à ft_audio_initialize_sound_system (0x004578D0) : 12 octets. */
 typedef struct FtAudioSystemConfig {
     uint32_t output_lead_frame_count; /**< +0x00, avance de l'écriture sur la lecture du tampon

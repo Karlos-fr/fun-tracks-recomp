@@ -5,6 +5,7 @@
  * Fichier d'origine : réserve 0x0047A2C0-0x0047A337 ; ft_sim_spawn_weather_dynamic_objects répète 1024.
  */
 #include "game/simulation/update_dynamic_world_object_type10.h"
+#include "game/audio/audio.h"
 #include "game/application/process_main_menu_input_and_state.h"
 #include "game/application/race_session_loading.h"
 #include "game/application/session_asset_loading.h"
@@ -100,7 +101,7 @@ void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *objec
         ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index))->pitch_rad += 0.25;
         if ((double)ft_math_draw_random_unit() == 1.0) {
             car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(car_index);
-            ft_sound_start_positional_sound(0, 2, 1, 0, 65536, 22000, 0,
+            ft_sound_start_positional_sound(0, 2, 1, 0, 65536, FT_SOUND_RATE_HZ, 0,
                 (float)(int32_t)((FtSimCar *)(void *)car)->position_x,
                 (float)(int32_t)((FtSimCar *)(void *)car)->position_z);
         }
@@ -210,7 +211,7 @@ void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *objec
                 b = face[2] * 3;
                 a = face[1] * 3;
                 c = face[3] * 3;
-                if (((uint32_t)face[0] & 0xffff0000UL) < 0x00280000UL) {
+                if (((uint32_t)face[0] & 0xffff0000UL) < 2621440UL) {
                     sum_x += (origin_x + mesh[a + 2]);
                     sum_x += origin_x + mesh[b + 2];
                     sum_x += (origin_x + mesh[c + 2]);
@@ -346,10 +347,10 @@ void __cdecl ft_sim_update_transient_car_spatial_object(FtTransientCarSpatialObj
         mesh->vertex_z = 0;
         mesh->polygon_type_14 = 7;
         mesh->polygon_vertex_index = 0;
-        mesh->frame_value_0_1c = 0x2100;
-        mesh->frame_value_1_20 = 0x5400;
-        mesh->frame_value_2_24 = 0x4200;
-        mesh->frame_value_3_28 = 0x7500;
+        mesh->frame_value_0_1c = 8448;
+        mesh->frame_value_1_20 = 21504;
+        mesh->frame_value_2_24 = 16896;
+        mesh->frame_value_3_28 = 29952;
         mesh->polygon_reserved = 0;
         mesh->width_30 = g_race_view_width_scale * 150;
         mesh->height_34 = g_race_view_height_scale * 150;
@@ -360,29 +361,29 @@ void __cdecl ft_sim_update_transient_car_spatial_object(FtTransientCarSpatialObj
     if (mesh->vertex_x < 50)
         mesh->vertex_x = 50;
 
-    if (component0 > 0x59c00) {
-        q = (uint32_t)(component0 + 0x3ff) / 0x5a000u;
-        component0 -= (int32_t)(q * 0x5a000u);
+    if (component0 > 367616) {
+        q = (uint32_t)(component0 + 0x3ff) / 368640u;
+        component0 -= (int32_t)(q * 368640u);
     }
-    if (component1 > 0x59c00) {
-        q = (uint32_t)(component1 + 0x3ff) / 0x5a000u;
-        component1 -= (int32_t)(q * 0x5a000u);
+    if (component1 > 367616) {
+        q = (uint32_t)(component1 + 0x3ff) / 368640u;
+        component1 -= (int32_t)(q * 368640u);
     }
-    if (component2 > 0x59c00) {
-        q = (uint32_t)(component2 + 0x3ff) / 0x5a000u;
-        component2 -= (int32_t)(q * 0x5a000u);
+    if (component2 > 367616) {
+        q = (uint32_t)(component2 + 0x3ff) / 368640u;
+        component2 -= (int32_t)(q * 368640u);
     }
     if (component0 < 0) {
-        q = (uint32_t)(0x59fff - component0) / 0x5a000u;
-        component0 += (int32_t)(q * 0x5a000u);
+        q = (uint32_t)(368639 - component0) / 368640u;
+        component0 += (int32_t)(q * 368640u);
     }
     if (component1 < 0) {
-        q = (uint32_t)(0x59fff - component1) / 0x5a000u;
-        component1 += (int32_t)(q * 0x5a000u);
+        q = (uint32_t)(368639 - component1) / 368640u;
+        component1 += (int32_t)(q * 368640u);
     }
     if (component2 < 0) {
-        q = (uint32_t)(0x59fff - component2) / 0x5a000u;
-        component2 += (int32_t)(q * 0x5a000u);
+        q = (uint32_t)(368639 - component2) / 368640u;
+        component2 += (int32_t)(q * 368640u);
     }
 
     owner->position_x = (int32_t)g_car_state_base[car_index].position_x;

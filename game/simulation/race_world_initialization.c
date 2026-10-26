@@ -85,12 +85,12 @@ uint8_t *ft_sim_initialize_renderer_byte_lookup(void)
     uint8_t *result;
 
     g_race_transparent_overlay_table =
-        (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x20000u);
-    g_game_arena_allocated_byte_count += 0x20000u;
+        (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 131072u);
+    g_game_arena_allocated_byte_count += 131072u;
     if (g_race_transparent_overlay_table == 0) {
         ft_app_fatal_out_of_memory();
     }
-    g_race_transparent_overlay_table = ft_align_address(g_race_transparent_overlay_table, 0x10000u);
+    g_race_transparent_overlay_table = ft_align_address(g_race_transparent_overlay_table, 65536u);
     result = ft_gfx_initialize_byte_selection_lookup_table(g_race_transparent_overlay_table);
     g_world_transparent_overlay_table = g_race_transparent_overlay_table;
     g_world_color_blend_table = g_race_color_blend_table;
@@ -181,7 +181,7 @@ void ft_sim_create_world_objects(void)
         g_world_dword_pool1000[texture_index] = g_race_level_texture_addresses[texture_index];
     }
     temporary_palette = (uint8_t *)calloc(131072,1);
-    aligned_palette = ft_align_address(temporary_palette, 0x10000u);
+    aligned_palette = ft_align_address(temporary_palette, 65536u);
     if (g_race_is_mip_mapping_enabled == 0) {
         for (texture_index = 0; texture_index < 9; ++texture_index) {
             ft_scene_build_texture_mipmaps(&g_world_dword_pool1000[texture_index],500,0,0,64,64,100,aligned_palette,(unsigned char *)(uintptr_t)g_level_color_file_buffer+8);

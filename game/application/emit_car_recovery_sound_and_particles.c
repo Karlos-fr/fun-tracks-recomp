@@ -5,6 +5,7 @@
  * Fichier d'origine : réserve 0x00479B30-0x00479B9F ; car_simulation_runtime suit (0x00423EA0).
  */
 #include "game/application/emit_car_recovery_sound_and_particles.h"
+#include "game/audio/audio.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -74,7 +75,7 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
         g_sim_dynamic_effect_request.words[4] = car_index;
         g_sim_dynamic_effect_request.words[7] = 1;
         g_sim_dynamic_effect_request.words[5] = 0;
-        g_sim_dynamic_effect_request.words[6] = 0x50;
+        g_sim_dynamic_effect_request.words[6] = 80;
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         ((FtSimCar *)(CURRENT_CAR))->network_event = -1;
     }
@@ -94,19 +95,19 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
         g_sim_dynamic_effect_request.words[3] = (int32_t)(((FtSimCar *)(CURRENT_CAR))->rear_axle_z * 1024.0);
         g_sim_dynamic_effect_request.words[4] = car_index;
         g_sim_dynamic_effect_request.words[5] = 0;
-        g_sim_dynamic_effect_request.words[6] = 0x50;
+        g_sim_dynamic_effect_request.words[6] = 80;
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         ((FtSimCar *)(CURRENT_CAR))->network_event = -2;
     }
     }
 
     intensity = (int32_t)(fabs(((FtSimCar *)(CURRENT_CAR))->velocity_y * 64.0) + 4096.0);
-    if (intensity > 0x10000) {
-        intensity = 0x10000;
+    if (intensity > 65536) {
+        intensity = 65536;
     }
 
     ft_sound_start_positional_sound(
-        0, 2, 3, 0, intensity, 0x55f0, 0,
+        0, 2, 3, 0, intensity, FT_SOUND_RATE_HZ, 0,
         (float)(int32_t)((FtSimCar *)(CURRENT_CAR))->position_x,
         (float)(int32_t)((FtSimCar *)(CURRENT_CAR))->position_z);
 

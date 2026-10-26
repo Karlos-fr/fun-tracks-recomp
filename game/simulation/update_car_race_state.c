@@ -7,6 +7,7 @@
  * et 0,5 avec change_car_mesh_for_state (après).
  */
 #include "game/application/timed_messages.h"
+#include "game/audio/audio.h"
 #include "platform/ft_math.h"
 #include "game/simulation/car_collision_spatial_kernel.h"
 #include "game/simulation/update_car_race_state.h"
@@ -836,8 +837,8 @@ void ft_sim_update_car_race_state(int32_t car_index)
         *projection_slot = (double)result_word_14 + projection_value;
         if (fabs(*projection_slot + FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height) > 5.0) {
             if (g_app_selected_track_index == 6) {
-                if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment > 0xC1) {
-                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment < 0xC9) {
+                if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment > 193) {
+                    if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment < 201) {
                         *projection_slot = -FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
                     }
                 }
@@ -1239,7 +1240,7 @@ after_contact_effect_command:
         g_sim_dynamic_effect_request.words[9] = 0;
         g_sim_dynamic_effect_request.words[10] = 0;
         g_sim_dynamic_effect_request.words[11] = 0;
-        g_sim_dynamic_effect_request.words[7] = 0x400;
+        g_sim_dynamic_effect_request.words[7] = 1024;
         g_sim_dynamic_effect_request.words[8] = -460;
         g_sim_dynamic_effect_request.words[12] =
             (int32_t)(((double)ft_math_draw_random_unit() * 100.0 -
@@ -1283,7 +1284,7 @@ after_surface_effect_phase_a:
     motion_offset = motion_stride_index << 4;
     /* 0x00426385-0x0042639C : adresse conservee, valeur lue apres l appel. */
     motion_vertical_slot = (double *)(void *)((unsigned char *)(void *)((uint8_t *)g_car_motion_base) +
-        motion_offset + 0x30);
+        motion_offset + 48);
     *motion_vertical_slot = (double)ft_math_draw_random_unit() * (-1.5) +
         *motion_vertical_slot - 2.5;
 
@@ -1301,8 +1302,8 @@ after_surface_effect_phase_a:
         0,
         8,
         0,
-        0x10000,
-        0x55F0,
+        65536,
+        FT_SOUND_RATE_HZ,
         0,
         (float)(int32_t)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
         (float)(int32_t)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z);
@@ -1416,7 +1417,7 @@ bloc21_after_scan_nearby_cars:
         participant = FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset);
         lane_index = 0;
         destination_words = (int32_t *)(void *)
-            ((g_sim_car_wheel_meshes + 8) + car_index * 0x2080);
+            ((g_sim_car_wheel_meshes + 8) + car_index * 8320);
 
 bloc21_lane_copy_loop:
         table_index = lane_index + participant->vehicle_model * 4;
@@ -1446,7 +1447,7 @@ bloc21_inner_copy_loop:
 bloc21_next_lane_copy:
         lane_index++;
         destination_words = (int32_t *)(void *)
-            ((unsigned char *)(void *)destination_words + 0x820);
+            ((unsigned char *)(void *)destination_words + 2080);
         if (lane_index < 4) {
             goto bloc21_lane_copy_loop;
         }
@@ -1460,8 +1461,8 @@ bloc21_next_lane_copy:
             2,
             7,
             0,
-            0x10000,
-            0x55F0,
+            65536,
+            FT_SOUND_RATE_HZ,
             0,
             (float)(int32_t)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_x,
             (float)(int32_t)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_z);
@@ -1498,10 +1499,10 @@ bloc21_random_effect_gate:
         (int32_t)(((double)ft_math_draw_random_unit() - 0.5) *
             1024.0);
     g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
-    g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
+    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
     g_sim_dynamic_effect_request.sprite.resource_index = 5;
-    g_sim_dynamic_effect_request.sprite.animation_position = 0xC00;
-    g_sim_dynamic_effect_request.sprite.animation_step = 0x66;
+    g_sim_dynamic_effect_request.sprite.animation_position = 3072;
+    g_sim_dynamic_effect_request.sprite.animation_step = 102;
     spread = (double)ft_math_draw_random_unit() * 150.0;
     g_sim_dynamic_effect_request.sprite.size = (int32_t)((spread + 150.0) * 1024.0);
     spread = (double)ft_math_draw_random_unit() * 3.0;
@@ -1556,7 +1557,7 @@ void ft_sim_rebuild_car_mesh(int32_t car_index)
     if (source->vertex_count_00 > 0) {
         source_vertex = source->data_08;
         destination_vertex =
-            FT_CAR_STATE_MOTION_CAR_MESH_VERTEX_DATA + car_index * (0x1f40 / 4);
+            FT_CAR_STATE_MOTION_CAR_MESH_VERTEX_DATA + car_index * (8000 / 4);
         do {
             destination_vertex[0] =
                 (int32_t)(source_vertex[0] * 1.2);
@@ -1579,7 +1580,7 @@ void ft_sim_rebuild_car_mesh(int32_t car_index)
     }
 
     ft_sound_start_positional_sound(
-        0, 2, 6, 0, 0x10000u, 0x55F0u, 0,
+        0, 2, 6, 0, 65536u, FT_SOUND_RATE_HZ, 0,
         (float)(int32_t)FT_CAR_STATE_MOTION_CAR_POSITIONS[car_index].position_x,
         (float)(int32_t)FT_CAR_STATE_MOTION_CAR_POSITIONS[car_index].position_z);
 }

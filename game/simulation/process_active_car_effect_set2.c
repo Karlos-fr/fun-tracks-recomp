@@ -55,7 +55,7 @@ void ft_sim_process_active_car_effect_set2(void)
 
     one_value = 1;
     /* Original MOV CL / CMP CL,BL compares only one byte. */
-    if (((unsigned char *)((unsigned char *)g_car_effect_state_configuration + 0x78))[state] != (unsigned char)one_value) {
+    if (((unsigned char *)((unsigned char *)g_car_effect_state_configuration + 120))[state] != (unsigned char)one_value) {
         return;
     }
 

@@ -176,7 +176,7 @@ void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
     unsigned char mapped_code;
     unsigned char *cursor;
 
-    if ((int32_t)key_code <= 0x53) {
+    if ((int32_t)key_code <= 83) {
         mapped_code = g_keyboard_code_to_text[key_code];
         cursor = (unsigned char *)g_keyboard_text_ring_cursor;
         cursor[0] = mapped_code;

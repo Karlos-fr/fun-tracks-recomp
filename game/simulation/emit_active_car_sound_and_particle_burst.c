@@ -7,6 +7,7 @@
  * emit_active_car_particle_effects (après).
  */
 #include "game/simulation/emit_active_car_sound_and_particle_burst.h"
+#include "game/audio/audio.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,7 +33,7 @@ void ft_sim_emit_active_car_sound_and_particle_burst(void)
     car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[index];
     ft_sound_start_positional_sound(
         0, 3, FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_PARTICIPANT_WORDS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX * 19] + 4,
-        0, 0x10000u, 0x55F0u, 0,
+        0, 65536u, FT_SOUND_RATE_HZ, 0,
         (float)(int32_t)car->rear_axle_x,
         (float)(int32_t)car->rear_axle_z);
 
@@ -43,7 +44,7 @@ void ft_sim_emit_active_car_sound_and_particle_burst(void)
             voice == 0) {
         car = &FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_CARS[FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_ACTIVE_CAR_INDEX];
         car->burst_sound_handle = ft_sound_start_positional_sound(
-            0, 3, 3, 1, 0xE000u, 0, 0,
+            0, 3, 3, 1, 57344u, 0, 0,
             (float)(int32_t)car->position_x,
             (float)(int32_t)car->position_z);
     }
@@ -69,11 +70,11 @@ void ft_sim_emit_active_car_sound_and_particle_burst(void)
             ((double)ft_math_draw_random_unit() * 4.0 -
                 2.0) * 1024.0);
         command->vertical_acceleration = 0;
-        command->horizontal_damping = 0x400;
+        command->horizontal_damping = 1024;
         command->resource_index = 4;
-        command->animation_step = 0x99;
-        command->size = 0x32000;
-        command->size_step = 0x800;
+        command->animation_step = 153;
+        command->size = 204800;
+        command->size_step = 2048;
         command->animation_frames = FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_RESOURCE;
         command->animation_position = 0;
 

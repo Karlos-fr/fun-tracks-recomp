@@ -5,6 +5,7 @@
  * Fichier d'origine : réserve 0x0047A270-0x0047A2BF ; ft_sim_update_dynamic_world_object_type10 répète 359.
  */
 #include "game/simulation/update_dynamic_world_object_type7.h"
+#include "game/audio/audio.h"
 #include "game/data/global_data_links.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/process_main_menu_input_and_state.h"
@@ -57,7 +58,7 @@ void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_
     mode = record->phase;
     lifetime = record->lifetime;
     car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index);
-    scale_400 = 0x400;
+    scale_400 = 1024;
     zero_value = 0;
 
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE7_CAR4307(car_index))->turbo_charge = 100.0;
@@ -423,7 +424,7 @@ void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_
         g_sim_dynamic_effect_request.mesh.lifetime_54 = 31;
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
-        ft_sound_start_positional_sound(0, 2, 5, 0, 65536, 22000, 0,
+        ft_sound_start_positional_sound(0, 2, 5, 0, 65536, FT_SOUND_RATE_HZ, 0,
             (float)(x_value / 1024), (float)(z_value / 1024));
     }
     if (lifetime - mode == 20) {
@@ -458,7 +459,7 @@ void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_
                 geometry_id = g_race_track_segments[direction + 2].forward_placement;
                 if (0.0 > heading) heading += 6.2831853071796;
             } else {
-                reverse_slot = (int32_t *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 0x3c);
+                reverse_slot = (int32_t *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 60);
                 geometry_id = *reverse_slot;
                 heading = g_race_track_segments[magnitude + 2].reverse_heading_rad - 1.5707963267949;
                 if (0.0 > heading) heading += 6.2831853071796;
@@ -497,7 +498,7 @@ void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_
                 a = face[1] * 3;
                 b = face[2] * 3;
                 c = face[3] * 3;
-                if (((uint32_t)face[0] & 0xffff0000UL) < 0x00280000UL) {
+                if (((uint32_t)face[0] & 0xffff0000UL) < 2621440UL) {
                     sum_x += mesh[a + 2] + origin_x;
                     sum_x += (mesh[b + 2] + origin_x);
                     sum_x += (origin_x + mesh[c + 2]);

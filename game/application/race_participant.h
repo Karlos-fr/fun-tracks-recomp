@@ -16,7 +16,7 @@
 #include "game/base_types.h"
 
 /** Taille d'un enregistrement de participant. */
-#define FT_RACE_PARTICIPANT_SIZE 0x4C
+#define FT_RACE_PARTICIPANT_SIZE 76
 
 /** Indices des touches d'un participant (même ordre que FtSettings.key_bindings). */
 typedef enum FtRaceKey {

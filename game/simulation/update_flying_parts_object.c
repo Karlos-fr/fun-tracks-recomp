@@ -107,19 +107,19 @@ void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t obj
             g_sim_dynamic_effect_request.sprite.lifetime=28;
             if(ft_sim_insert_dynamic_world_object(FT_FLYING_PARTS_OBJECT_UPDATE_EFFECT)!=-1) {
                 if(ft_math_draw_random_unit()*24.0<2.0) {
-                    ft_sound_start_positional_sound(0,2,8,0,0x4000,0,0,(float)(x/1024),(float)(z/1024));
+                    ft_sound_start_positional_sound(0,2,8,0,16384,0,0,(float)(x/1024),(float)(z/1024));
                 }
             }
         }
     }
     /* Single-step wrap, not modulo: equality at 0x384000 is retained. */
     ax+=avx; ay+=avy; az+=avz;
-    if(ax>0x384000) ax-=0x384000;
-    if(ax<0) ax+=0x384000;
-    if(ay>0x384000) ay-=0x384000;
-    if(ay<0) ay+=0x384000;
-    if(az>0x384000) az-=0x384000;
-    if(az<0) az+=0x384000;
+    if(ax>3686400) ax-=3686400;
+    if(ax<0) ax+=3686400;
+    if(ay>3686400) ay-=3686400;
+    if(ay<0) ay+=3686400;
+    if(az>3686400) az-=3686400;
+    if(az<0) az+=3686400;
     {
     FtAnimatedObjectTransform *owner;
     owner=&g_sim_dynamic_world_owner_slots[object_index];

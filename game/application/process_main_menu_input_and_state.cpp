@@ -9,6 +9,7 @@
  */
 #include <math.h>
 #include "render/software/sprite_descriptor.h"
+#include "game/audio/audio.h"
 #include "game/application/menu_object_records.h"
 #include "game/settings/game_settings.h"
 #include <stdio.h>
@@ -9191,7 +9192,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
 #define g_menu_is_track_picture_refresh_requested (*(int *)&g_menu_is_track_picture_refresh_requested)
 /* Origine : 0x004095F0 ProcessMainMenuInputAndState. */
 /** Traite une entrée dans la page de menu courante : input_code est comparé aux touches des
- *  entrées, command est l'ordre de navigation (0xFA, 0xFD, 0x06, 0x03...). Rend 0x441 quand
+ *  entrées, command est l'ordre de navigation (-6, -3, 6, 3...). Rend FT_MENU_INPUT_HANDLED quand
  *  le menu a pris l'entrée, sinon 0. */
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command)
 {
@@ -9220,7 +9221,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         if (g_menu_credits_time >= 1080.0) {
             g_menu_credits_time = 0.0;
             g_menu_needs_redraw = one;
-            return 0x441;
+            return FT_MENU_INPUT_HANDLED;
         }
         g_menu_credits_time = 0.0;
     }
@@ -9243,7 +9244,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                 voice->playback_rate_hz = 0;
             }
             ft_audio_clear_sound_output_buffer_forwarder();
-            return 0x441;
+            return FT_MENU_INPUT_HANDLED;
         }
     }
 
@@ -9251,14 +9252,14 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
 
     /* Some menu contexts swallow the cmd immediately. */
     if (g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] == g_menu_snapshot_page) {
-        if (cmd == (signed char)0xFA && g_menu_network_session.role == 4) {
-            return 0x441;
+        if (cmd == -6 && g_menu_network_session.role == 4) {
+            return FT_MENU_INPUT_HANDLED;
         }
-        if (cmd == (signed char)0xFA && g_menu_network_session.role == 3) {
-            return 0x441;
+        if (cmd == -6 && g_menu_network_session.role == 3) {
+            return FT_MENU_INPUT_HANDLED;
         }
         if (cmd != 6 || g_menu_network_session.role != 3 || g_net_active_direct_play_player_count <= 0) {
-            return 0x441;
+            return FT_MENU_INPUT_HANDLED;
         }
     }
 
@@ -9275,8 +9276,8 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         if (g_menu_snapshot_entry_index == 0) {
             if (g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]->items[0].maximum == 0) {
                 if (abs_command == 3) {
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
+                    ft_gfx_start_non_positional_sound(0, 2, 65000, FT_SOUND_RATE_HZ);
+                    return FT_MENU_INPUT_HANDLED;
                 }
             }
         }
@@ -9284,12 +9285,12 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
 
     if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page) {
         switch (abs_command) {
-        case 1: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 2: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 3: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 4: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 5: ft_gfx_start_non_positional_sound(0, 1, 0xC350, 0x55F0); break;
-        case 6: ft_gfx_start_non_positional_sound(0, 0, 0xC350, 0x55F0); break;
+        case 1: ft_gfx_start_non_positional_sound(0, 1, 50000, FT_SOUND_RATE_HZ); break;
+        case 2: ft_gfx_start_non_positional_sound(0, 1, 50000, FT_SOUND_RATE_HZ); break;
+        case 3: ft_gfx_start_non_positional_sound(0, 1, 50000, FT_SOUND_RATE_HZ); break;
+        case 4: ft_gfx_start_non_positional_sound(0, 1, 50000, FT_SOUND_RATE_HZ); break;
+        case 5: ft_gfx_start_non_positional_sound(0, 1, 50000, FT_SOUND_RATE_HZ); break;
+        case 6: ft_gfx_start_non_positional_sound(0, 0, 50000, FT_SOUND_RATE_HZ); break;
         }
     }
 
@@ -9298,7 +9299,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         (g_settings_menu.player_controls[1] == 1 || g_settings_menu.player_controls[1] == 2)) {
         if (g_settings_menu.player_controls[0] == 0 && cmd == 3) {
             g_settings_menu.player_controls[0] = 2;
-        } else if (g_settings_menu.player_controls[0] == 3 && cmd == (signed char)0xFD) {
+        } else if (g_settings_menu.player_controls[0] == 3 && cmd == -3) {
             g_settings_menu.player_controls[0] = 1;
         }
     }
@@ -9307,7 +9308,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         (g_settings_menu.player_controls[0] == 1 || g_settings_menu.player_controls[0] == 2)) {
         if (g_settings_menu.player_controls[1] == 0 && cmd == 3) {
             g_settings_menu.player_controls[1] = 2;
-        } else if (g_settings_menu.player_controls[1] == 3 && cmd == (signed char)0xFD) {
+        } else if (g_settings_menu.player_controls[1] == 3 && cmd == -3) {
             g_settings_menu.player_controls[1] = 1;
         }
     }
@@ -9319,7 +9320,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         }
 
         if ((g_settings_menu.language == 0 && cmd == 3) ||
-            (g_settings_menu.language == 2 && cmd == (signed char)0xFD)) {
+            (g_settings_menu.language == 2 && cmd == -3)) {
             g_settings_menu.language = 1;
         }
 
@@ -9361,7 +9362,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                 g_menu_intro_frame_time = 0.0;
                 g_menu_intro_frame_index = 0;
                 g_menu_voice_timer = 0.01;
-                memset(g_gfx_software_framebuffer, 0, 0xFA00);
+                memset(g_gfx_software_framebuffer, 0, 64000);
 
                 {
                     int text_width;
@@ -9384,7 +9385,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                     ft_file_read_exact_file_slice_at_offset(path, allocation, file_size, 0);
                 }
 
-                memset(g_gfx_software_framebuffer, 0, 0xFA00);
+                memset(g_gfx_software_framebuffer, 0, 64000);
                 ft_gfx_present_software_framebuffer();
                 g_menu_intro_decoder.file_data = g_menu_intro_videos[0];
                 g_menu_intro_decoder.output_pixels = g_gfx_software_framebuffer;
@@ -9397,8 +9398,8 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         }
     }
 
-    if (g_menu_pages[FT_MENU_PAGE_MAIN] == g_menu_snapshot_page && cmd == (signed char)0xFA) {
-        return 0x441;
+    if (g_menu_pages[FT_MENU_PAGE_MAIN] == g_menu_snapshot_page && cmd == -6) {
+        return FT_MENU_INPUT_HANDLED;
     }
     if (g_menu_pages[FT_MENU_PAGE_MAIN] == g_menu_snapshot_page && cmd == 6) {
         g_menu_pages[FT_MENU_PAGE_GAME_MODE]->items[0].is_enabled = 1;
@@ -9436,15 +9437,15 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             do {
                 if (selected_index != i && g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]->items[i].value_field->value[0] == input_code) {
                     g_menu_is_key_conflict_shown = 1;
-                    ft_app_set_menu_input_lock_time(0x44C);
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
+                    ft_app_set_menu_input_lock_time(1100);
+                    ft_gfx_start_non_positional_sound(0, 2, 65000, FT_SOUND_RATE_HZ);
+                    return FT_MENU_INPUT_HANDLED;
                 }
                 if (g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]->items[i].value_field->value[0] == input_code) {
                     g_menu_is_key_conflict_shown = 1;
-                    ft_app_set_menu_input_lock_time(0x44C);
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
+                    ft_app_set_menu_input_lock_time(1100);
+                    ft_gfx_start_non_positional_sound(0, 2, 65000, FT_SOUND_RATE_HZ);
+                    return FT_MENU_INPUT_HANDLED;
                 }
                 ++i;
             } while (count > i);
@@ -9460,15 +9461,15 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
             do {
                 if (selected_index != i && g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS]->items[i].value_field->value[0] == input_code) {
                     g_menu_is_key_conflict_shown = 1;
-                    ft_app_set_menu_input_lock_time(0x44C);
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
+                    ft_app_set_menu_input_lock_time(1100);
+                    ft_gfx_start_non_positional_sound(0, 2, 65000, FT_SOUND_RATE_HZ);
+                    return FT_MENU_INPUT_HANDLED;
                 }
                 if (g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS]->items[i].value_field->value[0] == input_code) {
                     g_menu_is_key_conflict_shown = 1;
-                    ft_app_set_menu_input_lock_time(0x44C);
-                    ft_gfx_start_non_positional_sound(0, 2, 0xFDE8, 0x55F0);
-                    return 0x441;
+                    ft_app_set_menu_input_lock_time(1100);
+                    ft_gfx_start_non_positional_sound(0, 2, 65000, FT_SOUND_RATE_HZ);
+                    return FT_MENU_INPUT_HANDLED;
                 }
                 ++i;
             } while (count > i);
@@ -9480,7 +9481,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         if ((g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] == current_tail || g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR] == current_tail) &&
             (abs_command == 3 || abs_command == 4)) {
             g_menu_car_spin_time = 1;
-            ft_app_set_menu_input_lock_time(0x190);
+            ft_app_set_menu_input_lock_time(400);
             if (cmd < 0) {
                 g_menu_car_carousel_direction = -1;
                 return 0;
@@ -9530,7 +9531,7 @@ void ft_app_process_keyboard_cheat_codes(void)
     do {
         if (ft_platform_find_and_consume_keyboard_cheat_code(FT_CHEAT_CODE_TABLE[index]) != 0) {
             FT_CHEAT_TOGGLE_FLAGS[index] ^= 1;
-            ft_gfx_start_non_positional_sound(0, 0, 0x0000FDE8u, 0x000055F0u);
+            ft_gfx_start_non_positional_sound(0, 0, 65000u, FT_SOUND_RATE_HZ);
         }
         ++index;
     } while (index < 7);

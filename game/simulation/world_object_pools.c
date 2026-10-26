@@ -140,8 +140,8 @@ void ft_sim_initialize_world_weather_and_cameras(void)
     if (g_app_selected_track_index == 1) g_race_speed_range_rule_mode = 3;
 
     if (g_race_speed_range_rule_mode == 1 || g_race_speed_range_rule_mode == 2) {
-        g_race_level_info = (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x9C40u);
-        g_sim_weather_secondary_bounds = (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 0x9C40u);
+        g_race_level_info = (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 40000u);
+        g_sim_weather_secondary_bounds = (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 40000u);
 
         bounds_camera_index = 0;
         if (g_race_player_view_count > bounds_camera_index) {

@@ -82,7 +82,7 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
         "IGN%d.TGA",
         g_app_screenshot_sequence_number++);
 
-    byte_count = count_screenshot_pixels() + 0x312u;
+    byte_count = count_screenshot_pixels() + 786u;
     output = (uint8_t *)ft_platform_allocate_from_memory_arena(
         arena_index,
         byte_count);
@@ -94,7 +94,7 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
     output[4] = 0;
     output[5] = 0;
     output[6] = 1;
-    output[7] = 0x18;
+    output[7] = 24;
     output[8] = 0;
     output[9] = 0;
     output[10] = 0;
@@ -104,16 +104,16 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
     output[14] = 0;
     output[15] = 0;
     output[16] = 8;
-    output[17] = 0x20;
+    output[17] = 32;
     /* Largeur et hauteur de l'en-tête TGA, petit-boutistes. */
     output[12] = (uint8_t)g_frame_width;
     output[13] = (uint8_t)((uint32_t)g_frame_width >> 8);
     output[14] = (uint8_t)g_frame_height;
     output[15] = (uint8_t)((uint32_t)g_frame_height >> 8);
 
-    palette_output = output + 0x14;
+    palette_output = output + 20;
     /* Les deux curseurs avancent dans l'expression d'itération, comme dans l'original. */
-    for (palette_offset = 0; palette_offset < 0x300; palette_output += 3, palette_offset += 3) {
+    for (palette_offset = 0; palette_offset < 768; palette_output += 3, palette_offset += 3) {
         palette_input = (uint8_t *)(uintptr_t)g_level_color_file_buffer;
         palette_output[0] = palette_input[palette_offset + 8];
         palette_input = (uint8_t *)(uintptr_t)g_level_color_file_buffer;
@@ -124,10 +124,10 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
 
     /* For-loop increments preserve load/INC/store scheduling. */
     for (pixel_index = 0; (int32_t)count_screenshot_pixels() > pixel_index; ++pixel_index) {
-        output[pixel_index + 0x312] = ((uint8_t *)(uintptr_t)g_frame_buffer)[pixel_index];
+        output[pixel_index + 786] = ((uint8_t *)(uintptr_t)g_frame_buffer)[pixel_index];
     }
 
-    byte_count = count_screenshot_pixels() + 0x312u;
+    byte_count = count_screenshot_pixels() + 786u;
     ft_file_write_exact_file_contents(file_name, output, (int32_t)byte_count);
     ft_platform_release_named_memory_arena(arena_index);
 }

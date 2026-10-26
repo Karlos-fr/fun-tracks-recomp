@@ -186,14 +186,14 @@ void ft_app_initialize_800x405_byte_band_lookup(void)
 
     FT_BYTE_BAND_LOOKUP_BASE = (uint8_t *)ft_platform_allocate_from_memory_arena(
         FT_BYTE_BAND_LOOKUP_ARENA_INDEX,
-        0x4F1A0u);
+        324000u);
 
     index = 0;
     do {
         lookup = FT_BYTE_BAND_LOOKUP_BASE;
         lookup[index] = 20;
         ++index;
-    } while (index < 0x4F1A0);
+    } while (index < 324000);
 
     row = 0;
     row_offset = 0;
@@ -260,5 +260,5 @@ void ft_app_initialize_800x405_byte_band_lookup(void)
 
         row_offset += 800;
         ++row;
-    } while (row_offset < 0x4F1A0);
+    } while (row_offset < 324000);
 }

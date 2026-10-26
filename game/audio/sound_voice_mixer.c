@@ -24,7 +24,7 @@ typedef struct VoiceStep {
 static void mix_run(FtAudioVoiceState *voice, const FtAudioSampleInfo *sample, int16_t *mix,
                     int32_t count, const FtAudioMixerTable *mixer, VoiceStep step)
 {
-    uint32_t volume = (int32_t)voice->volume < 0x10000 ? voice->volume : 0xFFFFu;
+    uint32_t volume = (int32_t)voice->volume < 65536 ? voice->volume : 0xFFFFu;
     /* Produit sur 32 bits (MUL, dont seule la moitié basse est gardée), puis la ligne de table. */
     uint32_t level = (uint32_t)(volume * mixer->output_level) >> 16;
     const int16_t *row = mixer->scale_table + ((level >> 1) & ~0xFFu);

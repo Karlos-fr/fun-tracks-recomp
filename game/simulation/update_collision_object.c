@@ -7,6 +7,7 @@
  * dans leurs propres fichiers.
  */
 #include "game/simulation/car_collision_spatial_kernel.h"
+#include "game/audio/audio.h"
 #include "platform/ft_math.h"
 #include "game/simulation/update_collision_object.h"
 #include "game/data/global_data_links.h"
@@ -157,7 +158,7 @@ void ft_sim_update_collision_object(void)
                                                     10.0) * 3000.0);
                                                 if (sound_value > 65536) sound_value = 65536;
                                                 car = (FtSimCar *)(void *)(FT_UPDATE_COLLISION_OBJECT_CARS_29A40 + car_offset);
-                                                ft_sound_start_positional_sound(0, 2, 1, 0, sound_value, 22000, 0,
+                                                ft_sound_start_positional_sound(0, 2, 1, 0, sound_value, FT_SOUND_RATE_HZ, 0,
                                                     (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
                                             }
                                         }

@@ -49,7 +49,7 @@ typedef struct FtSimTrackObjectEntry {
 
 #pragma pack(push,4)
 typedef struct FtCarMeshAssetPartial { int32_t vertex_count_00; int32_t polygon_count_04; int32_t data_08[1]; } FtCarMeshAssetPartial;
-typedef struct FtCarMeshBufferPartial { int32_t vertex_count_00; int32_t polygon_count_04; int32_t data_08[(0x1f40-8)/4]; } FtCarMeshBufferPartial;
+typedef struct FtCarMeshBufferPartial { int32_t vertex_count_00; int32_t polygon_count_04; int32_t data_08[(8000-8)/4]; } FtCarMeshBufferPartial;
 #pragma pack(pop)
 
 
@@ -244,9 +244,9 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 #define FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_PARTICIPANTS \
     ((FtSimRaceParticipant *)g_race_participant_base)
 
-#define FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_A (((int16_t *)(g_sim_car_direction_tables + 0x190)))
+#define FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_A (((int16_t *)(g_sim_car_direction_tables + 400)))
 
-#define FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_B (((int16_t *)(g_sim_car_direction_tables + 0x320)))
+#define FT_CAR_DIRECTION_STATE_DIRECTION_TABLE_B (((int16_t *)(g_sim_car_direction_tables + 800)))
 
 #define FT_CAR_DIRECTION_STATE_CAR_MOTION_BASE g_car_motion_base
 
@@ -357,8 +357,8 @@ extern FtActiveCarCurrentCommandPair g_sim_active_car_last_commands;
 /** Tailles d'enregistrement des voitures (FtSimCar, FtSimCarBody, FtSimRaceParticipant). */
 enum FtSimCarRecordStrides {
     FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE = (int32_t)sizeof(FtSimCar),
-    FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE = 0x1D0,
-    FT_ACTIVE_CAR_DRIVE_RESPONSE_RACE_PARTICIPANT_STRIDE = 0x4C
+    FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE = 464,
+    FT_ACTIVE_CAR_DRIVE_RESPONSE_RACE_PARTICIPANT_STRIDE = 76
 };
 /** Dimensions des tables de sons des voitures. */
 enum FtSimCarSoundCounts {

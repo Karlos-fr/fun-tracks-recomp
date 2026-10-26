@@ -343,7 +343,7 @@ int32_t __cdecl ft_platform_release_registered_memory_resources(void)
     }
 
     g_diag_registered_memory_resources_initialized[0] = 0;
-    category = 0x10000;
+    category = 65536;
     for (index = 0; index < FT_REGISTERED_MEMORY_RESOURCE_COUNT; ++index) {
         if (g_sys_registered_memory_resource_active[index] == 1 &&
             g_sys_registered_memory_resource_flags[index] == category) {
@@ -353,7 +353,7 @@ int32_t __cdecl ft_platform_release_registered_memory_resources(void)
         }
     }
 
-    category = 0x20000;
+    category = 131072;
     for (index = 0; index < FT_REGISTERED_MEMORY_RESOURCE_COUNT; ++index) {
         if (g_sys_registered_memory_resource_active[index] == 1 &&
             g_sys_registered_memory_resource_flags[index] == category) {
@@ -391,7 +391,7 @@ int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_
     } while (slot_index <= 200);
 
     g_sys_registered_memory_resource_active[slot_index] = 1;
-    g_sys_registered_memory_resource_flags[slot_index] = 0x10000;
+    g_sys_registered_memory_resource_flags[slot_index] = 65536;
     g_sys_registered_memory_resource_name[slot_index] =
         g_render_lft_font_cleanup_name;
     g_sys_registered_memory_resource_owner[slot_index] = owner;

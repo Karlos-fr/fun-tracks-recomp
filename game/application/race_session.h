@@ -82,12 +82,12 @@ extern uint8_t *g_race_source_picture_buffer;
 
 /* Contrôle de la session, enregistrement et vues de la simulation. */
 enum FtRaceSessionConstant {
-    FT_TRACK_RECORD_STRIDE = 0x78,
-    FT_CAR_TRACK_RECORD_OFFSET = 0x3A4,
-    FT_CAR_LAP_RECORD_OFFSET = 0x3B4,
-    FT_CAR_LAP_ONE_OFFSET = 0x3BC,
-    FT_CAR_LAP_TWO_OFFSET = 0x3C4,
-    FT_CAR_LAP_THREE_OFFSET = 0x3CC
+    FT_TRACK_RECORD_STRIDE = 120,
+    FT_CAR_TRACK_RECORD_OFFSET = 932,
+    FT_CAR_LAP_RECORD_OFFSET = 948,
+    FT_CAR_LAP_ONE_OFFSET = 956,
+    FT_CAR_LAP_TWO_OFFSET = 964,
+    FT_CAR_LAP_THREE_OFFSET = 972
 };
 
 
@@ -163,8 +163,8 @@ extern void ft_app_update_race_participant_rankings(void);
 
 
 enum FtGhostRecordingConstant {
-    FT_GHOST_FRAME_COUNT = 0x5460,
-    FT_GHOST_FRAME_SIZE = 0x0E
+    FT_GHOST_FRAME_COUNT = 21600,
+    FT_GHOST_FRAME_SIZE = 14
     /* FT_CAR_STATE_STRIDE : simulation/car.h. */
 };
 

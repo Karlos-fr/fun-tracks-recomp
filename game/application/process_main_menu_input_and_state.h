@@ -11,6 +11,9 @@
 #include "game/application/main_menu_runtime.h"
 #include "game/application/menu_pages.h"
 
+/** Valeur rendue par ft_app_process_main_menu_input_and_state quand le menu a pris l'entrée (0x441). */
+#define FT_MENU_INPUT_HANDLED 1089
+
 /** Page anglaise « question « Quitter ? » ». */
 extern FtMenuObjectRecord g_menu_en_quit_confirmation;
 /** Page anglaise « question « Rétablir les réglages ? » ». */
@@ -92,7 +95,7 @@ extern int32_t g_keyboard_cheat_toggle_flags[10];
  * groupe garde ses champs de fin déjà initialisés. */
 FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void);
 /** Traite une entrée dans la page de menu courante : input_code est comparé aux touches des
- *  entrées, command est l'ordre de navigation (0xFA, 0xFD, 0x06, 0x03...). Rend 0x441 quand
+ *  entrées, command est l'ordre de navigation (-6, -3, 6, 3...). Rend FT_MENU_INPUT_HANDLED quand
  *  le menu a pris l'entrée, sinon 0. */
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
 /** Reconnaît les codes secrets tapés au clavier et applique leurs effets aux pages du menu

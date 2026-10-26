@@ -4,6 +4,7 @@
  * des temps et sons du jeu (0x0041F390-0x0041FE4F).
  */
 #include "game/application/race_render_and_audio_setup.h"
+#include "game/audio/audio.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
 #include "game/renderer/race_panel_sprites.h"
@@ -286,7 +287,7 @@ void ft_app_initialize_game_audio_assets(void)
             4,
             -1,
             20480,
-            22000,
+            FT_SOUND_RATE_HZ,
             0,
             5000.0f,
             5000.0f);

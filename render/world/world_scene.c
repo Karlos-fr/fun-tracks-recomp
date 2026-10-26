@@ -4224,7 +4224,7 @@ void __cdecl ft_scene_emit_overlay_triangle(
     if (bucket <= 720 &&
         (kind < 100 || kind == 200 || (kind >= 300 && kind <= 302)) &&
         g_world_renderer_state->stage_enabled[FT_WORLD_STAGE_PERSPECTIVE] != 0 &&
-        ((uint32_t)command[0] & 0xffff0000UL) != 0x004d0000UL) {
+        ((uint32_t)command[0] & 0xffff0000UL) != 5046272UL) {
         if (bucket <= 480) {
             PERSPECTIVE_PAYLOAD(payload)->vertices[0].depth = first_z;
             PERSPECTIVE_PAYLOAD(payload)->vertices[1].depth = vertices[second + 2];

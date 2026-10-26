@@ -6,6 +6,7 @@
  * ft_sim_update_flying_parts_object répète 5.
  */
 #include "game/simulation/update_super_plot_object.h"
+#include "game/audio/audio.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/process_main_menu_input_and_state.h"
 #include "game/application/race_session_loading.h"
@@ -183,7 +184,7 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
     flags = record->flag;
     car = FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index);
     car_offset_index = car_index;
-    scale_400 = 0x400;
+    scale_400 = 1024;
     zero_value = 0;
 
     ((FtSimCar *)(void *)FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE3_CAR42ED(car_index))->turbo_charge = 100.0;
@@ -250,10 +251,10 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
         g_sim_dynamic_effect_request.sprite_alt.mesh_field_24 = 6;
         g_sim_dynamic_effect_request.sprite_alt.height_scale_34 = zero_value;
         g_sim_dynamic_effect_request.sprite_alt.age_3c = zero_value;
-        g_sim_dynamic_effect_request.sprite_alt.animation_step_2c = 0x266;
-        g_sim_dynamic_effect_request.sprite_alt.width_scale_30 = 0x89800;
+        g_sim_dynamic_effect_request.sprite_alt.animation_step_2c = 614;
+        g_sim_dynamic_effect_request.sprite_alt.width_scale_30 = 563200;
         g_sim_dynamic_effect_request.sprite_alt.animation_frames_38 = (const FtTransparentSpriteAnimationFrame *)(const void *)(g_app_flying_parts_smoke_frames + 144);
-        g_sim_dynamic_effect_request.sprite_alt.lifetime_40 = 0x1a;
+        g_sim_dynamic_effect_request.sprite_alt.lifetime_40 = 26;
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
         loop_count = 15;
@@ -294,7 +295,7 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
             loop_count--;
         } while (loop_count != 0);
 
-        ft_sound_start_positional_sound(0, 2, 4, 0, 0xe000, 0x55f0, 0,
+        ft_sound_start_positional_sound(0, 2, 4, 0, 57344, FT_SOUND_RATE_HZ, 0,
             (float)(x_value / 1024), (float)(z_value / 1024));
     }
 
@@ -314,9 +315,9 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
         g_sim_dynamic_effect_request.sprite_alt.velocity_z_18 = 0;
         g_sim_dynamic_effect_request.sprite_alt.vertical_acceleration_20 = 0;
         g_sim_dynamic_effect_request.sprite_alt.animation_position_28 = 0;
-        g_sim_dynamic_effect_request.sprite_alt.horizontal_damping_1c = 0x400;
+        g_sim_dynamic_effect_request.sprite_alt.horizontal_damping_1c = 1024;
         g_sim_dynamic_effect_request.sprite_alt.mesh_field_24 = 6;
-        g_sim_dynamic_effect_request.sprite_alt.animation_step_2c = 0x266;
+        g_sim_dynamic_effect_request.sprite_alt.animation_step_2c = 614;
         g_sim_dynamic_effect_request.sprite_alt.width_scale_30 = (int32_t)(((double)ft_math_draw_random_unit() *
             300.0 + 250.0) *
             1024.0);
@@ -395,7 +396,7 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
                 geometry_id = g_race_track_segments[direction + 2].forward_placement;
                 if (heading < 0.0) heading += 6.2831853071796;
             } else {
-                reverse_slot = (int32_t *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 0x3c);
+                reverse_slot = (int32_t *)(void *)(((unsigned char *)(uintptr_t)g_race_track_segments) + magnitude * 24 + 60);
                 heading = g_race_track_segments[magnitude + 2].reverse_heading_rad - 1.5707963267949;
                 geometry_id = *reverse_slot;
                 if (heading < 0.0) heading += 6.2831853071796;
@@ -434,7 +435,7 @@ void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_
                 a = face[1] * 3;
                 b = face[2] * 3;
                 c = face[3] * 3;
-                if (((uint32_t)face[0] & 0xffff0000UL) < 0x00280000UL) {
+                if (((uint32_t)face[0] & 0xffff0000UL) < 2621440UL) {
                     sum_x += origin_x + mesh[a + 2];
                     sum_x += origin_x + mesh[b + 2];
                     sum_x += mesh[c + 2] + origin_x;

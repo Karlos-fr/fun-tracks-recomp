@@ -134,7 +134,7 @@ distance_ready:
     if (route >= 0) {
         route_value = FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_ROUTE_VALUES[route];
     } else {
-        ft_app_read_car_table_block(0x200 + route * 4, &route_value, sizeof(route_value));
+        ft_app_read_car_table_block(512 + route * 4, &route_value, sizeof(route_value));
     }
     response_value = (int32_t)(
         (double)route_value +
@@ -142,8 +142,8 @@ distance_ready:
     attenuation = (int32_t)((double)(
         distance_response * route_value) *
         active_car->speed_kmh * 0.01);
-    if (attenuation > 0x10000) {
-        attenuation = 0x10000;
+    if (attenuation > 65536) {
+        attenuation = 65536;
     }
 
     for (sound_index = 0; sound_index < FT_ACTIVE_CAR_SOUND_RESPONSE_CAR_SOUND_HANDLE_COUNT;

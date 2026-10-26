@@ -55,7 +55,7 @@ void ft_sim_spawn_active_car_dynamic_effects(void)
 
     command->velocity_x = (int32_t)(((double)ft_math_draw_random_unit() *
         1024.0 - 512.0) + car->velocity_x * 921.6);
-    scale_400 = 0x400;
+    scale_400 = 1024;
     command->velocity_y = scale_400;
 
     current_value = (double)ft_math_draw_random_unit() * 1024.0;
@@ -67,11 +67,11 @@ void ft_sim_spawn_active_car_dynamic_effects(void)
 
     command->vertical_acceleration = 0;
     command->resource_index = 5;
-    command->animation_step = 0x3D;
-    command->size = 0x19000;
+    command->animation_step = 61;
+    command->size = 102400;
     command->animation_frames = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE;
-    command->animation_position = 0x1000;
-    command->size_step = 0x1000;
+    command->animation_position = 4096;
+    command->size_step = 4096;
     command->vertex_x = -25;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_COMMAND->vertex_y = -50;
@@ -108,7 +108,7 @@ second_effect_path:
 
     command->velocity_x = (int32_t)(((double)ft_math_draw_random_unit() *
         1024.0 - 512.0) + car->velocity_x * 921.6);
-    scale_400 = 0x400;
+    scale_400 = 1024;
     command->velocity_y = scale_400;
 
     current_value = (double)ft_math_draw_random_unit() * 1024.0;
@@ -120,11 +120,11 @@ second_effect_path:
 
     command->vertical_acceleration = 0;
     command->resource_index = 5;
-    command->animation_step = 0x3D;
-    command->size = 0x19000;
+    command->animation_step = 61;
+    command->size = 102400;
     command->animation_frames = FT_ACTIVE_CAR_DYNAMIC_EFFECTS_EFFECT_RESOURCE;
-    command->animation_position = 0x1000;
-    command->size_step = 0x1000;
+    command->animation_position = 4096;
+    command->size_step = 4096;
     command->vertex_x = -25;
     car = &FT_ACTIVE_CAR_DYNAMIC_EFFECTS_CAR_STATE_BASE[g_app_active_race_participant_index];
     /* Same fixed-command stores as the first path. */

@@ -39,7 +39,7 @@ enum FtRacePromptConstant {
     FT_PROMPT_PROMPT_TEXT_STRIDE = 30,
     FT_PROMPT_OVERLAY_WIDTH = 320,
     FT_PROMPT_OVERLAY_HEIGHT = 100,
-    FT_PROMPT_OVERLAY_BUFFER_OFFSET = 0x25800
+    FT_PROMPT_OVERLAY_BUFFER_OFFSET = 153600
 };
 
 #pragma pack(push,1)
@@ -74,7 +74,7 @@ typedef int32_t I32;
 
 
 typedef struct FtRaceCarShakeView {
-    uint8_t auxiliary_state_before_shake[0x38];
+    uint8_t auxiliary_state_before_shake[56];
     double shake_amount;                  /**< Secousse de l'interface après un choc ; +0x38. */
 } FtRaceCarShakeView;
 
@@ -100,7 +100,7 @@ typedef struct FtRaceSpeedTextLayout {
 } FtRaceSpeedTextLayout;
 
 typedef struct FtRaceCarSpeedView {
-    uint8_t motion_state_before_speed[0x98];
+    uint8_t motion_state_before_speed[152];
     double speed;                         /**< Vitesse (× 3,6 = km/h affichés) ; +0x98. */
 } FtRaceCarSpeedView;
 
@@ -129,8 +129,8 @@ typedef struct FtTimedMessageSlot {
 
 enum FtTimedMessageRenderConstant {
     FT_MESSAGE_RENDER_TIMED_MESSAGE_COUNT = 5,
-    FT_MESSAGE_RENDER_TIMED_MESSAGE_SLOT_SIZE = 0x78,
-    FT_MESSAGE_RENDER_RACE_PARTICIPANT_SIZE = 0x4C
+    FT_MESSAGE_RENDER_TIMED_MESSAGE_SLOT_SIZE = 120,
+    FT_MESSAGE_RENDER_RACE_PARTICIPANT_SIZE = 76
 };
 
 typedef struct FtTimedMessageRenderSlot {

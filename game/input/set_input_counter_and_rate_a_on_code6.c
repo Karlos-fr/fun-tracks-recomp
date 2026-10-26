@@ -18,7 +18,7 @@ void ft_sys_set_input_counter_and_rate_a_on_code6(int32_t unused, unsigned char 
 {
     (void)unused;
     if (code == 6u) {
-        ft_app_set_menu_input_lock_time(0x320);
+        ft_app_set_menu_input_lock_time(800);
         g_menu_quit_fade_time = 0.01;
     }
 }

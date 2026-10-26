@@ -42,7 +42,7 @@ void ft_sim_update_dynamic_object_emitters(void)
 
         if (emitter_type == 0 || emitter_type == 1) {
             if (g_race_has_smoke == 1) {
-                if (emitter_type == 0x165) {
+                if (emitter_type == 357) {
                     if (g_race_has_obstacles == 0) {
                         goto next_record;
                     }
@@ -91,8 +91,8 @@ void ft_sim_update_dynamic_object_emitters(void)
                         1024.0);
                     g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
                     g_sim_dynamic_effect_request.sprite.animation_position = 0;
-                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
-                    g_sim_dynamic_effect_request.sprite.animation_step = 0xa3;
+                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
+                    g_sim_dynamic_effect_request.sprite.animation_step = 163;
                     g_sim_dynamic_effect_request.sprite.resource_index = variant + 4;
                     g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((ft_math_draw_random_unit() *
                         100.0) + 100.0) *
@@ -142,9 +142,9 @@ void ft_sim_update_dynamic_object_emitters(void)
                         0.5) *
                         1024.0);
                     g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
-                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
+                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
                     g_sim_dynamic_effect_request.sprite.resource_index = 4;
-                    g_sim_dynamic_effect_request.sprite.animation_step = 0xa3;
+                    g_sim_dynamic_effect_request.sprite.animation_step = 163;
                     g_sim_dynamic_effect_request.sprite.animation_position = 0;
                     g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((ft_math_draw_random_unit() *
                         100.0) + 100.0) *
@@ -198,11 +198,11 @@ void ft_sim_update_dynamic_object_emitters(void)
                         2.0 -
                         9.0) *
                         1024.0);
-                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x3f5;
+                    g_sim_dynamic_effect_request.sprite.horizontal_damping = 1013;
                     g_sim_dynamic_effect_request.sprite.vertical_acceleration = -102;
                     g_sim_dynamic_effect_request.sprite.resource_index = 4;
-                    g_sim_dynamic_effect_request.sprite.animation_position = 0xc00;
-                    g_sim_dynamic_effect_request.sprite.animation_step = 0x33;
+                    g_sim_dynamic_effect_request.sprite.animation_position = 3072;
+                    g_sim_dynamic_effect_request.sprite.animation_step = 51;
                     g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((ft_math_draw_random_unit() *
                         100.0) + 100.0) *
                         1024.0);
@@ -250,9 +250,9 @@ type_8_or_9:
                         g_sim_dynamic_effect_request.sprite.velocity_z = 0;
                         g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
                         g_sim_dynamic_effect_request.sprite.animation_position = 0;
-                        g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
+                        g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
                         g_sim_dynamic_effect_request.sprite.resource_index = 4;
-                        g_sim_dynamic_effect_request.sprite.animation_step = 0x35;
+                        g_sim_dynamic_effect_request.sprite.animation_step = 53;
                         g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((ft_math_draw_random_unit() *
                             150.0) + 150.0) *
                             1024.0);
@@ -298,7 +298,7 @@ type_8_or_9:
                         g_sim_dynamic_effect_request.sprite.velocity_z = 0;
                         g_sim_dynamic_effect_request.sprite.vertical_acceleration = 0;
                         g_sim_dynamic_effect_request.sprite.animation_position = 0;
-                        g_sim_dynamic_effect_request.sprite.horizontal_damping = 0x400;
+                        g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
                         g_sim_dynamic_effect_request.sprite.resource_index = 5;
                         g_sim_dynamic_effect_request.sprite.animation_step = 40;
                         g_sim_dynamic_effect_request.sprite.size = (int32_t)((double)((ft_math_draw_random_unit() *

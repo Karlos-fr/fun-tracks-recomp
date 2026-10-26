@@ -6,6 +6,7 @@
  * répète 5, et ft_app_handle_race_elimination, qui répète 0,0 et 1,0, était dans son propre fichier.
  */
 #include "game/application/update_race_cars.h"
+#include "game/audio/audio.h"
 #include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include "game/application/update_script_player_object_transforms.h"
@@ -25,8 +26,8 @@
 #include "game/ui/pause_menu_overlay.h"
 
 #define FT_CAR_STRIDE (int32_t)sizeof(FtSimCar)
-#define FT_BODY_STRIDE 0x1d0
-#define FT_PARTICIPANT_STRIDE 0x4c
+#define FT_BODY_STRIDE 464
+#define FT_PARTICIPANT_STRIDE 76
 #define FT_SOUND_ARG_LIMIT 0x10000
 #define FT_CAR_BASE ((unsigned char *)(uintptr_t)g_car_state_base)
 #define FT_BODY_BASE ((unsigned char *)(uintptr_t)g_car_motion_base)
@@ -95,7 +96,7 @@ void ft_app_update_race_cars(double delta)
                         if (car->landing_frames == 1) {
                             sound_value = (int32_t)(fabs(car->velocity_y * 8192.0) + 4096.0);
                             if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
-                            ft_sound_start_positional_sound(0, 2, 9, 0, sound_value, 0x55f0, 0, (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
+                            ft_sound_start_positional_sound(0, 2, 9, 0, sound_value, FT_SOUND_RATE_HZ, 0, (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
                         }
                         car = CAR_AT(car_offset);
                         car->landing_frames++;
@@ -219,7 +220,7 @@ void ft_app_update_race_cars(double delta)
                                      BODY_AT(other_body_offset)->impact_speed) * 400.0);
                                 if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
                                 car = CAR_AT(car_offset);
-                                ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
+                                ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, FT_SOUND_RATE_HZ, 0, (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
                             }
                         }
                     }
@@ -299,7 +300,7 @@ void ft_app_update_race_cars(double delta)
                     sound_value = (int32_t)((BODY_AT(body_offset)->impact_speed - 5.0) * 2500.0);
                     if (sound_value > FT_SOUND_ARG_LIMIT) sound_value = FT_SOUND_ARG_LIMIT;
                     car = CAR_AT(car_offset);
-                    ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, 0x55f0, 0, (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
+                    ft_sound_start_positional_sound(0, 2, 3, 0, sound_value, FT_SOUND_RATE_HZ, 0, (float)(int32_t)car->position_x, (float)(int32_t)car->position_z);
                 }
                 body = BODY_AT(body_offset);
                 body->impact_speed = 0.0;
@@ -413,7 +414,7 @@ void ft_app_update_race_cars(double delta)
                         if (g_race_network_sync_car_index != car_index ||
                                 (g_race_start_countdown_time >= 0.0 &&
                                  g_race_start_countdown_time <= 170.0)) {
-                            ft_sim_update_active_car_simulation(0x1f02, 0, 0, 0);
+                            ft_sim_update_active_car_simulation(7938, 0, 0, 0);
                         } else {
                             ft_sim_update_car_track_interaction((char)car_index);
                         }

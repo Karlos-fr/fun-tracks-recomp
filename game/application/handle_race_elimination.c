@@ -7,6 +7,7 @@
  * garde une copie de chaque constante par fichier, les deux routines étaient donc dans deux fichiers.
  */
 #include "game/application/timed_messages.h"
+#include "game/audio/audio.h"
 #include "game/application/handle_race_elimination.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
@@ -89,14 +90,14 @@ void ft_app_handle_race_elimination(void)
     g_sim_dynamic_effect_request.words[3] = (int32_t)(car->rear_axle_z * 1024.0);
     g_sim_dynamic_effect_request.words[4] = selected_index;
     g_sim_dynamic_effect_request.words[5] = 0;
-    g_sim_dynamic_effect_request.words[6] = 0x50;
+    g_sim_dynamic_effect_request.words[6] = 80;
     g_sim_dynamic_effect_request.words[7] = 1;
     ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 
     car->weather_values[0] = 1.0;
     /* Bizarrerie d'origine : le son de l'explosion est placé sur la première voiture, pas sur
      * la voiture éliminée. */
-    ft_sound_start_positional_sound(0, 2, 4, 0, 0xc000, 0x55f0, 0,
+    ft_sound_start_positional_sound(0, 2, 4, 0, 49152, FT_SOUND_RATE_HZ, 0,
         (float)cars[0].position_x,
         (float)cars[0].position_z);
     car->has_finished = 1;
@@ -128,10 +129,10 @@ void ft_app_handle_race_elimination(void)
     }
 
     if (g_race_is_two_players == 0) {
-        ft_app_add_timed_message(message, 0x50, 8, -1);
+        ft_app_add_timed_message(message, 80, 8, -1);
     } else {
-        ft_app_add_timed_message(message, 0x50, 8, 0);
-        ft_app_add_timed_message(message, 0x50, 8, 1);
+        ft_app_add_timed_message(message, 80, 8, 0);
+        ft_app_add_timed_message(message, 80, 8, 1);
     }
 
     g_race_result_row_count++;

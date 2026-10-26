@@ -9,8 +9,8 @@
 #include "game/application/canada_shadow_loading.h"
 
 enum FtCanadaShadowSize {
-    FT_CANADA_SHADOW_BLOCK_SIZE = 0x10000,
-    FT_CANADA_SHADE_ROW_SIZE = 0x100
+    FT_CANADA_SHADOW_BLOCK_SIZE = 65536,
+    FT_CANADA_SHADE_ROW_SIZE = 256
 };
 
 

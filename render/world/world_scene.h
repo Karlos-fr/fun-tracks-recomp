@@ -234,7 +234,7 @@ typedef struct FtOrientationState {
     double pitch_tenths;           /* 0x18 */
     double heading_tenths;         /* 0x20 */
     double roll_tenths;            /* 0x28 */
-    unsigned char projection_and_stages[0x40]; /* 0x30..0x6f */
+    unsigned char projection_and_stages[64]; /* 0x30..0x6f */
     int32_t target_x;              /* 0x70 */
     int32_t target_y;              /* 0x74 */
     int32_t target_z;              /* 0x78 */

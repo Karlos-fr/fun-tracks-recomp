@@ -37,7 +37,7 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
 
     if (current_step == 0) {
         ft_scene_initialize_spatial_object(&g_sim_dynamic_world_owner_slots[index],
-            (const FtWorldMesh *)g_sim_lightning_mesh, 0, 0x12D, 0, 100, 0);
+            (const FtWorldMesh *)g_sim_lightning_mesh, 0, 301, 0, 100, 0);
 
         burst_count = 8;
         do {
@@ -54,7 +54,7 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
             g_sim_dynamic_effect_request.words[6] = (int32_t)
                 ((ft_math_draw_random_unit() * 4.0 -
                   4.0) * 1024.0);
-            g_sim_dynamic_effect_request.words[7] = 0x3E1;
+            g_sim_dynamic_effect_request.words[7] = 993;
             g_sim_dynamic_effect_request.words[8] = -153;
             g_sim_dynamic_effect_request.words[9] = (int32_t)
                 ((ft_math_draw_random_unit() * (-5.0) +
@@ -91,8 +91,8 @@ void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_
             g_sim_dynamic_effect_request.sprite.horizontal_damping = 1024;
             g_sim_dynamic_effect_request.sprite.resource_index = 5;
             g_sim_dynamic_effect_request.sprite.animation_step = 153;
-            g_sim_dynamic_effect_request.sprite.size = 0x19000;
-            g_sim_dynamic_effect_request.sprite.size_step = 0x1000;
+            g_sim_dynamic_effect_request.sprite.size = 102400;
+            g_sim_dynamic_effect_request.sprite.size_step = 4096;
             g_sim_dynamic_effect_request.sprite.animation_frames = (const FtTransparentSpriteAnimationFrame *)(const void *)g_app_flying_parts_smoke_frames;
             g_sim_dynamic_effect_request.sprite.lifetime = 50;
             ft_sim_insert_dynamic_world_object(FT_DYNAMIC_WORLD_OBJECT_UPDATE_LIGHTNING_COMMAND);

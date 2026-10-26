@@ -6,6 +6,7 @@
  * (avant) ; 0,5, 30,0 et 1024,0 avec update_car_race_state (après).
  */
 #include "game/simulation/emit_car_impact_sound_and_particles.h"
+#include "game/audio/audio.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,7 +32,7 @@ void ft_sim_emit_car_impact_sound_and_particles(int32_t car_a, int32_t car_b)
         volume = 65536;
 
     sound_car = (FtSimCar *)((unsigned char *)(*(FtSimCar * *)&g_car_state_base) + car_a * (int32_t)sizeof(FtSimCar));
-    ft_sound_start_positional_sound(0, 2, 0, 0, volume, 22000, 0, (float)sound_car->position_x, (float)sound_car->position_z);
+    ft_sound_start_positional_sound(0, 2, 0, 0, volume, FT_SOUND_RATE_HZ, 0, (float)sound_car->position_x, (float)sound_car->position_z);
 
     count = 6;
     do {

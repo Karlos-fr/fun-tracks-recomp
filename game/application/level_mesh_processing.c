@@ -207,7 +207,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
                     if (object->mesh_04 && object->user_08 == mode)
                         accepted_count = ft_app_advance_output_cursor_for_accepted_mesh_entries(accepted_count,
                             (unsigned int *)object->mesh_04, record->frame_values[entry_index],
-                            x, y, x + 0x4000, y + 0x4000);
+                            x, y, x + 16384, y + 16384);
                 }
             }
             /* Place pour le zéro final, plus une place inutilisée, comme dans l'original. */
@@ -222,7 +222,7 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
                     if (object->mesh_04 && object->user_08 == mode)
                         output_cursor = ft_app_collect_accepted_mesh_entries(output_cursor,
                             (unsigned int *)object->mesh_04, record->frame_values[entry_index],
-                            x, y, x + 0x4000, y + 0x4000);
+                            x, y, x + 16384, y + 16384);
                 }
             }
             *output_cursor = 0;
