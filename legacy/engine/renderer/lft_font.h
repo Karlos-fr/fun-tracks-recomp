@@ -35,23 +35,11 @@ typedef struct FtLftFontSlot {
     uint16_t glyph_height;          /**< Mot +10 de l'en-tête. */
     uint8_t glyph_active[FT_LFT_FONT_GLYPH_COUNT];      /**< +0x1E : 1 si le glyphe existe. */
     uint8_t padding[2];
-    FtAddress32 glyph_resources[FT_LFT_FONT_GLYPH_COUNT]; /**< +0x100 : images du rendu logiciel. */
+    FtSoftwareRendererResourceHandle *glyph_resources[FT_LFT_FONT_GLYPH_COUNT]; /**< +0x100 : images du rendu logiciel. */
     int16_t glyph_widths[FT_LFT_FONT_GLYPH_COUNT];      /**< +0x480 */
 } FtLftFontSlot;
 
 typedef char FtLftFontSlotSizeCheck[sizeof(FtLftFontSlot) == FT_LFT_FONT_SLOT_SIZE ? 1 : -1];
-
-/** Image d'un glyphe remise au rendu logiciel (descripteur d'image de huit mots). */
-typedef struct FtLftGlyphResourceDescriptor {
-    int32_t ignored_word;           /**< Ignoré par le rendu ; laissé non initialisé. */
-    int32_t width;
-    int32_t height;
-    int32_t reserved_0c;            /**< 0 */
-    FtAddress32 pixels;
-    int32_t pitch;                  /**< Octets d'une ligne : la largeur du glyphe. */
-    int32_t handle_word_a;          /**< 0 ; recopié dans la poignée de ressource (mot +4). */
-    int32_t handle_word_b;          /**< 0 ; recopié dans la poignée de ressource (mot +8). */
-} FtLftGlyphResourceDescriptor;
 
 /** En-tête d'un fichier de police LFT (« LFT », version 100). */
 #define FT_LFT_FILE_VERSION 100u

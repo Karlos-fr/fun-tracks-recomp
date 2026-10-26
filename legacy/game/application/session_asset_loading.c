@@ -570,15 +570,15 @@ void ft_app_load_fonts(void)
     (void)ft_fs_read(file_handle, (void *)allocation, file_size);
     (void)ft_fs_close(file_handle);
 
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[17]), FT_YELLOW_S_FONT_PATH);
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[23]), FT_POS_S_FONT_PATH);
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[26]), FT_SPEED_S_FONT_PATH);
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[18]), FT_YELLOW_FONT_PATH);
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[24]), FT_POS_FONT_PATH);
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[27]), FT_SPEED_FONT_PATH);
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[19]), FT_YELLOW_H_FONT_PATH);
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[25]), FT_POS_H_FONT_PATH);
-    FT_LOAD_FONT((*(int32_t *)&g_race_resource_handles[28]), FT_SPEED_H_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[17], FT_YELLOW_S_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[23], FT_POS_S_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[26], FT_SPEED_S_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[18], FT_YELLOW_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[24], FT_POS_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[27], FT_SPEED_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[19], FT_YELLOW_H_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[25], FT_POS_H_FONT_PATH);
+    FT_LOAD_FONT(g_race_resource_handles[28], FT_SPEED_H_FONT_PATH);
 }
 
 

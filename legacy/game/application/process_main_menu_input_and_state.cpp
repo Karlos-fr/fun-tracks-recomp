@@ -8,6 +8,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include <math.h>
+#include "renderer/sprite_descriptor.h"
 #include "application/menu_object_records.h"
 #include "settings/game_settings.h"
 #include <stdio.h>
@@ -2954,8 +2955,8 @@ void *memset(void *, int, unsigned int);
 extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
 extern int32_t g_menu_frontend_result;
-extern FtAddress32 g_menu_credits_second_sprite;
-extern FtAddress32 g_menu_car_picture_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
 extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
@@ -3008,8 +3009,8 @@ extern int32_t g_menu_selector_spin_time;
 
 extern int32_t g_menu_is_loaded;
 extern int32_t g_menu_is_track_picture_dirty;
-extern FtAddress32 g_menu_title_sprite;
-extern FtAddress32 g_menu_track_picture_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
 extern int32_t g_menu_is_key_conflict_shown;
 

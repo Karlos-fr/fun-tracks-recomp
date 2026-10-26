@@ -3,16 +3,17 @@
 
 #include "base_types.h"
 #include "renderer/resource_memory.h"
+#include "renderer/sprite_descriptor.h"
 
-typedef struct FtSoftwareRendererResourceHandle {
+struct FtSoftwareRendererResourceHandle {
     uint32_t resource_id;
-    uint32_t descriptor_word_6;  /**< Mot 6 du descripteur d'image (0 pour un glyphe LFT). */
-    uint32_t descriptor_word_7;  /**< Mot 7 du descripteur d'image. */
-} FtSoftwareRendererResourceHandle;
+    int32_t origin_x;            /**< Point d'origine de l'image, en 1/256 de pixel (0 pour un glyphe LFT). */
+    int32_t origin_y;
+};
 
 int32_t ft_render_initialize_software_renderer_resource_handle_pool(void);
 FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
-    const uint32_t *descriptor,
+    const FtSpriteDescriptor *descriptor,
     FtSoftwareRendererResourceHandle *handle);
 int ft_render_manage_software_renderer_resource_descriptor(
     const void *descriptor,

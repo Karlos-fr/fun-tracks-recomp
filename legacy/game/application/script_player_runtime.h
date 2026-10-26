@@ -203,9 +203,10 @@ uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index);
 double ft_app_read_renderer_frame_delta(void);
 int32_t ft_app_process_sound_queue_if_enabled(void);
 int32_t ft_app_move_renderer_selection(int16_t direction);
-void ft_app_submit_render_placement_record(const FtMenuTextElement *element, FtAddress32 resource);
+void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
+                                           const FtSoftwareRendererResourceHandle *resource);
 int32_t ft_app_draw_page_resource_at_pixel_position(
-    FtAddress32 resource,
+    const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y);
 int32_t ft_app_build_renderer_entry_resource(

@@ -7,6 +7,7 @@
  */
 #define FT_RACE_SESSION_DEFER_TRACKING_DECLARATIONS
 #include "application/race_session.h"
+#include "renderer/sprite_descriptor.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
 extern int32_t g_graphics_mode_selection;
@@ -394,15 +395,15 @@ void ft_app_reload_session_resources(void)
     ft_app_save_fun_win_btz_state();
 
     ft_platform_release_tracked_allocation(0, FT_SESSION_TRACKED_ALLOCATION);
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[17]));
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[23]));
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[26]));
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[18]));
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[24]));
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[27]));
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[19]));
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[25]));
-    ft_render_release_lft_font((*(int32_t *)&g_race_resource_handles[28]));
+    ft_render_release_lft_font(g_race_resource_handles[17]);
+    ft_render_release_lft_font(g_race_resource_handles[23]);
+    ft_render_release_lft_font(g_race_resource_handles[26]);
+    ft_render_release_lft_font(g_race_resource_handles[18]);
+    ft_render_release_lft_font(g_race_resource_handles[24]);
+    ft_render_release_lft_font(g_race_resource_handles[27]);
+    ft_render_release_lft_font(g_race_resource_handles[19]);
+    ft_render_release_lft_font(g_race_resource_handles[25]);
+    ft_render_release_lft_font(g_race_resource_handles[28]);
 
     ft_app_release_session_resource_collection();
     ft_file_write_exact_file_contents(
@@ -427,11 +428,11 @@ void ft_app_reload_session_resources(void)
  */
 void ft_app_release_renderer_session_resources(void)
 {
-    FtAddress32 *cursor;
+    FtSoftwareRendererResourceHandle **cursor;
     int32_t outer_count;
     int32_t inner_count;
     /* Keep the matrix cursor separate: MSVC 4.2 assigns EBX here. */
-    FtAddress32 *matrix_cursor;
+    FtSoftwareRendererResourceHandle **matrix_cursor;
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(0)]);
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(1)]);
@@ -439,67 +440,67 @@ void ft_app_release_renderer_session_resources(void)
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(3)]);
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(4)]);
-    cursor = ((FtAddress32 *)(void *)&(*((uint8_t *)&g_race_resource_handles[5])));
+    cursor = &g_race_resource_handles[5];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[14]));
+    } while (cursor < &g_race_resource_handles[14]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[14]);
+    cursor = &g_race_resource_handles[14];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[17]));
+    } while (cursor < &g_race_resource_handles[17]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[29]);
+    cursor = &g_race_resource_handles[29];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[33]));
+    } while (cursor < &g_race_resource_handles[33]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[33]);
+    cursor = &g_race_resource_handles[33];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[49]));
+    } while (cursor < &g_race_resource_handles[49]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[69]);
+    cursor = &g_race_resource_handles[69];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[75]));
+    } while (cursor < &g_race_resource_handles[75]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[75]);
+    cursor = &g_race_resource_handles[75];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[87]));
+    } while (cursor < &g_race_resource_handles[87]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[87]);
+    cursor = &g_race_resource_handles[87];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[97]));
+    } while (cursor < &g_race_resource_handles[97]);
 
-    cursor = ((FtAddress32 *)&g_race_resource_handles[97]);
+    cursor = &g_race_resource_handles[97];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[109]));
+    } while (cursor < &g_race_resource_handles[109]);
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(0) + 131]);
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(1) + 131]);
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[(2) + 131]);
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[109]);
-    cursor = ((FtAddress32 *)&g_race_resource_handles[110]);
+    cursor = &g_race_resource_handles[110];
     do {
         ft_render_manage_software_resource_handle(0, *cursor);
         ++cursor;
-    } while (cursor < ((FtAddress32 *)&g_race_resource_handles[113]));
+    } while (cursor < &g_race_resource_handles[113]);
 
     ft_render_manage_software_resource_handle(0, g_race_resource_handles[130]);
-    matrix_cursor = ((FtAddress32 *)&g_race_resource_handles[118]);
+    matrix_cursor = &g_race_resource_handles[118];
     outer_count = 4;
     do {
         inner_count = 3;
@@ -577,7 +578,7 @@ extern char *g_app_test_ais_file_name;
 /* Origine : 0x00420B60 ShutdownGameCore. */
 void ft_app_shutdown_game_core(void)
 {
-    uint32_t *handle;
+    FtSoftwareRendererResourceHandle **handle;
     int32_t sample_count;
 
     (void)ft_audio_stop_cd_audio_playback();
@@ -675,10 +676,10 @@ extern int32_t g_frame_rate_sample_count;
 double g_race_car_update_accumulator;
 
 /* Origine : 0x0054F960 g_FtShutdownRendererHandles. */
-uint32_t g_app_shutdown_renderer_handles[4];
+FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 
 /* Origine : 0x00552D84 g_FtAdditionalShutdownRendererHandle. */
-uint32_t g_app_additional_shutdown_renderer_handle;
+FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 
 /* Defined by game_lifecycle_graphics.c (0x00494964). */
 extern int32_t g_app_current_frame_rate;
@@ -727,7 +728,7 @@ int32_t g_race_panel_resource_pitch;
 int32_t g_race_is_lightning_flash;
 
 /* Origine : 0x005285E0 g_FtObservedAbsoluteData_005285E0. */
-FtAddress32 g_race_resource_handles[134];
+FtSoftwareRendererResourceHandle *g_race_resource_handles[134];
 
 
 

@@ -35,14 +35,14 @@ extern int32_t g_graphics_mode_selection;
 #define FT_HUD_g_FtHudPositionTableA ((int32_t *)(uintptr_t)g_sim_active_race_render_configuration)
 #define FT_HUD_g_FtHudPositionTableB ((int32_t *)(uintptr_t)(g_race_hud_configuration))
 #define FT_HUD_g_FtHudResourceTable ((int32_t *)&g_race_resource_handles[0])
-#define FT_HUD_g_FtHudIconTable (&(*(int32_t *)&g_race_resource_handles[17]))
+#define FT_HUD_g_FtHudIconTable (&g_race_resource_handles[17])
 #define FT_HUD_g_FtHudGaugeIconTable ((int32_t *)&g_race_resource_handles[29])
 #define FT_HUD_g_FtHudDriverIconTable ((int32_t *)&g_race_resource_handles[87])
 #define FT_HUD_g_FtHudParticipantIconTable ((int32_t *)&g_race_resource_handles[97])
 #define FT_HUD_g_FtHudObjectiveIconTable ((int32_t *)&g_race_resource_handles[109])
-#define FT_HUD_g_FtHudScreenIconA (*(int32_t *)&g_race_resource_handles[131])
-#define FT_HUD_g_FtHudScreenIconB (*(int32_t *)&g_race_resource_handles[132])
-#define FT_HUD_g_FtHudMarkerIcon (*(int32_t *)&g_race_resource_handles[133])
+#define FT_HUD_g_FtHudScreenIconA g_race_resource_handles[131]
+#define FT_HUD_g_FtHudScreenIconB g_race_resource_handles[132]
+#define FT_HUD_g_FtHudMarkerIcon g_race_resource_handles[133]
 #define FT_HUD_g_FtHudScaleDivisor g_sim_track_segment_count
 #define FT_HUD_g_FtHudPrimitiveStorage ((unsigned char *)(uintptr_t)g_render_command_write_cursor)
 
@@ -298,14 +298,14 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
 
     position[0] = (FT_HUD_g_FtHudPositionTableB[13] + right) << 8;
     position[1] = (FT_HUD_g_FtHudPositionTableB[14] + bottom) << 8;
-    ft_render_draw_software_resource((*(int32_t *)&g_race_resource_handles[14]), position, 0);
+    ft_render_draw_software_resource(g_race_resource_handles[14], position, 0);
 
     car = FT_HUD_FT_CAR_BASE+car_offset;
     if (FT_HUD_FT_L(car,0x53c)==0 && FT_HUD_FT_D(car,0x534)>=20.0 &&
         FT_HUD_FT_D(car,0x534)<100.0) {
         position[0]=(FT_HUD_g_FtHudPositionTableB[15]+right)<<8;
         position[1]=(FT_HUD_g_FtHudPositionTableB[16]+bottom)<<8;
-        ft_render_draw_software_resource((*(int32_t *)&g_race_resource_handles[15]),position,0);
+        ft_render_draw_software_resource(g_race_resource_handles[15],position,0);
     } else if (FT_HUD_FT_L(car,0x53c)==0 && FT_HUD_FT_D(car,0x534)>=100.0) {
         if (g_game_paused==0 || g_race_network_mode!=2) {
             /* Blink counter addressed from the car base each time (no car temp). */
@@ -316,11 +316,11 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
         if (FT_HUD_FT_L(car,0x540)<7) {
             position[0]=(FT_HUD_g_FtHudPositionTableB[15]+right)<<8;
             position[1]=(FT_HUD_g_FtHudPositionTableB[16]+bottom)<<8;
-            ft_render_draw_software_resource((*(int32_t *)&g_race_resource_handles[16]),position,0);
+            ft_render_draw_software_resource(g_race_resource_handles[16],position,0);
         } else {
             position[0]=(FT_HUD_g_FtHudPositionTableB[15]+right)<<8;
             position[1]=(FT_HUD_g_FtHudPositionTableB[16]+bottom)<<8;
-            ft_render_draw_software_resource((*(int32_t *)&g_race_resource_handles[15]),position,0);
+            ft_render_draw_software_resource(g_race_resource_handles[15],position,0);
         }
     } else if (FT_HUD_FT_L(car,0x53c)>0 || !(FT_HUD_FT_D(car,0x534)>=20.0)) {
         if (g_game_paused==0 || g_race_network_mode!=2) {
@@ -346,7 +346,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
             position[0] = (((FT_HUD_FT_L(rect, 0x34) - local_value_b) / 2 -
                       (*(int32_t *)(void *)((unsigned char *)(void *)((((unsigned char *)(void *)(g_race_panel_layout)))) + 0x228)) / 2) + local_value_b) << 8;
             position[1] = (FT_HUD_g_FtHudPositionTableB[27] + top) << 8;
-            ft_render_draw_software_resource((*(int32_t *)&g_race_resource_handles[48]), position, 0);
+            ft_render_draw_software_resource(g_race_resource_handles[48], position, 0);
         } else {
             if (FT_HUD_FT_L(((unsigned char *)(void *)g_world_object_component_table), 8 + table_index * 12) > 0) {
                 FT_HUD_FT_L(car, 0x5f8) = FT_HUD_FT_L(car, 0x5f8) + 1;

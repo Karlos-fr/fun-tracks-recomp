@@ -2,10 +2,9 @@
 #include "application/race_render_and_audio_setup.h"
 #include "reconstruction/global_data_links.h"
 #include "settings/game_settings.h"
+#include "renderer/race_panel_sprites.h"
 extern int32_t g_graphics_mode_selection;
 
-/* Macros shared with the file this one was split from. */
-#define FT_RESOURCE_DESCRIPTOR (*(int32_t * *)&g_race_panel_layout)
 
 /* Output indices below are observed address deltas from 0x005285E0,
  * spanning several original data owners; this declares no storage extent. */
@@ -44,181 +43,12 @@ void ft_app_select_race_render_configuration(void)
         g_sim_active_race_render_configuration = (FtAddress32)g_race_render_configuration_preset2;
     }
 }
-#define FT_RACE_RENDERER_RESOURCE_HANDLES ((FtAddress32 *)&g_race_resource_handles[0])
 /* Origine : 0x0041F400 ApplyRaceRendererResourceSet. */
-/* Applies 37 existing handles; first 14 calls discard the returned handle.
- * Parameters: none. Returns: nothing. */
+/* Remet à jour les images du tableau de bord pour la configuration de rendu choisie. */
 void ft_app_apply_race_renderer_resource_set(void)
 {
-    /* Words 0 and 3 are untouched in the original 32-byte descriptor. */
-    int32_t command[8];
-    int32_t *descriptor;
-    FtAddress32 signs_picture;
-    int source_offset;
-    int pitch;
-    FtAddress32 primary_picture;
-    FtAddress32 *output;
-    int column;
-    int row;
-    /* Narrow stores keep the two preset publications in original
-     * order; ordinary stores move the descriptor ahead of the picture loads. */
-    if (g_race_render_configuration_index == 0) {
-        primary_picture = g_app_s_pan_gfx_pic_data;
-        signs_picture = g_app_s_signs_pic_data;
-        *(FtAddress32 *)&g_race_panel_picture = primary_picture;
-        g_race_panel_secondary_picture = primary_picture;
-        *(int32_t **)(int32_t * *)&g_race_panel_layout = (int32_t *)&g_race_panel_layout_s[0];
-        *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_s[0]);
-        *(int32_t *)&g_race_panel_resource_pitch = 123;
-        *(int32_t *)(int32_t *)&g_race_panel_picture_pitch = 56;
-        g_race_signs_picture = signs_picture;
-    }
-    if (g_race_render_configuration_index == 1) {
-        primary_picture = g_app_n_pan_gfx_pic_data;
-        signs_picture = g_app_n_signs_pic_data;
-        *(FtAddress32 *)&g_race_panel_picture = primary_picture;
-        g_race_panel_secondary_picture = primary_picture;
-        *(int32_t **)(int32_t * *)&g_race_panel_layout = (int32_t *)&g_race_panel_layout_n[0];
-        *(FtAddress32 *)(FtAddress32 *)&g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_n[0]);
-        *(int32_t *)&g_race_panel_resource_pitch = 227;
-        *(int32_t *)(int32_t *)&g_race_panel_picture_pitch = 112;
-        g_race_signs_picture = signs_picture;
-    }
-    if (g_race_render_configuration_index == 2) {
-        primary_picture = g_app_h_pan1_pic_data;
-        signs_picture = g_app_h_signs_pic_data;
-        g_race_panel_picture = primary_picture;
-        g_race_panel_secondary_picture = g_app_h_pan2_pic_data;
-        g_race_signs_picture = signs_picture;
-        g_race_panel_resource_pitch = 256;
-        (*(int32_t * *)&g_race_panel_layout) = (int32_t *)&g_race_panel_layout_h[0];
-        g_race_hud_configuration = (FtAddress32)(uintptr_t)((uint8_t *)&g_race_hud_configuration_h[0]);
-        g_race_panel_picture_pitch = 256;
-    }
-    /* Keep the shared table base and original DWORD field offsets; advancing
-     * this local pointer changes the emitted address calculations. */
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[2];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[3];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[1] * pitch + descriptor[0] + (int32_t)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (uint32_t)FT_RACE_RENDERER_RESOURCE_HANDLES[0]);
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[6];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[7];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[5] * pitch + descriptor[4] + (int32_t)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (uint32_t)FT_RACE_RENDERER_RESOURCE_HANDLES[1]);
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[10];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[11];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[9] * pitch + descriptor[8] + (int32_t)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (uint32_t)FT_RACE_RENDERER_RESOURCE_HANDLES[2]);
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[14];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[15];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[13] * pitch + descriptor[12] + (int32_t)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (uint32_t)FT_RACE_RENDERER_RESOURCE_HANDLES[3]);
-    descriptor = FT_RESOURCE_DESCRIPTOR;
-    command[1] = descriptor[106];
-    pitch = g_race_panel_resource_pitch;
-    command[2] = descriptor[107];
-    command[5] = pitch;
-    command[6] = 0;
-    command[7] = 0;
-    command[4] = descriptor[105] * pitch + descriptor[104] + (int32_t)(g_race_panel_picture) + 846;
-    (void)ft_render_manage_software_resource_handle((void *)command,
-        (uint32_t)FT_RACE_RENDERER_RESOURCE_HANDLES[4]);
-    output = FT_RACE_RENDERER_RESOURCE_HANDLES + 5;
-    source_offset = 0;
-    do {
-        descriptor = (int32_t *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + source_offset);
-        command[1] = descriptor[18];
-        pitch = g_race_panel_resource_pitch;
-        command[2] = descriptor[19];
-        command[5] = pitch;
-        command[6] = 0;
-        command[7] = 0;
-        command[4] = descriptor[17] * pitch + descriptor[16] + (int32_t)(g_race_panel_secondary_picture) + 846;
-        (void)ft_render_manage_software_resource_handle((void *)command,
-            (uint32_t)*output);
-        ++output;
-        source_offset += 16;
-    } while (source_offset < 144);
-    /* These three updates retain packet words 6/7 from the previous call;
-     * the original does not clear them again inside this loop. */
-    output = FT_RACE_RENDERER_RESOURCE_HANDLES + 14;
-    source_offset = 0;
-    do {
-        descriptor = (int32_t *)((unsigned char *)FT_RESOURCE_DESCRIPTOR + source_offset);
-        command[1] = descriptor[110];
-        pitch = g_race_panel_resource_pitch;
-        command[2] = descriptor[111];
-        command[5] = pitch;
-        command[4] = descriptor[109] * pitch + descriptor[108] + (int32_t)(g_race_panel_picture) + 846;
-        *output =
-            (FtAddress32)ft_render_manage_software_resource_handle((void *)command, (uint32_t)*output);
-        ++output;
-        source_offset += 16;
-    } while (source_offset < 48);
-    row = 0;
-    pitch = 227;
-    do {
-        descriptor = FT_RESOURCE_DESCRIPTOR;
-        command[1] = descriptor[134];
-        command[2] = descriptor[135];
-        command[5] = pitch;
-        command[6] = 0;
-        command[7] = 0;
-        command[4] = (descriptor[135] * row + descriptor[133]) * 227 +
-            descriptor[132] + (int32_t)g_app_n_pan_gfx_pic_data + 846;
-        ++row;
-        FT_RACE_RENDERER_RESOURCE_HANDLES[(0x00528650 - 0x005285E0) / 4 + row] =
-            (FtAddress32)ft_render_manage_software_resource_handle((void *)command,
-            (uint32_t)FT_RACE_RENDERER_RESOURCE_HANDLES[(0x00528650 - 0x005285E0) / 4 + row]);
-    } while (row < 4);
-    row = 0;
-    do {
-        column = 0;
-        do {
-            descriptor = FT_RESOURCE_DESCRIPTOR;
-            pitch = g_race_panel_picture_pitch;
-            command[1] = descriptor[138];
-            command[2] = descriptor[139];
-            command[5] = pitch;
-            command[6] = 0;
-            command[7] = 0;
-            /* Finish the relative pixel offset before advancing the column. */
-            source_offset = (descriptor[139] * row + descriptor[137]) *
-                g_race_panel_picture_pitch + descriptor[138] * column +
-                descriptor[136];
-            command[4] = source_offset + (int32_t)(g_race_signs_picture) + 846;
-            output = FT_RACE_RENDERER_RESOURCE_HANDLES +
-                (0x00528664 - 0x005285E0) / 4 + row * 4 + column;
-            *output = (FtAddress32)ft_render_manage_software_resource_handle((void *)command,
-                (uint32_t)*output);
-            ++column;
-        } while (column < 4);
-        ++row;
-    } while (row < 4);
+    ft_gfx_select_race_panel_pictures();
+    ft_gfx_build_race_panel_sprites(1);
 }
 
 /* Reset race timing and session state and rebuild special level mesh records.

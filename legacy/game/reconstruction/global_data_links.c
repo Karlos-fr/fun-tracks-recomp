@@ -366,10 +366,10 @@ int32_t g_race_has_smoke;
 
 /** Image 126 x 106 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -3. */
 /* Origine : 0x004BE844 g_FtObservedAbsoluteData_004BE844+0x0. */
-FtAddress32 g_menu_credits_second_sprite;
+FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
 /** Image de la voiture choisie, refaite depuis g_menu_car_pictures à chaque changement de voiture. */
 /* Origine : 0x004BE848 g_FtObservedAbsoluteData_004BE844+0x4. */
-FtAddress32 g_menu_car_picture_sprite;
+FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
 /** Contenu de baltazar/data/bilar.pic : images des voitures, 11346 octets chacune. */
 /* Origine : 0x004BE84C g_FtObservedAbsoluteData_004BE844+0x8. */
 FtAddress32 g_menu_car_pictures;
@@ -435,7 +435,7 @@ int32_t g_menu_intro_frame_index;
 uint8_t g_sim_saved_car_command_sets[176];
 
 /* Origine : 0x00553780 g_FtObservedAbsoluteData_00553780. */
-FtAddress32 g_race_hud_configuration;
+const int32_t *g_race_hud_configuration;
 /* Origine : 0x00553784 g_FtObservedAbsoluteData_00553780. */
 FtAddress32 g_race_track_section_table;
 /* Origine : 0x00553788 g_FtObservedAbsoluteData_00553780. */
@@ -580,7 +580,7 @@ int32_t g_race_end_request;
 
 /** Image 255 x 74 tirée de baltazar/data/car_sel.pic, affichée en (32, 122) sur la page des voitures. */
 /* Origine : 0x004BE800 g_FtObservedAbsoluteData_004BE800+0x0. */
-FtAddress32 g_menu_car_select_sprite;
+FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
 
 /** Mis à 1 quand la page ou l'entrée choisie du menu change, remis à 0 à chaque image sauf la première. */
 /* Origine : 0x004C5336 g_FtObservedAbsoluteData_004C5336+0x0. */
@@ -598,7 +598,7 @@ int32_t g_race_session_stage;
 int32_t g_game_mode7_confirm_enabled;
 
 /* Origine : 0x00563D94 g_FtObservedAbsoluteData_00563D94. */
-FtAddress32 g_race_panel_layout;
+const FtImageRect *g_race_panel_layout;
 
 /* Origine : 0x00563DBC g_FtObservedAbsoluteData_00563DBC. */
 int32_t g_race_is_sound_effects_enabled;
@@ -731,7 +731,7 @@ FtAddress32 g_game_main_render_state_address;
 FtAddress32 g_menu_track_sprites;
 /** Image 253 x 58 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -2. */
 /* Origine : 0x004BE824 g_FtObservedAbsoluteData_004BE820+0x4. */
-FtAddress32 g_menu_credits_first_sprite;
+FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
 /** Non nul une fois fun_win.btz écrit en sortie de frontend ; le frontend s'arrête alors. */
 /* Origine : 0x004BE828 g_FtObservedAbsoluteData_004BE820+0x8. */
 int32_t g_menu_is_settings_saved;
@@ -768,10 +768,10 @@ int32_t g_menu_is_loaded;
 int32_t g_menu_is_track_picture_dirty;
 /** Image du titre tirée des graphismes système, affichée en (54, 2). */
 /* Origine : 0x004BF558 g_FtObservedAbsoluteData_004BF550+0x8. */
-FtAddress32 g_menu_title_sprite;
+FtSoftwareRendererResourceHandle *g_menu_title_sprite;
 /** Vignette de la piste choisie (tirée de g_menu_track_sprites), affichée en (251, 136). */
 /* Origine : 0x004BF55C g_FtObservedAbsoluteData_004BF550+0xc. */
-FtAddress32 g_menu_track_picture_sprite;
+FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
 /** Contenu de baltazar/data/car_sel.pic. */
 /* Origine : 0x004BF560 g_FtObservedAbsoluteData_004BF550+0x10. */
 FtAddress32 g_menu_car_select_pictures;

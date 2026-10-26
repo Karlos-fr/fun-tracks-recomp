@@ -1,4 +1,5 @@
 #include "unresolved_absolute_tables.h"
+#include "renderer/sprite_descriptor.h"
 #include "reconstruction/global_data_links.h"
 
 /* Complete storage blocks retained here until original compilation-unit
@@ -18,7 +19,7 @@ extern double g_car_motion_slot_weights[30];
 
 /** Vignettes 51 x 44 des voitures tirées des graphismes système, dessinées à côté du nom de chaque joueur réseau. */
 /* Origine : 0x004BE7D0 g_FtOpaqueZeroFillRegion_004BE7D0+0x0. */
-FtAddress32 g_menu_car_icons[12];
+FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
 
 /* Origine : 0x00525E50 g_FtOpaqueZeroFillRegion_00525E50. */
 /** Sons de la météo (pluie, orage), un identifiant de voix par caméra. */

@@ -9,6 +9,7 @@
 #define FUNTRACKS_RENDERER_MENU_FRONTEND_STATE_H
 
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 
 /** Valeur de g_menu_applied_cd_track_setting avant toute lecture du CD. */
 #define FT_MENU_CD_TRACK_SETTING_NONE (-99)
@@ -33,7 +34,7 @@ typedef struct FtMenuPadButtonLatches {
 /** Palette des menus et cinq ressources du rendu libérées à la fermeture. */
 typedef struct FtMenuPaletteResources {
     FtAddress32 palette;            /**< +0x00, 768 octets lus de menu.col (décalage 8). */
-    FtAddress32 sprite_handles[5];     /**< +0x04, mis à 0 à l'initialisation, libérés à la
+    FtSoftwareRendererResourceHandle *sprite_handles[5]; /**< +0x04, mis à 0 à l'initialisation, libérés à la
                                          fermeture. Bizarrerie d'origine : rien ne les remplit. */
 } FtMenuPaletteResources;
 

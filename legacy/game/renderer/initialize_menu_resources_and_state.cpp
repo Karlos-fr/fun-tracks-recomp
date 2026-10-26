@@ -36,9 +36,8 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     int32_t row_offset;
     int32_t resource_height;
     int32_t column_offset;
-    FtAddress32 *sprite_cursor;
+    FtSoftwareRendererResourceHandle **sprite_cursor;
     FtAddress32 allocation;
-    uint8_t *parameter_record;
 
     index = 0;
     g_menu_is_settings_saved = index;
@@ -114,7 +113,6 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_is_track_picture_refresh_requested = index;
     g_menu_selector_spin_time = index;
 
-    parameter_record = (uint8_t *)&g_menu_resource_descriptor;
     /* This assignment order preserves MSVC 4.2's descriptor scheduling. */
     resource_height = 58;
     g_menu_is_loaded = 1;
@@ -124,7 +122,7 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.origin_x = index;
     g_menu_resource_descriptor.origin_y = index;
     g_menu_resource_descriptor.pixels = g_app_system_graphics_data + 34638;
-    g_menu_title_sprite = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
+    g_menu_title_sprite = ft_render_manage_software_resource_handle(&g_menu_resource_descriptor, 0);
 
     g_menu_resource_descriptor.width = 253;
     g_menu_resource_descriptor.height = 58;
@@ -132,7 +130,7 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.origin_x = 32384;
     g_menu_resource_descriptor.origin_y = 7424;
     g_menu_resource_descriptor.pixels = g_app_system_graphics_data + 64334;
-    g_menu_credits_first_sprite = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
+    g_menu_credits_first_sprite = ft_render_manage_software_resource_handle(&g_menu_resource_descriptor, 0);
 
     g_menu_resource_descriptor.width = 126;
     g_menu_resource_descriptor.height = 106;
@@ -140,7 +138,7 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.origin_x = 16128;
     g_menu_resource_descriptor.origin_y = 13568;
     g_menu_resource_descriptor.pixels = g_app_system_graphics_data + 79182;
-    g_menu_credits_second_sprite = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
+    g_menu_credits_second_sprite = ft_render_manage_software_resource_handle(&g_menu_resource_descriptor, 0);
 
     /* Twelve handles occupy consecutive DWORD slots, independent of image rows. */
     sprite_cursor = g_menu_car_icons;
@@ -155,7 +153,7 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
             g_menu_resource_descriptor.pitch = 256;
             g_menu_resource_descriptor.origin_x = 6400;
             g_menu_resource_descriptor.origin_y = 5632;
-            *sprite_cursor++ = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
+            *sprite_cursor++ = ft_render_manage_software_resource_handle(&g_menu_resource_descriptor, 0);
             column_offset += 51;
         } while (--resource_height != 0);
         row_offset += 11264;
@@ -167,7 +165,7 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     g_menu_resource_descriptor.origin_y = 0;
     g_menu_resource_descriptor.height = 74;
     g_menu_resource_descriptor.pixels = g_menu_car_select_pictures;
-    g_menu_car_select_sprite = ft_render_manage_software_resource_handle((FtAddress32)(uintptr_t)parameter_record, 0);
+    g_menu_car_select_sprite = ft_render_manage_software_resource_handle(&g_menu_resource_descriptor, 0);
 
     /* MSVC 4.2 unrolls this five-handle loop into one absolute store and an
        EAX-based run that the scheduler interleaves with the stores below. */

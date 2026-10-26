@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "renderer/sprite_descriptor.h"
 #include "world/world_geometry_pipeline.h"
 #include "simulation/world_object_pools.h"
 #include "simulation/car_physics_initialization.h"
@@ -63,8 +64,8 @@ extern char g_app_track_names_by_language[];
 extern char g_app_loading_text_by_language[];
 extern FtAddress32 g_race_source_picture_buffer;
 extern FtAddress32 g_race_color_lookup_table;
-extern uint32_t g_app_shutdown_renderer_handles[];
-extern uint32_t g_app_additional_shutdown_renderer_handle;
+extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[];
+extern FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 extern int32_t g_app_system_font_handles[8];
 /* Declaration order preserves MSVC 4.2 width-first products. */
 extern FtAddress32 g_race_large_work_buffer;

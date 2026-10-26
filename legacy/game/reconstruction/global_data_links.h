@@ -12,7 +12,16 @@
 #define FT_GLOBAL_DATA_LINKS_H
 
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "audio/audio.h"
+
+/** Rectangle d'une image dans les graphismes du système (pixels). */
+typedef struct FtImageRect {
+    int32_t x;
+    int32_t y;
+    int32_t width;
+    int32_t height;
+} FtImageRect;
 
 #ifdef __cplusplus
 extern "C" {
@@ -95,18 +104,10 @@ extern int32_t g_game_unread_level_surface_flag;
 extern int32_t g_race_participant_start_order[8];
 /** Rectangles du tableau de bord S_PAN, N_PAN et H_PAN (configurations de rendu 0, 1 et 2) :
  *  quadruplets lus par la préparation de l'interface de course. */
-extern int32_t g_race_panel_layout_s[144];
-extern int32_t g_race_panel_layout_n[144];
-extern int32_t g_race_panel_layout_h[144];
+extern FtImageRect g_race_panel_layout_s[36];
+extern FtImageRect g_race_panel_layout_n[36];
+extern FtImageRect g_race_panel_layout_h[36];
 /** Descripteur de la cible de rendu par défaut (quatre mots), publié à l'initialisation. */
-/** Rectangle d'une image dans les graphismes du système (pixels). */
-typedef struct FtImageRect {
-    int32_t x;
-    int32_t y;
-    int32_t width;
-    int32_t height;
-} FtImageRect;
-
 extern FtImageRect g_race_default_render_target_descriptor;
 /** Positions de l'interface de course (28 mots) des configurations de rendu 0, 1 et 2. */
 extern int32_t g_race_hud_configuration_s[28];
@@ -178,7 +179,7 @@ extern int32_t g_race_wheel_offsets_z[44];
 extern int32_t g_race_wheel_offsets_x[44];
 /** Positions de l'interface de la configuration de rendu active (g_race_hud_configuration_s,
  *  _n ou _h). */
-extern FtAddress32 g_race_hud_configuration;
+extern const int32_t *g_race_hud_configuration;
 /** Table des sections de piste (enregistrements de 12 octets), construite au chargement. */
 extern FtAddress32 g_race_track_section_table;
 /** Objets des noms de voiture (32 octets par participant). */
@@ -214,7 +215,7 @@ extern FtAddress32 g_race_signs_picture;
 /** Fin de session demandée (1, ou 2 par la présentation) : la boucle de jeu termine la course. */
 extern int32_t g_race_end_request;
 /** Rectangles du tableau de bord actifs (g_race_panel_layout_s, _n ou _h). */
-extern FtAddress32 g_race_panel_layout;
+extern const FtImageRect *g_race_panel_layout;
 /** Table des points de maillage des voitures (enregistrements de 12 octets par état). */
 extern FtAddress32 g_sim_car_mesh_point_table;
 /** Largeur de la bande du tableau des résultats en cours d'apparition (319 au début). */
@@ -247,7 +248,7 @@ extern int32_t g_race_panel_resource_pitch;
 extern int32_t g_race_is_lightning_flash;
 /** Ressources du moteur de rendu de la course : sprites du tableau de bord, icônes et polices
  *  (indices fixés par ft_app_apply_race_renderer_resource_set). */
-extern FtAddress32 g_race_resource_handles[134];
+extern FtSoftwareRendererResourceHandle *g_race_resource_handles[134];
 /** Avance accumulée de la mise à jour des voitures, par demi-pas (0,5). */
 extern double g_race_car_update_accumulator;
 /** Demi-pas en cours de la mise à jour des voitures (0 ou 1, alterné à chaque demi-pas). */

@@ -8,6 +8,7 @@
  */
 
 #include <stdlib.h>
+#include "renderer/sprite_descriptor.h"
 #include "settings/game_settings.h"
 #include "renderer/software_render_parameters.h"
 #include <string.h>
@@ -85,7 +86,7 @@ extern int32_t g_game_skip_display_mode_prepass_once;
 extern FtAddress32 g_game_main_render_state_address;
 
 extern FtAddress32 g_menu_track_sprites;
-extern FtAddress32 g_menu_credits_first_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
 extern int32_t g_menu_is_settings_saved;
 
 
@@ -107,8 +108,8 @@ extern double g_frame_delta_time;
 
 extern int32_t g_menu_is_loaded;
 extern int32_t g_menu_is_track_picture_dirty;
-extern FtAddress32 g_menu_title_sprite;
-extern FtAddress32 g_menu_track_picture_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
 extern int32_t g_menu_is_key_conflict_shown;
 
@@ -660,7 +661,7 @@ finish:
  */
 int ft_gfx_shutdown_game_runtime_resources(void)
 {
-    FtAddress32 *resource;
+    FtSoftwareRendererResourceHandle **resource;
 
     ft_audio_clear_sound_output_buffer_forwarder();
     ft_audio_stop_cd_audio_playback();

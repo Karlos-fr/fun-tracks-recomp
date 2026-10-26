@@ -6,7 +6,7 @@ lisent. L'outil réécrit le type de chaque déclaration (« extern TYPE NOM[...
 « extern » des autres fichiers sont retirées, l'en-tête donné garde la seule, et les fichiers qui en
 perdent une incluent cet en-tête.
 
-Usage : python tools/retype_global.py NOM "TYPE" [--header chemin/de/l_en-tete.h] [--dry-run]
+Usage : python tools/retype_global.py NOM "TYPE" [--header chemin/de/l_en-tete.h] [--include en-tete/du/type.h] [--dry-run]
   TYPE : le type sans le nom, par exemple "FtMenuObjectRecord *" ou "const char *".
 """
 import argparse
@@ -62,6 +62,7 @@ def main():
     parser.add_argument("type")
     parser.add_argument("--header", type=pathlib.Path)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--include", help="inclusion ajoutée aux fichiers modifiés (en-tête du nouveau type)")
     args = parser.parse_args()
     pattern = declaration_pattern(args.name)
     new_type = args.type.rstrip()
@@ -90,6 +91,8 @@ def main():
         new_text = pattern.sub(replace, text)
         if removed:
             new_text = add_include(new_text, include_name(header))
+        if new_text != text and args.include:
+            new_text = add_include(new_text, args.include)
         if new_text != text:
             print(f"{path.relative_to(ROOT)}")
             if not args.dry_run:

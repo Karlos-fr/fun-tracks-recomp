@@ -135,7 +135,7 @@ int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
     FtLftFontSlot *slot;
     const uint16_t *glyph_widths;
     const uint8_t *glyph_pixels;
-    FtLftGlyphResourceDescriptor descriptor;
+    FtSpriteDescriptor descriptor;
 
     (void)option;
     if (FT_LFT_FONT_SUBSYSTEM_INITIALIZED == 0) {
@@ -194,15 +194,13 @@ int32_t ft_render_register_lft_font_data(FtAddress32 font_data, int32_t option)
             descriptor.height =
                 (int16_t)*(const uint16_t *)((uintptr_t)font_data + FT_LFT_FILE_HEIGHT_OFFSET);
             descriptor.reserved_0c = 0;
-            descriptor.pixels = (FtAddress32)(uintptr_t)(
-                glyph_pixels + ((const int32_t *)((uintptr_t)font_data + FT_LFT_FILE_GLYPH_OFFSETS_OFFSET))[glyph_index]);
+            descriptor.pixels =
+                glyph_pixels + ((const int32_t *)((uintptr_t)font_data + FT_LFT_FILE_GLYPH_OFFSETS_OFFSET))[glyph_index];
             descriptor.pitch = (int16_t)glyph_widths[glyph_index];
-            descriptor.handle_word_a = 0;
-            descriptor.handle_word_b = 0;
+            descriptor.origin_x = 0;
+            descriptor.origin_y = 0;
             FT_LFT_SLOT_AT_OFFSET->glyph_resources[glyph_index] =
-                (FtAddress32)ft_render_manage_software_resource_handle(
-                    (uint32_t)(uintptr_t)&descriptor,
-                    0);
+                ft_render_manage_software_resource_handle(&descriptor, 0);
         }
         ++glyph_index;
     } while (glyph_index < FT_LFT_FONT_GLYPH_COUNT);

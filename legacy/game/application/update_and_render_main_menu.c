@@ -60,8 +60,8 @@ extern FtAddress32 g_software_render_shared_workspace;
 extern int32_t g_menu_local_ready_state;
 extern double g_menu_credits_time;
 extern int32_t g_menu_frontend_result;
-extern FtAddress32 g_menu_credits_second_sprite;
-extern FtAddress32 g_menu_car_picture_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
 extern double g_menu_voice_timer;
 /* Storage owners referenced by address (no original number left in code).
@@ -120,14 +120,14 @@ extern int32_t g_net_active_direct_play_player_count;
 extern int32_t g_menu_is_page_changed;
 extern int32_t g_menu_is_loaded;
 extern int32_t g_menu_is_track_picture_dirty;
-extern FtAddress32 g_menu_title_sprite;
-extern FtAddress32 g_menu_track_picture_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
 extern int32_t g_menu_is_key_conflict_shown;
 extern FtSpriteDescriptor g_menu_resource_descriptor;
 
 extern FtAddress32 g_menu_track_sprites;
-extern FtAddress32 g_menu_credits_first_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
 extern int32_t g_menu_is_settings_saved;
 
 extern double g_menu_preview_phase;
@@ -139,7 +139,7 @@ extern int32_t g_menu_applied_cd_volume;
 extern int32_t g_menu_frame_tick;
 extern int32_t g_menu_car_spin_time;
 extern FtAddress32 g_menu_intro_videos[6];
-extern FtAddress32 g_menu_car_select_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
 extern FtAddress32 g_menu_car_mesh_file;
 extern FtAddress32 g_menu_script_file;
 extern int32_t g_menu_car_carousel_direction;
@@ -163,11 +163,11 @@ extern FtAddress32 g_render_active_color_lookup_table;
 extern int32_t g_app_system_font_handles[8];
 extern uint8_t g_menu_default_key_commands[256];
 extern uint8_t g_menu_key_commands[256];
-extern uint32_t g_app_shutdown_renderer_handles[4];
+extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 
 extern int32_t g_menu_renderer_offsets[8];
 extern uint8_t g_menu_credits_phases[128];
-extern FtAddress32 g_menu_car_icons[12];
+extern FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
 
 /* Copie un rectangle de l'image de fond des menus dans l'image affichée, par la table d'ombrage du
  * décor (les pixels nuls de l'image de fond ne sont pas copiés). */
@@ -660,7 +660,7 @@ void ft_app_update_and_render_main_menu(void)
 
 /* Origine : 0x0040B670 DrawSoftwareResourceAtPixelPosition. */
 int32_t ft_app_draw_software_resource_at_pixel_position(
-    uint32_t resource,
+    const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y)
 {
@@ -675,7 +675,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position(
 
 /* Origine : 0x0040B6A0 DrawSoftwareResourceAtPixelPositionWithTransform. */
 int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
-    uint32_t resource,
+    const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y,
     float scale,

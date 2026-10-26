@@ -1076,7 +1076,8 @@ static int32_t page_pixel_y(int16_t y)
 
 /* Origine : 0x004118A0 SubmitRenderPlacementRecord. */
 /* Dessine un libellé : son image (déjà préparée dans resource), puis son texte. */
-void ft_app_submit_render_placement_record(const FtMenuTextElement *element, FtAddress32 resource)
+void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
+                                           const FtSoftwareRendererResourceHandle *resource)
 {
     FtAddress32 saved_lookup_table;
 
@@ -1102,7 +1103,7 @@ void ft_app_submit_render_placement_record(const FtMenuTextElement *element, FtA
 
 /* Origine : 0x00411A50 DrawSoftwareResourceAtPixelPositionByOffset411A50. */
 int32_t ft_app_draw_page_resource_at_pixel_position(
-    FtAddress32 resource,
+    const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y)
 {
@@ -1117,7 +1118,8 @@ int32_t ft_app_draw_page_resource_at_pixel_position(
 
 /* Prépare l'image d'un libellé dans la ressource *resource. Une taille nulle ou négative (négative
  * seulement si negative_only) prend celle de l'écran. */
-static void build_caption_image(const FtMenuTextElement *element, int negative_only, FtAddress32 *resource)
+static void build_caption_image(const FtMenuTextElement *element, int negative_only,
+                                FtSoftwareRendererResourceHandle **resource)
 {
     g_menu_page_sprite_descriptor.width = element->image_width;
     if (negative_only ? g_menu_page_sprite_descriptor.width < 0 : g_menu_page_sprite_descriptor.width <= 0) {
@@ -1130,7 +1132,7 @@ static void build_caption_image(const FtMenuTextElement *element, int negative_o
     g_menu_page_sprite_descriptor.pitch = element->image_pitch;
     g_menu_page_sprite_descriptor.origin_x = 0;
     g_menu_page_sprite_descriptor.origin_y = 0;
-    g_menu_page_sprite_descriptor.pixels = (FtAddress32)element->image_pixels;
+    g_menu_page_sprite_descriptor.pixels = element->image_pixels;
     *resource = ft_render_manage_software_resource_handle(&g_menu_page_sprite_descriptor, *resource);
 }
 

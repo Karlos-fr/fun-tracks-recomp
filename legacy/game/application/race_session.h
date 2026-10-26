@@ -2,6 +2,7 @@
 #define FUNTRACKS_RACE_SESSION_H
 
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "simulation/track_collision_geometry.h"
 #include "simulation/emit_car_impact_sound_and_particles.h"
 #include "simulation/car_planar_motion.h"
@@ -150,9 +151,9 @@ extern int32_t g_frame_rate_sample_total;
 
 extern int32_t g_frame_rate_sample_count;
 
-extern uint32_t g_app_shutdown_renderer_handles[4];
+extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 
-extern uint32_t g_app_additional_shutdown_renderer_handle;
+extern FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 
 extern int32_t g_app_current_frame_rate;
 

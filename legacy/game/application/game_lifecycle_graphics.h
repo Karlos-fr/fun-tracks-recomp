@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #define FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "simulation/update_active_car_input_and_audio.h"
 #include "simulation/dynamic_world_simulation.h"
 #include "simulation/spawn_active_car_dynamic_effects.h"
@@ -148,9 +149,9 @@ typedef struct FtDebugLogSwitches {
 #endif
 extern FtDebugLogSwitches g_diag_debug_log_switches;
 extern FtAddress32 g_app_system_graphics_data;
-extern uint32_t g_app_shutdown_renderer_handles[4];
+extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 extern int32_t g_keyboard_cheat_toggle_flags[10];
-extern uint32_t g_app_additional_shutdown_renderer_handle;
+extern FtSoftwareRendererResourceHandle *g_app_additional_shutdown_renderer_handle;
 extern FtAddress32 g_app_system_color_data;
 extern unsigned char g_app_lookup_alignment_anchor[131072];
 extern int32_t g_app_system_font_handles[8];

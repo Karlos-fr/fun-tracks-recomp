@@ -129,17 +129,17 @@ int32_t ft_render_process_software_list(FtAddress32 list)
 }
 
 /* Origine : 0x00456E50 SoftwareRendererDispatch1C. */
-int32_t ft_render_draw_software_resource(FtAddress32 resource, const int32_t *position,
+int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
                                          const FtSoftwareRendererTransform *transform)
 {
-    return ft_render_submit_software_renderer_resource(resource, (FtAddress32)position, transform);
+    return ft_render_submit_software_renderer_resource((FtAddress32)resource, (FtAddress32)position, transform);
 }
 
 /* Origine : 0x00456E70 SoftwareRendererDispatch20. */
-FtAddress32 ft_render_manage_software_resource_handle(const void *descriptor, FtAddress32 handle)
+FtSoftwareRendererResourceHandle *ft_render_manage_software_resource_handle(const FtSpriteDescriptor *descriptor,
+                                                                            FtSoftwareRendererResourceHandle *handle)
 {
-    return (FtAddress32)ft_render_manage_software_renderer_resource_handle(
-        (const uint32_t *)descriptor, (FtSoftwareRendererResourceHandle *)handle);
+    return ft_render_manage_software_renderer_resource_handle(descriptor, handle);
 }
 
 /* Origine : 0x00456EF0 SoftwareRendererDispatch38. */

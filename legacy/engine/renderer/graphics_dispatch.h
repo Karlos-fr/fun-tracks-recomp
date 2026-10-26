@@ -8,6 +8,7 @@
  */
 #include "platform/graphics.h"
 #include "renderer/software_renderer.h"
+#include "renderer/sprite_descriptor.h"
 #include "platform/graphics_backend.h"
 
 /* Vide un enregistrement de surface et le range dans la réserve pool. */
@@ -71,10 +72,11 @@ int32_t ft_render_set_software_viewport(int32_t left, int32_t top, int32_t right
 int32_t ft_render_process_software_list(FtAddress32 list);
 /** Trace une image du rendu logiciel à une position (x, y en 256e de pixel), avec une
  *  transformation facultative (case 0x1C). */
-int32_t ft_render_draw_software_resource(FtAddress32 resource, const int32_t *position,
+int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
                                          const struct FtSoftwareRendererTransform *transform);
 /** Crée, met à jour ou libère une poignée d'image du rendu logiciel (case 0x20) ; rend la poignée. */
-FtAddress32 ft_render_manage_software_resource_handle(const void *descriptor, FtAddress32 handle);
+FtSoftwareRendererResourceHandle *ft_render_manage_software_resource_handle(const FtSpriteDescriptor *descriptor,
+                                                                            FtSoftwareRendererResourceHandle *handle);
 /** Enregistre, remplace ou retire un descripteur de ressource (case 0x38). */
 int32_t ft_render_manage_software_descriptor(const struct FtRendererResourceDescriptor *descriptor, int32_t index);
 /** Copie complète d'un descripteur de ressource (case 0x34). */

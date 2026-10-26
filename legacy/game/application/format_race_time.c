@@ -53,7 +53,7 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 #define FT_VIEW_RENDER_COMMAND_PAYLOAD \
     ((FtRaceNeedleCommand *)(void *)g_render_command_write_cursor)
 #define FT_VIEW_FONT_HANDLE(index_) \
-    (*((int32_t *)&(*(int32_t *)&g_race_resource_handles[26]) + (index_)))
+    (*((int32_t *)&g_race_resource_handles[26] + (index_)))
 
 
 /* Origine : 0x004408E0 FormatRaceTime. */
@@ -100,7 +100,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     int32_t participant_offset;
     FtRaceCarShakeView *auxiliary;
     FtRaceSpeedTextLayout *text_view_state;
-    FtRaceSpeedGaugeLayout *view_state;
+    const FtRaceSpeedGaugeLayout *view_state;
     FtRaceParticipant *participant;
     FtRaceCarGaugeView *car_state;
     FtRaceCarSpeedView *car_motion;
@@ -164,11 +164,11 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
         participant_y = participant->view_bottom;
     }
 
-    view_state = (*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration);
+    view_state = ((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration);
     point[0] = (view_state->dial_x + participant_x) << 8;
-    point[1] = ((*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration)->dial_y + participant_y) << 8;
+    point[1] = (((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration)->dial_y + participant_y) << 8;
     ft_render_draw_software_resource(
-        *(int32_t *)&g_race_resource_handles[3],
+        g_race_resource_handles[3],
         point,
         0);
 
@@ -187,19 +187,19 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     car_state = (FtRaceCarGaugeView *)(void *)(g_car_state_base + auxiliary_offset);
     angle_value = &car_state->needle_angle_deg;
 
-    view_state = (*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration);
+    view_state = ((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration);
     scaled_angle = (*angle_value + 180.0) *
         0.017453292519943334;
     radius_a = (double)view_state->needle_length;
     /* Keep the centers unrounded for all three coordinate pairs. */
     center_x = (double)(view_state->needle_center_x + participant_x);
     projected_a = (int32_t)(cos(scaled_angle) * radius_a + center_x);
-    center_y = (double)((*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration)->needle_center_y + participant_y);
+    center_y = (double)(((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration)->needle_center_y + participant_y);
     projected_b = (int32_t)(sin(scaled_angle) * radius_a + center_y);
 
     angle_a = (*angle_value + 90.0) *
         0.017453292519943334;
-    radius_b = (double)((*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration))->needle_half_width;
+    radius_b = (double)(((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration))->needle_half_width;
     projected_c = (int32_t)(cos(angle_a) * radius_b + center_x);
     projected_d = (int32_t)(sin(angle_a) * radius_b + center_y);
 
@@ -240,11 +240,11 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     FT_VIEW_RENDER_COMMAND_PAYLOAD->parameter = 0;
     ft_app_process_software_render_command_stream(render_state);
 
-    view_state = (*(FtRaceSpeedGaugeLayout * *)&g_race_hud_configuration);
+    view_state = ((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration);
     point[0] = (view_state->cap_x + participant_x) << 8;
     point[1] = (view_state->cap_y + participant_y) << 8;
     ft_render_draw_software_resource(
-        *(int32_t *)&g_race_resource_handles[4],
+        g_race_resource_handles[4],
         point,
         0);
 

@@ -4,6 +4,7 @@
 #define FUNTRACKS_RACE_PRESENTATION_H
 
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 #include "simulation/update_car_track_interaction.h"
 #include "renderer/indexed_rect_composite.h"
 #include "renderer/world_scene.h"
@@ -168,7 +169,7 @@ extern FtSimTrackCamera g_car_sound_track_references[21];
 extern int32_t g_race_render_configuration_group;
 extern double g_ghost_frame_time;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
-extern uint32_t g_app_shutdown_renderer_handles[4];
+extern FtSoftwareRendererResourceHandle *g_app_shutdown_renderer_handles[4];
 extern double g_dynamic_world_object_distance_gate_value;
 extern FtAddress32 g_world_object_component_table;
 extern double g_race_start_countdown_time;

@@ -44,7 +44,7 @@ int32_t ft_render_initialize_software_renderer_resource_handle_pool(void)
 
 /* Origine : 0x0045C960 ManageSoftwareRendererResourceHandle. */
 FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
-    const uint32_t *descriptor,
+    const FtSpriteDescriptor *descriptor,
     FtSoftwareRendererResourceHandle *handle)
 {
     if (handle == 0) {
@@ -77,16 +77,16 @@ FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_ha
     }
 
     FT_RESOURCE_DESCRIPTOR_SCRATCH[0] = 0;
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[1] = descriptor[1];
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[2] = descriptor[2];
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[3] = descriptor[3];
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[4] = descriptor[4];
-    FT_RESOURCE_DESCRIPTOR_SCRATCH[5] = descriptor[5];
+    FT_RESOURCE_DESCRIPTOR_SCRATCH[1] = (uint32_t)descriptor->width;
+    FT_RESOURCE_DESCRIPTOR_SCRATCH[2] = (uint32_t)descriptor->height;
+    FT_RESOURCE_DESCRIPTOR_SCRATCH[3] = descriptor->reserved_0c;
+    FT_RESOURCE_DESCRIPTOR_SCRATCH[4] = FT_RASTER_WORD(descriptor->pixels);
+    FT_RESOURCE_DESCRIPTOR_SCRATCH[5] = (uint32_t)descriptor->pitch;
     handle->resource_id = (uint32_t)ft_render_manage_renderer_resource_descriptor(
         FT_RESOURCE_DESCRIPTOR_SCRATCH,
         (int32_t)handle->resource_id);
-    handle->descriptor_word_6 = descriptor[6];
-    handle->descriptor_word_7 = descriptor[7];
+    handle->origin_x = descriptor->origin_x;
+    handle->origin_y = descriptor->origin_y;
     return handle;
 }
 

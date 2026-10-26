@@ -9,6 +9,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5.
  */
 #include "application/render_main_menu_screen.h"
+#include "renderer/sprite_descriptor.h"
 #include "application/menu_object_records.h"
 #include "application/script_player_runtime.h"
 #include "renderer/world_scene.h"
@@ -32,8 +33,8 @@
 
 void *memset(void *, int, unsigned int);
 
-extern FtAddress32 g_menu_credits_second_sprite;
-extern FtAddress32 g_menu_car_picture_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
 extern FtAddress32 g_menu_car_pictures;
 extern double g_menu_voice_timer;
 
@@ -100,8 +101,8 @@ extern int32_t g_menu_frontend_result;
 
 extern int32_t g_menu_is_loaded;
 extern int32_t g_menu_is_track_picture_dirty;
-extern FtAddress32 g_menu_title_sprite;
-extern FtAddress32 g_menu_track_picture_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
+extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
 extern FtAddress32 g_menu_car_select_pictures;
 extern int32_t g_menu_is_key_conflict_shown;
 

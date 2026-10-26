@@ -129,6 +129,7 @@ set(FT_LEGACY_GAME_SOURCES
     legacy/game/application/record_active_car_ghost_frame.c
     legacy/game/renderer/race_render_runtime.c
     legacy/game/renderer/indexed_rect_composite.c
+    legacy/game/renderer/race_panel_sprites.c
     legacy/game/renderer/palette_blend_present.c
     legacy/game/application/fatal_error.c
     legacy/game/simulation/race_participant_vehicles.c

@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_MENU_OBJECT_RECORDS_H
 #define FUNTRACKS_MENU_OBJECT_RECORDS_H
 #include "base_types.h"
+#include "renderer/sprite_descriptor.h"
 
 /* Main menu objects (six language banks, built by 0x00404A40).
  *
@@ -102,8 +103,8 @@ typedef struct FtMenuTransition {
 /* Images préparées des libellés d'une entrée (ressources du moteur de rendu) : libellé de l'entrée,
  * puis valeur choisie ou libellé de saisie. */
 typedef struct FtRendererResourcePair {
-    FtAddress32 first;
-    FtAddress32 second;
+    FtSoftwareRendererResourceHandle *first;
+    FtSoftwareRendererResourceHandle *second;
 } FtRendererResourcePair;
 
 /* État du moteur des pages (application/script_player_runtime.cpp). */
