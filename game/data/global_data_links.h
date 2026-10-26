@@ -322,22 +322,14 @@ extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
 extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
 /** Temps des crédits ; à partir de 1080, une phase de crédits dure 168. */
 extern double g_menu_credits_time;
-/** Groupes de libellés de pistes déjà construits pour la banque allemande (un bit par groupe). */
-extern unsigned char g_menu_de_track_label_loaded_groups;
 /** Hauteur de l'écran pour le lecteur de pages. */
 extern uint32_t g_menu_display_height;
 /** Largeur de l'écran pour le lecteur de pages. */
 extern uint32_t g_menu_display_width;
-/** Groupes de libellés de pistes déjà construits pour la banque anglaise (un bit par groupe). */
-extern unsigned char g_menu_en_track_label_loaded_groups;
-/** Groupes de libellés de pistes déjà construits pour la banque espagnole (un bit par groupe). */
-extern unsigned char g_menu_es_track_label_loaded_groups;
 /** Image flaggor.pic (drapeaux), 38 796 octets. Origine : 0x004BE8A8. */
 extern uint8_t *g_menu_flags_picture;
 /** Polices du système données au lecteur de pages. */
 extern int32_t *g_menu_font_table;
-/** Groupes de libellés de pistes déjà construits pour la banque française (un bit par groupe). */
-extern unsigned char g_menu_fr_track_label_loaded_groups;
 /** Images de la séquence des menus affichées depuis l'initialisation. Origine : 0x004BE72C. */
 extern int32_t g_menu_frame_count;
 /** Pas d'horloge traité dans la boucle de mise à jour du frontend (0 jusqu'au temps écoulé de l'image). */
@@ -373,8 +365,6 @@ extern int32_t g_menu_is_page_changed;
 extern int32_t g_menu_is_settings_saved;
 /** Non nul : la vignette de piste est à refaire à la prochaine image des pages de piste. */
 extern int32_t g_menu_is_track_picture_dirty;
-/** Groupes de libellés de pistes déjà construits pour la banque italienne (un bit par groupe). */
-extern unsigned char g_menu_it_track_label_loaded_groups;
 /** Langue des textes de menu (0 anglais à 5 français), indice des banques de textes. */
 extern int32_t g_menu_language_index;
 /** Dernière voix sonore résolue par le menu (structure de voix du mixeur). */
@@ -410,8 +400,6 @@ extern int32_t g_menu_resource_page_command_seen;
 extern double g_menu_ripple_in_time;
 /** Table des écrans de la langue courante (128 pages, l'indice est le numéro d'écran). */
 extern FtMenuObjectRecord **g_menu_screens;
-/** Table des écrans de chaque langue (0 anglais à 5 français). */
-extern FtMenuObjectRecord **g_menu_screens_by_language[6];
 /** Contenu de baltazar/data/test.pfm : script d'animation du frontend (blocs LI) donné au lecteur de script. */
 extern uint8_t *g_menu_script_file;
 /** src/game/application/menu_canada_resources.cpp */
@@ -436,8 +424,6 @@ extern int32_t g_menu_sound_queue_flag_address;
 /** Fondu de départ de la course depuis les menus : 0 au repos, part de 0,01 ; à 28,8 les
  *  réglages sont écrits et le frontend rend 2 (lancer la course). */
 extern double g_menu_start_race_fade_time;
-/** Groupes de libellés de pistes déjà construits pour la banque suédoise (un bit par groupe). */
-extern unsigned char g_menu_sv_track_label_loaded_groups;
 /** Texte saisi dans le menu (nom du joueur…), terminé par 0 ; sa longueur est g_menu_text_input_length. */
 extern char g_menu_text_input[260];
 /** Image du titre tirée des graphismes système, affichée en (54, 2). */

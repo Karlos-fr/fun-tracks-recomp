@@ -806,6 +806,798 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "ÅTERSTÄLL SPÖKBIL?",
         "REINIT. VOITURE FANTOME?"
     },
+    [FT_TEXT_MENU_YES] = {
+        "YES",
+        "JA",
+        "SI",
+        "SI",
+        "JA",
+        "OUI"
+    },
+    [FT_TEXT_MENU_NO] = {
+        "NO",
+        "NEIN",
+        "NO",
+        "NO",
+        "NEJ",
+        "NON"
+    },
+    [FT_TEXT_MENU_TURN_LEFT] = {
+        "TURN LEFT",
+        "LINKS",
+        "GIRA A SIN.",
+        "IZQUIERDA",
+        "VÄNSTER",
+        "GAUCHE"
+    },
+    [FT_TEXT_MENU_TURN_RIGHT] = {
+        "TURN RIGHT",
+        "RECHTS",
+        "GIRA A DESTRA",
+        "DERECHA",
+        "HÖGER",
+        "DROITE"
+    },
+    [FT_TEXT_MENU_ACC] = {
+        "ACC.",
+        "GAS",
+        "ACCELERA",
+        "ACELERAR",
+        "ACCELERERA",
+        "ACCELERER"
+    },
+    [FT_TEXT_MENU_BRAKE] = {
+        "BRAKE",
+        "BREMSE",
+        "FRENA",
+        "FRENO",
+        "BROMSA",
+        "FREINER"
+    },
+    [FT_TEXT_MENU_GEAR_UP] = {
+        "GEAR UP",
+        "GANG RAUF",
+        "AUM. MARCIA",
+        "SUBIR MARCHA",
+        "VÄXLA UPP",
+        "VITESSE SUP."
+    },
+    [FT_TEXT_MENU_GEAR_DOWN] = {
+        "GEAR DOWN",
+        "GANG RUNTER",
+        "SCALA MARCIA",
+        "BAJAR MAR.",
+        "VÄXLA NER",
+        "VITESSE INF."
+    },
+    [FT_TEXT_MENU_BOOST] = {
+        "BOOST",
+        "BOOST",
+        "TURBO",
+        "TURBO",
+        "TURBO",
+        "TURBO"
+    },
+    [FT_TEXT_MENU_REAR_VIEW] = {
+        "REAR VIEW",
+        "HECKANSICHT",
+        "VIS. POST.",
+        "VISTA TRAS.",
+        "BACKSPEGEL",
+        "VUE ARRIERE"
+    },
+    [FT_TEXT_MENU_DIFFICULTY] = {
+        "DIFFICULTY",
+        "STUFE",
+        "DIFFICOLTA",
+        "DIFICULTAD",
+        "NIVÅ",
+        "DIFFICULTE"
+    },
+    [FT_TEXT_MENU_NOVICE] = {
+        "NOVICE",
+        "ANFÄNGER",
+        "PRINCIPIANTE",
+        "NOVATO",
+        "NYBÖRJARE",
+        "DEBUTANT"
+    },
+    [FT_TEXT_MENU_AMATEUR] = {
+        "AMATEUR",
+        "AMATEUR",
+        "DILETTANTE",
+        "AMATEUR",
+        "AMATÖR",
+        "AMATEUR"
+    },
+    [FT_TEXT_MENU_PRO] = {
+        "PRO",
+        "PROFI",
+        "PRO",
+        "PRO",
+        "PROFF.",
+        "PRO"
+    },
+    [FT_TEXT_MENU_MIRROR] = {
+        "MIRROR",
+        "GESPIEGELT",
+        "SPECCHIO",
+        "ESPEJO",
+        "SPEGLAT",
+        "MIRROIR"
+    },
+    [FT_TEXT_MENU_GHOST_CAR] = {
+        "GHOST CAR",
+        "GEIST",
+        "FANTASMA",
+        "FANTASMA",
+        "SPÖKBIL",
+        "FANTOME"
+    },
+    [FT_TEXT_MENU_OFF] = {
+        "OFF",
+        "AUS",
+        "NO",
+        "NO",
+        "AV",
+        "NON"
+    },
+    [FT_TEXT_MENU_ON] = {
+        "ON",
+        "AN",
+        "SI",
+        "SI",
+        "PÅ",
+        "OUI"
+    },
+    [FT_TEXT_MENU_OBSTACLES] = {
+        "OBSTACLES",
+        "HINDERNISSE",
+        "OSTACOLI",
+        "OBSTACULOS",
+        "HINDER",
+        "OBSTACLES"
+    },
+    [FT_TEXT_MENU_RESOLUTION] = {
+        "RESOLUTION",
+        "AUFLÖSUNG",
+        "RISOLUZIONE",
+        "RESOLUCION",
+        "UPPLÖSNING",
+        "RESOLUTION"
+    },
+    [FT_TEXT_MENU_320X200] = {
+        "320X200",
+        "320X200",
+        "320X200",
+        "320X200",
+        "320X200",
+        "320X200"
+    },
+    [FT_TEXT_MENU_640X480] = {
+        "640X480",
+        "640X480",
+        "640X480",
+        "640X480",
+        "640X480",
+        "640X480"
+    },
+    [FT_TEXT_MENU_800X600] = {
+        "800X600",
+        "800X600",
+        "800X600",
+        "800X600",
+        "800X600",
+        "800X600"
+    },
+    [FT_TEXT_MENU_SCREEN_SIZE] = {
+        "SCREEN SIZE",
+        "BILDGRÖSSE",
+        "DIM. VIDEATA",
+        "PANTALLA",
+        "SKÄRMSTORL.",
+        "TAILLE ECRAN"
+    },
+    [FT_TEXT_MENU_TINY] = {
+        "TINY",
+        "WINZIG",
+        "MINI",
+        "DIMINUTA",
+        "PYTTE",
+        "VIGNETTE"
+    },
+    [FT_TEXT_MENU_SMALL] = {
+        "SMALL",
+        "KLEIN",
+        "PICCOLA",
+        "PEQUEÑA",
+        "LITEN",
+        "PETIT"
+    },
+    [FT_TEXT_MENU_MEDIUM] = {
+        "MEDIUM",
+        "MITTEL",
+        "MEDIA",
+        "MEDIO",
+        "MEDIUM",
+        "MOYEN"
+    },
+    [FT_TEXT_MENU_FULL] = {
+        "FULL",
+        "VOLLBILD",
+        "GRANDE",
+        "ENTERA",
+        "HELSKÄRM",
+        "GRAND"
+    },
+    [FT_TEXT_MENU_MIP_MAPPING] = {
+        "MIP MAPPING",
+        "MIP-MAPPING",
+        "MIP MAPPING",
+        "MIP MAPPING",
+        "MIP-MAPPNING",
+        "LISSAGE"
+    },
+    [FT_TEXT_MENU_OFF_2] = {
+        "OFF",
+        "AUS",
+        "NO",
+        "OFF",
+        "AV",
+        "NON"
+    },
+    [FT_TEXT_MENU_ON_2] = {
+        "ON",
+        "AN",
+        "SI",
+        "ON",
+        "PÅ",
+        "OUI"
+    },
+    [FT_TEXT_MENU_PERSP_POLY] = {
+        "PERSP. POLY",
+        "PERSP.KORR.",
+        "PROSP. POLIG.",
+        "PERSP. POLY",
+        "PERSP. POLY",
+        "POLY. PERSP."
+    },
+    [FT_TEXT_MENU_SKID_MARKS] = {
+        "SKID MARKS",
+        "REIFENSPUREN",
+        "SEGNI",
+        "MARCAS",
+        "SLADDSPÅR",
+        "TRACES"
+    },
+    [FT_TEXT_MENU_SMOKE] = {
+        "SMOKE",
+        "RAUCH",
+        "FUMO",
+        "HUMO",
+        "RÖK",
+        "FUMEE"
+    },
+    [FT_TEXT_MENU_CD_MUSIC] = {
+        "CD MUSIC",
+        "CD-MUSIK",
+        "MUSICA CD",
+        "MUSICA CD",
+        "CD-MUSIK",
+        "MUSIQUE CD"
+    },
+    [FT_TEXT_MENU_SFX_VOLUME] = {
+        "SFX VOLUME",
+        "SFX-LAUTST.",
+        "VOLUME SFX",
+        "VOL. EFECTOS",
+        "LJUDEFF.VOL.",
+        "VOL. EFFETS"
+    },
+    [FT_TEXT_MENU_0] = {
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+    },
+    [FT_TEXT_MENU_1] = {
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
+    },
+    [FT_TEXT_MENU_2] = {
+        "2",
+        "2",
+        "2",
+        "2",
+        "2",
+        "2"
+    },
+    [FT_TEXT_MENU_3] = {
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3"
+    },
+    [FT_TEXT_MENU_4] = {
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4"
+    },
+    [FT_TEXT_MENU_5] = {
+        "5",
+        "5",
+        "5",
+        "5",
+        "5",
+        "5"
+    },
+    [FT_TEXT_MENU_6] = {
+        "6",
+        "6",
+        "6",
+        "6",
+        "6",
+        "6"
+    },
+    [FT_TEXT_MENU_7] = {
+        "7",
+        "7",
+        "7",
+        "7",
+        "7",
+        "7"
+    },
+    [FT_TEXT_MENU_8] = {
+        "8",
+        "8",
+        "8",
+        "8",
+        "8",
+        "8"
+    },
+    [FT_TEXT_MENU_9] = {
+        "9",
+        "9",
+        "9",
+        "9",
+        "9",
+        "9"
+    },
+    [FT_TEXT_MENU_10] = {
+        "10",
+        "10",
+        "10",
+        "10",
+        "10",
+        "10"
+    },
+    [FT_TEXT_MENU_CD_TRACK] = {
+        "CD TRACK",
+        "CD TITEL",
+        "BRANO CD",
+        "PISTA CD",
+        "CD-SPÅR",
+        "PISTE CD"
+    },
+    [FT_TEXT_MENU_RANDOM] = {
+        "RANDOM",
+        "ZUFÄLLIG",
+        "A CASO",
+        "ALEATORIA",
+        "SLUMP",
+        "ALEATOIRE"
+    },
+    [FT_TEXT_MENU_DEFAULT] = {
+        "DEFAULT",
+        "STANDARD",
+        "PREDEFINITO",
+        "POR DEF.",
+        "FÖRVALT",
+        "DEFAUT"
+    },
+    [FT_TEXT_MENU_11] = {
+        "11",
+        "11",
+        "11",
+        "11",
+        "11",
+        "11"
+    },
+    [FT_TEXT_MENU_12] = {
+        "12",
+        "12",
+        "12",
+        "12",
+        "12",
+        "12"
+    },
+    [FT_TEXT_MENU_13] = {
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13"
+    },
+    [FT_TEXT_MENU_14] = {
+        "14",
+        "14",
+        "14",
+        "14",
+        "14",
+        "14"
+    },
+    [FT_TEXT_MENU_15] = {
+        "15",
+        "15",
+        "15",
+        "15",
+        "15",
+        "15"
+    },
+    [FT_TEXT_MENU_16] = {
+        "16",
+        "16",
+        "16",
+        "16",
+        "16",
+        "16"
+    },
+    [FT_TEXT_MENU_17] = {
+        "17",
+        "17",
+        "17",
+        "17",
+        "17",
+        "17"
+    },
+    [FT_TEXT_MENU_18] = {
+        "18",
+        "18",
+        "18",
+        "18",
+        "18",
+        "18"
+    },
+    [FT_TEXT_MENU_19] = {
+        "19",
+        "19",
+        "19",
+        "19",
+        "19",
+        "19"
+    },
+    [FT_TEXT_MENU_20] = {
+        "20",
+        "20",
+        "20",
+        "20",
+        "20",
+        "20"
+    },
+    [FT_TEXT_MENU_21] = {
+        "21",
+        "21",
+        "21",
+        "21",
+        "21",
+        "21"
+    },
+    [FT_TEXT_MENU_22] = {
+        "22",
+        "22",
+        "22",
+        "22",
+        "22",
+        "22"
+    },
+    [FT_TEXT_MENU_23] = {
+        "23",
+        "23",
+        "23",
+        "23",
+        "23",
+        "23"
+    },
+    [FT_TEXT_MENU_24] = {
+        "24",
+        "24",
+        "24",
+        "24",
+        "24",
+        "24"
+    },
+    [FT_TEXT_MENU_25] = {
+        "25",
+        "25",
+        "25",
+        "25",
+        "25",
+        "25"
+    },
+    [FT_TEXT_MENU_NAME] = {
+        "NAME",
+        "NAME",
+        "NOME",
+        "NOMBRE",
+        "NAMN",
+        "NOM"
+    },
+    [FT_TEXT_MENU_GEARBOX] = {
+        "GEARBOX",
+        "SCHALTUNG",
+        "CAMBIO",
+        "CAMBIO",
+        "VÄXELLÅDA",
+        "BOITE DE VIT."
+    },
+    [FT_TEXT_MENU_MANUAL] = {
+        "MANUAL",
+        "MANUELL",
+        "MANUALE",
+        "MANUAL",
+        "MANUELL",
+        "MANUEL"
+    },
+    [FT_TEXT_MENU_AUTO] = {
+        "AUTO",
+        "AUTOMATIK",
+        "AUTOMATICO",
+        "AUTO",
+        "AUTOMAT",
+        "AUTO"
+    },
+    [FT_TEXT_MENU_CONTROLS] = {
+        "CONTROLS",
+        "STEUERUNG",
+        "COMANDI",
+        "CONTROLES",
+        "STYRDON",
+        "CONTROLES"
+    },
+    [FT_TEXT_MENU_KEYBOARD] = {
+        "KEYBOARD",
+        "TASTATUR",
+        "TASTIERA",
+        "TECLADO",
+        "TANGENTER",
+        "CLAVIER"
+    },
+    [FT_TEXT_MENU_JOYSTICK] = {
+        "JOYSTICK",
+        "JOYSTICK",
+        "JOYSTICK",
+        "JOYSTICK",
+        "JOYSTICK",
+        "JOYSTICK"
+    },
+    [FT_TEXT_MENU_PEDALS] = {
+        "PEDALS",
+        "LENKRAD",
+        "PEDALI",
+        "PEDALES",
+        "PEDALER",
+        "VOLANT"
+    },
+    [FT_TEXT_MENU_JOYPAD] = {
+        "JOYPAD",
+        "JOYPAD",
+        "PULSANTIERA",
+        "JOYPAD",
+        "JOYPAD",
+        "JOYPAD"
+    },
+    [FT_TEXT_MENU_AUTO_ACC] = {
+        "AUTO ACC",
+        "DAUERGAS",
+        "ACC. AUTO",
+        "AUTO ACC",
+        "AUTO-ACC.",
+        "ACC. AUTO"
+    },
+    [FT_TEXT_MENU_KEYBOARD_CONFIG] = {
+        "KEYBOARD CONFIG",
+        "TASTATURBELEGUNG",
+        "CONFIG. TASTIERA",
+        "CONFIG TECLADO",
+        "TANGENTBORDSINST.",
+        "CONFIG CLAVIER"
+    },
+    [FT_TEXT_MENU_JOYSTICK_CALIB] = {
+        "JOYSTICK CALIB",
+        "STICK-KALIBRIERUNG",
+        "CALIB. JOYSTICK",
+        "CALIB JOYSTICK",
+        "KALIBRERA JOYSTICK",
+        "CALIBRER JOYSTICK"
+    },
+    [FT_TEXT_MENU_PEDALS_CALIB] = {
+        "PEDALS CALIB",
+        "LENKRAD-KALIBRIERUNG",
+        "CALIB. PEDALI",
+        "CALIB PEDALES",
+        "KALIBRERA PEDALER",
+        "CALIBRER VOLANT"
+    },
+    [FT_TEXT_MENU_CHAMPIONSHIP] = {
+        "CHAMPIONSHIP",
+        "MEISTERSCHAFT",
+        "CAMPIONATO",
+        "CAMPEONATO",
+        "MÄSTERSKAP",
+        "CHAMPIONNAT"
+    },
+    [FT_TEXT_MENU_SINGLE_RACE] = {
+        "SINGLE RACE",
+        "EINZELRENNEN",
+        "GARA SINGOLA",
+        "CARRERA UNICA",
+        "SEPARAT LOPP",
+        "COURSE UNIQUE"
+    },
+    [FT_TEXT_MENU_TIME_TRIAL] = {
+        "TIME TRIAL",
+        "ZEITRENNEN",
+        "PROVE CRONOMETRATE",
+        "TIEMPO",
+        "TIDSMATCH",
+        "TEMPS LIMITE"
+    },
+    [FT_TEXT_MENU_PURSUE_MODE] = {
+        "PURSUE MODE",
+        "VERFOLGERMODUS",
+        "MODALITA INSEGUIMENTO",
+        "PERSECUCION",
+        "FÖRFÖLJELSE",
+        "MODE POURSUITE"
+    },
+    [FT_TEXT_MENU_SPLITSCREEN] = {
+        "SPLITSCREEN",
+        "SPLIT-SCREEN",
+        "VIDEATA DIVISA",
+        "PARTIR PANTALLA",
+        "DELAD SKÄRM",
+        "ECRAN DIVISE"
+    },
+    [FT_TEXT_MENU_NETWORK_GAME] = {
+        "NETWORK GAME",
+        "NETZWERKSPIEL",
+        "PARTITA IN RETE",
+        "JUEGO EN RED",
+        "NÄTVERKSSPEL",
+        "JEU EN RESEAU"
+    },
+    [FT_TEXT_MENU_MOOSEJAW_FALLS] = {
+        "MOOSEJAW FALLS",
+        "MOOSEJAW F.",
+        "MOOSEJAW FALLS",
+        "MOOSEJAW F.",
+        "MOOSEJAW FALLS",
+        "MOOSEJAW F."
+    },
+    [FT_TEXT_MENU_TIME] = {
+        "TIME",
+        "ZEIT",
+        "TEMPO",
+        "TIEMPO",
+        "TID",
+        "TEMPS"
+    },
+    [FT_TEXT_MENU_TOTAL] = {
+        "TOTAL",
+        "GESAMT",
+        "TOTALE",
+        "TOTAL",
+        "TOTAL",
+        "TOTAL"
+    },
+    [FT_TEXT_MENU_LAP] = {
+        "LAP",
+        "RUNDE",
+        "GIRO",
+        "VUELTA",
+        "VARV",
+        "TOUR"
+    },
+    [FT_TEXT_MENU_GAME_OPTIONS] = {
+        "GAME OPTIONS",
+        "SPIEL-OPTIONEN",
+        "OPZIONI DI GIOCO",
+        "OPCIONES DE JUEGO",
+        "SPELINST.",
+        "OPTIONS DE JEU"
+    },
+    [FT_TEXT_MENU_GFX_OPTIONS] = {
+        "GFX OPTIONS",
+        "GRAFIK-OPTIONEN",
+        "OPZIONI GFX",
+        "OPCIONES GFX",
+        "GRAFIKINST.",
+        "OPTIONS D'AFFICHAGE"
+    },
+    [FT_TEXT_MENU_SOUND_OPTIONS] = {
+        "SOUND OPTIONS",
+        "SOUND-OPTIONEN",
+        "OPZIONI SONORE",
+        "OPCIONES DE SONIDO",
+        "LJUDINST.",
+        "OPTIONS SONORES"
+    },
+    [FT_TEXT_MENU_PLAYER_1_OPTIONS] = {
+        "PLAYER 1 OPTIONS",
+        "SPIELER 1 OPTIONEN",
+        "OPZIONI GIOCATORE 1",
+        "OPCIONES JUGADOR 1",
+        "SPELARE 1 INST.",
+        "OPTIONS JOUEUR 1"
+    },
+    [FT_TEXT_MENU_PLAYER_2_OPTIONS] = {
+        "PLAYER 2 OPTIONS",
+        "SPIELER 2 OPTIONEN",
+        "OPZIONI GIOCATORE 2",
+        "OPCIONES JUGADOR 2",
+        "SPELARE 2 INST.",
+        "OPTIONS JOUEUR 2"
+    },
+    [FT_TEXT_MENU_RESTORE_SETTINGS] = {
+        "RESTORE SETTINGS",
+        "EINSTELLUNGEN LÖSCHEN",
+        "RIPRISTINA IMPOSTAZIONI",
+        "RECUPERAR VALORES",
+        "ÅTERSTÄLL INST.",
+        "RESTAURER PARAMETRES"
+    },
+    [FT_TEXT_MENU_RESET_GHOST_CAR] = {
+        "RESET GHOST CAR",
+        "GEISTERWAGEN-RESET",
+        "RES. VETTURA FANTASMA",
+        "RESET COCHE FANTASMA",
+        "ÅTERSTÄLL SPÖKBIL",
+        "REINIT. VOITURE FANTOME"
+    },
+    [FT_TEXT_MENU_SINGLE_PLAYER] = {
+        "SINGLE PLAYER",
+        "EINZELSPIELER",
+        "GIOCATORE SINGOLO",
+        "UN JUGADOR",
+        "EN SPELARE",
+        "JEU EN SOLO"
+    },
+    [FT_TEXT_MENU_MULTI_PLAYER] = {
+        "MULTI PLAYER",
+        "MEHRSPIELER",
+        "MULTIGIOCATORE",
+        "MULTIJUGADOR",
+        "FLERA SPELARE",
+        "MULTI JOUEURS"
+    },
+    [FT_TEXT_MENU_OPTIONS] = {
+        "OPTIONS",
+        "OPTIONEN",
+        "OPZIONI",
+        "OPCIONES",
+        "INSTÄLLNINGAR",
+        "OPTIONS"
+    },
+    [FT_TEXT_MENU_BEST_TIMES] = {
+        "BEST TIMES",
+        "REKORDE",
+        "TEMPI MIGLIORI",
+        "MEJORES TIEMPOS",
+        "BÄSTA TIDER",
+        "MEILLEURS TEMPS"
+    },
 };
 
 /** Lettre accentuée (point de code) et son code dans les polices du jeu. */

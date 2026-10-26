@@ -14,70 +14,60 @@
 /** Valeur rendue par ft_app_process_main_menu_input_and_state quand le menu a pris l'entrée (0x441). */
 #define FT_MENU_INPUT_HANDLED 1089
 
-/** Page anglaise « question « Quitter ? » ». */
-extern FtMenuObjectRecord g_menu_en_quit_confirmation;
-/** Page anglaise « question « Rétablir les réglages ? » ». */
-extern FtMenuObjectRecord g_menu_en_restore_settings_confirmation;
-/** Page anglaise « question « Effacer les fantômes ? » ». */
-extern FtMenuObjectRecord g_menu_en_reset_ghost_confirmation;
-/** Page anglaise « réglage de la manette du joueur 1 ». */
-extern FtMenuObjectRecord g_menu_en_player1_joystick_calibration;
-/** Page anglaise « réglage de la manette du joueur 2 ». */
-extern FtMenuObjectRecord g_menu_en_player2_joystick_calibration;
-/** Page anglaise « réglage du pédalier du joueur 1 ». */
-extern FtMenuObjectRecord g_menu_en_player1_pedals_calibration;
-/** Page anglaise « réglage du pédalier du joueur 2 ». */
-extern FtMenuObjectRecord g_menu_en_player2_pedals_calibration;
-/** Page anglaise « touches du joueur 1 ». */
-extern FtMenuObjectRecord g_menu_en_player1_keys;
-/** Page anglaise « touches du joueur 2 ». */
-extern FtMenuObjectRecord g_menu_en_player2_keys;
-/** Page anglaise « options de course ». */
-extern FtMenuObjectRecord g_menu_en_race_options;
-/** Page anglaise « options d'affichage ». */
-extern FtMenuObjectRecord g_menu_en_display_options;
-/** Page anglaise « options du son ». */
-extern FtMenuObjectRecord g_menu_en_sound_options;
-/** Page anglaise « options du joueur 1 ». */
-extern FtMenuObjectRecord g_menu_en_player1_options;
-/** Page anglaise « options du joueur 2 ». */
-extern FtMenuObjectRecord g_menu_en_player2_options;
-/** Page anglaise « partie en réseau ». */
-extern FtMenuObjectRecord g_menu_en_network_session;
-/** Page anglaise « choix du circuit ». */
-extern FtMenuObjectRecord g_menu_en_track;
-/** Page anglaise « voiture du joueur 2 ». */
-extern FtMenuObjectRecord g_menu_en_player2_car;
-/** Page anglaise « voiture du joueur 1 ». */
-extern FtMenuObjectRecord g_menu_en_player1_car;
-/** Page anglaise « mode de jeu ». */
-extern FtMenuObjectRecord g_menu_en_game_mode;
-/** Page anglaise « rôle en réseau (créer ou rejoindre) ». */
-extern FtMenuObjectRecord g_menu_en_network_role;
-/** Page anglaise « plusieurs joueurs ». */
-extern FtMenuObjectRecord g_menu_en_multiplayer;
-/** Page anglaise « meilleurs temps ». */
-extern FtMenuObjectRecord g_menu_en_best_times;
-/** Page anglaise « options ». */
-extern FtMenuObjectRecord g_menu_en_options;
-/** Page anglaise « menu principal ». */
-extern FtMenuObjectRecord g_menu_en_main;
+/** Page « question « Quitter ? » ». */
+extern FtMenuObjectRecord g_menu_quit_confirmation;
+/** Page « question « Rétablir les réglages ? » ». */
+extern FtMenuObjectRecord g_menu_restore_settings_confirmation;
+/** Page « question « Effacer les fantômes ? » ». */
+extern FtMenuObjectRecord g_menu_reset_ghost_confirmation;
+/** Page « réglage de la manette du joueur 1 ». */
+extern FtMenuObjectRecord g_menu_player1_joystick_calibration;
+/** Page « réglage de la manette du joueur 2 ». */
+extern FtMenuObjectRecord g_menu_player2_joystick_calibration;
+/** Page « réglage du pédalier du joueur 1 ». */
+extern FtMenuObjectRecord g_menu_player1_pedals_calibration;
+/** Page « réglage du pédalier du joueur 2 ». */
+extern FtMenuObjectRecord g_menu_player2_pedals_calibration;
+/** Page « touches du joueur 1 ». */
+extern FtMenuObjectRecord g_menu_player1_keys;
+/** Page « touches du joueur 2 ». */
+extern FtMenuObjectRecord g_menu_player2_keys;
+/** Page « options de course ». */
+extern FtMenuObjectRecord g_menu_race_options;
+/** Page « options d'affichage ». */
+extern FtMenuObjectRecord g_menu_display_options;
+/** Page « options du son ». */
+extern FtMenuObjectRecord g_menu_sound_options;
+/** Page « options du joueur 1 ». */
+extern FtMenuObjectRecord g_menu_player1_options;
+/** Page « options du joueur 2 ». */
+extern FtMenuObjectRecord g_menu_player2_options;
+/** Page « partie en réseau ». */
+extern FtMenuObjectRecord g_menu_network_session_page;
+/** Page « choix du circuit ». */
+extern FtMenuObjectRecord g_menu_track;
+/** Page « voiture du joueur 2 ». */
+extern FtMenuObjectRecord g_menu_player2_car;
+/** Page « voiture du joueur 1 ». */
+extern FtMenuObjectRecord g_menu_player1_car;
+/** Page « mode de jeu ». */
+extern FtMenuObjectRecord g_menu_game_mode;
+/** Page « rôle en réseau (créer ou rejoindre) ». */
+extern FtMenuObjectRecord g_menu_network_role;
+/** Page « plusieurs joueurs ». */
+extern FtMenuObjectRecord g_menu_multiplayer;
+/** Page « meilleurs temps ». */
+extern FtMenuObjectRecord g_menu_best_times;
+/** Page « options ». */
+extern FtMenuObjectRecord g_menu_options;
+/** Page « menu principal ». */
+extern FtMenuObjectRecord g_menu_main;
 /** Page du choix de la langue, commune aux six langues (première page affichée). */
 extern FtMenuObjectRecord g_menu_language_page;
-/** Pages du menu en anglais, rangées comme FtMenuPage puis entrées de transition (128). */
-extern FtMenuObjectRecord *g_menu_en_screens[128];
-/** Pages du menu en allemand, rangées comme FtMenuPage puis entrées de transition (128). */
-extern FtMenuObjectRecord *g_menu_de_screens[128];
-/** Pages du menu en italien, rangées comme FtMenuPage puis entrées de transition (128). */
-extern FtMenuObjectRecord *g_menu_it_screens[128];
-/** Pages du menu en espagnol, rangées comme FtMenuPage puis entrées de transition (128). */
-extern FtMenuObjectRecord *g_menu_es_screens[128];
-/** Pages du menu en suédois, rangées comme FtMenuPage puis entrées de transition (128). */
-extern FtMenuObjectRecord *g_menu_sv_screens[128];
-/** Pages du menu en français, rangées comme FtMenuPage puis entrées de transition (128). */
-extern FtMenuObjectRecord *g_menu_fr_screens[128];
-/** Tables d'origine des pages : 25 pages par langue, 6 langues, dans l'ordre de FtMenuPage. */
-extern FtMenuObjectRecord *g_menu_default_language_pages[150];
+/** Pages du menu, rangées comme FtMenuPage puis entrées de transition (128). */
+extern FtMenuObjectRecord *g_menu_screen_table[128];
+/** Pages du menu, dans l'ordre de FtMenuPage. */
+extern FtMenuObjectRecord *g_menu_default_pages[FT_MENU_PAGE_COUNT];
 /** 1 quand la page de menu doit être redessinée. */
 extern int32_t g_menu_needs_redraw;
 /** Voitures proposées dans les pages de choix de voiture (numéros de voiture, dans l'ordre). */
@@ -86,13 +76,11 @@ extern int32_t g_menu_available_car_indices[11];
 extern int32_t g_menu_is_track_picture_refresh_requested;
 /** Nombre de voitures proposées (6, 11 avec le code secret). */
 extern int32_t g_menu_available_car_count;
-/** Pages de chaque langue (0 anglais à 5 français), recopiées au démarrage depuis g_menu_default_language_pages. */
-extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 /** Drapeaux des codes secrets tapés au clavier, inversés à chaque saisie (sept codes). */
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 
-/** Libellés des circuits des six langues, pages du menu et réglages. Le dernier libellé de chaque
- * groupe garde ses champs de fin déjà initialisés. */
+/** Pages du menu et réglages : libellés dans la langue courante, choix de chaque page, puis
+ *  fun_win.btz. */
 FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void);
 /** Traite une entrée dans la page de menu courante : input_code est comparé aux touches des
  *  entrées, command est l'ordre de navigation (-6, -3, 6, 3...). Rend FT_MENU_INPUT_HANDLED quand
@@ -102,7 +90,7 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
  *  (circuits et voitures supplémentaires). */
 void ft_app_process_keyboard_cheat_codes(void);
 
-/** Pages de la langue courante, copiées depuis g_menu_language_pages au changement de langue. */
+/** Pages du menu, dans l'ordre de FtMenuPage. */
 extern FtMenuObjectRecord *g_menu_pages[25]; /** FT_MENU_PAGE_COUNT (menu_pages.h) */
 extern FtMenuTransition g_render_default_transitions[25];
 

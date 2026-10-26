@@ -120,6 +120,105 @@ typedef enum FtTextId {
     FT_TEXT_MENU_47_QUIT, /**< Texte 47 des menus. */
     FT_TEXT_MENU_48_RESTORE_SETTINGS, /**< Texte 48 des menus. */
     FT_TEXT_MENU_49_RESET_GHOST_CAR, /**< Texte 49 des menus. */
+    FT_TEXT_MENU_YES, /**< Libellé des menus « YES ». */
+    FT_TEXT_MENU_NO, /**< Libellé des menus « NO ». */
+    FT_TEXT_MENU_TURN_LEFT, /**< Libellé des menus « TURN LEFT ». */
+    FT_TEXT_MENU_TURN_RIGHT, /**< Libellé des menus « TURN RIGHT ». */
+    FT_TEXT_MENU_ACC, /**< Libellé des menus « ACC. ». */
+    FT_TEXT_MENU_BRAKE, /**< Libellé des menus « BRAKE ». */
+    FT_TEXT_MENU_GEAR_UP, /**< Libellé des menus « GEAR UP ». */
+    FT_TEXT_MENU_GEAR_DOWN, /**< Libellé des menus « GEAR DOWN ». */
+    FT_TEXT_MENU_BOOST, /**< Libellé des menus « BOOST ». */
+    FT_TEXT_MENU_REAR_VIEW, /**< Libellé des menus « REAR VIEW ». */
+    FT_TEXT_MENU_DIFFICULTY, /**< Libellé des menus « DIFFICULTY ». */
+    FT_TEXT_MENU_NOVICE, /**< Libellé des menus « NOVICE ». */
+    FT_TEXT_MENU_AMATEUR, /**< Libellé des menus « AMATEUR ». */
+    FT_TEXT_MENU_PRO, /**< Libellé des menus « PRO ». */
+    FT_TEXT_MENU_MIRROR, /**< Libellé des menus « MIRROR ». */
+    FT_TEXT_MENU_GHOST_CAR, /**< Libellé des menus « GHOST CAR ». */
+    FT_TEXT_MENU_OFF, /**< Libellé des menus « OFF ». */
+    FT_TEXT_MENU_ON, /**< Libellé des menus « ON ». */
+    FT_TEXT_MENU_OBSTACLES, /**< Libellé des menus « OBSTACLES ». */
+    FT_TEXT_MENU_RESOLUTION, /**< Libellé des menus « RESOLUTION ». */
+    FT_TEXT_MENU_320X200, /**< Libellé des menus « 320X200 ». */
+    FT_TEXT_MENU_640X480, /**< Libellé des menus « 640X480 ». */
+    FT_TEXT_MENU_800X600, /**< Libellé des menus « 800X600 ». */
+    FT_TEXT_MENU_SCREEN_SIZE, /**< Libellé des menus « SCREEN SIZE ». */
+    FT_TEXT_MENU_TINY, /**< Libellé des menus « TINY ». */
+    FT_TEXT_MENU_SMALL, /**< Libellé des menus « SMALL ». */
+    FT_TEXT_MENU_MEDIUM, /**< Libellé des menus « MEDIUM ». */
+    FT_TEXT_MENU_FULL, /**< Libellé des menus « FULL ». */
+    FT_TEXT_MENU_MIP_MAPPING, /**< Libellé des menus « MIP MAPPING ». */
+    FT_TEXT_MENU_OFF_2, /**< Libellé des menus « OFF ». */
+    FT_TEXT_MENU_ON_2, /**< Libellé des menus « ON ». */
+    FT_TEXT_MENU_PERSP_POLY, /**< Libellé des menus « PERSP. POLY ». */
+    FT_TEXT_MENU_SKID_MARKS, /**< Libellé des menus « SKID MARKS ». */
+    FT_TEXT_MENU_SMOKE, /**< Libellé des menus « SMOKE ». */
+    FT_TEXT_MENU_CD_MUSIC, /**< Libellé des menus « CD MUSIC ». */
+    FT_TEXT_MENU_SFX_VOLUME, /**< Libellé des menus « SFX VOLUME ». */
+    FT_TEXT_MENU_0, /**< Libellé des menus « 0 ». */
+    FT_TEXT_MENU_1, /**< Libellé des menus « 1 ». */
+    FT_TEXT_MENU_2, /**< Libellé des menus « 2 ». */
+    FT_TEXT_MENU_3, /**< Libellé des menus « 3 ». */
+    FT_TEXT_MENU_4, /**< Libellé des menus « 4 ». */
+    FT_TEXT_MENU_5, /**< Libellé des menus « 5 ». */
+    FT_TEXT_MENU_6, /**< Libellé des menus « 6 ». */
+    FT_TEXT_MENU_7, /**< Libellé des menus « 7 ». */
+    FT_TEXT_MENU_8, /**< Libellé des menus « 8 ». */
+    FT_TEXT_MENU_9, /**< Libellé des menus « 9 ». */
+    FT_TEXT_MENU_10, /**< Libellé des menus « 10 ». */
+    FT_TEXT_MENU_CD_TRACK, /**< Libellé des menus « CD TRACK ». */
+    FT_TEXT_MENU_RANDOM, /**< Libellé des menus « RANDOM ». */
+    FT_TEXT_MENU_DEFAULT, /**< Libellé des menus « DEFAULT ». */
+    FT_TEXT_MENU_11, /**< Libellé des menus « 11 ». */
+    FT_TEXT_MENU_12, /**< Libellé des menus « 12 ». */
+    FT_TEXT_MENU_13, /**< Libellé des menus « 13 ». */
+    FT_TEXT_MENU_14, /**< Libellé des menus « 14 ». */
+    FT_TEXT_MENU_15, /**< Libellé des menus « 15 ». */
+    FT_TEXT_MENU_16, /**< Libellé des menus « 16 ». */
+    FT_TEXT_MENU_17, /**< Libellé des menus « 17 ». */
+    FT_TEXT_MENU_18, /**< Libellé des menus « 18 ». */
+    FT_TEXT_MENU_19, /**< Libellé des menus « 19 ». */
+    FT_TEXT_MENU_20, /**< Libellé des menus « 20 ». */
+    FT_TEXT_MENU_21, /**< Libellé des menus « 21 ». */
+    FT_TEXT_MENU_22, /**< Libellé des menus « 22 ». */
+    FT_TEXT_MENU_23, /**< Libellé des menus « 23 ». */
+    FT_TEXT_MENU_24, /**< Libellé des menus « 24 ». */
+    FT_TEXT_MENU_25, /**< Libellé des menus « 25 ». */
+    FT_TEXT_MENU_NAME, /**< Libellé des menus « NAME ». */
+    FT_TEXT_MENU_GEARBOX, /**< Libellé des menus « GEARBOX ». */
+    FT_TEXT_MENU_MANUAL, /**< Libellé des menus « MANUAL ». */
+    FT_TEXT_MENU_AUTO, /**< Libellé des menus « AUTO ». */
+    FT_TEXT_MENU_CONTROLS, /**< Libellé des menus « CONTROLS ». */
+    FT_TEXT_MENU_KEYBOARD, /**< Libellé des menus « KEYBOARD ». */
+    FT_TEXT_MENU_JOYSTICK, /**< Libellé des menus « JOYSTICK ». */
+    FT_TEXT_MENU_PEDALS, /**< Libellé des menus « PEDALS ». */
+    FT_TEXT_MENU_JOYPAD, /**< Libellé des menus « JOYPAD ». */
+    FT_TEXT_MENU_AUTO_ACC, /**< Libellé des menus « AUTO ACC ». */
+    FT_TEXT_MENU_KEYBOARD_CONFIG, /**< Libellé des menus « KEYBOARD CONFIG ». */
+    FT_TEXT_MENU_JOYSTICK_CALIB, /**< Libellé des menus « JOYSTICK CALIB ». */
+    FT_TEXT_MENU_PEDALS_CALIB, /**< Libellé des menus « PEDALS CALIB ». */
+    FT_TEXT_MENU_CHAMPIONSHIP, /**< Libellé des menus « CHAMPIONSHIP ». */
+    FT_TEXT_MENU_SINGLE_RACE, /**< Libellé des menus « SINGLE RACE ». */
+    FT_TEXT_MENU_TIME_TRIAL, /**< Libellé des menus « TIME TRIAL ». */
+    FT_TEXT_MENU_PURSUE_MODE, /**< Libellé des menus « PURSUE MODE ». */
+    FT_TEXT_MENU_SPLITSCREEN, /**< Libellé des menus « SPLITSCREEN ». */
+    FT_TEXT_MENU_NETWORK_GAME, /**< Libellé des menus « NETWORK GAME ». */
+    FT_TEXT_MENU_MOOSEJAW_FALLS, /**< Libellé des menus « MOOSEJAW FALLS ». */
+    FT_TEXT_MENU_TIME, /**< Libellé des menus « TIME ». */
+    FT_TEXT_MENU_TOTAL, /**< Libellé des menus « TOTAL ». */
+    FT_TEXT_MENU_LAP, /**< Libellé des menus « LAP ». */
+    FT_TEXT_MENU_GAME_OPTIONS, /**< Libellé des menus « GAME OPTIONS ». */
+    FT_TEXT_MENU_GFX_OPTIONS, /**< Libellé des menus « GFX OPTIONS ». */
+    FT_TEXT_MENU_SOUND_OPTIONS, /**< Libellé des menus « SOUND OPTIONS ». */
+    FT_TEXT_MENU_PLAYER_1_OPTIONS, /**< Libellé des menus « PLAYER 1 OPTIONS ». */
+    FT_TEXT_MENU_PLAYER_2_OPTIONS, /**< Libellé des menus « PLAYER 2 OPTIONS ». */
+    FT_TEXT_MENU_RESTORE_SETTINGS, /**< Libellé des menus « RESTORE SETTINGS ». */
+    FT_TEXT_MENU_RESET_GHOST_CAR, /**< Libellé des menus « RESET GHOST CAR ». */
+    FT_TEXT_MENU_SINGLE_PLAYER, /**< Libellé des menus « SINGLE PLAYER ». */
+    FT_TEXT_MENU_MULTI_PLAYER, /**< Libellé des menus « MULTI PLAYER ». */
+    FT_TEXT_MENU_OPTIONS, /**< Libellé des menus « OPTIONS ». */
+    FT_TEXT_MENU_BEST_TIMES, /**< Libellé des menus « BEST TIMES ». */
     FT_TEXT_COUNT
 } FtTextId;
 

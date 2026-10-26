@@ -700,23 +700,9 @@ int32_t g_menu_script_step_index;
 /* Origine : 0x004C5180 g_FtObservedAbsoluteData_004C5180+0x0. */
 double g_menu_script_frame_delta;
 /** Table des écrans de chaque langue (0 anglais à 5 français). */
-/* Origine : 0x004BEB20 g_FtObservedDataBlock_00404A40_004BEB20+0x0. */
-FtMenuObjectRecord **g_menu_screens_by_language[6];
 /** Groupes de libellés de pistes déjà construits pour la banque française (un bit par groupe). */
-/* Origine : 0x004BFB18 g_FtObservedDataBlock_00404A40_004BFB18+0x0. */
-unsigned char g_menu_fr_track_label_loaded_groups;
 /** Groupes de libellés de pistes déjà construits pour la banque anglaise (un bit par groupe). */
-/* Origine : 0x004BFB1C g_FtObservedDataBlock_00404A40_004BFB18+0x4. */
-unsigned char g_menu_en_track_label_loaded_groups;
 /** Groupes de libellés de pistes déjà construits pour la banque allemande (un bit par groupe). */
-/* Origine : 0x004BFB20 g_FtObservedDataBlock_00404A40_004BFB18+0x8. */
-unsigned char g_menu_de_track_label_loaded_groups;
 /** Groupes de libellés de pistes déjà construits pour la banque italienne (un bit par groupe). */
-/* Origine : 0x004BFB24 g_FtObservedDataBlock_00404A40_004BFB18+0xc. */
-unsigned char g_menu_it_track_label_loaded_groups;
 /** Groupes de libellés de pistes déjà construits pour la banque espagnole (un bit par groupe). */
-/* Origine : 0x004BFB28 g_FtObservedDataBlock_00404A40_004BFB18+0x10. */
-unsigned char g_menu_es_track_label_loaded_groups;
 /** Groupes de libellés de pistes déjà construits pour la banque suédoise (un bit par groupe). */
-/* Origine : 0x004BFB2C g_FtObservedDataBlock_00404A40_004BFB18+0x14. */
-unsigned char g_menu_sv_track_label_loaded_groups;

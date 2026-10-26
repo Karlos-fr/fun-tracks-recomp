@@ -217,5 +217,6 @@ set(FT_LEGACY_ENGINE_SOURCES
     # Ajouts de la recomp (sans origine dans l'exécutable de 1997).
     game/text/ft_language.c
     game/text/ft_text.c
+    game/application/menu_captions.c
 )
 
