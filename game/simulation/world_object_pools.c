@@ -161,7 +161,7 @@ void ft_sim_initialize_world_weather_and_cameras(void)
         g_sim_weather_spatial_owners = (FtAnimatedObjectTransform *)ft_platform_allocate_from_memory_arena(
             g_race_memory_arena,
             g_race_player_view_count * 9 * (uint32_t)sizeof(FtAnimatedObjectTransform));
-        (*(int32_t *)&g_game_arena_allocated_byte_count) += g_race_player_view_count * 9 * 32;
+        (*(int32_t *)&g_game_arena_allocated_byte_count) += g_race_player_view_count * 9 * (int32_t)sizeof(FtAnimatedObjectTransform);
         if (g_sim_weather_spatial_owners == 0)
             ft_app_fatal_out_of_memory();
 

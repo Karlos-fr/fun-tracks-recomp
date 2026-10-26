@@ -290,7 +290,7 @@ void ft_app_update_race_cars(double delta)
                 car = FT_CAR_BASE + car_offset;
                 if (((FtSimCar *)(car))->is_recovering_drowned == 0) {
                     ft_app_resolve_car_barrier_contact((FtCarContactBody *)(FT_BODY_BASE + body_offset),
-                                 (const FtCarBarrierSegment *)(car + 0x9b0),
+                                 (const FtCarBarrierSegment *)((FtSimCar *)(car))->nearby_border_edges,
                                  transient_value);
                 }
                 if (FT_D(FT_BODY_BASE, body_offset + 0x1b8) > 5.0) {

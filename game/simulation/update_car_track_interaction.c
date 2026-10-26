@@ -264,7 +264,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     offset_scaled = offset_seed + (offset_scaled + offset_scaled * 8) * 2;
     car_offset = offset_scaled << 2;
     participant_count = g_sim_track_segment_count;
-    direction_index = FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), 0x364 + car_offset);
+    direction_index = FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), offsetof(FtSimCar, track_segment) + car_offset);
 
     if (participant_count <= direction_index) {
         if (g_app_selected_track_index == 0) {
@@ -748,8 +748,8 @@ crossing_found:
         }
         output = (avoidance_value - output) / correction_divisor + output;
     }
-    if (FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + 0x558) != 0 &&
-        (double)FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + 0x558) <
+    if (FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + offsetof(FtSimCar, flattened_frames)) != 0 &&
+        (double)FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + offsetof(FtSimCar, flattened_frames)) <
             (double)FT_TRACK_INTERACTION_MODE * (-9.0) + 32.4) {
         output = -output;
     }

@@ -68,8 +68,8 @@ void ft_sim_create_world_objects(void);
 /** Disposition de la réserve des objets dynamiques (world_object_pools.c). */
 enum FtSimDynamicWorldPoolLayout {
     FT_DYNAMIC_WORLD_OBJECT_COUNT = 200,
-    FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE = 0x20,
-    FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE = 0x1900,
+    FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE = (int)sizeof(FtAnimatedObjectTransform),
+    FT_DYNAMIC_WORLD_OWNER_STORAGE_SIZE = FT_DYNAMIC_WORLD_OBJECT_COUNT * FT_DYNAMIC_WORLD_OWNER_SLOT_SIZE,
     FT_DYNAMIC_WORLD_BOUNDS_STRIDE = 0x320,
     FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE = 0x27100
 };
@@ -82,7 +82,7 @@ static __inline void ensure_dynamic_world_owner_slots(const FtAnimatedObjectTran
 /** Disposition de l'anneau des traces de pneus (world_object_slot_pool.c). */
 enum FtSimSkidMarkPoolLayout {
     FT_SIM_SKID_MARK_COUNT = 700,
-    FT_SIM_SKID_MARK_SPATIAL_SLOT_SIZE = 0x20,
+    FT_SIM_SKID_MARK_SPATIAL_SLOT_SIZE = (int)sizeof(FtAnimatedObjectTransform),
     FT_SIM_SKID_MARK_SPATIAL_SLOTS_SIZE = FT_SIM_SKID_MARK_COUNT * FT_SIM_SKID_MARK_SPATIAL_SLOT_SIZE,
     FT_SIM_SKID_MARK_GEOMETRY_SIZE = 196,
     FT_SIM_SKID_MARK_GEOMETRY_STORAGE_SIZE = FT_SIM_SKID_MARK_COUNT * FT_SIM_SKID_MARK_GEOMETRY_SIZE

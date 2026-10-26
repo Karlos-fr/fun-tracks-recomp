@@ -1401,7 +1401,7 @@ void ft_app_update_race_results_presentation(void)
             int32_t first_rank = ((FtSimCar *)g_car_state_base)->finish_position;
             do {
                 if (first_rank < 4 ||
-                    (*(int32_t *)((unsigned char *)g_car_state_base + 0x4bec) < 4 &&
+                    (*(int32_t *)((unsigned char *)g_car_state_base + (int32_t)sizeof(FtSimCar) + offsetof(FtSimCar, finish_position)) < 4 &&
                      g_race_is_two_players == 1)) {
                     qualifies = 1;
                 }
@@ -1492,7 +1492,7 @@ void ft_app_update_race_results_presentation(void)
             int32_t first_rank = ((FtSimCar *)g_car_state_base)->finish_position;
             do {
                 if (first_rank < 4 ||
-                    (*(int32_t *)((unsigned char *)g_car_state_base + 0x4bec) < 4 &&
+                    (*(int32_t *)((unsigned char *)g_car_state_base + (int32_t)sizeof(FtSimCar) + offsetof(FtSimCar, finish_position)) < 4 &&
                      g_race_is_two_players == 1)) {
                     qualifies = 1;
                 }
@@ -1500,14 +1500,14 @@ void ft_app_update_race_results_presentation(void)
         }
 
         if (qualifies == 1) {
-            *(int32_t *)((unsigned char *)g_car_state_base + 0x5d4) = 0;
-            *(int32_t *)((unsigned char *)g_car_state_base + 0x4e20) = 0;
+            *(int32_t *)((unsigned char *)g_car_state_base + offsetof(FtSimCar, finish_banner_frames)) = 0;
+            *(int32_t *)((unsigned char *)g_car_state_base + (int32_t)sizeof(FtSimCar) + offsetof(FtSimCar, finish_banner_frames)) = 0;
             g_game_mode7_confirm_enabled = 0;
             g_race_observed_car_index = 0;
             g_app_observed_car_index = 0;
-            *(int32_t *)((unsigned char *)g_car_state_base + 0x604) = qualifies;
+            *(int32_t *)((unsigned char *)g_car_state_base + offsetof(FtSimCar, is_qualified)) = qualifies;
             if (g_race_is_two_players == qualifies)
-                *(int32_t *)((unsigned char *)g_car_state_base + 0x4e50) = qualifies;
+                *(int32_t *)((unsigned char *)g_car_state_base + (int32_t)sizeof(FtSimCar) + offsetof(FtSimCar, is_qualified)) = qualifies;
 
             /* Remet à zéro les six premiers seuils des deux niveaux. */
             {
@@ -1945,7 +1945,7 @@ void ft_app_update_race_results_presentation(void)
             local.position_x = ((*(int32_t *)(unsigned char *)&g_frame_width) / 2 - 108) << 8;
             local.position_y = (int32_t)((double)(*(int32_t *)(unsigned char *)&g_frame_height) * 102.4);
             g_race_sprite_transform.scale_00 = (float)(
-                *(int32_t *)((unsigned char *)g_car_state_base + 0x5d4) * 0.04);
+                *(int32_t *)((unsigned char *)g_car_state_base + offsetof(FtSimCar, finish_banner_frames)) * 0.04);
             g_race_sprite_transform.angle_04 = 0.0f;
 
             if (g_race_render_configuration_index_table[24] == 0) {
@@ -1955,7 +1955,7 @@ void ft_app_update_race_results_presentation(void)
 
             if (g_race_result_order[0] == 0 ||
                 (g_race_result_order[0] == 1 && g_race_is_two_players == 1)) {
-                if (*(int32_t *)((unsigned char *)g_car_state_base + 0x5d4) < 25) {
+                if (*(int32_t *)((unsigned char *)g_car_state_base + offsetof(FtSimCar, finish_banner_frames)) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 118],
                         &local.position_x, &g_race_sprite_transform);
@@ -1966,7 +1966,7 @@ void ft_app_update_race_results_presentation(void)
                 }
             } else if (g_race_result_order[1] == 0 ||
                 (g_race_result_order[1] == 1 && g_race_is_two_players == 1)) {
-                if (*(int32_t *)((unsigned char *)g_car_state_base + 0x5d4) < 25) {
+                if (*(int32_t *)((unsigned char *)g_car_state_base + offsetof(FtSimCar, finish_banner_frames)) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 119],
                         &local.position_x, &g_race_sprite_transform);
@@ -1977,7 +1977,7 @@ void ft_app_update_race_results_presentation(void)
                 }
             } else if (g_race_result_order[2] == 0 ||
                 (g_race_result_order[2] == 1 && g_race_is_two_players == 1)) {
-                if (*(int32_t *)((unsigned char *)g_car_state_base + 0x5d4) < 25) {
+                if (*(int32_t *)((unsigned char *)g_car_state_base + offsetof(FtSimCar, finish_banner_frames)) < 25) {
                     ft_render_draw_software_resource(
                         g_race_resource_handles[g_sim_opponent_configuration_index * 3 + 120],
                         &local.position_x, &g_race_sprite_transform);
@@ -2063,7 +2063,7 @@ void ft_app_update_race_results_presentation(void)
             i = 0;
             while (i < 6) {
                 if (12 < ((int32_t *)g_race_hud_slot_timers)[i] &&
-                    *(int32_t *)((unsigned char *)g_car_state_base + 0x5d4) < 20) {
+                    *(int32_t *)((unsigned char *)g_car_state_base + offsetof(FtSimCar, finish_banner_frames)) < 20) {
                     local.car_map[0] =
                         (*(int32_t *)((unsigned char *)g_race_participant_base + 0x34) -
                          *(int32_t *)((unsigned char *)g_race_participant_base + 0x2c)) / 2 +

@@ -672,7 +672,7 @@ void ft_app_save_ghost_car_recording(void)
 
     if (FT_RACE_MODE == 2 && FT_GHOST_BUFFER_FULL == 0) {
         if ((double)FT_GHOST_TIME_SOURCE * 0.01 >
-            (*(double *)(void *)((unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A4))) {
+            (*(double *)(void *)((unsigned char *)FT_PRIMARY_CAR_STATE + offsetof(FtSimCar, race_time_s)))) {
             cursor = FT_GHOST_FRAME_CURSOR;
             if (cursor < FT_GHOST_FRAME_COUNT) {
                 frame_offset = cursor * FT_GHOST_FRAME_SIZE;
@@ -702,7 +702,7 @@ void ft_app_save_ghost_car_recording(void)
             ghost_header.car_index = (int16_t)*(int32_t *)(uintptr_t)FT_PARTICIPANT_BASE_FOR_GHOST;
             ghost_header.track_index = (int16_t)FT_SELECTED_TRACK_FOR_GHOST;
             ghost_header.time_cs =
-                (int16_t)((double)(*(double *)(void *)((unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A4)) *
+                (int16_t)((double)(*(double *)(void *)((unsigned char *)FT_PRIMARY_CAR_STATE + offsetof(FtSimCar, race_time_s))) *
                     100.0);
             snprintf(ghost_header.driver_name, sizeof(ghost_header.driver_name), "%s",
                 (char *)(uintptr_t)(((uint8_t *)FT_PARTICIPANT_BASE_FOR_GHOST) + 0x3C));
@@ -725,7 +725,7 @@ void ft_app_save_ghost_car_recording(void)
             }
             remaining = FT_ACTIVE_CAR_COUNT_FOR_GHOST;
             if (remaining > 0) {
-                participant = (unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A0;
+                participant = (unsigned char *)FT_PRIMARY_CAR_STATE + offsetof(FtSimCar, finish_position);
                 score_cursor = FT_TRACK_SCORE_BASE;
                 cursor = remaining;
                 do {
@@ -738,7 +738,7 @@ void ft_app_save_ghost_car_recording(void)
             }
             active_count = FT_ACTIVE_CAR_COUNT_FOR_GHOST;
             if (active_count > 0) {
-                recording = (unsigned char *)FT_PRIMARY_CAR_STATE + 0x3A0;
+                recording = (unsigned char *)FT_PRIMARY_CAR_STATE + offsetof(FtSimCar, finish_position);
                 score_cursor = FT_RESULT_POSITION_BASE;
                 active_count = FT_ACTIVE_CAR_COUNT_FOR_GHOST;
                 do {

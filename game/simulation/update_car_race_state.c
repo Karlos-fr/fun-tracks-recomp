@@ -62,8 +62,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
     int32_t car_offset_ac;
     int32_t car_offset_b8;
     int32_t second_sample_offset;
-    int32_t *second_result_cursor;
-    int32_t car_offset_work;
+    FtSimTrackContact *second_result_cursor;
     int32_t slot_reset_value;
     double world_x_bc;
     double world_y_9c;
@@ -110,12 +109,10 @@ void ft_sim_update_car_race_state(int32_t car_index)
     int32_t *source_words;
     /* Les curseurs des records restent distincts de ceux du maillage.
      * Leur fusion change les durees de vie et l allocation MSVC 4.2. */
-    int32_t *saved_record_cursor;
-    int32_t remaining_record_words;
-    int32_t *missing_record_cursor;
+    FtSimTrackContact *missing_record_cursor;
     int32_t *destination_words;
-    int32_t *previous_record_cursor;
-    int *contact_record_cursor;
+    const FtSimTrackContact *previous_record_cursor;
+    FtSimTrackContact *contact_record_cursor;
     int32_t loop_flag_34;
     int32_t contact_code;
     int post_loop_changed;
@@ -146,7 +143,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
      * Le tampon de message garde sa portee de fonction : MSVC le place apres
      * les quatre records, comme dans l original (+0x1c4 contre +0xc4). */
     {
-        int32_t result_copy_c4[64];
+        FtSimTrackContact contact_copies[4]; /* contacts des quatre coins */
         double vector_values[4]; /* Four contiguous doubles in original ASM. */
         double adjusted_vector[4];
         /* Bloc 01: prologue logique. Ne zeroer ici que les locaux zeroes par l'ASM. */
@@ -181,7 +178,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
 
         car = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset);
         projection_slot = &vector_values[0];
-        contact_record_cursor = result_copy_c4;
+        contact_record_cursor = contact_copies;
 
     projection_loop_start:
         car = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset);
@@ -531,12 +528,12 @@ void ft_sim_update_car_race_state(int32_t car_index)
                 projection_sum_e = projection_sum_e + *projection_slot;
             }
 
-            /* L'original copie les 64 octets par rep movsd, mot +0x3C compris. */
-            memcpy(contact_record_cursor, spatial_result, 64);
+            /* L'original copie le contact entier par rep movsd. */
+            *contact_record_cursor = *spatial_result;
             projection_value = 20.0 - *projection_slot;
 
             /* Bloc 10: echelle principale des codes contact, gardee en ordre ASM. */
-            contact_code = contact_record_cursor[0];
+            contact_code = contact_record_cursor->surface_code;
             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset_ac)->wheel_surface_codes[0] = contact_code;
             loop_flag_34 = 0;
             if (!(projection_value > FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->position_y)) {
@@ -657,7 +654,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
             ;
         }
 
-        contact_record_cursor += 16;
+        ++contact_record_cursor;
         car_offset_ac = car_offset_ac + (4);
         projection_slot++;
         car_offset_b8 = car_offset_b8 + 8;
@@ -667,8 +664,8 @@ void ft_sim_update_car_race_state(int32_t car_index)
 
         /* Bloc 11 : portes après la boucle, mise à jour de track_segment et track_segment_kind. */
         flag_10 = 0;
-        /* 0x00425127 : compare le mot 14 (segment de piste) des deux premiers contacts copiés. */
-        if (result_copy_c4[14] == result_copy_c4[30]) {
+        /* 0x00425127 : compare le segment de piste des deux premiers contacts copiés. */
+        if (contact_copies[0].track_segment == contact_copies[1].track_segment) {
             flag_10 = 1;
         }
 
@@ -685,7 +682,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
         if (flag_10 == 0) {
             goto use_current_car_state_after_loop;
         }
-        if (result_copy_c4[0] >= 100) {
+        if (contact_copies[0].surface_code >= 100) {
             goto use_current_car_state_after_loop;
         }
         if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_just_recovered != 1) {
@@ -693,17 +690,17 @@ void ft_sim_update_car_race_state(int32_t car_index)
         }
 
     use_current_car_state_after_loop:
-        result_copy_c4[14] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
-        result_copy_c4[15] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment_kind;
+        contact_copies[0].track_segment = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
+        contact_copies[0].object_kind = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment_kind;
 
     apply_saved_car_state_after_loop:
-        if (result_copy_c4[14] != 10000) {
-            if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment != result_copy_c4[14]) {
+        if (contact_copies[0].track_segment != 10000) {
+            if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment != contact_copies[0].track_segment) {
                 post_loop_changed = 1;
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->previous_track_segment = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment;
             }
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment = result_copy_c4[14];
-            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment_kind = result_copy_c4[15];
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment = contact_copies[0].track_segment;
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->track_segment_kind = contact_copies[0].object_kind;
         }
 
         if (post_loop_changed == 1) {
@@ -738,12 +735,12 @@ void ft_sim_update_car_race_state(int32_t car_index)
             }
         }
 
-        if (result_copy_c4[0] < 0 && result_copy_c4[16] < 0 &&
-                result_copy_c4[32] < 0 && result_copy_c4[48] < 0) {
+        if (contact_copies[0].surface_code < 0 && contact_copies[1].surface_code < 0 &&
+                contact_copies[2].surface_code < 0 && contact_copies[3].surface_code < 0) {
             contact_flag_1c = 1;
         }
-        if (result_copy_c4[0] > 40 && result_copy_c4[16] > 40 &&
-                result_copy_c4[32] > 40 && result_copy_c4[48] > 40 &&
+        if (contact_copies[0].surface_code > 40 && contact_copies[1].surface_code > 40 &&
+                contact_copies[2].surface_code > 40 && contact_copies[3].surface_code > 40 &&
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_airborne == 0) {
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->stuck_frames++;
                 if (FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->stuck_frames > 5) {
@@ -756,16 +753,16 @@ void ft_sim_update_car_race_state(int32_t car_index)
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->uses_close_probes = 0;
 
         /* Bloc 12: porte vers la deuxieme phase. */
-        if (result_copy_c4[0] > 19) {
+        if (contact_copies[0].surface_code > 19) {
             goto enter_second_motion_phase;
         }
-        if (result_copy_c4[16] > 19) {
+        if (contact_copies[1].surface_code > 19) {
             goto enter_second_motion_phase;
         }
-        if (result_copy_c4[32] > 19) {
+        if (contact_copies[2].surface_code > 19) {
             goto enter_second_motion_phase;
         }
-        if (result_copy_c4[48] <= 19) {
+        if (contact_copies[3].surface_code <= 19) {
             goto after_second_motion_phase;
         }
 
@@ -785,7 +782,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
 
         /* Bloc 13: deuxieme boucle de projection et appel spatial. */
         second_sample_offset = car_offset;
-        second_result_cursor = result_copy_c4;
+        second_result_cursor = contact_copies;
         projection_slot = &vector_values[0];
 
     second_projection_loop_start:
@@ -859,9 +856,9 @@ void ft_sim_update_car_race_state(int32_t car_index)
             projection_sum_e = projection_sum_e + *projection_slot;
         }
 
-        memcpy(second_result_cursor, selected_result, 64);
+        *second_result_cursor = *selected_result;
 
-        contact_code = second_result_cursor[0];
+        contact_code = second_result_cursor->surface_code;
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset_a4)->wheel_surface_codes[0] = contact_code;
 
         if (contact_code >= 10) {
@@ -880,7 +877,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
 
         projection_sum_b = projection_sum_b - *projection_slot;
         car_offset_a4 = car_offset_a4 + 4;
-        second_result_cursor = second_result_cursor + 16;
+        ++second_result_cursor;
         projection_slot++;
         second_sample_offset = second_sample_offset + 8;
         if (projection_slot < vector_values + 4) {
@@ -891,26 +888,25 @@ void ft_sim_update_car_race_state(int32_t car_index)
         ;
 
         /* Bloc 14: recopie des records voiture manquants. */
-        if (result_copy_c4[0] < 0) {
-            if (result_copy_c4[16] < 0) {
-                if (result_copy_c4[32] < 0) {
-                    if (result_copy_c4[48] < 0) {
+        if (contact_copies[0].surface_code < 0) {
+            if (contact_copies[1].surface_code < 0) {
+                if (contact_copies[2].surface_code < 0) {
+                    if (contact_copies[3].surface_code < 0) {
                         contact_flag_1c = 1;
                     }
                 }
             }
         }
 
-        missing_record_cursor = result_copy_c4;
-        /* Les quatre contacts se parcourent comme 64 mots consécutifs. */
-        previous_record_cursor = (int32_t *)FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_contacts;
+        missing_record_cursor = contact_copies;
+        previous_record_cursor = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_contacts;
     bloc14_record_copy_loop:
-        if (missing_record_cursor[0] < 0) {
-            memcpy(missing_record_cursor, previous_record_cursor, 64);
+        if (missing_record_cursor->surface_code < 0) {
+            *missing_record_cursor = *previous_record_cursor;
         }
-        previous_record_cursor = previous_record_cursor + 16;
-        missing_record_cursor = missing_record_cursor + 16;
-        if (missing_record_cursor < result_copy_c4 + 64) {
+        ++previous_record_cursor;
+        ++missing_record_cursor;
+        if (missing_record_cursor < contact_copies + 4) {
             goto bloc14_record_copy_loop;
         }
 
@@ -925,7 +921,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
         signed_abs_value = (int32_t)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height - vector_values[0]);
         signed_abs_value = abs(signed_abs_value);
         if ((double)signed_abs_value > vector_threshold_10 ||
-                result_copy_c4[0] >= 80) {
+                contact_copies[0].surface_code >= 80) {
             adjusted_vector[0] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
             accepted_vector_count++;
         }
@@ -933,7 +929,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
         signed_abs_value = (int32_t)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height - vector_values[1]);
         signed_abs_value = abs(signed_abs_value);
         if ((double)signed_abs_value > vector_threshold_10 ||
-                result_copy_c4[16] >= 80) {
+                contact_copies[1].surface_code >= 80) {
             adjusted_vector[1] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
             accepted_vector_count++;
         }
@@ -941,7 +937,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
         signed_abs_value = (int32_t)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height - vector_values[2]);
         signed_abs_value = abs(signed_abs_value);
         if ((double)signed_abs_value > vector_threshold_10 ||
-                result_copy_c4[32] >= 80) {
+                contact_copies[2].surface_code >= 80) {
             adjusted_vector[2] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
             accepted_vector_count++;
         }
@@ -949,7 +945,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
         signed_abs_value = (int32_t)(-FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height - vector_values[3]);
         signed_abs_value = abs(signed_abs_value);
         if ((double)signed_abs_value > vector_threshold_10 ||
-                result_copy_c4[48] >= 80) {
+                contact_copies[3].surface_code >= 80) {
             adjusted_vector[3] = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->velocity_y - FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->ground_height;
             accepted_vector_count++;
         }
@@ -1045,31 +1041,17 @@ void ft_sim_update_car_race_state(int32_t car_index)
             }
         }
 
-        /* Bloc 16: increment before the +0x16c store starts at car +0x170. */
-        /* Offset absolu dans la table : pas d addition du stride dans la boucle. */
-        car_offset_work = car_offset;
-        saved_record_cursor = result_copy_c4;
-        copy_index = 4;
-    bloc16_record_copy_outer:
-        remaining_record_words = 16;
-    bloc16_record_copy_inner:
-        car_offset_work = car_offset_work + 4;
-        ((int32_t *)(void *)((unsigned char *)(void *)((uint8_t *)g_car_state_base) + 0x16C + car_offset_work))[0] =
-            saved_record_cursor[0];
-        saved_record_cursor++;
-        remaining_record_words--;
-        if (remaining_record_words != 0) {
-            goto bloc16_record_copy_inner;
-        }
-        copy_index--;
-        if (copy_index != 0) {
-            goto bloc16_record_copy_outer;
-        }
+        /* Bloc 16 : les quatre contacts deviennent les derniers contacts de la voiture. */
+        copy_index = 0;
+        do {
+            FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->wheel_contacts[copy_index] = contact_copies[copy_index];
+            ++copy_index;
+        } while (copy_index < 4);
 
         if (local_2c > 0) {
             projection_sum_b = projection_sum_b / (double)local_2c;
         } else {
-            projection_sum_b = (double)result_copy_c4[5];
+            projection_sum_b = (double)contact_copies[0].vertices[0][1];
         }
 
     }

@@ -113,8 +113,8 @@ void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
         (float)(int32_t)((FtSimCar *)(CURRENT_CAR))->position_z);
 
 cleanup:
-    if (I32_AT(((unsigned char *)(uintptr_t)g_car_state_base), 0x528) == 1 &&
-        I32_AT(((unsigned char *)(uintptr_t)g_car_state_base), 0x604) == 1) {
+    if (g_car_state_base->has_finished == 1 &&
+        g_car_state_base->is_qualified == 1) {
         int32_t i, reset_offset;
         i = 1;
         if (g_sim_active_car_count > i) {
