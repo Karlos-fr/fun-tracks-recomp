@@ -88,6 +88,17 @@ static int draw_command_in_c(const FtRenderCommandList *list, const FtRenderFlat
         ft_render_draw_textured_triangle(target, xy, &triangle->texture_coordinates->u0, triangle->texture_page);
         return 1;
     }
+    case FT_RENDER_COMMAND_BLENDED_TRIANGLE: {
+        const FtRenderCommandBlendedTriangle *triangle = (const FtRenderCommandBlendedTriangle *)record;
+
+        for (vertex = 0; vertex < 3; ++vertex) {
+            xy[vertex * 2] = triangle->vertices[vertex].x_fixed8;
+            xy[vertex * 2 + 1] = triangle->vertices[vertex].y_fixed8;
+        }
+        ft_render_draw_blended_triangle(target, xy, &triangle->texture_coordinates->u0, triangle->texture_page,
+                                        triangle->blend_table);
+        return 1;
+    }
     case FT_RENDER_COMMAND_TINT_TRIANGLE: {
         const FtRenderCommandTintTriangle *triangle = (const FtRenderCommandTintTriangle *)record;
 
@@ -242,7 +253,7 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
 #if defined(_M_IX86)
         /* Types portés en 8.6, comparés à l'assembleur sur demande. */
         if ((record[0] == FT_RENDER_COMMAND_TINT_PIXEL || record[0] == FT_RENDER_COMMAND_TINT_TRIANGLE ||
-             record[0] == FT_RENDER_COMMAND_TEXTURED_TRIANGLE) &&
+             record[0] == FT_RENDER_COMMAND_TEXTURED_TRIANGLE || record[0] == FT_RENDER_COMMAND_BLENDED_TRIANGLE) &&
             verify_enabled()) {
             if (verify_command(list, &single_list, single, &target, record) != 0) {
                 return -1;

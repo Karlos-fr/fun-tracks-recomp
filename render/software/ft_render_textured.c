@@ -1,9 +1,9 @@
 /**
  * @file ft_render_textured.c
- * @brief Triangle texturé sans perspective en C, à l'identique des noyaux d'origine.
+ * @brief Triangles texturés sans perspective en C, à l'identique des noyaux d'origine.
  *
- * Origine : FUN_WIN.EXE 0x00452930 (commande de type 17), 0x005D7000-0x005D7A7D (gradients et
- * bords) et 0x00455AD8 (lignes). Vérifié contre l'assembleur d'origine dans le jeu 32 bits
+ * Origine : FUN_WIN.EXE 0x00452930 (commande de type 17), 0x00450090 (type 18), 0x005D7000-0x005D7A7D
+ * (gradients et bords), 0x00455AD8 (lignes opaques) et 0x004559F0 (lignes mélangées). Vérifié contre l'assembleur d'origine dans le jeu 32 bits
  * (FT_RASTER_VERIFY, software_rasterizer_command_list.c).
  *
  * Les sommets sont triés de haut en bas (a, b, c). Le bord « texturé » est toujours le bord droit :
@@ -41,6 +41,7 @@ typedef struct TexturedSetup {
     uint32_t span_step;          /**< Pas d'un pixel vers la gauche, mots u et v entrelacés. */
     uint8_t span_step_u_integer; /**< Octet entier du pas de u. */
     const uint8_t *page;         /**< Début de la page de texture (64 Ko). */
+    const uint8_t *blend;        /**< Début de la table de mélange (64 Ko), ou NULL : opaque. */
 } TexturedSetup;
 
 /** Un bord en cours de parcours (variable 0x004BA578 et suivantes) : deux extrémités. */
@@ -505,9 +506,10 @@ static void walk_plain_clipped(const TexturedClip *clip, EdgeInput *edge, PlainR
 }
 
 /**
- * Lignes texturées (0x00455AD8) : de la colonne du bord droit (exclue) vers la gauche jusqu'à celle
- * du bord gauche (comprise). u et v avancent ensemble dans un mot de 32 bits : la retenue de v
- * passe dans la fraction de u, comme dans l'original.
+ * Lignes texturées (0x00455AD8, opaques ; 0x004559F0, mélangées) : de la colonne du bord droit
+ * (exclue) vers la gauche jusqu'à celle du bord gauche (comprise). u et v avancent ensemble dans un
+ * mot de 32 bits : la retenue de v passe dans la fraction de u, comme dans l'original. Mélangé,
+ * l'écran prend blend[texel × 256 + couleur à l'écran].
  */
 static void draw_spans(const TexturedSetup *setup, SpanCursor *cursor, int32_t count, int32_t pitch)
 {
@@ -528,7 +530,10 @@ static void draw_spans(const TexturedSetup *setup, SpanCursor *cursor, int32_t c
             while (width-- > 0) {
                 uint64_t sum = (uint64_t)walker + setup->span_step;
 
-                *--pixel = setup->page[(line << 8) | column];
+                uint8_t texel = setup->page[(line << 8) | column];
+
+                --pixel;
+                *pixel = setup->blend != NULL ? setup->blend[((uint32_t)texel << 8) | *pixel] : texel;
                 walker = (uint32_t)sum;
                 line = (walker >> 8) & 0xFFu;
                 column = (column + setup->span_step_u_integer + (uint32_t)(sum >> 32)) & 0xFFu;
@@ -549,18 +554,9 @@ static void swap_index(int *a, int *b)
     *b = keep;
 }
 
-/**
- * @brief Trace un triangle texturé opaque (commande de type 17).
- * @param target Image et rectangle de découpe.
- * @param xy Sommets en 256e de pixel : x0, y0, x1, y1, x2, y2.
- * @param uv Coordonnées de texture des sommets, en 256e de texel : u0, v0, u1, v1, u2, v2.
- * @param texture_page Page de texture de 256 × 256 octets ; seuls les 16 bits hauts de l'adresse
- * comptent (pages alignées sur 64 Ko).
- * @note Origine : 0x00452930. La texture s'applique linéairement à l'écran ; chaque ligne est
- * tracée de droite à gauche depuis le bord droit, la colonne de celui-ci exclue.
- */
-void ft_render_draw_textured_triangle(const FtRenderFlatTarget *target, const int32_t xy[6], const int32_t uv[6],
-                                      const uint8_t *texture_page)
+/** Triangle texturé, opaque ou mélangé (0x00452930 et 0x00450090, identiques hors des lignes). */
+static void draw_triangle(const FtRenderFlatTarget *target, const int32_t xy[6], const int32_t uv[6],
+                          const uint8_t *texture_page, const uint8_t *blend_table)
 {
     TexturedClip clip;
     TexturedSetup setup;
@@ -627,6 +623,7 @@ void ft_render_draw_textured_triangle(const FtRenderFlatTarget *target, const in
     vertex[10] = uv[c * 2];
     vertex[11] = uv[c * 2 + 1];
     middle_span = prepare_setup(&setup, vertex, texture_page);
+    setup.blend = blend_table != NULL ? blend_table - ((uintptr_t)blend_table & 0xFFFFu) : NULL;
 
     if (middle_span > 0) {
         /* Bord long à droite : a vers b puis b vers c à gauche. */
@@ -713,4 +710,36 @@ void ft_render_draw_textured_triangle(const FtRenderFlatTarget *target, const in
         cursor.textured = s_textured_rows.rows;
         draw_spans(&setup, &cursor, s_textured_rows.count, target->pitch);
     }
+}
+
+/**
+ * @brief Trace un triangle texturé opaque (commande de type 17).
+ * @param target Image et rectangle de découpe.
+ * @param xy Sommets en 256e de pixel : x0, y0, x1, y1, x2, y2.
+ * @param uv Coordonnées de texture des sommets, en 256e de texel : u0, v0, u1, v1, u2, v2.
+ * @param texture_page Page de texture de 256 × 256 octets ; seuls les 16 bits hauts de l'adresse
+ * comptent (pages alignées sur 64 Ko).
+ * @note Origine : 0x00452930. La texture s'applique linéairement à l'écran ; chaque ligne est
+ * tracée de droite à gauche depuis le bord droit, la colonne de celui-ci exclue.
+ */
+void ft_render_draw_textured_triangle(const FtRenderFlatTarget *target, const int32_t xy[6], const int32_t uv[6],
+                                      const uint8_t *texture_page)
+{
+    draw_triangle(target, xy, uv, texture_page, NULL);
+}
+
+/**
+ * @brief Trace un triangle texturé translucide (commande de type 18).
+ * @param target Image et rectangle de découpe.
+ * @param xy Sommets en 256e de pixel : x0, y0, x1, y1, x2, y2.
+ * @param uv Coordonnées de texture des sommets, en 256e de texel : u0, v0, u1, v1, u2, v2.
+ * @param texture_page Page de texture (seuls les 16 bits hauts de l'adresse comptent).
+ * @param blend_table Table de mélange de 64 Ko (seuls les 16 bits hauts de l'adresse comptent) :
+ * l'écran prend blend_table[texel × 256 + couleur à l'écran].
+ * @note Origine : 0x00450090. Mêmes bords et mêmes pixels que le type 17.
+ */
+void ft_render_draw_blended_triangle(const FtRenderFlatTarget *target, const int32_t xy[6], const int32_t uv[6],
+                                     const uint8_t *texture_page, const uint8_t *blend_table)
+{
+    draw_triangle(target, xy, uv, texture_page, blend_table);
 }
