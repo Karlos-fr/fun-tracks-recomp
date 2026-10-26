@@ -106,8 +106,11 @@ void ft_gfx_save_indexed_framebuffer_screenshot(void)
     output[15] = 0;
     output[16] = 8;
     output[17] = 0x20;
-    *(uint16_t *)(output + 12) = (uint16_t)g_frame_width;
-    *(uint16_t *)(output + 14) = (uint16_t)g_frame_height;
+    /* Largeur et hauteur de l'en-tête TGA, petit-boutistes. */
+    output[12] = (uint8_t)g_frame_width;
+    output[13] = (uint8_t)((uint32_t)g_frame_width >> 8);
+    output[14] = (uint8_t)g_frame_height;
+    output[15] = (uint8_t)((uint32_t)g_frame_height >> 8);
 
     palette_output = output + 0x14;
     /* Both cursors advance in the iteration expression, as in the original. */
