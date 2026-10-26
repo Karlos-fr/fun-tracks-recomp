@@ -127,10 +127,10 @@ void ft_app_initialize_race_session_state(void)
 
     /* Form the field addresses before converting them to pointers: MSVC 4.2
      * then reloads the participant base for the second record, as in the ASM. */
-    if (*(int32_t *)(g_race_participant_base + 8) == 1 ||
-        *(int32_t *)(g_race_participant_base + 8) == 3) {
-        if (*(int32_t *)(g_race_participant_base + 84) == 1 ||
-            *(int32_t *)(g_race_participant_base + 84) == 3) {
+    if (*(int32_t *)(((uint8_t *)g_race_participant_base) + 8) == 1 ||
+        *(int32_t *)(((uint8_t *)g_race_participant_base) + 8) == 3) {
+        if (*(int32_t *)(((uint8_t *)g_race_participant_base) + 84) == 1 ||
+            *(int32_t *)(((uint8_t *)g_race_participant_base) + 84) == 3) {
             g_joystick_devices.joysticks[0].is_enabled = 1;
             g_joystick_devices.joysticks[1].is_enabled = 1;
             return;

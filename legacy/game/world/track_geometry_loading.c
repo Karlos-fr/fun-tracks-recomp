@@ -81,7 +81,7 @@ FtAddress32 g_track_road_node_cursor;
 /** Faces du maillage balayé (11 mots chacune : genre, trois sommets...). */
 /* Origine : 0x005C2F34 g_FtObservedAbsoluteData_005C2F34. */
 FtAddress32 g_track_mesh_faces;
-extern FtAddress32 g_car_state_base;
+extern FtSimCar *g_car_state_base;
 extern double g_sim_vehicle_tuning_table[];
 
 /** Coefficients de conduite par modèle dans g_sim_vehicle_tuning_table. */
@@ -637,13 +637,13 @@ void ft_track_dump_segment_node_lists(int32_t environment_count)
 /* Recenter level mesh placements and order the forward/reverse track geometry.
  * Compiler profile: MSVC 4.2 /O2 /G5. Original CU boundary unproven.
  */
-extern FtAddress32 g_sim_level_placements;
+extern FtSimPlacementTable *g_sim_level_placements;
 extern uint8_t *g_level_mesh_data;
 extern FtAddress32 g_race_memory_arena;
 extern int32_t g_sim_track_segment_count;
 
 #define FT_BYTE_PTR(address) ((unsigned char *)(uintptr_t)(address))
-#define FT_PLACEMENT_BASE (*(unsigned char **)&g_sim_level_placements)
+#define FT_PLACEMENT_BASE ((uint8_t *)g_sim_level_placements)
 #define FT_PLACEMENT_COUNT (*(int32_t *)(void *)FT_PLACEMENT_BASE)
 #define FT_PLACEMENT_LONG(offset,field) (*(int32_t *)(void *)(FT_PLACEMENT_BASE+(offset)+(field)))
 /* Native pointer lvalue views preserve the repeated pointer reads observed in

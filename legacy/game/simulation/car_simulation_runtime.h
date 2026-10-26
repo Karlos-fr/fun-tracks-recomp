@@ -28,10 +28,10 @@
 #pragma pack(push, 4)
 #pragma pack(pop)
 
-extern FtAddress32 g_car_state_base;
-extern FtAddress32 g_car_motion_base;
+extern FtSimCar *g_car_state_base;
+extern FtSimCarBody *g_car_motion_base;
 
-extern FtAddress32 g_race_participant_base;
+extern FtSimRaceParticipant *g_race_participant_base;
 
 extern unsigned char g_sim_car_special_bounds[1600];
 extern int32_t g_race_view_width_scale;
@@ -69,7 +69,7 @@ typedef struct FtCarMeshAssetPartial { int32_t vertex_count_00; int32_t polygon_
 typedef struct FtCarMeshBufferPartial { int32_t vertex_count_00; int32_t polygon_count_04; int32_t data_08[(0x1f40-8)/4]; } FtCarMeshBufferPartial;
 #pragma pack(pop)
 extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
-extern FtAddress32 g_sim_level_placements;
+extern FtSimPlacementTable *g_sim_level_placements;
 extern int32_t g_app_selected_track_index;
 extern int32_t g_race_is_two_players;
 extern int32_t g_race_network_mode;
@@ -137,15 +137,15 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(offset_) \
     ((FtSimCar *)(void *) \
-        ((unsigned char *)(void *)g_car_state_base + (offset_)))
+        ((unsigned char *)(void *)((uint8_t *)g_car_state_base) + (offset_)))
 
 #define FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(offset_) \
     ((FtSimRaceParticipant *)(void *) \
-        ((unsigned char *)(void *)g_race_participant_base + (offset_)))
+        ((unsigned char *)(void *)((uint8_t *)g_race_participant_base) + (offset_)))
 
 #define FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(offset_) \
     ((FtSimCarBody *)(void *) \
-        ((unsigned char *)(void *)g_car_motion_base + (offset_)))
+        ((unsigned char *)(void *)((uint8_t *)g_car_motion_base) + (offset_)))
 
 #define FT_CAR_STATE_MOTION_TABLE_DOUBLE(table_, index_) \
     (*(double *)(void *)((unsigned char *)(table_) + ((index_) * 8)))
@@ -202,7 +202,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_CAR_STATE_STRIDE 0x484c
 
-#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR (((unsigned char *)(void *)g_car_state_base) + g_app_active_race_participant_index * FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_CAR_STATE_STRIDE)
+#define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_ACTIVE_CAR (((unsigned char *)(void *)((uint8_t *)g_car_state_base)) + g_app_active_race_participant_index * FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_CAR_STATE_STRIDE)
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_L(base, offset) (*(int32_t *)(void *)((unsigned char *)(void *)(base) + (offset)))
 
@@ -216,19 +216,19 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_B(player) (((signed char *)g_joystick_devices.joysticks[0].buttons)[(player) * 68 + 1])
 
-#define FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_CAR ((unsigned char *)(void *)g_car_state_base + g_app_active_race_participant_index * 18508)
+#define FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_CAR ((unsigned char *)(void *)((uint8_t *)g_car_state_base) + g_app_active_race_participant_index * 18508)
 
-#define FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION ((unsigned char *)(void *)g_car_motion_base + g_app_active_race_participant_index * 464)
+#define FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_MOTION ((unsigned char *)(void *)((uint8_t *)g_car_motion_base) + g_app_active_race_participant_index * 464)
 
 #define FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_LONG(base, off) (*(int32_t *)(void *)((base) + (off)))
 
 #define FT_UPDATE_ACTIVE_CAR_CONTROL_INTENSITY_CONTROL_DOUBLE(base, off) (*(double *)(void *)((base) + (off)))
 
-#define FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR ((unsigned char *)(void *)g_car_state_base + g_app_active_race_participant_index * 18508)
+#define FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_CAR ((unsigned char *)(void *)((uint8_t *)g_car_state_base) + g_app_active_race_participant_index * 18508)
 
-#define FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_MOTION ((unsigned char *)(void *)g_car_motion_base + g_app_active_race_participant_index * 464)
+#define FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_MOTION ((unsigned char *)(void *)((uint8_t *)g_car_motion_base) + g_app_active_race_participant_index * 464)
 
-#define FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT ((unsigned char *)(void *)g_race_participant_base + g_app_active_race_participant_index * 76)
+#define FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_PARTICIPANT ((unsigned char *)(void *)((uint8_t *)g_race_participant_base) + g_app_active_race_participant_index * 76)
 
 #define FT_ACTIVE_CAR_SOUND_AND_PARTICLES_EFFECT_LONG(base,off) (*(int32_t *)(void *)((base)+(off)))
 
@@ -334,7 +334,7 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 /* Add the byte offset to the stored address before casting: MSVC 4.2 then
  * reloads the car base in EAX as in the original, without an extra EBX base. */
-#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtSimCar *)(g_car_state_base + car_offset))
+#define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtSimCar *)(((uint8_t *)g_car_state_base) + car_offset))
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_BODY ((FtAnimatedObjectTransform *)((unsigned char *)(uintptr_t)g_car_world_object_base + object_offset))
 
@@ -411,9 +411,9 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 #define FT_ACTIVE_CAR_SOUND_PARTICLE_BURST_EFFECT_RESOURCE \
     ((FtAddress32)(uintptr_t)&g_app_active_car_particle_resource_grid[0])
 
-#define FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR ((unsigned char *)(void *)g_car_state_base + g_app_active_race_participant_index * 18508)
+#define FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_CAR ((unsigned char *)(void *)((uint8_t *)g_car_state_base) + g_app_active_race_participant_index * 18508)
 
-#define FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_PARTICIPANT ((unsigned char *)(void *)g_race_participant_base + g_app_active_race_participant_index * 76)
+#define FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_PARTICIPANT ((unsigned char *)(void *)((uint8_t *)g_race_participant_base) + g_app_active_race_participant_index * 76)
 
 #define FT_EMIT_ACTIVE_CAR_PARTICLE_EFFECTS_PARTICLE_LONG(base,off) (*(int32_t *)(void *)((base)+(off)))
 
@@ -664,7 +664,7 @@ extern int32_t g_sim_track_segment_count;
 extern int32_t g_sim_track_probe_triangle_y[3];
 extern int32_t g_sim_track_probe_triangle_z[10];
 extern FtSimTrackContact g_sim_track_probe_candidates[10];
-extern FtAddress32 g_sim_car_camera_base;
+extern FtSimCarCamera *g_sim_car_camera_base;
 extern int32_t g_sim_track_surface_result[];
 extern FtAddress32 g_world_object_component_table;
 extern uint8_t *g_level_mesh_data;
@@ -704,7 +704,7 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;

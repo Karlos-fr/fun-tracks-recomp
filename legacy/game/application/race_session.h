@@ -53,7 +53,7 @@ extern int32_t g_race_render_configuration_group;
 extern int32_t g_race_is_two_players;
 extern int32_t g_race_display_mode_code;
 extern int32_t g_race_render_configuration_index_table[];
-extern FtAddress32 g_sim_active_race_render_configuration;
+extern const int32_t *g_sim_active_race_render_configuration;
 extern int32_t g_race_render_configuration_index;
 extern uint8_t *g_app_s_pan_gfx_pic_data;
 extern uint8_t *g_app_n_pan_gfx_pic_data;
@@ -70,7 +70,7 @@ extern double g_sim_current_lap_record_time;
 /* Keep this order with g_sim_active_car_count for the elimination loop CMP. */
 extern int32_t g_app_observed_car_index;
 /* MSVC 4.2 uses this declaration order for the ghost-save comparison. */
-extern FtAddress32 g_car_state_base;
+extern FtSimCar *g_car_state_base;
 extern int32_t g_application_clock_milliseconds;
 extern uint32_t g_game_arena_allocated_byte_count;
 extern int32_t g_game_paused;
@@ -85,13 +85,13 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAddress32 g_race_participant_base;
+extern FtSimRaceParticipant *g_race_participant_base;
 extern FtAddress32 g_race_memory_arena;
 extern int32_t g_race_results_screen_step;
 extern int32_t g_ghost_recording_buffer_full;
@@ -109,7 +109,7 @@ extern int32_t g_participant_quit_handled[8];
 extern int32_t g_app_selected_track_index;
 extern unsigned char g_race_hud_slot_timers[80];
 extern uint8_t *g_level_mesh_data;
-extern FtAddress32 g_sim_level_placements;
+extern FtSimPlacementTable *g_sim_level_placements;
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 extern char g_car_asset_directory_name[32];
@@ -248,9 +248,9 @@ extern int _ftol(void);
 
 extern FtAddress32 g_world_object_component_table;
 
-extern FtAddress32 g_car_motion_base;
+extern FtSimCarBody *g_car_motion_base;
 
-extern FtAddress32 g_sim_car_camera_base;
+extern FtSimCarCamera *g_sim_car_camera_base;
 
 
 

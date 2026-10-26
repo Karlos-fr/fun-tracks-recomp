@@ -713,7 +713,7 @@ void ft_app_save_ghost_car_recording(void)
                     100.0);
             sprintf((char *)(recording + 6),
                 "%s",
-                (char *)(uintptr_t)(FT_PARTICIPANT_BASE_FOR_GHOST + 0x3C));
+                (char *)(uintptr_t)(((uint8_t *)FT_PARTICIPANT_BASE_FOR_GHOST) + 0x3C));
 
             destination = recording + 10;
             frame_offset = 0;

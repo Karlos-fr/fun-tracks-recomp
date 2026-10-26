@@ -7,6 +7,7 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 #include "application/race_loading.h"
+#include "simulation/car.h"
 #include "world/world.h"
 #include "renderer/world_scene.h"
 #include "renderer/sprite_descriptor.h"
@@ -383,7 +384,7 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
@@ -435,7 +436,7 @@ void ft_app_initialize_race_session_memory_and_load_level(void)
 #include "base_types.h"
 
 
-extern FtAddress32 g_car_state_base;
+extern FtSimCar *g_car_state_base;
 
 
 /* Origine : 0x00418BD0 InitializeWorldAssetsWithProgress. */
@@ -467,7 +468,7 @@ void ft_app_initialize_world_assets_with_progress(void)
  *  de la course et lu par aucun code. */
 int32_t g_race_cd_music_volume;
 
-extern FtAddress32 g_car_motion_base;
+extern FtSimCarBody *g_car_motion_base;
 
 extern FtAnimatedObjectTransform *g_car_world_object_base;
 
@@ -501,7 +502,7 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;

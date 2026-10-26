@@ -6,6 +6,7 @@
  * stay in race_presentation.h.
  */
 #include "application/race_presentation.h"
+#include "simulation/world_object_records.h"
 #include "render/ft_render.h"
 #include "renderer/software_rasterizer_command_list.h"
 #include "application/race_participant.h"
@@ -27,7 +28,7 @@ extern int32_t g_graphics_mode_selection;
 #define FT_FRAME_PTR(a) ((unsigned char *)(uintptr_t)(a))
 #define FT_FRAME_CARS FT_FRAME_PTR(g_car_state_base)
 #define FT_FRAME_CAR(i) (FT_FRAME_CARS+(i)*18508)
-#define FT_FRAME_AUX(i) (FT_FRAME_PTR(g_sim_car_camera_base)+(i)*200)
+#define FT_FRAME_AUX(i) (FT_FRAME_PTR(((uint8_t *)g_sim_car_camera_base))+(i)*200)
 #define FT_FRAME_PART(i) (((FtRaceParticipant *)(uintptr_t)g_race_participant_base)+(i))
 #define FT_FRAME_RENDERER FT_FRAME_PTR(g_world_renderer_state)
 #define FT_FRAME_PIXEL_BUFFER FT_FRAME_PTR(g_frame_buffer)
@@ -59,7 +60,7 @@ extern int32_t g_graphics_mode_selection;
 /* race participant region mirror. */
 #define FT_MIRROR_RACE_PARTICIPANT_AT(offset) \
     (*(FtRaceParticipant *)(uintptr_t)( \
-        g_race_participant_base + (offset)))
+        ((uint8_t *)g_race_participant_base) + (offset)))
 
 #undef HVAL
 #undef g_frame_width
@@ -373,7 +374,7 @@ int32_t g_race_revealed_result_rows;
 /* Origine : 0x00553074 g_FtObservedAbsoluteData_00553070. */
 int32_t g_track_relevant_section_count;
 /* Origine : 0x00553078 g_FtObservedAbsoluteData_00553070. */
-FtAddress32 g_sim_world_object_sound_table;
+FtSimWorldObjectSound *g_sim_world_object_sound_table;
 
 /* Origine : 0x00553098 g_FtObservedAbsoluteData_00553098. */
 int32_t g_race_editor_saved_camera_angles[3];
@@ -712,8 +713,8 @@ void ft_app_render_race_frame(double delta)
     g_software_render_parameters.viewport_right = FT_FRAME_PART(FT_FRAME_VIEWED)->view_right - 1;
     g_software_render_parameters.viewport_bottom = FT_FRAME_PART(FT_FRAME_VIEWED)->view_bottom - 1;
     state = FT_FRAME_LONG(FT_FRAME_CAR(FT_FRAME_VIEWED), 0x364);
-    if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + state * 24, 0);
-    else record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + abs(state) * 24, 0x0c);
+    if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + state * 24, 0);
+    else record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + abs(state) * 24, 0x0c);
     if (!(FT_FRAME_TIMER >= 120.0))
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
     else FT_FRAME_FILTER = 0;
@@ -752,8 +753,8 @@ void ft_app_render_race_frame(double delta)
             if (FT_FRAME_LONG(object, 0x1c) == 0) ft_scene_insert_world_spatial_object(object);
         }
         state = FT_FRAME_LONG(FT_FRAME_CAR(1), 0x364);
-        if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + state * 24, 0);
-        else record = FT_FRAME_LONG(FT_FRAME_PTR(g_race_track_segments) + abs(state) * 24, 0x0c);
+        if (state >= 0) record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + state * 24, 0);
+        else record = FT_FRAME_LONG(FT_FRAME_PTR(((uint8_t *)g_race_track_segments)) + abs(state) * 24, 0x0c);
         FT_FRAME_FILTER = FT_FRAME_LONG(FT_FRAME_PTR(g_world_object_component_table) + record * 12, 0);
         ft_scene_render_current_world_scene();
         draw_world_commands();
@@ -1236,7 +1237,7 @@ int32_t ft_app_update_race_results_presentation(void)
 
     car_index = 0;
     if (g_sim_active_car_count > car_index) {
-        unsigned char *car_flag = (unsigned char *)(unsigned int)g_car_state_base + 0x528;
+        unsigned char *car_flag = (unsigned char *)(unsigned int)((uint8_t *)g_car_state_base) + 0x528;
         unsigned char *participant_field = (unsigned char *)(uint32_t)g_race_participant_base + 4;
         do {
             if (*(int32_t *)car_flag == 0 && *(int32_t *)participant_field == 0)
@@ -1725,7 +1726,7 @@ int32_t ft_app_update_race_results_presentation(void)
                     local.position_y = row * 0x3c00 + 0x2500;
                     ft_render_draw_software_resource(
                         g_race_resource_handles[*(int32_t *)((unsigned char *)(uint32_t)
-                            g_race_participant_base + participant_offset) + 75],
+                            ((uint8_t *)g_race_participant_base) + participant_offset) + 75],
                         &local.position_x, 0);
                     sprintf(local.message, "%s",
                         (char *)(uint32_t)g_race_participant_base +
@@ -1736,7 +1737,7 @@ int32_t ft_app_update_race_results_presentation(void)
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                     sprintf(local.message, "%s",
                         ft_app_format_race_time(*(double *)((unsigned char *)(uint32_t)
-                            g_car_state_base + selected_car * 0x484c + 0x3a4)));
+                            ((uint8_t *)g_car_state_base) + selected_car * 0x484c + 0x3a4)));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
                 } else {
@@ -1753,7 +1754,7 @@ int32_t ft_app_update_race_results_presentation(void)
                     local.position_y = row * 0x3c00 + 0x2500;
                     ft_render_draw_software_resource(
                         g_race_resource_handles[*(int32_t *)(uint32_t)
-                            g_race_participant_base + 75], &local.position_x, 0);
+                            ((uint8_t *)g_race_participant_base) + 75], &local.position_x, 0);
                     sprintf(local.message, "%s",
                         (char *)(uint32_t)g_race_participant_base + 0x3c);
                     y = row * 60 + 52;
@@ -1762,7 +1763,7 @@ int32_t ft_app_update_race_results_presentation(void)
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
                     sprintf(local.message, "%s",
                         ft_app_format_race_time(*(double *)((unsigned char *)(uint32_t)
-                            g_car_state_base + 0x3a4)));
+                            ((uint8_t *)g_car_state_base) + 0x3a4)));
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 1;
                     ft_render_lft_text(local.message, g_app_system_font_handles[1], 206, y);
                     FT_RESULTS_FONT_ALIGN(g_app_system_font_handles[1]) = 0;
@@ -1867,7 +1868,7 @@ int32_t ft_app_update_race_results_presentation(void)
                 participant_offset = selected_car * 0x4c;
                 ft_render_draw_software_resource(
                     g_race_resource_handles[*(int32_t *)((unsigned char *)(uint32_t)
-                        g_race_participant_base + participant_offset) + 75],
+                        ((uint8_t *)g_race_participant_base) + participant_offset) + 75],
                     &local.position_x, 0);
                 sprintf(local.message, "%s",
                     (char *)(uint32_t)g_race_participant_base +

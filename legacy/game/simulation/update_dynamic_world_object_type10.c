@@ -410,9 +410,9 @@ void __cdecl ft_sim_update_transient_car_spatial_object(uint8_t *state, int32_t 
 
     slot <<= 5;
     car_index *= 0x484c;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x04) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->x;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x08) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->y;
-    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x0c) = (int32_t)((FtPos3d *)((*(uint8_t * *)&g_car_state_base) + car_index))->z;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x04) = (int32_t)((FtPos3d *)(((uint8_t *)g_car_state_base) + car_index))->x;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x08) = (int32_t)((FtPos3d *)(((uint8_t *)g_car_state_base) + car_index))->y;
+    FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x0c) = (int32_t)((FtPos3d *)(((uint8_t *)g_car_state_base) + car_index))->z;
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x10) = (component0 * 10) / 1024;
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x14) = (component1 * 10) / 1024;
     FT_TRANSIENT_CAR_SPATIAL_OBJECT_I32(((uint8_t *)g_sim_dynamic_world_owner_slots) + slot, 0x18) = (component2 * 10) / 1024;

@@ -27,9 +27,9 @@
 /* Car (18508 bytes) and race participant (76 bytes) records by index and
  * byte offset, and the per-font horizontal alignment (1600-byte stride). */
 #define FT_BYTE_PTR(value) ((unsigned char *)(uintptr_t)(value))
-#define FT_CAR_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(g_car_state_base)+(index)*18508L+(offset)))
-#define FT_CAR_DOUBLE(index,offset) (*(double *)(void *)(FT_BYTE_PTR(g_car_state_base)+(index)*18508L+(offset)))
-#define FT_PARTICIPANT_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(g_race_participant_base)+(index)*76L+(offset)))
+#define FT_CAR_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*18508L+(offset)))
+#define FT_CAR_DOUBLE(index,offset) (*(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+(index)*18508L+(offset)))
+#define FT_PARTICIPANT_LONG(index,offset) (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_race_participant_base))+(index)*76L+(offset)))
 #define FT_FONT_ALIGNMENT(index) (*(int32_t *)(void *)((unsigned char *)&(*(uint32_t *)((unsigned char *)g_render_lft_font_slots + 0x4))+(index)*1600L))
 
 /* Initialized data of this file, 0x00494958-0x004949CF in the original: the
@@ -1364,8 +1364,8 @@ int32_t ft_app_run_game_frame(void)
                         offset = 0;
                         participant_offset = 0;
                         do {
-                            if (*(int32_t *)(void *)(FT_BYTE_PTR(g_race_participant_base)+participant_offset+4) == 1)
-                                *(double *)(void *)(FT_BYTE_PTR(g_car_state_base)+offset+0x614) = g_ghost_frame_time;
+                            if (*(int32_t *)(void *)(FT_BYTE_PTR(((uint8_t *)g_race_participant_base))+participant_offset+4) == 1)
+                                *(double *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base))+offset+0x614) = g_ghost_frame_time;
                             offset += 18508;
                             participant_offset += 76;
                             ++placement_index;
@@ -1381,7 +1381,7 @@ int32_t ft_app_run_game_frame(void)
                 index = 0;
                 remaining = g_sim_active_car_count;
                 if (remaining > 0) {
-                    car_cursor = FT_BYTE_PTR(g_car_state_base)+0x528;
+                    car_cursor = FT_BYTE_PTR(((uint8_t *)g_car_state_base))+0x528;
                     do {
                         if (*(int32_t *)(void *)car_cursor == 1)
                             ++index;

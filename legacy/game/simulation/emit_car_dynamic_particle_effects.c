@@ -162,7 +162,7 @@ void ft_sim_update_active_car_drive_response(int32_t control_value)
     control_value = participant->driver_kind;
     if (control_value != 1) {
         car_offset = FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE;
-        response_state = (double *)(g_car_state_base + car_offset + 280);
+        response_state = (double *)(((uint8_t *)g_car_state_base) + car_offset + 280);
         if (fabs(*response_state) <
                 FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_THRESHOLDS[parameter_index]) {
             ratio =
@@ -172,7 +172,7 @@ void ft_sim_update_active_car_drive_response(int32_t control_value)
         }
     } else {
         car_offset = FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_STATE_STRIDE;
-        response_state = (double *)(g_car_state_base + car_offset + 280);
+        response_state = (double *)(((uint8_t *)g_car_state_base) + car_offset + 280);
         if (fabs(*response_state) < FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_MODE_ONE_THRESHOLD) {
             ratio =
                 (FT_ACTIVE_CAR_DRIVE_RESPONSE_DRIVE_MODE_ONE_THRESHOLD - *response_state) /
@@ -181,7 +181,7 @@ void ft_sim_update_active_car_drive_response(int32_t control_value)
     }
 
     output = (5.0 /
-        ((FtSimCar *)(g_car_state_base + car_offset))->grip) *
+        ((FtSimCar *)(((uint8_t *)g_car_state_base) + car_offset))->grip) *
         (control * 0.01) * ratio;
     if (output == 0.0) {
         /* This existing coefficient has its own original 0.5 address; the
@@ -191,11 +191,11 @@ void ft_sim_update_active_car_drive_response(int32_t control_value)
 
     if (control_value != 1 &&
         participant->control_device <= 0) {
-        response_state = (double *)(g_car_motion_base + FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE + 172);
+        response_state = (double *)(((uint8_t *)g_car_motion_base) + FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE + 172);
         *response_state +=
             (output - *response_state) / divisor;
     } else {
-        response_state = (double *)(g_car_motion_base + FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE + 172);
+        response_state = (double *)(((uint8_t *)g_car_motion_base) + FT_ACTIVE_CAR_DRIVE_RESPONSE_ACTIVE_PARTICIPANT_INDEX * FT_ACTIVE_CAR_DRIVE_RESPONSE_CAR_MOTION_STRIDE + 172);
         *response_state = output;
     }
 }

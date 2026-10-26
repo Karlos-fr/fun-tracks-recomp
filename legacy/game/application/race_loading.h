@@ -18,8 +18,8 @@ void ft_app_load_level_surface(void);
 int ft_app_load_level_data_bundle(void);
 
 /* Existing storage owners remain separate until their layouts are proven. */
-extern FtAddress32 g_car_state_base;
-extern FtAddress32 g_car_motion_base;
+extern FtSimCar *g_car_state_base;
+extern FtSimCarBody *g_car_motion_base;
 extern FtAnimatedObjectTransform *g_car_world_object_base;
 extern uint8_t *g_race_color_lookup_table;
 extern int32_t g_race_is_two_players;
@@ -27,7 +27,7 @@ extern uint8_t *g_race_large_work_buffer;
 extern uint8_t *g_race_small_work_buffer_b;
 extern uint8_t *g_race_small_work_buffer_a;
 extern uint8_t *g_render_active_color_lookup_table;
-extern FtAddress32 g_race_participant_base;
+extern FtSimRaceParticipant *g_race_participant_base;
 extern uint8_t *g_level_color_file_buffer;
 extern FtAddress32 g_race_world_render_data;
 extern uint8_t *g_level_shadow_data;
@@ -53,7 +53,7 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
@@ -66,7 +66,7 @@ extern uint8_t *g_level_shd_aligned_allocation;
 extern int32_t g_sim_opponent_configuration_index;
 extern int32_t g_sim_active_car_count;
 extern int32_t g_race_cd_music_volume;
-extern FtAddress32 g_race_participant_base;
+extern FtSimRaceParticipant *g_race_participant_base;
 
 
 void ft_app_load_selected_track_configuration(void);
@@ -112,7 +112,7 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;

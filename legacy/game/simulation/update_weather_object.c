@@ -33,7 +33,7 @@ void ft_sim_update_weather_object(void)
     void *voice;
 
     /* Keep the original threshold address and ordered x87 comparison. */
-    if (FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_CAR_BASE + 1320) == 1) {
+    if (FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + 1320) == 1) {
         if (FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
             eax_value = FT_WEATHER_OBJECT_UPDATE_WEATHER_MODE;
             if (eax_value == 1 || eax_value == 2) {
@@ -47,13 +47,13 @@ void ft_sim_update_weather_object(void)
                     }
                 }
                 eax_value = FT_WEATHER_OBJECT_UPDATE_RACE_MODE;
-                if (eax_value == 0 && FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_CAR_BASE + 1320) == 1 &&
+                if (eax_value == 0 && FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + 1320) == 1 &&
                         FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
                     goto reset_weather;
                 }
                 eax_value = FT_WEATHER_OBJECT_UPDATE_RACE_MODE;
-                if (eax_value == 1 && FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_CAR_BASE + 1320) == 1 &&
-                        FT_WEATHER_OBJECT_UPDATE_I(FT_WEATHER_OBJECT_UPDATE_CAR_BASE + 19828) == 1 &&
+                if (eax_value == 1 && FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + 1320) == 1 &&
+                        FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + 19828) == 1 &&
                         FT_WEATHER_OBJECT_UPDATE_TIME >= 120.0) {
 reset_weather:
                     ft_render_upload_graphics_palette((uint32_t)(FT_WEATHER_OBJECT_UPDATE_SOUND_BASE + 8));
@@ -259,7 +259,7 @@ weather_motion:
                 esi_value <<= 8;
                 esi_value += eax_value;
                 esi_value = eax_value + (esi_value + esi_value * 8) * 2;
-                esi_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + esi_value * 4;
+                esi_value = ((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + esi_value * 4;
                 temp_10 = (int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 80);
                 ft_sound_start_positional_sound(1, 0, 1, 0, 65536, 0, 0,
                     (float)(int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 72),
@@ -325,7 +325,7 @@ weather_motion:
     edi_value = (camera_index_14 + camera_index_14 * 8) << 5;
     for (; loop_20 < 3; loop_20++) {
         for (esi_value = 0; esi_value < 3; esi_value++) {
-            ebp_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + car_offset_28;
+            ebp_value = ((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + car_offset_28;
             temp_10 = (int)(FT_WEATHER_OBJECT_UPDATE_D(ebp_value + 8) - 200.0);
             eax_value = (int)(FT_WEATHER_OBJECT_UPDATE_D(ebp_value + 16) * 0.001);
             ebx_value = loop_20 + eax_value;
@@ -362,15 +362,15 @@ weather_motion:
             (int)(ft_math_draw_random_unit() * 200.0) == 0) {
         /* Original +08F8 reuses the camera-index slot for this random value. */
         camera_index_14 = (int)(ft_math_draw_random_unit() * 4.0);
-        eax_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + car_offset_28;
+        eax_value = ((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + car_offset_28;
         ebx_value = g_sim_track_segment_count;
         eax_value = abs(FT_WEATHER_OBJECT_UPDATE_I(eax_value + 868)) + camera_index_14;
         if (eax_value < ebx_value) {
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I(g_race_track_segments + (eax_value + eax_value * 2) * 8);
+            eax_value = FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)g_race_track_segments) + (eax_value + eax_value * 2) * 8);
         } else {
-            eax_value = FT_WEATHER_OBJECT_UPDATE_I(g_race_track_segments + (camera_index_14 + camera_index_14 * 2) * 8);
+            eax_value = FT_WEATHER_OBJECT_UPDATE_I(((uint8_t *)g_race_track_segments) + (camera_index_14 + camera_index_14 * 2) * 8);
         }
-        eax_value = g_sim_level_placements + eax_value * 20;
+        eax_value = ((uint8_t *)g_sim_level_placements) + eax_value * 20;
         edi_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 12) + 25600;
         ebx_value = -FT_WEATHER_OBJECT_UPDATE_I(eax_value + 16);
         ebp_value = FT_WEATHER_OBJECT_UPDATE_I(eax_value + 20) + 25600;
@@ -385,7 +385,7 @@ weather_motion:
         g_sim_dynamic_effect_request.words[5] = 0;
         g_sim_dynamic_effect_request.words[4] = owner_index_1c;
         ft_sim_insert_dynamic_world_object(FT_WEATHER_OBJECT_UPDATE_EFFECT);
-        esi_value = FT_WEATHER_OBJECT_UPDATE_CAR_BASE + car_offset_28;
+        esi_value = ((uint8_t *)FT_WEATHER_OBJECT_UPDATE_CAR_BASE) + car_offset_28;
         temp_10 = (int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 80);
         ft_sound_start_positional_sound(1, 0, 2, 0, 65536, 0, 0,
             (float)(int)FT_WEATHER_OBJECT_UPDATE_D(esi_value + 72), (float)temp_10);

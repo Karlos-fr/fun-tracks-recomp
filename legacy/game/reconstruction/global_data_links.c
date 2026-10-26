@@ -5,6 +5,7 @@
  */
 
 #include "base_types.h"
+#include "simulation/world_object_records.h"
 #include "world/world.h"
 #include "application/update_and_render_main_menu.h"
 #include "application/process_main_menu_input_and_state.h"
@@ -336,7 +337,7 @@ double g_sim_snow_sway_phase_by_camera[2];
 /* Origine : 0x00525E68 g_FtObservedAbsoluteData_00525E68. */
 int32_t g_race_has_perspective_polygons;
 /* Origine : 0x00525E6C g_FtObservedAbsoluteData_00525E68. */
-FtAddress32 g_race_track_effect_emitters;
+FtSimTrackEffectEmitter *g_race_track_effect_emitters;
 /* Origine : 0x00525E70 g_FtObservedAbsoluteData_00525E68. */
 int32_t g_race_result_order[8];
 /* Origine : 0x00525E90 g_FtObservedAbsoluteData_00525E68. */
@@ -457,7 +458,7 @@ int32_t g_race_is_mip_mapping_enabled;
 /* Origine : 0x00563C64 g_FtObservedAbsoluteData_00563C64. */
 int32_t g_race_unread_reset_value;
 /* Origine : 0x00563C68 g_FtObservedAbsoluteData_00563C64. */
-FtAddress32 g_race_world_object_kind_table;
+FtSimWorldObjectKindRecord *g_race_world_object_kind_table;
 /* Origine : 0x00563C6C g_FtObservedAbsoluteData_00563C64. */
 int32_t g_race_view_size_index;
 
@@ -616,7 +617,7 @@ int32_t g_menu_resource_page_command_seen;
 int32_t g_race_sound_mixer_second_word;
 
 /* Origine : 0x0054F904 g_FtObservedAbsoluteData_0054F904. */
-FtAddress32 g_sim_collision_object_table;
+FtSimCollisionObject *g_sim_collision_object_table;
 
 /* Origine : 0x00552E58 g_FtObservedAbsoluteData_00552E58. */
 int32_t g_race_has_skid_marks;

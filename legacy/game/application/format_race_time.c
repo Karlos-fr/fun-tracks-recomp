@@ -35,16 +35,16 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 #define FT_VIEW_CAR_MOTION_STRIDE 464
 
 #define FT_VIEW_RACE_PARTICIPANT(index_) \
-    ((FtRaceParticipant *)(void *)(g_race_participant_base + \
+    ((FtRaceParticipant *)(void *)(((uint8_t *)g_race_participant_base) + \
         (int32_t)(index_) * FT_VIEW_PARTICIPANT_STRIDE))
 #define FT_VIEW_CAR_AUXILIARY(index_) \
-    ((FtRaceCarShakeView *)(void *)(g_sim_car_camera_base + \
+    ((FtRaceCarShakeView *)(void *)(((uint8_t *)g_sim_car_camera_base) + \
         (int32_t)(index_) * FT_VIEW_CAR_AUXILIARY_STRIDE))
 #define FT_VIEW_CAR_STATE(index_) \
-    ((FtRaceCarGaugeView *)(void *)(g_car_state_base + \
+    ((FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + \
         (int32_t)(index_) * FT_VIEW_CAR_STATE_STRIDE))
 #define FT_VIEW_CAR_MOTION(index_) \
-    ((FtRaceCarSpeedView *)(void *)(g_car_motion_base + \
+    ((FtRaceCarSpeedView *)(void *)(((uint8_t *)g_car_motion_base) + \
         (int32_t)(index_) * FT_VIEW_CAR_MOTION_STRIDE))
 #define FT_VIEW_ACTIVE_RACE_RENDER_CONFIGURATION \
     ((FtRaceSpeedGaugeLayout *)(void *)g_sim_active_race_render_configuration)
@@ -131,26 +131,26 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     (void)unused_context;
 
     auxiliary_offset = car_index * FT_VIEW_CAR_AUXILIARY_STRIDE;
-    auxiliary = (FtRaceCarShakeView *)(g_sim_car_camera_base + auxiliary_offset);
+    auxiliary = (FtRaceCarShakeView *)(((uint8_t *)g_sim_car_camera_base) + auxiliary_offset);
     if (auxiliary->shake_amount != 0.0 && g_game_paused != 1) {
         if ((double)ft_math_draw_random_unit() >= 0.5) {
             auxiliary = (FtRaceCarShakeView *)(void *)
-                (g_sim_car_camera_base + auxiliary_offset);
+                (((uint8_t *)g_sim_car_camera_base) + auxiliary_offset);
             jitter = auxiliary->shake_amount * 0.04;
             participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
             participant = (FtRaceParticipant *)(void *)
-                (g_race_participant_base + participant_offset);
+                (((uint8_t *)g_race_participant_base) + participant_offset);
             participant_x = (int32_t)((double)participant->view_right +
                 jitter);
             participant_y = (int32_t)((double)participant->view_bottom +
                 jitter);
         } else {
             auxiliary = (FtRaceCarShakeView *)(void *)
-                (g_sim_car_camera_base + auxiliary_offset);
+                (((uint8_t *)g_sim_car_camera_base) + auxiliary_offset);
             jitter = auxiliary->shake_amount * (-0.04);
             participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
             participant = (FtRaceParticipant *)(void *)
-                (g_race_participant_base + participant_offset);
+                (((uint8_t *)g_race_participant_base) + participant_offset);
             participant_x = (int32_t)((double)participant->view_right +
                 jitter);
             participant_y = (int32_t)((double)participant->view_bottom +
@@ -159,7 +159,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     } else {
         participant_offset = ((car_index + car_index * 8) * 2 + car_index) * 4;
         participant = (FtRaceParticipant *)(void *)
-            (g_race_participant_base + participant_offset);
+            (((uint8_t *)g_race_participant_base) + participant_offset);
         participant_x = participant->view_right;
         participant_y = participant->view_bottom;
     }
@@ -174,17 +174,17 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
 
     /* Reuse the finished auxiliary offset; materialize the car byte stride. */
     auxiliary_offset = car_index * FT_VIEW_CAR_STATE_STRIDE;
-    car_state = (FtRaceCarGaugeView *)(void *)(g_car_state_base + auxiliary_offset);
+    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
     car_state->needle_angle_deg = car_state->needle_angle_deg +
         (car_state->gauge_target * 2.7 - car_state->needle_angle_deg) *
             0.25;
-    car_state = (FtRaceCarGaugeView *)(void *)(g_car_state_base + auxiliary_offset);
+    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
     angle_value = &car_state->needle_angle_deg;
     if (*angle_value > 270.0) {
         /* L'original écrit 270.0 en deux mots immédiats. */
         *angle_value = 270.0;
     }
-    car_state = (FtRaceCarGaugeView *)(void *)(g_car_state_base + auxiliary_offset);
+    car_state = (FtRaceCarGaugeView *)(void *)(((uint8_t *)g_car_state_base) + auxiliary_offset);
     angle_value = &car_state->needle_angle_deg;
 
     view_state = ((const FtRaceSpeedGaugeLayout *)g_race_hud_configuration);
@@ -216,7 +216,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     render_state->level_shadow_data = motion_value;
     /* One framebuffer snapshot feeds both adjacent fields in the original. */
     render_state->workspace_b = render_state->workspace_a = g_frame_buffer;
-    participant = (FtRaceParticipant *)(void *)(g_race_participant_base + participant_offset);
+    participant = (FtRaceParticipant *)(void *)(((uint8_t *)g_race_participant_base) + participant_offset);
     render_state->viewport_left = participant->view_left;
     render_state->viewport_top = participant->view_top;
     render_state->viewport_right = participant->view_right - 1;
@@ -253,7 +253,7 @@ void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *un
     motion_value = abs(motion_value);
     sprintf(text_buffer, "%.3d", motion_value);
 
-    participant = (FtRaceParticipant *)(void *)(g_race_participant_base + participant_offset);
+    participant = (FtRaceParticipant *)(void *)(((uint8_t *)g_race_participant_base) + participant_offset);
     text_view_state = (FtRaceSpeedTextLayout *)(void *)g_sim_active_race_render_configuration;
     participant_y = participant->view_bottom;
     ft_render_lft_text(

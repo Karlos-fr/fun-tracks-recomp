@@ -90,8 +90,8 @@ typedef struct FtCollisionContactSnapshot29A40 {
 #pragma pack(pop)
 extern int32_t g_sim_collision_object_count;
 extern int32_t g_sim_active_car_count;
-extern FtAddress32 g_car_state_base;
-extern FtAddress32 g_car_motion_base;
+extern FtSimCar *g_car_state_base;
+extern FtSimCarBody *g_car_motion_base;
 extern FtAnimatedObjectTransform *g_sim_level_object_transforms;
 /* Deux quadrilatères (x, z) en flottants, comparés par ft_sim_update_collision_object : les quatre
  * coins de la voiture, puis le carré de 60 unités autour de l'objet. */
@@ -207,7 +207,7 @@ extern int32_t g_app_active_race_participant_index;
 #pragma pack(pop)
 
 
-extern FtAddress32 g_race_participant_base;
+extern FtSimRaceParticipant *g_race_participant_base;
 #define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
 extern int32_t g_car_effect_state_configuration[68];
 extern int32_t g_sim_skid_mark_next_index;
@@ -277,7 +277,7 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
@@ -438,9 +438,9 @@ extern FtAnimatedObjectTransform *g_car_world_object_base;
 extern FtAnimatedObjectTransform *g_race_car_object_transforms;
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 extern unsigned char g_app_flying_parts_smoke_frames[400];
-extern FtAddress32 g_sim_car_camera_base;
+extern FtSimCarCamera *g_sim_car_camera_base;
 extern int32_t g_sim_track_segment_count;
-extern FtAddress32 g_sim_level_placements;
+extern FtSimPlacementTable *g_sim_level_placements;
 extern uint8_t *g_level_mesh_data;
 #pragma pack(push, 4)
 typedef union FtType3DoubleWords { double value; int32_t words[2]; } FtType3DoubleWords;

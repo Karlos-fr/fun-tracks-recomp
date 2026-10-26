@@ -6,6 +6,7 @@
  * dynamic_world_simulation.c ; les adresses restent des entiers 32 bits jusqu'à l'étape 8.
  */
 #include "base_types.h"
+#include "simulation/car.h"
 #include "world/world.h"
 
 /**
@@ -17,7 +18,7 @@ FtAnimatedObjectTransform *g_sim_level_object_transforms;
 
 /** Table de placement du niveau (FtSimPlacementTable), lue dans le fichier du circuit. */
 /* Origine : 0x0054F9CC g_FtAnimatedObjectCountPointer. */
-FtAddress32 g_sim_level_placements;
+FtSimPlacementTable *g_sim_level_placements;
 
 /**
  * Contenu du fichier LEVELS\<circuit>.POS : un mot par placement de g_sim_level_placements ;

@@ -1,4 +1,5 @@
 #include "application/race_loading.h"
+#include "simulation/car.h"
 
 /* Origine : 0x00525E64 g_FtColorLookupTableByOffset525E64. */
 /** Table de correspondance des couleurs du niveau, publiée comme table active du rendu logiciel
@@ -23,7 +24,7 @@ uint8_t *g_race_small_work_buffer_b;
 uint8_t *g_race_small_work_buffer_a;
 
 /* Origine : 0x00552FFC g_FtRaceParticipantBase. */
-FtAddress32 g_race_participant_base;
+FtSimRaceParticipant *g_race_participant_base;
 
 /* Origine : 0x0054F900 g_FtLevelColorFileBuffer. */
 uint8_t *g_level_color_file_buffer;

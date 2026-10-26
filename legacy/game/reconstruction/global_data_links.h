@@ -12,6 +12,7 @@
 #define FT_GLOBAL_DATA_LINKS_H
 
 #include "base_types.h"
+#include "simulation/world_object_records.h"
 #include "world/world.h"
 #include "renderer/sprite_descriptor.h"
 #include "audio/audio.h"
@@ -77,11 +78,11 @@ extern uint8_t *g_race_panel_secondary_picture;
 extern uint8_t *g_race_panel_picture;
 /** Table des objets du monde par genre : enregistrements de 12 octets (indice d'objet, genre,
  *  donnée), allouée à la création du monde. */
-extern FtAddress32 g_race_world_object_kind_table;
+extern FtSimWorldObjectKindRecord *g_race_world_object_kind_table;
 /** Valeur mise à -1 à la remise à zéro de la course et lue par aucun code. */
 extern int32_t g_race_unread_reset_value;
 /** Table des émetteurs d'effets du circuit, allouée à la création du monde. */
-extern FtAddress32 g_race_track_effect_emitters;
+extern FtSimTrackEffectEmitter *g_race_track_effect_emitters;
 /** Classement d'arrivée : indices de voiture triés, du premier au dernier. */
 extern int32_t g_race_result_order[FT_RACE_RESULT_ORDER_COUNT];
 /** Mot après le classement, lu par aucun code. */
@@ -157,7 +158,7 @@ extern char g_race_ghost_driver_name[16];
  *  les deux premiers mots servent, les autres voitures y écrivent 0 à leur élimination. */
 extern int32_t g_race_finish_banner_timers[11];
 /** Table des objets de collision du circuit, allouée à la création du monde. */
-extern FtAddress32 g_sim_collision_object_table;
+extern FtSimCollisionObject *g_sim_collision_object_table;
 /** Taille des textures du niveau alignée (octets), mesurée au chargement des textures. */
 extern int32_t g_race_level_texture_size;
 /** Tableau des scores affiché pendant les étapes 1 à 5 de la fin de course (touche ², bascule). */
@@ -266,7 +267,7 @@ extern int32_t g_race_revealed_result_rows;
 /** Nombre de sections de piste retenues au chargement de la géométrie. */
 extern int32_t g_track_relevant_section_count;
 /** Table des sons des objets du monde, allouée à la création du monde. */
-extern FtAddress32 g_sim_world_object_sound_table;
+extern FtSimWorldObjectSound *g_sim_world_object_sound_table;
 /** Roulis de la caméra du mode éditeur, en dixièmes de degré. */
 extern int32_t g_race_editor_camera_roll;
 /** Décalage de la caméra du mode éditeur par rapport à la voiture suivie. */

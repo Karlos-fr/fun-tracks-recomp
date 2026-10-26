@@ -82,15 +82,15 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAddress32 g_race_participant_base;
-extern FtAddress32 g_car_state_base;
-extern FtAddress32 g_car_motion_base;
+extern FtSimRaceParticipant *g_race_participant_base;
+extern FtSimCar *g_car_state_base;
+extern FtSimCarBody *g_car_motion_base;
 extern short g_track_interaction_configuration[92];
 /** Limite de vitesse d'un adversaire sur un segment de piste (update_car_track_interaction.c). */
 typedef struct FtSimOpponentSpeedLimit {

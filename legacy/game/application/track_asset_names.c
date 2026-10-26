@@ -1,5 +1,6 @@
 /* Existing track-name storage; routine body belongs to race_loading.c. */
 #include "application/race_loading.h"
+#include "simulation/car.h"
 #include "world/world.h"
 
 /** Nom du circuit (« CAPETHOR », « MOOSEJAW »...), base des fichiers LEVELS\<pays>\<nom>.PLC, .MSH, .TEX, .SRF et .TRI. */
@@ -22,7 +23,7 @@ int32_t g_race_is_single_view;
 int32_t g_race_view_height_scale;
 /** Segments de la piste (FtSimTrackSegment), un par segment, construits au chargement du circuit. */
 /* Origine : 0x00552F60 g_FtTrackRegionName+0x20. */
-FtAddress32 g_race_track_segments;
+FtSimTrackSegment *g_race_track_segments;
 /** Angle de l'entrée du panneau des résultats (0 à pi/2 par pas de 0,1) ; son sinus place le panneau. */
 /* Origine : 0x00552F68 g_FtTrackRegionName+0x28. */
 double g_race_results_panel_angle_rad;

@@ -19,10 +19,10 @@
 #undef FT_PLACEMENT_COUNT
 #define FT_PLACEMENT_COUNT (*FT_LONG_PTR(g_car_placement_data))
 /* Enregistrements de la voiture et du participant courants (décalages en octets). */
-#define FT_PARTICIPANT_AT(offset) ((FtSimRaceParticipant *)(uintptr_t)(g_race_participant_base + (offset)))
+#define FT_PARTICIPANT_AT(offset) ((FtSimRaceParticipant *)(uintptr_t)(((uint8_t *)g_race_participant_base) + (offset)))
 #define FT_DOUBLE_PTR(address) ((double *)(uintptr_t)(address))
-#define FT_CAR ((FtSimCar *)(uintptr_t)(g_car_state_base + car_offset))
-#define FT_BODY ((FtSimCarBody *)(uintptr_t)(g_car_motion_base + motion_offset))
+#define FT_CAR ((FtSimCar *)(uintptr_t)(((uint8_t *)g_car_state_base) + car_offset))
+#define FT_BODY ((FtSimCarBody *)(uintptr_t)(((uint8_t *)g_car_motion_base) + motion_offset))
 #define FT_PI_OVER_TWO 1.5707963267949
 #define FT_START_DISTANCE -200.0
 #define FT_TEN 10.0
@@ -34,7 +34,7 @@
 #define FT_BOUND_SCALE 1.1
 #define FT_MOTION_BOUND_SCALE (FT_BOUND_SCALE * 0.04596)
 #define FT_START_RANK(index) g_race_participant_start_order[index]
-#define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR(g_race_track_segments + 4))
+#define FT_DIRECTION_HEADING (*FT_DOUBLE_PTR(((uint8_t *)g_race_track_segments) + 4))
 
 /* Origine : 0x0041D180 InitializeRaceCarsAndWheels. */
 /*
@@ -315,9 +315,9 @@ void ft_sim_initialize_race_cars_and_wheels(void)
         do {
             if (g_sim_active_car_count != 1) {
                 start_offset = *FT_LONG_PTR(g_race_track_segments) * 20;
-                origin_x = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 12) + 25600);
-                origin_y = (double)(30 - *FT_LONG_PTR(g_sim_level_placements + start_offset + 16));
-                origin_z = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 20) + 25600);
+                origin_x = (double)(*FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 12) + 25600);
+                origin_y = (double)(30 - *FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 16));
+                origin_z = (double)(*FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 rank = FT_START_RANK(car_index);
                 half_rank = rank / 2;
@@ -329,9 +329,9 @@ void ft_sim_initialize_race_cars_and_wheels(void)
                     (double)lateral * cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO));
             } else {
                 start_offset = *FT_LONG_PTR(g_race_track_segments) * 20;
-                origin_x = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 12) + 25600);
-                origin_y = (double)(40 - *FT_LONG_PTR(g_sim_level_placements + start_offset + 16));
-                origin_z = (double)(*FT_LONG_PTR(g_sim_level_placements + start_offset + 20) + 25600);
+                origin_x = (double)(*FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 12) + 25600);
+                origin_y = (double)(40 - *FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 16));
+                origin_z = (double)(*FT_LONG_PTR(((uint8_t *)g_sim_level_placements) + start_offset + 20) + 25600);
                 angle = ft_math_wrap_radians(FT_DIRECTION_HEADING - FT_PI_OVER_TWO);
                 origin_x = origin_x + cos(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE;
                 origin_z = origin_z + (sin(FT_DIRECTION_HEADING - FT_PI_OVER_TWO) * FT_START_DISTANCE);
@@ -493,8 +493,8 @@ void ft_sim_initialize_race_cars_and_wheels(void)
             }
             if (car_offset == 0) {
                 g_sim_first_car_start_position[0] = (int32_t)*FT_DOUBLE_PTR(g_car_state_base);
-                g_sim_first_car_start_position[1] = (int32_t)*FT_DOUBLE_PTR(g_car_state_base + 8);
-                g_sim_first_car_start_position[2] = (int32_t)*FT_DOUBLE_PTR(g_car_state_base + 16);
+                g_sim_first_car_start_position[1] = (int32_t)*FT_DOUBLE_PTR(((uint8_t *)g_car_state_base) + 8);
+                g_sim_first_car_start_position[2] = (int32_t)*FT_DOUBLE_PTR(((uint8_t *)g_car_state_base) + 16);
             }
             maximum_x = -1000;
             minimum_x = 1000;

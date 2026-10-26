@@ -8,6 +8,7 @@
 #ifndef FUNTRACKS_TRACK_GEOMETRY_LOADING_H
 #define FUNTRACKS_TRACK_GEOMETRY_LOADING_H
 #include "base_types.h"
+#include "simulation/car.h"
 #include "world/world.h"
 #include "reconstruction/global_data_links.h"
 
@@ -154,7 +155,7 @@ int32_t ft_track_build_track_surface_geometry(void);
 
 extern int32_t g_sim_active_car_count;
 extern int32_t g_sim_track_segment_count;
-extern FtAddress32 g_race_participant_base;
+extern FtSimRaceParticipant *g_race_participant_base;
 /** États de conduite des adversaires (FtTrackOpponentState[g_sim_active_car_count]). */
 extern FtAddress32 g_track_opponent_states;
 /** Pool des nœuds de route (1 500 x FtTrackRoadNode). */
@@ -169,14 +170,14 @@ extern FtTrackNodeSearch g_track_node_search;
 extern FtAddress32 g_track_road_node_cursor;
 extern FtAddress32 g_track_mesh_faces;
 extern uint8_t *g_level_mesh_data;
-extern FtAddress32 g_sim_level_placements;
+extern FtSimPlacementTable *g_sim_level_placements;
 extern char g_track_region_name[12];
 extern int32_t g_race_end_fade_countdown;
 extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;

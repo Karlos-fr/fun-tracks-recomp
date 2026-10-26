@@ -184,11 +184,11 @@ void ft_sim_initialize_world_weather_and_cameras(void)
                     }
 
                     ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->position_x =
-                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 0);
+                        (int32_t)*(double *)(uintptr_t)(((uint8_t *)g_car_state_base) + 0);
                     ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->position_y =
-                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 8);
+                        (int32_t)*(double *)(uintptr_t)(((uint8_t *)g_car_state_base) + 8);
                     ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->position_z =
-                        (int32_t)*(double *)(uintptr_t)(g_car_state_base + 16);
+                        (int32_t)*(double *)(uintptr_t)(((uint8_t *)g_car_state_base) + 16);
                     ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->angle_x = zero;
                     ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->angle_y = zero;
                     ((FtWeatherSpatialOwner *)(uintptr_t)(((uint8_t *)g_sim_weather_spatial_owners) + owner_offset))->angle_z = zero;

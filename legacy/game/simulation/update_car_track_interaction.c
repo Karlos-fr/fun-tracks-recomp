@@ -273,7 +273,7 @@ void ft_sim_update_car_track_interaction(char car_index)
     offset_scaled = offset_seed + (offset_scaled + offset_scaled * 8) * 2;
     car_offset = offset_scaled << 2;
     participant_count = g_sim_track_segment_count;
-    direction_index = FT_LONG_AT_BASE(g_car_state_base, 0x364 + car_offset);
+    direction_index = FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), 0x364 + car_offset);
 
     if (participant_count <= direction_index) {
         if (g_app_selected_track_index == 0) {
@@ -460,7 +460,7 @@ direction_selected:
     }
 
     /* 0041381B: sums of corresponding endpoint distances, not segment lengths. */
-    car = (FtSimCar *)(void *)(FT_BYTE_PTR(g_car_state_base) + car_offset);
+    car = (FtSimCar *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base)) + car_offset);
     ny0 = (double)next_y0 - car->position_z;
     nx0 = (double)next_x0 - car->position_x;
     dy0 = (double)current_y0 - car->position_z;
@@ -489,7 +489,7 @@ direction_selected:
 
     /* 004139BD: after an accepted crossing, candidate is decremented while
      * the midpoint still belongs to the previously tested sample. */
-    car = (FtSimCar *)(void *)(FT_BYTE_PTR(g_car_state_base) + car_offset);
+    car = (FtSimCar *)(void *)(FT_BYTE_PTR(((uint8_t *)g_car_state_base)) + car_offset);
     /* Reload after the work-state store: original 00413987 also reloads the owner. */
     /* 00413987: the original walks the four current contact slots but never
      * uses the result; MSVC 4.2 keeps only the empty counted loop. */
@@ -635,7 +635,7 @@ crossing_found:
     brake = 0;
     if (special_value != -1.0 && special_value != 500.0) {
         if (special_value * (1.0 / 3.6) <
-                FT_DOUBLE_AT_BASE(g_car_motion_base, input_index * 464 + 0x98)) {
+                FT_DOUBLE_AT_BASE(((uint8_t *)g_car_motion_base), input_index * 464 + 0x98)) {
             brake = (int32_t)((FT_DOUBLE_AT_BASE(car, 0x118) -
                 special_value) * 0.5);
         }
@@ -707,9 +707,9 @@ crossing_found:
     }
     if (nearest_index != -1) {
         angle_a = atan2(
-            FT_DOUBLE_AT_BASE(g_car_state_base, nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x50) -
+            FT_DOUBLE_AT_BASE(((uint8_t *)g_car_state_base), nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x50) -
                 FT_DOUBLE_AT_BASE(car, 0x70),
-            FT_DOUBLE_AT_BASE(g_car_state_base, nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x48) -
+            FT_DOUBLE_AT_BASE(((uint8_t *)g_car_state_base), nearest_index * FT_TRACK_INTERACTION_CAR_STRIDE + 0x48) -
                 FT_DOUBLE_AT_BASE(car, 0x68));
         angle_a = angle_a - interpolated_heading + FT_HALF_PI;
         while (angle_a < -FT_PI) angle_a += FT_TWO_PI;
@@ -765,8 +765,8 @@ crossing_found:
         }
         output = (avoidance_value - output) / correction_divisor + output;
     }
-    if (FT_LONG_AT_BASE(g_car_state_base, car_offset + 0x558) != 0 &&
-        (double)FT_LONG_AT_BASE(g_car_state_base, car_offset + 0x558) <
+    if (FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + 0x558) != 0 &&
+        (double)FT_LONG_AT_BASE(((uint8_t *)g_car_state_base), car_offset + 0x558) <
             (double)FT_TRACK_INTERACTION_MODE * (-9.0) + 32.4) {
         output = -output;
     }
@@ -777,7 +777,7 @@ crossing_found:
 #define FT_CURRENT_WORK \
     ((FtTrackOpponentState *)(FT_BYTE_PTR(g_track_opponent_states) + work_offset))
     if (fabs(road_delta) > 1.4 ||
-        (FT_DOUBLE_AT_BASE(g_car_motion_base, input_index * 464 + 0x98) < (25.0 / 3.6) &&
+        (FT_DOUBLE_AT_BASE(((uint8_t *)g_car_motion_base), input_index * 464 + 0x98) < (25.0 / 3.6) &&
             car->is_airborne == 0) ||
         ((double)FT_CURRENT_WORK->stuck_timer > 43.199999999999996 &&
             ((g_app_selected_track_index == 1 && direction_index > 84 &&

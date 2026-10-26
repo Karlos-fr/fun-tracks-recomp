@@ -11,6 +11,7 @@
 #define FUNTRACKS_ABSOLUTE_SYMBOLS_H
 
 #include "base_types.h"
+#include "simulation/car.h"
 #include "world/world.h"
 #include "renderer/world_scene.h"
 #include "renderer/resource_memory.h"
@@ -99,23 +100,23 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
-extern FtAddress32 g_race_participant_base; /* 0x00552FFC, proven */
+extern FtSimRaceParticipant *g_race_participant_base; /* 0x00552FFC, proven */
 extern uint32_t g_frame_width; /* 0x00553000, proven */
 extern int32_t g_game_race_loading_step; /* 0x00553290, proven_role_not_named */
 extern uint8_t *g_level_shadow_data; /* 0x00563BE4, proven */
 extern int32_t g_game_is_race_ending; /* 0x00563BF4, proven_role_not_named */
 extern uint32_t g_frame_height; /* 0x00563C10, proven */
 extern int32_t g_game_is_frontend_running; /* 0x00563C3C, proven_role_not_named */
-extern FtAddress32 g_car_motion_base; /* 0x00563D54, proven */
+extern FtSimCarBody *g_car_motion_base; /* 0x00563D54, proven */
 extern int32_t g_game_is_frontend_done; /* 0x00563DA4, proven_role_not_named */
 extern uint8_t *g_frame_buffer; /* 0x00563DB0, proven */
-extern FtAddress32 g_car_state_base; /* 0x00563DC0, proven */
+extern FtSimCar *g_car_state_base; /* 0x00563DC0, proven */
 extern FtAddress32 g_car_mesh_table[11]; /* 0x00563DD0, proven */
 extern FtAnimatedObjectTransform *g_car_world_object_base; /* 0x00563DFC, proven */
 extern char g_graphics_error_buffer_anchor[256]; /* 0x0058C3C0, proven_role_not_named */

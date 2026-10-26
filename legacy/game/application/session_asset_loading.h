@@ -2,6 +2,7 @@
 #define FUNTRACKS_SESSION_ASSET_LOADING_H
 
 #include "reconstruction/global_data_links.h"
+#include "simulation/car.h"
 #include "world/world.h"
 #include "renderer/lft_font.h"
 #include "application/fatal_error.h"
@@ -31,7 +32,7 @@ extern char g_app_explosion_smoke_sprite_name[];
 extern char g_app_misc_sprite_name[];
 extern char g_app_general_asset_directory_name[];
 
-extern FtAddress32 g_sim_level_placements;
+extern FtSimPlacementTable *g_sim_level_placements;
 extern uint8_t *g_car_placement_data;
 extern uint8_t *g_level_mesh_data;
 extern uint8_t *g_car_mesh_data;
@@ -53,7 +54,7 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;

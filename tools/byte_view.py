@@ -42,9 +42,12 @@ def convert(text, name):
             before = text[max(0, match.start() - 24):match.start()].rstrip()
             if before.endswith(BYTE_CASTS) or before.endswith("((uint8_t *)"):
                 continue
-            # Une macro qui ne fait que nommer la globale reste telle quelle.
+            # Une macro qui ne fait que nommer la globale reste telle quelle (ses usages sont traités
+            # sous le nom de la macro) ; une addition dans le corps d'une macro est convertie.
             line_start = text.rfind("\n", 0, match.start()) + 1
-            if text[line_start:match.start()].lstrip().startswith("#"):
+            line_end = text.find("\n", match.end())
+            line = text[line_start:line_end if line_end >= 0 else len(text)]
+            if re.match(r"\s*#\s*define\s+\w+\s+\(?\s*" + re.escape(name) + r"\s*\)?\s*$", line):
                 continue
             pieces.append(text[last:match.start()])
             pieces.append("((uint8_t *)" + name + ")")

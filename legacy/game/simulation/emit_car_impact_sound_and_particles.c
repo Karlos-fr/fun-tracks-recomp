@@ -26,8 +26,8 @@ void ft_sim_emit_car_impact_sound_and_particles(int32_t car_a, int32_t car_b)
     double spread;
 
     volume = (int32_t)((fabs(
-        FT_CAR_STATE_MOTION_D64((*(unsigned char * *)&g_car_motion_base) + car_b * 464, 0x1b8) +
-        FT_CAR_STATE_MOTION_D64((*(unsigned char * *)&g_car_motion_base) + car_a * 464, 0x1b8)) * 0.5) * 30.0);
+        FT_CAR_STATE_MOTION_D64(((uint8_t *)g_car_motion_base) + car_b * 464, 0x1b8) +
+        FT_CAR_STATE_MOTION_D64(((uint8_t *)g_car_motion_base) + car_a * 464, 0x1b8)) * 0.5) * 30.0);
     if (volume > 65536)
         volume = 65536;
 
@@ -36,7 +36,7 @@ void ft_sim_emit_car_impact_sound_and_particles(int32_t car_a, int32_t car_b)
 
     count = 6;
     do {
-        motion_a = (*(unsigned char * *)&g_car_motion_base) + car_a * 464;
+        motion_a = ((uint8_t *)g_car_motion_base) + car_a * 464;
         car_a_ptr = (unsigned char *)(*(FtSimCar * *)&g_car_state_base) + car_a * 18508;
         car_b_ptr = (unsigned char *)(*(FtSimCar * *)&g_car_state_base) + car_b * 18508;
         g_sim_dynamic_effect_request.words[0] = 5;

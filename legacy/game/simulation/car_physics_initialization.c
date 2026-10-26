@@ -32,10 +32,10 @@ double g_car_physics_accumulator2;
 #define FT_DISTANCE_GATE_FLAG g_dynamic_world_object_distance_gate_flag
 #define FT_AUXILIARY_AT(byte_offset) \
     (*(FtSimCarCamera *)((uint8_t *)(uintptr_t) \
-        FT_CAR_AUXILIARY_BASE + (byte_offset)))
+        ((uint8_t *)FT_CAR_AUXILIARY_BASE) + (byte_offset)))
 #define FT_CAR_AT(byte_offset) \
     (*(FtSimCar *)((uint8_t *)(uintptr_t) \
-        FT_CAR_STATE_BASE + (byte_offset)))
+        ((uint8_t *)FT_CAR_STATE_BASE) + (byte_offset)))
 
 /* Origine : 0x0041E730 InitializeCarPhysicsByOffset41E730. */
 void ft_sim_initialize_car_cameras(void)

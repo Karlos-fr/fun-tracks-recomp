@@ -1001,7 +1001,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
             participant_offset = car_index + participant_offset * 2;
             participant_offset = participant_offset * 4;
             participant = (FtSimRaceParticipant *)(void *)
-                ((unsigned char *)(void *)g_race_participant_base + participant_offset);
+                ((unsigned char *)(void *)((uint8_t *)g_race_participant_base) + participant_offset);
             participant_index = participant->vehicle_model;
             if (participant->driver_kind != 1) {
                 motion_stride_index = car_index * 8;
@@ -1009,7 +1009,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
                 motion_stride_index = car_index + motion_stride_index * 4;
                 motion_offset = motion_stride_index << 4;
                 motion = (FtSimCarBody *)(void *)
-                    ((unsigned char *)(void *)g_car_motion_base + motion_offset);
+                    ((unsigned char *)(void *)((uint8_t *)g_car_motion_base) + motion_offset);
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->grip_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     (*(double *)(void *)(((uint8_t *)&g_sim_computer_car_power_by_model[0]) + ((FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model) * 8)));
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->friction_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
@@ -1021,7 +1021,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
                 motion_stride_index = car_index + motion_stride_index * 4;
                 motion_offset = motion_stride_index << 4;
                 motion = (FtSimCarBody *)(void *)
-                    ((unsigned char *)(void *)g_car_motion_base + motion_offset);
+                    ((unsigned char *)(void *)((uint8_t *)g_car_motion_base) + motion_offset);
                 FT_CAR_STATE_MOTION_CAR_MOTION_AT_OFFSET(motion_offset)->grip_coefficient = FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->grip *
                     (*(double *)(void *)(((uint8_t *)&g_sim_player_car_power_factor) + ((0) * 8)));
                 setup_index = g_sim_vehicle_setup_lookup_table[FT_CAR_STATE_MOTION_RACE_PARTICIPANT_AT_OFFSET(participant_offset)->vehicle_model];
@@ -1040,7 +1040,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
         remaining_record_words = 16;
     bloc16_record_copy_inner:
         car_offset_work = car_offset_work + 4;
-        ((int32_t *)(void *)((unsigned char *)(void *)g_car_state_base + 0x16C + car_offset_work))[0] =
+        ((int32_t *)(void *)((unsigned char *)(void *)((uint8_t *)g_car_state_base) + 0x16C + car_offset_work))[0] =
             saved_record_cursor[0];
         saved_record_cursor++;
         remaining_record_words--;
@@ -1285,7 +1285,7 @@ after_surface_effect_phase_a:
     motion_stride_index = car_index + motion_stride_index * 4;
     motion_offset = motion_stride_index << 4;
     /* 0x00426385-0x0042639C : adresse conservee, valeur lue apres l appel. */
-    motion_vertical_slot = (double *)(void *)((unsigned char *)(void *)g_car_motion_base +
+    motion_vertical_slot = (double *)(void *)((unsigned char *)(void *)((uint8_t *)g_car_motion_base) +
         motion_offset + 0x30);
     *motion_vertical_slot = (double)ft_math_draw_random_unit() * (-1.5) +
         *motion_vertical_slot - 2.5;
@@ -1333,7 +1333,7 @@ bloc21_enter_mesh_state:
     participant_offset = car_index + participant_offset * 2;
     participant_offset = participant_offset * 4;
     participant = (FtSimRaceParticipant *)(void *)
-        ((unsigned char *)(void *)g_race_participant_base + participant_offset);
+        ((unsigned char *)(void *)((uint8_t *)g_race_participant_base) + participant_offset);
     if (participant->driver_kind != 2 || car_index == 0) {
         FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattening_locked = 1;
     }
@@ -1398,7 +1398,7 @@ bloc21_after_scan_nearby_cars:
         participant_offset = car_index + participant_offset * 2;
         participant_offset = participant_offset * 4;
         participant = (FtSimRaceParticipant *)(void *)
-            ((unsigned char *)(void *)g_race_participant_base + participant_offset);
+            ((unsigned char *)(void *)((uint8_t *)g_race_participant_base) + participant_offset);
         if (participant->driver_kind != 2 || car_index == 0) {
             FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->is_flattening_locked = 0;
         }

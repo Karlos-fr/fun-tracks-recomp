@@ -1,6 +1,7 @@
 #ifndef FUNTRACKS_RACE_RENDER_RUNTIME_H
 #define FUNTRACKS_RACE_RENDER_RUNTIME_H
 #include "base_types.h"
+#include "simulation/car.h"
 #include "world/world.h"
 #include "renderer/world_scene.h"
 #include "application/race_presentation.h"
@@ -42,7 +43,7 @@ typedef struct FtLevelInfo { int32_t not_read_here, palette_factor; } FtLevelInf
 typedef char FtRenderAuxRecordSizeCheck[(sizeof(FtRenderAuxRecord)==0xc8)?1:-1];
 extern int32_t g_graphics_width;
 extern int32_t g_sim_active_car_count;
-extern FtAddress32 g_sim_car_camera_base;
+extern FtSimCarCamera *g_sim_car_camera_base;
 extern int32_t g_game_unread_graphics_error_flag;
 extern char g_graphics_error_buffer_anchor[256];
 extern int32_t g_race_is_two_players;
@@ -71,14 +72,14 @@ extern int32_t g_race_view_height;
 extern int32_t g_ghost_frame_cursor;
 extern int32_t g_race_is_single_view;
 extern int32_t g_race_view_height_scale;
-extern FtAddress32 g_race_track_segments;
+extern FtSimTrackSegment *g_race_track_segments;
 extern double g_race_results_panel_angle_rad;
 extern FtAnimatedObjectTransform *g_race_car_body_transforms;
 extern int32_t g_race_track_effect_emitter_count;
 extern int32_t g_race_car_arrow_bounds[14];
 extern FtAnimatedObjectTransform *g_race_car_wheel_transforms;
 extern int32_t g_race_view_width_scale;
-extern FtAddress32 g_race_participant_base;
+extern FtSimRaceParticipant *g_race_participant_base;
 #include <stdlib.h>
 
 /* Same storage as (*(int32_t *)&g_frame_width); declaration location is part of the tested context. */
