@@ -3,10 +3,6 @@
 #include "game/data/absolute_symbols.h"
 #include "platform/engine/file_utility.h"
 #include "game/application/canada_shadow_loading.h"
-#include "game/application/race_session_loading.h"
-#include "game/application/update_frame_and_race_timers.h"
-#include "game/application/world_asset_loading.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 
 enum FtCanadaShadowSize {
     FT_CANADA_SHADOW_BLOCK_SIZE = 0x10000,

@@ -9,10 +9,6 @@
  */
 #include <math.h>
 #include "game/simulation/car_planar_motion.h"
-#include "game/application/race_session_loading.h"
-#include "game/application/update_frame_and_race_timers.h"
-#include "game/application/world_asset_loading.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 
 /* Origine : 0x0040E5F0 UpdateCarPlanarMotion. */
 void __cdecl ft_sim_update_car_planar_motion(FtSimCarBody *p, int32_t bypass_forces, double gravity_scale)

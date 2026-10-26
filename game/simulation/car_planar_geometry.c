@@ -3,10 +3,6 @@
 /* Functional grouping; original object boundary remains unproven.
  * Compiler profile: MSVC 4.2 /O2 /G5. */
 #include "game/simulation/car_planar_geometry.h"
-#include "game/application/race_session_loading.h"
-#include "game/application/update_frame_and_race_timers.h"
-#include "game/application/world_asset_loading.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 
 
 /* Origine : 0x0040FE20 TransformCarPlanarPoints. */

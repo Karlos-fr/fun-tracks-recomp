@@ -1,11 +1,7 @@
 /* Existing storage owner; menu routine moved to main_menu_runtime.c. */
 #include "game/data/absolute_symbols.h"
 #include "render/software/software_render_parameters.h"
-#include "game/application/race_session_loading.h"
-#include "game/application/update_frame_and_race_timers.h"
-#include "game/application/world_asset_loading.h"
 #include "game/renderer/software_render_frame_advance.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 
 /* Software render context 0x00498710-0x0049872F. The rasterizer setup reads
  * it as one structure through its base address (SubmitSoftwareRenderState

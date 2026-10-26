@@ -15,11 +15,7 @@
 #include "platform/ft_audio.h"
 #include "game/audio/sound_voice_mixer.h"
 #include "game/math/fixed_point.h"
-#include "game/application/race_session_loading.h"
-#include "game/application/update_frame_and_race_timers.h"
-#include "game/application/world_asset_loading.h"
 #include "game/audio/sound_runtime.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 
 /** Trames d'un bloc de 10 ms au plus grand format de la table (44 100 Hz). */
 #define FT_SOUND_MIX_BLOCK_FRAMES_MAX 441

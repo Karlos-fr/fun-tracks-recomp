@@ -3,10 +3,6 @@
 #include "render/software/software_renderer_resource.h"
 #include "render/software/resource_memory.h"
 #include "game/data/absolute_symbols.h"
-#include "game/application/race_session_loading.h"
-#include "game/application/update_frame_and_race_timers.h"
-#include "game/application/world_asset_loading.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 
 /*
  * Software renderer resource handle and rasterizer bridge helpers.

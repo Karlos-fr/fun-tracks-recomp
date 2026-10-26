@@ -1,9 +1,5 @@
 /* Existing vehicle tables; routine bodies belong to race_loading.c. */
 #include "game/application/race_loading.h"
-#include "game/application/race_session_loading.h"
-#include "game/application/update_frame_and_race_timers.h"
-#include "game/application/world_asset_loading.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 #include "game/simulation/race_participant_vehicles.h"
 
 /* Origine : 0x004997D8 g_FtComputerVehicleAssignmentTable. */

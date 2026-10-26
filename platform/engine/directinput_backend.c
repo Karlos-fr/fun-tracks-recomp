@@ -10,10 +10,6 @@
 #include "platform/engine/directinput_backend.h"
 #include "platform/ft_input.h"
 #include "game/application/application_main_window.h"
-#include "game/application/race_session_loading.h"
-#include "game/application/update_frame_and_race_timers.h"
-#include "game/application/world_asset_loading.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 
 #include <string.h>
 

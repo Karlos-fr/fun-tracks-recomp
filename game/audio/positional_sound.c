@@ -5,10 +5,8 @@
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/race_session_loading.h"
 #include "game/application/track_asset_names.h"
-#include "game/application/update_frame_and_race_timers.h"
 #include "game/application/world_asset_loading.h"
 #include "game/data/global_data_links.h"
-#include "game/simulation/active_car_auxiliary_position.h"
 #include "game/simulation/active_car_sound_response.h"
 #include "game/simulation/dynamic_world_object_insert.h"
 
