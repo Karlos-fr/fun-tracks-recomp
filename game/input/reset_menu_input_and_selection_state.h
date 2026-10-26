@@ -4,6 +4,15 @@
 #include "game/input/input_mode_switch.h"
 
 void ft_sys_set_input_counter_and_rate_b_on_code6(int32_t unused, unsigned char code);
+/**
+ * Code 6 (entrée « Jeu en réseau ») : ferme la session réseau, laisse le joueur en choisir une,
+ * puis prépare la page du réseau ou revient au menu.
+ *
+ * Parameters:
+ *   unused: ignored first caller argument.
+ *   code: command byte; only value 6 runs the reinitialization sequence.
+ * Returns: nothing.
+ */
 void ft_sys_reinitialize_runtime_subsystems_for_mode_change(
     int32_t unused,
     unsigned char code);

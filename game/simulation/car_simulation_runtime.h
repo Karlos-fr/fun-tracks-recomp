@@ -47,6 +47,7 @@ typedef struct FtCarMeshBufferPartial { int32_t vertex_count_00; int32_t polygon
 #pragma pack(pop)
 
 
+/** Images à attendre avant de pouvoir rejouer le son de bosse (15 après chaque son). */
 extern int32_t g_sim_bump_sound_cooldown;
 
 extern int abs(int value);
@@ -61,6 +62,10 @@ extern int32_t ft_app_add_timed_message(
 
 /* Partial views used by impact effects and mesh rebuilding. */
 
+/**
+ * Maillages de voiture modifiables, un par voiture (11 x 8000 octets) : nombre de sommets, nombre
+ * de faces, puis les données ; reçoivent la copie aplatie de la voiture écrasée.
+ */
 extern uint32_t g_sim_car_mesh_buffers[22000];
 
 /* Typed relocation alias of g_car_state_base, owned by world_asset_loading.c.
@@ -382,7 +387,7 @@ typedef struct FtActiveCarCurrentCommandPair {
     int32_t command_a_00;
     int32_t command_b_04;
 } FtActiveCarCurrentCommandPair;
-/* Définie par update_active_car_simulation.c (déclarée ici, à côté de son type). */
+/** Définie par update_active_car_simulation.c (déclarée ici, à côté de son type). */
 extern FtActiveCarCurrentCommandPair g_sim_active_car_last_commands;
 /* Deux premières commandes reçues par ft_sim_update_active_car_simulation, avant la reprise des
  * commandes enregistrées (0x1F02) ; écrites seulement. Défini dans update_active_car_simulation.c. */
@@ -429,7 +434,7 @@ typedef struct FtSimTrackSurfaceResult {
     int32_t triangle_x[10];
     int32_t triangle_y[164];
 } FtSimTrackSurfaceResult;
-/* Définie par update_car_track_collision_state.c (déclarée ici, à côté de son type). */
+/** Définie par update_car_track_collision_state.c (déclarée ici, à côté de son type). */
 extern FtSimTrackSurfaceResult g_sim_track_surface_result;
 
 extern double sin(double value);

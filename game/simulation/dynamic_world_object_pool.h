@@ -15,6 +15,7 @@ extern "C" {
 
 extern unsigned char g_dynamic_world_object_bounds_storage[];
 extern FtDynamicWorldObject g_dynamic_world_objects[];
+/** Adresse des emplacements de propriétaire spatial des objets dynamiques (32 octets chacun). */
 extern FtAnimatedObjectTransform *g_sim_dynamic_world_owner_slots;
 
 #ifdef __cplusplus

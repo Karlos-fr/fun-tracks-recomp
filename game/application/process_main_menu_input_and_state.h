@@ -639,14 +639,18 @@ extern FtMenuTextElement g_menu_fr_main_quit_captions[2];
 extern FtMenuItem g_menu_fr_main_items[5];
 extern FtMenuObjectRecord g_menu_fr_pages[24];
 extern FtMenuObjectRecord *g_menu_fr_screens[128];
+/** Tables d'origine des pages : 25 pages par langue, 6 langues, dans l'ordre de FtMenuPage. */
 extern FtMenuObjectRecord *g_menu_default_language_pages[150];
 extern int32_t g_menu_needs_redraw;
 extern int32_t g_menu_available_car_indices[11];
 extern int32_t g_menu_is_track_picture_refresh_requested;
 extern int32_t g_menu_available_car_count;
+/** Pages de chaque langue (0 anglais à 5 français), recopiées au démarrage depuis g_menu_default_language_pages. */
 extern FtMenuObjectRecord *g_menu_language_pages[6][FT_MENU_PAGE_COUNT];
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 
+/** Libellés des circuits des six langues, pages du menu et réglages. Le dernier libellé de chaque
+ * groupe garde ses champs de fin déjà initialisés. */
 FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void);
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
 void ft_app_process_keyboard_cheat_codes(void);
@@ -672,6 +676,7 @@ extern FtMenuTextElement g_menu_en_track_lost_ruins_captions[4];
 extern FtMenuTextElement g_menu_en_track_moosejaw_falls_captions[4];
 extern FtMenuTextElement g_menu_en_track_snake_island_captions[4];
 extern FtMenuTextElement g_menu_en_track_yodel_peaks_captions[4];
+/** Pages de la langue courante, copiées depuis g_menu_language_pages au changement de langue. */
 extern FtMenuObjectRecord *g_menu_pages[25]; /* FT_MENU_PAGE_COUNT (menu_pages.h) */
 extern FtMenuTransition g_render_default_transitions[25];
 

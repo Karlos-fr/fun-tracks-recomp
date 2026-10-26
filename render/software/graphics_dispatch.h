@@ -36,6 +36,9 @@ int32_t ft_render_initialize_direct_draw_surface_record_pools(void);
 struct FtSoftwareRendererTransform;
 struct FtRendererResourceDescriptor;
 struct FtSoftwareRendererConfig;
+/** Recomp (étape 8.3) : le jeu remplissait ici deux tables d'appels (dorsal graphique, rendu
+ * logiciel) que les routines suivantes appelaient avec des mots de 32 bits. Il n'y a qu'un dorsal
+ * depuis l'étape 6 : elles appellent directement leur routine, avec ses vrais types. */
 int ft_render_configure_graphics_backend(int backend);
 /** Copie des pixels 8 bits de la mémoire vers une surface (case 0x18). */
 int32_t ft_render_copy_pixels_to_graphics_surface(

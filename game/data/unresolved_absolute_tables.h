@@ -5,12 +5,21 @@
 #include "game/data/global_data_links.h"
 
 /* Observed storage retained here while original object ownership remains open. */
+/** Vignettes 51 x 44 des voitures tirées des graphismes système, dessinées à côté du nom de chaque joueur réseau. */
 extern FtSoftwareRendererResourceHandle *g_menu_car_icons[12];
+/** Sons de la météo (pluie, orage), un identifiant de voix par caméra. */
 extern int32_t g_sim_weather_sound_handles[2];
+/** Tables de direction des voitures (mots de 16 bits), remplies au départ de la course. */
 extern uint8_t g_sim_car_direction_tables[13200];
+/** Minuteurs des emplacements de l'interface (dix mots), puis leurs limites (dix mots, 100 au
+ *  départ). */
 extern uint8_t g_race_hud_slot_timers[80];
+/** Boîtes englobantes particulières des voitures : huit emplacements de 200 octets. */
 extern unsigned char g_sim_car_special_bounds[1600];
+/** Maillages des roues des voitures : huit voitures de quatre roues de 2 080 octets, à partir de
+ *  l'octet 8. */
 extern unsigned char g_sim_car_wheel_meshes[66560];
+/** Boîtes englobantes des ombres des voitures : huit emplacements de 120 octets. */
 extern unsigned char g_sim_car_shadow_bounds[960];
 extern int32_t g_race_is_best_time_recorded[8];
 #endif

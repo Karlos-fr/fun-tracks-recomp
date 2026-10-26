@@ -34,7 +34,7 @@ extern int32_t g_raster_edge_input[8];
 extern int32_t g_raster_span_saved_destination;
 /** Adresse du tampon d'image du rasteriseur. */
 extern int32_t g_raster_framebuffer;
-/*
+/**
  * Triangle texturé en cours, dans l'espace de travail des noyaux (données du module assembleur) :
  * sommets a, b, c (a en haut), coordonnées de texture sur 14 bits multipliées par 4, texture, et
  * largeur signée du triangle à la ligne du sommet du milieu (calculée par le noyau de préparation).

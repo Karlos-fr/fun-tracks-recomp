@@ -641,7 +641,19 @@ void ft_sim_spawn_weather_dynamic_objects(void);
 void ft_sim_process_active_car_effect_set1(void);
 void ft_sim_process_active_car_effect_set2(void);
 void ft_sim_process_active_car_effect_set3(void);
+/** Ajoute un objet dynamique (copie de record) : les sprites et plots loin des voitures observées sont
+ * ignorés ; table pleine, il remplace l'objet de plus faible priorité s'il est moins prioritaire.
+ * Rend l'emplacement, ou -1. */
 int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record);
+/**
+ * Met à jour la météo de chaque vue : ajoute ou retire des gouttes (pluie) ou des flocons (neige)
+ * dans le maillage de la vue selon que la voiture suivie est dans la zone, les fait tomber, place
+ * les neuf objets spatiaux de la météo autour de la voiture, règle le volume du son de pluie et
+ * déclenche parfois un éclair.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
 void ft_sim_update_weather_object(void);
 void ft_sim_update_weather_system(void);
 double ft_sim_evaluate_quantized_curve(double value);

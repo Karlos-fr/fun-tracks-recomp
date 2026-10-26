@@ -18,6 +18,7 @@
 #define FT_STDCALL
 #endif
 
+/** GUID {1D29FDA4-955E-11D0-9833-00400523DFFD}, dans l'ordre de ses octets en mémoire. */
 extern const FtNetApplicationId g_net_direct_play_application_guid;
 extern int32_t g_application_window_active;
 extern int32_t g_application_lifecycle_phase;
@@ -38,6 +39,10 @@ extern int32_t g_app_fullscreen_graphics_mode_enabled;
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show_command);
 int32_t ft_app_idle_frame_dispatch(void);
 struct FtWindowEvent;
+/**
+ * Recomp (étape 5) : traite un événement de ft_window comme la procédure de fenêtre de 1997
+ * traitait ses messages. Renvoie 0 quand le jeu doit s'arrêter (WM_DESTROY puis PostQuitMessage).
+ */
 int ft_app_handle_window_event(const struct FtWindowEvent *event);
 int32_t ft_app_read_application_clock_milliseconds(void);
 int ft_app_initialize_application_subsystems(void);

@@ -12,7 +12,7 @@ typedef struct FtMenuTextsByLanguage {
 } FtMenuTextsByLanguage;
 
 extern FtMenuTextsByLanguage g_menu_texts_by_language;
-/* Noms des circuits, par rang (le dernier : nom vide). */
+/** Noms des circuits, par rang (le dernier : nom vide). */
 extern char *g_menu_track_display_names[8];
 
 extern unsigned char g_app_default_configuration_word_storage[840];

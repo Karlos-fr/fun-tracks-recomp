@@ -87,6 +87,8 @@ extern FtSoftwareRendererFixedTransform g_software_renderer_fixed_transform;
 extern FtSoftwareRendererBlitParameters g_software_renderer_blit_parameters;
 extern FtSoftwareRendererBlitCommand g_software_renderer_blit_command;
 
+/** Recomp (étape 8.3) : la table d'appels du rendu logiciel n'est plus remplie (graphics_dispatch.c
+ * appelle les routines directement) ; restent les préparations. */
 int32_t ft_render_register_software_renderer_callbacks(void);
 int32_t ft_render_software_renderer_callback00(void);
 int32_t ft_render_software_renderer_callback04(void);

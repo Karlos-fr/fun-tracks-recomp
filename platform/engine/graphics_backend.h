@@ -11,12 +11,16 @@
 #include "platform/engine/graphics.h"
 
 
+/** Fenêtre, rendu et surfaces ; la palette part noire pour la couleur 0, blanche ailleurs. */
 int32_t ft_platform_initialize_graphics_display(void);
 
+/** Changement de mode graphique : l'image prend la taille g_graphics_width × g_graphics_height. */
 int32_t ft_platform_reinitialize_graphics_display(void);
 
 int32_t ft_platform_shutdown_graphics_display(void);
 
+/** Copie un rectangle de pixels 8 bits vers une surface ; la surface primaire s'affiche aussitôt,
+ * un tampon arrière à la bascule suivante. Renvoie 1, ou 0 si la surface n'existe pas. */
 int32_t ft_platform_copy_pixels_to_surface(
     unsigned char *source,
     int32_t source_pitch,
@@ -28,12 +32,17 @@ int32_t ft_platform_copy_pixels_to_surface(
     int32_t destination_x,
     int32_t destination_y);
 
+/** Bizarrerie d'origine : la boucle de 1997 indexait des mots de 32 bits avec lPitch (en octets) :
+ * elle effaçait toute la surface, puis écrivait au-delà. Ici, l'image est seulement effacée. */
 int32_t ft_platform_clear_surface(FtGraphicsSurfaceRecord *record);
 
+/** Affiche le tampon arrière record. Renvoie 1, ou 0 si ce n'est pas un tampon arrière créé. */
 int32_t ft_platform_flip_surface(FtGraphicsSurfaceRecord *record);
 
 int32_t ft_platform_upload_rgb_palette(const uint8_t *source_rgb);
 
+/** Les surfaces de DirectDraw pouvaient être perdues (changement d'application) ; l'image de
+ * ft_render ne l'est jamais : renvoie 1 (aucune surface restaurée). */
 int32_t ft_platform_restore_surfaces(void);
 
 

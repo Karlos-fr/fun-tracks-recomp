@@ -108,7 +108,15 @@ typedef struct FtRendererResourceDescriptor {
     uint8_t *owned_data_copy;     /* +0x1C, remis à 0 par la copie par indice */
     uint32_t unused_tail[8];
 } FtRendererResourceDescriptor;
+/** Range les pixels d'un descripteur dans une page d'images, puis y copie ses lignes.
+ * Parameter: descriptor; Returns: nothing.
+ */
 void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor *descriptor);
+/** Libère la place d'un descripteur dans sa page d'images ; un bloc de lignes vide est retiré,
+ * une page vide libérée. L'adresse des pixels désigne la page (bits hauts), le bloc de lignes
+ * (bits hauts et ligne) et la plage (adresse exacte).
+ * Parameter: descriptor; Returns: nothing.
+ */
 void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor *descriptor);
 /* Original data owner remains global_data_links.c. */
 extern FtDefaultResourceRecord g_render_default_resource_record;
@@ -151,11 +159,14 @@ typedef struct FtRendererRegistryBucketNode {
 #define FT_RENDER_REGISTRY_ROW_BUCKETS 257
 /** Listes de blocs du registre, indexées par nombre de lignes. Origine : 0x0051FF58. */
 extern FtRendererRegistryBucketNode *g_render_registry_row_buckets[FT_RENDER_REGISTRY_ROW_BUCKETS];
+/** Allocation alignée ; l'allocation brute est rangée juste avant le résultat.
+ * Recomp (étape 8.3) : cette case a la taille d'un pointeur (4 octets à l'origine). */
 uint8_t *ft_render_allocate_aligned_memory(uint32_t size, uint32_t alignment);
 void ft_render_free_aligned_memory(uint8_t *allocation);
 void ft_render_link_renderer_registry_block_between(FtRendererRegistryBlock *previous,
     FtRendererRegistryBlock *block, FtRendererRegistryBlock *next);
 void ft_render_ensure_renderer_registry_row_bucket(int32_t row_count, FtRendererRegistryBlock *head);
+/** Crée une page d'images (64 Kio alignés sur 64 Kio) en tête de la liste des pages. */
 void ft_render_create_renderer_registry_block(void);
 FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(int32_t width,
     FtRendererRegistryBlock *block);
@@ -178,7 +189,7 @@ void ft_render_reset_resource_index_chain_cursor(void);
 
 extern int32_t g_render_resource_conversion_pending;
 
-/*
+/**
  * Ajoute un vecteur 3D au vecteur destination.
  *
  * Parameters:

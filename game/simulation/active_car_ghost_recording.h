@@ -14,6 +14,7 @@ extern "C" {
 extern uint8_t *g_ghost_frame_buffer;
 extern double g_ghost_frame_time;
 extern int32_t g_ghost_recording_buffer_full;
+/** Nombre de segments de la piste chargée (tableau FtSimTrackSegment), compté au chargement. */
 extern int32_t g_sim_track_segment_count;
 
 #ifdef __cplusplus

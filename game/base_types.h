@@ -10,7 +10,7 @@
  * 32 bits (les listes de commandes ont des mots de 4 octets). */
 #define FT_RASTER_WORD(address) ((uint32_t)(uintptr_t)(address))
 
-/* Adresse arrondie au multiple de alignment (puissance de 2) supérieur ou égal. */
+/** Adresse arrondie au multiple de alignment (puissance de 2) supérieur ou égal. */
 static __inline uint8_t *ft_align_address(uint8_t *address, uintptr_t alignment)
 {
     return (uint8_t *)(((uintptr_t)address + alignment - 1u) & ~(alignment - 1u));

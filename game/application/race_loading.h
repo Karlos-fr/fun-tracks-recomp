@@ -30,6 +30,8 @@ extern void _exit(int status);
 extern void ft_app_set_selected_track_asset_names(void);
 extern int sprintf(char *destination, const char *format, ...);
 
+/** Volume de la musique du CD : réglage is_cd_music_enabled multiplié par 10, écrit au départ
+ *  de la course et lu par aucun code. */
 extern int32_t g_race_cd_music_volume;
 
 

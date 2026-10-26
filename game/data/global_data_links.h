@@ -297,6 +297,8 @@ extern FtWorldRendererState *g_game_main_render_state_address;
 extern int32_t g_game_mode7_confirm_enabled;
 extern int32_t g_game_mode7_output_flag;
 extern int32_t g_game_skip_display_mode_prepass_once;
+/** Mis à 1 quand un message d'erreur graphique est écrit (mode graphique refusé) et lu par aucun
+ *  code ; remis à 0 à l'initialisation du jeu. */
 extern int32_t g_game_unread_graphics_error_flag;
 extern uint32_t g_gfx_display_mode_index;
 extern int32_t g_gfx_is_sound_queue_enabled;
@@ -305,109 +307,197 @@ extern char g_graphics_error_buffer_anchor[256];
 extern uint8_t *g_input_state_byte_table_base;
 extern uint8_t *g_level_shd_aligned_allocation;
 extern int32_t g_menu_applied_cd_track_setting;
+/** Dernier volume CD appliqué par le menu (-99 au départ : aucun) ; le volume réel vaut ce niveau fois 25,5. */
 extern int32_t g_menu_applied_cd_volume;
+/** Table de 256 octets indexée par code de touche DirectInput : non nul si la touche peut être affectée à une commande. */
 extern uint8_t *g_menu_assignable_keys;
+/** Image hors écran du menu (64321 octets) où se composent les pages avant l'affichage. */
 extern uint8_t *g_menu_back_buffer;
+/** Sens du dernier changement de voiture dans le carrousel : -1 vers la gauche, 1 vers la droite. */
 extern int32_t g_menu_car_carousel_direction;
+/** Contenu de baltazar/data/menucar.msh (voitures du menu), alloué au chargement des menus. */
 extern uint8_t *g_menu_car_mesh_file;
 extern int32_t g_menu_car_mesh_file_size;
+/** Image de la voiture choisie, refaite depuis g_menu_car_pictures à chaque changement de voiture. */
 extern FtSoftwareRendererResourceHandle *g_menu_car_picture_sprite;
+/** Contenu de baltazar/data/bilar.pic : images des voitures, 11346 octets chacune. */
 extern uint8_t *g_menu_car_pictures;
+/** Contenu de baltazar/data/menucar.plc : placements des voitures du menu. */
 extern uint8_t *g_menu_car_placement_file;
 extern int32_t g_menu_car_placement_file_size;
 extern uint8_t *g_menu_car_select_pictures;
+/** Image 255 x 74 tirée de baltazar/data/car_sel.pic, affichée en (32, 122) sur la page des voitures. */
 extern FtSoftwareRendererResourceHandle *g_menu_car_select_sprite;
+/** Avance de l'animation de rotation de l'image de voiture (0 : immobile) ; l'échelle vaut 1 - 0,00625 fois ce temps. */
 extern int32_t g_menu_car_spin_time;
+/** Allocation de baltazar/data/menucar.tex agrandie de 64 Ko ; les textures sont placées à l'adresse alignée sur 64 Ko qu'elle contient. */
 extern uint8_t *g_menu_car_texture_allocation;
 extern int32_t g_menu_car_texture_size;
+/** Temps cumulé (27 par image) avant de vérifier que la piste CD joue encore ; vérifiée au-delà de 2000. */
 extern int32_t g_menu_cd_check_timer;
 extern FtMenuColorTable g_menu_color_table;
+/** Image 253 x 58 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -2. */
 extern FtSoftwareRendererResourceHandle *g_menu_credits_first_sprite;
+/** Image 126 x 106 des crédits tirée des graphismes système, affichée en (160, 125) quand la phase de crédits vaut -3. */
 extern FtSoftwareRendererResourceHandle *g_menu_credits_second_sprite;
+/** Temps des crédits ; à partir de 1080, une phase de crédits dure 168. */
 extern double g_menu_credits_time;
+/** Groupes de libellés de pistes déjà construits pour la banque allemande (un bit par groupe). */
 extern unsigned char g_menu_de_track_label_loaded_groups;
+/** Hauteur de l'écran pour le lecteur de pages. */
 extern uint32_t g_menu_display_height;
+/** Largeur de l'écran pour le lecteur de pages. */
 extern uint32_t g_menu_display_width;
+/** Groupes de libellés de pistes déjà construits pour la banque anglaise (un bit par groupe). */
 extern unsigned char g_menu_en_track_label_loaded_groups;
+/** Groupes de libellés de pistes déjà construits pour la banque espagnole (un bit par groupe). */
 extern unsigned char g_menu_es_track_label_loaded_groups;
 extern uint8_t *g_menu_flags_picture;
+/** Polices du système données au lecteur de pages. */
 extern int32_t *g_menu_font_table;
+/** Groupes de libellés de pistes déjà construits pour la banque française (un bit par groupe). */
 extern unsigned char g_menu_fr_track_label_loaded_groups;
 extern int32_t g_menu_frame_count;
+/** Pas d'horloge traité dans la boucle de mise à jour du frontend (0 jusqu'au temps écoulé de l'image). */
 extern int32_t g_menu_frame_tick;
+/** Avance de l'horloge du frontend pour cette image (au moins 1), ajoutée à tous ses minuteurs. */
 extern double g_menu_frame_time_step;
+/** Résultat du frontend rendu chaque image : 1 rester dans les menus, 2 lancer la course, 3 quitter le jeu. */
 extern int32_t g_menu_frontend_result;
 extern uint8_t *g_menu_ign_logo_picture;
 extern int32_t g_menu_input_lock_time;
+/** Décodeur de l'animation CDP d'introduction du frontend (ign*.cdp), image après image. */
 extern FtCdpDecoder g_menu_intro_decoder;
+/** Image courante de l'animation d'introduction (0 à 6). */
 extern int32_t g_menu_intro_frame_index;
+/** Temps accumulé de l'animation d'introduction du frontend ; une image avance tous les 2,3931 unités. */
 extern double g_menu_intro_frame_time;
+/** Contenu des six animations CDP d'introduction, joués l'un après l'autre. */
 extern uint8_t *g_menu_intro_videos[6];
+/** Non nul : les positions des pages (sur 3200 x 2400) sont ramenées à la taille de l'écran. */
 extern uint32_t g_menu_is_coordinate_scaling;
+/** Non nul : une page garde son entrée choisie quand on y revient. */
 extern uint32_t g_menu_is_entry_selection_kept;
+/** Non nul quand la touche saisie est déjà prise par une autre commande : le menu affiche son avertissement. */
 extern int32_t g_menu_is_key_conflict_shown;
+/** Mis à 1 à la fin du chargement des menus. Bizarrerie d'origine : jamais lu. */
 extern int32_t g_menu_is_loaded;
+/** Mis à 1 quand la page ou l'entrée choisie du menu change, remis à 0 à chaque image sauf la première. */
 extern int32_t g_menu_is_page_changed;
+/** Non nul une fois fun_win.btz écrit en sortie de frontend ; le frontend s'arrête alors. */
 extern int32_t g_menu_is_settings_saved;
+/** Non nul : la vignette de piste est à refaire à la prochaine image des pages de piste. */
 extern int32_t g_menu_is_track_picture_dirty;
+/** Groupes de libellés de pistes déjà construits pour la banque italienne (un bit par groupe). */
 extern unsigned char g_menu_it_track_label_loaded_groups;
+/** Langue des textes de menu (0 anglais à 5 français), indice des banques de textes. */
 extern int32_t g_menu_language_index;
+/** Dernière voix sonore résolue par le menu (structure de voix du mixeur). */
 extern FtAudioVoice *g_menu_last_voice;
+/** Mis à 1 sur la page des voitures quand les deux joueurs sont prêts. Bizarrerie d'origine : jamais lu. */
 extern int32_t g_menu_local_ready_state;
+/** Mis à 1 en partie réseau quand le second joueur n'est pas prêt, -1 à l'initialisation. Bizarrerie d'origine : jamais lu. */
 extern int32_t g_menu_network_ready_state;
 extern FtMenuPadAxisLatches g_menu_pad_axis_latches;
 extern FtMenuPadButtonLatches g_menu_pad_button_latches;
+/** Images passées sur la page courante du menu ; à la première, l'entrée et la sélection du menu sont remises à zéro. */
 extern int32_t g_menu_page_entry_frame_count;
+/** Description d'image du lecteur de pages (images des entrées de page). */
 extern FtSpriteDescriptor g_menu_page_sprite_descriptor;
+/** Palette des menus (768 octets lus dans le fichier de palette), installée à l'affichage des menus. */
 extern uint8_t *g_menu_palette;
 extern FtMenuPaletteResources g_menu_palette_resources;
+/** Choix à rendre à la page du rôle réseau après un changement de mode graphique en partie réseau (1 ou 2 : entrée choisie plus un ; 0 : rien). */
 extern int32_t g_menu_pending_network_role_selection;
+/** Phase de l'oscillation de l'aperçu 3D du menu, ramenée dans une période de 2,1176. */
 extern double g_menu_preview_phase;
 extern double g_menu_quit_fade_time;
+/** Description d'image que les menus remplissent avant chaque création de ressource. */
 extern FtSpriteDescriptor g_menu_resource_descriptor;
+/** Mis à 1 quand une commande arrive sur la page de choix de ressource, 0 à l'initialisation. Bizarrerie d'origine : jamais lu. */
 extern int32_t g_menu_resource_page_command_seen;
+/** Temps de la vague d'entrée dans la scène du menu (0 : aucune) ; elle dure 28,8 unités. */
 extern double g_menu_ripple_in_time;
+/** Table des écrans de la langue courante (128 pages, l'indice est le numéro d'écran). */
 extern FtMenuObjectRecord **g_menu_screens;
+/** Table des écrans de chaque langue (0 anglais à 5 français). */
 extern FtMenuObjectRecord **g_menu_screens_by_language[6];
+/** Contenu de baltazar/data/test.pfm : script d'animation du frontend (blocs LI) donné au lecteur de script. */
 extern uint8_t *g_menu_script_file;
 extern int32_t g_menu_script_file_size;
+/** Temps écoulé de l'image pour le lecteur de script des menus ; il joue un pas par unité entière. */
 extern double g_menu_script_frame_delta;
+/** Table des états d'entrée (un octet par commande) que le lecteur de script donne aux pages. */
 extern uint8_t *g_menu_script_input_states;
+/** Part du pas courant à jouer : 1 pour un pas entier, la fraction restante pour le dernier. */
 extern double g_menu_script_step_fraction;
+/** Pas courant du lecteur de script dans l'image (0 jusqu'au temps écoulé). */
 extern int32_t g_menu_script_step_index;
+/** Non nul : la mise à jour du frontend s'arrête aussitôt. Le jeu ne fait que le remettre à 0 à l'initialisation des menus. */
 extern int32_t g_menu_skip_frontend_update;
 extern int32_t g_menu_sound_available;
 extern int32_t g_menu_sound_output_level;
 extern int32_t g_menu_sound_queue_flag_address;
 extern double g_menu_start_race_fade_time;
+/** Groupes de libellés de pistes déjà construits pour la banque suédoise (un bit par groupe). */
 extern unsigned char g_menu_sv_track_label_loaded_groups;
+/** Texte saisi dans le menu (nom du joueur…), terminé par 0 ; sa longueur est g_menu_text_input_length. */
 extern char g_menu_text_input[260];
+/** Image du titre tirée des graphismes système, affichée en (54, 2). */
 extern FtSoftwareRendererResourceHandle *g_menu_title_sprite;
+/** Vignette de la piste choisie (tirée de g_menu_track_sprites), affichée en (251, 136). */
 extern FtSoftwareRendererResourceHandle *g_menu_track_picture_sprite;
+/** Contenu de baltazar/data/trk_spr.pic : vignettes des pistes du menu. */
 extern uint8_t *g_menu_track_sprites;
 extern FtMenuTransitionCallback *g_menu_transition_callbacks;
+/** Nombre de pages de la table des transitions (25). */
 extern uint32_t g_menu_transition_count;
 extern int32_t g_menu_transition_index;
+/** Table des transitions entre pages (FtRendererTransitionRecord par page). */
 extern FtMenuTransition *g_menu_transitions;
+/** Échelle de l'affichage des pages (1 dans le jeu). */
 extern uint32_t g_menu_view_scale;
+/** Premier son de la voix du menu ; sa voix est coupée quand le minuteur de voix s'achève. */
 extern int32_t g_menu_voice_first_handle;
+/** Second son de la voix du menu, coupé avec le premier. */
 extern int32_t g_menu_voice_second_handle;
+/** Temps écoulé de la voix du menu ; ramené à 1278 tant qu'il est positif et plus petit. */
 extern double g_menu_voice_timer;
+/** Palette blanche (768 octets à 255) vers laquelle et depuis laquelle le frontend fait ses fondus. */
 extern uint8_t *g_menu_white_palette;
+/** Transformations des objets voiture (32 octets par voiture : position, angles), allouées à la
+ *  création du monde. */
 extern FtAnimatedObjectTransform *g_race_car_object_transforms;
 extern int32_t g_race_is_mip_mapping_enabled;
+/** Nombre de lignes du tableau des résultats : participants arrivés ou éliminés. */
 extern int32_t g_race_result_row_count;
+/** Horloge du compte à rebours de départ, en unités d'horloge (1/36 ms × 1 000) : de 0 à 200, puis
+ *  -1 une fois la course lancée. */
 extern double g_race_start_countdown_time;
+/** Table des blocs alloués par ft_render_allocate_pointer_table_memory (un pointeur par
+ *  emplacement). */
 extern FtPointerTableState g_render_allocation_table;
+/** Arène des polices LFT : trente emplacements de 1 600 octets, lus par lft_font.c au travers de
+ *  ses vues. */
 extern int32_t g_render_lft_font_slots[13093];
+/** Chaîne d'indices des ressources du moteur de rendu. */
 extern FtPointerTableState g_render_resource_index_chain;
+/** Table de recherche des ressources du moteur de rendu. */
 extern FtPointerTableState g_render_resource_lookup_table;
 extern FtPointerTableState g_render_resource_next_slot;
+/** Table des enregistrements de ressource du moteur de rendu. */
 extern FtPointerTableState g_render_resource_record_table;
+/** État des arêtes du rendu logiciel par échantillons (lu par l'assembleur de
+ *  software_sample_rasterization.c). */
 extern uint8_t g_render_sample_edge_state[36];
+/** État du rastériseur de triangles logiciel (sommets, coordonnées de texture), lu par
+ *  software_triangle_rasterizer.c. */
 extern uint8_t g_render_triangle_rasterizer_state[128];
+/** Table des variantes d'enregistrement de ressource du moteur de rendu (8 réservées). */
 extern FtPointerTableState g_render_variant_table;
+/** Jeux de commandes des voitures mémorisés par la simulation. */
 extern uint8_t g_sim_saved_car_command_sets[176];
+/** Phase de la météo (objets de pluie et d'éclair). */
 extern int32_t g_sim_weather_phase;
 
 #endif /* FT_GLOBAL_DATA_LINKS_H */

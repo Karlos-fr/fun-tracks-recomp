@@ -133,22 +133,64 @@ typedef union FtNetMessage {
 /* Données partagées avec les menus et la boucle de course. */
 /** Message de l'échange des réglages (types 1 et 7). Origine : 0x004BFB50. */
 extern FtNetMessage g_net_session_message;
+/** Message DirectPlay de l'étape 2 de la synchronisation (reçu, puis réponse de type 8). */
 extern FtNetMessage g_net_stage2_message;
+/** Message DirectPlay de l'étape 3 de la synchronisation (types 9 et 10). */
 extern FtNetMessage g_net_stage3_message;
+/** Message DirectPlay de l'étape 4 de la synchronisation (types 3 et 4). */
 extern FtNetMessage g_net_stage4_message;
+/** Message DirectPlay reçu pendant la course (état des voitures, type 5). */
 extern FtNetMessage g_net_sync_message;
+/** Message reçu en cours de lecture (pointe sur g_net_sync_message). */
 extern FtNetMessage *g_net_sync_message_cursor;
 /** Paquet de synchronisation de voiture envoyé (type 5). Origine : 0x005C30E0. */
 extern FtNetCarSyncPacket g_net_car_sync_packet;
 
+/**
+ * Échange des réglages, toutes les six images. Hôte : compte les joueurs actifs, leur envoie
+ * leur numéro (message 1) puis les réglages de la course (message 6), et recopie la voiture et
+ * le nom reçus d'un invité (message 7). Invité : attend son numéro, puis envoie sa voiture et son
+ * nom à l'hôte.
+ * Retour : hôte, 1 si le nombre de joueurs actifs a changé ; invité, 0 ; sinon le rôle reçu.
+ */
 int32_t ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettings *settings);
+/**
+ * Étape 2. Hôte : vide un message reçu, envoie la fin de l'échange (message 8) à tous et passe à
+ * l'étape 2. Invité : recopie dans ses réglages ceux de l'hôte (message 6), avec les index des
+ * participants échangés ; passe à l'étape 2 au message 8.
+ */
 void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSettings *settings);
+/**
+ * Envoie l'état des voitures (paquet de type 5). Hôte : toutes les voitures de la session à
+ * chaque joueur actif. Invité : sa voiture (0), à l'hôte, avec son numéro de joueur. Puis
+ * efface l'événement réseau de chaque voiture.
+ */
 void ft_app_broadcast_multiplayer_session_state(
     FtMenuNetworkSession *session, FtSimCar *cars, FtSimCarBody *bodies);
+/** Échange l'index 0 (la voiture locale) et le numéro de joueur attribué par l'hôte. */
 int32_t ft_app_swap_zero_and_selected_session_entry_index(int32_t player_index);
+/** Remet à zéro les marques « prêt » des joueurs et les compteurs de l'échange.
+ * Le paramètre est ignoré par la routine d'origine. */
 void ft_app_reset_session_selection_state(void *unused);
+/**
+ * Étape 3, attente des chargements. Hôte : quand tous les joueurs ont envoyé le message 9, leur
+ * envoie le message 10, passe à l'étape 3 et efface les marques « prêt ». Invité : envoie le
+ * message 9 toutes les six images et passe à l'étape 3 au message 10 de l'hôte.
+ */
 void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session);
+/**
+ * Étape 4, départ. Hôte : quand tous les joueurs ont envoyé le message 3, leur envoie le message
+ * 4 et passe à l'étape 4. Invité : envoie le message 3 toutes les onze images et passe à l'étape 4
+ * au message 4 de l'hôte.
+ * Bizarrerie d'origine : contrairement à l'étape 3, les marques « prêt » ne sont pas effacées.
+ */
 void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session);
+/**
+ * Lit les paquets de type 5 reçus et les recopie dans les voitures distantes. Hôte : lit tous les
+ * joueurs actifs ; l'index du paquet est celui de la voiture. Invité : lit l'hôte seul ; l'index
+ * est échangé avec 0 et la voiture locale (0) n'est jamais écrasée.
+ * frame_time_low et frame_time_high : les deux mots du temps de course (g_ghost_frame_time).
+ */
 void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session, FtSimCar *cars,
     FtSimCarBody *bodies, int32_t frame_time_low, int32_t frame_time_high);
 

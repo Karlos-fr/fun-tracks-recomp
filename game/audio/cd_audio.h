@@ -9,9 +9,16 @@
 #include "game/base_types.h"
 
 int32_t ft_audio_is_cd_audio_playing(void);
+/** Relit l'état du lecteur dans g_audio_cd_state ; renvoie 1 si tout a pu être lu. */
 int32_t ft_audio_update_cd_audio_status(void);
+/** Règle le volume de la musique, level de 0 (muet) à 255. Renvoie 1 si le lecteur répond.
+ * Bizarrerie d'origine : MCI n'avait que « audio all on » et « audio all off », tout ou rien ; le
+ * jeu n'appelle cette routine qu'avec 255. */
 int32_t ft_audio_set_cd_audio_output_for_level(int32_t level);
+/** Relit le nombre de pistes, leurs débuts et leurs longueurs ; renvoie 1 si le disque est lu. */
 int32_t ft_audio_read_cd_audio_disc_track_information(void);
+/** Joue une piste une fois, du début à la fin (le jeu la relance quand il la trouve arrêtée).
+ * Renvoie 0 pour une piste hors du disque, 1 sinon, même si la piste est muette (piste 1). */
 int32_t ft_audio_play_cd_audio_track(int32_t track_number);
 int32_t ft_audio_stop_cd_audio_playback(void);
 int32_t ft_audio_initialize_cd_audio_device(void);

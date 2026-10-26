@@ -126,28 +126,58 @@ int32_t ft_app_load_li03_record_table(
     uint8_t *const *secondary_lookup_table);
 void **ft_app_build_software_render_command_stream_by_index(int32_t command_index);
 int32_t ft_app_release_script_player_memory_arena(void);
+/** Ouvre le menu sur sa page racine (g_menu_root_page), sans image d'entrée. */
 int32_t ft_app_initialize_renderer_interaction_state(void);
+/**
+ * Avance le menu d'autant de pas que la partie entière du temps écoulé (un pas de plus pour la
+ * fraction), traite les touches à chaque pas libre, puis appelle la mise à jour de la page active.
+ * Retourne 1, ou -1 quand une sortie du menu a été demandée.
+ */
 int ft_app_advance_script_player_frame(void);
+/**
+ * Dessine chaque entrée de la page active : son libellé, celui de sa valeur choisie, puis son champ
+ * modifiable (nom, ou touche affectée), avec le curseur clignotant de la saisie en cours.
+ * Retourne 1.
+ */
 int32_t ft_app_submit_script_player_render_placements(void);
 int32_t ft_app_release_renderer_resource_pair_table(void);
 int32_t ft_app_set_menu_input_lock_time(int32_t value);
+/**
+ * Traite les touches enfoncées (256 codes) : saisie d'un nom ou d'une touche dans le champ de
+ * l'entrée choisie, puis commande de la touche dans la page (g_menu_script_input_states) : choix
+ * d'une entrée, d'une valeur, validation ou retour. Les images des entrées changées sont refaites.
+ */
 void ft_app_update_and_render_script_player(void);
+/** Copie de l'état du menu lue par les routines des pages (g_menu_snapshot_*). */
 void ft_app_snapshot_renderer_state(void);
 uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index);
 double ft_app_read_renderer_frame_delta(void);
 int32_t ft_app_process_sound_queue_if_enabled(void);
+/**
+ * Change de page : direction 1 suit la transition des choix faits (ou appelle son rappel, cible
+ * négative), -1 revient à la page précédente (ou demande la sortie depuis la racine), 0 rafraîchit la
+ * page active. Refait ensuite les images de ses entrées. Retourne 1, ou 0 sans changement.
+ */
 int32_t ft_app_move_renderer_selection(int16_t direction);
+/** Dessine un libellé : son image (déjà préparée dans resource), puis son texte. */
 void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
                                            const FtSoftwareRendererResourceHandle *resource);
 int32_t ft_app_draw_page_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y);
+/**
+ * Prépare l'image d'une entrée de la page active : son libellé (use_secondary_resource nul), ou celle
+ * de sa valeur choisie, ou à défaut celle du libellé de saisie de son champ. Les libellés sans image
+ * sont ignorés. Retourne 0 pour une entrée sans libellés ou hors de la page, 1 sinon.
+ */
 int32_t ft_app_build_renderer_entry_resource(
     int32_t entry_index,
     int32_t use_secondary_resource,
     int32_t is_current_entry);
 
+/** Commandes des touches d'une page sans table (0x004931A8) : Échap revient (0xFA), Entrée
+ * valide (6), le pavé numérique entre aussi (6). */
 extern uint8_t g_menu_fallback_key_commands[256];
 
 #endif

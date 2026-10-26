@@ -23,6 +23,8 @@ extern uint32_t g_keyboard_repeat_delay_ms;
 extern uint32_t g_keyboard_repeat_interval_ms;
 
 int ft_platform_reset_direct_input_state(void);
+/** Recomp (étape 5) : le clavier vient de ft_input (SDL3) ; l'état du jeu est remis à zéro comme
+ * en 1997. La variante à minuterie multimédia (0x00455D90), jamais appelée, est retirée. */
 int32_t ft_platform_initialize_direct_input(uint32_t repeat_delay, uint32_t repeat_interval);
 int32_t ft_platform_release_direct_input(void);
 void ft_platform_poll_direct_input_events(void);

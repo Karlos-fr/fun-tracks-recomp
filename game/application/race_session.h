@@ -57,9 +57,13 @@ extern int32_t g_app_simulation_threshold_reached;
 extern int sprintf(char *destination, const char *format, ...);
 #include <stdlib.h>
 extern int sprintf(char *buffer, const char *format, ...);
+/** Maillages des quatre roues du fantôme (2 080 octets chacun, à partir de l'octet 8). Bizarrerie
+ *  d'origine : le code les adresse depuis 32 octets avant chaque maillage, donc avant le début du
+ *  tableau pour le premier. */
 extern unsigned char g_race_ghost_wheel_meshes[8328];
 extern void ft_app_save_fun_win_btz_state(void);
 extern unsigned char g_graphics_backend_config_block[768];
+/** Image source suivie par la session de course (libérée avec elle). */
 extern uint8_t *g_race_source_picture_buffer;
 
 
@@ -168,6 +172,13 @@ extern void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index);
 
 
 
+/**
+ * Élimine la voiture la plus en retard : celle, seule encore en course, dont les tours terminés
+ * sont inférieurs à ceux du meilleur concurrent encore en course (ou le participant réseau
+ * signalé par l'événement 3). La voiture explose, est arrêtée et prend sa place courante comme
+ * place d'arrivée ; s'il ne reste qu'un concurrent, toutes les voitures encore en course sont
+ * arrêtées.
+ */
 extern void ft_app_handle_race_elimination(void);
 
 
@@ -202,6 +213,7 @@ void ft_app_update_race_cars(double delta);
 
 /* Deferred in the canonical C to preserve the existing compiler context. */
 extern double g_race_car_update_accumulator;
+/** Recomp (étape 8.3) : polices des cases 17 à 28 de g_race_resource_handles. */
 extern FtRaceFontHandles g_race_font_handles;
 extern int32_t g_race_is_lightning_flash;
 extern int32_t g_race_is_prompt_active;

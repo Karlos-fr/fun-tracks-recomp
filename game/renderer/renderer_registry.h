@@ -12,7 +12,9 @@
 extern "C" {
 #endif
 
+/** Bloc vide (tout à zéro) recopié dans chaque nouveau bloc de page avant de le remplir. */
 extern FtRendererRegistryBlock g_render_image_page_block_template;
+/** Première page de la liste des pages d'images (FtRendererRegistryBlock), 0 si aucune. */
 extern FtRendererRegistryBlock *g_render_image_page_list_head;
 
 #ifdef __cplusplus

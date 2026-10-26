@@ -11,6 +11,7 @@
 extern "C" {
 #endif
 
+/** Plus grande taille de bloc vue, doublée : taille de la zone de travail du lecteur de scripts. */
 extern int32_t g_app_max_doubled_chunk_size;
 
 #ifdef __cplusplus

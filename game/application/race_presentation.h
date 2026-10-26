@@ -150,6 +150,8 @@ typedef struct FtTimedMessageRenderSlot {
 
 /* Existing declaration order preserves the observed-car CMPs in MSVC 4.2. */
 
+/** Run a software-render command stream through the rasterizer dispatcher.
+ * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
 int ft_app_process_software_render_command_stream(void *state);
 extern void ft_app_save_ghost_car_recording(void);
 extern double asin(double value);
@@ -164,6 +166,14 @@ extern double sin(double);
 void ft_app_render_race_frame(double delta);
 int32_t ft_app_update_observed_car_selection(void);
 void ft_app_apply_framebuffer_warp_blend(int32_t amount);
+/**
+ * Efface la cible temporaire et dessine les quatre lignes du menu pause,
+ * leur selection, la valeur du choix CD et les marqueurs des participants.
+ * Compose ensuite cette cible au centre du framebuffer et restaure le rendu.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
 void ft_app_render_pause_menu_overlay(void);
 void ft_app_render_confirmation_prompt_overlay(void);
 void ft_app_update_race_results_presentation(void);

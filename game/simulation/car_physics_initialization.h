@@ -5,6 +5,7 @@
 #include "game/simulation/race_world_initialization.h"
 
 void ft_sim_initialize_car_cameras(void);
+/** Crée les images du tableau de bord, des voyants, des voitures, des pilotes et des coupes. */
 void ft_sim_initialize_race_renderer_resources(void);
 
 extern double g_car_physics_accumulator0;

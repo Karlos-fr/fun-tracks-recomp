@@ -91,13 +91,26 @@ extern FtSpatialObject **g_world_spatial_free_cursor;
 extern int32_t g_world_spatial_width_units;
 extern int32_t g_world_spatial_height_units;
 
+/**
+ * Fixe les limites du découpage, exécute les étapes activées du rendu du monde, puis range dans
+ * g_world_record_pool_base les commandes des seaux de profondeur, du plus lointain au plus proche
+ * (liste terminée par un pointeur nul). Lit aussi au hasard quelques octets des réserves de mémoire
+ * (bizarrerie d'origine sans effet). Rend la liste des commandes.
+ */
 void **ft_scene_render_current_world_scene(void);
+/** Alloue les réserves du monde, les inscrit, règle l'état du rendu par défaut et calcule la table des
+ * sinus (8100 valeurs, de -180 à 630 degrés par dixième). Rend l'état du rendu, ou 0. */
 FtWorldRendererState *__cdecl ft_scene_initialize_world_memory_pools(void);
+/** Libère les allocations inscrites et leur table, puis remet à zéro les compteurs et les drapeaux. */
 void ft_scene_shutdown_world_memory_pools(void);
+/** Crée la grille (cellules de 256 unités) et la pile des objets spatiaux libres. Rend 0, ou -1 si une
+ * allocation échoue. */
 int32_t ft_scene_initialize_world_spatial_index(
     int32_t world_width,
     int32_t world_height,
     int32_t object_capacity);
+/** Prend un objet spatial libre pour le propriétaire owner, de maillage mesh ; un rayon -1 est calculé
+ * d'après les sommets. Rend 0, ou -1 si la réserve est vide. */
 int32_t ft_scene_allocate_world_spatial_object(
     FtAnimatedObjectTransform *owner,
     const FtWorldMesh *mesh,
@@ -106,8 +119,14 @@ int32_t ft_scene_allocate_world_spatial_object(
     uint32_t placement_component,
     int32_t radius,
     uint32_t visibility_group);
+/** Recopie la position et l'orientation du propriétaire dans son objet spatial, puis l'ajoute en tête
+ * de sa cellule, sauf s'il y est déjà (movement_mode à 1). Rend 0. */
 int32_t ft_scene_insert_world_spatial_object(FtAnimatedObjectTransform *owner);
+/** Déplace l'objet spatial du propriétaire à sa position ; s'il est dans la grille et change de cellule,
+ * il y est déplacé. Rend 0, ou -1 hors du monde (rien n'est alors changé). */
 int32_t ft_scene_move_world_object(FtAnimatedObjectTransform *transform);
+/** Remplace le maillage et les champs courts de l'objet spatial du propriétaire ; un rayon -1 est
+ * calculé d'après les sommets. Rend 0. */
 int ft_scene_initialize_spatial_object(
     FtAnimatedObjectTransform *owner,
     const FtWorldMesh *mesh,
@@ -116,7 +135,12 @@ int ft_scene_initialize_spatial_object(
     unsigned short placement_component,
     short radius_or_auto,
     unsigned short visibility_group);
+/** Retire de la grille l'objet spatial du propriétaire, s'il y est. Rend 0. */
 int32_t __cdecl ft_scene_remove_world_spatial_object(FtAnimatedObjectTransform *owner);
+/**
+ * Règle les dimensions de la vue : échelles de projection (253 et 207,46 pour 320 × 200), profondeur
+ * minimale et centre de l'écran. Rend 0.
+ */
 int32_t ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height);
 
 /* Indexed texture preparation (same original file). */
@@ -436,6 +460,13 @@ typedef struct FtRendererOpcode8Payload {
     int32_t converted_b_40;     /* 64 */
 } FtRendererOpcode8Payload;
 
+/**
+ * Choisit deux callbacks de rasterisation selon l'etat courant du renderer et
+ * remet deux champs de dispatch a zero.
+ *
+ * Parameters: none.
+ * Returns: nothing.
+ */
 void __cdecl ft_scene_select_world_renderer_rasterizer_callbacks(void);
 void ft_scene_stop_command_list(void);
 void __cdecl ft_scene_emit_tagged_renderer_bucket_payload(void);

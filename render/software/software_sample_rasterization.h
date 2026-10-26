@@ -22,7 +22,7 @@ typedef struct FtRasterSampleEdgeBuffer {
     FtRasterSampleEdgeEntry rows[1]; /**< Tableau ouvert : jusqu'à 700 lignes (0x20D8 octets alloués). */
 } FtRasterSampleEdgeBuffer;
 
-/* Ligne row d'un tampon d'arête. */
+/** Ligne row d'un tampon d'arête. */
 static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(uint8_t *buffer, int32_t row)
 {
     return ((FtRasterSampleEdgeBuffer *)buffer)->rows + row;

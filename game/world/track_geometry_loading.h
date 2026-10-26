@@ -143,9 +143,27 @@ typedef struct FtSurfaceDirection {
 } FtSurfaceDirection;
 #pragma pack(pop)
 
+/**
+ * Prépare les données de piste des adversaires : état de conduite de chaque adversaire,
+ * lecture du fichier .TRI, un nœud de route par segment et par sens, puis leurs directions.
+ * Retour : 1 ; le code du lecteur de fichier est ignoré, comme dans l'original.
+ */
 int32_t ft_track_load_opponent_track_data(void);
+/** Libère les cinq zones allouées par ft_track_load_opponent_track_data. Retour : 1. */
 int32_t ft_track_release_opponent_track_data(void);
+/**
+ * Centre du bord de la route dans le maillage balayé : retient les faces de route (genre de
+ * surface inférieur à 40, hors unités 5, 6 et 7), puis les sommets que touchent une ou deux de
+ * ces faces (le bord), et range la moyenne de leurs x et z dans g_track_triangle_scan.
+ * Au plus 50 faces et 50 sommets.
+ */
 void ft_track_find_mesh_edge_center(void);
+/**
+ * Cherche, à partir d'un segment (ramené dans 0..g_sim_track_segment_count-1) et en avançant
+ * du pas signé donné, le premier segment qui a un nœud de route du côté demandé (ou de l'autre
+ * côté si celui-ci est vide) ; range le résultat dans g_track_node_search.
+ * Bizarrerie d'origine : sur le circuit 0, les segments 171 à 173 sont toujours sautés.
+ */
 void ft_track_find_next_road_node(short entry_index, short side,
     short step);
 int32_t ft_track_build_track_surface_geometry(void);
@@ -162,16 +180,23 @@ extern unsigned char *g_track_marker_pool;
 /** Pool des pointeurs des listes de nœuds (3 000). */
 extern FtTrackNodeEntry *g_track_node_pointer_pool;
 extern FtTrackNodeSearch g_track_node_search;
+/** Prochain nœud libre dans g_track_road_node_pool. */
 extern FtTrackRoadNode *g_track_road_node_cursor;
 /** Faces du maillage balayé : 11 mots chacune (genre dans le mot haut du premier, trois sommets...). */
 extern const int32_t *g_track_mesh_faces;
+/** Maillage du placement en cours de balayage. */
 extern FtTrackMeshScan g_track_mesh_scan;
 extern FtTrackTriangleScan g_track_triangle_scan;
+/** Taille lue du fichier .TRI : 500 octets par placement, plus 4. */
 extern int32_t g_track_triangle_file_size;
+/** Centre en x du bord du dernier segment, calculé au chargement et jamais relu. */
 extern int32_t g_track_last_segment_edge_center_x;
+/** Prochain repère libre dans g_track_marker_pool. */
 extern unsigned char *g_track_marker_cursor;
 extern int g_track_retained_triangle_indices[50];
 extern int g_track_selected_vertex_indices[50];
+/** Écriture dans g_track_selected_vertex_indices. */
 extern int *g_track_edge_vertex_cursor;
+/** Faces de route retenues dans le maillage balayé (au plus 50). */
 extern volatile int32_t g_track_retained_triangle_count;
 #endif /* FUNTRACKS_TRACK_GEOMETRY_LOADING_H */

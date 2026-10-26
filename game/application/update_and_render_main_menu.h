@@ -6,9 +6,16 @@
 #include "game/application/menu_network_session.h"
 #include "game/settings/settings_file.h"
 
+/** Palette de travail (768 octets) où se calculent les fondus du frontend avant d'être installée. */
 extern uint8_t *g_menu_blend_palette;
+/** Avance de l'animation de rotation de l'image choisie sur la page de sélection (0 : immobile) ; l'échelle vaut 1 - 0,005 fois ce temps. */
 extern int32_t g_menu_selector_spin_time;
 
+/**
+ * Image des menus : réglages liés à la page affichée, images du choix de voiture et de circuit, fond
+ * animé, puis la page (image de fond des menus copiée par dessus), le carrousel des voitures, la page de
+ * la session réseau et les coins de l'écran.
+ */
 void ft_app_update_and_render_main_menu(void);
 int32_t ft_app_draw_software_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
@@ -21,6 +28,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     float scale,
     float angle);
 
+/** Session réseau des menus (rôle, étape d'échange, nombre de joueurs). */
 extern FtMenuNetworkSession g_menu_network_session;
 extern FtSettings g_settings_menu;
 

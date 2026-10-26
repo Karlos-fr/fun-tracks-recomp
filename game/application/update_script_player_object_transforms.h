@@ -8,6 +8,14 @@
 #define FT_CAR_PAIR_CONTACT_X(index) g_app_car_pair_contact_x[index]
 #define FT_CAR_PAIR_CONTACT_Z(index) g_app_car_pair_contact_z[index]
 
+/**
+ * Cherche les croisements des contours de deux voitures, range le point de contact moyen
+ * dans les deux enregistrements, applique l'impulsion du choc puis recalcule les contours.
+ *
+ * Parameters:
+ *   first_record, second_record: mouvement des deux voitures, modifié sur place.
+ * Returns: 1 when at least one valid contact span was applied; otherwise 0.
+ */
 int32_t ft_app_resolve_car_pair_contact(FtCarContactBody *first_record, FtCarContactBody *second_record);
 extern char g_app_canada_shadow_file_name[25];
 extern char g_app_canada_texture_file_names[8 * 50];
@@ -24,6 +32,8 @@ extern int32_t g_race_points_by_place[6];
 extern char g_script_player_arena_name[14];
 extern int32_t g_sim_car_drive_profiles[33][8];
 extern double g_sim_car_effect_rate_by_model[12];
+/** Coefficient d'effet des voitures de l'ordinateur, par modèle (les joueurs :
+ *  g_sim_player_car_effect_coefficient). */
 extern int32_t g_sim_computer_car_effect_coefficient_by_model[11];
 extern double g_sim_computer_car_power_by_model[11];
 extern double g_sim_computer_difficulty_power[4];

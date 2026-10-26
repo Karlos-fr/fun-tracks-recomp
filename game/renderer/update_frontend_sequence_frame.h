@@ -7,8 +7,18 @@
 #include "game/world/world.h"
 
 extern char g_menu_table_path[23];
+/** Chemin du fichier des couleurs des menus (palette au décalage 8). */
 extern char g_menu_color_file_path[23];
 
+/**
+ * Allocates menu scene buffers, loads menu color/table resources, initializes
+ * the software framebuffer, draws the initial menu label, then starts menu
+ * input/sound/resource state.
+ *
+ * Parameters: none.
+ * Returns: le résultat de ft_gfx_initialize_menu_resources_and_state (1) : l'appelant
+ * (RunGameLifecycle) teste EAX, laissé par ce dernier appel dans l'original.
+ */
 int32_t ft_gfx_initialize_menu_scene_resources(void);
 int ft_gfx_initialize_software_rasterizer(
     uint32_t width,

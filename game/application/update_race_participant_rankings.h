@@ -7,6 +7,8 @@
 
 #include "game/application/race_session.h"
 
+/** Comparaison avec le fantôme à l'arrivée (1 : le fantôme est devant, 2 : le joueur), écrite et
+ *  lue par aucun code. */
 extern int32_t g_race_unread_ghost_comparison;
 
 #endif

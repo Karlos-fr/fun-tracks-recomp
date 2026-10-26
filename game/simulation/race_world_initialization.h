@@ -45,8 +45,19 @@ enum FtSimCarRecordSize {
 };
 #pragma pack(pop)
 
+/**
+ * Sépare le mot de genre de chaque objet de placement : les bits 12 à 15, 16 à 23 et 24 à 31
+ * vont dans g_world_object_component_table (trois mots par objet), seuls les bits 0 à 11 (le
+ * genre) restent dans la table de placement.
+ */
 void ft_sim_split_placement_kind_components(void);
+/** Alloue la table de sélection d'octets du rendu (64 Kio alignés sur 64 Kio) et la partage avec le
+ * rendu du monde, qui reçoit aussi la table de mélange des couleurs de la course. */
 uint8_t *ft_sim_initialize_renderer_byte_lookup(void);
+/** Crée les objets spatiaux du décor d'après la table de placement du niveau, les tables des objets
+ * de collision, des sons, des objets animés et des émetteurs, puis les objets des voitures (caisse,
+ * roues, ombre, nom, flèche du joueur) ; prépare aussi les textures du niveau et la vue du rendu.
+ * L'appelant (0x00418BD0) ignore le résultat. */
 void ft_sim_create_world_objects(void);
 
 extern int32_t g_sim_lens_flare_count;
