@@ -24,6 +24,14 @@ int32_t g_raster_clip_min_y_fixed;
 int32_t g_raster_clip_max_x_fixed;
 /** Bord bas de la découpe, plus un (× 256). */
 int32_t g_raster_clip_max_y_fixed;
+/** Zone de travail des triangles en perspective (0x004B6308), avec ses mots initiaux : 1,5 × 2^23
+ *  en +32 (nombre magique d'arrondi), 0x000F0000 en +48 et 0x00100000 en +52 ; 4096,0 en +8,
+ *  posé en 32 bits par ft_raster_initialize_triangle_scan. */
+FtTriangleScanWorkspace g_raster_triangle_scan_workspace = {{
+    0, 0, 0, 0, 0, 0, 0, 0, 0x00, 0x00, 0x80, 0x45, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0x00, 0x00, 0xC0, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0x00, 0x00, 0x0F, 0x00, 0x00, 0x00, 0x10, 0x00}};
 
 /** Prépare le rastériseur pour une image width × height (1 400 × 600 au plus). En 32 bits, le
  *  noyau remplit aussi ses tables pour l'assembleur ; le C n'en a pas besoin. */

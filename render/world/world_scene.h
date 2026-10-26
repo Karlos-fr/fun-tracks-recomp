@@ -469,7 +469,7 @@ typedef struct FtRendererOpcode7Payload {
     int32_t first_y_20;
     int32_t second_x_24;
     int32_t second_y_28;
-    int32_t resource_offset_2c;
+    const uint8_t *texture_page_2c;  /* page de texture du sprite */
     unsigned char *render_data_30;
     int32_t perspective_a_34;
     int32_t zero_38;
@@ -501,7 +501,7 @@ typedef struct FtRendererOpcode8Payload {
     int32_t first_y_20;         /* 32 */
     int32_t second_x_24;        /* 36 */
     int32_t second_y_28;        /* 40 */
-    int32_t resource_offset_2c; /* 44 */
+    const uint8_t *texture_page_2c; /* 44 : page de texture du sprite */
     unsigned char *render_data_30; /* 48 */
     int32_t converted_a_34;     /* 52 */
     int32_t zero_38;            /* 56 */
