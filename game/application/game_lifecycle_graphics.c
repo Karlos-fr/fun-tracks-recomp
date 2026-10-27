@@ -10,6 +10,7 @@
  */
 #include "game/application/timed_messages.h"
 #include "game/application/game_lifecycle_graphics.h"
+#include "game/application/menu_demo.h"
 #include "game/text/ft_text.h"
 #include "game/application/race_presentation.h"
 #include "game/application/race_participant.h"
@@ -933,6 +934,10 @@ int32_t ft_app_run_game_frame(void)
         /* L'original lit ici un mot non initialisé de la pile ; sans effet, la fermeture du menu
          * ayant toujours traité le résultat lors de l'image qui l'a produit. */
         frontend_result = 0;
+    }
+    /* Recomp : la course de démo des menus (menu_demo.h) est libérée avec eux. */
+    if (g_game_is_frontend_done == 1) {
+        ft_menu_demo_stop();
     }
     if (g_game_is_frontend_done == 1 && ft_gfx_shutdown_game_runtime_resources() != 0) {
         if (frontend_result == 2) {

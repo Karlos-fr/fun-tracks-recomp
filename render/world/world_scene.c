@@ -474,7 +474,11 @@ void ft_scene_shutdown_world_memory_pools(void)
 #define FT_SPATIAL_FREE_LIST_END ((FtSpatialObject *)(intptr_t)-1)
 
 /* Recomp : nombre de lignes de la grille spatiale (bornes du parcours élargi de l'écran large). */
-static int32_t s_spatial_grid_height;
+int32_t g_world_spatial_grid_height;
+
+/* Recomp (docs/MENU_DEMO_PLAN.md) : palette des vues 3D du monde, 256 couleurs RVB, ou NULL pour
+ * la palette affichée. */
+const unsigned char *g_world_scene_palette;
 
 /* Origine : 0x00446DD0 InitializeWorldSpatialIndex. */
 /* Crée la grille (cellules de 256 unités) et la pile des objets spatiaux libres. Rend 0, ou -1 si une
@@ -491,7 +495,7 @@ int32_t ft_scene_initialize_world_spatial_index(
     g_world_spatial_height_units = world_height;
     g_world_spatial_grid_width = (world_width + FT_WORLD_SPATIAL_CELL_UNITS - 1) / FT_WORLD_SPATIAL_CELL_UNITS;
     grid_height = (world_height + FT_WORLD_SPATIAL_CELL_UNITS - 1) / FT_WORLD_SPATIAL_CELL_UNITS;
-    s_spatial_grid_height = grid_height;
+    g_world_spatial_grid_height = grid_height;
     g_world_spatial_cell_heads =
         (FtSpatialObject **)calloc(grid_height * g_world_spatial_grid_width, sizeof(FtSpatialObject *));
     g_world_spatial_free_list = (FtSpatialObject **)calloc(object_capacity + 5, sizeof(FtSpatialObject *));
@@ -2254,7 +2258,7 @@ static void add_wide_view_cell(FtWorldRendererViewTransformState *state, int32_t
 {
     FtSpatialObject *object;
 
-    if (row < 0 || column < 0 || row >= s_spatial_grid_height || column >= g_world_spatial_grid_width) {
+    if (row < 0 || column < 0 || row >= g_world_spatial_grid_height || column >= g_world_spatial_grid_width) {
         return;
     }
     object = g_world_spatial_cell_heads[row * g_world_spatial_grid_width + column];
@@ -2645,6 +2649,7 @@ static void submit_render_scene_view(void)
     tables.overlay = g_race_world_render_data;
     tables.color_blend = (const unsigned char *)(uintptr_t)g_world_color_blend_table;
     tables.shade = (const unsigned char *)(uintptr_t)g_software_render_parameters.level_shadow_data;
+    tables.palette = g_world_scene_palette;
     objects = ft_render_scene_add_view(&viewport, &camera, &tables);
     if (objects == NULL) {
         return;

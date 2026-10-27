@@ -4,6 +4,8 @@
  */
 #include "render/software/graphics_dispatch.h"
 
+#include <string.h>
+
 /* Origine : 0x00456B70 InitializeDirectDrawSurfaceRecordPools. */
 /** Prépare les réserves des enregistrements de surfaces. */
 int32_t ft_render_initialize_direct_draw_surface_record_pools(void)
@@ -95,10 +97,26 @@ int ft_render_shutdown_graphics_backend(void)
     return ft_render_software_renderer_callback04();
 }
 
+/* Recomp (docs/MENU_DEMO_PLAN.md) : palette qui reçoit les envois au lieu de l'affichage, ou NULL. */
+static uint8_t *s_palette_redirect;
+
+/** @brief Les palettes envoyées ensuite vont dans palette_rgb (768 octets) au lieu de l'affichage ;
+ *         NULL rend l'affichage. */
+void ft_render_redirect_graphics_palette(uint8_t *palette_rgb)
+{
+    s_palette_redirect = palette_rgb;
+}
+
 /* Origine : 0x00456D70 GraphicsBackendDispatch30. */
 /** Envoie une palette de 256 couleurs RGB au dorsal (case 0x30). */
 int32_t ft_render_upload_graphics_palette(const uint8_t *palette_rgb)
 {
+    /* Recomp : la course de démo des menus change la palette de sa scène (pluie, éclairs), pas
+     * celle des menus. */
+    if (s_palette_redirect != NULL) {
+        memcpy(s_palette_redirect, palette_rgb, 768);
+        return 1;
+    }
     return ft_platform_upload_rgb_palette(palette_rgb);
 }
 

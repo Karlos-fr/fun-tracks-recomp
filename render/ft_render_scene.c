@@ -21,8 +21,11 @@ static unsigned long s_frame_number;
 /** Décalage des vues ajoutées ensuite (ft_render_scene_set_image_offset). */
 static int s_offset_x;
 static int s_offset_y;
-/** Non nul : les vues ajoutées sont des vues de course (ft_render_scene_begin_race_views). */
+/** Non nul : l'image est une image de course (ft_render_scene_begin_race_views). */
 static int s_is_race_frame;
+/** Non nul : les vues ajoutées ensuite sont des vues de course (jusqu'à
+ *  ft_render_scene_end_race_views). */
+static int s_is_adding_race_views;
 /** Accroche des sprites ajoutés ensuite (ft_render_scene_set_interface_anchor). */
 static int s_anchor;
 
@@ -55,7 +58,7 @@ FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const
     view->camera.center_y += s_offset_y;
     view->object_count = 0;
     view->is_world_drawn = 0;
-    view->is_race_view = s_is_race_frame;
+    view->is_race_view = s_is_adding_race_views;
     view->background = -1;
     view->tables = *tables;
     view->objects = s_objects[s_view_count];
@@ -109,6 +112,13 @@ void ft_render_scene_mark_world_drawn(int background)
 void ft_render_scene_begin_race_views(void)
 {
     s_is_race_frame = 1;
+    s_is_adding_race_views = 1;
+}
+
+/** @brief Les vues ajoutées ensuite ne sont plus des vues de course ; l'image le reste. */
+void ft_render_scene_end_race_views(void)
+{
+    s_is_adding_race_views = 0;
 }
 
 /** @brief Non nul dans une image de course. */
@@ -148,7 +158,20 @@ void ft_render_scene_add_sprite(const FtRenderSceneSprite *sprite)
     added = &s_sprites[s_sprite_count++];
     *added = *sprite;
     added->anchor = s_view_count > 0 ? s_anchor : FT_RENDER_ANCHOR_NONE;
-    added->view = added->anchor != FT_RENDER_ANCHOR_NONE ? s_view_count - 1 : -1;
+    added->view = added->anchor != FT_RENDER_ANCHOR_NONE ? ft_render_scene_anchor_view() : -1;
+}
+
+/** @brief Vue à laquelle l'interface s'accroche : la dernière vue de course, sinon la dernière vue. */
+int ft_render_scene_anchor_view(void)
+{
+    int index;
+
+    for (index = s_view_count - 1; index >= 0; --index) {
+        if (s_views[index].is_race_view) {
+            return index;
+        }
+    }
+    return s_view_count - 1;
 }
 
 /** @brief Accroche des sprites ajoutés ensuite. */
@@ -218,6 +241,7 @@ void ft_render_scene_clear(void)
     s_view_count = 0;
     s_sprite_count = 0;
     s_is_race_frame = 0;
+    s_is_adding_race_views = 0;
     s_anchor = FT_RENDER_ANCHOR_NONE;
     ++s_frame_number;
 }

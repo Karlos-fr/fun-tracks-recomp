@@ -5,6 +5,7 @@
  */
 #include "game/io/le_reader.h"
 #include "game/application/race_loading.h"
+#include "game/application/menu_demo.h"
 #include "tests/harness/ft_harness.h"
 #include "game/text/ft_language.h"
 #include "game/text/ft_text.h"
@@ -245,6 +246,10 @@ void ft_app_update_loading_progress(int32_t scale)
     int32_t index;
     int32_t center_x;
 
+    /* Recomp : la course de démo des menus se charge sans écran de chargement. */
+    if (g_race_is_demo) {
+        return;
+    }
     row = 0;
     do {
         x = 104;
@@ -390,7 +395,10 @@ void ft_app_initialize_world_assets_with_progress(void)
     ft_sim_initialize_car_cameras();
     ft_app_update_loading_progress(52);
 
-    ft_app_initialize_game_audio_assets();
+    /* Recomp : la course de démo des menus est muette ; le son reste celui des menus. */
+    if (!g_race_is_demo) {
+        ft_app_initialize_game_audio_assets();
+    }
     ft_app_update_loading_progress(60);
 
     ft_sim_create_world_objects();
@@ -479,13 +487,18 @@ void ft_app_load_level_surface(void)
 
     ft_sim_initialize_dynamic_world_object_pool();
     ft_app_update_loading_progress(78);
-    ft_sim_initialize_race_renderer_resources();
+    /* Recomp : la course de démo des menus n'a ni HUD ni fantôme. */
+    if (!g_race_is_demo) {
+        ft_sim_initialize_race_renderer_resources();
+    }
     ft_app_update_loading_progress(81);
     ft_app_initialize_race_session_state();
     ft_app_update_loading_progress(84);
     ft_app_rebuild_special_level_mesh_records();
     ft_app_update_loading_progress(90);
-    ft_app_load_ghost_car_recording();
+    if (!g_race_is_demo) {
+        ft_app_load_ghost_car_recording();
+    }
     ft_app_update_loading_progress(95);
 
     sprintf(
@@ -496,7 +509,10 @@ void ft_app_load_level_surface(void)
     ft_track_load_srf_level_data(surface_path, FT_WORLD_SPATIAL_OBJECT_POOL);
 
     ft_app_update_loading_progress(100);
-    ft_gfx_configure_race_graphics_mode();
+    /* Recomp : la course de démo des menus garde l'affichage des menus. */
+    if (!g_race_is_demo) {
+        ft_gfx_configure_race_graphics_mode();
+    }
 
     timed_message_slots = (uint8_t *)ft_platform_allocate_from_memory_arena(
         FT_MAIN_MEMORY_ARENA,
@@ -530,7 +546,7 @@ void ft_app_load_level_surface(void)
     FT_HOST_RESTART_NOTIFICATION_AGE = 0;
     session_stage = FT_VOLATILE_SESSION_STAGE;
     cd_audio_media_present = session_stage;
-    if (cd_audio_media_present == FT_SESSION_STATE_RACING) {
+    if (cd_audio_media_present == FT_SESSION_STATE_RACING && !g_race_is_demo) {
         ft_audio_update_cd_audio_status();
         cd_audio_media_present = FT_VOLATILE_CD_AUDIO_MEDIA_PRESENT;
         session_stage = cd_audio_media_present;
@@ -607,29 +623,33 @@ void ft_app_load_level_data_bundle(void)
     ft_fs_read(file_handle, (void *)FT_RENDERER_STATE, file_size);
     ft_fs_close(file_handle);
 
-    sprintf(
-        picture_path,
-        FT_LEVEL_PIC_FORMAT,
-        FT_TRACK_DIRECTORY_PREFIX,
-        FT_TRACK_REGION_NAME);
-    FT_SESSION_TRACKED_ALLOCATION = ft_file_load_file_into_tracked_allocation(picture_path);
-    if (FT_SESSION_TRACKED_ALLOCATION == 0) {
-        ft_diag_debug_log(FT_LEVEL_LOADING_ERROR_FORMAT, picture_path);
-        exit(1);
-    }
+    /* Recomp : la course de démo des menus se charge sans écran de chargement, dans l'affichage
+     * des menus. */
+    if (!g_race_is_demo) {
+        sprintf(
+            picture_path,
+            FT_LEVEL_PIC_FORMAT,
+            FT_TRACK_DIRECTORY_PREFIX,
+            FT_TRACK_REGION_NAME);
+        FT_SESSION_TRACKED_ALLOCATION = ft_file_load_file_into_tracked_allocation(picture_path);
+        if (FT_SESSION_TRACKED_ALLOCATION == 0) {
+            ft_diag_debug_log(FT_LEVEL_LOADING_ERROR_FORMAT, picture_path);
+            exit(1);
+        }
 
-    ft_app_configure_default_320x200_render_target();
-    FT_GRAPHICS_WIDTH = FT_GRAPHICS_WIDTH_320;
-    FT_GRAPHICS_HEIGHT = FT_GRAPHICS_HEIGHT_200;
-    FT_GRAPHICS_COLOR_DEPTH = FT_GRAPHICS_COLOR_DEPTH_8;
-    FT_GRAPHICS_OPTION = 1;
-    if (ft_render_reinitialize_graphics_backend() == 0) {
-        sprintf(FT_GRAPHICS_ERROR_BUFFER, FT_CANNOT_USE_GRAPHICS_MODE_MESSAGE);
-        FT_INITIALIZATION_STATUS = 1;
-        return;
-    }
+        ft_app_configure_default_320x200_render_target();
+        FT_GRAPHICS_WIDTH = FT_GRAPHICS_WIDTH_320;
+        FT_GRAPHICS_HEIGHT = FT_GRAPHICS_HEIGHT_200;
+        FT_GRAPHICS_COLOR_DEPTH = FT_GRAPHICS_COLOR_DEPTH_8;
+        FT_GRAPHICS_OPTION = 1;
+        if (ft_render_reinitialize_graphics_backend() == 0) {
+            sprintf(FT_GRAPHICS_ERROR_BUFFER, FT_CANNOT_USE_GRAPHICS_MODE_MESSAGE);
+            FT_INITIALIZATION_STATUS = 1;
+            return;
+        }
 
-    ft_app_draw_track_loading_screen();
+        ft_app_draw_track_loading_screen();
+    }
 
     sprintf(
         path,
@@ -710,8 +730,11 @@ void ft_app_load_level_data_bundle(void)
     ft_le_decode_words(FT_ANIMATION_SEQUENCE_TABLE, file_size);
     ft_fs_close(file_handle);
 
-    ft_app_load_fonts();
-    ft_app_load_ui_picture_assets();
+    /* Recomp : polices et images du HUD, absent de la course de démo des menus. */
+    if (!g_race_is_demo) {
+        ft_app_load_fonts();
+        ft_app_load_ui_picture_assets();
+    }
     ft_app_update_loading_progress(30);
 }
 
@@ -736,17 +759,29 @@ void ft_app_load_selected_track_configuration(void)
     int remaining_participants;
     int32_t *control_type;
 
-    file = ft_fs_open_read(g_app_settings_file_name);
-    if (file == NULL) {
-        ft_diag_debug_log("Error while trying to read %s\n", g_app_settings_file_name);
-        _Exit(1);
-    }
-    file_size = ft_file_get_file_size_by_path(g_app_settings_file_name);
-    ft_fs_close(file);
-    /* L'original lisait le fichier entier sur g_settings_race, quelle que soit sa taille. */
-    if (ft_file_read_settings(g_app_settings_file_name, &g_settings_race) == 0) {
-        ft_diag_debug_log("LOAD ERROR\n");
-        _Exit(1);
+    /* Recomp : la course de démo des menus part des réglages des menus (fun_win.btz n'est écrit
+     * qu'au premier départ), puis prend les siens (circuit, voitures de l'IA). */
+    if (g_race_is_demo) {
+        g_settings_race = g_settings_menu;
+        ft_menu_demo_configure_settings(&g_settings_race);
+    } else {
+        file = ft_fs_open_read(g_app_settings_file_name);
+        if (file == NULL) {
+            ft_diag_debug_log("Error while trying to read %s\n", g_app_settings_file_name);
+            _Exit(1);
+        }
+        file_size = ft_file_get_file_size_by_path(g_app_settings_file_name);
+        ft_fs_close(file);
+        /* L'original lisait le fichier entier sur g_settings_race, quelle que soit sa taille. */
+        if (ft_file_read_settings(g_app_settings_file_name, &g_settings_race) == 0) {
+            ft_diag_debug_log("LOAD ERROR\n");
+            _Exit(1);
+        }
+        /* Recomp : harnais (commande autopilot), voiture du joueur conduite par l'IA du jeu
+         * (essais automatiques) ; comme pour la course de démo, c'est le réglage lu qui change. */
+        if (ft_harness_is_autopilot()) {
+            g_settings_race.participant_controls[0] = 1;
+        }
     }
 
     switch ((uint32_t)g_settings_race.game_mode) {
@@ -778,7 +813,7 @@ void ft_app_load_selected_track_configuration(void)
     /* Recomp (docs/WIDESCREEN_PLAN.md, étape 5) : en 3D, la scène est tracée à la taille de la
      * fenêtre ; l'image du jeu (fond et interface) prend la mise en page des grandes résolutions,
      * 640 × 480. Le réglage du joueur est gardé pour le moteur logiciel. */
-    if (ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE) {
+    if (ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE && !g_race_is_demo) {
         other_value = 1;
     }
     FT_TRACK_REGION_VALUE_80 = other_value;
@@ -859,10 +894,6 @@ void ft_app_load_selected_track_configuration(void)
                 ((int32_t *)&g_settings_race.participant_controls[0]),
                 source_offset);
             FT_PARTICIPANT(record_offset)->control_type = value;
-            /* Recomp : harnais, voiture du joueur conduite par l'IA du jeu (essais automatiques). */
-            if (record_offset == 0 && ft_harness_is_autopilot()) {
-                FT_PARTICIPANT(record_offset)->control_type = 1;
-            }
             FT_PARTICIPANT(record_offset)->direction_change_threshold = 30;
             FT_PARTICIPANT(record_offset)->auto_accelerate = 0;
             value = FT_CONFIG_WORD(

@@ -51,17 +51,24 @@ void ft_render_webgpu_scene_destroy(void);
 void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette, float *out);
 
 /**
- * @brief Trace les vues de la scène de l'image (ft_render_scene) par-dessus la surface.
- * @param encoder Encodeur de commandes de l'image.
- * @param color_view Image de la surface, déjà remplie (son contenu est gardé).
+ * @brief Prépare les vues de la scène de l'image (ft_render_scene) : caméras, objets, maillages
+ * convertis, pages de texture et palettes envoyées à la carte graphique.
  * @param surface_width Largeur de la surface en pixels.
  * @param surface_height Hauteur de la surface en pixels.
  * @param area Zone d'affichage de l'image du jeu.
  * @param palette Palette courante, 256 mots 0xAARRGGBB.
  */
-void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
-                                 int surface_width, int surface_height,
-                                 const FtRenderDisplayArea *area, const uint32_t *palette);
+void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const FtRenderDisplayArea *area,
+                                    const uint32_t *palette);
+
+/**
+ * @brief Trace par-dessus la surface les vues préparées d'un calque : les vues de course, sous
+ * l'interface, ou les autres vues (aperçu des voitures des menus), posées sur l'interface.
+ * @param encoder Encodeur de commandes de l'image.
+ * @param color_view Image de la surface (son contenu est gardé).
+ * @param is_race_layer Non nul pour les vues de course, nul pour les autres.
+ */
+void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view, int is_race_layer);
 
 #ifdef __cplusplus
 }

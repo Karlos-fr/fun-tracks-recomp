@@ -162,6 +162,7 @@ set(FT_LEGACY_GAME_SOURCES
 )
 
 set(FT_LEGACY_WORLD_SOURCES
+    render/world/world_context.c
     render/world/world_scene.c
 )
 
@@ -218,6 +219,8 @@ set(FT_LEGACY_ENGINE_SOURCES
     game/text/ft_language.c
     game/text/ft_text.c
     game/application/menu_captions.c
+    game/application/menu_demo.c
+    game/application/menu_demo_director.c
     game/application/menu_scroll.c
 )
 

@@ -69,6 +69,9 @@ static int s_wide_overlay_width;
 static FtRenderViewport s_world_rects[FT_RENDER_SCENE_MAX_VIEWS];
 /** Nombre de rectangles dans s_world_rects. */
 static int s_world_rect_count;
+/** Non nul pour un rectangle de vue de course : la scène 3D y est sous l'interface, que le décor
+ *  gardé rend transparente ; les autres vues (aperçu des menus) sont posées sur l'interface. */
+static int s_world_rect_is_race[FT_RENDER_SCENE_MAX_VIEWS];
 /** Palette en couleurs vraies (0xFFRRGGBB). */
 static uint32_t s_palette[FT_RENDER_PALETTE_COLOR_COUNT];
 /** Image du jeu dont le décor d'une vue est tracé pour l'image en cours (NULL : aucune). */
@@ -450,6 +453,9 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
 {
     int row;
     FtRenderViewport *rect;
+    const FtRenderSceneView *views;
+    int view_count;
+    int is_race;
 
     if (s_world_image == NULL || s_world_rect_count == FT_RENDER_SCENE_MAX_VIEWS) {
         return;
@@ -461,10 +467,17 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
     if (right < left || bottom < top) {
         return;
     }
-    for (row = top; row <= bottom; ++row) {
-        memcpy(s_world_image + (size_t)row * (size_t)s_width + (size_t)left,
-               pixels + (ptrdiff_t)row * pitch + left, (size_t)(right - left + 1));
+    views = ft_render_scene_get_views(&view_count);
+    is_race = view_count > 0 && views[view_count - 1].is_race_view;
+    /* Le décor n'est gardé que pour une vue de course : l'aperçu des menus, posé sur l'interface, ne
+     * la rend pas transparente (et ne recouvre pas le décor gardé de la course de démo). */
+    if (is_race) {
+        for (row = top; row <= bottom; ++row) {
+            memcpy(s_world_image + (size_t)row * (size_t)s_width + (size_t)left,
+                   pixels + (ptrdiff_t)row * pitch + left, (size_t)(right - left + 1));
+        }
     }
+    s_world_rect_is_race[s_world_rect_count] = is_race;
     rect = &s_world_rects[s_world_rect_count++];
     s_world_source = pixels;
     s_world_pitch = pitch;
@@ -497,7 +510,7 @@ void ft_render_set_interface_anchor(int anchor)
         close_anchor_period(s_world_source, s_world_pitch);
     }
     ft_render_scene_get_views(&view_count);
-    s_anchor_tag = anchor != FT_RENDER_ANCHOR_NONE && view_count > 0 ? anchor | ((view_count - 1) << 2) : 0;
+    s_anchor_tag = anchor != FT_RENDER_ANCHOR_NONE && view_count > 0 ? anchor | (ft_render_scene_anchor_view() << 2) : 0;
     ft_render_scene_set_interface_anchor(anchor);
 }
 
@@ -578,9 +591,26 @@ static void build_wide_overlay(void)
     }
 }
 
+/** @brief Non nul si le pixel (column, row) est dans une vue de course dont le décor est gardé. */
+static int is_in_world_rect(int column, int row)
+{
+    int rect_index;
+
+    for (rect_index = 0; rect_index < s_world_rect_count; ++rect_index) {
+        const FtRenderViewport *rect = &s_world_rects[rect_index];
+
+        if (s_world_rect_is_race[rect_index] && column >= rect->left && column <= rect->right && row >= rect->top &&
+            row <= rect->bottom) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /**
- * @brief Calque d'interface : chaque pixel de l'image, sauf, dans les vues dont le décor est
- * gardé, ceux restés égaux au décor (rendus transparents pour laisser voir la scène 3D). En écran
+ * @brief Calque d'interface : chaque pixel de l'image, sauf, dans les vues de course dont le décor
+ * est gardé, ceux restés égaux au décor (rendus transparents pour laisser voir la scène 3D) ; les
+ * autres vues (aperçu des voitures des menus) sont tracées par-dessus le calque. En écran
  * large, la vue de course déborde de l'image 4:3 et de son bord : le bord noir (couleur 0) que le
  * jeu laisse hors des vues (taille d'écran réduite) devient transparent aussi.
  * @return 1 si le calque est prêt (au moins une vue), 0 sinon.
@@ -598,11 +628,24 @@ static int build_overlay(void)
         return 0;
     }
     for (index = 0; index < count; ++index) {
-        s_overlay[index] = is_wide && s_image[index] == 0 ? 0u : s_color_image[index];
+        s_overlay[index] = s_color_image[index];
+    }
+    if (is_wide) {
+        for (row = 0; row < s_height; ++row) {
+            for (column = 0; column < s_width; ++column) {
+                index = (size_t)row * (size_t)s_width + (size_t)column;
+                if (s_image[index] == 0 && !is_in_world_rect(column, row)) {
+                    s_overlay[index] = 0;
+                }
+            }
+        }
     }
     for (rect_index = 0; rect_index < s_world_rect_count; ++rect_index) {
         const FtRenderViewport *rect = &s_world_rects[rect_index];
 
+        if (!s_world_rect_is_race[rect_index]) {
+            continue;
+        }
         for (row = rect->top; row <= rect->bottom; ++row) {
             index = (size_t)row * (size_t)s_width;
             for (column = rect->left; column <= rect->right; ++column) {

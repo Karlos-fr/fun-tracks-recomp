@@ -60,6 +60,9 @@ int32_t ft_render_reinitialize_graphics_backend(void);
 int ft_render_shutdown_graphics_backend(void);
 /** Envoie une palette de 256 couleurs RGB au dorsal (case 0x30). */
 int32_t ft_render_upload_graphics_palette(const uint8_t *palette_rgb);
+/** Recomp (docs/MENU_DEMO_PLAN.md) : les palettes envoyées ensuite vont dans palette_rgb (768
+ *  octets) au lieu de l'affichage ; NULL rend l'affichage (course de démo des menus). */
+void ft_render_redirect_graphics_palette(uint8_t *palette_rgb);
 /** Rétablit les surfaces graphiques perdues. */
 int ft_render_restore_graphics_surfaces(void);
 /** Affiche un tampon arrière (case 0x20). */

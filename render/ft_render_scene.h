@@ -18,8 +18,9 @@
 extern "C" {
 #endif
 
-/** Nombre maximal de vues par image (écran partagé : deux). */
-#define FT_RENDER_SCENE_MAX_VIEWS 4
+/** Nombre maximal de vues par image (écran partagé : deux ; menus : la course de démo et jusqu'à
+ *  quatre voitures de l'aperçu pendant que le carrousel tourne). */
+#define FT_RENDER_SCENE_MAX_VIEWS 8
 /** Nombre maximal d'objets d'une vue (taille de la liste des objets visibles du jeu). */
 #define FT_RENDER_SCENE_MAX_OBJECTS 1500
 
@@ -65,6 +66,8 @@ typedef struct FtRenderSceneTables {
                                      ombres (code 20) et points (code 2) : [ligne][écran]. */
     const unsigned char *color_blend; /**< Sprites de code 8 : [texel][écran]. */
     const unsigned char *shade;       /**< Table d'ombrage du circuit : couleur des faces de code 15. */
+    const unsigned char *palette;     /**< Palette de la vue (256 couleurs RVB), ou NULL pour la palette
+                                     affichée (course de démo des menus : celle du circuit). */
 } FtRenderSceneTables;
 
 /** Vue d'une image : rectangle d'écran, caméra et objets visibles. */
@@ -117,6 +120,20 @@ void ft_render_scene_mark_world_drawn(int background);
  *        (voiture des menus) restent dans l'image 4:3.
  */
 void ft_render_scene_begin_race_views(void);
+
+/**
+ * @brief Les vues ajoutées ensuite ne sont plus des vues de course ; l'image reste une image de course
+ *        (course de démo des menus : sa vue est élargie, pas celles de l'aperçu des voitures).
+ */
+void ft_render_scene_end_race_views(void);
+
+/**
+ * @brief Vue à laquelle l'interface dessinée maintenant s'accroche : la dernière vue de course (en
+ *        course, celle qui vient d'être tracée ; dans les menus, la course de démo, même après les
+ *        vues de l'aperçu des voitures), sinon la dernière vue.
+ * @return Rang de la vue, ou -1 s'il n'y en a pas.
+ */
+int ft_render_scene_anchor_view(void);
 
 /** @brief Non nul après ft_render_scene_begin_race_views, jusqu'à la fin de l'image. */
 int ft_render_scene_is_race_frame(void);

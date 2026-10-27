@@ -117,6 +117,10 @@ extern FtSpatialObject **g_world_spatial_free_cursor;
 extern int32_t g_world_spatial_width_units;
 /** Hauteur du monde, en unités. */
 extern int32_t g_world_spatial_height_units;
+/** Recomp : hauteur de la grille spatiale, en cases. */
+extern int32_t g_world_spatial_grid_height;
+/** Recomp : palette des vues 3D du monde (256 couleurs RVB), ou NULL pour la palette affichée. */
+extern const unsigned char *g_world_scene_palette;
 
 /**
  * Fixe les limites du découpage, exécute les étapes activées du rendu du monde, puis range dans

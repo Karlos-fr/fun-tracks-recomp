@@ -79,7 +79,7 @@ changent comme dans la démo d'origine. Les menus et les crédits restent dessin
 - **Chargement.** Charger le circuit prend un peu de temps, au lancement et à chaque retour au
   menu : à mesurer.
 
-## Étape 1 : la course de démo, lancée seule
+## Étape 1 : la course de démo (faite)
 
 - Un état « course de démo » (`g_race_is_demo` ou un nom équivalent, dans le module de la
   session de course), mis avant le chargement.
@@ -94,7 +94,30 @@ changent comme dans la démo d'origine. Les menus et les crédits restent dessin
 - Essai : lancer cette course seule (commande du harnais `demo`, par exemple) et vérifier
   qu'elle tourne en boucle sans rien écrire.
 
-## Étape 2 : le réalisateur
+Réalisation :
+
+- `game/application/menu_demo.c/.h` : `g_race_is_demo` vaut 1 pendant le chargement et les pas de
+  la course de démo. Le chargement est celui des courses (`ft_app_initialize_race_session_memory_and_load_level`,
+  `ft_app_initialize_world_assets_with_progress`, `ft_app_load_level_surface`), avec des conditions
+  dans `race_loading.c` : ni écran de chargement, ni changement d'affichage, ni son, ni CD, ni HUD
+  (polices, images, ressources du tableau de bord), ni fantôme.
+- Réglages (`ft_menu_demo_configure_settings`) : ceux des menus (`fun_win.btz` n'existe pas avant
+  le premier départ), puis course unique sur le Canada, **six voitures** de l'IA en niveau pro,
+  sans fantôme, effets sonores à 0, sans mip-mapping, image de 320 × 200 (projection des caméras
+  des voitures).
+- La commande `autopilot` du harnais passe maintenant par le même chemin : elle change le réglage
+  lu (`participant_controls[0]`) au lieu de corriger le participant dans la boucle.
+- Un pas de la course (`step_race`) reprend celui de `ft_app_run_game_frame` sans entrées, réseau,
+  son, fantôme ni présentation. Le HUD, la pause et les résultats n'ont pas besoin d'être coupés :
+  la démo n'appelle ni le tracé d'une image de course ni le traitement des touches de course.
+  Rien n'est écrit : les records et réglages ne s'écrivent qu'aux résultats et en fin de course.
+- Fin de course : les voitures s'arrêtent après l'arrivée ; quand toutes ont fini, ou la première
+  depuis 10 s, la démo est libérée et rechargée. Le chargement prend une vingtaine de
+  millisecondes : il ne se voit pas.
+- Essai : la démo est essayée directement dans les menus, sous le harnais en 3D
+  (`FT_RENDER_ENGINE=webgpu FT_RENDER_3D=1`) : une commande à part n'apportait rien.
+
+## Étape 2 : le réalisateur (faite)
 
 - Nouveau module `game/application/menu_demo_director.c/.h` : il choisit à chaque image la
   caméra de la vue de course.
@@ -109,7 +132,23 @@ changent comme dans la démo d'origine. Les menus et les crédits restent dessin
   lancement (utile pour les essais).
 - Essai : captures de la course de démo seule, plans variés, aucune caméra dans le décor.
 
-## Étape 3 : le contexte de monde
+Réalisation (`game/application/menu_demo_director.c/.h`) :
+
+- Repères mesurés sur la caméra de poursuite d'une vraie course : y monte, une voiture de cap h
+  avance selon (cos h, sin h), une caméra regarde au cap 900 - h (dixièmes de degré) et son
+  inclinaison descend sous l'horizontale ; la route passe à l'opposé du y de ses objets de piste.
+- Plans, dans une suite fixe reprise en boucle : **grue** au-dessus de la route devant la voiture,
+  qui la regarde passer (le premier plan filme la grille et le départ) ; **travelling avant** en
+  surplomb ; **vue plongeante** ; **orbite** lente autour de la voiture ; **poursuite** du jeu.
+  Voiture filmée : la tête de course, une bagarre ou une voiture au hasard (hasard à graine fixe).
+- Écart au plan : pas de liste de caméras écrite à la main. Les caméras basses au bord de la
+  route finissaient dans les falaises et montraient le bout du décor ; comme dans la démo
+  d'origine, toutes filment d'assez haut (inclinaison d'au moins 32°), placées d'après les
+  segments de piste. Les trois caméras fixes de fin de course, trop basses, ne servent pas.
+- Au-delà des falaises, le décor du circuit s'arrête : le fond y prend la couleur 85 de la palette
+  du Canada, proche de ses forêts lointaines.
+
+## Étape 3 : le contexte de monde (faite)
 
 Plusieurs mondes de dessin en mémoire, un seul actif à la fois, comme le « contexte courant »
 d'OpenGL ou de Lua. Le code d'origine n'est pas modifié : il lit toujours ses globales, qui
@@ -132,7 +171,23 @@ désignent le monde actif.
 - Essai dédié : l'aperçu des voitures dessiné **avec** et **sans** la démo derrière donne
   exactement les mêmes images de voitures. Une globale oubliée dans le contexte se voit ici.
 
-## Étape 4 : la course en fond des menus
+Réalisation :
+
+- `FtWorldContext` (`render/world/world_context.h`) : réserves et allocations du monde, grille
+  spatiale (`g_world_spatial_grid_height`, auparavant statique, devient une globale), état du
+  rendu, tables de couleurs du dessin, filtre des objets et palette de la scène
+  (`g_world_scene_palette`, nouvelle). `ft_world_context_store` range le monde actif et laisse un
+  monde vide ; `ft_world_context_restore` en remet un.
+- La démo entre dans son monde pour se charger, avancer et se dessiner, puis rend celui des menus
+  (`enter_demo_world`, `leave_demo_world`), avec l'état de dessin des menus
+  (`g_software_render_parameters`, table de couleurs active) et sa cible de dessin.
+- Essai : `FT_MENU_DEMO=0` garde le fond d'origine en 3D ; `FT_RENDER_SCENE_DUMP=fichier` écrit
+  les vues de l'aperçu telles que la carte graphique les trace (caméra, palette, empreintes des
+  maillages et des textures). Les relevés de la page de choix de voiture avec et sans la démo
+  sont identiques (676 vues). L'essai a trouvé une limite : quatre vues par image, alors que la
+  démo et le carrousel de quatre voitures en demandent cinq ; la limite passe à huit.
+
+## Étape 4 : la course en fond des menus (faite)
 
 - En 3D, la boucle du menu remplace l'appel à `ft_app_advance_and_submit_software_render_frame`
   par : activer le monde de la démo, avancer la course d'un pas et la dessiner avec la caméra
@@ -145,13 +200,41 @@ désignent le monde actif.
   l'aperçu et le menu avec celle du menu.
 - Les crédits s'affichent par-dessus, sans changement.
 
-## Étape 5 : passage au jeu et retours au menu
+Réalisation :
+
+- `update_and_render_main_menu.c` : en 3D, `ft_menu_demo_draw_background` remplace le fond
+  d'origine ; la course est une vue de course (élargie en écran large), le menu son interface.
+- Palette par vue dans le moteur 3D (`FtRenderSceneTables.palette`, palettes et lignes de mélange
+  par vue dans `ft_render_webgpu_scene.c`). Pendant que la démo est active, les palettes que la
+  course envoie (pluie, éclairs) vont à sa scène (`ft_render_redirect_graphics_palette`), pas aux
+  menus.
+- Ordre des calques : les vues de course sous l'interface, les autres vues (voitures de l'aperçu)
+  posées par-dessus ; chaque vue a sa propre profondeur. L'interface n'est rendue transparente que
+  dans les vues de course.
+- Coins arrondis du menu : accrochés aux bords de l'écran large, comme en course
+  (`ft_render_scene_anchor_view` : l'interface s'accroche à la dernière vue de course).
+- Corrections trouvées en route : en écran large, tout pixel noir de l'interface devenait
+  transparent (contours des textes compris) ; seul le bord hors des vues l'est maintenant. Le
+  moteur 3D renvoyait chaque image toutes les textures déjà vues, même celles d'un monde libéré
+  (lecture de mémoire libérée) ; il ne renvoie plus que celles des objets de l'image.
+
+## Étape 5 : passage au jeu et retours au menu (faite)
 
 - Lancer une vraie course : libérer la course de démo, puis chargement normal.
 - Retour au menu : recharger la course de démo ; pendant ce chargement, le fond d'origine.
 - Passage du logiciel à la 3D (F11 ou menu) dans les menus : la course de démo démarre ou
   s'arrête, et le fond d'origine prend le relais en logiciel.
 - Intro (vidéos CDP) : inchangée ; la course de démo se charge après.
+
+Réalisation :
+
+- La démo se charge à la première image de fond en 3D (après l'intro) et se libère quand le menu
+  se ferme (`ft_app_run_game_frame`), avant ses propres ressources. Libérée, elle ne laisse
+  aucune voiture en mémoire (`g_car_state_base` remis à zéro).
+- À chaque image de fond, la démo démarre ou s'arrête selon le moteur : passer au logiciel rend
+  le fond d'origine, revenir à la 3D relance la démo.
+- Le chargement ne prend qu'une vingtaine de millisecondes : le fond d'origine n'a pas à le
+  couvrir.
 
 ## Vérifications à chaque étape
 
@@ -160,6 +243,20 @@ désignent le monde actif.
 - Captures en 3D (4:3, 16:9, 21:9) : menus, crédits, changements de plan.
 - Aucun fichier écrit pendant la démo (records, ini, fantômes).
 - Android : APK construit ; essai sur la console quand elle est disponible.
+
+Résultats (2026-10-27) :
+
+- `tools/check.ps1` passe en 32 et 64 bits ; les images et traces des six scénarios du harnais
+  (logiciel) sont identiques aux références, `snake_island` compris (commande `autopilot` passée
+  par les réglages).
+- Captures en 3D en 16:9, 4:3 et 21:9 : menus, crédits, plans variés, coins aux bords ; séance
+  de plus de quatre minutes : la course finit et repart de la grille.
+- Page de choix de voiture : voitures de l'aperçu au-dessus de la course ; relevés identiques
+  avec et sans la démo (`FT_MENU_DEMO=0`).
+- Vraie course en 3D après la démo : inchangée.
+- Fichiers : `fun_win.btz` est le même après une séance de menus avec et sans la démo.
+- APK Android construit. Non essayé : la console Android, et le changement de moteur depuis le
+  menu (le harnais impose son moteur) : à essayer à la main.
 
 ## Plus tard (hors plan)
 

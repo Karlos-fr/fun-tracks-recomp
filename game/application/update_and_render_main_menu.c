@@ -6,8 +6,10 @@
 #include "game/text/ft_text.h"
 #include "game/text/ft_language.h"
 #include "game/application/menu_captions.h"
+#include "game/application/menu_demo.h"
 #include "game/application/menu_scroll.h"
 #include "render/ft_render.h"
+#include "render/ft_render_scene.h"
 #include "platform/ft_input.h"
 #include "platform/ft_math.h"
 #include "game/renderer/display_menu_runtime.h"
@@ -537,7 +539,14 @@ void ft_app_update_and_render_main_menu(void)
     if (!(g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1278.0)) {
         if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_LANGUAGE]) {
             memset(g_gfx_software_framebuffer, 0, 64000);
+        } else if (ft_menu_demo_is_wanted()) {
+            /* Recomp : en 3D, une vraie course en fond (docs/MENU_DEMO_PLAN.md). */
+            ft_menu_demo_start();
+            ft_menu_demo_draw_background(g_gfx_software_framebuffer,
+                                         (int32_t)g_display_dimensions[g_gfx_display_mode_index].width,
+                                         (int32_t)g_display_dimensions[g_gfx_display_mode_index].height);
         } else {
+            ft_menu_demo_stop();
             g_menu_preview_phase = g_menu_preview_phase + g_frame_delta_time;
             if (g_menu_preview_phase >= 2.1176470588235294) {
                 while (g_menu_preview_phase >= 2.1176470588235294) {
@@ -658,15 +667,22 @@ void ft_app_update_and_render_main_menu(void)
     if (g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1306.8) {
         return;
     }
+    /* Recomp (docs/MENU_DEMO_PLAN.md) : sur la course de démo élargie, les coins vont aux bords de
+     * l'écran, comme en course ; sans elle, l'accroche est sans effet. */
     display = &g_display_dimensions[g_gfx_display_mode_index];
+    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_LEFT);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[0], 0, 0);
+    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_RIGHT);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[1],
                                                     display->width - g_race_render_target_descriptor->width, 0);
+    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_LEFT);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[2], 0,
                                                     display->height - g_race_render_target_descriptor->height);
+    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_RIGHT);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[3],
                                                     display->width - g_race_render_target_descriptor->width,
                                                     display->height - g_race_render_target_descriptor->height);
+    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
 }
 
 /* Origine : 0x0040B670 DrawSoftwareResourceAtPixelPosition. */

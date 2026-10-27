@@ -633,9 +633,11 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
     draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
-    ft_render_webgpu_scene_draw(encoder, view, s_image_width, s_image_height, &area, palette);
+    ft_render_webgpu_scene_prepare(s_image_width, s_image_height, &area, palette);
+    ft_render_webgpu_scene_draw(encoder, view, 1);
     draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
     ft_render_webgpu_sprites_draw(encoder, view, s_image_width, s_image_height, &area, palette, s_image_width);
+    ft_render_webgpu_scene_draw(encoder, view, 0);
     source.texture = texture;
     destination.buffer = buffer;
     destination.layout.bytesPerRow = (uint32_t)s_image_width * 4u;
@@ -786,7 +788,8 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
 
 /**
  * @brief Affiche l'image du jeu dans la zone 4:3 ; avec un calque d'interface (scène 3D
- * demandée), la scène 3D par-dessus dans les vues de course, puis le calque.
+ * demandée), la scène 3D par-dessus dans les vues de course, puis le calque et les sprites de
+ * l'interface, puis les autres vues 3D (voitures de l'aperçu des menus), posées sur l'interface.
  */
 static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width)
 {
@@ -869,7 +872,8 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     wgpuRenderPassEncoderRelease(pass);
     draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
     if (is_scene_drawn) {
-        ft_render_webgpu_scene_draw(encoder, view, s_surface_width, s_surface_height, &area, palette);
+        ft_render_webgpu_scene_prepare(s_surface_width, s_surface_height, &area, palette);
+        ft_render_webgpu_scene_draw(encoder, view, 1);
         /* Interface : l'image élargie (écran large) couvre toute la place des vues élargies. */
         interface_area = area;
         if (overlay_width > s_image_width && area.wide_width > area.width) {
@@ -879,6 +883,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
         draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &interface_area);
         ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &area, palette,
                                       interface_area.width > area.width ? overlay_width : s_image_width);
+        ft_render_webgpu_scene_draw(encoder, view, 0);
     }
     commands = wgpuCommandEncoderFinish(encoder, NULL);
     wgpuQueueSubmit(s_queue, 1, &commands);

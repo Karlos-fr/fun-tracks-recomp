@@ -128,6 +128,7 @@ static WGPUBindGroupLayout s_frame_layout;
 static WGPUBindGroupLayout s_pages_layout;
 static WGPUBuffer s_view_buffer;
 static WGPUBuffer s_object_buffer;
+/** Palettes des vues (256 couleurs chacune) : la course de démo des menus a celle de son circuit. */
 static WGPUBuffer s_palette_buffer;
 static WGPUBuffer s_material_buffer;
 static WGPUBindGroup s_frame_group;
@@ -140,12 +141,15 @@ static int s_mesh_count;
 static TextureSet s_texture_sets[MAX_TEXTURE_SETS];
 static int s_texture_set_count;
 static GpuObject s_frame_objects[MAX_FRAME_OBJECTS];
-/** Lignes de mélange ajustées (couleur c, transparence a), pour s_material_buffer. */
-static float s_materials[MATERIAL_ROWS][4];
-/** Palette et tables des lignes ajustées, pour ne refaire l'ajustement qu'à leur changement. */
-static uint32_t s_material_palette[256];
-static const uint8_t *s_material_tables[3];
-static int s_has_materials;
+/** Lignes de mélange ajustées de chaque vue (couleur c, transparence a), pour s_material_buffer. */
+static float s_materials[FT_RENDER_SCENE_MAX_VIEWS][MATERIAL_ROWS][4];
+/** Palette et tables des lignes ajustées de chaque vue, pour ne refaire l'ajustement qu'à leur
+ *  changement. */
+static uint32_t s_material_palette[FT_RENDER_SCENE_MAX_VIEWS][256];
+static const uint8_t *s_material_tables[FT_RENDER_SCENE_MAX_VIEWS][3];
+static int s_has_materials[FT_RENDER_SCENE_MAX_VIEWS];
+/** Palettes des vues de l'image, pour s_palette_buffer. */
+static uint32_t s_view_palettes[FT_RENDER_SCENE_MAX_VIEWS][256];
 /** Faces rencontrées par code, pour le journal (FT_RENDER_SCENE_LOG). */
 static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 
@@ -161,13 +165,14 @@ static const char s_shader_vertex_source[] =
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
-    "@group(0) @binding(2) var<storage, read> palette: array<u32, 256>;\n"
-    "@group(0) @binding(3) var<storage, read> materials: array<vec4f, 768>;\n"
+    "@group(0) @binding(2) var<storage, read> palette: array<u32>;\n"
+    "@group(0) @binding(3) var<storage, read> materials: array<vec4f>;\n"
     "@group(1) @binding(0) var pages: texture_2d_array<u32>;\n"
     "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32,\n"
     "    @location(3) corner: vec2f, @location(4) other0: vec3f, @location(5) other1: vec3f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
-    "    @location(1) @interpolate(flat) page: u32, @location(2) @interpolate(flat) cull: u32 };\n"
+    "    @location(1) @interpolate(flat) page: u32, @location(2) @interpolate(flat) cull: u32,\n"
+    "    @location(3) @interpolate(flat) view: u32 };\n"
     /* Profondeur d'un sommet avant la borne du jeu (Z + depth_bias). */
     "fn vertex_depth(view: View, object: Object, position: vec3f) -> f32 {\n"
     "    let world = object.offset.xyz + object.c0.xyz * position.x\n"
@@ -197,6 +202,7 @@ static const char s_shader_vertex_source[] =
     "                                - corner.y * view.misc.w, view.misc.y, w);\n"
     "    output.texel = input.texel;\n"
     "    output.page = input.page;\n"
+    "    output.view = u32(object.offset.w);\n"
     /* Faces des maillages (coin nul : ni sprite ni point) : éliminées vues de dos, comme le jeu
      * (aire signée à l'écran) ; bit 1 : vue en miroir (rétroviseur, échelle de projection négative),
      * où le jeu inverse le signe. */
@@ -238,7 +244,7 @@ static const char s_shader_fragment_source[] =
     "    if (is_back_face(input, front_facing)) {\n"
     "        discard;\n"
     "    }\n"
-    "    let color = palette[texel_index(input)];\n"
+    "    let color = palette[input.view * 256u + texel_index(input)];\n"
     "    return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
     "}\n"
     "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
@@ -249,7 +255,7 @@ static const char s_shader_fragment_source[] =
     "    let kind = input.page >> 16u;\n"
     "    var row: u32;\n"
     "    if (kind == 3u) {\n"
-    "        let color = palette[input.page & 255u];\n"
+    "        let color = palette[input.view * 256u + (input.page & 255u)];\n"
     "        return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
     "    }\n"
     "    if (kind == 2u || kind == 4u) {\n"
@@ -259,7 +265,7 @@ static const char s_shader_fragment_source[] =
     "    } else {\n"
     "        row = kind * 256u + texel_index(input);\n"
     "    }\n"
-    "    return materials[row];\n"
+    "    return materials[input.view * 768u + row];\n"
     "}\n"
     /* Fond d'une vue élargie : un triangle qui couvre la fenêtre de la vue, de la couleur de son
      * fond dans la palette (les vues ne sont lues qu'au traitement des sommets). */
@@ -269,11 +275,11 @@ static const char s_shader_fragment_source[] =
     "    let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
     "    var output: FillOutput;\n"
     "    output.position = vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
-    "    output.color = u32(views[view_index].fill.x);\n"
+    "    output.color = view_index * 256u + (u32(views[view_index].fill.x) & 255u);\n"
     "    return output;\n"
     "}\n"
     "@fragment fn fragment_fill(input: FillOutput) -> @location(0) vec4f {\n"
-    "    let color = palette[input.color & 255u];\n"
+    "    let color = palette[input.color];\n"
     "    return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
     "}\n";
 
@@ -448,13 +454,13 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
 
     s_device = device;
     s_queue = queue;
-    s_has_materials = 0;
+    SDL_zeroa(s_has_materials);
     if (!create_pipelines(color_format)) {
         return 0;
     }
     s_view_buffer = create_buffer(sizeof(GpuView) * FT_RENDER_SCENE_MAX_VIEWS, WGPUBufferUsage_Storage);
     s_object_buffer = create_buffer(sizeof(s_frame_objects), WGPUBufferUsage_Storage);
-    s_palette_buffer = create_buffer(256 * sizeof(uint32_t), WGPUBufferUsage_Storage);
+    s_palette_buffer = create_buffer(sizeof(s_view_palettes), WGPUBufferUsage_Storage);
     s_material_buffer = create_buffer(sizeof(s_materials), WGPUBufferUsage_Storage);
     entries[0].binding = 0;
     entries[0].buffer = s_view_buffer;
@@ -464,7 +470,7 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
     entries[1].size = sizeof(s_frame_objects);
     entries[2].binding = 2;
     entries[2].buffer = s_palette_buffer;
-    entries[2].size = 256 * sizeof(uint32_t);
+    entries[2].size = sizeof(s_view_palettes);
     entries[3].binding = 3;
     entries[3].buffer = s_material_buffer;
     entries[3].size = sizeof(s_materials);
@@ -663,6 +669,68 @@ static uint32_t hash_mesh(const int32_t *mesh)
         face += s_face_code_dwords[code];
     }
     return hash;
+}
+
+/** @brief Empreinte d'octets (FNV-1a), pour le relevé des vues. */
+static uint32_t hash_bytes(const uint8_t *bytes, size_t count, uint32_t hash)
+{
+    size_t index;
+
+    for (index = 0; index < count; ++index) {
+        hash = (hash ^ bytes[index]) * 16777619u;
+    }
+    return hash;
+}
+
+/**
+ * @brief Outil d'essai (FT_RENDER_SCENE_DUMP=fichier) : ajoute au fichier, pour chaque image, les vues
+ * qui ne sont pas des vues de course (aperçu des voitures des menus) avec le contenu de ce que la
+ * carte graphique en trace : caméra, palette, et pour chaque objet sa place et l'empreinte de son
+ * maillage et de sa première page de texture. Deux relevés égaux : mêmes voitures tracées
+ * (docs/MENU_DEMO_PLAN.md, étape 3 : aperçu avec et sans la course de démo derrière).
+ */
+static void dump_preview_views(const FtRenderSceneView *views, int view_count)
+{
+    const char *path = SDL_getenv("FT_RENDER_SCENE_DUMP");
+    SDL_IOStream *file;
+    int view_index;
+    int index;
+
+    if (path == NULL) {
+        return;
+    }
+    file = SDL_IOFromFile(path, "ab");
+    if (file == NULL) {
+        return;
+    }
+    for (view_index = 0; view_index < view_count; ++view_index) {
+        const FtRenderSceneView *view = &views[view_index];
+        const FtRenderCamera *camera = &view->camera;
+
+        if (view->is_race_view || !view->is_world_drawn) {
+            continue;
+        }
+        SDL_IOprintf(file, "vue %d,%d-%d,%d caméra %.3f %.3f %.3f %.3f %.3f %.3f %.3f %d %d %d %d %d palette %08x\n",
+                     view->viewport.left, view->viewport.top, view->viewport.right, view->viewport.bottom,
+                     camera->position[0], camera->position[1], camera->position[2],
+                     camera->angles_tenth_degree[0], camera->angles_tenth_degree[1],
+                     camera->angles_tenth_degree[2], camera->projection_scale, camera->scale_x, camera->scale_y,
+                     camera->depth_bias, camera->center_x, camera->center_y,
+                     hash_bytes((const uint8_t *)s_view_palettes[view_index], sizeof(s_view_palettes[view_index]),
+                                2166136261u));
+        for (index = 0; index < view->object_count; ++index) {
+            const FtRenderObject *object = &view->objects[index];
+
+            SDL_IOprintf(file, "  objet %d %d %d angles %d %d %d genre %d maillage %08x texture %08x\n",
+                         object->position[0], object->position[1], object->position[2], object->angles[0],
+                         object->angles[1], object->angles[2], object->tag, hash_mesh(object->mesh),
+                         object->texture_set != NULL
+                             ? hash_bytes((const uint8_t *)((uintptr_t)object->texture_set & ~(uintptr_t)(PAGE_BYTES - 1u)),
+                                          PAGE_BYTES, 2166136261u)
+                             : 0u);
+        }
+    }
+    SDL_CloseIO(file);
 }
 
 /**
@@ -964,8 +1032,8 @@ void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette,
     out[3] = (float)(1.0 - keep);
 }
 
-/** @brief Refait les lignes de mélange si la palette ou les tables ont changé. */
-static void update_materials(const FtRenderSceneView *view, const uint32_t *palette)
+/** @brief Refait les lignes de mélange d'une vue si sa palette ou ses tables ont changé. */
+static void update_materials(const FtRenderSceneView *view, int slot, const uint32_t *palette)
 {
     const uint8_t *tables[3];
     int table;
@@ -974,14 +1042,14 @@ static void update_materials(const FtRenderSceneView *view, const uint32_t *pale
     tables[0] = view->tables.translucent;
     tables[1] = view->tables.overlay;
     tables[2] = view->tables.color_blend;
-    if (s_has_materials && tables[0] == s_material_tables[0] && tables[1] == s_material_tables[1] &&
-        tables[2] == s_material_tables[2] &&
-        memcmp(palette, s_material_palette, sizeof(s_material_palette)) == 0) {
+    if (s_has_materials[slot] && tables[0] == s_material_tables[slot][0] &&
+        tables[1] == s_material_tables[slot][1] && tables[2] == s_material_tables[slot][2] &&
+        memcmp(palette, s_material_palette[slot], sizeof(s_material_palette[slot])) == 0) {
         return;
     }
     for (table = 0; table < 3; ++table) {
         for (row = 0; row < 256; ++row) {
-            float *out = s_materials[table * 256 + row];
+            float *out = s_materials[slot][table * 256 + row];
 
             if (tables[table] == NULL) {
                 out[0] = out[1] = out[2] = 0.0f;
@@ -991,12 +1059,29 @@ static void update_materials(const FtRenderSceneView *view, const uint32_t *pale
             }
         }
     }
-    memcpy(s_material_palette, palette, sizeof(s_material_palette));
-    s_material_tables[0] = tables[0];
-    s_material_tables[1] = tables[1];
-    s_material_tables[2] = tables[2];
-    s_has_materials = 1;
-    wgpuQueueWriteBuffer(s_queue, s_material_buffer, 0, s_materials, sizeof(s_materials));
+    memcpy(s_material_palette[slot], palette, sizeof(s_material_palette[slot]));
+    s_material_tables[slot][0] = tables[0];
+    s_material_tables[slot][1] = tables[1];
+    s_material_tables[slot][2] = tables[2];
+    s_has_materials[slot] = 1;
+    wgpuQueueWriteBuffer(s_queue, s_material_buffer, sizeof(s_materials[0]) * (size_t)slot, s_materials[slot],
+                         sizeof(s_materials[slot]));
+}
+
+/** @brief Palette d'une vue : la sienne (256 couleurs RVB), sinon la palette affichée. */
+static void view_palette(const FtRenderSceneView *view, const uint32_t *display_palette, uint32_t *out)
+{
+    int index;
+
+    if (view->tables.palette == NULL) {
+        memcpy(out, display_palette, 256 * sizeof(uint32_t));
+        return;
+    }
+    for (index = 0; index < 256; ++index) {
+        const unsigned char *rgb = view->tables.palette + 3 * index;
+
+        out[index] = 0xff000000u | ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | (uint32_t)rgb[2];
+    }
 }
 
 /** @brief Texture de profondeur à la taille de la surface. */
@@ -1146,141 +1231,105 @@ static int view_scissor(const float view[4], int surface_width, int surface_heig
     return 1;
 }
 
+/** Vues de l'image préparées par ft_render_webgpu_scene_prepare, pour les deux calques. */
+typedef struct PreparedFrame {
+    int view_count;
+    /* Fenêtre de tracé de chaque vue (rectangle rogné à la surface) et rognage entier ; vide : vue
+     * hors de la surface. */
+    float viewports[FT_RENDER_SCENE_MAX_VIEWS][4];
+    uint32_t scissors[FT_RENDER_SCENE_MAX_VIEWS][4];
+    int is_visible[FT_RENDER_SCENE_MAX_VIEWS];
+    /* Fond de la vue tracé par la carte graphique (couleur unie). */
+    int is_filled[FT_RENDER_SCENE_MAX_VIEWS];
+    /* Premier objet de chaque vue dans s_frame_objects. */
+    int first_object[FT_RENDER_SCENE_MAX_VIEWS];
+    int mesh_of_object[MAX_FRAME_OBJECTS];
+} PreparedFrame;
+
+static PreparedFrame s_frame;
+
 /**
- * @brief Trace les vues de la scène de l'image (ft_render_scene) par-dessus la surface.
- * @param encoder Encodeur de commandes de l'image.
- * @param color_view Image de la surface, déjà remplie (son contenu est gardé).
+ * @brief Prépare les vues de la scène de l'image (ft_render_scene) : caméras, objets, maillages
+ * convertis, pages de texture et palettes envoyées à la carte graphique.
  * @param surface_width Largeur de la surface en pixels.
  * @param surface_height Hauteur de la surface en pixels.
  * @param area Zone d'affichage de l'image du jeu.
  * @param palette Palette courante, 256 mots 0xAARRGGBB.
  */
-void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
-                                 int surface_width, int surface_height,
-                                 const FtRenderDisplayArea *area, const uint32_t *palette)
+void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const FtRenderDisplayArea *area,
+                                    const uint32_t *palette)
 {
     const FtRenderSceneView *views;
     int view_count;
     int view_index;
     int object_total = 0;
     int index;
-    int pass_index;
     GpuView gpu_views[FT_RENDER_SCENE_MAX_VIEWS];
-    /* Fenêtre de tracé de chaque vue (rectangle rogné à la surface) et rognage entier ; vide :
-     * vue hors de la surface. */
-    float viewports[FT_RENDER_SCENE_MAX_VIEWS][4];
-    uint32_t scissors[FT_RENDER_SCENE_MAX_VIEWS][4];
-    int is_visible[FT_RENDER_SCENE_MAX_VIEWS];
-    static int s_mesh_of_object[MAX_FRAME_OBJECTS];
-    WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-    WGPURenderPassDepthStencilAttachment depth = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
-    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-    WGPURenderPassEncoder pass;
 
     views = ft_render_scene_get_views(&view_count);
-    if (s_opaque_pipeline == NULL || view_count == 0) {
+    s_frame.view_count = s_opaque_pipeline != NULL ? view_count : 0;
+    if (s_frame.view_count == 0) {
         return;
     }
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
     for (view_index = 0; view_index < view_count; ++view_index) {
         const FtRenderSceneView *view = &views[view_index];
         float rect[4];
+        uint32_t *scissor = s_frame.scissors[view_index];
+        float *viewport = s_frame.viewports[view_index];
 
         view_rect(view, area, rect);
-        is_visible[view_index] = view_scissor(rect, surface_width, surface_height, scissors[view_index]);
-        viewports[view_index][0] = (float)scissors[view_index][0];
-        viewports[view_index][1] = (float)scissors[view_index][1];
-        viewports[view_index][2] = is_visible[view_index] ? (float)scissors[view_index][2] : 1.0f;
-        viewports[view_index][3] = is_visible[view_index] ? (float)scissors[view_index][3] : 1.0f;
-        build_view(view, area, rect, viewports[view_index], &gpu_views[view_index]);
+        s_frame.is_visible[view_index] = view_scissor(rect, surface_width, surface_height, scissor);
+        viewport[0] = (float)scissor[0];
+        viewport[1] = (float)scissor[1];
+        viewport[2] = s_frame.is_visible[view_index] ? (float)scissor[2] : 1.0f;
+        viewport[3] = s_frame.is_visible[view_index] ? (float)scissor[3] : 1.0f;
+        /* Écran large : le fond d'une vue de course élargie, d'une seule couleur, est prolongé sur
+         * toute sa largeur (dans l'image 4:3, l'image du jeu le porte déjà, sauf pour une vue qui a
+         * sa propre palette : course de démo des menus). */
+        s_frame.is_filled[view_index] =
+            (area->wide_width > area->width ? view->is_race_view : view->tables.palette != NULL) &&
+            view->background >= 0;
+        build_view(view, area, rect, viewport, &gpu_views[view_index]);
+        view_palette(view, palette, s_view_palettes[view_index]);
+        s_frame.first_object[view_index] = object_total;
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
             build_object(&view->objects[index], &view->camera, view_index, &s_frame_objects[object_total]);
-            s_mesh_of_object[object_total] = find_mesh(&view->objects[index], view);
+            s_frame.mesh_of_object[object_total] = find_mesh(&view->objects[index], view);
             ++object_total;
         }
         if (view->is_world_drawn) {
-            update_materials(view, palette);
+            update_materials(view, view_index, s_view_palettes[view_index]);
         }
     }
-    for (index = 0; index < s_texture_set_count; ++index) {
-        upload_texture_set(&s_texture_sets[index]);
+    dump_preview_views(views, view_count);
+    /* Seuls les jeux de textures des objets de l'image sont renvoyés : la mémoire d'un monde libéré
+     * (course finie, course de démo des menus arrêtée) ne doit plus être lue. */
+    {
+        static unsigned char is_set_used[MAX_TEXTURE_SETS];
+
+        SDL_memset(is_set_used, 0, sizeof(is_set_used));
+        for (index = 0; index < object_total; ++index) {
+            int mesh_index = s_frame.mesh_of_object[index];
+
+            if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0) {
+                is_set_used[s_meshes[mesh_index].texture_set] = 1;
+            }
+        }
+        for (index = 0; index < s_texture_set_count; ++index) {
+            if (is_set_used[index]) {
+                upload_texture_set(&s_texture_sets[index]);
+            }
+        }
     }
     wgpuQueueWriteBuffer(s_queue, s_view_buffer, 0, gpu_views, sizeof(GpuView) * (size_t)view_count);
     if (object_total > 0) {
         wgpuQueueWriteBuffer(s_queue, s_object_buffer, 0, s_frame_objects,
                              sizeof(GpuObject) * (size_t)object_total);
     }
-    wgpuQueueWriteBuffer(s_queue, s_palette_buffer, 0, palette, 256 * sizeof(uint32_t));
+    wgpuQueueWriteBuffer(s_queue, s_palette_buffer, 0, s_view_palettes,
+                         sizeof(s_view_palettes[0]) * (size_t)view_count);
     ensure_depth_texture(surface_width, surface_height);
-
-    color.view = color_view;
-    color.loadOp = WGPULoadOp_Load;
-    color.storeOp = WGPUStoreOp_Store;
-    depth.view = s_depth_view;
-    depth.depthLoadOp = WGPULoadOp_Clear;
-    depth.depthStoreOp = WGPUStoreOp_Discard;
-    depth.depthClearValue = 0.0f;
-    pass_descriptor.colorAttachmentCount = 1;
-    pass_descriptor.colorAttachments = &color;
-    pass_descriptor.depthStencilAttachment = &depth;
-    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
-    wgpuRenderPassEncoderSetBindGroup(pass, 0, s_frame_group, 0, NULL);
-    /* Écran large : le fond d'une vue de course élargie, d'une seule couleur, est prolongé sur
-     * toute sa largeur (dans l'image 4:3, l'image du jeu le porte déjà). */
-    if (area->wide_width > area->width) {
-        wgpuRenderPassEncoderSetPipeline(pass, s_fill_pipeline);
-        for (view_index = 0; view_index < view_count; ++view_index) {
-            const FtRenderSceneView *view = &views[view_index];
-
-            if (!view->is_world_drawn || !view->is_race_view || view->background < 0 || !is_visible[view_index]) {
-                continue;
-            }
-            wgpuRenderPassEncoderSetViewport(pass, viewports[view_index][0], viewports[view_index][1],
-                                             viewports[view_index][2], viewports[view_index][3], 0.0f, 1.0f);
-            wgpuRenderPassEncoderSetScissorRect(pass, scissors[view_index][0], scissors[view_index][1],
-                                                scissors[view_index][2], scissors[view_index][3]);
-            wgpuRenderPassEncoderDraw(pass, 3, 1, 0, (uint32_t)view_index);
-        }
-    }
-    /* Faces opaques de toutes les vues, puis faces mélangées (translucides, ombres). */
-    for (pass_index = 0; pass_index < 2; ++pass_index) {
-        wgpuRenderPassEncoderSetPipeline(pass, pass_index == 0 ? s_opaque_pipeline : s_blended_pipeline);
-        object_total = 0;
-        for (view_index = 0; view_index < view_count; ++view_index) {
-            const FtRenderSceneView *view = &views[view_index];
-
-            /* Seules les vues dont le décor est gardé pour le calque d'interface passent en 3D. */
-            if (!view->is_world_drawn || !is_visible[view_index]) {
-                object_total += view->object_count;
-                continue;
-            }
-            /* Chaque vue a sa fenêtre de tracé (projection relative à elle, build_view). */
-            wgpuRenderPassEncoderSetViewport(pass, viewports[view_index][0], viewports[view_index][1],
-                                             viewports[view_index][2], viewports[view_index][3], 0.0f, 1.0f);
-            wgpuRenderPassEncoderSetScissorRect(pass, scissors[view_index][0], scissors[view_index][1],
-                                                scissors[view_index][2], scissors[view_index][3]);
-            for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
-                int mesh_index = s_mesh_of_object[object_total];
-
-                if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0 &&
-                    s_texture_sets[s_meshes[mesh_index].texture_set].bind_group != NULL) {
-                    const MeshEntry *mesh = &s_meshes[mesh_index];
-                    uint32_t first = pass_index == 0 ? 0u : mesh->opaque_count;
-                    uint32_t count = pass_index == 0 ? mesh->opaque_count : mesh->blended_count;
-
-                    if (count > 0) {
-                        wgpuRenderPassEncoderSetBindGroup(pass, 1, s_texture_sets[mesh->texture_set].bind_group,
-                                                          0, NULL);
-                        wgpuRenderPassEncoderSetVertexBuffer(pass, 0, mesh->vertices, 0, WGPU_WHOLE_SIZE);
-                        wgpuRenderPassEncoderDraw(pass, count, 1, first, (uint32_t)object_total);
-                    }
-                }
-                ++object_total;
-            }
-        }
-    }
-    wgpuRenderPassEncoderEnd(pass);
-    wgpuRenderPassEncoderRelease(pass);
 
     if (SDL_getenv("FT_RENDER_SCENE_LOG") != NULL) {
         static int s_logged;
@@ -1294,5 +1343,87 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
                 }
             }
         }
+    }
+}
+
+/**
+ * @brief Trace par-dessus la surface les vues préparées d'un calque : les vues de course, sous
+ * l'interface, ou les autres vues (aperçu des voitures des menus), posées sur l'interface.
+ * @param encoder Encodeur de commandes de l'image.
+ * @param color_view Image de la surface (son contenu est gardé).
+ * @param is_race_layer Non nul pour les vues de course, nul pour les autres.
+ */
+void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view, int is_race_layer)
+{
+    const FtRenderSceneView *views;
+    int view_count;
+    int view_index;
+    int index;
+    int pass_index;
+    WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDepthStencilAttachment depth = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    WGPURenderPassEncoder pass;
+
+    views = ft_render_scene_get_views(&view_count);
+    if (view_count > s_frame.view_count) {
+        view_count = s_frame.view_count;
+    }
+    color.view = color_view;
+    color.loadOp = WGPULoadOp_Load;
+    color.storeOp = WGPUStoreOp_Store;
+    depth.view = s_depth_view;
+    depth.depthLoadOp = WGPULoadOp_Clear;
+    depth.depthStoreOp = WGPUStoreOp_Discard;
+    depth.depthClearValue = 0.0f;
+    pass_descriptor.colorAttachmentCount = 1;
+    pass_descriptor.colorAttachments = &color;
+    pass_descriptor.depthStencilAttachment = &depth;
+    /* Une passe par vue, chacune avec sa profondeur remise à zéro : des vues qui se recouvrent (la
+     * course de démo des menus et les voitures de l'aperçu par-dessus) ne se cachent pas. */
+    for (view_index = 0; view_index < view_count; ++view_index) {
+        const FtRenderSceneView *view = &views[view_index];
+        const float *viewport = s_frame.viewports[view_index];
+        const uint32_t *scissor = s_frame.scissors[view_index];
+        int first_object = s_frame.first_object[view_index];
+
+        /* Seules les vues dont le décor est gardé pour le calque d'interface passent en 3D. */
+        if ((view->is_race_view != 0) != (is_race_layer != 0) || !view->is_world_drawn ||
+            !s_frame.is_visible[view_index]) {
+            continue;
+        }
+        pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+        wgpuRenderPassEncoderSetBindGroup(pass, 0, s_frame_group, 0, NULL);
+        /* Chaque vue a sa fenêtre de tracé (projection relative à elle, build_view). */
+        wgpuRenderPassEncoderSetViewport(pass, viewport[0], viewport[1], viewport[2], viewport[3], 0.0f, 1.0f);
+        wgpuRenderPassEncoderSetScissorRect(pass, scissor[0], scissor[1], scissor[2], scissor[3]);
+        if (s_frame.is_filled[view_index]) {
+            wgpuRenderPassEncoderSetPipeline(pass, s_fill_pipeline);
+            wgpuRenderPassEncoderDraw(pass, 3, 1, 0, (uint32_t)view_index);
+        }
+        /* Faces opaques, puis faces mélangées (translucides, ombres). */
+        for (pass_index = 0; pass_index < 2; ++pass_index) {
+            wgpuRenderPassEncoderSetPipeline(pass, pass_index == 0 ? s_opaque_pipeline : s_blended_pipeline);
+            for (index = first_object; index < first_object + view->object_count && index < MAX_FRAME_OBJECTS;
+                 ++index) {
+                int mesh_index = s_frame.mesh_of_object[index];
+
+                if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0 &&
+                    s_texture_sets[s_meshes[mesh_index].texture_set].bind_group != NULL) {
+                    const MeshEntry *mesh = &s_meshes[mesh_index];
+                    uint32_t first = pass_index == 0 ? 0u : mesh->opaque_count;
+                    uint32_t count = pass_index == 0 ? mesh->opaque_count : mesh->blended_count;
+
+                    if (count > 0) {
+                        wgpuRenderPassEncoderSetBindGroup(pass, 1, s_texture_sets[mesh->texture_set].bind_group,
+                                                          0, NULL);
+                        wgpuRenderPassEncoderSetVertexBuffer(pass, 0, mesh->vertices, 0, WGPU_WHOLE_SIZE);
+                        wgpuRenderPassEncoderDraw(pass, count, 1, first, (uint32_t)index);
+                    }
+                }
+            }
+        }
+        wgpuRenderPassEncoderEnd(pass);
+        wgpuRenderPassEncoderRelease(pass);
     }
 }
