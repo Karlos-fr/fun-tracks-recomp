@@ -61,6 +61,10 @@ static int s_height;
 static unsigned char *s_world_image;
 /** Calque d'interface en couleurs vraies, alpha nul là où l'image est celle du décor. */
 static uint32_t *s_overlay;
+/** Calque d'interface élargi (écran large : interface accrochée aux bords des vues élargies). */
+static uint32_t *s_wide_overlay;
+/** Largeur de s_wide_overlay, en pixels. */
+static int s_wide_overlay_width;
 /** Rectangles des vues dont le décor est gardé, pour l'image en cours. */
 static FtRenderViewport s_world_rects[FT_RENDER_SCENE_MAX_VIEWS];
 /** Nombre de rectangles dans s_world_rects. */
@@ -92,6 +96,9 @@ static void release_image(void)
     s_world_image = NULL;
     SDL_free(s_overlay);
     s_overlay = NULL;
+    SDL_free(s_wide_overlay);
+    s_wide_overlay = NULL;
+    s_wide_overlay_width = 0;
     s_world_rect_count = 0;
     s_width = 0;
     s_height = 0;
@@ -179,6 +186,13 @@ int ft_render_get_wide_format(void)
         s_wide_format = SDL_strcasecmp(ft_settings_get("format", "large"), "4:3") != 0;
     }
     return s_wide_format;
+}
+
+int ft_render_wide_image_width(void)
+{
+    double factor = ft_render_scene_is_race_frame() ? ft_render_wide_view_factor() : 1.0;
+
+    return factor > 1.0 ? (int)((double)s_width * factor + 0.5) : s_width;
 }
 
 double ft_render_wide_view_factor(void)
@@ -444,6 +458,42 @@ int ft_render_takes_interface_sprite(const unsigned char *pixels)
 }
 
 /**
+ * @brief Écran large : recopie le calque d'interface dans une image élargie
+ *        (ft_render_wide_image_width), chaque pixel décalé selon la partie accrochée qui le porte
+ *        (ft_render_scene_overlay_shift), comme les sprites d'interface. Rien si la mémoire manque.
+ */
+static void build_wide_overlay(void)
+{
+    int wide_width = ft_render_wide_image_width();
+    int row;
+    int column;
+
+    if (wide_width != s_wide_overlay_width) {
+        SDL_free(s_wide_overlay);
+        s_wide_overlay = (uint32_t *)SDL_malloc((size_t)wide_width * (size_t)s_height * sizeof(uint32_t));
+        s_wide_overlay_width = s_wide_overlay != NULL ? wide_width : 0;
+    }
+    if (s_wide_overlay == NULL) {
+        return;
+    }
+    SDL_memset(s_wide_overlay, 0, (size_t)wide_width * (size_t)s_height * sizeof(uint32_t));
+    for (row = 0; row < s_height; ++row) {
+        for (column = 0; column < s_width; ++column) {
+            uint32_t pixel = s_overlay[(size_t)row * (size_t)s_width + (size_t)column];
+            int x;
+
+            if (pixel == 0) {
+                continue;
+            }
+            x = column + (int)SDL_floorf(ft_render_scene_overlay_shift(column, row, s_width, wide_width) + 0.5f);
+            if (x >= 0 && x < wide_width) {
+                s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] = pixel;
+            }
+        }
+    }
+}
+
+/**
  * @brief Calque d'interface : chaque pixel de l'image, sauf, dans les vues dont le décor est
  * gardé, ceux restés égaux au décor (rendus transparents pour laisser voir la scène 3D). En écran
  * large, la vue de course déborde de l'image 4:3 et de son bord : le bord noir (couleur 0) que le
@@ -476,6 +526,9 @@ static int build_overlay(void)
                 }
             }
         }
+    }
+    if (is_wide) {
+        build_wide_overlay();
     }
     return 1;
 }
@@ -521,8 +574,16 @@ void ft_render_present(void)
     for (index = 0; index < count; ++index) {
         s_color_image[index] = s_palette[s_image[index]];
     }
-    s_engine->present(s_color_image, s_palette,
-                      s_is_scene_3d && s_engine == &g_render_engine_webgpu && build_overlay() ? s_overlay : NULL);
+    if (s_is_scene_3d && s_engine == &g_render_engine_webgpu && build_overlay()) {
+        if (s_wide_overlay != NULL && s_wide_overlay_width == ft_render_wide_image_width() &&
+            s_wide_overlay_width > s_width) {
+            s_engine->present(s_color_image, s_palette, s_wide_overlay, s_wide_overlay_width);
+        } else {
+            s_engine->present(s_color_image, s_palette, s_overlay, s_width);
+        }
+    } else {
+        s_engine->present(s_color_image, s_palette, NULL, s_width);
+    }
     s_world_rect_count = 0;
     s_world_source = NULL;
     ft_render_scene_clear();

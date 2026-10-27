@@ -746,18 +746,24 @@ void ft_app_render_race_frame(double delta)
     bottom = FT_FRAME_PART(0)->view_bottom;
     right = FT_FRAME_PART(0)->view_right;
     if (g_race_render_configuration_group == 0 && (FT_FRAME_VARIANT == 0 || FT_FRAME_SINGLE == 1)) {
+        /* Recomp (docs/WIDESCREEN_PLAN.md, étape 3) : coins arrondis aux bords de la vue élargie. */
+        ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_LEFT);
         position[0] = 0;
         position[1] = 0;
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[0], position, 0);
+        ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_RIGHT);
         position[0] = (right - g_race_render_target_descriptor->width) << 8;
         position[1] = 0;
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[1], position, 0);
+        ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_LEFT);
         position[0] = 0;
         position[1] = (bottom - g_race_render_target_descriptor->height) << 8;
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[2], position, 0);
+        ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_RIGHT);
         position[0] = (right - g_race_render_target_descriptor->width) << 8;
         position[1] = (bottom - g_race_render_target_descriptor->height) << 8;
         ft_render_draw_software_resource(g_app_shutdown_renderer_handles[3], position, 0);
+        ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
     }
     if (g_app_simulation_threshold_reached == 1) {
         FT_FRAME_COUNTDOWN = (int32_t)((double)FT_FRAME_COUNTDOWN - delta);

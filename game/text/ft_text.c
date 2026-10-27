@@ -1718,6 +1718,30 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "BRED",
         "LARGE"
     },
+    [FT_TEXT_WARNING_LAST] = {
+        "WARNING, YOU'RE LAST!",
+        "SIE SIND LETZTER!",
+        "ATTENZIONE, SEI ULTIMO",
+        "AVISO, ERES EL ULTIMO",
+        "VARNING, DU LIGGER SIST!",
+        "ATTENTION, VOUS ETES DERNIER!"
+    },
+    [FT_TEXT_LAP_RECORD] = {
+        "LAP RECORD",
+        "RUNDENREKORD",
+        "RECORD SUL GIRO",
+        "RECORD DE VUELTA",
+        "VARV REKORD",
+        "RECORD DU TOUR"
+    },
+    [FT_TEXT_TRACK_RECORD] = {
+        "TRACK RECORD",
+        "STRECKENREKORD",
+        "RECORD DELLA PISTA",
+        "RECORD DE PISTA",
+        "BAN REKORD",
+        "RECORD DU CIRCUIT"
+    },
     [FT_TEXT_MENU_FORMAT_4_3] = {
         "4:3",
         "4:3",

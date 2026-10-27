@@ -333,14 +333,14 @@ static int find_table(const unsigned char *table, const uint32_t *palette)
 }
 
 /** @brief Rectangle de découpe d'un sprite dans la surface (ciseau) ; 0 s'il est vide. */
-static int sprite_scissor(const FtRenderViewport *clip, const FtRenderDisplayArea *area,
+static int sprite_scissor(const FtRenderViewport *clip, float shift, const FtRenderDisplayArea *area,
                           int surface_width, int surface_height, uint32_t rect[4])
 {
     float scale_x = area->width / (float)area->image_width;
     float scale_y = area->height / (float)area->image_height;
-    float left = area->x + (float)clip->left * scale_x;
+    float left = area->x + ((float)clip->left + shift) * scale_x;
     float top = area->y + (float)clip->top * scale_y;
-    float right = area->x + (float)(clip->right + 1) * scale_x;
+    float right = area->x + ((float)(clip->right + 1) + shift) * scale_x;
     float bottom = area->y + (float)(clip->bottom + 1) * scale_y;
 
     if (left < 0.0f) left = 0.0f;
@@ -368,8 +368,12 @@ static int sprite_scissor(const FtRenderViewport *clip, const FtRenderDisplayAre
  */
 void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
                                    int surface_width, int surface_height,
-                                   const FtRenderDisplayArea *area, const uint32_t *palette)
+                                   const FtRenderDisplayArea *game_area, const uint32_t *palette,
+                                   int wide_image_width)
 {
+    FtRenderDisplayArea wide_area = *game_area;
+    const FtRenderDisplayArea *area = &wide_area;
+    float shifts[FT_RENDER_SCENE_MAX_SPRITES];
     static const int corners[6] = { 0, 1, 2, 1, 2, 3 };
     static unsigned char s_page_uploaded[MAX_SPRITE_PAGES];
     const FtRenderSceneSprite *sprites;
@@ -386,6 +390,19 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
     sprites = ft_render_scene_get_sprites(&sprite_count);
     if (s_pipeline == NULL || sprite_count == 0) {
         return;
+    }
+    /* Écran large : l'image élargie couvre la place des vues élargies ; chaque sprite y prend la
+     * marge de l'image, plus le déplacement du bord de sa vue auquel il est accroché. */
+    if (wide_image_width > game_area->image_width) {
+        wide_area.x = game_area->wide_x;
+        wide_area.width = game_area->wide_width;
+        wide_area.image_width = wide_image_width;
+    }
+    for (index = 0; index < sprite_count; ++index) {
+        shifts[index] = wide_image_width > game_area->image_width
+                            ? ft_render_scene_anchor_shift(sprites[index].view, sprites[index].anchor,
+                                                           game_area->image_width, wide_image_width)
+                            : 0.0f;
     }
     /* Palette changée : toutes les lignes de mélange sont à refaire. */
     if (memcmp(s_material_palette, palette, sizeof(s_material_palette)) != 0) {
@@ -413,7 +430,7 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
             SpriteVertex *vertex = &s_vertices[drawn * 6 + corner];
             int k = corners[corner];
 
-            vertex->position[0] = sprite->x[k];
+            vertex->position[0] = sprite->x[k] + shifts[index];
             vertex->position[1] = sprite->y[k];
             vertex->texel[0] = sprite->u[k];
             vertex->texel[1] = sprite->v[k];
@@ -447,7 +464,7 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
         uint32_t rect[4];
 
         if (layers[index] < 0 ||
-            !sprite_scissor(&sprites[index].clip, area, surface_width, surface_height, rect)) {
+            !sprite_scissor(&sprites[index].clip, shifts[index], area, surface_width, surface_height, rect)) {
             continue;
         }
         wgpuRenderPassEncoderSetScissorRect(pass, rect[0], rect[1], rect[2], rect[3]);

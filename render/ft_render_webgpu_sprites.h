@@ -40,10 +40,14 @@ void ft_render_webgpu_sprites_destroy(void);
  * @param surface_height Hauteur de la surface en pixels.
  * @param area Zone d'affichage de l'image du jeu.
  * @param palette Palette courante, 256 mots 0xAARRGGBB.
+ * @param wide_image_width Largeur de l'image élargie de l'interface (écran large : elle couvre
+ *        wide_x à wide_x + wide_width, et chaque sprite y est décalé selon son accroche), ou la
+ *        largeur de l'image du jeu.
  */
 void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
                                    int surface_width, int surface_height,
-                                   const FtRenderDisplayArea *area, const uint32_t *palette);
+                                   const FtRenderDisplayArea *area, const uint32_t *palette,
+                                   int wide_image_width);
 
 #ifdef __cplusplus
 }

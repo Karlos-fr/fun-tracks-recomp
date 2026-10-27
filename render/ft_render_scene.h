@@ -133,6 +133,43 @@ void ft_render_scene_set_image_offset(int x, int y);
 #define FT_RENDER_SCENE_MAX_SPRITES 1024
 
 /**
+ * Bord auquel une partie de l'interface de course est accrochée en écran large
+ * (docs/WIDESCREEN_PLAN.md, étape 3) : le jeu la place par rapport aux bords de sa vue dans l'image
+ * 4:3 ; la vue élargie la déplace d'autant.
+ */
+typedef enum FtRenderAnchor {
+    FT_RENDER_ANCHOR_NONE = 0,   /**< Hors de l'interface d'une vue : reste à sa place dans l'image 4:3. */
+    FT_RENDER_ANCHOR_LEFT = 1,   /**< Bord gauche de la vue. */
+    FT_RENDER_ANCHOR_CENTER = 2, /**< Milieu de la vue. */
+    FT_RENDER_ANCHOR_RIGHT = 3   /**< Bord droit de la vue. */
+} FtRenderAnchor;
+
+/**
+ * @brief Accroche de ce que le jeu dessine ensuite dans la dernière vue ajoutée (sprites, et
+ *        pixels du calque d'interface sous ces sprites) ; FT_RENDER_ANCHOR_NONE à chaque image.
+ * @param anchor Un FtRenderAnchor.
+ */
+void ft_render_scene_set_interface_anchor(int anchor);
+
+/**
+ * @brief Décalage horizontal d'une partie accrochée, en pixels de l'image du jeu, dans l'image
+ *        élargie de largeur wide_width (image_width au milieu, la même marge de chaque côté).
+ * @param view Vue (rang dans ft_render_scene_get_views), ou -1.
+ * @param anchor Un FtRenderAnchor.
+ * @param image_width Largeur de l'image du jeu.
+ * @param wide_width Largeur de l'image élargie (image_width sans écran large).
+ * @return La marge de l'image élargie plus le déplacement de la vue élargie à ce bord.
+ */
+float ft_render_scene_anchor_shift(int view, int anchor, int image_width, int wide_width);
+
+/**
+ * @brief Décalage (ft_render_scene_anchor_shift) d'un pixel du calque d'interface : celui de la
+ *        partie accrochée dont les sprites le recouvrent (aiguille du compteur, jauge du turbo),
+ *        sinon aucun déplacement (la marge seule).
+ */
+float ft_render_scene_overlay_shift(int x, int y, int image_width, int wide_width);
+
+/**
  * Sprite d'interface copié par le jeu après le décor (textes, compteurs, jauges), tracé par le
  * moteur GPU par-dessus la scène en mode 3D. Chaque pixel vaut, comme dans le noyau de copie,
  * table[texel × 256 + pixel à l'écran].
@@ -146,6 +183,8 @@ typedef struct FtRenderSceneSprite {
     float u[4];                 /**< Colonnes de la page aux coins, en texels. */
     float v[4];                 /**< Lignes de la page aux coins. */
     FtRenderViewport clip;      /**< Rectangle de découpe, bornes comprises. */
+    int anchor;                 /**< Accroche en écran large (FtRenderAnchor), mise à l'ajout. */
+    int view;                   /**< Vue de l'accroche, ou -1 ; mise à l'ajout. */
 } FtRenderSceneSprite;
 
 /**

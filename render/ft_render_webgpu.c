@@ -57,6 +57,8 @@ static WGPUBindGroup s_overlay_bind_group;
 static int s_image_width;
 /** Hauteur de l'image en pixels. */
 static int s_image_height;
+/** Largeur de la texture du calque d'interface (plus grande que l'image en écran large). */
+static int s_overlay_width;
 /** Dorsal demandé pour le prochain create_engine (FtRenderEngineKind). */
 static int s_backend_kind = FT_RENDER_ENGINE_DIRECT3D;
 
@@ -477,24 +479,25 @@ static int set_image_size(int width, int height)
     }
     s_image_width = width;
     s_image_height = height;
+    s_overlay_width = width;
     return 1;
 }
 
-/** @brief Envoie une image de la taille du jeu à une texture. */
-static void write_layer(WGPUTexture texture, const uint32_t *pixels)
+/** @brief Envoie une image de width pixels de large (hauteur de l'image du jeu) à une texture. */
+static void write_layer(WGPUTexture texture, const uint32_t *pixels, int width)
 {
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
     WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
     WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
 
     destination.texture = texture;
-    layout.bytesPerRow = (uint32_t)s_image_width * 4u;
+    layout.bytesPerRow = (uint32_t)width * 4u;
     layout.rowsPerImage = (uint32_t)s_image_height;
-    size.width = (uint32_t)s_image_width;
+    size.width = (uint32_t)width;
     size.height = (uint32_t)s_image_height;
     size.depthOrArrayLayers = 1;
     wgpuQueueWriteTexture(s_queue, &destination, pixels,
-                          (size_t)s_image_width * (size_t)s_image_height * 4u, &layout, &size);
+                          (size_t)width * (size_t)s_image_height * 4u, &layout, &size);
 }
 
 /** @brief Recopie une texture de la taille du jeu dans la zone 4:3 (passe gardant la surface). */
@@ -632,7 +635,7 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
     draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
     ft_render_webgpu_scene_draw(encoder, view, s_image_width, s_image_height, &area, palette);
     draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
-    ft_render_webgpu_sprites_draw(encoder, view, s_image_width, s_image_height, &area, palette);
+    ft_render_webgpu_sprites_draw(encoder, view, s_image_width, s_image_height, &area, palette, s_image_width);
     source.texture = texture;
     destination.buffer = buffer;
     destination.layout.bytesPerRow = (uint32_t)s_image_width * 4u;
@@ -785,8 +788,9 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
  * @brief Affiche l'image du jeu dans la zone 4:3 ; avec un calque d'interface (scène 3D
  * demandée), la scène 3D par-dessus dans les vues de course, puis le calque.
  */
-static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay)
+static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width)
 {
+    FtRenderDisplayArea interface_area;
     FtRenderDisplayArea area;
     WGPUSurfaceTexture surface_texture = WGPU_SURFACE_TEXTURE_INIT;
     WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
@@ -801,13 +805,22 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     if (s_device == NULL || s_image_texture == NULL || !configure_surface()) {
         return;
     }
-    write_layer(s_image_texture, pixels);
+    write_layer(s_image_texture, pixels, s_image_width);
     if (is_scene_drawn) {
-        write_layer(s_overlay_texture, overlay);
+        /* Calque élargi en écran large : texture refaite à sa largeur. */
+        if (overlay_width != s_overlay_width) {
+            release_layer(&s_overlay_texture, &s_overlay_bind_group);
+            if (!create_layer(overlay_width, s_image_height, &s_overlay_texture, &s_overlay_bind_group)) {
+                s_overlay_width = 0;
+                return;
+            }
+            s_overlay_width = overlay_width;
+        }
+        write_layer(s_overlay_texture, overlay, overlay_width);
     }
     /* Mesure de l'écart avec le moteur logiciel, une image sur 50 (FT_RENDER_COMPARE). */
     ++s_frame_number;
-    if (is_scene_drawn && s_frame_number % 50 == 0) {
+    if (is_scene_drawn && overlay_width == s_image_width && s_frame_number % 50 == 0) {
         compare_with_software(pixels, palette, s_frame_number);
     }
 
@@ -857,8 +870,15 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
     if (is_scene_drawn) {
         ft_render_webgpu_scene_draw(encoder, view, s_surface_width, s_surface_height, &area, palette);
-        draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
-        ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &area, palette);
+        /* Interface : l'image élargie (écran large) couvre toute la place des vues élargies. */
+        interface_area = area;
+        if (overlay_width > s_image_width && area.wide_width > area.width) {
+            interface_area.x = area.wide_x;
+            interface_area.width = area.wide_width;
+        }
+        draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &interface_area);
+        ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &area, palette,
+                                      interface_area.width > area.width ? overlay_width : s_image_width);
     }
     commands = wgpuCommandEncoderFinish(encoder, NULL);
     wgpuQueueSubmit(s_queue, 1, &commands);

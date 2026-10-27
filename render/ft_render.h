@@ -75,6 +75,13 @@ int ft_render_active_engine(void);
 int ft_render_get_wide_format(void);
 
 /**
+ * @brief Largeur de l'image élargie où l'interface de course est recomposée en écran large (l'image
+ *        du jeu au milieu, une marge de chaque côté) : la largeur de l'image du jeu fois
+ *        ft_render_wide_view_factor dans une image de course, sa largeur sinon.
+ */
+int ft_render_wide_image_width(void);
+
+/**
  * @brief Élargissement des vues de course par l'écran large : largeur de la fenêtre sur sa largeur
  *        en 4:3 (1,33 en 16:9), ou 1 sans élargissement (moteur logiciel, format 4:3, fenêtre
  *        étroite).

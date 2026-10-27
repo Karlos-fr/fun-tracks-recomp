@@ -235,6 +235,9 @@ typedef enum FtTextId {
     FT_TEXT_MENU_FORMAT, /**< Libellé des menus « FORMAT » de l'image 3D (options graphiques, ajout de la recomp). */
     FT_TEXT_MENU_FORMAT_WIDE, /**< Format : écran large (ajout de la recomp). */
     FT_TEXT_MENU_FORMAT_4_3, /**< Format : 4:3 (ajout de la recomp). */
+    FT_TEXT_WARNING_LAST, /**< Mode poursuite : la voiture est dernière (0x0043F050). */
+    FT_TEXT_LAP_RECORD, /**< Message : record du tour. */
+    FT_TEXT_TRACK_RECORD, /**< Message : record du circuit. */
     FT_TEXT_COUNT
 } FtTextId;
 

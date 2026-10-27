@@ -33,6 +33,7 @@
 #include "game/simulation/race_participant_vehicles.h"
 #include "game/simulation/race_timing_reset.h"
 #include "game/ui/pause_menu_overlay.h"
+#include "game/text/ft_text.h"
 
 /* Parenthesized products keep two separate multiplications (57.29... then
  * 10.0): MSVC 4.2 would otherwise fold x * a * b into one constant. */
@@ -84,7 +85,6 @@ void ft_sim_update_car_race_state(int32_t car_index)
     double angle_sin;
     double temp_a;
     double temp_c;
-    const char *format_text;
     int32_t display_target;
     double vector_threshold_10;
     int32_t accepted_vector_count;
@@ -405,25 +405,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
                 g_sim_current_lap_record_time) {
             g_sim_current_lap_record_time =
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_times_s[0];
-            if (g_settings_race.language == 0) {
-                format_text = "LAP RECORD";
-                sprintf(message_text, format_text);
-            } else if (g_settings_race.language == 1) {
-                format_text = "RUNDENREKORD";
-                sprintf(message_text, format_text);
-            } else if (g_settings_race.language == 2) {
-                format_text = "RECORD SUL GIRO";
-                sprintf(message_text, format_text);
-            } else if (g_settings_race.language == 3) {
-                format_text = "RECORD DE VUELTA";
-                sprintf(message_text, format_text);
-            } else if (g_settings_race.language == 4) {
-                format_text = "VARV REKORD";
-                sprintf(message_text, format_text);
-            } else if (g_settings_race.language == 5) {
-                format_text = "RECORD DU TOUR";
-                sprintf(message_text, format_text);
-            }
+            sprintf(message_text, "%s", ft_text(FT_TEXT_LAP_RECORD, g_settings_race.language));
             if (car_index == 0 && g_race_is_two_players == 0) {
                 display_target = -1;
                 ft_app_add_timed_message(message_text, 80, 8, display_target);
@@ -448,25 +430,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
             goto after_second_mirrored_message;
         }
 
-        if (g_settings_race.language == 0) {
-            format_text = "TRACK RECORD";
-            sprintf(message_text, format_text);
-        } else if (g_settings_race.language == 1) {
-            format_text = "STRECKENREKORD";
-            sprintf(message_text, format_text);
-        } else if (g_settings_race.language == 2) {
-            format_text = "RECORD DELLA PISTA";
-            sprintf(message_text, format_text);
-        } else if (g_settings_race.language == 3) {
-            format_text = "RECORD DE PISTA";
-            sprintf(message_text, format_text);
-        } else if (g_settings_race.language == 4) {
-            format_text = "BAN REKORD";
-            sprintf(message_text, format_text);
-        } else if (g_settings_race.language == 5) {
-            format_text = "RECORD DU CIRCUIT";
-            sprintf(message_text, format_text);
-        }
+        sprintf(message_text, "%s", ft_text(FT_TEXT_TRACK_RECORD, g_settings_race.language));
 
         if (car_index == 0 && g_race_is_two_players == 0) {
             display_target = -1;

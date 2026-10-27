@@ -27,6 +27,8 @@
 #include "game/simulation/race_timing_reset.h"
 #include "game/simulation/race_world_initialization.h"
 #include "game/ui/pause_menu_overlay.h"
+#include "render/ft_render_scene.h"
+#include "game/text/ft_text.h"
 
 /*
  * Race HUD/status renderer.
@@ -146,6 +148,10 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
         bottom = rect->view_bottom;
     }
 
+    /* Recomp (docs/WIDESCREEN_PLAN.md, étape 3) : en écran large, chaque partie de l'interface suit
+     * le bord de la vue élargie d'après lequel elle est placée ici (left, right ou le milieu). Temps
+     * et place : bord gauche. */
+    ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_LEFT);
     if (FT_HUD_g_FtRaceViewSelection != 3) {
         position[0]=(left+7)<<8;
         position[1]=(top+7)<<8;
@@ -227,6 +233,8 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
                      FT_HUD_g_FtHudPositionTableA[5] + bottom);
     }
 
+    /* Compteur, aiguille, rapport et turbo : bord droit. */
+    ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_RIGHT);
     ft_app_update_race_hud_and_car_viewport_effects(car_index,effect_context);
 
     car_offset = car_index * FT_HUD_FT_CAR_STATUS_STRIDE;
@@ -330,6 +338,8 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
         position[1]=(FT_HUD_g_FtHudPositionTableB[16]+bottom)<<8;
         ft_render_draw_software_resource((&g_race_resource_handles[14])[1+((FtSimCar *)(car))->hud_blink_frame],position,0);
     }
+    /* Sens interdit et panneaux de virage : milieu de la vue. */
+    ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_CENTER);
     car=FT_HUD_FT_CAR_BASE+car_offset;
     if (((FtSimCar *)(car))->has_finished == 0 && g_race_start_countdown_time == (-1.0)) {
         local_value = ((FtSimCar *)(car))->track_segment;
@@ -370,22 +380,12 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
     }
 
     if (FT_HUD_g_FtRaceViewSelection == 3) {
+        /* Mode poursuite : progression des voitures, bord gauche. */
+        ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_LEFT);
         car = FT_HUD_FT_CAR_BASE+car_offset;
         if (((FtSimCar *)(car))->race_position == FT_HUD_g_FtCurrentLapOrPosition && ((FtSimCar *)(car))->has_finished == 0 &&
                 (g_game_paused == 0 || FT_HUD_g_FtRaceMode != 2)) {
-            if (g_settings_race.language == 0) {
-                sprintf(text, "WARNING, YOU'RE LAST!");
-            } else if (g_settings_race.language == 1) {
-                sprintf(text, "SIE SIND LETZTER!");
-            } else if (g_settings_race.language == 2) {
-                sprintf(text, "ATTENZIONE, SEI ULTIMO");
-            } else if (g_settings_race.language == 3) {
-                sprintf(text, "AVISO, ERES EL ULTIMO");
-            } else if (g_settings_race.language == 4) {
-                sprintf(text, "VARNING, DU LIGGER SIST!");
-            } else if (g_settings_race.language == 5) {
-                sprintf(text, "ATTENTION, VOUS ETES DERNIER!");
-            }
+            sprintf(text, "%s", ft_text(FT_TEXT_WARNING_LAST, g_settings_race.language));
             if (car_index == 0 && g_race_is_two_players == 0) {
                 ft_app_add_timed_message(text,0,1,-1);
             } else if (car_index == 0 && g_race_is_two_players == 1) {
@@ -459,6 +459,8 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
         }
     }
 
+    /* Feux du départ, bandeau d'arrivée et messages : milieu de la vue. */
+    ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_CENTER);
     if ((g_race_start_countdown_time < 50.0) ||
             (100.0 <= g_race_start_countdown_time)) {
         if (100.0 <= g_race_start_countdown_time &&
@@ -581,5 +583,7 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
 
     }
 hud_messages:
+    ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_CENTER);
     ft_app_render_timed_messages();
+    ft_render_scene_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
 }

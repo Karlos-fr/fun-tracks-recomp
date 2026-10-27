@@ -38,9 +38,11 @@ typedef struct FtRenderEngine {
      * Affiche l'image en 4:3 sur toute la hauteur de la fenêtre, pixels francs, bandes noires.
      * pixels : width × height mots 0xAARRGGBB, ligne après ligne ; palette : les 256 couleurs
      * courantes (0xAARRGGBB), pour les moteurs qui tracent la scène 3D eux-mêmes ; overlay :
-     * calque d'interface (alpha nul hors interface) à poser sur la scène 3D, ou NULL.
+     * calque d'interface (alpha nul hors interface) à poser sur la scène 3D, ou NULL ;
+     * overlay_width : sa largeur, plus grande que width en écran large (image élargie,
+     * ft_render_wide_image_width, posée sur toute la largeur de l'écran).
      */
-    void (*present)(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay);
+    void (*present)(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width);
 } FtRenderEngine;
 
 
