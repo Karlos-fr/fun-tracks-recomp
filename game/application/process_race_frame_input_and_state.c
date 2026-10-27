@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include "game/race/ghost_file.h"
 #include "platform/ft_input.h"
+#include "render/ft_render.h"
 #include "game/application/process_race_frame_input_and_state.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
@@ -123,10 +124,11 @@ void ft_app_process_race_frame_input_and_state(void)
         }
     }
 
-    /* Bloc 03: key FT_KEY_KP_PLUS increments graphics mode. */
+    /* Bloc 03: key FT_KEY_KP_PLUS increments graphics mode. Recomp : sans effet en 3D (la scène
+     * est tracée à la taille de la fenêtre, docs/WIDESCREEN_PLAN.md, étape 5). */
     if (ft_platform_get_keyboard_key_state(FT_KEY_KP_PLUS) == 1) {
         handled = 1;
-        if (g_race_last_key_code != FT_KEY_KP_PLUS) {
+        if (g_race_last_key_code != FT_KEY_KP_PLUS && ft_render_active_engine() == FT_RENDER_ENGINE_SOFTWARE) {
             g_race_last_key_code = FT_KEY_KP_PLUS;
             g_graphics_mode_selection++;
             if (g_graphics_mode_selection > 2) {
@@ -139,10 +141,10 @@ void ft_app_process_race_frame_input_and_state(void)
         }
     }
 
-    /* Bloc 04: key FT_KEY_KP_MINUS decrements graphics mode. */
+    /* Bloc 04: key FT_KEY_KP_MINUS decrements graphics mode (recomp : sans effet en 3D). */
     if (ft_platform_get_keyboard_key_state(FT_KEY_KP_MINUS) == 1) {
         handled = 1;
-        if (g_race_last_key_code != FT_KEY_KP_MINUS) {
+        if (g_race_last_key_code != FT_KEY_KP_MINUS && ft_render_active_engine() == FT_RENDER_ENGINE_SOFTWARE) {
             g_race_last_key_code = FT_KEY_KP_MINUS;
             g_graphics_mode_selection--;
             if (g_graphics_mode_selection < 0) {

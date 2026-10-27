@@ -11,6 +11,7 @@
 #include "game/simulation/car.h"
 #include "game/world/world.h"
 #include "render/world/world_scene.h"
+#include "render/ft_render.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/world/world_geometry_pipeline.h"
 #include "game/simulation/world_object_pools.h"
@@ -774,6 +775,12 @@ void ft_app_load_selected_track_configuration(void)
     third_value = g_settings_race.view_size_index;
     g_sim_active_car_count = value;
     value = g_settings_race.is_two_players;
+    /* Recomp (docs/WIDESCREEN_PLAN.md, étape 5) : en 3D, la scène est tracée à la taille de la
+     * fenêtre ; l'image du jeu (fond et interface) prend la mise en page des grandes résolutions,
+     * 640 × 480. Le réglage du joueur est gardé pour le moteur logiciel. */
+    if (ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE) {
+        other_value = 1;
+    }
     FT_TRACK_REGION_VALUE_80 = other_value;
     other_value = g_settings_race.network_mode;
     g_race_render_configuration_group = third_value;
