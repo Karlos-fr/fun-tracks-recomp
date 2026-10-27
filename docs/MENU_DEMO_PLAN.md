@@ -126,7 +126,8 @@ désignent le monde actif.
 - Recensement d'abord : toutes les écritures de ces globales, et tout ce que lisent la course
   et l'aperçu. L'aperçu ne doit lire aucune donnée de la course (voitures, piste).
 - Limite voulue : le contexte couvre le **dessin**. La simulation (voitures, IA, piste, objets
-  animés, chronos) reste unique : une seule course simulée à la fois, ce qui suffit ici.
+  animés, chronos) reste unique : une seule course simulée à la fois. Plusieurs courses
+  simulées en même temps ne sont pas prévues (décision du 2026-10-27).
 - Deux mondes dans les menus : celui de la course de démo et celui de l'aperçu des voitures.
 - Essai dédié : l'aperçu des voitures dessiné **avec** et **sans** la démo derrière donne
   exactement les mêmes images de voitures. Une globale oubliée dans le contexte se voit ici.
@@ -163,8 +164,6 @@ désignent le monde actif.
 ## Plus tard (hors plan)
 
 - Autres circuits en fond, au hasard.
-- Plusieurs courses simulées à la fois : étendre le contexte à toute la simulation (des
-  centaines de globales) ; seulement si un vrai besoin apparaît.
 - Écran partagé à 3 ou 4 joueurs : un seul monde, une caméra par joueur ; l'original est écrit
   pour deux (caméra secondaire, découpage, touches, HUD). Sans lien avec le contexte de monde.
 - Démo aussi en logiciel, avec des couleurs ramenées dans la palette du menu.
