@@ -93,11 +93,14 @@ typedef struct MeshEntry {
     uint32_t content_hash;   /* Empreinte du maillage à sa conversion. */
 } MeshEntry;
 
-/** Vue pour le shader : lignes de la rotation, projection, profondeur. */
+/** Vue pour le shader : lignes de la rotation, projection, profondeur, fond. */
 typedef struct GpuView {
     float rows[3][4];
-    float projection[4]; /* ax, bx, ay, by : clip.x = ax*w + bx*X, clip.y = ay*w + by*Y. */
-    float misc[4];       /* depth_bias, plan proche, 2 / largeur et 2 / hauteur de l'image. */
+    float projection[4]; /* ax, bx, ay, by : clip.x = ax*w + bx*X, clip.y = ay*w + by*Y, dans le
+                            rectangle de la vue. */
+    float misc[4];       /* depth_bias, plan proche, unités de découpe par pixel de l'image du jeu
+                            (largeur, hauteur). */
+    float fill[4];       /* Couleur de palette du fond de la vue (x), ou -1. */
 } GpuView;
 
 /** Objet pour le shader : position relative à la caméra (w : vue), colonnes de sa rotation. */
@@ -119,6 +122,8 @@ static WGPUDevice s_device;
 static WGPUQueue s_queue;
 static WGPURenderPipeline s_opaque_pipeline;
 static WGPURenderPipeline s_blended_pipeline;
+/** Remplissage du fond d'une vue de course élargie (sa couleur unie, prolongée sur les côtés). */
+static WGPURenderPipeline s_fill_pipeline;
 static WGPUBindGroupLayout s_frame_layout;
 static WGPUBindGroupLayout s_pages_layout;
 static WGPUBuffer s_view_buffer;
@@ -152,7 +157,7 @@ static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 /** Shader WGSL, première partie : déclarations et traitement des sommets. */
 static const char s_shader_vertex_source[] =
     "const FRONT_FACING: bool = true;\n"
-    "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f };\n"
+    "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
@@ -255,6 +260,21 @@ static const char s_shader_fragment_source[] =
     "        row = kind * 256u + texel_index(input);\n"
     "    }\n"
     "    return materials[row];\n"
+    "}\n"
+    /* Fond d'une vue élargie : un triangle qui couvre la fenêtre de la vue, de la couleur de son
+     * fond dans la palette (les vues ne sont lues qu'au traitement des sommets). */
+    "struct FillOutput { @builtin(position) position: vec4f, @location(0) @interpolate(flat) color: u32 };\n"
+    "@vertex fn vertex_fill(@builtin(vertex_index) index: u32, @builtin(instance_index) view_index: u32)\n"
+    "    -> FillOutput {\n"
+    "    let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
+    "    var output: FillOutput;\n"
+    "    output.position = vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
+    "    output.color = u32(views[view_index].fill.x);\n"
+    "    return output;\n"
+    "}\n"
+    "@fragment fn fragment_fill(input: FillOutput) -> @location(0) vec4f {\n"
+    "    let color = palette[input.color & 255u];\n"
+    "    return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
     "}\n";
 
 /** @brief Chaîne WebGPU d'une chaîne C. */
@@ -393,8 +413,24 @@ static int create_pipelines(WGPUTextureFormat color_format)
     depth.depthBiasSlopeScale = 1.0f;
     s_blended_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
+
+    /* Fond des vues élargies : seulement les tampons de l'image (groupe 0), sans profondeur ni
+     * tampon de sommets. */
+    pipeline_layout_descriptor.bindGroupLayoutCount = 1;
+    pipeline_layout = wgpuDeviceCreatePipelineLayout(s_device, &pipeline_layout_descriptor);
+    target.blend = NULL;
+    fragment.entryPoint = string_view("fragment_fill");
+    depth.depthWriteEnabled = WGPUOptionalBool_False;
+    depth.depthCompare = WGPUCompareFunction_Always;
+    depth.depthBiasSlopeScale = 0.0f;
+    pipeline_descriptor.layout = pipeline_layout;
+    pipeline_descriptor.vertex.entryPoint = string_view("vertex_fill");
+    pipeline_descriptor.vertex.bufferCount = 0;
+    pipeline_descriptor.vertex.buffers = NULL;
+    s_fill_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
-    return s_opaque_pipeline != NULL && s_blended_pipeline != NULL;
+    return s_opaque_pipeline != NULL && s_blended_pipeline != NULL && s_fill_pipeline != NULL;
 }
 
 /**
@@ -496,6 +532,10 @@ void ft_render_webgpu_scene_destroy(void)
     if (s_opaque_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_opaque_pipeline);
         s_opaque_pipeline = NULL;
+    }
+    if (s_fill_pipeline != NULL) {
+        wgpuRenderPipelineRelease(s_fill_pipeline);
+        s_fill_pipeline = NULL;
     }
     if (s_blended_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_blended_pipeline);
@@ -986,13 +1026,45 @@ static void ensure_depth_texture(int width, int height)
 }
 
 /**
+ * @brief Rectangle de la vue sur la surface, en pixels (gauche, haut, largeur, hauteur). Dans
+ * l'image 4:3, celui de son rectangle dans l'image du jeu. Une vue de course en écran large garde
+ * sa hauteur et prend, dans la largeur offerte (wide_x, wide_width), la même part que dans
+ * l'image : une vue pleine remplit l'écran, une vue réduite garde le rapport de la fenêtre.
+ */
+static void view_rect(const FtRenderSceneView *view, const FtRenderDisplayArea *area, float rect[4])
+{
+    float scale_x = area->width / (float)area->image_width;
+    float scale_y = area->height / (float)area->image_height;
+
+    if (view->is_race_view && area->wide_width > area->width) {
+        rect[0] = area->wide_x + area->wide_width * (float)view->viewport.left / (float)area->image_width;
+        rect[2] = area->wide_width * (float)(view->viewport.right + 1 - view->viewport.left) / (float)area->image_width;
+    } else {
+        rect[0] = area->x + (float)view->viewport.left * scale_x;
+        rect[2] = (float)(view->viewport.right + 1 - view->viewport.left) * scale_x;
+    }
+    rect[1] = area->y + (float)view->viewport.top * scale_y;
+    rect[3] = (float)(view->viewport.bottom + 1 - view->viewport.top) * scale_y;
+}
+
+/**
  * @brief Caméra du jeu pour le shader : lignes de sa rotation (0x00449FA0, sans les facteurs
  * d'échelle) et projection vers l'image du jeu (x = center_x - scale_x × projection_scale × X / w,
- * y = center_y - scale_y × Y / w, w = Z + depth_bias), en coordonnées normalisées.
+ * y = center_y - scale_y × Y / w, w = Z + depth_bias), en coordonnées normalisées de la fenêtre
+ * de tracé viewport (le rectangle de la vue rogné à la surface). Le centre de projection garde sa
+ * place relative dans le rectangle de la vue (rect, view_rect) ; la focale reste celle du jeu, en
+ * pixels de l'écran : une vue élargie montre plus de décor sur les côtés (« Hor+ »), sans rien
+ * étirer.
  */
-static void build_view(const FtRenderSceneView *view, int image_width, int image_height, GpuView *out)
+static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea *area, const float rect[4],
+                       const float viewport[4], GpuView *out)
 {
     const FtRenderCamera *camera = &view->camera;
+    double scale_x = (double)area->width / (double)area->image_width;
+    double scale_y = (double)area->height / (double)area->image_height;
+    double view_width = (double)(view->viewport.right + 1 - view->viewport.left);
+    double center_x = rect[0] + (double)rect[2] * (camera->center_x - view->viewport.left) / view_width;
+    double center_y = rect[1] + scale_y * (camera->center_y - view->viewport.top);
     double pitch = camera->angles_tenth_degree[0] * (-0.0017453292519943333);
     double yaw = camera->angles_tenth_degree[1] * (-0.0017453292519943333);
     double roll = camera->angles_tenth_degree[2] * (-0.0017453292519943333);
@@ -1010,14 +1082,15 @@ static void build_view(const FtRenderSceneView *view, int image_width, int image
     out->rows[2][0] = (float)(-sy * cp);
     out->rows[2][1] = (float)sp;
     out->rows[2][2] = (float)(cy * cp);
-    out->projection[0] = (float)(2.0 * camera->center_x / image_width - 1.0);
-    out->projection[1] = (float)(-2.0 * camera->scale_x * camera->projection_scale / image_width);
-    out->projection[2] = (float)(1.0 - 2.0 * camera->center_y / image_height);
-    out->projection[3] = (float)(2.0 * camera->scale_y / image_height);
+    out->projection[0] = (float)(2.0 * (center_x - viewport[0]) / viewport[2] - 1.0);
+    out->projection[1] = (float)(-2.0 * camera->scale_x * camera->projection_scale * scale_x / viewport[2]);
+    out->projection[2] = (float)(1.0 - 2.0 * (center_y - viewport[1]) / viewport[3]);
+    out->projection[3] = (float)(2.0 * camera->scale_y * scale_y / viewport[3]);
     out->misc[0] = (float)camera->depth_bias;
     out->misc[1] = NEAR_PLANE;
-    out->misc[2] = (float)(2.0 / image_width);
-    out->misc[3] = (float)(2.0 / image_height);
+    out->misc[2] = (float)(2.0 * scale_x / viewport[2]);
+    out->misc[3] = (float)(2.0 * scale_y / viewport[3]);
+    out->fill[0] = (float)view->background;
 }
 
 /**
@@ -1051,16 +1124,13 @@ static void build_object(const FtRenderObject *object, const FtRenderCamera *cam
     out->columns[2][3] = 0.0f;
 }
 
-/** @brief Rectangle de la vue dans la surface (rogné) ; 0 s'il est vide. */
-static int view_scissor(const FtRenderSceneView *view, const FtRenderDisplayArea *area,
-                        int surface_width, int surface_height, uint32_t rect[4])
+/** @brief Rectangle de la vue (view_rect) rogné à la surface, en pixels entiers ; 0 s'il est vide. */
+static int view_scissor(const float view[4], int surface_width, int surface_height, uint32_t rect[4])
 {
-    float scale_x = area->width / (float)area->image_width;
-    float scale_y = area->height / (float)area->image_height;
-    float left = area->x + (float)view->viewport.left * scale_x;
-    float top = area->y + (float)view->viewport.top * scale_y;
-    float right = area->x + (float)(view->viewport.right + 1) * scale_x;
-    float bottom = area->y + (float)(view->viewport.bottom + 1) * scale_y;
+    float left = view[0];
+    float top = view[1];
+    float right = view[0] + view[2];
+    float bottom = view[1] + view[3];
 
     if (left < 0.0f) left = 0.0f;
     if (top < 0.0f) top = 0.0f;
@@ -1096,6 +1166,11 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     int index;
     int pass_index;
     GpuView gpu_views[FT_RENDER_SCENE_MAX_VIEWS];
+    /* Fenêtre de tracé de chaque vue (rectangle rogné à la surface) et rognage entier ; vide :
+     * vue hors de la surface. */
+    float viewports[FT_RENDER_SCENE_MAX_VIEWS][4];
+    uint32_t scissors[FT_RENDER_SCENE_MAX_VIEWS][4];
+    int is_visible[FT_RENDER_SCENE_MAX_VIEWS];
     static int s_mesh_of_object[MAX_FRAME_OBJECTS];
     WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
     WGPURenderPassDepthStencilAttachment depth = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
@@ -1109,8 +1184,15 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
     for (view_index = 0; view_index < view_count; ++view_index) {
         const FtRenderSceneView *view = &views[view_index];
+        float rect[4];
 
-        build_view(view, area->image_width, area->image_height, &gpu_views[view_index]);
+        view_rect(view, area, rect);
+        is_visible[view_index] = view_scissor(rect, surface_width, surface_height, scissors[view_index]);
+        viewports[view_index][0] = (float)scissors[view_index][0];
+        viewports[view_index][1] = (float)scissors[view_index][1];
+        viewports[view_index][2] = is_visible[view_index] ? (float)scissors[view_index][2] : 1.0f;
+        viewports[view_index][3] = is_visible[view_index] ? (float)scissors[view_index][3] : 1.0f;
+        build_view(view, area, rect, viewports[view_index], &gpu_views[view_index]);
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
             build_object(&view->objects[index], &view->camera, view_index, &s_frame_objects[object_total]);
             s_mesh_of_object[object_total] = find_mesh(&view->objects[index], view);
@@ -1142,24 +1224,41 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     pass_descriptor.colorAttachments = &color;
     pass_descriptor.depthStencilAttachment = &depth;
     pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
-    /* Projection sur toute l'image du jeu ; chaque vue est rognée à son rectangle. */
-    wgpuRenderPassEncoderSetViewport(pass, area->x, area->y, area->width, area->height, 0.0f, 1.0f);
     wgpuRenderPassEncoderSetBindGroup(pass, 0, s_frame_group, 0, NULL);
+    /* Écran large : le fond d'une vue de course élargie, d'une seule couleur, est prolongé sur
+     * toute sa largeur (dans l'image 4:3, l'image du jeu le porte déjà). */
+    if (area->wide_width > area->width) {
+        wgpuRenderPassEncoderSetPipeline(pass, s_fill_pipeline);
+        for (view_index = 0; view_index < view_count; ++view_index) {
+            const FtRenderSceneView *view = &views[view_index];
+
+            if (!view->is_world_drawn || !view->is_race_view || view->background < 0 || !is_visible[view_index]) {
+                continue;
+            }
+            wgpuRenderPassEncoderSetViewport(pass, viewports[view_index][0], viewports[view_index][1],
+                                             viewports[view_index][2], viewports[view_index][3], 0.0f, 1.0f);
+            wgpuRenderPassEncoderSetScissorRect(pass, scissors[view_index][0], scissors[view_index][1],
+                                                scissors[view_index][2], scissors[view_index][3]);
+            wgpuRenderPassEncoderDraw(pass, 3, 1, 0, (uint32_t)view_index);
+        }
+    }
     /* Faces opaques de toutes les vues, puis faces mélangées (translucides, ombres). */
     for (pass_index = 0; pass_index < 2; ++pass_index) {
         wgpuRenderPassEncoderSetPipeline(pass, pass_index == 0 ? s_opaque_pipeline : s_blended_pipeline);
         object_total = 0;
         for (view_index = 0; view_index < view_count; ++view_index) {
             const FtRenderSceneView *view = &views[view_index];
-            uint32_t rect[4];
 
-            /* Seules les vues de course (décor gardé pour le calque d'interface) passent en 3D. */
-            if (!view->is_world_drawn ||
-                !view_scissor(view, area, surface_width, surface_height, rect)) {
+            /* Seules les vues dont le décor est gardé pour le calque d'interface passent en 3D. */
+            if (!view->is_world_drawn || !is_visible[view_index]) {
                 object_total += view->object_count;
                 continue;
             }
-            wgpuRenderPassEncoderSetScissorRect(pass, rect[0], rect[1], rect[2], rect[3]);
+            /* Chaque vue a sa fenêtre de tracé (projection relative à elle, build_view). */
+            wgpuRenderPassEncoderSetViewport(pass, viewports[view_index][0], viewports[view_index][1],
+                                             viewports[view_index][2], viewports[view_index][3], 0.0f, 1.0f);
+            wgpuRenderPassEncoderSetScissorRect(pass, scissors[view_index][0], scissors[view_index][1],
+                                                scissors[view_index][2], scissors[view_index][3]);
             for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
                 int mesh_index = s_mesh_of_object[object_total];
 

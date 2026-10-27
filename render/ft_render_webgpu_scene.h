@@ -25,6 +25,8 @@ typedef struct FtRenderDisplayArea {
     float height;       /**< Hauteur. */
     int image_width;    /**< Largeur de l'image du jeu (640 ou 320). */
     int image_height;   /**< Hauteur de l'image du jeu (480 ou 200). */
+    float wide_x;       /**< Bord gauche de la place offerte aux vues de course (écran large ; x sinon). */
+    float wide_width;   /**< Largeur de cette place (width sans écran large). */
 } FtRenderDisplayArea;
 
 /**

@@ -13,6 +13,7 @@
 #include "game/renderer/region_rendering.h"
 #include "game/simulation/world_object_records.h"
 #include "render/ft_render.h"
+#include "render/ft_render_scene.h"
 #include "render/software/raster/software_rasterizer_command_list.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
@@ -409,6 +410,9 @@ void ft_app_render_race_frame(double delta)
     FtSimCarCamera *auxiliary;
     FtAnimatedObjectTransform *object;
 
+    /* Recomp (docs/WIDESCREEN_PLAN.md, étape 2) : vues de course, élargies par le moteur 3D en
+     * écran large. */
+    ft_render_scene_begin_race_views();
     if (FT_FRAME_CHEAT_PULSE == 1) {
         /* FST float does not consume the extended value used by FSIN. */
         pulse = FT_FRAME_PULSE;

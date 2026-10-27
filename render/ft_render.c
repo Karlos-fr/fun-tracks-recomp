@@ -181,6 +181,20 @@ int ft_render_get_wide_format(void)
     return s_wide_format;
 }
 
+double ft_render_wide_view_factor(void)
+{
+    SDL_Window *window = ft_window_sdl_window();
+    int width = 0;
+    int height = 0;
+
+    if (window == NULL || !ft_render_is_scene_3d() || !ft_render_get_wide_format() ||
+        !SDL_GetWindowSizeInPixels(window, &width, &height) || width <= 0 || height <= 0 ||
+        width * FT_RENDER_DISPLAY_HEIGHT <= height * FT_RENDER_DISPLAY_WIDTH) {
+        return 1.0;
+    }
+    return (double)width * FT_RENDER_DISPLAY_HEIGHT / ((double)height * FT_RENDER_DISPLAY_WIDTH);
+}
+
 void ft_render_set_wide_format(int is_wide)
 {
     s_wide_format = is_wide != 0;
@@ -412,7 +426,9 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
     rect->top = top;
     rect->right = right;
     rect->bottom = bottom;
-    ft_render_scene_mark_world_drawn();
+    /* En mode 3D, le jeu n'a tracé de la vue que son fond, d'une seule couleur (commande de
+     * remplissage) : le moteur 3D la prolonge sur les côtés en écran large. */
+    ft_render_scene_mark_world_drawn(pixels[(ptrdiff_t)top * pitch + left]);
 }
 
 /**
@@ -429,7 +445,9 @@ int ft_render_takes_interface_sprite(const unsigned char *pixels)
 
 /**
  * @brief Calque d'interface : chaque pixel de l'image, sauf, dans les vues dont le décor est
- * gardé, ceux restés égaux au décor (rendus transparents pour laisser voir la scène 3D).
+ * gardé, ceux restés égaux au décor (rendus transparents pour laisser voir la scène 3D). En écran
+ * large, la vue de course déborde de l'image 4:3 et de son bord : le bord noir (couleur 0) que le
+ * jeu laisse hors des vues (taille d'écran réduite) devient transparent aussi.
  * @return 1 si le calque est prêt (au moins une vue), 0 sinon.
  */
 static int build_overlay(void)
@@ -439,12 +457,13 @@ static int build_overlay(void)
     int column;
     size_t index;
     size_t count = (size_t)s_width * (size_t)s_height;
+    int is_wide = ft_render_scene_is_race_frame() && ft_render_wide_view_factor() > 1.0;
 
     if (s_world_rect_count == 0) {
         return 0;
     }
     for (index = 0; index < count; ++index) {
-        s_overlay[index] = s_color_image[index];
+        s_overlay[index] = is_wide && s_image[index] == 0 ? 0u : s_color_image[index];
     }
     for (rect_index = 0; rect_index < s_world_rect_count; ++rect_index) {
         const FtRenderViewport *rect = &s_world_rects[rect_index];

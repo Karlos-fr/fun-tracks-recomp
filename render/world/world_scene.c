@@ -17,6 +17,7 @@
 #include "render/world/world_scene.h"
 #include "render/ft_render_primitives.h"
 #include "render/ft_render_scene.h"
+#include "render/ft_render.h"
 #include "platform/ft_fs.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/race_session_loading.h"
@@ -473,6 +474,9 @@ void ft_scene_shutdown_world_memory_pools(void)
 #define FT_SPATIAL_FREE_LIST_END ((FtSpatialObject *)(intptr_t)-1)
 
 /* Origine : 0x00446DD0 InitializeWorldSpatialIndex. */
+/* Recomp : nombre de lignes de la grille spatiale (bornes du parcours élargi de l'écran large). */
+static int32_t s_spatial_grid_height;
+
 /* Crée la grille (cellules de 256 unités) et la pile des objets spatiaux libres. Rend 0, ou -1 si une
  * allocation échoue. */
 int32_t ft_scene_initialize_world_spatial_index(
@@ -487,6 +491,7 @@ int32_t ft_scene_initialize_world_spatial_index(
     g_world_spatial_height_units = world_height;
     g_world_spatial_grid_width = (world_width + FT_WORLD_SPATIAL_CELL_UNITS - 1) / FT_WORLD_SPATIAL_CELL_UNITS;
     grid_height = (world_height + FT_WORLD_SPATIAL_CELL_UNITS - 1) / FT_WORLD_SPATIAL_CELL_UNITS;
+    s_spatial_grid_height = grid_height;
     g_world_spatial_cell_heads =
         (FtSpatialObject **)calloc(grid_height * g_world_spatial_grid_width, sizeof(FtSpatialObject *));
     g_world_spatial_free_list = (FtSpatialObject **)calloc(object_capacity + 5, sizeof(FtSpatialObject *));
@@ -2239,6 +2244,81 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 
 #define FT_VIEW_SPAN (*(const int32_t *)(const void *)&state->view_cell_span)
 
+/* Recomp : places de la liste des objets visibles (g_world_dword_pool1500). */
+#define FT_VIEW_VISIBLE_CAPACITY 1500
+
+/* Recomp : ajoute à la liste des objets visibles ceux d'une cellule de la grille, comme le parcours
+ * d'origine (le premier objet, puis sa chaîne, s'il est actif ; filtre du groupe visible). */
+static void add_wide_view_cell(FtWorldRendererViewTransformState *state, int32_t row, int32_t column,
+                               int32_t filter)
+{
+    FtSpatialObject *object;
+
+    if (row < 0 || column < 0 || row >= s_spatial_grid_height || column >= g_world_spatial_grid_width) {
+        return;
+    }
+    object = g_world_spatial_cell_heads[row * g_world_spatial_grid_width + column];
+    if (object == 0 || object->link_or_self_00 != object) {
+        return;
+    }
+    for (; object != 0; object = object->next_26) {
+        if (object->link_or_self_00 != object) {
+            continue;
+        }
+        if (filter != 0 && object->visibility_group != 0 && (int32_t)object->visibility_group != filter) {
+            continue;
+        }
+        if (state->nearby_count >= FT_VIEW_VISIBLE_CAPACITY) {
+            return;
+        }
+        g_world_dword_pool1500[state->nearby_count++] = object;
+    }
+}
+
+/*
+ * Recomp (docs/WIDESCREEN_PLAN.md, étape 2) : en écran large, la vue de course montre plus de décor
+ * sur les côtés ; la fenêtre de cellules parcourue autour de la caméra est élargie d'autant (factor :
+ * largeur de la vue sur sa largeur en 4:3). Même centre que la fenêtre d'origine : le carré de côté
+ * view_cell_span, ou le disque d'environ 10 cellules de rayon avancé dans la direction de la caméra
+ * (g_scene_view_window_rows, g_scene_view_direction_cell_offsets), qu'il contient. Le jeu ne rejette
+ * ensuite les objets que verticalement (le rejet horizontal de 0x00448FA0 ne se produit jamais).
+ */
+static void gather_wide_view_cells(FtWorldRendererViewTransformState *state, double factor)
+{
+    int32_t filter = g_render_world_object_filter;
+    int32_t row;
+    int32_t column;
+
+    if (state->view_cell_span != 0) {
+        double angle = state->angle_y * FT_VIEW_ANGLE_SCALE;
+        double third = (double)(state->view_cell_span / 3);
+        int32_t span = (int32_t)(state->view_cell_span * factor + 0.5);
+        int32_t top = (int32_t)(ft_cos(angle) * third) + (int32_t)state->position_z / 256 - span / 2;
+        int32_t left = (int32_t)(ft_sin(angle) * third) + (int32_t)state->position_x / 256 - span / 2;
+
+        for (row = top; row < top + span; ++row) {
+            for (column = left; column < left + span; ++column) {
+                add_wide_view_cell(state, row, column, filter);
+            }
+        }
+    } else {
+        int32_t direction = (int32_t)(state->angle_x * 0.01) * 36 + (int32_t)(state->angle_y * 0.01);
+        int32_t center_row = g_scene_view_direction_cell_offsets[direction * 2 + 1] + (int32_t)state->position_z / 256;
+        int32_t center_column = g_scene_view_direction_cell_offsets[direction * 2] + (int32_t)state->position_x / 256;
+        double radius = 11.0 * factor;
+        int32_t extent = (int32_t)radius;
+        int32_t dy;
+
+        for (dy = -extent; dy <= extent; ++dy) {
+            int32_t half = (int32_t)sqrt(radius * radius - (double)(dy * dy));
+
+            for (column = center_column - half; column <= center_column + half; ++column) {
+                add_wide_view_cell(state, center_row + dy, column, filter);
+            }
+        }
+    }
+}
+
 
 /* Origine : 0x00448FA0 BuildWorldRendererViewTransform. */
 /** Construit la transformation de la vue et rassemble les objets
@@ -2286,7 +2366,10 @@ int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
     state=(FtWorldRendererViewTransformState *)(uintptr_t)g_world_renderer_state;
     state->nearby_count=0;
     initial_span=state->view_cell_span;
-    if (initial_span != 0) {
+    /* Recomp : vue de course élargie (écran large, moteur 3D) : fenêtre de cellules élargie. */
+    if (ft_render_scene_is_race_frame() && ft_render_wide_view_factor() > 1.0) {
+        gather_wide_view_cells(state, ft_render_wide_view_factor());
+    } else if (initial_span != 0) {
         angle=state->angle_y*FT_VIEW_ANGLE_SCALE;
         span_third=initial_span/3;
         span_factor=(double)span_third;

@@ -93,6 +93,11 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
     SDL_Rect bounds;
 
     display = SDL_GetPrimaryDisplay();
+    /* Outil de mesure : FT_WINDOW_SIZE=1280x720 ouvre une fenêtre de cette taille (écran large),
+     * jamais le plein écran. */
+    if (SDL_getenv("FT_WINDOW_SIZE") != NULL) {
+        is_fullscreen = 0;
+    }
 #ifdef SDL_PLATFORM_ANDROID
     /* Android : toujours sur tout l'écran. */
     is_fullscreen = 1;
@@ -114,6 +119,14 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
         SDL_SetWindowFullscreen(s_window, true);
 #endif
     } else {
+        const char *size = SDL_getenv("FT_WINDOW_SIZE");
+        int width = 0;
+        int height = 0;
+
+        if (size != NULL && SDL_sscanf(size, "%dx%d", &width, &height) == 2 && width > 0 && height > 0) {
+            client_width = width;
+            client_height = height;
+        }
         /* Zone cliente de la taille demandée, en haut à gauche de la zone de travail. */
         s_window = SDL_CreateWindow(title, client_width, client_height, SDL_WINDOW_HIDDEN);
         if (s_window == NULL) {

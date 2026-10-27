@@ -21,6 +21,8 @@ static unsigned long s_frame_number;
 /** Décalage des vues ajoutées ensuite (ft_render_scene_set_image_offset). */
 static int s_offset_x;
 static int s_offset_y;
+/** Non nul : les vues ajoutées sont des vues de course (ft_render_scene_begin_race_views). */
+static int s_is_race_frame;
 
 /**
  * @brief Ajoute une vue à l'image en cours (appelé par le jeu avant sa projection).
@@ -50,6 +52,8 @@ FtRenderObject *ft_render_scene_add_view(const FtRenderViewport *viewport, const
     view->camera.center_y += s_offset_y;
     view->object_count = 0;
     view->is_world_drawn = 0;
+    view->is_race_view = s_is_race_frame;
+    view->background = -1;
     view->tables = *tables;
     view->objects = s_objects[s_view_count];
     ++s_view_count;
@@ -82,14 +86,30 @@ const FtRenderSceneView *ft_render_scene_get_views(int *view_count)
     return s_views;
 }
 
-/** @brief Marque les vues ajoutées depuis le dernier appel : leur décor est tracé (usage de ft_render). */
-void ft_render_scene_mark_world_drawn(void)
+/**
+ * @brief Marque les vues ajoutées depuis le dernier appel : leur décor est tracé (usage de ft_render).
+ * @param background Couleur de palette qui remplit leur fond, ou -1.
+ */
+void ft_render_scene_mark_world_drawn(int background)
 {
     int index;
 
     for (index = 0; index < s_view_count; ++index) {
-        s_views[index].is_world_drawn = 1;
+        if (!s_views[index].is_world_drawn) {
+            s_views[index].is_world_drawn = 1;
+            s_views[index].background = background;
+        }
     }
+}
+
+void ft_render_scene_begin_race_views(void)
+{
+    s_is_race_frame = 1;
+}
+
+int ft_render_scene_is_race_frame(void)
+{
+    return s_is_race_frame;
 }
 
 /**
@@ -150,5 +170,6 @@ void ft_render_scene_clear(void)
     }
     s_view_count = 0;
     s_sprite_count = 0;
+    s_is_race_frame = 0;
     ++s_frame_number;
 }

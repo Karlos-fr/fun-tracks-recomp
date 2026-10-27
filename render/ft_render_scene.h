@@ -73,6 +73,9 @@ typedef struct FtRenderSceneView {
     FtRenderCamera camera;      /**< Caméra. */
     int object_count;           /**< Nombre d'objets dans objects. */
     int is_world_drawn;         /**< Non nul quand le jeu a fini le décor de la vue (ft_render_mark_world_image). */
+    int is_race_view;           /**< Non nul pour une vue de course (élargie en écran large). */
+    int background;             /**< Couleur de palette du fond de la vue (le jeu la remplit avant le
+                                     décor), ou -1. */
     const FtRenderObject *objects; /**< Objets visibles, dans l'ordre du jeu. */
     FtRenderSceneTables tables; /**< Tables de couleurs du jeu pour cette vue. */
 } FtRenderSceneView;
@@ -102,8 +105,21 @@ void ft_render_scene_set_object_count(int object_count);
  */
 const FtRenderSceneView *ft_render_scene_get_views(int *view_count);
 
-/** @brief Marque les vues ajoutées depuis le dernier appel : leur décor est tracé (usage de ft_render). */
-void ft_render_scene_mark_world_drawn(void);
+/**
+ * @brief Marque les vues ajoutées depuis le dernier appel : leur décor est tracé (usage de ft_render).
+ * @param background Couleur de palette qui remplit leur fond, ou -1.
+ */
+void ft_render_scene_mark_world_drawn(int background);
+
+/**
+ * @brief Indique que les vues ajoutées ensuite, jusqu'à la fin de l'image, sont des vues de course :
+ *        le moteur 3D les élargit en écran large (docs/WIDESCREEN_PLAN.md, étape 2). Les autres
+ *        (voiture des menus) restent dans l'image 4:3.
+ */
+void ft_render_scene_begin_race_views(void);
+
+/** @brief Non nul après ft_render_scene_begin_race_views, jusqu'à la fin de l'image. */
+int ft_render_scene_is_race_frame(void);
 
 /**
  * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace

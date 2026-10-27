@@ -75,6 +75,13 @@ int ft_render_active_engine(void);
 int ft_render_get_wide_format(void);
 
 /**
+ * @brief Élargissement des vues de course par l'écran large : largeur de la fenêtre sur sa largeur
+ *        en 4:3 (1,33 en 16:9), ou 1 sans élargissement (moteur logiciel, format 4:3, fenêtre
+ *        étroite).
+ */
+double ft_render_wide_view_factor(void);
+
+/**
  * @brief Change le format de l'image 3D et l'écrit dans fun_tracks_recomp.ini (hors harnais).
  * @param is_wide Non nul pour l'écran large, 0 pour le 4:3.
  */

@@ -204,6 +204,10 @@ static int configure_surface(void)
     configuration.device = s_device;
     configuration.format = s_surface_format;
     configuration.usage = WGPUTextureUsage_RenderAttachment;
+    /* Captures de l'écran (FT_RENDER_SCREENSHOT) : l'image de la surface est relue. */
+    if (SDL_getenv("FT_RENDER_SCREENSHOT") != NULL) {
+        configuration.usage |= WGPUTextureUsage_CopySrc;
+    }
     configuration.width = (uint32_t)width;
     configuration.height = (uint32_t)height;
     configuration.alphaMode = WGPUCompositeAlphaMode_Auto;
@@ -613,6 +617,8 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
     area.height = (float)s_image_height;
     area.image_width = s_image_width;
     area.image_height = s_image_height;
+    area.wide_x = area.x;
+    area.wide_width = area.width;
     encoder = wgpuDeviceCreateCommandEncoder(s_device, NULL);
     attachment.view = view;
     attachment.loadOp = WGPULoadOp_Clear;
@@ -700,6 +706,82 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
 }
 
 /**
+ * @brief Outil de mesure (FT_RENDER_SCREENSHOT=dossier, FT_RENDER_SCREENSHOT_EVERY=n, 50 par défaut) :
+ * une image affichée sur n, telle qu'à l'écran (taille de la fenêtre), écrite en BMP
+ * (dossier/screen_<numéro>.bmp).
+ */
+static void capture_surface(WGPUTexture texture, unsigned long frame)
+{
+    const char *directory = SDL_getenv("FT_RENDER_SCREENSHOT");
+    const char *every_text = SDL_getenv("FT_RENDER_SCREENSHOT_EVERY");
+    unsigned long every = every_text != NULL ? SDL_strtoul(every_text, NULL, 10) : 50ul;
+    WGPUBufferDescriptor buffer_descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
+    WGPUTexelCopyTextureInfo source = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
+    WGPUTexelCopyBufferInfo destination = WGPU_TEXEL_COPY_BUFFER_INFO_INIT;
+    WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
+    WGPUBufferMapCallbackInfo map_callback = WGPU_BUFFER_MAP_CALLBACK_INFO_INIT;
+    WGPUCommandEncoder encoder;
+    WGPUCommandBuffer commands;
+    WGPUBuffer buffer;
+    uint32_t row_bytes = ((uint32_t)s_surface_width * 4u + 255u) & ~255u;
+    size_t byte_count = (size_t)row_bytes * (size_t)s_surface_height;
+    int is_mapped = 0;
+
+    if (directory == NULL || every == 0 || frame % every != 0) {
+        return;
+    }
+    buffer_descriptor.size = byte_count;
+    buffer_descriptor.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_MapRead;
+    buffer = wgpuDeviceCreateBuffer(s_device, &buffer_descriptor);
+    encoder = wgpuDeviceCreateCommandEncoder(s_device, NULL);
+    source.texture = texture;
+    destination.buffer = buffer;
+    destination.layout.bytesPerRow = row_bytes;
+    destination.layout.rowsPerImage = (uint32_t)s_surface_height;
+    size.width = (uint32_t)s_surface_width;
+    size.height = (uint32_t)s_surface_height;
+    size.depthOrArrayLayers = 1;
+    wgpuCommandEncoderCopyTextureToBuffer(encoder, &source, &destination, &size);
+    commands = wgpuCommandEncoderFinish(encoder, NULL);
+    wgpuQueueSubmit(s_queue, 1, &commands);
+    wgpuCommandBufferRelease(commands);
+    wgpuCommandEncoderRelease(encoder);
+    map_callback.mode = WGPUCallbackMode_AllowSpontaneous;
+    map_callback.callback = on_buffer_mapped;
+    map_callback.userdata1 = &is_mapped;
+    wgpuBufferMapAsync(buffer, WGPUMapMode_Read, 0, byte_count, map_callback);
+    while (is_mapped == 0) {
+        wgpuDevicePoll(s_device, 1, NULL);
+    }
+    if (is_mapped == 1) {
+        const uint8_t *gpu = (const uint8_t *)wgpuBufferGetConstMappedRange(buffer, 0, byte_count);
+        uint32_t *pixels = (uint32_t *)SDL_malloc((size_t)s_surface_width * (size_t)s_surface_height * 4u);
+        int is_rgba = s_surface_format == WGPUTextureFormat_RGBA8Unorm;
+        int x;
+        int y;
+        char path[512];
+
+        for (y = 0; gpu != NULL && pixels != NULL && y < s_surface_height; ++y) {
+            for (x = 0; x < s_surface_width; ++x) {
+                const uint8_t *pixel = gpu + (size_t)y * row_bytes + (size_t)x * 4u;
+                uint32_t red = is_rgba ? pixel[0] : pixel[2];
+                uint32_t blue = is_rgba ? pixel[2] : pixel[0];
+
+                pixels[(size_t)y * (size_t)s_surface_width + (size_t)x] =
+                    0xff000000u | (red << 16) | ((uint32_t)pixel[1] << 8) | blue;
+            }
+        }
+        if (pixels != NULL) {
+            SDL_snprintf(path, sizeof(path), "%s/screen_%06lu.bmp", directory, frame);
+            write_bmp(path, pixels, s_surface_width, s_surface_height);
+        }
+        SDL_free(pixels);
+        wgpuBufferUnmap(buffer);
+    }
+    wgpuBufferRelease(buffer);
+}
+
+/**
  * @brief Affiche l'image du jeu dans la zone 4:3 ; avec un calque d'interface (scène 3D
  * demandée), la scène 3D par-dessus dans les vues de course, puis le calque.
  */
@@ -753,6 +835,13 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     area.y = ((float)s_surface_height - area.height) / 2.0f;
     area.image_width = s_image_width;
     area.image_height = s_image_height;
+    /* Écran large (réglage « format ») : les vues de course prennent toute la largeur. */
+    area.wide_x = area.x;
+    area.wide_width = area.width;
+    if (ft_render_get_wide_format() && (float)s_surface_width > area.width) {
+        area.wide_x = 0.0f;
+        area.wide_width = (float)s_surface_width;
+    }
 
     encoder = wgpuDeviceCreateCommandEncoder(s_device, NULL);
     /* Fond noir (bandes), puis l'image du jeu. */
@@ -775,6 +864,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     wgpuQueueSubmit(s_queue, 1, &commands);
     wgpuCommandBufferRelease(commands);
     wgpuCommandEncoderRelease(encoder);
+    capture_surface(surface_texture.texture, s_frame_number);
     wgpuSurfacePresent(s_surface);
     wgpuTextureViewRelease(view);
     wgpuTextureRelease(surface_texture.texture);
