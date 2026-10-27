@@ -14,6 +14,8 @@ changent comme dans la démo d'origine. Les menus et les crédits restent dessin
 - **Les crédits de l'équipe restent**, affichés par-dessus la course comme aujourd'hui.
 - **Pas de bidouille** : un état « course de démo » clair, des conditions lisibles, un module à
   part pour les plans ; aucun code d'origine détourné en douce.
+- **Un « contexte de monde »** pour faire cohabiter la course de démo et l'aperçu des voitures
+  (étape 3), plutôt que des sauvegardes de variables éparpillées ou une démo en pause.
 - **Seulement en 3D** (Direct3D 12 ou Vulkan). Le moteur logiciel garde le fond d'origine (voir
   « Palette »). Le harnais reste en logiciel : ses références ne changent pas.
 
@@ -57,10 +59,17 @@ changent comme dans la démo d'origine. Les menus et les crédits restent dessin
 
 ### Points délicats
 
-- **Un seul monde à la fois.** L'aperçu des voitures des menus
-  (`ft_app_render_menu_world_object_preview`) dessine avec le même pool d'objets
-  (`g_world_record_pool_base`) et le même état de caméra que la course. Course de démo et
-  aperçu ne peuvent pas cohabiter tels quels (voir l'étape 3).
+- **Un seul monde à la fois.** Le menu et la course créent chacun leur monde par la même
+  fonction, `ft_scene_initialize_world_memory_pools` (`render/world/world_scene.c`), appelée
+  dans `update_frontend_sequence_frame.cpp` et `race_world_initialization.c` : chaque appel
+  remplace les globales du monde précédent (réserves d'objets, état de la caméra…). L'aperçu
+  des voitures des menus (`ft_app_render_menu_world_object_preview`) dessine avec ces mêmes
+  globales (`g_world_record_pool_base`, `g_game_main_render_state_address`,
+  `g_gfx_active_level_shadow_data`). Course de démo et aperçu ne peuvent pas cohabiter tels
+  quels : voir l'étape 3 (contexte de monde).
+- **Le moteur 3D n'est pas en cause** : il dessine déjà plusieurs vues dans une image (écran
+  partagé, voitures de l'aperçu). Le blocage est seulement dans la préparation des triangles
+  par le code d'origine.
 - **Palette.** En logiciel, le menu n'a qu'une palette de 256 couleurs ; une course dessinée en
   logiciel utilise celle du circuit : ses couleurs seraient fausses sous le menu. L'original
   avait recalculé les textures pour cette raison. En 3D, la scène est en vraies couleurs avec
@@ -100,23 +109,42 @@ changent comme dans la démo d'origine. Les menus et les crédits restent dessin
   lancement (utile pour les essais).
 - Essai : captures de la course de démo seule, plans variés, aucune caméra dans le décor.
 
-## Étape 3 : la course en fond des menus
+## Étape 3 : le contexte de monde
+
+Plusieurs mondes de dessin en mémoire, un seul actif à la fois, comme le « contexte courant »
+d'OpenGL ou de Lua. Le code d'origine n'est pas modifié : il lit toujours ses globales, qui
+désignent le monde actif.
+
+- Nouveau module `render/world/world_context.c/.h` :
+  - une structure qui porte toutes les globales créées par
+    `ft_scene_initialize_world_memory_pools`, plus celles que le dessin d'un monde lit en
+    dehors (ombres du niveau, palette de la vue…) ;
+  - créer un monde (la fonction existante, appelée pour remplir une structure), l'activer, le
+    libérer.
+- La liste de ces globales vit **uniquement** dans ce module, avec un renvoi à la fonction
+  d'origine. Pas de sauvegarde et de remise de variables une à une ailleurs dans le code.
+- Recensement d'abord : toutes les écritures de ces globales, et tout ce que lisent la course
+  et l'aperçu. L'aperçu ne doit lire aucune donnée de la course (voitures, piste).
+- Limite voulue : le contexte couvre le **dessin**. La simulation (voitures, IA, piste, objets
+  animés, chronos) reste unique : une seule course simulée à la fois, ce qui suffit ici.
+- Deux mondes dans les menus : celui de la course de démo et celui de l'aperçu des voitures.
+- Essai dédié : l'aperçu des voitures dessiné **avec** et **sans** la démo derrière donne
+  exactement les mêmes images de voitures. Une globale oubliée dans le contexte se voit ici.
+
+## Étape 4 : la course en fond des menus
 
 - En 3D, la boucle du menu remplace l'appel à `ft_app_advance_and_submit_software_render_frame`
-  par : avancer la course de démo d'un pas, la dessiner avec la caméra du réalisateur, puis
-  dessiner le menu par-dessus. Une seule boucle : la course devient le fond du menu.
+  par : activer le monde de la démo, avancer la course d'un pas et la dessiner avec la caméra
+  du réalisateur ; activer le monde de l'aperçu pour les pages qui montrent les voitures ;
+  puis dessiner le menu par-dessus. Le moteur 3D reçoit toutes ces vues dans la même image.
+  Une seule boucle : la course devient le fond du menu.
 - Le menu est posé comme le HUD d'une course : ses pixels de fond sont transparents. En écran
   large, la course remplit tout l'écran ; le menu reste au centre en 4:3.
-- Palette par vue dans le moteur 3D : la scène avec la palette du circuit, le menu avec la
-  sienne.
-- Pages qui montrent les voitures qui tournent (aperçu) : à trancher en mesurant ce que
-  l'aperçu écrase.
-  - Si l'aperçu n'a besoin que de la caméra et du pool d'objets : on enregistre l'état de la
-    course avant l'aperçu et on le remet après (recommandé si c'est possible).
-  - Sinon : la course de démo se met en pause sur ces pages, et l'aperçu garde son monde.
+- Palette par vue dans le moteur 3D : la course avec la palette du circuit, les voitures de
+  l'aperçu et le menu avec celle du menu.
 - Les crédits s'affichent par-dessus, sans changement.
 
-## Étape 4 : passage au jeu et retours au menu
+## Étape 5 : passage au jeu et retours au menu
 
 - Lancer une vraie course : libérer la course de démo, puis chargement normal.
 - Retour au menu : recharger la course de démo ; pendant ce chargement, le fond d'origine.
@@ -135,4 +163,8 @@ changent comme dans la démo d'origine. Les menus et les crédits restent dessin
 ## Plus tard (hors plan)
 
 - Autres circuits en fond, au hasard.
+- Plusieurs courses simulées à la fois : étendre le contexte à toute la simulation (des
+  centaines de globales) ; seulement si un vrai besoin apparaît.
+- Écran partagé à 3 ou 4 joueurs : un seul monde, une caméra par joueur ; l'original est écrit
+  pour deux (caméra secondaire, découpage, touches, HUD). Sans lien avec le contexte de monde.
 - Démo aussi en logiciel, avec des couleurs ramenées dans la palette du menu.
