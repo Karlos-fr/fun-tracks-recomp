@@ -1,11 +1,11 @@
 /**
  * @file ft_render_webgpu.c
- * @brief Moteur d'affichage WebGPU (wgpu-native : Direct3D 12 sous Windows).
+ * @brief Moteur d'affichage WebGPU (wgpu-native : Direct3D 12, Vulkan ou Metal).
  *
  * Origine : la présentation de DirectDraw, FlipPrimaryDirectDrawSurfaceToBackBuffer (0x0045C5E0).
  * L'image du jeu, déjà en couleurs vraies, va dans une texture ; un triangle couvrant la zone 4:3
- * de la fenêtre la recopie, pixels francs. Même code sur toutes les plateformes : wgpu-native
- * choisit Direct3D 12, Vulkan ou Metal (Direct3D 12 imposé sous Windows).
+ * de la fenêtre la recopie, pixels francs. Même code sur toutes les plateformes ; le dorsal de la
+ * carte graphique est celui choisi dans le menu (ft_render_webgpu_set_backend).
  */
 #include "render/ft_render_engine.h"
 #include "render/ft_render.h"
@@ -57,6 +57,8 @@ static WGPUBindGroup s_overlay_bind_group;
 static int s_image_width;
 /** Hauteur de l'image en pixels. */
 static int s_image_height;
+/** Dorsal demandé pour le prochain create_engine (FtRenderEngineKind). */
+static int s_backend_kind = FT_RENDER_ENGINE_DIRECT3D;
 
 /** Shader WGSL : un triangle qui couvre la zone d'affichage, la texture lue sans filtrage. */
 static const char s_shader_source[] =
@@ -366,19 +368,16 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     s_window = window;
     s_present_mode = is_vsync_enabled ? WGPUPresentMode_Fifo : WGPUPresentMode_Immediate;
     SDL_zero(extras);
-#ifdef _WIN32
-    /* Direct3D 12 sous Windows 64 bits. En 32 bits (le jeu jusqu'à l'étape 8 du plan), wgpu-native
-     * 29 n'arrive pas à créer un pipeline Direct3D 12 (E_INVALIDARG, avec FXC comme avec DXC, alors
-     * que les shaders sont traduits) : Vulkan à la place, même code par ailleurs. */
+    /* Dorsal choisi dans le menu, parmi ceux de la plateforme (ft_render_engine_at) : Direct3D 12
+     * et Vulkan sous Windows 64 bits, Vulkan seul en 32 bits (wgpu-native 29 n'y crée pas de
+     * pipeline Direct3D 12 : E_INVALIDARG, avec FXC comme avec DXC) et sous Android. */
     extras.chain.sType = (WGPUSType)WGPUSType_InstanceExtras;
-    extras.backends = sizeof(void *) == 8 ? WGPUInstanceBackend_DX12 : WGPUInstanceBackend_Vulkan;
+    switch (s_backend_kind) {
+    case FT_RENDER_ENGINE_DIRECT3D: extras.backends = WGPUInstanceBackend_DX12; break;
+    case FT_RENDER_ENGINE_METAL: extras.backends = WGPUInstanceBackend_Metal; break;
+    default: extras.backends = WGPUInstanceBackend_Vulkan; break;
+    }
     instance_descriptor.nextInChain = &extras.chain;
-#elif defined(SDL_PLATFORM_ANDROID)
-    /* Android : Vulkan (consoles portables récentes, Vulkan 1.1 au moins). */
-    extras.chain.sType = (WGPUSType)WGPUSType_InstanceExtras;
-    extras.backends = WGPUInstanceBackend_Vulkan;
-    instance_descriptor.nextInChain = &extras.chain;
-#endif
     wgpuSetLogCallback(on_log, NULL);
     wgpuSetLogLevel(SDL_getenv("FT_WGPU_LOG") != NULL ? WGPULogLevel_Debug : WGPULogLevel_Warn);
     s_instance = wgpuCreateInstance(&instance_descriptor);
@@ -422,6 +421,15 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
         return 0;
     }
     return 1;
+}
+
+/**
+ * @brief Choisit le dorsal de la carte graphique du prochain create_engine.
+ * @param engine_kind FT_RENDER_ENGINE_DIRECT3D, FT_RENDER_ENGINE_VULKAN ou FT_RENDER_ENGINE_METAL.
+ */
+void ft_render_webgpu_set_backend(int engine_kind)
+{
+    s_backend_kind = engine_kind;
 }
 
 /** @brief Crée une texture BGRA de la taille de l'image (mots 0xAARRGGBB en mémoire) et sa liaison. */

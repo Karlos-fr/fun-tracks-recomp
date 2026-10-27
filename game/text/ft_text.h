@@ -227,6 +227,14 @@ typedef enum FtTextId {
     FT_TEXT_MENU_LANGUAGE_SPANISH, /**< Langue : espagnol, écrit dans sa langue (ajout de la recomp). */
     FT_TEXT_MENU_LANGUAGE_SWEDISH, /**< Langue : suédois, écrit dans sa langue (ajout de la recomp). */
     FT_TEXT_MENU_LANGUAGE_FRENCH, /**< Langue : français, écrit dans sa langue, sans cédille comme les polices du jeu (ajout de la recomp). */
+    FT_TEXT_MENU_ENGINE, /**< Libellé des menus « MOTEUR » (options graphiques, ajout de la recomp). */
+    FT_TEXT_MENU_ENGINE_SOFTWARE, /**< Moteur : logiciel, l'image d'origine (ajout de la recomp). */
+    FT_TEXT_MENU_ENGINE_DIRECT3D, /**< Moteur : Direct3D 12 (ajout de la recomp). */
+    FT_TEXT_MENU_ENGINE_VULKAN, /**< Moteur : Vulkan (ajout de la recomp). */
+    FT_TEXT_MENU_ENGINE_METAL, /**< Moteur : Metal (ajout de la recomp). */
+    FT_TEXT_MENU_FORMAT, /**< Libellé des menus « FORMAT » de l'image 3D (options graphiques, ajout de la recomp). */
+    FT_TEXT_MENU_FORMAT_WIDE, /**< Format : écran large (ajout de la recomp). */
+    FT_TEXT_MENU_FORMAT_4_3, /**< Format : 4:3 (ajout de la recomp). */
     FT_TEXT_COUNT
 } FtTextId;
 

@@ -218,5 +218,6 @@ set(FT_LEGACY_ENGINE_SOURCES
     game/text/ft_language.c
     game/text/ft_text.c
     game/application/menu_captions.c
+    game/application/menu_scroll.c
 )
 

@@ -66,6 +66,12 @@ int ft_app_initialize_application_subsystems(void);
 void ft_app_request_main_window_close(void);
 /** Arrête le graphisme et les entrées. */
 int ft_app_shutdown_graphics_and_input(void);
+/**
+ * Recomp : change de moteur d'affichage (ligne MOTEUR des options graphiques, F11) : le choix est
+ * gardé (fun_tracks_recomp.ini), puis la fenêtre et l'affichage sont refaits comme par Alt+Entrée.
+ * Repli sur le moteur logiciel si le moteur 3D ne démarre pas. kind : un FtRenderEngineKind.
+ */
+void ft_app_change_render_engine(int kind);
 
 /** 1 quand le graphisme et les entrées sont initialisés. */
 extern int32_t g_application_subsystems_initialized;

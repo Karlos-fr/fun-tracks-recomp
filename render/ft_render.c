@@ -24,8 +24,31 @@
 
 /** Moteur d'affichage en service, ou NULL. */
 static const FtRenderEngine *s_engine;
-/** Non nul : le moteur trace la scène 3D (moteur WebGPU), F11 l'inverse. */
+/** Non nul : le moteur trace la scène 3D (moteur WebGPU). */
 static int s_is_scene_3d;
+/** Moteur demandé (FtRenderEngineKind) ; -1 : réglage pas encore lu. */
+static int s_engine_kind = -1;
+/** Moteur en service (FtRenderEngineKind). */
+static int s_active_engine_kind = FT_RENDER_ENGINE_SOFTWARE;
+/** Format de l'image 3D : 1 écran large, 0 4:3, -1 réglage pas encore lu. */
+static int s_wide_format = -1;
+
+/** Moteurs proposés sur cette plateforme, le logiciel en premier. Windows 32 bits : pas de
+ * Direct3D 12 (wgpu-native 29 n'y crée pas de pipeline, voir ft_render_webgpu.c). */
+static const int s_engines[] = {
+    FT_RENDER_ENGINE_SOFTWARE,
+#if defined(_WIN32) && defined(_WIN64)
+    FT_RENDER_ENGINE_DIRECT3D,
+    FT_RENDER_ENGINE_VULKAN,
+#elif defined(SDL_PLATFORM_APPLE)
+    FT_RENDER_ENGINE_METAL,
+#else
+    FT_RENDER_ENGINE_VULKAN,
+#endif
+};
+
+/** Valeurs du réglage « moteur », dans l'ordre de FtRenderEngineKind. */
+static const char *const s_engine_setting_values[] = { "logiciel", "direct3d", "vulkan", "metal" };
 /** Image 8 bits du jeu (une couleur de palette par octet), ligne après ligne. */
 static unsigned char *s_image;
 /** Image en couleurs vraies (0xAARRGGBB), refaite à chaque présentation. */
@@ -74,21 +97,118 @@ static void release_image(void)
     s_height = 0;
 }
 
+int ft_render_engine_count(void)
+{
+    return (int)SDL_arraysize(s_engines);
+}
+
+int ft_render_engine_at(int index)
+{
+    return index >= 0 && index < ft_render_engine_count() ? s_engines[index] : FT_RENDER_ENGINE_SOFTWARE;
+}
+
+int ft_render_engine_index(int kind)
+{
+    int index;
+
+    for (index = 0; index < ft_render_engine_count(); ++index) {
+        if (s_engines[index] == kind) {
+            return index;
+        }
+    }
+    return 0;
+}
+
+/** @brief Non nul si le moteur kind est proposé sur cette plateforme. */
+static int is_engine_offered(int kind)
+{
+    return kind == FT_RENDER_ENGINE_SOFTWARE || ft_render_engine_index(kind) != 0;
+}
+
 /**
- * @brief Moteur demandé : FT_RENDER_ENGINE (webgpu), sinon réglage « moteur » (3d : WebGPU avec
- * la scène 3D) ; moteur d'origine (SDL) sinon. FT_RENDER_3D=1 active la scène 3D.
+ * @brief Moteur du réglage « moteur » : logiciel, direct3d, vulkan ou metal ; « 3d » donne le
+ * premier dorsal 3D de la plateforme, « origine » le logiciel. Un moteur que la plateforme ne
+ * propose pas donne son premier dorsal 3D. Le harnais garde le logiciel.
+ */
+static int read_engine_setting(void)
+{
+    const char *value = ft_settings_get("moteur", "logiciel");
+    int kind;
+
+    if (ft_harness_is_active()) {
+        return FT_RENDER_ENGINE_SOFTWARE;
+    }
+    if (SDL_strcasecmp(value, "origine") == 0) {
+        return FT_RENDER_ENGINE_SOFTWARE;
+    }
+    for (kind = 0; kind < (int)SDL_arraysize(s_engine_setting_values); ++kind) {
+        if (SDL_strcasecmp(value, s_engine_setting_values[kind]) == 0) {
+            return is_engine_offered(kind) ? kind : ft_render_engine_at(1);
+        }
+    }
+    return SDL_strcasecmp(value, "3d") == 0 ? ft_render_engine_at(1) : FT_RENDER_ENGINE_SOFTWARE;
+}
+
+int ft_render_get_engine(void)
+{
+    if (s_engine_kind < 0) {
+        s_engine_kind = read_engine_setting();
+    }
+    return s_engine_kind;
+}
+
+void ft_render_set_engine(int kind)
+{
+    if (!is_engine_offered(kind)) {
+        kind = FT_RENDER_ENGINE_SOFTWARE;
+    }
+    s_engine_kind = kind;
+    if (!ft_harness_is_active()) {
+        ft_settings_set("moteur", s_engine_setting_values[kind]);
+    }
+}
+
+int ft_render_active_engine(void)
+{
+    return s_active_engine_kind;
+}
+
+int ft_render_get_wide_format(void)
+{
+    if (s_wide_format < 0) {
+        s_wide_format = SDL_strcasecmp(ft_settings_get("format", "large"), "4:3") != 0;
+    }
+    return s_wide_format;
+}
+
+void ft_render_set_wide_format(int is_wide)
+{
+    s_wide_format = is_wide != 0;
+    if (!ft_harness_is_active()) {
+        ft_settings_set("format", s_wide_format ? "large" : "4:3");
+    }
+}
+
+/**
+ * @brief Moteur à créer : FT_RENDER_ENGINE (webgpu ; FT_RENDER_3D=1 y active la scène 3D), sinon
+ * le moteur demandé (ft_render_get_engine) : WebGPU avec la scène 3D, ou SDL pour le logiciel.
  */
 static const FtRenderEngine *select_engine(void)
 {
     const char *name = SDL_getenv("FT_RENDER_ENGINE");
+    int kind = ft_render_get_engine();
 
     s_is_scene_3d = SDL_getenv("FT_RENDER_3D") != NULL;
     if (name != NULL) {
-        return SDL_strcasecmp(name, g_render_engine_webgpu.name) == 0 ? &g_render_engine_webgpu
-                                                                     : &g_render_engine_sdl;
+        if (SDL_strcasecmp(name, g_render_engine_webgpu.name) == 0) {
+            ft_render_webgpu_set_backend(ft_render_engine_at(1));
+            return &g_render_engine_webgpu;
+        }
+        return &g_render_engine_sdl;
     }
-    if (SDL_strcasecmp(ft_settings_get("moteur", "origine"), "3d") == 0) {
+    if (kind != FT_RENDER_ENGINE_SOFTWARE) {
         s_is_scene_3d = 1;
+        ft_render_webgpu_set_backend(kind);
         return &g_render_engine_webgpu;
     }
     return &g_render_engine_sdl;
@@ -113,14 +233,28 @@ int ft_render_create(int width, int height)
         return 0;
     }
     engine = select_engine();
+    /* Moteur en service : le dorsal de la scène 3D, ou le logiciel (aussi l'image d'origine par
+     * WebGPU, FT_RENDER_ENGINE=webgpu sans FT_RENDER_3D). */
+    if (engine == &g_render_engine_webgpu && s_is_scene_3d) {
+        s_active_engine_kind = SDL_getenv("FT_RENDER_ENGINE") != NULL ? ft_render_engine_at(1) : ft_render_get_engine();
+    } else {
+        s_active_engine_kind = FT_RENDER_ENGINE_SOFTWARE;
+    }
     /* La bascule de DirectDraw attendait le balayage ; le harnais, lui, ne doit pas attendre. */
     if (!engine->create(window, ft_harness_is_active() ? 0 : 1)) {
-        SDL_Log("ft_render : moteur %s indisponible", engine->name);
+        SDL_Log("ft_render : moteur %s (%s) indisponible, repli sur le moteur logiciel", engine->name,
+                s_engine_setting_values[ft_render_get_engine()]);
         if (engine == &g_render_engine_sdl) {
             return 0;
         }
-        /* Repli : l'image d'origine par SDL. */
+        /* Repli : l'image d'origine par SDL, gardée comme choix (pas de nouvel essai au lancement
+         * suivant). */
         engine = &g_render_engine_sdl;
+        s_is_scene_3d = 0;
+        s_active_engine_kind = FT_RENDER_ENGINE_SOFTWARE;
+        if (SDL_getenv("FT_RENDER_ENGINE") == NULL) {
+            ft_render_set_engine(FT_RENDER_ENGINE_SOFTWARE);
+        }
         if (!engine->create(window, ft_harness_is_active() ? 0 : 1)) {
             return 0;
         }
@@ -325,15 +459,6 @@ static int build_overlay(void)
         }
     }
     return 1;
-}
-
-/**
- * @brief Bascule entre la scène 3D moderne et l'image d'origine (touche F11).
- * @note Sans effet si le moteur d'affichage ne trace pas la 3D (moteur d'origine).
- */
-void ft_render_toggle_scene_3d(void)
-{
-    s_is_scene_3d = !s_is_scene_3d;
 }
 
 /**

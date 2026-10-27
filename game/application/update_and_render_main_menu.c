@@ -6,6 +6,8 @@
 #include "game/text/ft_text.h"
 #include "game/text/ft_language.h"
 #include "game/application/menu_captions.h"
+#include "game/application/menu_scroll.h"
+#include "render/ft_render.h"
 #include "platform/ft_input.h"
 #include "platform/ft_math.h"
 #include "game/renderer/display_menu_runtime.h"
@@ -112,6 +114,50 @@ static void composite_menu_rect(int32_t left, int32_t top, int32_t right, int32_
 
     ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, left, top, right, bottom, g_gfx_software_framebuffer,
                                               left, top, g_gfx_active_level_shadow_data, width, width);
+}
+
+/* Recomp : active ou grise une entrée ; rend non nul si son état change. */
+static int set_item_enabled(FtMenuItem *item, int is_enabled)
+{
+    if ((item->is_enabled != 0) == (is_enabled != 0)) {
+        return 0;
+    }
+    item->is_enabled = (uint16_t)(is_enabled != 0);
+    return 1;
+}
+
+/*
+ * Recomp (docs/WIDESCREEN_PLAN.md) : lignes ajoutées aux options graphiques. Un nouveau choix de
+ * moteur refait l'affichage ; F11 change le moteur hors du menu, et la ligne le suit. FORMAT ne
+ * sert qu'en 3D ; RESOLUTION, LISSAGE et POLY. PERSP. ne servent qu'en logiciel (la carte
+ * graphique trace la scène à la taille de la fenêtre, avec la texture pleine, en perspective) :
+ * les lignes sans effet sont grisées. Rend non nul si une ligne a changé.
+ */
+static int update_display_options(void)
+{
+    static int32_t s_shown_engine_choice = -1;
+    FtMenuObjectRecord *page = g_menu_pages[FT_MENU_PAGE_DISPLAY_OPTIONS];
+    int32_t engine = ft_render_engine_index(ft_render_get_engine());
+    int is_3d;
+    int changed = 0;
+
+    if (g_menu_engine_choice != engine) {
+        if (s_shown_engine_choice < 0 || g_menu_engine_choice != s_shown_engine_choice) {
+            ft_app_change_render_engine(ft_render_engine_at(g_menu_engine_choice));
+        }
+        g_menu_engine_choice = ft_render_engine_index(ft_render_get_engine());
+        changed = 1;
+    }
+    s_shown_engine_choice = g_menu_engine_choice;
+    if ((g_menu_format_choice == 0) != (ft_render_get_wide_format() != 0)) {
+        ft_render_set_wide_format(g_menu_format_choice == 0);
+    }
+    is_3d = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE;
+    changed |= set_item_enabled(&page->items[0], !is_3d);
+    changed |= set_item_enabled(&page->items[2], !is_3d);
+    changed |= set_item_enabled(&page->items[3], !is_3d);
+    changed |= set_item_enabled(&page->items[7], is_3d);
+    return changed;
 }
 
 /* Page affichée parmi les pages des rangs donnés (liste terminée par -1). */
@@ -370,6 +416,19 @@ void ft_app_update_and_render_main_menu(void)
         ft_app_rebuild_active_page_entry_resources();
         g_menu_needs_redraw = 1;
     }
+    if (update_display_options() && g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_DISPLAY_OPTIONS]) {
+        ft_app_rebuild_active_page_entry_resources();
+        g_menu_needs_redraw = 1;
+    }
+    /* Une ligne grisée n'est pas choisie (RESOLUTION, première ligne, à l'ouverture en 3D). */
+    if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_DISPLAY_OPTIONS] &&
+        ft_app_select_enabled_entry_of_active_page()) {
+        g_menu_needs_redraw = 1;
+    }
+    /* Recomp : partie affichée d'une page trop haute pour l'écran (menu_scroll.h). */
+    if (ft_menu_scroll_update(g_menu_snapshot_page)) {
+        g_menu_needs_redraw = 1;
+    }
 
     /* Retour arrière (code 14) : commande « retour » hors saisie. */
     g_menu_key_commands[14] = 0;
@@ -532,7 +591,12 @@ void ft_app_update_and_render_main_menu(void)
         if (first_caption != 0 && !(g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1306.8)) {
             int32_t top = first_caption->image_y + g_display_dimensions[g_gfx_display_mode_index].height / 2 - 4;
 
-            composite_menu_rect(0, top, 319, g_menu_snapshot_page->item_count * 19 + top + 5);
+            /* Recomp : les lignes affichées d'une page qui défile, et ses flèches (menu_scroll.h). */
+            composite_menu_rect(0, top, 319, ft_menu_scroll_visible_count(g_menu_snapshot_page) * 19 + top + 5);
+            ft_menu_scroll_draw_arrows(g_menu_snapshot_page, g_gfx_software_framebuffer,
+                                       (int32_t)g_display_dimensions[g_gfx_display_mode_index].width,
+                                       (int32_t)g_display_dimensions[g_gfx_display_mode_index].height,
+                                       g_race_color_lookup_table);
         }
     }
 

@@ -11,6 +11,7 @@
 #include "game/application/menu_canada_resources.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/application/menu_object_records.h"
+#include "game/application/menu_scroll.h"
 #include "game/application/script_player_runtime.h"
 #include "render/world/world_scene.h"
 #include "render/software/lft_font.h"
@@ -120,28 +121,30 @@ static void append_page_text_region(int32_t x, int32_t y, const char *text, int3
 }
 
 /* Régions de fond de la page affichée : libellé de chaque entrée, puis sa valeur choisie ou son champ
- * modifiable. */
+ * modifiable. Recomp : seulement les entrées affichées d'une page qui défile, décalées d'autant
+ * (menu_scroll.h). */
 static void append_page_regions(void)
 {
     const FtMenuObjectRecord *page = (const FtMenuObjectRecord *)g_menu_snapshot_page;
+    int32_t scroll_y = ft_menu_scroll_offset(page);
     int32_t item_index;
 
     for (item_index = 0; item_index < page->item_count; ++item_index) {
         const FtMenuItem *item = &page->items[item_index];
         const FtMenuTextElement *caption = item->captions;
 
-        if (caption == 0) {
+        if (caption == 0 || !ft_menu_scroll_is_visible(page, item_index)) {
             continue;
         }
         if (caption->text != 0) {
-            append_page_text_region(caption->x, caption->y, caption->text, caption->font_index, 0);
+            append_page_text_region(caption->x, caption->y + scroll_y, caption->text, caption->font_index, 0);
         }
         if (item->value != 0) {
             /* Libellés de la valeur choisie : une paire (choisie, non choisie) par valeur, après la
              * paire de l'entrée. */
             const FtMenuTextElement *value_caption = &item->captions[2 + 2 * (*item->value - item->minimum)];
 
-            append_page_text_region(value_caption->x, value_caption->y, value_caption->text,
+            append_page_text_region(value_caption->x, value_caption->y + scroll_y, value_caption->text,
                                     value_caption->font_index, 1);
         } else if (item->value_field != 0) {
             const FtMenuValueField *field = item->value_field;
@@ -156,7 +159,7 @@ static void append_page_regions(void)
             if (g_menu_snapshot_player_mode == 1) {
                 text = "WWW|";
             }
-            append_page_text_region(field->x, field->y, text, field->selected_font_index, 1);
+            append_page_text_region(field->x, field->y + scroll_y, text, field->selected_font_index, 1);
         }
     }
 }

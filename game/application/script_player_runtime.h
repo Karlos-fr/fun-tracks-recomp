@@ -208,6 +208,9 @@ int32_t ft_app_build_renderer_entry_resource(
  *        au changement de langue). Ajout de la recomp.
  */
 void ft_app_rebuild_active_page_entry_resources(void);
+/** Recomp : si l'entrée choisie de la page active est grisée, choisit l'entrée active suivante ;
+ *  rend non nul si le choix a changé. */
+int ft_app_select_enabled_entry_of_active_page(void);
 
 /** Commandes des touches d'une page sans table (0x004931A8) : Échap revient (0xFA), Entrée
  * valide (6), le pavé numérique entre aussi (6). */

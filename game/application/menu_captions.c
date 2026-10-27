@@ -220,9 +220,11 @@ static const FtMenuCaption s_race_options_language_captions[16] = {
     { FT_TEXT_MENU_LANGUAGE_FRENCH, 29, 16, 16, 128, 29, 2, { 36, 20, 4, 40, 8, 34 }, { 36, 20, 4, 40, 8, 34 } }
 };
 
+/* Recomp (docs/WIDESCREEN_PLAN.md, étape 5) : libellés grisés ajoutés après ceux d'origine, pour
+ * la ligne sans effet en 3D. */
 /* Origine : 0x0047F510 g_FtMenuTextElements_0047F510. */
-FtMenuTextElement g_menu_display_options_resolution_captions[8];
-static const FtMenuCaption s_display_options_resolution_captions[8] = {
+FtMenuTextElement g_menu_display_options_resolution_captions[16];
+static const FtMenuCaption s_display_options_resolution_captions[16] = {
     { FT_TEXT_MENU_RESOLUTION, -28, 16, 16, 128, -28, 1, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
     { FT_TEXT_MENU_RESOLUTION, -28, 16, 16, 128, -28, 0, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
     { FT_TEXT_MENU_320X200, -28, 16, 16, 128, -28, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
@@ -230,7 +232,15 @@ static const FtMenuCaption s_display_options_resolution_captions[8] = {
     { FT_TEXT_MENU_640X480, -28, 16, 16, 128, -28, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
     { FT_TEXT_MENU_640X480, -28, 16, 16, 128, -28, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
     { FT_TEXT_MENU_800X600, -28, 16, 16, 128, -28, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
-    { FT_TEXT_MENU_800X600, -28, 16, 16, 128, -28, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+    { FT_TEXT_MENU_800X600, -28, 16, 16, 128, -28, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_RESOLUTION, -28, 16, 16, 128, -28, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_RESOLUTION, -28, 16, 16, 128, -28, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_320X200, -28, 16, 16, 128, -28, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_320X200, -28, 16, 16, 128, -28, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_640X480, -28, 16, 16, 128, -28, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_640X480, -28, 16, 16, 128, -28, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_800X600, -28, 16, 16, 128, -28, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_800X600, -28, 16, 16, 128, -28, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
 };
 
 /* Origine : 0x0047F5D0 g_FtMenuTextElements_0047F5D0. */
@@ -248,26 +258,42 @@ static const FtMenuCaption s_display_options_screen_size_captions[10] = {
     { FT_TEXT_MENU_FULL, -9, 16, 16, 128, -9, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
 };
 
+/* Recomp (docs/WIDESCREEN_PLAN.md, étape 5) : libellés grisés ajoutés après ceux d'origine, pour
+ * la ligne sans effet en 3D. */
 /* Origine : 0x0047F6C0 g_FtMenuTextElements_0047F6C0. */
-FtMenuTextElement g_menu_display_options_mip_mapping_captions[6];
-static const FtMenuCaption s_display_options_mip_mapping_captions[6] = {
+FtMenuTextElement g_menu_display_options_mip_mapping_captions[12];
+static const FtMenuCaption s_display_options_mip_mapping_captions[12] = {
     { FT_TEXT_MENU_MIP_MAPPING, 10, 16, 16, 128, 10, 1, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
     { FT_TEXT_MENU_MIP_MAPPING, 10, 16, 16, 128, 10, 0, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
     { FT_TEXT_MENU_OFF_2, 10, 16, 16, 128, 10, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
     { FT_TEXT_MENU_OFF_2, 10, 16, 16, 128, 10, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
     { FT_TEXT_MENU_ON_2, 10, 16, 16, 128, 10, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
-    { FT_TEXT_MENU_ON_2, 10, 16, 16, 128, 10, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+    { FT_TEXT_MENU_ON_2, 10, 16, 16, 128, 10, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_MIP_MAPPING, 10, 16, 16, 128, 10, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_MIP_MAPPING, 10, 16, 16, 128, 10, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_OFF_2, 10, 16, 16, 128, 10, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_OFF_2, 10, 16, 16, 128, 10, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON_2, 10, 16, 16, 128, 10, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON_2, 10, 16, 16, 128, 10, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
 };
 
+/* Recomp (docs/WIDESCREEN_PLAN.md, étape 5) : libellés grisés ajoutés après ceux d'origine, pour
+ * la ligne sans effet en 3D. */
 /* Origine : 0x0047F750 g_FtMenuTextElements_0047F750. */
-FtMenuTextElement g_menu_display_options_perspective_polygons_captions[6];
-static const FtMenuCaption s_display_options_perspective_polygons_captions[6] = {
+FtMenuTextElement g_menu_display_options_perspective_polygons_captions[12];
+static const FtMenuCaption s_display_options_perspective_polygons_captions[12] = {
     { FT_TEXT_MENU_PERSP_POLY, 29, 16, 16, 128, 29, 1, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
     { FT_TEXT_MENU_PERSP_POLY, 29, 16, 16, 128, 29, 0, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
     { FT_TEXT_MENU_OFF_2, 29, 16, 16, 128, 29, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
     { FT_TEXT_MENU_OFF_2, 29, 16, 16, 128, 29, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
     { FT_TEXT_MENU_ON_2, 29, 16, 16, 128, 29, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
-    { FT_TEXT_MENU_ON_2, 29, 16, 16, 128, 29, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+    { FT_TEXT_MENU_ON_2, 29, 16, 16, 128, 29, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_PERSP_POLY, 29, 16, 16, 128, 29, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_PERSP_POLY, 29, 16, 16, 128, 29, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_OFF_2, 29, 16, 16, 128, 29, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_OFF_2, 29, 16, 16, 128, 29, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON_2, 29, 16, 16, 128, 29, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON_2, 29, 16, 16, 128, 29, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
 };
 
 /* Origine : 0x0047F7E0 g_FtMenuTextElements_0047F7E0. */
@@ -290,6 +316,46 @@ static const FtMenuCaption s_display_options_smoke_captions[6] = {
     { FT_TEXT_MENU_OFF, 67, 16, 16, 128, 67, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
     { FT_TEXT_MENU_ON, 67, 16, 16, 128, 67, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
     { FT_TEXT_MENU_ON, 67, 16, 16, 128, 67, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+};
+
+/* Recomp (docs/WIDESCREEN_PLAN.md, étape 1) : ligne MOTEUR des options graphiques ; une valeur
+ * par moteur de la plateforme, dans l'ordre de ft_render_engine_at. */
+FtMenuTextElement g_menu_display_options_engine_captions[FT_MENU_ENGINE_CAPTION_COUNT];
+static const FtMenuCaption s_display_options_engine_captions[FT_MENU_ENGINE_CAPTION_COUNT] = {
+    { FT_TEXT_MENU_ENGINE, 86, 16, 16, 128, 86, 1, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_ENGINE, 86, 16, 16, 128, 86, 0, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_ENGINE_SOFTWARE, 86, 16, 16, 128, 86, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ENGINE_SOFTWARE, 86, 16, 16, 128, 86, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+#if defined(_WIN32) && defined(_WIN64)
+    { FT_TEXT_MENU_ENGINE_DIRECT3D, 86, 16, 16, 128, 86, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ENGINE_DIRECT3D, 86, 16, 16, 128, 86, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ENGINE_VULKAN, 86, 16, 16, 128, 86, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ENGINE_VULKAN, 86, 16, 16, 128, 86, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+#elif defined(__APPLE__)
+    { FT_TEXT_MENU_ENGINE_METAL, 86, 16, 16, 128, 86, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ENGINE_METAL, 86, 16, 16, 128, 86, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+#else
+    { FT_TEXT_MENU_ENGINE_VULKAN, 86, 16, 16, 128, 86, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ENGINE_VULKAN, 86, 16, 16, 128, 86, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+#endif
+};
+
+/* Recomp (docs/WIDESCREEN_PLAN.md, étape 2) : ligne FORMAT des options graphiques (image 3D large
+ * ou 4:3), grisée avec le moteur logiciel. */
+FtMenuTextElement g_menu_display_options_format_captions[12];
+static const FtMenuCaption s_display_options_format_captions[12] = {
+    { FT_TEXT_MENU_FORMAT, 105, 16, 16, 128, 105, 1, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_FORMAT, 105, 16, 16, 128, 105, 0, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_FORMAT_WIDE, 105, 16, 16, 128, 105, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_FORMAT_WIDE, 105, 16, 16, 128, 105, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_FORMAT_4_3, 105, 16, 16, 128, 105, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_FORMAT_4_3, 105, 16, 16, 128, 105, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_FORMAT, 105, 16, 16, 128, 105, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_FORMAT, 105, 16, 16, 128, 105, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_FORMAT_WIDE, 105, 16, 16, 128, 105, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_FORMAT_WIDE, 105, 16, 16, 128, 105, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_FORMAT_4_3, 105, 16, 16, 128, 105, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_FORMAT_4_3, 105, 16, 16, 128, 105, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
 };
 
 /* Origine : 0x0047F9A8 g_FtMenuTextElements_0047F9A8. */
@@ -778,12 +844,14 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_race_options_ghost_car_captions, s_race_options_ghost_car_captions, 6 },
     { g_menu_race_options_obstacles_captions, s_race_options_obstacles_captions, 6 },
     { g_menu_race_options_language_captions, s_race_options_language_captions, 16 },
-    { g_menu_display_options_resolution_captions, s_display_options_resolution_captions, 8 },
+    { g_menu_display_options_resolution_captions, s_display_options_resolution_captions, 16 },
     { g_menu_display_options_screen_size_captions, s_display_options_screen_size_captions, 10 },
-    { g_menu_display_options_mip_mapping_captions, s_display_options_mip_mapping_captions, 6 },
-    { g_menu_display_options_perspective_polygons_captions, s_display_options_perspective_polygons_captions, 6 },
+    { g_menu_display_options_mip_mapping_captions, s_display_options_mip_mapping_captions, 12 },
+    { g_menu_display_options_perspective_polygons_captions, s_display_options_perspective_polygons_captions, 12 },
     { g_menu_display_options_skid_marks_captions, s_display_options_skid_marks_captions, 6 },
     { g_menu_display_options_smoke_captions, s_display_options_smoke_captions, 6 },
+    { g_menu_display_options_engine_captions, s_display_options_engine_captions, FT_MENU_ENGINE_CAPTION_COUNT },
+    { g_menu_display_options_format_captions, s_display_options_format_captions, 12 },
     { g_menu_sound_options_cd_music_captions, s_sound_options_cd_music_captions, 6 },
     { g_menu_sound_options_sfx_volume_captions, s_sound_options_sfx_volume_captions, 24 },
     { g_menu_sound_options_cd_track_captions, s_sound_options_cd_track_captions, 56 },

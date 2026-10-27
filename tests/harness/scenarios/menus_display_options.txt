@@ -1,0 +1,48 @@
+# Options graphiques (lignes MOTEUR et FORMAT ajoutées par la recomp) : la page, trop haute pour
+# l'écran de 200 lignes, défile ; FORMAT est grisé avec le moteur logiciel (celui du harnais) et
+# jamais choisi. Aucun réglage n'est changé.
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+# Options, puis options graphiques
+400 press DOWN
+403 release DOWN
+415 press DOWN
+418 release DOWN
+440 press RETURN
+444 release RETURN
+480 press DOWN
+483 release DOWN
+500 press RETURN
+504 release RETURN
+540 image
+# Descente jusqu'à MOTEUR : la page défile, FORMAT (grisé) reste visible en bas
+560 press DOWN
+563 release DOWN
+575 press DOWN
+578 release DOWN
+590 press DOWN
+593 release DOWN
+605 press DOWN
+608 release DOWN
+620 press DOWN
+623 release DOWN
+635 press DOWN
+638 release DOWN
+660 image
+# Une ligne plus bas : FORMAT est sauté, retour à RESOLUTION en haut
+680 press DOWN
+683 release DOWN
+700 image
+# Une ligne plus haut : retour à MOTEUR, en bas
+720 press UP
+723 release UP
+740 image
+# Retour à la page principale
+760 press ESCAPE
+763 release ESCAPE
+800 press ESCAPE
+803 release ESCAPE
+840 image
+860 end

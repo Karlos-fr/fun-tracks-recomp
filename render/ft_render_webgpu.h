@@ -12,8 +12,15 @@
 extern "C" {
 #endif
 
-/** Moteur WebGPU (wgpu-native : Direct3D 12 sous Windows). */
+/** Moteur WebGPU (wgpu-native : Direct3D 12, Vulkan ou Metal). */
 extern const FtRenderEngine g_render_engine_webgpu;
+
+/**
+ * @brief Choisit le dorsal de la carte graphique du prochain create (avant ft_render_create).
+ * @param engine_kind FT_RENDER_ENGINE_DIRECT3D, FT_RENDER_ENGINE_VULKAN ou FT_RENDER_ENGINE_METAL
+ *        (ft_render.h).
+ */
+void ft_render_webgpu_set_backend(int engine_kind);
 
 #ifdef __cplusplus
 }

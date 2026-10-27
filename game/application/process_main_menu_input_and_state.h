@@ -68,6 +68,10 @@ extern FtMenuObjectRecord g_menu_language_page;
 extern FtMenuObjectRecord *g_menu_screen_table[128];
 /** Choix de la ligne « langue » des options de jeu : 0 langue du système, 1 + FtLanguage sinon. */
 extern int32_t g_menu_language_choice;
+/** Choix de la ligne MOTEUR des options graphiques : rang du moteur (ft_render_engine_at). */
+extern int32_t g_menu_engine_choice;
+/** Choix de la ligne FORMAT des options graphiques : 0 écran large, 1 4:3. */
+extern int32_t g_menu_format_choice;
 /** Pages du menu, dans l'ordre de FtMenuPage. */
 extern FtMenuObjectRecord *g_menu_default_pages[FT_MENU_PAGE_COUNT];
 /** 1 quand la page de menu doit être redessinée. */

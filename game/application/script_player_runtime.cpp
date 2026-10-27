@@ -30,6 +30,7 @@ extern "C" {
 #include "game/application/script_player_runtime.h"
 #include "game/ui/li_chunk.h"
 #include "game/application/menu_object_records.h"
+#include "game/application/menu_scroll.h"
 #include "render/software/sprite_descriptor.h"
 
 
@@ -640,6 +641,22 @@ static int32_t item_caption_index(const FtMenuItem *item, int32_t is_selected)
     return caption_index;
 }
 
+/* Recomp (menu_scroll.h) : dessine un libellé décalé de scroll_y pixels (page qui défile). */
+static void submit_scrolled_placement(const FtMenuTextElement *element,
+                                      const FtSoftwareRendererResourceHandle *resource, int32_t scroll_y)
+{
+    FtMenuTextElement scrolled;
+
+    if (element == 0 || scroll_y == 0) {
+        ft_app_submit_render_placement_record(element, resource);
+        return;
+    }
+    scrolled = *element;
+    scrolled.y = (int16_t)(scrolled.y + scroll_y);
+    scrolled.image_y = (int16_t)(scrolled.image_y + scroll_y);
+    ft_app_submit_render_placement_record(&scrolled, resource);
+}
+
 /* Origine : 0x00410A30 SubmitScriptPlayerRenderPlacements. */
 /*
  * Dessine chaque entrée de la page active : son libellé, celui de sa valeur choisie, puis son champ
@@ -649,6 +666,7 @@ static int32_t item_caption_index(const FtMenuItem *item, int32_t is_selected)
 int32_t ft_app_submit_script_player_render_placements(void)
 {
     FtRendererResourcePair *resource_pair = g_menu_resource_pairs;
+    int32_t scroll_y = ft_menu_scroll_offset(g_menu_active_page);
     int32_t entry_index;
 
     for (entry_index = 0; entry_index < g_menu_active_page->item_count; ++entry_index, ++resource_pair) {
@@ -657,12 +675,16 @@ int32_t ft_app_submit_script_player_render_placements(void)
         int32_t is_selected = g_menu_active_entry_index == entry_index;
         int32_t caption_index = item_caption_index(item, is_selected);
 
+        /* Recomp : entrée cachée d'une page qui défile (menu_scroll.h). */
+        if (!ft_menu_scroll_is_visible(g_menu_active_page, entry_index)) {
+            continue;
+        }
         if (item->captions != 0) {
-            ft_app_submit_render_placement_record(&item->captions[caption_index], resource_pair->first);
+            submit_scrolled_placement(&item->captions[caption_index], resource_pair->first, scroll_y);
         }
         if (item->value != 0 && item->captions != 0) {
             caption_index += (*item->value - item->minimum) * 2;
-            ft_app_submit_render_placement_record(&item->captions[caption_index + 2], resource_pair->first);
+            submit_scrolled_placement(&item->captions[caption_index + 2], resource_pair->first, scroll_y);
         }
 
         if (field != 0) {
@@ -692,7 +714,7 @@ int32_t ft_app_submit_script_player_render_placements(void)
             }
 
             text_element.x = field->x;
-            text_element.y = field->y;
+            text_element.y = (int16_t)(field->y + scroll_y);
             text_element.font_index = is_selected ? field->selected_font_index : field->font_index;
             ft_app_submit_render_placement_record(&text_element, 0);
         }
@@ -755,6 +777,23 @@ static void move_to_enabled_entry(int32_t step, int32_t wrap, int32_t keep_if_no
     if (keep_if_none && skipped == count) {
         g_menu_active_entry_index = original_index;
     }
+}
+
+/**
+ * @brief Recomp : si l'entrée choisie de la page active est grisée (ligne devenue sans effet avec le
+ *        moteur d'affichage), choisit l'entrée active suivante et refait les images des entrées.
+ * @return Non nul si le choix a changé.
+ */
+int ft_app_select_enabled_entry_of_active_page(void)
+{
+    if (g_menu_active_page == 0 || g_menu_active_page->items[g_menu_active_entry_index].is_enabled != 0) {
+        return 0;
+    }
+    move_to_enabled_entry(1, 1, 1);
+    g_menu_active_page->selected_item = g_menu_active_entry_index;
+    g_menu_previous_entry_index = g_menu_active_entry_index;
+    ft_app_rebuild_active_page_entry_resources();
+    return 1;
 }
 
 /* Valide l'entrée choisie : ouvre ou ferme la saisie de son champ, ou passe à la page suivante. */

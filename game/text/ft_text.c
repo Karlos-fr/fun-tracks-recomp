@@ -1662,6 +1662,70 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "FRANCAIS",
         "FRANCAIS"
     },
+    [FT_TEXT_MENU_ENGINE] = {
+        "RENDERER",
+        "DARSTELLUNG",
+        "RENDERING",
+        "MOTOR",
+        "RENDERARE",
+        "MOTEUR"
+    },
+    [FT_TEXT_MENU_ENGINE_SOFTWARE] = {
+        "SOFTWARE",
+        "SOFTWARE",
+        "SOFTWARE",
+        "SOFTWARE",
+        "MJUKVARA",
+        "LOGICIEL"
+    },
+    [FT_TEXT_MENU_ENGINE_DIRECT3D] = {
+        "DIRECT3D",
+        "DIRECT3D",
+        "DIRECT3D",
+        "DIRECT3D",
+        "DIRECT3D",
+        "DIRECT3D"
+    },
+    [FT_TEXT_MENU_ENGINE_VULKAN] = {
+        "VULKAN",
+        "VULKAN",
+        "VULKAN",
+        "VULKAN",
+        "VULKAN",
+        "VULKAN"
+    },
+    [FT_TEXT_MENU_ENGINE_METAL] = {
+        "METAL",
+        "METAL",
+        "METAL",
+        "METAL",
+        "METAL",
+        "METAL"
+    },
+    [FT_TEXT_MENU_FORMAT] = {
+        "ASPECT",
+        "FORMAT",
+        "FORMATO",
+        "FORMATO",
+        "FORMAT",
+        "FORMAT"
+    },
+    [FT_TEXT_MENU_FORMAT_WIDE] = {
+        "WIDE",
+        "BREIT",
+        "LARGO",
+        "ANCHO",
+        "BRED",
+        "LARGE"
+    },
+    [FT_TEXT_MENU_FORMAT_4_3] = {
+        "4:3",
+        "4:3",
+        "4:3",
+        "4:3",
+        "4:3",
+        "4:3"
+    },
 };
 
 /** Lettre accentuée (point de code) et son code dans les polices du jeu. */
@@ -1684,8 +1748,8 @@ static const FontLetter s_font_letters[] = {
 
 /** Textes convertis pour les polices, faits au premier appel de ft_text. */
 static char *s_font_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT];
-/** Mémoire des textes convertis. */
-static char s_font_text_storage[16384];
+/** Mémoire des textes convertis (environ 15 600 octets en 2026-10). */
+static char s_font_text_storage[24576];
 
 /**
  * @brief Convertit un texte UTF-8 dans le codage des polices du jeu (lettres accentuées en

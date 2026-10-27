@@ -121,6 +121,51 @@ dispatch_active_phase:
     return 0;
 }
 
+/**
+ * @brief Refait la fenêtre et l'affichage (Alt+Entrée, changement de moteur), la palette du jeu
+ *        gardée. Correction de la recomp : en 1997, l'affichage refait repartait avec sa palette de
+ *        départ (couleur 0 noire, les autres blanches) jusqu'au prochain envoi de palette du jeu,
+ *        parfois la course suivante.
+ * @param toggle_fullscreen Non nul : passe aussi de la fenêtre au plein écran, ou l'inverse.
+ */
+static void recreate_display(int toggle_fullscreen)
+{
+    unsigned char palette[3 * 256];
+
+    if (g_application_subsystems_initialized != 1) {
+        return;
+    }
+    ft_render_get_palette(palette);
+    g_graphics_mode_switch_in_progress = 1;
+    ft_platform_release_direct_input();
+    ft_render_shutdown_graphics_backend();
+    ft_window_destroy();
+    if (toggle_fullscreen) {
+        g_app_fullscreen_graphics_mode_enabled = g_app_fullscreen_graphics_mode_enabled == 0;
+    }
+    ft_render_initialize_graphics_backend();
+    ft_render_set_palette(palette);
+    ft_platform_initialize_direct_input(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
+                                        FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS);
+    ft_window_set_cursor_visible(g_app_fullscreen_graphics_mode_enabled == 0);
+    g_graphics_mode_switch_in_progress = 0;
+}
+
+/** Dernier moteur 3D demandé, repris par F11 depuis le moteur logiciel (FtRenderEngineKind). */
+static int s_last_3d_engine = -1;
+
+void ft_app_change_render_engine(int kind)
+{
+    if (kind == ft_render_get_engine() && kind == ft_render_active_engine()) {
+        return;
+    }
+    if (kind != FT_RENDER_ENGINE_SOFTWARE) {
+        s_last_3d_engine = kind;
+    }
+    ft_render_set_engine(kind);
+    recreate_display(0);
+}
+
 /* Origine : 0x00412210 MainWindowProc. */
 /*
  * Recomp (étape 5) : traite un événement de ft_window comme la procédure de fenêtre de 1997
@@ -153,32 +198,19 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
         break;
 
     case FT_WINDOW_EVENT_TOGGLE_RENDER_MODE:
-        /* Recomp (étape 7.5) : F11 bascule entre la 3D moderne et l'image d'origine. */
-        ft_render_toggle_scene_3d();
+        /* Recomp : F11 passe du moteur 3D au moteur logiciel, ou du logiciel au dernier moteur 3D
+         * choisi (le premier de la plateforme au départ), comme la ligne MOTEUR du menu. */
+        if (ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE) {
+            ft_app_change_render_engine(FT_RENDER_ENGINE_SOFTWARE);
+        } else {
+            ft_app_change_render_engine(s_last_3d_engine >= 0 ? s_last_3d_engine
+                                                               : ft_render_engine_at(1));
+        }
         break;
 
     case FT_WINDOW_EVENT_TOGGLE_FULLSCREEN:
-        /* Alt+Entrée : la fenêtre est refaite dans l'autre mode. Correction de la recomp : la
-         * palette du jeu est renvoyée à l'affichage refait. En 1997, il repartait avec sa palette
-         * de départ (couleur 0 noire, les autres blanches) jusqu'au prochain envoi de palette du
-         * jeu, parfois la course suivante. */
-        if (g_application_subsystems_initialized == 1) {
-            unsigned char palette[3 * 256];
-
-            ft_render_get_palette(palette);
-            g_graphics_mode_switch_in_progress = 1;
-            ft_platform_release_direct_input();
-            ft_render_shutdown_graphics_backend();
-            ft_window_destroy();
-            g_app_fullscreen_graphics_mode_enabled =
-                g_app_fullscreen_graphics_mode_enabled == 0;
-            ft_render_initialize_graphics_backend();
-            ft_render_set_palette(palette);
-            ft_platform_initialize_direct_input(FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS,
-                                  FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS);
-            ft_window_set_cursor_visible(g_app_fullscreen_graphics_mode_enabled == 0);
-            g_graphics_mode_switch_in_progress = 0;
-        }
+        /* Alt+Entrée : la fenêtre est refaite dans l'autre mode. */
+        recreate_display(1);
         break;
 
     default:

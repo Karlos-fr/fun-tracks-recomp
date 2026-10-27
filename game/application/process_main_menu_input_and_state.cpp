@@ -45,6 +45,7 @@ extern "C" {
 #include "game/application/menu_pages.h"
 #include "game/text/ft_language.h"
 #include "game/application/menu_captions.h"
+#include "render/ft_render.h"
 #include "game/application/menu_network_session.h"
 #include "game/renderer/cdp_types.h"
 
@@ -193,14 +194,23 @@ FtMenuItem g_menu_race_options_items[4] = {
     { &g_menu_language_choice, 0, FT_LANGUAGE_COUNT, g_menu_race_options_language_captions, 0, 0, 0, 1 }
 };
 
+/** Choix de la ligne MOTEUR des options graphiques : rang dans les moteurs de la plateforme
+ *  (ft_render_engine_at ; ajout de la recomp, appliqué par ft_app_update_and_render_main_menu). */
+int32_t g_menu_engine_choice;
+/** Choix de la ligne FORMAT des options graphiques : 0 écran large, 1 4:3 (ajout de la recomp). */
+int32_t g_menu_format_choice;
+
 /* Origine : 0x0047F900 g_FtInitialMenuObject9Items. */
-FtMenuItem g_menu_display_options_items[6] = {
+FtMenuItem g_menu_display_options_items[8] = {
     { (int32_t *)&g_settings_menu.resolution, 0, 2, g_menu_display_options_resolution_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_menu_display_options_screen_size_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_menu_display_options_mip_mapping_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.has_perspective_polygons, 0, 1, g_menu_display_options_perspective_polygons_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.has_skid_marks, 0, 1, g_menu_display_options_skid_marks_captions, 0, 0, 0, 1 },
-    { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_menu_display_options_smoke_captions, 0, 0, 0, 1 }
+    { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_menu_display_options_smoke_captions, 0, 0, 0, 1 },
+    /* Recomp : moteur d'affichage, puis format de l'image 3D (grisé en logiciel). */
+    { &g_menu_engine_choice, 0, FT_MENU_ENGINE_CAPTION_COUNT / 2 - 2, g_menu_display_options_engine_captions, 0, 0, 0, 1 },
+    { &g_menu_format_choice, 0, 1, g_menu_display_options_format_captions, 0, 0, 0, 1 }
 };
 
 /* Origine : 0x004801B8 g_FtInitialMenuObject10Items. */
@@ -338,7 +348,7 @@ FtMenuObjectRecord g_menu_player2_keys = { ft_app_update_and_render_main_menu, f
 /* Origine : 0x00481700 g_FtInitialMenuObject15. */
 FtMenuObjectRecord g_menu_race_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_race_options_items, 0 };
 /* Origine : 0x00481718 g_FtInitialMenuObject9. */
-FtMenuObjectRecord g_menu_display_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 6, g_menu_display_options_items, 0 };
+FtMenuObjectRecord g_menu_display_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 8, g_menu_display_options_items, 0 };
 /* Origine : 0x00481730 g_FtInitialMenuObject10. */
 FtMenuObjectRecord g_menu_sound_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_sound_options_items, 1 };
 /* Origine : 0x00481748 g_FtInitialMenuObject11. */
@@ -914,6 +924,8 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     g_menu_language_index = ft_language_current();
     ft_menu_apply_language(g_menu_language_index);
     g_menu_language_choice = ft_language_get_choice() + 1;
+    g_menu_engine_choice = ft_render_engine_index(ft_render_get_engine());
+    g_menu_format_choice = ft_render_get_wide_format() ? 0 : 1;
     g_menu_display_width = g_display_dimensions[g_gfx_display_mode_index].width;
     g_menu_display_height = g_display_dimensions[g_gfx_display_mode_index].height;
 

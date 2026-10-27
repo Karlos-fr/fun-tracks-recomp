@@ -21,7 +21,7 @@ typedef enum FtWindowEventKind {
     FT_WINDOW_EVENT_DEACTIVATED,       /**< La fenêtre perd l'activité : le jeu se met en pause. */
     FT_WINDOW_EVENT_MOVED,             /**< Position ou taille changée : relire ft_window_get_client_rect(). */
     FT_WINDOW_EVENT_TOGGLE_FULLSCREEN, /**< Alt+Entrée : basculer plein écran / fenêtre. */
-    FT_WINDOW_EVENT_TOGGLE_RENDER_MODE /**< F11 (touche libre du jeu) : basculer 3D moderne / image d'origine. */
+    FT_WINDOW_EVENT_TOGGLE_RENDER_MODE /**< F11 (touche libre du jeu) : passer du moteur 3D au logiciel, ou l'inverse. */
 } FtWindowEventKind;
 
 /** Événement de fenêtre. */

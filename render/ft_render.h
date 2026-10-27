@@ -9,10 +9,12 @@
  * et sa palette de 256 couleurs, la convertit en couleurs vraies et l'affiche par une texture, en
  * 4:3 sur toute la hauteur de la fenêtre (bandes noires sur les côtés si besoin).
  *
- * Choix du moteur : réglage « moteur » de fun_tracks_recomp.ini (ft_settings) : « origine »
- * (par défaut, l'image de 1997) ou « 3d » (WebGPU, scène 3D moderne ; image d'origine si la
- * carte graphique ne le permet pas). Les variables d'environnement FT_RENDER_ENGINE=webgpu et
- * FT_RENDER_3D=1 l'emportent (outils de mesure).
+ * Choix du moteur : réglage « moteur » de fun_tracks_recomp.ini (ft_settings), ligne MOTEUR des
+ * options graphiques : « logiciel » (par défaut, l'image de 1997), « direct3d », « vulkan » ou
+ * « metal » (WebGPU, scène 3D moderne, selon la plateforme ; image d'origine si la carte graphique
+ * ne le permet pas). Anciennes valeurs : « origine » (logiciel), « 3d » (premier dorsal 3D de la
+ * plateforme). Le harnais garde le moteur logiciel. Les variables d'environnement
+ * FT_RENDER_ENGINE=webgpu et FT_RENDER_3D=1 l'emportent (outils de mesure).
  */
 #ifndef FT_RENDER_H
 #define FT_RENDER_H
@@ -28,6 +30,55 @@ extern "C" {
 #define FT_RENDER_DISPLAY_WIDTH 640
 /** Hauteur de la zone d'affichage en 4:3 sur laquelle l'image est étirée. */
 #define FT_RENDER_DISPLAY_HEIGHT 480
+
+/** Moteurs d'affichage (réglage « moteur », ligne MOTEUR des options graphiques). */
+typedef enum FtRenderEngineKind {
+    FT_RENDER_ENGINE_SOFTWARE = 0, /**< Image d'origine, tracée par le jeu (SDL). */
+    FT_RENDER_ENGINE_DIRECT3D = 1, /**< Scène 3D, WebGPU sur Direct3D 12. */
+    FT_RENDER_ENGINE_VULKAN = 2,   /**< Scène 3D, WebGPU sur Vulkan. */
+    FT_RENDER_ENGINE_METAL = 3     /**< Scène 3D, WebGPU sur Metal. */
+} FtRenderEngineKind;
+
+/** @brief Nombre de moteurs proposés sur cette plateforme (le logiciel en premier). */
+int ft_render_engine_count(void);
+
+/**
+ * @brief Moteur proposé de rang index (0 : logiciel).
+ * @return Un FtRenderEngineKind ; le logiciel pour un rang hors de la liste.
+ */
+int ft_render_engine_at(int index);
+
+/**
+ * @brief Rang d'un moteur parmi ceux proposés (inverse de ft_render_engine_at).
+ * @return Le rang, ou 0 (logiciel) pour un moteur que la plateforme ne propose pas.
+ */
+int ft_render_engine_index(int kind);
+
+/** @brief Moteur demandé (réglage « moteur », ou dernier choix), un FtRenderEngineKind. */
+int ft_render_get_engine(void);
+
+/**
+ * @brief Change le moteur demandé et l'écrit dans fun_tracks_recomp.ini (hors harnais). Il prend
+ *        effet au prochain ft_render_create (l'appelant refait l'affichage).
+ * @param kind Un FtRenderEngineKind proposé sur cette plateforme.
+ */
+void ft_render_set_engine(int kind);
+
+/** @brief Moteur en service : celui demandé, ou le logiciel après un repli. */
+int ft_render_active_engine(void);
+
+/**
+ * @brief Format demandé pour l'image 3D (réglage « format », ligne FORMAT des options graphiques) :
+ *        écran large (« large », par défaut) ou 4:3. Sans effet avec le moteur logiciel.
+ * @return Non nul pour l'écran large.
+ */
+int ft_render_get_wide_format(void);
+
+/**
+ * @brief Change le format de l'image 3D et l'écrit dans fun_tracks_recomp.ini (hors harnais).
+ * @param is_wide Non nul pour l'écran large, 0 pour le 4:3.
+ */
+void ft_render_set_wide_format(int is_wide);
 
 /**
  * @brief Prépare le rendu dans la fenêtre du jeu (ft_window_create doit précéder).
@@ -101,12 +152,6 @@ int ft_render_takes_interface_sprite(const unsigned char *pixels);
 
 /** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void);
-
-/**
- * @brief Bascule entre la scène 3D moderne et l'image d'origine (touche F11).
- * @note Sans effet si le moteur d'affichage ne trace pas la 3D (moteur d'origine).
- */
-void ft_render_toggle_scene_3d(void);
 
 /**
  * @brief Indique si la scène 3D moderne est tracée (moteur WebGPU et mode 3D actif) : le jeu ne

@@ -65,17 +65,28 @@ extern FtMenuTextElement g_menu_race_options_obstacles_captions[6];
 /** Libellés de la ligne « langue » des options de jeu (ajout de la recomp). */
 extern FtMenuTextElement g_menu_race_options_language_captions[16];
 /** Libellés « display options resolution captions ». */
-extern FtMenuTextElement g_menu_display_options_resolution_captions[8];
+extern FtMenuTextElement g_menu_display_options_resolution_captions[16];
 /** Libellés « display options screen size captions ». */
 extern FtMenuTextElement g_menu_display_options_screen_size_captions[10];
 /** Libellés « display options mip mapping captions ». */
-extern FtMenuTextElement g_menu_display_options_mip_mapping_captions[6];
+extern FtMenuTextElement g_menu_display_options_mip_mapping_captions[12];
 /** Libellés « display options perspective polygons captions ». */
-extern FtMenuTextElement g_menu_display_options_perspective_polygons_captions[6];
+extern FtMenuTextElement g_menu_display_options_perspective_polygons_captions[12];
 /** Libellés « display options skid marks captions ». */
 extern FtMenuTextElement g_menu_display_options_skid_marks_captions[6];
 /** Libellés « display options smoke captions ». */
 extern FtMenuTextElement g_menu_display_options_smoke_captions[6];
+/** Nombre de libellés de la ligne MOTEUR : l'entrée, puis une paire par moteur de la plateforme
+ * (logiciel, puis Direct3D et Vulkan sous Windows 64 bits, Metal sous macOS, Vulkan ailleurs). */
+#if defined(_WIN32) && defined(_WIN64)
+#define FT_MENU_ENGINE_CAPTION_COUNT 8
+#else
+#define FT_MENU_ENGINE_CAPTION_COUNT 6
+#endif
+/** Recomp : ligne MOTEUR des options graphiques. */
+extern FtMenuTextElement g_menu_display_options_engine_captions[FT_MENU_ENGINE_CAPTION_COUNT];
+/** Recomp : ligne FORMAT des options graphiques (libellés actifs, puis grisés). */
+extern FtMenuTextElement g_menu_display_options_format_captions[12];
 /** Libellés « sound options cd music captions ». */
 extern FtMenuTextElement g_menu_sound_options_cd_music_captions[6];
 /** Libellés « sound options sfx volume captions ». */
