@@ -11,6 +11,8 @@
 
 #include <SDL3/SDL_audio.h>
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_stdinc.h>
 
 #include "tests/harness/ft_harness.h"
 
@@ -25,10 +27,14 @@ static SDL_AudioStream *s_output_stream;
 static int s_output_bytes_per_frame;
 /** Fréquence de la sortie des effets (Hz), pour la sortie virtuelle du harnais. */
 static int s_output_sample_rate;
+/** Canaux de la sortie des effets. */
+static int s_output_channel_count;
 /** Harnais : trames écrites dans la sortie virtuelle depuis son ouverture. */
 static Uint64 s_virtual_written_frames;
 /** Harnais : horloge (ms) à l'ouverture de la sortie virtuelle ; elle se vide à partir de là. */
 static long s_virtual_origin_ms;
+/** Harnais : fichier des effets (FT_HARNESS_AUDIO), ouvert à la première écriture ; NULL sinon. */
+static SDL_IOStream *s_virtual_record;
 
 /** Flux de la musique ; NULL quand elle est arrêtée. */
 static SDL_AudioStream *s_music_stream;
@@ -103,6 +109,7 @@ bool ft_audio_open_output(int sample_rate, int channel_count, int sample_bits)
     }
     s_output_bytes_per_frame = channel_count * sample_bits / 8;
     s_output_sample_rate = sample_rate;
+    s_output_channel_count = channel_count;
     return true;
 }
 
@@ -153,6 +160,43 @@ int ft_audio_get_queued_output_frames(void)
 }
 
 /**
+ * @brief Outil de montage (FT_HARNESS_AUDIO=fichier) : écrit les trames de la sortie virtuelle
+ *        à leur place sur l'horloge du harnais (PCM brut à partir du tick 0, silence entre deux
+ *        blocs) ; le format est noté dans fichier.txt.
+ */
+static void record_virtual_output(const void *samples, int frame_count)
+{
+    const char *path = SDL_getenv("FT_HARNESS_AUDIO");
+    Sint64 first_frame;
+
+    if (path == NULL || frame_count <= 0) {
+        return;
+    }
+    if (s_virtual_record == NULL) {
+        char format_path[512];
+        SDL_IOStream *format_file;
+
+        s_virtual_record = SDL_IOFromFile(path, "wb");
+        if (s_virtual_record == NULL) {
+            return;
+        }
+        SDL_snprintf(format_path, sizeof(format_path), "%s.txt", path);
+        format_file = SDL_IOFromFile(format_path, "wb");
+        if (format_file != NULL) {
+            SDL_IOprintf(format_file, "rate %d channels %d bits %d\n", s_output_sample_rate,
+                         s_output_channel_count, s_output_bytes_per_frame * 8 / s_output_channel_count);
+            SDL_CloseIO(format_file);
+        }
+    }
+    first_frame = (Sint64)s_virtual_origin_ms * s_output_sample_rate / 1000 +
+                  (Sint64)s_virtual_written_frames;
+    SDL_SeekIO(s_virtual_record, first_frame * s_output_bytes_per_frame, SDL_IO_SEEK_SET);
+    SDL_WriteIO(s_virtual_record, samples, (size_t)frame_count * (size_t)s_output_bytes_per_frame);
+    /* Le harnais termine le jeu par _Exit : rien ne doit rester dans un tampon. */
+    SDL_FlushIO(s_virtual_record);
+}
+
+/**
  * @brief Confie des trames mélangées à la sortie des effets.
  * @param samples Trames au format donné à ft_audio_open_output(), canaux entrelacés.
  * @param frame_count Nombre de trames.
@@ -165,6 +209,7 @@ bool ft_audio_queue_output(const void *samples, int frame_count)
     }
     if (s_output_stream == NULL) {
         (void)ft_audio_get_queued_output_frames();
+        record_virtual_output(samples, frame_count);
         s_virtual_written_frames += (Uint64)frame_count;
         return true;
     }

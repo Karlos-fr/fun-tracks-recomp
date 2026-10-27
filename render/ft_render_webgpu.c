@@ -17,6 +17,8 @@
 #include <webgpu/webgpu.h>
 #include <webgpu/wgpu.h>
 
+#include "tests/harness/ft_harness.h"
+
 /** Instance WebGPU, ou NULL. */
 static WGPUInstance s_instance;
 /** Surface de la fenêtre du jeu. */
@@ -713,7 +715,8 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
 /**
  * @brief Outil de mesure (FT_RENDER_SCREENSHOT=dossier, FT_RENDER_SCREENSHOT_EVERY=n, 50 par défaut) :
  * une image affichée sur n, telle qu'à l'écran (taille de la fenêtre), écrite en BMP
- * (dossier/screen_<numéro>.bmp).
+ * (dossier/screen_<numéro>.bmp). Avec le harnais, l'heure de son horloge est notée pour chaque
+ * image dans dossier/frames.txt (montage avec le son de FT_HARNESS_AUDIO).
  */
 static void capture_surface(WGPUTexture texture, unsigned long frame)
 {
@@ -779,6 +782,16 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
         if (pixels != NULL) {
             SDL_snprintf(path, sizeof(path), "%s/screen_%06lu.bmp", directory, frame);
             write_bmp(path, pixels, s_surface_width, s_surface_height);
+            if (ft_harness_is_active()) {
+                SDL_IOStream *log;
+
+                SDL_snprintf(path, sizeof(path), "%s/frames.txt", directory);
+                log = SDL_IOFromFile(path, "ab");
+                if (log != NULL) {
+                    SDL_IOprintf(log, "%06lu %ld\n", frame, ft_harness_peek_clock_ms());
+                    SDL_CloseIO(log);
+                }
+            }
         }
         SDL_free(pixels);
         wgpuBufferUnmap(buffer);
