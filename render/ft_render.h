@@ -75,6 +75,14 @@ int ft_render_active_engine(void);
 int ft_render_get_wide_format(void);
 
 /**
+ * @brief Accroche de ce que le jeu dessine ensuite dans la dernière vue de course (écran large,
+ *        docs/WIDESCREEN_PLAN.md, étape 3) : sprites d'interface et pixels du calque d'interface
+ *        suivent le bord de la vue élargie d'après lequel le jeu les place.
+ * @param anchor Un FtRenderAnchor (ft_render_scene.h) ; FT_RENDER_ANCHOR_NONE à la fin.
+ */
+void ft_render_set_interface_anchor(int anchor);
+
+/**
  * @brief Largeur de l'image élargie où l'interface de course est recomposée en écran large (l'image
  *        du jeu au milieu, une marge de chaque côté) : la largeur de l'image du jeu fois
  *        ft_render_wide_view_factor dans une image de course, sa largeur sinon.

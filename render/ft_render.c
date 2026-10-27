@@ -73,6 +73,19 @@ static int s_world_rect_count;
 static uint32_t s_palette[FT_RENDER_PALETTE_COLOR_COUNT];
 /** Image du jeu dont le décor d'une vue est tracé pour l'image en cours (NULL : aucune). */
 static const unsigned char *s_world_source;
+/** Octets d'une ligne de s_world_source. */
+static int s_world_pitch;
+/*
+ * Écran large : accroche de chaque pixel de l'interface (calque d'interface). À chaque changement
+ * d'accroche, l'image du jeu est comparée à sa copie du changement précédent : les pixels changés
+ * entre-temps prennent l'accroche de cette période (0 : aucune, sinon accroche | vue << 2).
+ */
+static unsigned char *s_anchor_copy;
+static unsigned char *s_anchor_tags;
+static int s_anchor_tag;
+static int s_is_anchor_tracking;
+
+static void close_anchor_period(const unsigned char *frame, int pitch);
 
 /** @brief Palette de départ de DirectDraw en 1997 : couleur 0 noire, toutes les autres blanches. */
 static void reset_palette(void)
@@ -99,6 +112,11 @@ static void release_image(void)
     SDL_free(s_wide_overlay);
     s_wide_overlay = NULL;
     s_wide_overlay_width = 0;
+    SDL_free(s_anchor_copy);
+    s_anchor_copy = NULL;
+    SDL_free(s_anchor_tags);
+    s_anchor_tags = NULL;
+    s_is_anchor_tracking = 0;
     s_world_rect_count = 0;
     s_width = 0;
     s_height = 0;
@@ -322,7 +340,10 @@ int ft_render_set_image_size(int width, int height)
     s_color_image = (uint32_t *)SDL_calloc((size_t)width * (size_t)height, sizeof(uint32_t));
     s_world_image = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     s_overlay = (uint32_t *)SDL_calloc((size_t)width * (size_t)height, sizeof(uint32_t));
+    s_anchor_copy = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
+    s_anchor_tags = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     if (s_image == NULL || s_color_image == NULL || s_world_image == NULL || s_overlay == NULL ||
+        s_anchor_copy == NULL || s_anchor_tags == NULL ||
         !s_engine->set_image_size(width, height)) {
         release_image();
         return 0;
@@ -436,6 +457,7 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
     }
     rect = &s_world_rects[s_world_rect_count++];
     s_world_source = pixels;
+    s_world_pitch = pitch;
     rect->left = left;
     rect->top = top;
     rect->right = right;
@@ -443,6 +465,55 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
     /* En mode 3D, le jeu n'a tracé de la vue que son fond, d'une seule couleur (commande de
      * remplissage) : le moteur 3D la prolonge sur les côtés en écran large. */
     ft_render_scene_mark_world_drawn(pixels[(ptrdiff_t)top * pitch + left]);
+    /* Écran large : suivi des pixels de l'interface à partir du décor de la première vue. */
+    if (!s_is_anchor_tracking && ft_render_scene_is_race_frame() && ft_render_wide_view_factor() > 1.0) {
+        memset(s_anchor_tags, 0, (size_t)s_width * (size_t)s_height);
+        for (row = 0; row < s_height; ++row) {
+            memcpy(s_anchor_copy + (size_t)row * (size_t)s_width, pixels + (ptrdiff_t)row * pitch, (size_t)s_width);
+        }
+        s_anchor_tag = 0;
+        s_is_anchor_tracking = 1;
+    } else {
+        close_anchor_period(pixels, pitch);
+    }
+}
+
+void ft_render_set_interface_anchor(int anchor)
+{
+    int view_count = 0;
+
+    if (s_is_anchor_tracking && s_world_source != NULL) {
+        close_anchor_period(s_world_source, s_world_pitch);
+    }
+    ft_render_scene_get_views(&view_count);
+    s_anchor_tag = anchor != FT_RENDER_ANCHOR_NONE && view_count > 0 ? anchor | ((view_count - 1) << 2) : 0;
+    ft_render_scene_set_interface_anchor(anchor);
+}
+
+/**
+ * @brief Termine une période d'accroche : les pixels de l'image du jeu (frame, pitch octets par
+ *        ligne) changés depuis la copie prennent l'accroche de la période, puis la copie est refaite.
+ */
+static void close_anchor_period(const unsigned char *frame, int pitch)
+{
+    int row;
+    int column;
+
+    if (!s_is_anchor_tracking) {
+        return;
+    }
+    for (row = 0; row < s_height; ++row) {
+        const unsigned char *source = frame + (ptrdiff_t)row * pitch;
+        unsigned char *copy = s_anchor_copy + (size_t)row * (size_t)s_width;
+        unsigned char *tags = s_anchor_tags + (size_t)row * (size_t)s_width;
+
+        for (column = 0; column < s_width; ++column) {
+            if (source[column] != copy[column]) {
+                copy[column] = source[column];
+                tags[column] = (unsigned char)s_anchor_tag;
+            }
+        }
+    }
 }
 
 /**
@@ -459,8 +530,8 @@ int ft_render_takes_interface_sprite(const unsigned char *pixels)
 
 /**
  * @brief Écran large : recopie le calque d'interface dans une image élargie
- *        (ft_render_wide_image_width), chaque pixel décalé selon la partie accrochée qui le porte
- *        (ft_render_scene_overlay_shift), comme les sprites d'interface. Rien si la mémoire manque.
+ *        (ft_render_wide_image_width), chaque pixel décalé selon l'accroche de la partie qui l'a
+ *        dessiné (s_anchor_tags), comme les sprites d'interface. Rien si la mémoire manque.
  */
 static void build_wide_overlay(void)
 {
@@ -485,7 +556,10 @@ static void build_wide_overlay(void)
             if (pixel == 0) {
                 continue;
             }
-            x = column + (int)SDL_floorf(ft_render_scene_overlay_shift(column, row, s_width, wide_width) + 0.5f);
+            int tag = s_anchor_tags[(size_t)row * (size_t)s_width + (size_t)column];
+            float shift = ft_render_scene_anchor_shift(tag != 0 ? tag >> 2 : -1, tag & 3, s_width, wide_width);
+
+            x = column + (int)SDL_floorf(shift + 0.5f);
             if (x >= 0 && x < wide_width) {
                 s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] = pixel;
             }
@@ -574,6 +648,7 @@ void ft_render_present(void)
     for (index = 0; index < count; ++index) {
         s_color_image[index] = s_palette[s_image[index]];
     }
+    close_anchor_period(s_image, s_width);
     if (s_is_scene_3d && s_engine == &g_render_engine_webgpu && build_overlay()) {
         if (s_wide_overlay != NULL && s_wide_overlay_width == ft_render_wide_image_width() &&
             s_wide_overlay_width > s_width) {
@@ -586,5 +661,6 @@ void ft_render_present(void)
     }
     s_world_rect_count = 0;
     s_world_source = NULL;
+    s_is_anchor_tracking = 0;
     ft_render_scene_clear();
 }

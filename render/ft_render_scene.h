@@ -145,8 +145,9 @@ typedef enum FtRenderAnchor {
 } FtRenderAnchor;
 
 /**
- * @brief Accroche de ce que le jeu dessine ensuite dans la dernière vue ajoutée (sprites, et
- *        pixels du calque d'interface sous ces sprites) ; FT_RENDER_ANCHOR_NONE à chaque image.
+ * @brief Accroche des sprites que le jeu copie ensuite dans la dernière vue ajoutée
+ *        (FT_RENDER_ANCHOR_NONE à chaque image ; le jeu passe par ft_render_set_interface_anchor,
+ *        qui suit aussi les pixels du calque d'interface).
  * @param anchor Un FtRenderAnchor.
  */
 void ft_render_scene_set_interface_anchor(int anchor);
@@ -161,13 +162,6 @@ void ft_render_scene_set_interface_anchor(int anchor);
  * @return La marge de l'image élargie plus le déplacement de la vue élargie à ce bord.
  */
 float ft_render_scene_anchor_shift(int view, int anchor, int image_width, int wide_width);
-
-/**
- * @brief Décalage (ft_render_scene_anchor_shift) d'un pixel du calque d'interface : celui de la
- *        partie accrochée dont les sprites le recouvrent (aiguille du compteur, jauge du turbo),
- *        sinon aucun déplacement (la marge seule).
- */
-float ft_render_scene_overlay_shift(int x, int y, int image_width, int wide_width);
 
 /**
  * Sprite d'interface copié par le jeu après le décor (textes, compteurs, jauges), tracé par le

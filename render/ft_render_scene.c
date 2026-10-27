@@ -26,17 +26,6 @@ static int s_is_race_frame;
 /** Accroche des sprites ajoutés ensuite (ft_render_scene_set_interface_anchor). */
 static int s_anchor;
 
-/** Rectangle couvert par les sprites d'une accroche d'une vue, pour le calque d'interface. */
-typedef struct AnchorRegion {
-    int view;
-    int anchor;
-    FtRenderViewport rect;
-} AnchorRegion;
-
-/** Nombre maximal de régions accrochées par image (trois accroches par vue). */
-#define MAX_ANCHOR_REGIONS (FT_RENDER_SCENE_MAX_VIEWS * 3)
-static AnchorRegion s_regions[MAX_ANCHOR_REGIONS];
-static int s_region_count;
 
 /**
  * @brief Ajoute une vue à l'image en cours (appelé par le jeu avant sa projection).
@@ -150,12 +139,6 @@ static int s_sprite_count;
 void ft_render_scene_add_sprite(const FtRenderSceneSprite *sprite)
 {
     FtRenderSceneSprite *added;
-    AnchorRegion *region = NULL;
-    int left;
-    int top;
-    int right;
-    int bottom;
-    int index;
 
     if (s_sprite_count >= FT_RENDER_SCENE_MAX_SPRITES) {
         return;
@@ -164,44 +147,6 @@ void ft_render_scene_add_sprite(const FtRenderSceneSprite *sprite)
     *added = *sprite;
     added->anchor = s_view_count > 0 ? s_anchor : FT_RENDER_ANCHOR_NONE;
     added->view = added->anchor != FT_RENDER_ANCHOR_NONE ? s_view_count - 1 : -1;
-    if (added->view < 0) {
-        return;
-    }
-    /* Rectangle des sprites de cette accroche, rogné à la découpe. */
-    left = (int)SDL_floorf(SDL_min(SDL_min(sprite->x[0], sprite->x[1]), SDL_min(sprite->x[2], sprite->x[3])));
-    right = (int)SDL_ceilf(SDL_max(SDL_max(sprite->x[0], sprite->x[1]), SDL_max(sprite->x[2], sprite->x[3])));
-    top = (int)SDL_floorf(SDL_min(SDL_min(sprite->y[0], sprite->y[1]), SDL_min(sprite->y[2], sprite->y[3])));
-    bottom = (int)SDL_ceilf(SDL_max(SDL_max(sprite->y[0], sprite->y[1]), SDL_max(sprite->y[2], sprite->y[3])));
-    left = SDL_max(left, sprite->clip.left);
-    top = SDL_max(top, sprite->clip.top);
-    right = SDL_min(right, sprite->clip.right);
-    bottom = SDL_min(bottom, sprite->clip.bottom);
-    if (right < left || bottom < top) {
-        return;
-    }
-    for (index = 0; index < s_region_count; ++index) {
-        if (s_regions[index].view == added->view && s_regions[index].anchor == added->anchor) {
-            region = &s_regions[index];
-            break;
-        }
-    }
-    if (region == NULL) {
-        if (s_region_count >= MAX_ANCHOR_REGIONS) {
-            return;
-        }
-        region = &s_regions[s_region_count++];
-        region->view = added->view;
-        region->anchor = added->anchor;
-        region->rect.left = left;
-        region->rect.top = top;
-        region->rect.right = right;
-        region->rect.bottom = bottom;
-        return;
-    }
-    region->rect.left = SDL_min(region->rect.left, left);
-    region->rect.top = SDL_min(region->rect.top, top);
-    region->rect.right = SDL_max(region->rect.right, right);
-    region->rect.bottom = SDL_max(region->rect.bottom, bottom);
 }
 
 void ft_render_scene_set_interface_anchor(int anchor)
@@ -237,27 +182,6 @@ float ft_render_scene_anchor_shift(int view, int anchor, int image_width, int wi
     return (left_shift + right_shift) * 0.5f;
 }
 
-float ft_render_scene_overlay_shift(int x, int y, int image_width, int wide_width)
-{
-    int pass;
-    int index;
-
-    /* Les bords d'abord : la région du milieu (feux, messages) peut couvrir un coin des autres. */
-    for (pass = 0; pass < 2; ++pass) {
-        for (index = 0; index < s_region_count; ++index) {
-            const AnchorRegion *region = &s_regions[index];
-
-            if ((region->anchor == FT_RENDER_ANCHOR_CENTER) != (pass == 1)) {
-                continue;
-            }
-            if (x >= region->rect.left && x <= region->rect.right && y >= region->rect.top &&
-                y <= region->rect.bottom) {
-                return ft_render_scene_anchor_shift(region->view, region->anchor, image_width, wide_width);
-            }
-        }
-    }
-    return (float)(wide_width - image_width) * 0.5f;
-}
 
 /**
  * @brief Sprites d'interface de l'image en cours (usage des moteurs).
@@ -291,6 +215,5 @@ void ft_render_scene_clear(void)
     s_sprite_count = 0;
     s_is_race_frame = 0;
     s_anchor = FT_RENDER_ANCHOR_NONE;
-    s_region_count = 0;
     ++s_frame_number;
 }
