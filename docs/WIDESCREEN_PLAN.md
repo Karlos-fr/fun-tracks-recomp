@@ -126,7 +126,8 @@ Avec MOTEUR et FORMAT, la page passe à 8 lignes. La page OPTIONS n'avait pas la
       n'a pas de rétroviseur (l'échelle négative est le mode miroir des circuits).
 - [x] Vérifié sur captures (`FT_WINDOW_SIZE`, `FT_RENDER_SCREENSHOT`) : Moosejaw Falls, Snake
       Island et Lost Ruins (mode poursuite) en 16:9, Moosejaw Falls en 21:9, vue réduite, écran
-      partagé. Les apparitions d'objets en mouvement restent à juger en jouant ; l'écran de la
+      partagé. Mouvement : 24 images consécutives (une sur quatre) de Lost Ruins en 16:9, sans
+      objet qui apparaisse d'un coup sur les côtés ; reste à confirmer en jouant. L'écran de la
       console Android n'a pas pu être vu (console éteinte), seul l'APK est compilé.
 
 ## Étape 3 : HUD accroché aux bords (faite)
