@@ -473,10 +473,10 @@ void ft_scene_shutdown_world_memory_pools(void)
 /* Fin de la pile des objets spatiaux libres. */
 #define FT_SPATIAL_FREE_LIST_END ((FtSpatialObject *)(intptr_t)-1)
 
-/* Origine : 0x00446DD0 InitializeWorldSpatialIndex. */
 /* Recomp : nombre de lignes de la grille spatiale (bornes du parcours élargi de l'écran large). */
 static int32_t s_spatial_grid_height;
 
+/* Origine : 0x00446DD0 InitializeWorldSpatialIndex. */
 /* Crée la grille (cellules de 256 unités) et la pile des objets spatiaux libres. Rend 0, ou -1 si une
  * allocation échoue. */
 int32_t ft_scene_initialize_world_spatial_index(

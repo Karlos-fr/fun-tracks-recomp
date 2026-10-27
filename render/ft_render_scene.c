@@ -105,11 +105,13 @@ void ft_render_scene_mark_world_drawn(int background)
     }
 }
 
+/** @brief Les vues ajoutées ensuite sont des vues de course. */
 void ft_render_scene_begin_race_views(void)
 {
     s_is_race_frame = 1;
 }
 
+/** @brief Non nul dans une image de course. */
 int ft_render_scene_is_race_frame(void)
 {
     return s_is_race_frame;
@@ -149,11 +151,13 @@ void ft_render_scene_add_sprite(const FtRenderSceneSprite *sprite)
     added->view = added->anchor != FT_RENDER_ANCHOR_NONE ? s_view_count - 1 : -1;
 }
 
+/** @brief Accroche des sprites ajoutés ensuite. */
 void ft_render_scene_set_interface_anchor(int anchor)
 {
     s_anchor = anchor;
 }
 
+/** @brief Décalage d'une partie accrochée dans l'image élargie, en pixels de l'image du jeu. */
 float ft_render_scene_anchor_shift(int view, int anchor, int image_width, int wide_width)
 {
     float margin = (float)(wide_width - image_width) * 0.5f;

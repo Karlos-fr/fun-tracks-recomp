@@ -84,78 +84,83 @@ Avec MOTEUR et FORMAT, la page passe à 8 lignes. La page OPTIONS n'avait pas la
 - Ils accrochent chaque élément du HUD à un bord ou à un coin, avec une marge de sécurité.
 - Les écrans faits d'une image fixe (menus, vidéos) restent en 4:3 au centre.
 
-## Étape 1 : choix du moteur dans le menu, et défilement des pages
+## Étape 1 : choix du moteur dans le menu, et défilement des pages (faite)
 
-- [ ] Nouvelle ligne MOTEUR (texte à traduire dans `ft_text.c`) dans la page OPTIONS
-      GRAPHIQUES. Valeurs selon la plateforme :
+- [x] Ligne MOTEUR (texte dans `ft_text.c`, six langues) en bas de la page OPTIONS GRAPHIQUES,
+      après les lignes d'origine. Valeurs selon la plateforme (`ft_render_engine_at`) :
   - Windows 64 bits : LOGICIEL, DIRECT3D, VULKAN ;
-  - Windows 32 bits : LOGICIEL, VULKAN ;
-  - Android : LOGICIEL, VULKAN.
-- [ ] Réglage `moteur = logiciel | direct3d | vulkan` dans le fichier ini. L'ancienne valeur
-      `3d` donne le dorsal par défaut de la plateforme, `origine` donne le moteur logiciel.
-- [ ] Passage logiciel ↔ 3D immédiat, comme F11 aujourd'hui. Passage Direct3D ↔ Vulkan :
-      recréer l'instance et le périphérique WebGPU à chaud si c'est simple, sinon au prochain
-      lancement, avec un message.
-- [ ] Si un dorsal ne démarre pas, revenir au moteur logiciel et le noter dans le journal.
-- [ ] F11 reste un raccourci logiciel ↔ 3D.
-- [ ] Mesurer la place de la page OPTIONS GRAPHIQUES à 8 lignes (MOTEUR et FORMAT compris), en
-      320×200.
-- [ ] Si elle manque : **défilement dans le style des menus**, pour toute page trop longue.
-  - On n'affiche que les lignes qui tiennent ; la page suit la ligne choisie.
-  - Deux flèches dans la police des menus, en haut et en bas, indiquent qu'il y a d'autres
-    lignes. Ce sont des glyphes existants, pas un nouveau graphisme.
-  - Lignes coupées au bord de la zone, sans déborder sur le titre ni sur le logo.
-  - Une page qui tient garde exactement son affichage d'origine : références du harnais
-    inchangées.
+  - Windows 32 bits, Android, Linux : LOGICIEL, VULKAN ;
+  - macOS : LOGICIEL, METAL.
+- [x] Réglage `moteur = logiciel | direct3d | vulkan | metal` ; `3d` donne le premier dorsal 3D
+      de la plateforme, `origine` le logiciel. Le harnais garde toujours le logiciel.
+- [x] Changement de moteur à chaud, dans tous les cas : la fenêtre et l'affichage sont refaits
+      comme par Alt+Entrée (`ft_app_change_render_engine`). Vérifié logiciel → Direct3D →
+      Vulkan → logiciel (64 bits) et logiciel → Vulkan → logiciel (32 bits).
+- [x] Un dorsal qui ne démarre pas : repli sur le logiciel, noté dans le journal et gardé comme
+      choix.
+- [x] F11 : du moteur 3D au logiciel, ou du logiciel au dernier moteur 3D choisi ; la ligne MOTEUR
+      suit.
+- [x] Place mesurée : les menus sont en 320 × 200 et 6 lignes tiennent sous le logo ; la page en
+      a 8.
+- [x] Défilement (`game/application/menu_scroll.c`) pour toute page trop haute : seules les
+      lignes qui tiennent sont tracées, la partie affichée suit l'entrée choisie et garde visibles
+      les lignes grisées voisines ; flèches au-dessus et au-dessous, faites du glyphe « ^ » de la
+      police bleue (retourné pour le bas). Les autres pages tiennent et ne changent pas (harnais).
+- [x] Nouveau scénario `menus_display_options` (défilement, FORMAT grisé en logiciel).
 
-## Étape 2 : écran large de la scène 3D
+## Étape 2 : écran large de la scène 3D (faite)
 
-- [ ] Réglage `format = large | 4:3` (`large` par défaut), et ligne FORMAT dans la page OPTIONS
-      GRAPHIQUES, grisée en logiciel.
-- [ ] La zone de la course prend toute la fenêtre. La focale verticale ne change pas. Le cadre
-      horizontal s'élargit : `center_x` et la largeur de l'image passent au rapport de la
-      fenêtre dans `build_view`.
-- [ ] Lire et documenter le choix des objets visibles (`world_scene.c`), puis l'élargir au
-      cadre réel. C'est un ajout de la recomp, comme le moteur 3D : le moteur logiciel garde
-      le choix d'origine.
-- [ ] TAILLE D'ÉCRAN : la vue réduite garde le rapport de la fenêtre.
-- [ ] Écran partagé : chaque vue s'élargit avec la fenêtre. Rétroviseur : même règle.
-- [ ] Vérifier à l'œil sur plusieurs circuits, en 16:9 et en 21:9 (fenêtre redimensionnée).
-      Aucun objet ne doit apparaître brusquement sur les côtés.
+- [x] Réglage `format = large | 4:3` (`large` par défaut), ligne FORMAT grisée en logiciel.
+- [x] Chaque vue de course a son rectangle à l'écran : la même part de la largeur de la fenêtre
+      que de l'image 4:3, la même hauteur. La projection est faite par rapport à ce rectangle,
+      avec la focale du jeu en pixels de l'écran (« Hor+ » : plus de décor sur les côtés, rien
+      d'étiré). La couleur unie du fond de la vue est prolongée sur les côtés.
+- [x] Objets visibles : le jeu ne les rejette pas horizontalement (le test de 0x00448FA0 ne peut
+      jamais être vrai) ; seule la fenêtre de cellules autour de la caméra les limite (disque
+      d'environ 10 cellules avancé dans la direction du regard, ou carré `view_cell_span`). En
+      écran large, cette fenêtre est agrandie du même facteur (`gather_wide_view_cells`). La liste
+      ne sert qu'au tracé : trace de la simulation identique à la référence.
+- [x] TAILLE D'ÉCRAN : la vue réduite garde le rapport de la fenêtre ; le bord noir que le jeu
+      laisse autour ne la cache plus.
+- [x] Écran partagé (deux vues côte à côte) : chaque vue prend sa moitié de l'écran large. Le jeu
+      n'a pas de rétroviseur (l'échelle négative est le mode miroir des circuits).
+- [x] Vérifié sur captures (`FT_WINDOW_SIZE`, `FT_RENDER_SCREENSHOT`) : Moosejaw Falls et Snake
+      Island en 16:9, Moosejaw Falls en 21:9, vue réduite, écran partagé. Les apparitions d'objets
+      en mouvement restent à juger en jouant.
 
-## Étape 3 : HUD accroché aux bords
+## Étape 3 : HUD accroché aux bords (faite)
 
-- [ ] Inventaire du HUD de course (`race_presentation.c` et ses appelants) : temps, tours,
-      position, jauges, compteur, messages, tableau des scores. Pour chaque bloc : gauche,
-      droite ou centre.
-- [ ] Marquer le bord au moment où le jeu dessine chaque bloc (ajout de la recomp, par
-      exemple `ft_render_set_interface_anchor`). Le moteur 3D décale alors les sprites du bloc
-      et la partie correspondante du calque. Pas de règle devinée d'après la position à
-      l'écran : un texte centré pourrait tomber du mauvais côté.
-- [ ] Marge de sécurité réglable plus tard (écrans de télévision).
-- [ ] Écran partagé : chaque vue accroche son HUD à ses propres bords.
+- [x] Inventaire : `ft_app_render_race_hud_status` place tout d'après les bords de la vue — temps
+      et place à gauche ; compteur, aiguille, rapport et turbo à droite ; panneaux, feux,
+      bandeau d'arrivée et messages au milieu ; progression du mode poursuite à gauche. Coins
+      arrondis aux bords (`race_presentation.c`).
+- [x] Le jeu marque l'accroche de chaque bloc (`ft_render_set_interface_anchor`). Les sprites
+      gardent l'accroche et la vue ; un pixel du calque d'interface prend l'accroche du bloc qui
+      l'a changé (comparaison de l'image à chaque changement d'accroche). L'interface est
+      recomposée dans une image élargie qui couvre l'écran : aiguille et barre du turbo restent
+      sur leurs cadrans, le menu de pause et les résultats restent entiers et centrés.
+- [x] Écran partagé et vue réduite : chaque vue accroche son HUD à ses propres bords.
 
-## Étape 4 : écrans en image 2D
+## Étape 4 : écrans en image 2D (faite)
 
-- [ ] Menus, chargements, vidéo d'introduction et écran « insérez le CD » restent en 4:3 au
-      centre, avec des bandes noires sur les côtés, comme aujourd'hui. Aucun décor ajouté.
-- [ ] La voiture 3D des menus reste dans la zone 4:3 de l'image du menu.
-- [ ] Écrans posés sur la course (résultats, tableau des scores) : la course en 3D continue de
-      remplir les côtés ; leurs cadres suivent l'étape 3.
+- [x] Menus, chargements, vidéo d'introduction et écran « insérez le CD » : 4:3 au centre, bandes
+      noires, sans décor ajouté.
+- [x] La voiture 3D des menus reste dans l'image 4:3 du menu (seules les vues de course sont
+      élargies, `ft_render_scene_begin_race_views`).
+- [x] Écrans posés sur la course (résultats, menu de pause) : centrés, la course 3D remplit les
+      côtés (vérifié sur captures).
 
-## Étape 5 : résolution et réglages selon le moteur
+## Étape 5 : résolution et réglages selon le moteur (faite)
 
-- [ ] En 3D, la course utilise un seul mode pour l'image 2D du jeu : 640×480, la mise en page
-      d'interface prévue pour les grandes résolutions. La 3D reste tracée à la taille de la
-      fenêtre.
-- [ ] Ligne RESOLUTION **grisée** en 3D. Elle garde sa valeur pour le retour au logiciel, et
-      `fun_win.btz` garde la résolution choisie.
-- [ ] + et − du pavé numérique sans effet en 3D.
-- [ ] MIP-MAPPING et POLYGONES EN PERSPECTIVE : vérifier leur effet en 3D, puis les griser
-      s'ils n'en ont pas.
-- [ ] Ligne grisée : affichée dans une teinte plus sombre, et sautée par haut / bas. La teinte
-      est à choisir parmi les polices des menus ou par la table de couleurs du menu, sans
-      nouveau graphisme.
+- [x] En 3D, la course prend la mise en page 640 × 480 pour l'image du jeu (fond et interface) ;
+      la scène reste tracée à la taille de la fenêtre. Trace de la simulation identique.
+- [x] Ligne RESOLUTION grisée en 3D ; sa valeur est gardée pour le logiciel et dans `fun_win.btz`.
+- [x] + et − du pavé numérique sans effet en 3D.
+- [x] LISSAGE et POLY. PERSP. grisés en 3D : la carte graphique lit toujours la texture pleine et
+      trace toujours en perspective.
+- [x] Lignes grisées : libellés d'origine pour les entrées désactivées (polices `red_grey` et
+      `bluegrey`), sautées par haut / bas ; une entrée choisie qui devient grisée passe à la
+      suivante.
 
 ## Vérifications à chaque étape
 
@@ -167,6 +172,7 @@ Avec MOTEUR et FORMAT, la page passe à 8 lignes. La page OPTIONS n'avait pas la
 
 ## Plus tard (hors plan)
 
+- Marge de sécurité réglable pour le HUD (écrans de télévision).
 - Échelle de rendu de la 3D (machines faibles).
-- Metal sur macOS.
+- Metal sur macOS : proposé par la ligne MOTEUR, jamais essayé (pas de build macOS).
 - Menus redessinés en écran large (nouveaux graphismes).

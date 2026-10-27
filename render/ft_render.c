@@ -122,16 +122,19 @@ static void release_image(void)
     s_height = 0;
 }
 
+/** @brief Nombre de moteurs proposés sur cette plateforme. */
 int ft_render_engine_count(void)
 {
     return (int)SDL_arraysize(s_engines);
 }
 
+/** @brief Moteur proposé de rang index (le logiciel hors de la liste). */
 int ft_render_engine_at(int index)
 {
     return index >= 0 && index < ft_render_engine_count() ? s_engines[index] : FT_RENDER_ENGINE_SOFTWARE;
 }
 
+/** @brief Rang d'un moteur parmi ceux proposés (0 s'il ne l'est pas). */
 int ft_render_engine_index(int kind)
 {
     int index;
@@ -174,6 +177,7 @@ static int read_engine_setting(void)
     return SDL_strcasecmp(value, "3d") == 0 ? ft_render_engine_at(1) : FT_RENDER_ENGINE_SOFTWARE;
 }
 
+/** @brief Moteur demandé (réglage « moteur » lu au premier appel). */
 int ft_render_get_engine(void)
 {
     if (s_engine_kind < 0) {
@@ -182,6 +186,7 @@ int ft_render_get_engine(void)
     return s_engine_kind;
 }
 
+/** @brief Change le moteur demandé et l'écrit dans le fichier de réglages (hors harnais). */
 void ft_render_set_engine(int kind)
 {
     if (!is_engine_offered(kind)) {
@@ -193,11 +198,13 @@ void ft_render_set_engine(int kind)
     }
 }
 
+/** @brief Moteur en service. */
 int ft_render_active_engine(void)
 {
     return s_active_engine_kind;
 }
 
+/** @brief Format demandé pour l'image 3D (réglage « format » lu au premier appel). */
 int ft_render_get_wide_format(void)
 {
     if (s_wide_format < 0) {
@@ -206,6 +213,7 @@ int ft_render_get_wide_format(void)
     return s_wide_format;
 }
 
+/** @brief Largeur de l'image élargie de l'interface de course. */
 int ft_render_wide_image_width(void)
 {
     double factor = ft_render_scene_is_race_frame() ? ft_render_wide_view_factor() : 1.0;
@@ -213,6 +221,7 @@ int ft_render_wide_image_width(void)
     return factor > 1.0 ? (int)((double)s_width * factor + 0.5) : s_width;
 }
 
+/** @brief Élargissement des vues de course : largeur de la fenêtre sur sa largeur en 4:3. */
 double ft_render_wide_view_factor(void)
 {
     SDL_Window *window = ft_window_sdl_window();
@@ -227,6 +236,7 @@ double ft_render_wide_view_factor(void)
     return (double)width * FT_RENDER_DISPLAY_HEIGHT / ((double)height * FT_RENDER_DISPLAY_WIDTH);
 }
 
+/** @brief Change le format de l'image 3D et l'écrit dans le fichier de réglages (hors harnais). */
 void ft_render_set_wide_format(int is_wide)
 {
     s_wide_format = is_wide != 0;
@@ -478,6 +488,7 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
     }
 }
 
+/** @brief Accroche de l'interface dessinée ensuite ; termine la période d'accroche en cours. */
 void ft_render_set_interface_anchor(int anchor)
 {
     int view_count = 0;

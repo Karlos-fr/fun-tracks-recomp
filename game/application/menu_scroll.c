@@ -45,6 +45,7 @@ static int32_t rows_top(const FtMenuObjectRecord *page)
     return page->items[0].captions->image_y + screen_height() / 2 - 4;
 }
 
+/** @brief Nombre d'entrées de la page qui tiennent à l'écran. */
 int32_t ft_menu_scroll_visible_count(const FtMenuObjectRecord *page)
 {
     int32_t count;
@@ -59,6 +60,7 @@ int32_t ft_menu_scroll_visible_count(const FtMenuObjectRecord *page)
     return count < 1 ? 1 : count;
 }
 
+/** @brief Fait suivre l'entrée choisie par la partie affichée ; non nul si elle change. */
 int ft_menu_scroll_update(const FtMenuObjectRecord *page)
 {
     int32_t visible = ft_menu_scroll_visible_count(page);
@@ -104,6 +106,7 @@ int ft_menu_scroll_update(const FtMenuObjectRecord *page)
     return 1;
 }
 
+/** @brief Non nul si l'entrée index est dans la partie affichée. */
 int ft_menu_scroll_is_visible(const FtMenuObjectRecord *page, int32_t index)
 {
     int32_t first = page == s_page ? s_first : 0;
@@ -111,6 +114,7 @@ int ft_menu_scroll_is_visible(const FtMenuObjectRecord *page, int32_t index)
     return index >= first && index < first + ft_menu_scroll_visible_count(page);
 }
 
+/** @brief Décalage vertical des entrées de la page, en pixels. */
 int32_t ft_menu_scroll_offset(const FtMenuObjectRecord *page)
 {
     return page == s_page ? -s_first * FT_MENU_SCROLL_ROW_HEIGHT : 0;
@@ -171,6 +175,7 @@ static void draw_arrow(uint8_t *framebuffer, int32_t width, int32_t height, cons
     }
 }
 
+/** @brief Dessine les flèches des lignes cachées dans l'image du menu. */
 void ft_menu_scroll_draw_arrows(const FtMenuObjectRecord *page, uint8_t *framebuffer, int32_t width,
                                 int32_t height, const uint8_t *lookup)
 {

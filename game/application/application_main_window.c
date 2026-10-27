@@ -154,6 +154,7 @@ static void recreate_display(int toggle_fullscreen)
 /** Dernier moteur 3D demandé, repris par F11 depuis le moteur logiciel (FtRenderEngineKind). */
 static int s_last_3d_engine = -1;
 
+/** @brief Change de moteur d'affichage et refait la fenêtre (voir application_main_window.h). */
 void ft_app_change_render_engine(int kind)
 {
     if (kind == ft_render_get_engine() && kind == ft_render_active_engine()) {
