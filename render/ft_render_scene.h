@@ -139,6 +139,16 @@ int ft_render_scene_anchor_view(void);
 int ft_render_scene_is_race_frame(void);
 
 /**
+ * @brief Indique que l'interface de l'image en cours est un menu, posé sur la course de démo : son
+ *        noir est du vrai noir (dans l'interface d'une course, il est rendu transparent en écran
+ *        large).
+ */
+void ft_render_scene_set_menu_frame(void);
+
+/** @brief Non nul après ft_render_scene_set_menu_frame, jusqu'à la fin de l'image. */
+int ft_render_scene_is_menu_frame(void);
+
+/**
  * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace
  * l'aperçu des menus avec une origine déplacée dans l'image.
  * @param x Décalage horizontal en pixels (0 pour revenir à l'origine de l'image).

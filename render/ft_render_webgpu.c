@@ -633,7 +633,7 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
     draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
-    ft_render_webgpu_scene_prepare(s_image_width, s_image_height, &area, palette);
+    ft_render_webgpu_scene_prepare(s_image_width, s_image_height, &area, &area, palette);
     ft_render_webgpu_scene_draw(encoder, view, 1);
     draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
     ft_render_webgpu_sprites_draw(encoder, view, s_image_width, s_image_height, &area, palette, s_image_width);
@@ -787,6 +787,26 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
 }
 
 /**
+ * @brief Zone d'affichage réduite autour de son centre selon la taille de l'image du jeu à l'écran
+ *        (ft_render_set_image_scale : menus à la taille qu'ils auraient dans la résolution du jeu).
+ */
+static FtRenderDisplayArea scaled_area(const FtRenderDisplayArea *area)
+{
+    FtRenderDisplayArea scaled = *area;
+    double scale_x;
+    double scale_y;
+
+    ft_render_get_image_scale(&scale_x, &scale_y);
+    scaled.width = (float)(area->width * scale_x);
+    scaled.height = (float)(area->height * scale_y);
+    scaled.x = area->x + (area->width - scaled.width) / 2.0f;
+    scaled.y = area->y + (area->height - scaled.height) / 2.0f;
+    scaled.wide_width = (float)(area->wide_width * scale_x);
+    scaled.wide_x = area->wide_x + (area->wide_width - scaled.wide_width) / 2.0f;
+    return scaled;
+}
+
+/**
  * @brief Affiche l'image du jeu dans la zone 4:3 ; avec un calque d'interface (scène 3D
  * demandée), la scène 3D par-dessus dans les vues de course, puis le calque et les sprites de
  * l'interface, puis les autres vues 3D (voitures de l'aperçu des menus), posées sur l'interface.
@@ -794,6 +814,7 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
 static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width)
 {
     FtRenderDisplayArea interface_area;
+    FtRenderDisplayArea image_area;
     FtRenderDisplayArea area;
     WGPUSurfaceTexture surface_texture = WGPU_SURFACE_TEXTURE_INIT;
     WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
@@ -870,19 +891,22 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
-    draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
+    /* Image du jeu : toute la zone 4:3, ou la place que les menus auraient dans la résolution du jeu
+     * (ft_render_set_image_scale) ; les vues de course gardent toute la zone. */
+    image_area = scaled_area(&area);
+    draw_layer(encoder, view, s_pipeline, s_bind_group, &image_area);
     if (is_scene_drawn) {
-        ft_render_webgpu_scene_prepare(s_surface_width, s_surface_height, &area, palette);
+        ft_render_webgpu_scene_prepare(s_surface_width, s_surface_height, &area, &image_area, palette);
         ft_render_webgpu_scene_draw(encoder, view, 1);
         /* Interface : l'image élargie (écran large) couvre toute la place des vues élargies. */
-        interface_area = area;
-        if (overlay_width > s_image_width && area.wide_width > area.width) {
-            interface_area.x = area.wide_x;
-            interface_area.width = area.wide_width;
+        interface_area = image_area;
+        if (overlay_width > s_image_width && image_area.wide_width > image_area.width) {
+            interface_area.x = image_area.wide_x;
+            interface_area.width = image_area.wide_width;
         }
         draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &interface_area);
-        ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &area, palette,
-                                      interface_area.width > area.width ? overlay_width : s_image_width);
+        ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &image_area, palette,
+                                      interface_area.width > image_area.width ? overlay_width : s_image_width);
         ft_render_webgpu_scene_draw(encoder, view, 0);
     }
     commands = wgpuCommandEncoderFinish(encoder, NULL);

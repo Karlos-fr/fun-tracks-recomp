@@ -36,7 +36,7 @@ foreach ($name in $scenarios) {
     $output = Join-Path $root "build/sanitizers/asan/$name"
     $log = python (Join-Path $harness 'run_scenario.py') (Join-Path $harness "scenarios/$name.txt") `
         --game $GameDir --output $output `
-        --recomp (Join-Path $root 'build/windows-x86-asan/RelWithDebInfo/fun_tracks_legacy.exe') 2>&1
+        --recomp (Join-Path $root 'build/windows-x86-asan/RelWithDebInfo/fun_tracks_recomp.exe') 2>&1
     $exitCode = $LASTEXITCODE
     $alerts = ($log | Select-String 'ERROR: AddressSanitizer').Count
     if ($exitCode -ne 0) { $log | Select-Object -Last 3 | ForEach-Object { "    $_" } }
@@ -55,7 +55,7 @@ foreach ($name in $scenarios) {
     Remove-Item $env:FT_UBSAN_LOG -ErrorAction SilentlyContinue
     python (Join-Path $harness 'run_scenario.py') (Join-Path $harness "scenarios/$name.txt") `
         --game $GameDir --output $output `
-        --recomp (Join-Path $root 'build/windows-x86-ubsan/fun_tracks_legacy.exe') | Out-Null
+        --recomp (Join-Path $root 'build/windows-x86-ubsan/fun_tracks_recomp.exe') | Out-Null
     $reports = 0
     if (Test-Path $env:FT_UBSAN_LOG) { $reports = (Get-Content $env:FT_UBSAN_LOG).Count }
     Write-Output "  ${name} : $reports défaut(s) (détail : $env:FT_UBSAN_LOG, llvm-symbolizer)"

@@ -82,12 +82,6 @@ void ft_window_set_cursor_visible(int is_visible);
  */
 int ft_window_poll_event(FtWindowEvent *event);
 
-/**
- * @brief Attend le prochain événement de fenêtre (jeu en pause, fenêtre inactive).
- * @param event Reçoit l'événement.
- */
-void ft_window_wait_event(FtWindowEvent *event);
-
 /** @brief Demande la fermeture : un FT_WINDOW_EVENT_CLOSE suivra (PostMessage WM_CLOSE en 1997). */
 void ft_window_request_close(void);
 

@@ -81,11 +81,21 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     if (s_renderer == NULL || s_texture == NULL) {
         return;
     }
+    double scale_x;
+    double scale_y;
+    SDL_FRect destination;
+
     SDL_UpdateTexture(s_texture, NULL, pixels, s_width * (int)sizeof(uint32_t));
     SDL_SetRenderDrawColor(s_renderer, 0, 0, 0, 255);
     SDL_RenderClear(s_renderer);
-    /* L'image remplit la zone 4:3 : le mode 320 × 200 est étiré comme sur un écran de 1997. */
-    SDL_RenderTexture(s_renderer, s_texture, NULL, NULL);
+    /* L'image remplit la zone 4:3 : le mode 320 × 200 est étiré comme sur un écran de 1997 ; les
+     * menus prennent la place qu'ils auraient dans la résolution du jeu (ft_render_set_image_scale). */
+    ft_render_get_image_scale(&scale_x, &scale_y);
+    destination.w = (float)(FT_RENDER_DISPLAY_WIDTH * scale_x);
+    destination.h = (float)(FT_RENDER_DISPLAY_HEIGHT * scale_y);
+    destination.x = ((float)FT_RENDER_DISPLAY_WIDTH - destination.w) / 2.0f;
+    destination.y = ((float)FT_RENDER_DISPLAY_HEIGHT - destination.h) / 2.0f;
+    SDL_RenderTexture(s_renderer, s_texture, NULL, &destination);
     SDL_RenderPresent(s_renderer);
 }
 

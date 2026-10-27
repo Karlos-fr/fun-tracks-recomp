@@ -87,6 +87,8 @@ extern FtMenuTextElement g_menu_display_options_smoke_captions[6];
 extern FtMenuTextElement g_menu_display_options_engine_captions[FT_MENU_ENGINE_CAPTION_COUNT];
 /** Recomp : ligne FORMAT des options graphiques (libellés actifs, puis grisés). */
 extern FtMenuTextElement g_menu_display_options_format_captions[12];
+/** Recomp : ligne DEMO EN FOND des options graphiques (libellés actifs, puis grisés). */
+extern FtMenuTextElement g_menu_display_options_demo_captions[12];
 /** Libellés « sound options cd music captions ». */
 extern FtMenuTextElement g_menu_sound_options_cd_music_captions[6];
 /** Libellés « sound options sfx volume captions ». */

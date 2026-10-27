@@ -27,8 +27,14 @@
 static const FtMenuObjectRecord *s_page;
 /** Première entrée affichée de s_page. */
 static int32_t s_first;
+/** Bleus de la bulle des valeurs (fond, reflet, ombres), sur lesquels les glyphes de
+ *  bluelite.lft sont dessinés. */
+static const uint8_t k_bubble_blues[] = { 180, 187, 188, 190 };
+
 /** Pixels du glyphe de la flèche (0 : pas encore lu ; -1 : police absente). */
 static uint8_t s_arrow_pixels[ARROW_MAX_PIXELS];
+/** Non nul pour les pixels du fond du glyphe, laissés transparents. */
+static uint8_t s_arrow_is_background[ARROW_MAX_PIXELS];
 static int32_t s_arrow_width;
 static int32_t s_arrow_height;
 static int s_arrow_state;
@@ -120,6 +126,51 @@ int32_t ft_menu_scroll_offset(const FtMenuObjectRecord *page)
     return page == s_page ? -s_first * FT_MENU_SCROLL_ROW_HEIGHT : 0;
 }
 
+/** @brief Non nul si le texel est un bleu de la bulle des valeurs. */
+static int is_bubble_blue(uint8_t texel)
+{
+    size_t index;
+
+    for (index = 0; index < sizeof(k_bubble_blues); ++index) {
+        if (texel == k_bubble_blues[index]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @brief Marque le fond du glyphe : les bleus de la bulle reliés à ses bords (remplissage depuis
+ *        les bords) ; les bleus enfermés dans la flèche restent dessinés.
+ */
+static void mark_arrow_background(void)
+{
+    int changed = 1;
+    int32_t row;
+    int32_t column;
+
+    memset(s_arrow_is_background, 0, sizeof(s_arrow_is_background));
+    while (changed) {
+        changed = 0;
+        for (row = 0; row < s_arrow_height; ++row) {
+            for (column = 0; column < s_arrow_width; ++column) {
+                int32_t index = row * s_arrow_width + column;
+                int is_edge = row == 0 || column == 0 || row == s_arrow_height - 1 || column == s_arrow_width - 1;
+
+                if (s_arrow_is_background[index] || !is_bubble_blue(s_arrow_pixels[index])) {
+                    continue;
+                }
+                if (is_edge || (row > 0 && s_arrow_is_background[index - s_arrow_width]) ||
+                    (row < s_arrow_height - 1 && s_arrow_is_background[index + s_arrow_width]) ||
+                    s_arrow_is_background[index - 1] || s_arrow_is_background[index + 1]) {
+                    s_arrow_is_background[index] = 1;
+                    changed = 1;
+                }
+            }
+        }
+    }
+}
+
 /** @brief Lit le glyphe de la flèche dans la police des valeurs, une fois. */
 static int load_arrow(void)
 {
@@ -141,6 +192,7 @@ static int load_arrow(void)
         s_arrow_width = (int32_t)font.glyph_widths[glyph];
         s_arrow_height = (int32_t)font.glyph_height;
         memcpy(s_arrow_pixels, font.pixels + font.glyph_offsets[glyph], (size_t)(s_arrow_width * s_arrow_height));
+        mark_arrow_background();
         s_arrow_state = 1;
     }
     ft_fs_free_file_contents(data);
@@ -156,6 +208,7 @@ static void draw_arrow(uint8_t *framebuffer, int32_t width, int32_t height, cons
 {
     int32_t row;
     int32_t column;
+    uint8_t texel;
 
     for (row = 0; row < s_arrow_height; ++row) {
         int32_t source_row = is_down ? s_arrow_height - 1 - row : row;
@@ -169,8 +222,13 @@ static void draw_arrow(uint8_t *framebuffer, int32_t width, int32_t height, cons
             if (x + column < 0 || x + column >= width) {
                 continue;
             }
+            /* Le fond du glyphe (texel 0, bleus de la bulle) est transparent. */
+            texel = s_arrow_pixels[source_row * s_arrow_width + column];
+            if (texel == 0 || s_arrow_is_background[source_row * s_arrow_width + column]) {
+                continue;
+            }
             pixel = &framebuffer[(y + row) * width + x + column];
-            *pixel = lookup[s_arrow_pixels[source_row * s_arrow_width + column] * 256 + *pixel];
+            *pixel = lookup[texel * 256 + *pixel];
         }
     }
 }

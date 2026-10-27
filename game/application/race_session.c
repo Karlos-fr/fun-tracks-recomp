@@ -288,6 +288,10 @@ void ft_app_reload_session_resources(void)
     }
     ft_gfx_present_frame();
     ft_platform_release_named_memory_arena(FT_MAIN_MEMORY_ARENA);
+    /* Recomp : plus de voitures en mémoire ; rien ne doit lire celles de la course, libérées avec
+     * son arène (le relevé du harnais les lisait au retour dans les menus). */
+    g_car_state_base = 0;
+    g_sim_active_car_count = 0;
 }
 
 /* Origine : 0x00420980 ReleaseRendererSessionResourcesByOffset420980. */

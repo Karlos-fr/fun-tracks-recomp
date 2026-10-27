@@ -130,8 +130,8 @@ static int set_item_enabled(FtMenuItem *item, int is_enabled)
 
 /*
  * Recomp (docs/WIDESCREEN_PLAN.md) : lignes ajoutées aux options graphiques. Un nouveau choix de
- * moteur refait l'affichage ; F11 change le moteur hors du menu, et la ligne le suit. FORMAT ne
- * sert qu'en 3D ; RESOLUTION, LISSAGE et POLY. PERSP. ne servent qu'en logiciel (la carte
+ * moteur refait l'affichage ; F11 change le moteur hors du menu, et la ligne le suit. FORMAT et
+ * DEMO EN FOND ne servent qu'en 3D ; RESOLUTION, LISSAGE et POLY. PERSP. ne servent qu'en logiciel (la carte
  * graphique trace la scène à la taille de la fenêtre, avec la texture pleine, en perspective) :
  * les lignes sans effet sont grisées. Rend non nul si une ligne a changé.
  */
@@ -154,12 +154,33 @@ static int update_display_options(void)
     if ((g_menu_format_choice == 0) != (ft_render_get_wide_format() != 0)) {
         ft_render_set_wide_format(g_menu_format_choice == 0);
     }
+    if ((g_menu_demo_choice != 0) != (ft_menu_demo_is_enabled() != 0)) {
+        ft_menu_demo_set_enabled(g_menu_demo_choice != 0);
+    }
     is_3d = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE;
     changed |= set_item_enabled(&page->items[0], !is_3d);
     changed |= set_item_enabled(&page->items[2], !is_3d);
     changed |= set_item_enabled(&page->items[3], !is_3d);
     changed |= set_item_enabled(&page->items[7], is_3d);
+    changed |= set_item_enabled(&page->items[8], is_3d);
     return changed;
+}
+
+/*
+ * Recomp : les menus, toujours dessinés en 320 × 200, prennent à l'écran la place qu'ils auraient
+ * dans la résolution du jeu, comme le menu pause en course : 640 × 480 en 3D, la résolution choisie
+ * avec le moteur logiciel. La vidéo d'introduction garde tout l'écran.
+ */
+static void apply_menu_image_scale(void)
+{
+    static const int32_t k_widths[3] = { 320, 640, 800 };
+    static const int32_t k_heights[3] = { 200, 480, 600 };
+    int32_t resolution = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE ? 1 : g_settings_menu.resolution;
+
+    if (resolution < 0 || resolution > 2) {
+        resolution = 0;
+    }
+    ft_render_set_image_scale(320.0 / (double)k_widths[resolution], 200.0 / (double)k_heights[resolution]);
 }
 
 /* Page affichée parmi les pages des rangs donnés (liste terminée par -1). */
@@ -537,6 +558,7 @@ void ft_app_update_and_render_main_menu(void)
 
     /* Fond : noir sur la page des langues, sinon l'animation de fond (une image tous les 2,12 pas). */
     if (!(g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1278.0)) {
+        apply_menu_image_scale();
         if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_LANGUAGE]) {
             memset(g_gfx_software_framebuffer, 0, 64000);
         } else if (ft_menu_demo_is_wanted()) {
@@ -667,22 +689,20 @@ void ft_app_update_and_render_main_menu(void)
     if (g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1306.8) {
         return;
     }
-    /* Recomp (docs/MENU_DEMO_PLAN.md) : sur la course de démo élargie, les coins vont aux bords de
-     * l'écran, comme en course ; sans elle, l'accroche est sans effet. */
+    /* Recomp (docs/MENU_DEMO_PLAN.md) : les menus réduits posés sur la course de démo n'ont pas les
+     * coins arrondis de l'écran : la course remplit l'écran autour d'eux. */
+    if (ft_menu_demo_is_running()) {
+        return;
+    }
     display = &g_display_dimensions[g_gfx_display_mode_index];
-    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_LEFT);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[0], 0, 0);
-    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_RIGHT);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[1],
                                                     display->width - g_race_render_target_descriptor->width, 0);
-    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_LEFT);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[2], 0,
                                                     display->height - g_race_render_target_descriptor->height);
-    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_RIGHT);
     ft_app_draw_software_resource_at_pixel_position(g_app_shutdown_renderer_handles[3],
                                                     display->width - g_race_render_target_descriptor->width,
                                                     display->height - g_race_render_target_descriptor->height);
-    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
 }
 
 /* Origine : 0x0040B670 DrawSoftwareResourceAtPixelPosition. */

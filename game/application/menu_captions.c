@@ -340,6 +340,24 @@ static const FtMenuCaption s_display_options_engine_captions[FT_MENU_ENGINE_CAPT
 #endif
 };
 
+/* Recomp (docs/MENU_DEMO_PLAN.md) : ligne DEMO EN FOND des options graphiques (course de démo en
+ * fond des menus), grisée avec le moteur logiciel. */
+FtMenuTextElement g_menu_display_options_demo_captions[12];
+static const FtMenuCaption s_display_options_demo_captions[12] = {
+    { FT_TEXT_MENU_DEMO, 124, 16, 16, 128, 124, 1, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_DEMO, 124, 16, 16, 128, 124, 0, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_OFF, 124, 16, 16, 128, 124, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_OFF, 124, 16, 16, 128, 124, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON, 124, 16, 16, 128, 124, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON, 124, 16, 16, 128, 124, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_DEMO, 124, 16, 16, 128, 124, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_DEMO, 124, 16, 16, 128, 124, 4, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_OFF, 124, 16, 16, 128, 124, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_OFF, 124, 16, 16, 128, 124, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON, 124, 16, 16, 128, 124, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON, 124, 16, 16, 128, 124, 5, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+};
+
 /* Recomp (docs/WIDESCREEN_PLAN.md, étape 2) : ligne FORMAT des options graphiques (image 3D large
  * ou 4:3), grisée avec le moteur logiciel. */
 FtMenuTextElement g_menu_display_options_format_captions[12];
@@ -852,6 +870,7 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_display_options_smoke_captions, s_display_options_smoke_captions, 6 },
     { g_menu_display_options_engine_captions, s_display_options_engine_captions, FT_MENU_ENGINE_CAPTION_COUNT },
     { g_menu_display_options_format_captions, s_display_options_format_captions, 12 },
+    { g_menu_display_options_demo_captions, s_display_options_demo_captions, 12 },
     { g_menu_sound_options_cd_music_captions, s_sound_options_cd_music_captions, 6 },
     { g_menu_sound_options_sfx_volume_captions, s_sound_options_sfx_volume_captions, 24 },
     { g_menu_sound_options_cd_track_captions, s_sound_options_cd_track_captions, 56 },

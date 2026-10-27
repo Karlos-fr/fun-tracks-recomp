@@ -56,22 +56,17 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    /* Recomp : le jeu de 1997 attendait, figé, que sa fenêtre redevienne active ; la recomp
+     * continue de tourner fenêtre inactive (deuxième écran), comme les jeux d'aujourd'hui. */
     for (;;) {
-        if (g_application_window_active != 0) {
-            if (ft_window_poll_event(&event)) {
-                if (!ft_app_handle_window_event(&event)) {
-                    break;
-                }
-                continue;
-            }
-            if (!ft_app_idle_frame_dispatch()) {
-                ft_app_request_main_window_close();
+        if (ft_window_poll_event(&event)) {
+            if (!ft_app_handle_window_event(&event)) {
+                break;
             }
             continue;
         }
-        ft_window_wait_event(&event);
-        if (!ft_app_handle_window_event(&event)) {
-            break;
+        if (!ft_app_idle_frame_dispatch()) {
+            ft_app_request_main_window_close();
         }
     }
     ft_window_shutdown();
@@ -221,11 +216,12 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
 }
 
 /* Origine : 0x004123A0 ReadApplicationClockMilliseconds. */
-/** Horloge du jeu en millisecondes, qui n'avance que fenêtre active. */
+/** Horloge du jeu en millisecondes ; en 1997, elle n'avançait que fenêtre active. */
 int32_t ft_app_read_application_clock_milliseconds(void)
 {
-    /* Recomp (étape 5) : le cumul du temps actif est fait par ft_time (harnais compris). */
-    return ft_time_read_milliseconds(g_application_window_active != 0);
+    /* Recomp (étape 5) : le cumul du temps est fait par ft_time (harnais compris). Le jeu tourne
+     * aussi fenêtre inactive : son horloge avance toujours. */
+    return ft_time_read_milliseconds(1);
 }
 
 /* Origine : 0x00412440 InitializeApplicationSubsystems. */

@@ -501,6 +501,24 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
     }
 }
 
+/** Taille de l'image du jeu à l'écran pour l'image en cours (ft_render_set_image_scale). */
+static double s_image_scale_x = 1.0;
+static double s_image_scale_y = 1.0;
+
+/** @brief Taille de l'image du jeu à l'écran pour l'image en cours (voir ft_render.h). */
+void ft_render_set_image_scale(double scale_x, double scale_y)
+{
+    s_image_scale_x = scale_x > 0.0 && scale_x < 1.0 ? scale_x : 1.0;
+    s_image_scale_y = scale_y > 0.0 && scale_y < 1.0 ? scale_y : 1.0;
+}
+
+/** @brief Taille de l'image du jeu à l'écran pour l'image en cours (voir ft_render.h). */
+void ft_render_get_image_scale(double *scale_x, double *scale_y)
+{
+    *scale_x = s_image_scale_x;
+    *scale_y = s_image_scale_y;
+}
+
 /** @brief Accroche de l'interface dessinée ensuite ; termine la période d'accroche en cours. */
 void ft_render_set_interface_anchor(int anchor)
 {
@@ -591,28 +609,13 @@ static void build_wide_overlay(void)
     }
 }
 
-/** @brief Non nul si le pixel (column, row) est dans une vue de course dont le décor est gardé. */
-static int is_in_world_rect(int column, int row)
-{
-    int rect_index;
-
-    for (rect_index = 0; rect_index < s_world_rect_count; ++rect_index) {
-        const FtRenderViewport *rect = &s_world_rects[rect_index];
-
-        if (s_world_rect_is_race[rect_index] && column >= rect->left && column <= rect->right && row >= rect->top &&
-            row <= rect->bottom) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 /**
  * @brief Calque d'interface : chaque pixel de l'image, sauf, dans les vues de course dont le décor
  * est gardé, ceux restés égaux au décor (rendus transparents pour laisser voir la scène 3D) ; les
  * autres vues (aperçu des voitures des menus) sont tracées par-dessus le calque. En écran
- * large, la vue de course déborde de l'image 4:3 et de son bord : le bord noir (couleur 0) que le
- * jeu laisse hors des vues (taille d'écran réduite) devient transparent aussi.
+ * large, la vue de course déborde de l'image 4:3 et de son bord : le noir (couleur 0) de
+ * l'interface de course devient transparent aussi (bord laissé hors des vues en taille d'écran
+ * réduite, restes du HUD) ; pas celui d'un menu posé sur la course de démo, qui est du vrai noir.
  * @return 1 si le calque est prêt (au moins une vue), 0 sinon.
  */
 static int build_overlay(void)
@@ -623,22 +626,13 @@ static int build_overlay(void)
     size_t index;
     size_t count = (size_t)s_width * (size_t)s_height;
     int is_wide = ft_render_scene_is_race_frame() && ft_render_wide_view_factor() > 1.0;
+    int is_black_transparent = is_wide && !ft_render_scene_is_menu_frame();
 
     if (s_world_rect_count == 0) {
         return 0;
     }
     for (index = 0; index < count; ++index) {
-        s_overlay[index] = s_color_image[index];
-    }
-    if (is_wide) {
-        for (row = 0; row < s_height; ++row) {
-            for (column = 0; column < s_width; ++column) {
-                index = (size_t)row * (size_t)s_width + (size_t)column;
-                if (s_image[index] == 0 && !is_in_world_rect(column, row)) {
-                    s_overlay[index] = 0;
-                }
-            }
-        }
+        s_overlay[index] = is_black_transparent && s_image[index] == 0 ? 0u : s_color_image[index];
     }
     for (rect_index = 0; rect_index < s_world_rect_count; ++rect_index) {
         const FtRenderViewport *rect = &s_world_rects[rect_index];
@@ -716,5 +710,7 @@ void ft_render_present(void)
     s_world_rect_count = 0;
     s_world_source = NULL;
     s_is_anchor_tracking = 0;
+    s_image_scale_x = 1.0;
+    s_image_scale_y = 1.0;
     ft_render_scene_clear();
 }

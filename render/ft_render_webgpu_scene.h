@@ -55,11 +55,13 @@ void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette,
  * convertis, pages de texture et palettes envoyées à la carte graphique.
  * @param surface_width Largeur de la surface en pixels.
  * @param surface_height Hauteur de la surface en pixels.
- * @param area Zone d'affichage de l'image du jeu.
+ * @param area Zone d'affichage de l'image du jeu, pour les vues de course.
+ * @param image_area Place de l'image du jeu à l'écran (réduite pour les menus,
+ *        ft_render_set_image_scale), pour les autres vues.
  * @param palette Palette courante, 256 mots 0xAARRGGBB.
  */
 void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const FtRenderDisplayArea *area,
-                                    const uint32_t *palette);
+                                    const FtRenderDisplayArea *image_area, const uint32_t *palette);
 
 /**
  * @brief Trace par-dessus la surface les vues préparées d'un calque : les vues de course, sous

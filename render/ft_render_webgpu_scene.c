@@ -91,6 +91,7 @@ typedef struct MeshEntry {
     uint32_t opaque_count;   /* Sommets des faces opaques (en tête). */
     uint32_t blended_count;  /* Sommets des faces translucides et des ombres (à la suite). */
     uint32_t content_hash;   /* Empreinte du maillage à sa conversion. */
+    int page_count;          /* Pages de son jeu de textures lues par ses faces. */
 } MeshEntry;
 
 /** Vue pour le shader : lignes de la rotation, projection, profondeur, fond. */
@@ -147,6 +148,9 @@ static float s_materials[FT_RENDER_SCENE_MAX_VIEWS][MATERIAL_ROWS][4];
  *  changement. */
 static uint32_t s_material_palette[FT_RENDER_SCENE_MAX_VIEWS][256];
 static const uint8_t *s_material_tables[FT_RENDER_SCENE_MAX_VIEWS][3];
+/** Empreintes du contenu de ces tables : une nouvelle course peut en placer d'autres aux mêmes
+ *  adresses. */
+static uint32_t s_material_hashes[FT_RENDER_SCENE_MAX_VIEWS][3];
 static int s_has_materials[FT_RENDER_SCENE_MAX_VIEWS];
 /** Palettes des vues de l'image, pour s_palette_buffer. */
 static uint32_t s_view_palettes[FT_RENDER_SCENE_MAX_VIEWS][256];
@@ -749,6 +753,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     uint32_t opaque_count = 0;
     uint32_t blended_count = 0;
     int set_index = -1;
+    int mesh_page_count = 0;
     uintptr_t base = 0;
     int32_t face_index;
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
@@ -803,6 +808,9 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                                         ~(uintptr_t)(PAGE_BYTES - 1u)) - base) / PAGE_BYTES;
 
             if (page < MAX_PAGES) {
+                if ((int)page + 1 > mesh_page_count) {
+                    mesh_page_count = (int)page + 1;
+                }
                 if ((int)page + 1 > s_texture_sets[set_index].needed_page_count) {
                     s_texture_sets[set_index].needed_page_count = (int)page + 1;
                 }
@@ -816,6 +824,9 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                                         ~(uintptr_t)(PAGE_BYTES - 1u)) - base) / PAGE_BYTES;
 
             if (page < MAX_PAGES) {
+                if ((int)page + 1 > mesh_page_count) {
+                    mesh_page_count = (int)page + 1;
+                }
                 if ((int)page + 1 > s_texture_sets[set_index].needed_page_count) {
                     s_texture_sets[set_index].needed_page_count = (int)page + 1;
                 }
@@ -869,6 +880,9 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                                         ~(uintptr_t)(PAGE_BYTES - 1u)) - base) / PAGE_BYTES;
 
             if (page < MAX_PAGES) {
+                if ((int)page + 1 > mesh_page_count) {
+                    mesh_page_count = (int)page + 1;
+                }
                 if ((int)page + 1 > s_texture_sets[set_index].needed_page_count) {
                     s_texture_sets[set_index].needed_page_count = (int)page + 1;
                 }
@@ -890,6 +904,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     entry->content_hash = content_hash;
     entry->mesh = mesh;
     entry->texture_set = set_index;
+    entry->page_count = mesh_page_count;
     entry->opaque_count = opaque_count;
     entry->blended_count = blended_count;
     entry->vertices = NULL;
@@ -917,11 +932,14 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
 static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view)
 {
     uint32_t content_hash = hash_mesh(object->mesh);
+    /* Le même maillage peut revenir avec d'autres pages de texture (voiture de l'aperçu rechargée
+     * avec les menus) : le maillage converti garde son jeu de pages, à vérifier aussi. */
+    int texture_set = object->texture_set != NULL ? find_texture_set(object->texture_set) : -1;
     int index;
 
     for (index = 0; index < s_mesh_count; ++index) {
         if (s_meshes[index].mesh == object->mesh) {
-            if (s_meshes[index].content_hash == content_hash) {
+            if (s_meshes[index].content_hash == content_hash && s_meshes[index].texture_set == texture_set) {
                 return index;
             }
             return convert_mesh(object->mesh, object->texture_set, index, content_hash, view);
@@ -935,9 +953,11 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
 
 /**
  * @brief Charge les pages d'un jeu de textures ; recrée la texture si des pages s'ajoutent.
- * Les pages sont renvoyées à chaque image : les textures animées du jeu (eau) suivent.
+ * Les pages sont renvoyées à chaque image : les textures animées du jeu (eau) suivent. Seules les
+ * pages lues par les objets de l'image le sont (frame_page_count) : un ancien monde rangé à la
+ * même adresse pouvait en avoir davantage, au-delà de la mémoire du monde actuel.
  */
-static void upload_texture_set(TextureSet *set)
+static void upload_texture_set(TextureSet *set, int frame_page_count)
 {
     WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
     WGPUTextureViewDescriptor view_descriptor = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
@@ -977,9 +997,12 @@ static void upload_texture_set(TextureSet *set)
     layout.rowsPerImage = 256;
     size.width = 256;
     size.height = 256;
-    size.depthOrArrayLayers = (uint32_t)set->page_count;
+    if (frame_page_count > set->page_count) {
+        frame_page_count = set->page_count;
+    }
+    size.depthOrArrayLayers = (uint32_t)frame_page_count;
     wgpuQueueWriteTexture(s_queue, &destination, (const void *)set->base,
-                          (size_t)set->page_count * PAGE_BYTES, &layout, &size);
+                          (size_t)frame_page_count * PAGE_BYTES, &layout, &size);
 }
 
 /**
@@ -1036,17 +1059,23 @@ void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette,
 static void update_materials(const FtRenderSceneView *view, int slot, const uint32_t *palette)
 {
     const uint8_t *tables[3];
+    uint32_t hashes[3];
     int table;
     int row;
 
     tables[0] = view->tables.translucent;
     tables[1] = view->tables.overlay;
     tables[2] = view->tables.color_blend;
+    for (table = 0; table < 3; ++table) {
+        hashes[table] = tables[table] != NULL ? hash_bytes(tables[table], 65536u, 2166136261u) : 0u;
+    }
     if (s_has_materials[slot] && tables[0] == s_material_tables[slot][0] &&
         tables[1] == s_material_tables[slot][1] && tables[2] == s_material_tables[slot][2] &&
+        memcmp(hashes, s_material_hashes[slot], sizeof(hashes)) == 0 &&
         memcmp(palette, s_material_palette[slot], sizeof(s_material_palette[slot])) == 0) {
         return;
     }
+    memcpy(s_material_hashes[slot], hashes, sizeof(hashes));
     for (table = 0; table < 3; ++table) {
         for (row = 0; row < 256; ++row) {
             float *out = s_materials[slot][table * 256 + row];
@@ -1253,11 +1282,12 @@ static PreparedFrame s_frame;
  * convertis, pages de texture et palettes envoyées à la carte graphique.
  * @param surface_width Largeur de la surface en pixels.
  * @param surface_height Hauteur de la surface en pixels.
- * @param area Zone d'affichage de l'image du jeu.
+ * @param area Zone d'affichage de l'image du jeu, pour les vues de course.
+ * @param image_area Place de l'image du jeu à l'écran (réduite pour les menus), pour les autres vues.
  * @param palette Palette courante, 256 mots 0xAARRGGBB.
  */
 void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const FtRenderDisplayArea *area,
-                                    const uint32_t *palette)
+                                    const FtRenderDisplayArea *image_area, const uint32_t *palette)
 {
     const FtRenderSceneView *views;
     int view_count;
@@ -1274,11 +1304,13 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
     for (view_index = 0; view_index < view_count; ++view_index) {
         const FtRenderSceneView *view = &views[view_index];
+        /* Les vues de course prennent toute la zone ; l'aperçu des menus suit l'image du jeu. */
+        const FtRenderDisplayArea *view_area = view->is_race_view ? area : image_area;
         float rect[4];
         uint32_t *scissor = s_frame.scissors[view_index];
         float *viewport = s_frame.viewports[view_index];
 
-        view_rect(view, area, rect);
+        view_rect(view, view_area, rect);
         s_frame.is_visible[view_index] = view_scissor(rect, surface_width, surface_height, scissor);
         viewport[0] = (float)scissor[0];
         viewport[1] = (float)scissor[1];
@@ -1290,7 +1322,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
         s_frame.is_filled[view_index] =
             (area->wide_width > area->width ? view->is_race_view : view->tables.palette != NULL) &&
             view->background >= 0;
-        build_view(view, area, rect, viewport, &gpu_views[view_index]);
+        build_view(view, view_area, rect, viewport, &gpu_views[view_index]);
         view_palette(view, palette, s_view_palettes[view_index]);
         s_frame.first_object[view_index] = object_total;
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
@@ -1306,19 +1338,20 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     /* Seuls les jeux de textures des objets de l'image sont renvoyés : la mémoire d'un monde libéré
      * (course finie, course de démo des menus arrêtée) ne doit plus être lue. */
     {
-        static unsigned char is_set_used[MAX_TEXTURE_SETS];
+        static int frame_page_counts[MAX_TEXTURE_SETS];
 
-        SDL_memset(is_set_used, 0, sizeof(is_set_used));
+        SDL_memset(frame_page_counts, 0, sizeof(frame_page_counts));
         for (index = 0; index < object_total; ++index) {
             int mesh_index = s_frame.mesh_of_object[index];
 
-            if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0) {
-                is_set_used[s_meshes[mesh_index].texture_set] = 1;
+            if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0 &&
+                s_meshes[mesh_index].page_count > frame_page_counts[s_meshes[mesh_index].texture_set]) {
+                frame_page_counts[s_meshes[mesh_index].texture_set] = s_meshes[mesh_index].page_count;
             }
         }
         for (index = 0; index < s_texture_set_count; ++index) {
-            if (is_set_used[index]) {
-                upload_texture_set(&s_texture_sets[index]);
+            if (frame_page_counts[index] > 0) {
+                upload_texture_set(&s_texture_sets[index], frame_page_counts[index]);
             }
         }
     }

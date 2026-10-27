@@ -72,6 +72,8 @@ extern int32_t g_menu_language_choice;
 extern int32_t g_menu_engine_choice;
 /** Choix de la ligne FORMAT des options graphiques : 0 écran large, 1 4:3. */
 extern int32_t g_menu_format_choice;
+/** Choix de la ligne DEMO EN FOND des options graphiques : 0 non, 1 oui. */
+extern int32_t g_menu_demo_choice;
 /** Pages du menu, dans l'ordre de FtMenuPage. */
 extern FtMenuObjectRecord *g_menu_default_pages[FT_MENU_PAGE_COUNT];
 /** 1 quand la page de menu doit être redessinée. */

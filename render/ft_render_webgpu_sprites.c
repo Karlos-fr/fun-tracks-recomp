@@ -53,6 +53,12 @@ static int s_page_count;
 static const unsigned char *s_tables[MAX_SPRITE_TABLES];
 static int s_table_count;
 static uint32_t s_material_palette[256];
+/** Empreinte du contenu de chaque table et rang de la palette de son ajustement : une table n'est
+ *  relue que dans l'image qui s'en sert (celle d'une course finie est libérée) et réajustée si son
+ *  contenu ou la palette a changé. */
+static uint32_t s_table_hashes[MAX_SPRITE_TABLES];
+static unsigned s_table_palette_serials[MAX_SPRITE_TABLES];
+static unsigned s_palette_serial;
 static float s_materials[MAX_SPRITE_TABLES * 256][4];
 static SpriteVertex s_vertices[FT_RENDER_SCENE_MAX_SPRITES * 6];
 
@@ -314,22 +320,52 @@ static void fit_table(int slot, const uint32_t *palette)
     }
 }
 
-/** @brief Emplacement de la table (ajustée à sa première rencontre) ; -1 si tous sont pris. */
-static int find_table(const unsigned char *table, const uint32_t *palette)
+/** @brief Empreinte d'une table (FNV-1a sur ses 64 Ko). */
+static uint32_t hash_table(const unsigned char *table)
+{
+    uint32_t hash = 2166136261u;
+    size_t index;
+
+    for (index = 0; index < 65536u; ++index) {
+        hash = (hash ^ table[index]) * 16777619u;
+    }
+    return hash;
+}
+
+/**
+ * @brief Emplacement de la table, ajustée si elle est nouvelle, si son contenu a changé ou si la
+ * palette a changé depuis son ajustement ; -1 si tous les emplacements sont pris.
+ * @param is_checked Tables déjà vérifiées dans l'image (une seule fois chacune).
+ */
+static int find_table(const unsigned char *table, const uint32_t *palette, unsigned char *is_checked)
 {
     int index;
+    uint32_t hash;
 
     for (index = 0; index < s_table_count; ++index) {
         if (s_tables[index] == table) {
-            return index;
+            break;
         }
     }
-    if (s_table_count == MAX_SPRITE_TABLES) {
-        return -1;
+    if (index == s_table_count) {
+        if (s_table_count == MAX_SPRITE_TABLES) {
+            return -1;
+        }
+        s_tables[s_table_count] = table;
+        s_table_palette_serials[s_table_count] = s_palette_serial - 1u;
+        is_checked[s_table_count] = 0;
+        ++s_table_count;
     }
-    s_tables[s_table_count] = table;
-    fit_table(s_table_count, palette);
-    return s_table_count++;
+    if (!is_checked[index]) {
+        is_checked[index] = 1;
+        hash = hash_table(table);
+        if (hash != s_table_hashes[index] || s_table_palette_serials[index] != s_palette_serial) {
+            s_table_hashes[index] = hash;
+            s_table_palette_serials[index] = s_palette_serial;
+            fit_table(index, palette);
+        }
+    }
+    return index;
 }
 
 /** @brief Rectangle de découpe d'un sprite dans la surface (ciseau) ; 0 s'il est vide. */
@@ -376,6 +412,7 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
     float shifts[FT_RENDER_SCENE_MAX_SPRITES];
     static const int corners[6] = { 0, 1, 2, 1, 2, 3 };
     static unsigned char s_page_uploaded[MAX_SPRITE_PAGES];
+    static unsigned char s_table_checked[MAX_SPRITE_TABLES];
     const FtRenderSceneSprite *sprites;
     SpriteFrame frame;
     WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
@@ -404,18 +441,17 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
                                                            game_area->image_width, wide_image_width)
                             : 0.0f;
     }
-    /* Palette changée : toutes les lignes de mélange sont à refaire. */
+    /* Palette changée : les lignes de mélange des tables servies sont à refaire (find_table). */
     if (memcmp(s_material_palette, palette, sizeof(s_material_palette)) != 0) {
         memcpy(s_material_palette, palette, sizeof(s_material_palette));
-        for (index = 0; index < s_table_count; ++index) {
-            fit_table(index, palette);
-        }
+        ++s_palette_serial;
     }
     memset(s_page_uploaded, 0, sizeof(s_page_uploaded));
+    memset(s_table_checked, 0, sizeof(s_table_checked));
     for (index = 0; index < sprite_count; ++index) {
         const FtRenderSceneSprite *sprite = &sprites[index];
         int layer = find_page(sprite->page);
-        int table = find_table(sprite->table, palette);
+        int table = find_table(sprite->table, palette, s_table_checked);
 
         layers[index] = -1;
         if (layer < 0 || table < 0) {

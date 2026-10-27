@@ -37,7 +37,8 @@ static WNDPROC s_sdl_window_proc;
 /**
  * @brief Procédure de fenêtre placée devant celle de SDL : relaie WM_ACTIVATEAPP.
  *
- * Le jeu de 1997 se mettait en pause sur WM_ACTIVATEAPP (MainWindowProc, 0x00412210). SDL ne
+ * Le jeu de 1997 se mettait en pause sur WM_ACTIVATEAPP (MainWindowProc, 0x00412210) ; la recomp
+ * continue de tourner et s'en sert pour le pointeur de la souris. SDL ne
  * signale le focus que pour la fenêtre au premier plan ; une fenêtre activée sans le premier plan
  * (jeu lancé par un autre programme, comme le harnais) ne serait jamais active.
  */
@@ -296,21 +297,6 @@ int ft_window_poll_event(FtWindowEvent *event)
     }
     event->kind = FT_WINDOW_EVENT_NONE;
     return 0;
-}
-
-/**
- * @brief Attend le prochain événement de fenêtre (jeu en pause, fenêtre inactive).
- * @param event Reçoit l'événement.
- */
-void ft_window_wait_event(FtWindowEvent *event)
-{
-    SDL_Event source;
-
-    for (;;) {
-        if (SDL_WaitEvent(&source) && translate_event(&source, event)) {
-            return;
-        }
-    }
 }
 
 /** @brief Demande la fermeture : un FT_WINDOW_EVENT_CLOSE suivra (PostMessage WM_CLOSE en 1997). */

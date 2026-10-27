@@ -258,6 +258,31 @@ Résultats (2026-10-27) :
 - APK Android construit. Non essayé : la console Android, et le changement de moteur depuis le
   menu (le harnais impose son moteur) : à essayer à la main.
 
+## Suites après les premiers essais (2026-10-27)
+
+- **Ligne DEMO EN FOND** (options graphiques, OUI par défaut, réglage `demo` du fichier
+  `fun_tracks_recomp.ini`), grisée avec le moteur logiciel.
+- **Menus réduits** (décision : comme le menu pause) : les menus, toujours dessinés en 320 × 200,
+  prennent à l'écran la place qu'ils auraient dans la résolution du jeu (`ft_render_set_image_scale`) :
+  640 × 480 en 3D (la course de démo remplit l'écran autour), la résolution choisie avec le
+  moteur logiciel (bandes noires autour). La vidéo d'introduction garde tout l'écran. Sur la
+  course de démo, plus de coins arrondis.
+- **Fenêtre inactive** (décision : le jeu continue) : la boucle principale ne se bloque plus en
+  attendant le retour de la fenêtre et l'horloge du jeu avance toujours.
+- **Exécutable** : `fun_tracks_recomp.exe` (cible CMake et bibliothèque Android `fun_tracks_recomp`).
+- **Flèches de défilement** : le fond bleu de leur glyphe (bulle des valeurs) est transparent.
+- **HUD** : le petit trait noir au-dessus de POS et du compteur venait de la règle du noir changée
+  à l'étape 4 ; la règle de l'écran large est rétablie pour les courses, et le noir reste opaque
+  seulement dans les menus posés sur la démo (`ft_render_scene_set_menu_frame`).
+- **Plantages au retour d'une course** (1 essai sur 4 environ) : le moteur 3D gardait des choses
+  par adresse et relisait la mémoire d'un monde libéré : tables de couleurs des sprites, nombre de
+  pages d'un jeu de textures, jeu de textures d'un maillage rechargé (voiture de l'aperçu). Il ne
+  relit plus que ce que l'image utilise, et vérifie contenu et jeu de pages. Une course libérée
+  remet aussi à zéro ses voitures (`g_car_state_base`). Essai : course, pause, QUITTER, deux
+  fois de suite, répété 14 fois sans plantage.
+- **Menu pause sur l'île** : pas reproduit (captures 3D et logiciel identiques) ; à revoir avec une
+  capture si le défaut reste.
+
 ## Plus tard (hors plan)
 
 - Autres circuits en fond, au hasard.

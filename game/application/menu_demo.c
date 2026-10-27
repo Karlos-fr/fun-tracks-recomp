@@ -44,6 +44,9 @@
 #include "render/software/software_renderer.h"
 #include "render/world/world_context.h"
 #include "render/world/world_scene.h"
+#include "platform/ft_settings.h"
+#include "tests/harness/ft_harness.h"
+
 
 /** Circuit de la démo d'origine : le Canada (Moosejaw Falls). */
 #define FT_MENU_DEMO_TRACK 0
@@ -104,7 +107,28 @@ int ft_menu_demo_is_wanted(void)
      * avec et sans la course de démo, docs/MENU_DEMO_PLAN.md). */
     const char *setting = getenv("FT_MENU_DEMO");
 
-    return ft_render_is_scene_3d() && (setting == NULL || strcmp(setting, "0") != 0);
+    return ft_render_is_scene_3d() && ft_menu_demo_is_enabled() && (setting == NULL || strcmp(setting, "0") != 0);
+}
+
+/** Réglage « demo » : 1 oui, 0 non, -1 pas encore lu. */
+static int s_is_enabled = -1;
+
+/** @brief Réglage « demo » (voir menu_demo.h). */
+int ft_menu_demo_is_enabled(void)
+{
+    if (s_is_enabled < 0) {
+        s_is_enabled = strcmp(ft_settings_get("demo", "oui"), "non") != 0;
+    }
+    return s_is_enabled;
+}
+
+/** @brief Change le réglage « demo » (voir menu_demo.h). */
+void ft_menu_demo_set_enabled(int is_enabled)
+{
+    s_is_enabled = is_enabled != 0;
+    if (!ft_harness_is_active()) {
+        ft_settings_set("demo", s_is_enabled ? "oui" : "non");
+    }
 }
 
 /** @brief Non nul quand la course de démo est chargée. */
@@ -310,6 +334,7 @@ void ft_menu_demo_draw_background(uint8_t *framebuffer, int32_t width, int32_t h
     g_software_render_parameters.viewport_right = width - 1;
     g_software_render_parameters.viewport_bottom = height - 1;
     ft_render_scene_begin_race_views();
+    ft_render_scene_set_menu_frame();
     ft_scene_render_current_world_scene();
     ft_render_scene_end_race_views();
     /* Le moteur 3D trace la scène ; seul le fond est tracé ici : là où le décor du circuit s'arrête

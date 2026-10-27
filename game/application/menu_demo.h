@@ -29,10 +29,20 @@ extern int32_t g_race_is_demo;
 void ft_menu_demo_configure_settings(FtSettings *settings);
 
 /**
- * @brief Dit si le fond des menus doit être la course de démo : moteur 3D en service, hors harnais.
+ * @brief Dit si le fond des menus doit être la course de démo : moteur 3D en service et ligne
+ *        DEMO EN FOND des options graphiques à OUI.
  * @return Non nul si la course de démo est voulue.
  */
 int ft_menu_demo_is_wanted(void);
+
+/** @brief Réglage « demo » (oui par défaut), lu au premier appel : ligne DEMO EN FOND des menus. */
+int ft_menu_demo_is_enabled(void);
+
+/**
+ * @brief Change le réglage « demo » et l'écrit dans le fichier de réglages (hors harnais).
+ * @param is_enabled Non nul : la course de démo en fond des menus (en 3D).
+ */
+void ft_menu_demo_set_enabled(int is_enabled);
 
 /** @brief Non nul quand la course de démo est chargée. */
 int ft_menu_demo_is_running(void);

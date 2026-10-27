@@ -83,6 +83,23 @@ int ft_render_get_wide_format(void);
 void ft_render_set_interface_anchor(int anchor);
 
 /**
+ * @brief Taille de l'image du jeu à l'écran pour l'image en cours (remise à 1 après chaque
+ *        présentation) : les menus, toujours en 320 × 200, prennent la place qu'ils auraient dans
+ *        la résolution du jeu, comme le menu pause en course ; l'image est centrée. Les vues de
+ *        course (course de démo des menus) gardent tout l'écran.
+ * @param scale_x Part de la largeur (1 : toute la largeur).
+ * @param scale_y Part de la hauteur (1 : toute la hauteur).
+ */
+void ft_render_set_image_scale(double scale_x, double scale_y);
+
+/**
+ * @brief Taille de l'image du jeu à l'écran pour l'image en cours (ft_render_set_image_scale).
+ * @param scale_x Reçoit la part de la largeur.
+ * @param scale_y Reçoit la part de la hauteur.
+ */
+void ft_render_get_image_scale(double *scale_x, double *scale_y);
+
+/**
  * @brief Largeur de l'image élargie où l'interface de course est recomposée en écran large (l'image
  *        du jeu au milieu, une marge de chaque côté) : la largeur de l'image du jeu fois
  *        ft_render_wide_view_factor dans une image de course, sa largeur sinon.

@@ -52,7 +52,7 @@ if ($GameDir -and (Test-Path $GameDir) -and (Test-Path $exe)) {
     [Console]::OutputEncoding = [Text.Encoding]::UTF8
     $harness = Join-Path $root 'tests/harness'
     foreach ($build in 'windows-x86', 'windows-x64') {
-        $legacy = Join-Path $root "build/$build/Release/fun_tracks_legacy.exe"
+        $legacy = Join-Path $root "build/$build/Release/fun_tracks_recomp.exe"
         if (-not (Test-Path $legacy)) {
             Write-Output "  $build : jeu absent"
             $failed += "harnais $build"

@@ -108,42 +108,42 @@ endforeach()
 
 if(ANDROID)
     # Android : SDL charge le jeu comme bibliothèque partagée libmain.so (SDL_main).
-    add_library(fun_tracks_legacy SHARED ${FT_LEGACY_GAME_SOURCES}
+    add_library(fun_tracks_recomp SHARED ${FT_LEGACY_GAME_SOURCES}
         ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c
         ${PROJECT_SOURCE_DIR}/tests/harness/crash_report.c)
-    set_target_properties(fun_tracks_legacy PROPERTIES OUTPUT_NAME main)
+    set_target_properties(fun_tracks_recomp PROPERTIES OUTPUT_NAME main)
 else()
-    add_executable(fun_tracks_legacy WIN32 ${FT_LEGACY_GAME_SOURCES}
+    add_executable(fun_tracks_recomp WIN32 ${FT_LEGACY_GAME_SOURCES}
         ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c
         ${PROJECT_SOURCE_DIR}/tests/harness/crash_report.c)
 endif()
 if(FT_SANITIZER STREQUAL "undefined")
-    target_sources(fun_tracks_legacy PRIVATE ${PROJECT_SOURCE_DIR}/tests/harness/ubsan_minimal_handlers.c)
+    target_sources(fun_tracks_recomp PRIVATE ${PROJECT_SOURCE_DIR}/tests/harness/ubsan_minimal_handlers.c)
     set_source_files_properties(${PROJECT_SOURCE_DIR}/tests/harness/ubsan_minimal_handlers.c
         PROPERTIES COMPILE_OPTIONS "-fno-sanitize=all")
 endif()
-ft_original_target(fun_tracks_legacy)
+ft_original_target(fun_tracks_recomp)
 if(FT_RESOURCE_FILE AND WIN32)
     # Ressources compilées (.res : icône, dialogue réseau) données telles quelles à l'éditeur de
     # liens : comme source, le générateur Visual Studio les rangeait sans les lier.
-    target_link_options(fun_tracks_legacy PRIVATE "${FT_RESOURCE_FILE}")
-    set_property(TARGET fun_tracks_legacy APPEND PROPERTY LINK_DEPENDS "${FT_RESOURCE_FILE}")
+    target_link_options(fun_tracks_recomp PRIVATE "${FT_RESOURCE_FILE}")
+    set_property(TARGET fun_tracks_recomp APPEND PROPERTY LINK_DEPENDS "${FT_RESOURCE_FILE}")
 endif()
 # Le harnais de comparaison (tests/harness) est lié au jeu ; il ne s'active qu'avec FT_HARNESS_SCRIPT.
-target_link_libraries(fun_tracks_legacy PRIVATE
+target_link_libraries(fun_tracks_recomp PRIVATE
     ft_world ft_raster ft_engine ft_harness ft_render ft_platform ft_game)
 if(WIN32)
-    target_link_libraries(fun_tracks_legacy PRIVATE kernel32 user32 gdi32)
+    target_link_libraries(fun_tracks_recomp PRIVATE kernel32 user32 gdi32)
 else()
-    target_link_libraries(fun_tracks_legacy PRIVATE m $<$<BOOL:${ANDROID}>:android log>)
+    target_link_libraries(fun_tracks_recomp PRIVATE m $<$<BOOL:${ANDROID}>:android log>)
 endif()
 # Base fixe et pas de DEP : le code de 1997 n'a été testé qu'ainsi (à revoir à l'étape 3).
 if(MSVC)
     if(NOT FT_GAME_64)
-        target_link_options(fun_tracks_legacy PRIVATE /SAFESEH:NO)
+        target_link_options(fun_tracks_recomp PRIVATE /SAFESEH:NO)
     endif()
     # PDB pour les rapports de plantage (tests/harness/crash_report.c), sans changer le code produit.
-    target_link_options(fun_tracks_legacy PRIVATE /DEBUG /OPT:REF /OPT:ICF)
-    target_link_options(fun_tracks_legacy PRIVATE /DYNAMICBASE:NO /NXCOMPAT:NO
-        /MAP:$<TARGET_FILE_DIR:fun_tracks_legacy>/fun_tracks_legacy.map)
+    target_link_options(fun_tracks_recomp PRIVATE /DEBUG /OPT:REF /OPT:ICF)
+    target_link_options(fun_tracks_recomp PRIVATE /DYNAMICBASE:NO /NXCOMPAT:NO
+        /MAP:$<TARGET_FILE_DIR:fun_tracks_recomp>/fun_tracks_recomp.map)
 endif()

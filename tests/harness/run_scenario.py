@@ -2,7 +2,7 @@
 
 usage :
   python run_scenario.py <scénario> --game <dossier du jeu> --output <dossier>
-         [--recomp <fun_tracks_legacy.exe>] [--oracle <exe> [--oracle-map <fichier.map>]]
+         [--recomp <fun_tracks_recomp.exe>] [--oracle <exe> [--oracle-map <fichier.map>]]
          [--baseline <trace.txt>]
 
 Dans <dossier> : recomp/ (trace et images de la recomp), oracle/ (celles de l'oracle).
@@ -22,7 +22,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import harness_script as hs  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
-DEFAULT_RECOMP = HERE.parents[1] / "build" / "windows-x86" / "Release" / "fun_tracks_legacy.exe"
+DEFAULT_RECOMP = HERE.parents[1] / "build" / "windows-x86" / "Release" / "fun_tracks_recomp.exe"
 
 
 def run_recomp(exe: pathlib.Path, scenario: pathlib.Path, game: pathlib.Path,

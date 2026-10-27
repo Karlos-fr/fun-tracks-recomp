@@ -1750,6 +1750,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "4:3",
         "4:3"
     },
+    [FT_TEXT_MENU_DEMO] = {
+        "LIVE DEMO",
+        "LIVE DEMO",
+        "DEMO LIVE",
+        "DEMO EN VIVO",
+        "LIVE DEMO",
+        "DEMO EN FOND"
+    },
 };
 
 /** Lettre accentuée (point de code) et son code dans les polices du jeu. */
