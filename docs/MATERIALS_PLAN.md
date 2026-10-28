@@ -40,6 +40,18 @@ sous la pluie, puis le relief des textures.
 
 Fini quand : chaque circuit a sa table, vérifiée sur sa capture.
 
+Réalisation (2026-10-28) : pas de table par circuit, les données du jeu suffisent. Le genre des faces
+relevé à l'écran (vue de contrôle) : 0 la route sur tous les circuits essayés (Snake Island, Tokyo, Yodel
+Peaks, Lost Ruins), 79 ce qui ne se touche pas (palmiers, poteaux, portiques), d'autres valeurs pour
+les bas-côtés, falaises et murs (90, 80...). Matières (`enum SceneMaterial`, bits 24 à 31 du champ
+`page` des sommets, posées à la conversion des maillages) : route (genre 0), sol (autres faces du
+circuit), décor (genre 79, objets mobiles), carrosserie (étiquettes 100 et plus), roues (210). L'eau
+n'a pas de genre propre : ce sont les pages de texture qui changent d'un envoi à l'autre (empreinte
+d'un octet sur 61 à chaque envoi, liste par jeu de textures, groupe 1, liaison 3). La mer de Snake
+Island n'est pas en 3D (fond d'image du jeu) : elle ne brille pas. Vue de contrôle :
+`FT_RENDER_MATERIAL_VIEW=tout` (une couleur par matière, l'eau à part) ou `=<n>` (la seule matière ou le
+seul genre n allumé).
+
 ## Étape 1 — Reflets selon la matière
 
 Ligne **REFLETS : NON / OUI** (`reflets`).
@@ -50,6 +62,13 @@ Ligne **REFLETS : NON / OUI** (`reflets`).
   phares font briller les carrosseries qu'ils éclairent.
 
 Fini quand : vidéos jour et nuit validées par le joueur ; banc égal en NON ; coût mesuré.
+
+Réalisation (2026-10-28) : ligne REFLETS (NON / OUI) après OMBRES, grisée sans l'éclairage dynamique.
+Chaque face reçoit une force, une finesse et une clarté selon sa matière (`surface_gloss`) : carrosserie
+0,7 et 80, eau 1 et 150, route 0,12 et 24, sol et décor presque mats. Reflet du soleil (moitié entre
+lumière et regard, à l'ombre près) et de chaque source ponctuelle (finesse réduite : des taches plus
+larges), pesé par un Fresnel simple (plus fort de loin). Drapeau en service dans `shadow_info.w` de la
+vue (bit 1), place libre du tampon des vues.
 
 ## Étape 2 — Route mouillée
 
@@ -63,12 +82,28 @@ Pas de ligne à part : avec REFLETS, la pluie et l'orage ajoutés mouillent le s
 Fini quand : course de nuit sous la pluie (Snake Island, Tokyo) validée par le joueur ; banc égal sans
 pluie ajoutée.
 
+Réalisation (2026-10-28) : avec REFLETS, la pluie et l'orage ajoutés donnent une humidité 1 (la neige
+0,3), dans `sky.w` de la vue. Sol mouillé : route très brillante (1 et 90) et plus sombre sous le ciel
+et le soleil (clarté 0,45), la lumière des phares et des lampadaires y restant vive et leurs reflets
+trois fois plus forts ; il renvoie aussi la lumière du ciel (un quart, pesé par le Fresnel), d'autant
+plus qu'il est vu de loin (sombre la nuit). Flaques sur la route et les bas-côtés plats :
+bruit fixe dans le monde (plan x, z ; la position de la caméra est ajoutée à la vue, champ `camera`, aussi
+déclaré par le shader des particules), seuil adouci (0,55 à 0,63) ; presque des miroirs, plus sombres. Essais : un
+reflet du ciel trop fort donnait un voile laiteux de jour ; l'humidité qui fonçait aussi la lumière des
+phares éteignait la route de nuit. La pluie d'origine d'un circuit ne mouille pas (le jeu ne la déclare
+pas au rendu). Scénario `tests/render/reflets_pluie_nuit.txt`.
+
 ## Étape 3 — Reflet du décor (à décider après l'étape 2)
 
 - Sur l'eau et la route mouillée, le reflet de la scène elle-même (voitures, lampadaires, décor), pris
   dans l'image déjà tracée.
 - Plus coûteux et sujet à des défauts aux bords de l'écran : on ne le fait que si l'étape 2 paraît
   encore trop pauvre.
+
+Décision (2026-10-28) : pas fait. La scène est tracée vue par vue, chaque passe effaçant sa profondeur
+(non gardée) : un reflet pris dans l'image demanderait de garder et relire la profondeur de chaque vue et
+une passe de plus, pour des défauts aux bords de l'écran. Le reflet du ciel et les flaques de l'étape 2
+suffisent à donner la route mouillée.
 
 ## Étape 4 — Relief
 
@@ -84,10 +119,33 @@ Ligne **RELIEF : NON / OUI** (`relief`).
 
 Fini quand : vidéo validée par le joueur, sans faux relief sur les panneaux ; banc égal en NON.
 
+Réalisation (2026-10-28) : ligne RELIEF (NON / OUI) après REFLETS, grisée sans l'éclairage dynamique.
+Pas de carte fabriquée par l'outil : la clarté de la texture affichée tient lieu de hauteur, et sa pente
+à l'écran incline la normale (gradient de surface, d'après Mikkelsen, « Bump Mapping Unparametrized
+Surfaces on the GPU », 2010). Même effet, sans fichier à produire, avec ou sans pack HD. Seulement sur la
+route et le sol (matières de l'étape 0) : ni décor (panneaux, palmiers), ni voitures. Force réglée à
+l'œil (7 unités du monde pour toute la clarté) : au-delà, des stries aux bords des texels. Drapeau :
+bit 2 de `shadow_info.w`. Scénario `tests/render/relief.txt`.
+
 ## Étape 5 — Bilan
 
 - Coût sur le scénario Tokyo complet, chaque ligne seule et toutes ensemble, sur PC et sur la console.
 - Changelog et notes de la prochaine alpha.
+
+Réalisation (2026-10-28) :
+
+- Le jeu n'a pas changé : `tools/check.ps1` passe (traces 32 et 64 bits identiques aux références ; la
+  ligne de menu en plus ne change pas la référence `menus_display_options`).
+- Coût sur PC, scénario Tokyo complet, trois essais (médiane) : réglages par défaut 14,8 s ; éclairage
+  dynamique et pluie 14,8 s ; avec reflets et relief en plus 15,0 s, environ 1 % : rien à couper par
+  défaut sur PC. La console Android est restée injoignable (adb « offline ») : son coût reste à mesurer,
+  les lignes y sont coupées par défaut comme partout.
+- Vidéos comparatives envoyées au joueur (nuit sous la pluie avec et sans reflets ; crépuscule avec et
+  sans relief) : les effets sont réels (sur une même image, 172 000 pixels changent avec les reflets,
+  77 000 avec le relief) mais discrets à l'œil ; leur force est à revoir avec le joueur.
+- Vu en route sur la vidéo de nuit : les phares d'une voiture qui sortait de l'écran par l'arrière
+  s'éteignaient d'un coup ; corrigé (docs/GRAPHICS_PLAN.md, étape 8, correctifs).
+- Changelog : section « Unreleased » du dépôt des releases.
 
 ## Ordre et dépendances
 

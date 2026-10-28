@@ -144,8 +144,12 @@ int ft_render_scene_track(void)
 
 /** Maillage des lampadaires et éclats (ft_render_scene_set_lamp_mesh), ou NULL. */
 static const void *s_lamp_mesh;
-/** Freinage de chaque voiture (ft_render_scene_set_car_braking). */
+/** Voitures déclarées pour l'image (ft_render_scene_set_car) : caisse, freinage, déclaration. */
+static FtRenderObject s_cars[FT_RENDER_SCENE_MAX_CARS];
 static unsigned char s_car_braking[FT_RENDER_SCENE_MAX_CARS];
+static unsigned char s_car_declared[FT_RENDER_SCENE_MAX_CARS];
+/** Plus grand rang déclaré plus un. */
+static int s_car_count;
 
 /** @brief Maillage des lampadaires et éclats, déclaré par le jeu (voir ft_render_scene.h). */
 void ft_render_scene_set_lamp_mesh(const void *mesh)
@@ -159,18 +163,34 @@ const void *ft_render_scene_lamp_mesh(void)
     return s_lamp_mesh;
 }
 
-/** @brief Freinage d'une voiture, déclaré par le jeu (voir ft_render_scene.h). */
-void ft_render_scene_set_car_braking(int car, int is_braking)
+/** @brief Voiture de l'image en cours, déclarée par le jeu (voir ft_render_scene.h). */
+void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking)
 {
-    if (car >= 0 && car < FT_RENDER_SCENE_MAX_CARS) {
-        s_car_braking[car] = (unsigned char)(is_braking != 0);
+    if (car < 0 || car >= FT_RENDER_SCENE_MAX_CARS || body == NULL) {
+        return;
     }
+    s_cars[car] = *body;
+    s_car_braking[car] = (unsigned char)(is_braking != 0);
+    s_car_declared[car] = 1;
+    s_car_count = SDL_max(s_car_count, car + 1);
 }
 
-/** @brief Freinage d'une voiture (voir ft_render_scene.h). */
-int ft_render_scene_is_car_braking(int car)
+/** @brief Nombre de voitures déclarées (voir ft_render_scene.h). */
+int ft_render_scene_car_count(void)
 {
-    return car >= 0 && car < FT_RENDER_SCENE_MAX_CARS && s_car_braking[car] != 0;
+    return s_car_count;
+}
+
+/** @brief Voiture déclarée pour l'image en cours (voir ft_render_scene.h). */
+const FtRenderObject *ft_render_scene_car(int car, int *is_braking)
+{
+    if (car < 0 || car >= s_car_count || !s_car_declared[car]) {
+        return NULL;
+    }
+    if (is_braking != NULL) {
+        *is_braking = s_car_braking[car];
+    }
+    return &s_cars[car];
 }
 
 /**
@@ -286,6 +306,8 @@ void ft_render_scene_clear(void)
     }
     s_view_count = 0;
     s_sprite_count = 0;
+    SDL_zeroa(s_car_declared);
+    s_car_count = 0;
     s_is_race_frame = 0;
     s_is_adding_race_views = 0;
     s_anchor = FT_RENDER_ANCHOR_NONE;

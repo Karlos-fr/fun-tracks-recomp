@@ -264,7 +264,12 @@ Correctifs (2026-10-28, vus sur une vidéo de nuit) : les sprites de taille fixe
 au-dessus de la voiture du joueur, noms des voitures, éclats des lampadaires) sont des repères et des
 lueurs, plus assombris par le moment ni teintés par la météo ; la flèche restait terne la nuit. Les feux
 arrière n'éclairent plus tout autour comme une ampoule (grosse flaque rouge) : un faisceau court vers
-l'arrière, faible en roulant, plus fort au freinage.
+l'arrière, faible en roulant, plus fort au freinage. Les phares d'une voiture qui sortait de l'écran
+(derrière la caméra) s'éteignaient d'un coup : le rendu ne connaissait que les objets vus. Le jeu
+déclare désormais toutes les voitures à chaque image de course (`ft_render_scene_set_car` : caisse,
+position, angles, freinage ; la déclaration du seul freinage est retirée) ; leurs feux sont posés de la
+plus proche à la plus lointaine et s'estompent entre 1 800 et 2 600 unités de la caméra. Sans
+déclaration (course de démo des menus), les voitures de la vue, comme avant.
 
 ## Étape 9 — Anticrénelage
 

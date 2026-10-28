@@ -27,6 +27,8 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_LENS,       /**< Météo sur la caméra (avec une météo ajoutée) : 0 non, 1 gouttes et flocons sur l'objectif. */
     FT_RENDER_OPTION_LIGHTING,   /**< Éclairage : 0 celui peint par le jeu, 1 nuancé par le soleil du circuit. */
     FT_RENDER_OPTION_SHADOWS,    /**< Ombres (avec l'éclairage dynamique) : 0 d'origine, 1 voitures, 2 voitures et décor. */
+    FT_RENDER_OPTION_REFLECTIONS, /**< Reflets selon la matière, sol mouillé sous la pluie (avec l'éclairage dynamique) : 0 non, 1 oui. */
+    FT_RENDER_OPTION_RELIEF,     /**< Relief de la route et du sol (avec l'éclairage dynamique) : 0 non, 1 oui. */
     FT_RENDER_OPTION_TIME_OF_DAY, /**< Moment (avec l'éclairage dynamique) : 0 celui du circuit, 1 jour, 2 crépuscule, 3 nuit. */
     FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
 } FtRenderOption;
@@ -58,8 +60,8 @@ void ft_render_option_set(int option, int value);
 /**
  * @brief Dit si un réglage a un effet avec les autres réglages (mipmaps, anisotrope et netteté
  *        demandent le filtrage lissé, l'anisotrope et les textures HD les mipmaps, les textures HD un
- *        pack présent, la météo sur la caméra une météo ajoutée, les ombres et le moment l'éclairage
- *        dynamique) : sinon, sa ligne est grisée et
+ *        pack présent, la météo sur la caméra une météo ajoutée, les ombres, les reflets, le relief et
+ *        le moment l'éclairage dynamique) : sinon, sa ligne est grisée et
  *        il est ignoré.
  * @param option Un FtRenderOption.
  * @return Non nul si le réglage a un effet.

@@ -1990,6 +1990,22 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "DETALJERADE",
         "DETAILLEES"
     },
+    [FT_TEXT_MENU_REFLECTIONS] = {
+        "REFLECTIONS",
+        "SPIEGELUNGEN",
+        "RIFLESSI",
+        "REFLEJOS",
+        "REFLEXER",
+        "REFLETS"
+    },
+    [FT_TEXT_MENU_RELIEF] = {
+        "SURFACE RELIEF",
+        "RELIEF",
+        "RILIEVO",
+        "RELIEVE",
+        "RELIEF",
+        "RELIEF"
+    },
     [FT_TEXT_MENU_TIME_OF_DAY] = {
         "TIME OF DAY",
         "TAGESZEIT",

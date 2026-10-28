@@ -266,6 +266,8 @@ typedef enum FtTextId {
     FT_TEXT_MENU_SHADOWS, /**< Ligne OMBRES des options graphiques. */
     FT_TEXT_MENU_SHADOWS_SIMPLE, /**< Ombres : voitures seules. */
     FT_TEXT_MENU_SHADOWS_DETAILED, /**< Ombres : voitures et décor. */
+    FT_TEXT_MENU_REFLECTIONS, /**< Ligne REFLETS des options graphiques. */
+    FT_TEXT_MENU_RELIEF, /**< Ligne RELIEF des options graphiques. */
     FT_TEXT_MENU_TIME_OF_DAY, /**< Ligne MOMENT des options graphiques. */
     FT_TEXT_MENU_DAY, /**< Moment : jour. */
     FT_TEXT_MENU_DUSK, /**< Moment : crépuscule. */

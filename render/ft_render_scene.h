@@ -168,18 +168,28 @@ void ft_render_scene_set_lamp_mesh(const void *mesh);
 const void *ft_render_scene_lamp_mesh(void);
 
 /**
- * @brief Freinage d'une voiture à l'image en cours, déclaré par le jeu : ses feux stop s'allument.
+ * @brief Voiture de l'image de course en cours, déclarée par le jeu, qu'elle soit vue ou non : ses
+ *        phares et feux éclairent la route même hors de l'écran (docs/GRAPHICS_PLAN.md, étape 8).
+ *        Les déclarations sont oubliées après chaque image (ft_render_scene_clear).
  * @param car Rang de la voiture (son objet porte l'étiquette 100 + rang).
- * @param is_braking Non nul si la voiture freine.
+ * @param body Caisse de la voiture : maillage, position et angles, comme un objet de vue.
+ * @param is_braking Non nul si la voiture freine : ses feux stop s'allument.
  */
-void ft_render_scene_set_car_braking(int car, int is_braking);
+void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking);
 
 /**
- * @brief Freinage d'une voiture.
- * @param car Rang de la voiture.
- * @return Non nul si elle freine.
+ * @brief Nombre de voitures déclarées pour l'image en cours.
+ * @return Plus grand rang déclaré plus un ; 0 sans déclaration (course de démo des menus).
  */
-int ft_render_scene_is_car_braking(int car);
+int ft_render_scene_car_count(void);
+
+/**
+ * @brief Voiture déclarée pour l'image en cours.
+ * @param car Rang de la voiture.
+ * @param is_braking Reçoit 1 si elle freine, 0 sinon ; peut être NULL.
+ * @return Sa caisse, ou NULL si ce rang n'a pas été déclaré.
+ */
+const FtRenderObject *ft_render_scene_car(int car, int *is_braking);
 
 /**
  * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace

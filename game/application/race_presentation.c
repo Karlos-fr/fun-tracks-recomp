@@ -414,9 +414,26 @@ void ft_app_render_race_frame(double delta)
     /* Recomp (docs/WIDESCREEN_PLAN.md, étape 2) : vues de course, élargies par le moteur 3D en
      * écran large. */
     ft_render_scene_begin_race_views();
-    /* Recomp (docs/GRAPHICS_PLAN.md, étape 8) : feux stop des voitures qui freinent (poussée négative). */
+    /* Recomp (docs/GRAPHICS_PLAN.md, étape 8) : toutes les voitures, vues ou non (leurs phares
+     * éclairent la route même hors de l'écran), et leurs feux stop quand elles freinent (poussée
+     * négative). */
     for (x = 0; x < g_sim_active_car_count; ++x) {
-        ft_render_scene_set_car_braking(x, FT_SIM_CAR_BODY(x)->drive_force < 0.0);
+        const FtSpatialObject *spatial = ((FtAnimatedObjectTransform *)(uintptr_t)g_car_world_object_base)[x].spatial_object;
+        FtRenderObject body;
+
+        if (spatial == NULL) {
+            continue;
+        }
+        body.mesh = (const int *)spatial->mesh_04;
+        body.position[0] = spatial->coord_0c;
+        body.position[1] = spatial->coord_10;
+        body.position[2] = spatial->coord_14;
+        body.angles[0] = spatial->angle_x;
+        body.angles[1] = spatial->angle_y;
+        body.angles[2] = spatial->angle_z;
+        body.tag = (short)(100 + x);
+        body.texture_set = NULL;
+        ft_render_scene_set_car(x, &body, FT_SIM_CAR_BODY(x)->drive_force < 0.0);
     }
     if (FT_FRAME_CHEAT_PULSE == 1) {
         /* FST float does not consume the extended value used by FSIN. */

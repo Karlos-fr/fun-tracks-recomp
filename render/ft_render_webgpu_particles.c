@@ -53,7 +53,7 @@ typedef struct WeatherVertex {
 static const char s_shader_source[] =
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
-    "    lights: vec4f, sky: vec4f };\n"
+    "    lights: vec4f, sky: vec4f, camera: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "struct WeatherInput { @location(0) start: vec3f, @location(1) end: vec3f, @location(2) corner: vec2f,\n"
     "    @location(3) width: f32, @location(4) color: vec4f, @location(5) view: u32, @location(6) shape: f32 };\n"
