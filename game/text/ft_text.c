@@ -1822,6 +1822,30 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "8X",
         "8X"
     },
+    [FT_TEXT_MENU_SHARPNESS] = {
+        "SHARPENING",
+        "SCHAERFE",
+        "NITIDEZZA",
+        "NITIDEZ",
+        "SKARPA",
+        "NETTETE"
+    },
+    [FT_TEXT_MENU_SHARPNESS_LOW] = {
+        "LOW",
+        "NIEDRIG",
+        "BASSA",
+        "BAJA",
+        "LAG",
+        "FAIBLE"
+    },
+    [FT_TEXT_MENU_SHARPNESS_MEDIUM] = {
+        "MEDIUM",
+        "MITTEL",
+        "MEDIA",
+        "MEDIA",
+        "MEDEL",
+        "MOYENNE"
+    },
     [FT_TEXT_MENU_TIMES_16] = {
         "16X",
         "16X",

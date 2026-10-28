@@ -113,6 +113,13 @@ Ligne **NETTETE : NON / FAIBLE / MOYENNE** (`nettete`).
 
 Fini quand : réglage visible et réglable, sans halo autour des bords ; banc égal réglage coupé.
 
+Réalisation (2026-10-28) : `render/ft_render_webgpu_sharpen.c/.h`. Netteté active, l'image du jeu et la
+scène sont tracées dans une texture intermédiaire de la taille de la surface ; une passe la recopie
+en renforçant chaque pixel d'après ses quatre voisins (poids négatif d'autant plus faible que le
+contraste local est fort, à la manière de CAS), puis l'interface, les sprites et l'effet sont posés
+comme avant. Force : faible 0,5, moyenne 1. Ligne NETTETE grisée sans le lissage. Scénario
+`tests/render/nettete.txt`.
+
 ## Étape 4 — Remplacement des textures
 
 Ligne **TEXTURES : ORIGINE / HD** (`textures`).

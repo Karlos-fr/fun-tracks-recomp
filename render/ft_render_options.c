@@ -26,6 +26,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "filtrage", { "net", "lisse" }, 2 },
     { "mipmaps", { "non", "oui" }, 2 },
     { "anisotrope", { "non", "2", "4", "8", "16" }, 5 },
+    { "nettete", { "non", "faible", "moyenne" }, 3 },
 };
 
 /** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */
@@ -95,6 +96,7 @@ int ft_render_option_is_available(int option)
 {
     switch (option) {
     case FT_RENDER_OPTION_MIPMAPS:
+    case FT_RENDER_OPTION_SHARPNESS:
         return ft_render_option_get(FT_RENDER_OPTION_FILTERING) != 0;
     case FT_RENDER_OPTION_ANISOTROPY:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0;

@@ -10,6 +10,8 @@
 #include "render/ft_render_engine.h"
 #include "render/ft_render.h"
 #include "render/ft_render_webgpu_scene.h"
+#include "render/ft_render_webgpu_sharpen.h"
+#include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_sprites.h"
 #include "render/ft_render_webgpu.h"
 
@@ -321,6 +323,7 @@ static void release_image_texture(void)
 /** @brief Libère tous les objets WebGPU, dans l'ordre inverse de leur création. */
 static void destroy_engine(void)
 {
+    ft_render_webgpu_sharpen_destroy();
     ft_render_webgpu_sprites_destroy();
     ft_render_webgpu_scene_destroy();
     release_image_texture();
@@ -430,7 +433,8 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     s_queue = wgpuDeviceGetQueue(s_device);
     if (!choose_surface_format() || !create_pipeline() ||
         !ft_render_webgpu_scene_create(s_device, s_queue, s_surface_format) ||
-        !ft_render_webgpu_sprites_create(s_device, s_queue, s_surface_format)) {
+        !ft_render_webgpu_sprites_create(s_device, s_queue, s_surface_format) ||
+        !ft_render_webgpu_sharpen_create(s_device, s_queue, s_surface_format)) {
         destroy_engine();
         return 0;
     }
@@ -875,6 +879,8 @@ static FtRenderDisplayArea scaled_area(const FtRenderDisplayArea *area)
 static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width,
                     const uint32_t *effect, int effect_width, int effect_height)
 {
+    WGPUTextureView scene_view;
+    int sharpness;
     FtRenderDisplayArea interface_area;
     FtRenderDisplayArea image_area;
     FtRenderDisplayArea area;
@@ -956,8 +962,19 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     }
 
     encoder = wgpuDeviceCreateCommandEncoder(s_device, NULL);
+    /* Netteté (docs/GRAPHICS_PLAN.md, étape 3) : l'image du jeu et la scène sont tracées dans une
+     * texture intermédiaire, recopiée plus nette sur la surface avant l'interface. */
+    scene_view = view;
+    sharpness = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_SHARPNESS) : 0;
+    if (sharpness > 0) {
+        WGPUTextureView target = ft_render_webgpu_sharpen_target(s_surface_width, s_surface_height);
+
+        if (target != NULL) {
+            scene_view = target;
+        }
+    }
     /* Fond noir (bandes), puis l'image du jeu. */
-    attachment.view = view;
+    attachment.view = scene_view;
     attachment.loadOp = WGPULoadOp_Clear;
     attachment.storeOp = WGPUStoreOp_Store;
     attachment.clearValue.a = 1.0;
@@ -969,10 +986,14 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     /* Image du jeu : toute la zone 4:3, ou la place que les menus auraient dans la résolution du jeu
      * (ft_render_set_image_scale) ; les vues de course gardent toute la zone. */
     image_area = scaled_area(&area);
-    draw_layer(encoder, view, s_pipeline, s_bind_group, &image_area);
+    draw_layer(encoder, scene_view, s_pipeline, s_bind_group, &image_area);
     if (is_scene_drawn) {
         ft_render_webgpu_scene_prepare(s_surface_width, s_surface_height, &area, &image_area, palette);
-        ft_render_webgpu_scene_draw(encoder, view, 1);
+        ft_render_webgpu_scene_draw(encoder, scene_view, 1);
+        if (scene_view != view) {
+            /* Force : faible 0,5, moyenne 1. */
+            ft_render_webgpu_sharpen_apply(encoder, view, 0.5f * (float)sharpness);
+        }
         /* Interface : l'image élargie (écran large) couvre toute la place des vues élargies. */
         interface_area = image_area;
         if (overlay_width > s_image_width && image_area.wide_width > image_area.width) {
