@@ -1,0 +1,121 @@
+# Plan : refonte de la couche recomp
+
+Suite de [RECOMP_LAYER_AUDIT.md](RECOMP_LAYER_AUDIT.md) (2026-10-28). But : une couche recomp propre,
+où le rendu **sait** ce qu'il dessine au lieu de le deviner, sans usine à gaz et sans toucher au
+comportement du jeu.
+
+## Règles
+
+- Le jeu décompilé ne change pas de comportement : `tools/check.ps1` (traces en 32 et 64 bits) passe à
+  chaque étape. Ses fichiers ne reçoivent que des appels courts, marqués « Recomp », là où il charge,
+  libère ou dessine.
+- Le moteur logiciel reste celui de 1997.
+- Chaque étape se termine par un commit, avec le banc d'essai 3D de l'étape 0 et une ligne
+  « Réalisation » ici.
+- Pas de nouvelle abstraction sans un usage dans l'étape même. Du C, dans le style du projet.
+
+## Étape 0 — Banc d'essai du rendu 3D
+
+Avant de toucher au rendu, pouvoir dire « rien n'a changé » ou « seul ce bug a changé ».
+
+- Scénarios 3D dans `tests/render/` (format du harnais, captures WebGPU) : menus sur la démo, choix de la
+  voiture, ouverture en cercle, course en écran large, menu pause sur Snake Island, Tokyo Bullet
+  (commande `unlock`), enchaînement Yodel Peaks → Lost Ruins par QUIT.
+- `tools/render_check.ps1` : rejoue ces scénarios, compare les captures à des références (écart par
+  pixel, image des différences), et lance l'enchaînement « course, QUIT, autre course » N fois avec le
+  journal de plantage.
+- Références prises avec le code actuel. Un écart voulu est accepté explicitement (nouvelle référence,
+  dit dans le commit).
+
+Fini quand : le banc passe deux fois de suite sur le code actuel ; il retrouve le plantage connu en
+moins de 30 enchaînements, ou on note sa fréquence.
+
+## Étape 1 — Ressources déclarées
+
+Le rendu ne lit plus que des zones de mémoire déclarées, et les oublie quand le jeu les libère.
+
+- Nouveau module `render/ft_render_resources.c/.h`, petit :
+  - `ft_render_resource_declare(kind, base, size, owner, is_dynamic)` → numéro ;
+  - `ft_render_resource_release_owner(owner)` ;
+  - `ft_render_resource_find(address, size)` → numéro et décalage, ou rien si l'adresse n'est dans
+    aucune zone déclarée vivante.
+
+  Sortes : maillages, pages de texture, table de couleurs, palette, page d'images. Propriétaires : course
+  (arène), démo, menus, registre d'images.
+- Déclarations aux chargements existants : blocs de maillages et de textures de la course
+  (`session_asset_loading.c`), tables (`race_world_initialization.c`), voitures (`race_cars_and_wheels.c`),
+  roues et ombres (dynamiques), voiture et table des menus, pages du registre d'images (0x00461660).
+- Libération : à côté des vraies libérations (`ft_app_reload_session_resources` avant l'arène,
+  `ft_menu_demo_stop`, fermeture des menus, page vide du registre 0x004619E0). `ft_render_forget_world`
+  (accroché à 0x00446D60) disparaît.
+- Le moteur WebGPU résout chaque pointeur reçu par `ft_render_resource_find` : ses caches sont rangés par
+  numéro de ressource, vidés avec elle ; il lit la taille déclarée, plus 64 Ko supposés ; une donnée non
+  déclarée n'est pas lue (et compte dans le journal). Les données dynamiques sont relues à chaque image,
+  les autres une fois : les empreintes par image disparaissent.
+
+Fini quand : le banc passe sans écart ; 100 enchaînements sans plantage ; les listes « 64 pages / 8 tables »
+et les arrondis à 64 Ko ont disparu du moteur.
+
+## Étape 2 — Calque d'interface par couverture
+
+L'interface n'est plus déduite des pixels égaux au fond.
+
+- Les primitives de dessin logiciel qui écrivent dans l'image après le décor (copie de sprite, texte LFT,
+  composition par table, remplissages, effets de `race_presentation.c`) marquent dans un masque de
+  couverture chaque pixel écrit, **avec l'accroche courante** (gauche, centre, droite, aucune).
+- Le calque = les pixels couverts. Disparaissent : la comparaison au fond gardé, la règle du noir
+  transparent et ses exceptions (menus sur la démo, masque des compositions), le suivi par périodes de
+  pixels changés.
+- Les sprites translucides restent tracés par le GPU (ils mélangent avec la scène), avec leurs ressources
+  de l'étape 1.
+
+Fini quand : le banc passe, avec pour seuls écarts acceptés ceux qui corrigent un défaut connu ; le code de
+`build_overlay` / `close_anchor_period` est remplacé, pas complété.
+
+## Étape 3 — Côtés de l'écran large en un seul endroit
+
+- Une seule règle pour ce qui dépasse de l'image 4:3 : fond de la vue prolongé, interface accrochée (étape
+  2), effets plein écran. Le cercle d'ouverture, l'ondulation des menus et les fondus deviennent des
+  commandes d'effet (`ft_render_effect_*`) que le rendu applique à toute la largeur, au lieu des règles
+  posées une à une (bande par ligne, ondulation sur noir, coins).
+- Les menus réduits (`ft_render_set_image_scale`) restent tels quels.
+
+Fini quand : le banc passe ; plus de cas particulier d'écran large dans `update_and_render_main_menu.c`.
+
+## Étape 4 — Course de démo : un profil de chargement et un monde complet
+
+- Les dix conditions `g_race_is_demo` de `race_loading.c` lisent un profil de chargement donné par
+  l'appelant (écran de chargement, son, HUD, CD, fantôme) au lieu d'une globale testée partout.
+- `world_context` range et remet **toutes** les globales d'un monde, liste vérifiée par un test unitaire ;
+  un monde libéré remet à zéro ses pointeurs (plus de tables d'une course morte vues par les menus).
+
+Fini quand : le banc passe ; plus aucune lecture de `g_race_is_demo` hors du profil.
+
+## Étape 5 — Harnais branché à un seul endroit
+
+- Les modules de la plateforme et du rendu ne testent plus `ft_harness_is_active()` : le harnais installe
+  au démarrage ses sources de temps, d'entrées et de sortie son, et ses réglages de rendu (moteur imposé,
+  synchronisation, captures).
+
+Fini quand : `check.ps1` et le banc passent ; `ft_harness_is_active` n'apparaît plus que dans
+`tests/harness/` et au point d'installation.
+
+## Étape 6 — Finitions
+
+- Mesure du coût par image avant/après (temps du rendu sur une course).
+- Mise à jour de `RECOMP_LAYER_AUDIT.md` (état final), des README et des notes.
+- Essai sur la console Android.
+
+## Ordre et durée estimée
+
+| Étape | Dépend de | Estimation |
+|---|---|---|
+| 0 Banc d'essai | — | ½ jour |
+| 1 Ressources | 0 | 2 à 3 jours |
+| 2 Couverture | 0 | 2 à 3 jours |
+| 3 Écran large | 2 | 1 jour |
+| 4 Démo | 1 | 1 à 2 jours |
+| 5 Harnais | 0 | 1 jour |
+| 6 Finitions | toutes | ½ jour |
+
+L'étape 1 règle les bugs de mémoire et le plantage ; on peut s'arrêter après elle si le reste attend.
