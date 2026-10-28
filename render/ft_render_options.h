@@ -1,0 +1,61 @@
+/**
+ * @file ft_render_options.h
+ * @brief Réglages des améliorations du rendu 3D (docs/GRAPHICS_PLAN.md).
+ *
+ * Chaque amélioration est un réglage à quelques valeurs, rangé dans fun_tracks_recomp.ini sous sa
+ * clé, et lu par le rendu à chaque image : un changement s'applique tout de suite. La valeur 0 est
+ * toujours l'image 3D d'avant les améliorations.
+ *
+ * Origine : aucune ; ajout de la recomp.
+ */
+#ifndef FT_RENDER_OPTIONS_H
+#define FT_RENDER_OPTIONS_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Réglages des améliorations du rendu 3D, dans l'ordre des lignes des options graphiques. */
+typedef enum FtRenderOption {
+    FT_RENDER_OPTION_FILTERING, /**< Filtrage des textures : 0 net (texels francs), 1 lissé. */
+    FT_RENDER_OPTION_COUNT      /**< Nombre de réglages. */
+} FtRenderOption;
+
+/**
+ * @brief Valeur d'un réglage.
+ * @param option Un FtRenderOption.
+ * @return Rang de la valeur, de 0 à ft_render_option_value_count(option) - 1 ; 0 pour un réglage
+ *         inconnu.
+ * @note Les réglages sont lus dans le fichier de réglages au premier appel.
+ */
+int ft_render_option_get(int option);
+
+/**
+ * @brief Change un réglage et l'écrit dans le fichier de réglages (sauf réglages détachés du
+ *        fichier, sous le harnais).
+ * @param option Un FtRenderOption.
+ * @param value Rang de la valeur ; hors bornes, la valeur 0.
+ */
+void ft_render_option_set(int option, int value);
+
+/**
+ * @brief Nombre de valeurs d'un réglage.
+ * @param option Un FtRenderOption.
+ * @return Nombre de valeurs (au moins 2), ou 0 pour un réglage inconnu.
+ */
+int ft_render_option_value_count(int option);
+
+/**
+ * @brief Change un réglage d'après sa clé et le mot de sa valeur, tels que dans le fichier de
+ *        réglages (commande « option » du harnais).
+ * @param key Clé du réglage (« filtrage »...), sans tenir compte de la casse.
+ * @param value Mot de la valeur (« net », « lisse »...), sans tenir compte de la casse.
+ * @return 1 si la clé et la valeur sont connues, 0 sinon (rien n'est changé).
+ */
+int ft_render_option_set_by_name(const char *key, const char *value);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* FT_RENDER_OPTIONS_H */

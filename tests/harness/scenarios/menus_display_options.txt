@@ -1,6 +1,6 @@
-# Options graphiques (lignes MOTEUR et FORMAT ajoutées par la recomp) : la page, trop haute pour
-# l'écran de 200 lignes, défile ; FORMAT est grisé avec le moteur logiciel (celui du harnais) et
-# jamais choisi. Aucun réglage n'est changé.
+# Options graphiques (lignes MOTEUR, FORMAT, DEMO EN FOND et améliorations du rendu ajoutées par la
+# recomp) : la page, trop haute pour l'écran de 200 lignes, défile ; les lignes 3D sont grisées avec
+# le moteur logiciel (celui du harnais) et jamais choisies. Aucun réglage n'est changé.
 250 press RETURN
 254 release RETURN
 340 press RETURN

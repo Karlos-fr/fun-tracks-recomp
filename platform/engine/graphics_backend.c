@@ -76,8 +76,9 @@ int32_t ft_platform_shutdown_graphics_display(void)
     return 1;
 }
 
-/** Observateurs des images copiées vers l'écran et des palettes (harnais), ou NULL. */
+/** Observateur des images copiées vers l'écran (harnais), ou NULL. */
 static void (*s_frame_observer)(const unsigned char *pixels, int pitch, int width, int height);
+/** Observateur des palettes envoyées à l'écran (harnais), ou NULL. */
 static void (*s_palette_observer)(const unsigned char *rgb);
 
 /** @brief Observateurs des images et des palettes (voir graphics_backend.h). */

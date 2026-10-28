@@ -2,6 +2,7 @@
  * @file update_and_render_main_menu.c
  * @brief Image du menu principal et dessin des ressources de rendu (0x00409F90-0x0040B6E2).
  */
+#include "render/ft_render_options.h"
 #include "game/application/update_and_render_main_menu.h"
 #include "game/text/ft_text.h"
 #include "game/text/ft_language.h"
@@ -163,6 +164,18 @@ static int update_display_options(void)
     changed |= set_item_enabled(&page->items[3], !is_3d);
     changed |= set_item_enabled(&page->items[7], is_3d);
     changed |= set_item_enabled(&page->items[8], is_3d);
+    /* Améliorations du rendu (docs/GRAPHICS_PLAN.md) : appliquées dès qu'elles changent, grisées en
+     * logiciel. */
+    {
+        int option;
+
+        for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+            if (g_menu_render_option_choices[option] != ft_render_option_get(option)) {
+                ft_render_option_set(option, g_menu_render_option_choices[option]);
+            }
+            changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + option], is_3d);
+        }
+    }
     return changed;
 }
 

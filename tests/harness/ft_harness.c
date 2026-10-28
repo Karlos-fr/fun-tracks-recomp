@@ -56,6 +56,10 @@ static bool s_is_unlocked;
 /** Commande « language » du scénario : langue imposée au jeu ; « fr » par défaut, langue de la
  *  version dont les références ont été faites. */
 static char s_language_code[8] = "fr";
+/** Commandes « option » du scénario : réglages du rendu (clé, valeur), appliqués au démarrage. */
+static char s_option_keys[FT_HARNESS_OPTION_COUNT_MAX][32];
+static char s_option_values[FT_HARNESS_OPTION_COUNT_MAX][32];
+static int s_option_count;
 static char s_output_directory[FT_HARNESS_PATH_LENGTH_MAX];
 static FtHarnessKeyEvent s_key_events[FT_HARNESS_KEY_EVENT_COUNT_MAX];
 static size_t s_key_event_count;
@@ -151,6 +155,7 @@ static void load_scenario(const char *path)
     while (fgets(line, sizeof(line), file) != NULL) {
         char command[32] = "";
         char key_name[32] = "";
+        char value[32] = "";
         long tick;
         int word_count;
         char *comment = strchr(line, '#');
@@ -158,7 +163,7 @@ static void load_scenario(const char *path)
         if (comment != NULL) {
             *comment = '\0';
         }
-        word_count = sscanf(line, "%ld %31s %31s", &tick, command, key_name);
+        word_count = sscanf(line, "%ld %31s %31s %31s", &tick, command, key_name, value);
         if (word_count <= 0) {
             continue;
         }
@@ -179,6 +184,13 @@ static void load_scenario(const char *path)
             s_is_unlocked = true;
         } else if (word_count == 3 && strcmp(command, "language") == 0) {
             snprintf(s_language_code, sizeof(s_language_code), "%s", key_name);
+        } else if (word_count == 4 && strcmp(command, "option") == 0) {
+            if (s_option_count == FT_HARNESS_OPTION_COUNT_MAX) {
+                fail("trop de réglages dans le scénario", "");
+            }
+            snprintf(s_option_keys[s_option_count], sizeof(s_option_keys[0]), "%s", key_name);
+            snprintf(s_option_values[s_option_count], sizeof(s_option_values[0]), "%s", value);
+            ++s_option_count;
         } else if (word_count == 2 && strcmp(command, "end") == 0) {
             s_end_tick = tick;
             has_end = true;
@@ -252,6 +264,27 @@ bool ft_harness_is_unlocked(void)
 bool ft_harness_is_image_frame(void)
 {
     return ft_harness_is_active() && s_is_image_frame;
+}
+
+/**
+ * @brief Nombre de réglages du rendu donnés par le scénario (voir ft_harness.h).
+ * @return 0 hors harnais.
+ */
+int ft_harness_option_count(void)
+{
+    return ft_harness_is_active() ? s_option_count : 0;
+}
+
+/**
+ * @brief Réglage du rendu de rang index donné par le scénario (voir ft_harness.h).
+ * @param index De 0 à ft_harness_option_count() - 1.
+ * @param key Reçoit la clé.
+ * @param value Reçoit la valeur.
+ */
+void ft_harness_option_at(int index, const char **key, const char **value)
+{
+    *key = s_option_keys[index];
+    *value = s_option_values[index];
 }
 
 /**

@@ -7,6 +7,8 @@
  * libère la mémoire. Le rendu ne lit rien d'autre : un pointeur reçu du jeu est d'abord retrouvé dans
  * une zone vivante (ft_render_resource_find). Une zone libérée est oubliée des moteurs
  * (FtRenderEngine.forget_resource), qui rangent leurs copies par numéro de zone.
+ *
+ * Origine : aucune ; ajout de la recomp.
  */
 #ifndef FT_RENDER_RESOURCES_H
 #define FT_RENDER_RESOURCES_H
@@ -47,31 +49,54 @@ typedef enum FtRenderResourceOwner {
  */
 int ft_render_resource_declare(int kind, const void *base, size_t size, int owner, int is_dynamic);
 
-/** @brief Libère la zone qui commence à base (page d'images du registre) ; sans effet si inconnue. */
+/**
+ * @brief Libère la zone qui commence à une adresse (page d'images du registre) ; les moteurs oublient
+ *        ce qu'ils en avaient tiré.
+ * @param base Premier octet de la zone, tel que déclaré ; sans effet si aucune zone n'y commence.
+ */
 void ft_render_resource_release_at(const void *base);
 
-/** @brief Libère toutes les zones d'un propriétaire (le jeu vient de libérer sa mémoire). */
+/**
+ * @brief Libère toutes les zones d'un propriétaire, juste avant que le jeu ne libère leur mémoire.
+ * @param owner Un FtRenderResourceOwner.
+ */
 void ft_render_resource_release_owner(int owner);
 
 /**
- * @brief Retrouve la zone vivante de cette sorte qui contient [address, address + size).
+ * @brief Retrouve la zone vivante d'une sorte qui contient [address, address + size).
+ * @param kind Un FtRenderResourceKind.
+ * @param address Premier octet lu ; NULL n'est dans aucune zone.
+ * @param size Nombre d'octets lus à partir d'address.
  * @param offset Reçoit le décalage d'address dans la zone (peut être NULL).
  * @return Numéro de la zone, ou -1 : adresse non déclarée ou zone libérée (à ne pas lire).
  */
 int ft_render_resource_find(int kind, const void *address, size_t size, size_t *offset);
 
-/** @brief Début d'une zone vivante (NULL si le numéro ne désigne pas une zone vivante). */
+/**
+ * @brief Début d'une zone vivante.
+ * @param resource Numéro de zone (ft_render_resource_declare ou ft_render_resource_find).
+ * @return Premier octet de la zone, ou NULL si le numéro ne désigne pas une zone vivante.
+ */
 const unsigned char *ft_render_resource_base(int resource);
 
-/** @brief Taille d'une zone vivante en octets (0 si le numéro ne désigne pas une zone vivante). */
+/**
+ * @brief Taille d'une zone vivante.
+ * @param resource Numéro de zone.
+ * @return Taille en octets, ou 0 si le numéro ne désigne pas une zone vivante.
+ */
 size_t ft_render_resource_size(int resource);
 
-/** @brief Non nul si le jeu réécrit le contenu de la zone en cours de route. */
+/**
+ * @brief Dit si le jeu réécrit le contenu d'une zone en cours de route.
+ * @param resource Numéro de zone.
+ * @return Non nul pour une zone vivante déclarée dynamique, 0 sinon.
+ */
 int ft_render_resource_is_dynamic(int resource);
 
 /**
- * @brief Écoute des libérations, pour le moteur de rendu actif : appelée avec le numéro de chaque zone
- *        libérée, avant que le numéro ne puisse resservir.
+ * @brief Écoute des libérations, pour le moteur de rendu actif.
+ * @param listener Appelée avec le numéro de chaque zone libérée, avant que le numéro ne puisse
+ *        resservir ; NULL : personne n'écoute.
  */
 void ft_render_resource_set_release_listener(void (*listener)(int resource));
 

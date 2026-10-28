@@ -319,7 +319,7 @@ static int find_page(const unsigned char *page)
     return slot;
 }
 
-/** @brief Oublie les pages et tables tirées d'une zone libérée (ft_render_resources) ; -1 : toutes. */
+/** @brief Oublie les pages et tables tirées d'une zone libérée (voir ft_render_webgpu_sprites.h). */
 void ft_render_webgpu_sprites_forget_resource(int resource)
 {
     int index;

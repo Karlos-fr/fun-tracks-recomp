@@ -24,9 +24,13 @@ typedef struct FtRenderResource {
 static FtRenderResource s_resources[MAX_RESOURCES];
 /** Places utilisées en tête de s_resources (les libres au milieu sont reprises d'abord). */
 static int s_resource_count;
+/** Écoute des libérations (ft_render_resource_set_release_listener), ou NULL. */
 static void (*s_release_listener)(int resource);
 
-/** @brief Libère une place : le moteur oublie ce qu'il en avait tiré. */
+/**
+ * @brief Libère une place : l'écoute oublie ce qu'elle en avait tiré, puis la place redevient libre.
+ * @param resource Numéro de la place, de 0 à s_resource_count - 1.
+ */
 static void release_slot(int resource)
 {
     if (s_release_listener != NULL) {

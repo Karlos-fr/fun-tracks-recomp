@@ -109,6 +109,7 @@ static int s_effect_height;
 /** Accroche de l'interface dessinée en ce moment (comme dans s_coverage). */
 static int s_anchor_tag;
 
+/** Une zone déclarée vient d'être libérée (défini plus bas). */
 static void forget_resource(int resource);
 
 /** @brief Palette de départ de DirectDraw en 1997 : couleur 0 noire, toutes les autres blanches. */
@@ -536,9 +537,13 @@ void ft_render_set_interface_anchor(int anchor)
 }
 
 /**
- * @brief Premier pixel couvert d'un rectangle écrit à destination (pitch octets par ligne), rogné à
- *        l'image : rend son rang dans s_coverage et rogne width et height, ou -1 si destination
- *        n'est pas dans l'image du jeu d'une vue tracée pour l'image en cours.
+ * @brief Place dans le masque de couverture d'un rectangle écrit dans l'image du jeu.
+ * @param destination Premier pixel écrit.
+ * @param pitch Octets d'une ligne de l'image où le jeu écrit.
+ * @param width Largeur écrite ; rognée au bord droit de l'image.
+ * @param height Hauteur écrite ; rognée au bas de l'image.
+ * @return Rang du premier pixel dans s_coverage, ou -1 hors du mode 3D ou si destination n'est pas
+ *         dans l'image du jeu d'une vue tracée pour l'image en cours.
  */
 static ptrdiff_t coverage_start(const unsigned char *destination, int pitch, int *width, int *height)
 {
@@ -639,9 +644,13 @@ int ft_render_takes_interface_sprite(const unsigned char *pixels)
 }
 
 /**
- * @brief Couleur du calque qui imite l'assombrissement de la ligne row à la colonne column de
- *        l'image (bande bornée à ses extrémités) : la ligne de la table est ajustée en c + k × scène
- *        (ft_render_webgpu_fit_blend_row), posée en couleur c / a d'alpha a = 1 - k. 0 : aucun.
+ * @brief Couleur du calque d'effet qui imite l'assombrissement d'un pixel : la ligne de la table est
+ *        ajustée en c + k × scène (ft_render_webgpu_fit_blend_row), posée en couleur c / a d'alpha
+ *        a = 1 - k ; chaque valeur de la bande est ajustée une fois par table et par palette.
+ * @param row Ligne de l'image du jeu, qui a une bande (s_side_bands[row] non nul).
+ * @param column Colonne de l'image, éventuellement hors de l'image (côtés élargis) : la bande est
+ *        bornée à ses extrémités.
+ * @return Couleur 0xAARRGGBB, ou 0 (transparent) là où la bande vaut 0.
  */
 static uint32_t shade_color(int row, int column)
 {
@@ -718,11 +727,13 @@ static void build_wide_overlay(void)
 }
 
 /**
- * @brief Calque d'effet de width × height pixels, à poser sur toute la zone d'affichage (élargie ou
- *        non) : l'image du jeu y est centrée, à sa taille à l'écran (ft_render_set_image_scale).
- *        Chaque ligne suit la bande de la ligne de l'image correspondante, la bande étant bornée à
- *        ses extrémités et les lignes hors de l'image prenant celle du bord.
- * @return Le calque, ou NULL si la mémoire manque.
+ * @brief Calque d'effet à poser sur toute la zone d'affichage (élargie ou non) : l'image du jeu y est
+ *        centrée, à sa taille à l'écran (ft_render_set_image_scale). Chaque ligne suit la bande de la
+ *        ligne de l'image correspondante, la bande étant bornée à ses extrémités et les lignes hors
+ *        de l'image prenant celle du bord.
+ * @param width Largeur du calque en pixels de l'image du jeu.
+ * @param height Hauteur du calque en pixels de l'image du jeu.
+ * @return Le calque (width × height mots 0xAARRGGBB), ou NULL si la mémoire manque.
  */
 static const uint32_t *build_effect(int width, int height)
 {
@@ -795,7 +806,10 @@ int ft_render_is_scene_3d(void)
     return s_is_scene_3d && s_engine == &g_render_engine_webgpu;
 }
 
-/** @brief Une zone déclarée vient d'être libérée : le moteur actif oublie ce qu'il en avait tiré. */
+/**
+ * @brief Une zone déclarée vient d'être libérée : le moteur actif oublie ce qu'il en avait tiré.
+ * @param resource Numéro de la zone (ft_render_resources.h).
+ */
 static void forget_resource(int resource)
 {
     if (s_engine != NULL && s_engine->forget_resource != NULL) {

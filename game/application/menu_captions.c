@@ -6,6 +6,7 @@
  * 0x00404A40 écrivait au démarrage pour chaque langue (noms de g_menu_track_display_names) ; réunis par la recomp
  * (docs/LANGUAGES_PLAN.md, étape 4).
  */
+#include "render/ft_render_options.h"
 #include "game/application/menu_captions.h"
 
 #include <stddef.h>
@@ -917,6 +918,77 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_main_quit_captions, s_main_quit_captions, 2 }
 };
 
+/** Ligne d'une amélioration du rendu : son libellé et ceux de ses valeurs, dans l'ordre des valeurs. */
+typedef struct FtMenuRenderOptionLine {
+    int16_t label;                                                    /**< FtTextId de l'entrée. */
+    int16_t values[(FT_MENU_RENDER_OPTION_CAPTION_MAX / 2 - 2) / 2]; /**< FtTextId de chaque valeur. */
+    int value_count;                                                  /**< Nombre de valeurs. */
+} FtMenuRenderOptionLine;
+
+/** Lignes des améliorations du rendu, dans l'ordre de FtRenderOption. */
+static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_COUNT] = {
+    { FT_TEXT_MENU_FILTERING, { FT_TEXT_MENU_FILTERING_SHARP, FT_TEXT_MENU_FILTERING_SMOOTH }, 2 },
+};
+
+FtMenuTextElement g_menu_render_option_captions[FT_RENDER_OPTION_COUNT][FT_MENU_RENDER_OPTION_CAPTION_MAX];
+
+/**
+ * @brief Un libellé d'une ligne d'amélioration du rendu, placé comme ceux des options graphiques
+ *        (entrée à gauche, valeur à droite, abscisses de chaque langue).
+ * @param caption Libellé à remplir.
+ * @param text FtTextId du texte.
+ * @param y Ordonnée de la ligne dans la page.
+ * @param font_index Police : 1 entrée choisie, 0 entrée, 3 valeur choisie, 2 valeur, 4 et 5 grisées.
+ * @param is_label Non nul pour l'entrée, nul pour une valeur.
+ * @param language Langue (FtLanguage).
+ */
+static void set_render_option_caption(FtMenuTextElement *caption, int text, int y, int font_index, int is_label,
+                                      int language)
+{
+    static const int16_t k_label_x[FT_LANGUAGE_COUNT] = { -131, -139, -140, -131, -138, -133 };
+    static const int16_t k_value_x[FT_LANGUAGE_COUNT] = { 28, 36, 37, 28, 36, 35 };
+
+    caption->image_pixels = NULL;
+    caption->image_x = (int16_t)((is_label ? k_label_x[language] : k_value_x[language]) - (is_label ? 16 : 0));
+    caption->image_y = (int16_t)y;
+    caption->image_width = 16;
+    caption->image_height = 16;
+    caption->image_pitch = 128;
+    caption->text = ft_text(text, language);
+    caption->x = is_label ? k_label_x[language] : k_value_x[language];
+    caption->y = (int16_t)y;
+    caption->font_index = (int16_t)font_index;
+}
+
+/**
+ * @brief Libellés des lignes des améliorations du rendu, après les neuf lignes des options graphiques
+ *        (19 pixels par ligne) : entrée et valeurs actives, puis grisées.
+ * @param language Langue (FtLanguage).
+ */
+static void apply_render_option_language(int language)
+{
+    int option;
+
+    for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+        const FtMenuRenderOptionLine *line = &s_render_option_lines[option];
+        FtMenuTextElement *captions = g_menu_render_option_captions[option];
+        int half = 2 + 2 * line->value_count;
+        int y = 143 + 19 * option;
+        int value;
+
+        set_render_option_caption(&captions[0], line->label, y, 1, 1, language);
+        set_render_option_caption(&captions[1], line->label, y, 0, 1, language);
+        set_render_option_caption(&captions[half], line->label, y, 4, 1, language);
+        set_render_option_caption(&captions[half + 1], line->label, y, 4, 1, language);
+        for (value = 0; value < line->value_count; ++value) {
+            set_render_option_caption(&captions[2 + 2 * value], line->values[value], y, 3, 0, language);
+            set_render_option_caption(&captions[3 + 2 * value], line->values[value], y, 2, 0, language);
+            set_render_option_caption(&captions[half + 2 + 2 * value], line->values[value], y, 5, 0, language);
+            set_render_option_caption(&captions[half + 3 + 2 * value], line->values[value], y, 5, 0, language);
+        }
+    }
+}
+
 /** Champ de valeur dont l'abscisse dépend de la langue. */
 typedef struct FtMenuValueFieldPlacement {
     FtMenuValueField *field;
@@ -982,4 +1054,5 @@ void ft_menu_apply_language(int language)
     for (group = 0; group < sizeof(s_value_fields) / sizeof(s_value_fields[0]); ++group) {
         s_value_fields[group].field->x = s_value_fields[group].x[language];
     }
+    apply_render_option_language(language);
 }

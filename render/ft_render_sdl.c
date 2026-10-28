@@ -72,7 +72,17 @@ static int set_image_size(int width, int height)
     return 1;
 }
 
-/** @brief Envoie l'image à la texture et l'affiche. */
+/**
+ * @brief Envoie l'image à la texture et l'affiche ; ce moteur ne trace pas la scène 3D : calques
+ *        d'interface et d'effet ignorés (il n'en reçoit jamais).
+ * @param pixels Image du jeu en couleurs vraies (0xAARRGGBB), largeur × hauteur de l'image.
+ * @param palette Les 256 couleurs courantes (0xAARRGGBB).
+ * @param overlay Calque d'interface à poser sur la scène 3D, ou NULL.
+ * @param overlay_width Largeur du calque d'interface (plus grande que l'image en écran large).
+ * @param effect Calque d'effet posé en dernier sur toute la zone d'affichage, ou NULL.
+ * @param effect_width Largeur du calque d'effet.
+ * @param effect_height Hauteur du calque d'effet.
+ */
 static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width,
                     const uint32_t *effect, int effect_width, int effect_height)
 {

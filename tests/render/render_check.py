@@ -66,6 +66,7 @@ def read_bmp(path: pathlib.Path) -> tuple[int, int, bytes]:
 
 
 def write_bmp(path: pathlib.Path, width: int, height: int, pixels: bytes) -> None:
+    """Écrit une image BMP 24 bits (pixels BGR ligne après ligne, du haut vers le bas)."""
     row_bytes = (width * 3 + 3) & ~3
     padding = b"\0" * (row_bytes - width * 3)
     body = b"".join(pixels[y * width * 3:(y + 1) * width * 3] + padding for y in reversed(range(height)))
@@ -99,6 +100,8 @@ def compare(capture: pathlib.Path, reference: pathlib.Path, difference: pathlib.
 
 
 def check_scenario(scenario: pathlib.Path, args: argparse.Namespace) -> bool:
+    """Joue un scénario et compare ses captures aux références (ou les prend avec --update) ;
+    rend True si toutes sont égales et que le jeu ne s'est pas arrêté sur une erreur."""
     name = scenario.stem
     output = WORK / "runs" / name
     shots = output / "shots"
@@ -143,6 +146,7 @@ def stress_scenario(run: int) -> str:
     lines = ["0 unlock", "0 autopilot", "0 language en"]
 
     def key(tick: int, name: str) -> None:
+        """Ajoute l'appui d'une touche au tick donné et son relâchement quatre ticks plus tard."""
         lines.extend([f"{tick} press {name}", f"{tick + 4} release {name}"])
 
     for tick in (250, 340, 410, 480, 560):
@@ -167,6 +171,7 @@ def stress_scenario(run: int) -> str:
 
 
 def stress(count: int, args: argparse.Namespace) -> bool:
+    """Joue count enchaînements (course, QUIT, autre course) ; rend True si aucun n'a planté."""
     output = WORK / "stress"
     output.mkdir(parents=True, exist_ok=True)
     crashes = 0
@@ -182,6 +187,7 @@ def stress(count: int, args: argparse.Namespace) -> bool:
 
 
 def main() -> int:
+    """Lit les arguments, joue le banc et les enchaînements demandés ; rend 0 si tout passe."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--game", type=pathlib.Path, required=True)

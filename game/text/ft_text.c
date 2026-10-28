@@ -1758,6 +1758,30 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "LIVE DEMO",
         "DEMO EN FOND"
     },
+    [FT_TEXT_MENU_FILTERING] = {
+        "FILTERING",
+        "FILTERUNG",
+        "FILTRO",
+        "FILTRADO",
+        "FILTRERING",
+        "FILTRAGE"
+    },
+    [FT_TEXT_MENU_FILTERING_SHARP] = {
+        "SHARP",
+        "SCHARF",
+        "NITIDO",
+        "NITIDO",
+        "SKARP",
+        "NET"
+    },
+    [FT_TEXT_MENU_FILTERING_SMOOTH] = {
+        "SMOOTH",
+        "WEICH",
+        "MORBIDO",
+        "SUAVE",
+        "MJUK",
+        "LISSE"
+    },
 };
 
 /** Lettre accentuée (point de code) et son code dans les polices du jeu. */

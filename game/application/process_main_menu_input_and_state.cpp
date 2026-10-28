@@ -203,8 +203,13 @@ int32_t g_menu_format_choice;
 /** Choix de la ligne DEMO EN FOND des options graphiques : 0 non, 1 oui (ajout de la recomp). */
 int32_t g_menu_demo_choice;
 
-/* Origine : 0x0047F900 g_FtInitialMenuObject9Items. */
-FtMenuItem g_menu_display_options_items[9] = {
+/** Choix des lignes des améliorations du rendu (docs/GRAPHICS_PLAN.md), une par FtRenderOption ;
+ *  appliqués par ft_app_update_and_render_main_menu. */
+int32_t g_menu_render_option_choices[FT_RENDER_OPTION_COUNT];
+
+/* Origine : 0x0047F900 g_FtInitialMenuObject9Items. Recomp : suivies des lignes des améliorations du
+ * rendu, remplies à l'ouverture des menus. */
+FtMenuItem g_menu_display_options_items[FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT] = {
     { (int32_t *)&g_settings_menu.resolution, 0, 2, g_menu_display_options_resolution_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_menu_display_options_screen_size_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_menu_display_options_mip_mapping_captions, 0, 0, 0, 1 },
@@ -353,7 +358,7 @@ FtMenuObjectRecord g_menu_player2_keys = { ft_app_update_and_render_main_menu, f
 /* Origine : 0x00481700 g_FtInitialMenuObject15. */
 FtMenuObjectRecord g_menu_race_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 4, g_menu_race_options_items, 0 };
 /* Origine : 0x00481718 g_FtInitialMenuObject9. */
-FtMenuObjectRecord g_menu_display_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 9, g_menu_display_options_items, 0 };
+FtMenuObjectRecord g_menu_display_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT, g_menu_display_options_items, 0 };
 /* Origine : 0x00481730 g_FtInitialMenuObject10. */
 FtMenuObjectRecord g_menu_sound_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_sound_options_items, 1 };
 /* Origine : 0x00481748 g_FtInitialMenuObject11. */
@@ -932,6 +937,20 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     g_menu_engine_choice = ft_render_engine_index(ft_render_get_engine());
     g_menu_format_choice = ft_render_get_wide_format() ? 0 : 1;
     g_menu_demo_choice = ft_menu_demo_is_enabled() ? 1 : 0;
+    {
+        int option;
+
+        for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+            FtMenuItem *item = &g_menu_display_options_items[FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + option];
+
+            item->value = &g_menu_render_option_choices[option];
+            item->minimum = 0;
+            item->maximum = ft_render_option_value_count(option) - 1;
+            item->captions = g_menu_render_option_captions[option];
+            item->is_enabled = 1;
+            g_menu_render_option_choices[option] = ft_render_option_get(option);
+        }
+    }
     g_menu_display_width = g_display_dimensions[g_gfx_display_mode_index].width;
     g_menu_display_height = g_display_dimensions[g_gfx_display_mode_index].height;
 

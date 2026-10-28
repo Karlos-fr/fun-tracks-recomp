@@ -47,6 +47,14 @@ d'aujourd'hui.
 
 Fini quand : la page s'ouvre et revient, dans les six langues, au clavier et à la manette ; banc égal.
 
+Réalisation (2026-10-28) : pas de page à part. Une page du menu demande une entrée dans la table des
+transitions (qui conduit aussi la caméra du décor des menus) et une place dans `fun_win.btz`, qui garde
+le choix de 25 pages exactement : les lignes des améliorations sont donc ajoutées au bout des options
+graphiques, qui défilent déjà (FILTRAGE d'abord, les suivantes au fil des étapes). Module
+`render/ft_render_options.c/.h` (clés de `fun_tracks_recomp.ini`, valeur lue à chaque image), lignes
+décrites une fois dans `menu_captions.c` (six langues, grisées en logiciel), commande du harnais
+`option <clé> <valeur>`. Référence du scénario `menus_display_options` reprise (ligne grisée de plus).
+
 ## Étape 1 — Filtrage lissé
 
 Ligne **FILTRAGE : NET / LISSE** (`filtrage = net | lisse`, défaut : net).
@@ -61,6 +69,13 @@ Ligne **FILTRAGE : NET / LISSE** (`filtrage = net | lisse`, défaut : net).
 
 Fini quand : banc égal en NET ; en LISSE, plus de gros pixels sur la route ni de liserés autour des
 arbres et des panneaux (captures regardées) ; coût mesuré.
+
+Réalisation (2026-10-28) : chaque sommet porte le rectangle de texture de sa face (ses trois
+coordonnées) ou de son sprite ; en LISSE, le shader lit quatre texels bornés à ce rectangle, chacun par
+la palette (faces opaques) ou par sa ligne de mélange ajustée (faces translucides, sprites), puis les
+mélange. Les faces opaques du jeu n'ont pas de couleur transparente ; les translucides ont une ligne
+transparente, que le mélange en couleur prémultipliée garde sans liseré. Banc égal en NET ; scénario
+`tests/render/filtrage_lisse.txt` ajouté (Snake Island en LISSE). Coût : mesuré à la fin du plan.
 
 ## Étape 2 — Mipmaps et filtrage anisotrope
 

@@ -90,6 +90,10 @@ Règles :
 - Le commentaire dit le rôle, les unités, les invariants et les effets de bord ; pas la paraphrase du code.
 - Une particularité héritée de 1997 (débordement, valeur surprenante, comportement étrange) est signalée par `Bizarrerie d'origine :` avec sa justification.
 - Un commentaire faux est corrigé ou supprimé avec le code qu'il décrit.
+- Chaque routine, `static` comprise, a `@brief`, un `@param` par paramètre et `@return` si elle rend une
+  valeur ; une définition publique d'un `.c` peut renvoyer à son `.h` (« voir x.h »). Un fichier ajouté
+  par la recomp porte « Origine : aucune ; ajout de la recomp. » dans son en-tête. Contrôle des routines
+  ajoutées depuis une révision : `python tools/check_routine_docs.py <révision>`.
 
 ## Mise en forme
 

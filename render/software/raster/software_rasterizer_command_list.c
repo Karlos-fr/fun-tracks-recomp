@@ -34,9 +34,12 @@
 #include <string.h>
 
 /**
- * Recomp : en mode 3D, marque dans le calque d'interface les pixels qu'une commande d'interface vient
- * d'écrire, en la traçant une seconde fois, avec la même découpe, dans le masque de couverture. Les
- * sprites et triangles texturés de l'interface vont au moteur GPU ; restent les aplats.
+ * @brief Recomp : en mode 3D, marque dans le calque d'interface les pixels qu'une commande
+ * d'interface vient d'écrire, en la traçant une seconde fois, avec la même découpe, dans le masque
+ * de couverture. Les sprites et triangles texturés de l'interface vont au moteur GPU ; restent les
+ * aplats (remplissage, triangle d'une couleur).
+ * @param target Image et découpe où la commande vient d'être tracée.
+ * @param record Commande tracée (premier mot : son type).
  */
 static void cover_command(const FtRenderFlatTarget *target, const uint32_t *record)
 {

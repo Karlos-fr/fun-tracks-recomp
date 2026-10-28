@@ -1,0 +1,114 @@
+/**
+ * @file ft_render_options.c
+ * @brief Réglages des améliorations du rendu 3D : clés et valeurs du fichier de réglages (voir
+ * ft_render_options.h).
+ *
+ * Origine : aucune ; ajout de la recomp (docs/GRAPHICS_PLAN.md).
+ */
+#include "render/ft_render_options.h"
+
+#include "platform/ft_settings.h"
+
+#include <SDL3/SDL.h>
+
+/** Plus grand nombre de valeurs d'un réglage. */
+#define MAX_VALUES 8
+
+/** Un réglage : sa clé et les mots de ses valeurs dans le fichier de réglages. */
+typedef struct OptionInfo {
+    const char *key;                /**< Clé dans fun_tracks_recomp.ini. */
+    const char *values[MAX_VALUES]; /**< Mot de chaque valeur, la valeur 0 d'abord (par défaut). */
+    int value_count;                /**< Nombre de valeurs. */
+} OptionInfo;
+
+/** Réglages, dans l'ordre de FtRenderOption. */
+static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
+    { "filtrage", { "net", "lisse" }, 2 },
+};
+
+/** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */
+static int s_values[FT_RENDER_OPTION_COUNT] = { -1 };
+
+/**
+ * @brief Rang d'un mot parmi les valeurs d'un réglage.
+ * @param option Un FtRenderOption.
+ * @param word Mot lu (fichier de réglages ou harnais).
+ * @return Rang de la valeur, ou -1 si le mot n'en est pas une.
+ */
+static int find_value(int option, const char *word)
+{
+    int value;
+
+    for (value = 0; value < s_options[option].value_count; ++value) {
+        if (SDL_strcasecmp(word, s_options[option].values[value]) == 0) {
+            return value;
+        }
+    }
+    return -1;
+}
+
+/** @brief Lit tous les réglages dans le fichier de réglages au premier appel ; un mot inconnu donne 0. */
+static void load_values(void)
+{
+    int option;
+
+    if (s_values[0] >= 0) {
+        return;
+    }
+    for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+        int value = find_value(option, ft_settings_get(s_options[option].key, s_options[option].values[0]));
+
+        s_values[option] = value >= 0 ? value : 0;
+    }
+}
+
+/** @brief Valeur d'un réglage (voir ft_render_options.h). */
+int ft_render_option_get(int option)
+{
+    if (option < 0 || option >= FT_RENDER_OPTION_COUNT) {
+        return 0;
+    }
+    load_values();
+    return s_values[option];
+}
+
+/** @brief Change un réglage et l'écrit (voir ft_render_options.h). */
+void ft_render_option_set(int option, int value)
+{
+    if (option < 0 || option >= FT_RENDER_OPTION_COUNT) {
+        return;
+    }
+    load_values();
+    if (value < 0 || value >= s_options[option].value_count) {
+        value = 0;
+    }
+    if (s_values[option] != value) {
+        s_values[option] = value;
+        ft_settings_set(s_options[option].key, s_options[option].values[value]);
+    }
+}
+
+/** @brief Nombre de valeurs d'un réglage (voir ft_render_options.h). */
+int ft_render_option_value_count(int option)
+{
+    return option >= 0 && option < FT_RENDER_OPTION_COUNT ? s_options[option].value_count : 0;
+}
+
+/** @brief Change un réglage d'après sa clé et sa valeur (voir ft_render_options.h). */
+int ft_render_option_set_by_name(const char *key, const char *value)
+{
+    int option;
+
+    for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+        if (SDL_strcasecmp(key, s_options[option].key) == 0) {
+            int index = find_value(option, value);
+
+            if (index < 0) {
+                return 0;
+            }
+            ft_render_option_set(option, index);
+            return 1;
+        }
+    }
+    return 0;
+}

@@ -30,6 +30,7 @@
 #include "render/ft_render_webgpu_scene.h"
 #include "platform/ft_math.h"
 
+#include "render/ft_render_options.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 
@@ -73,6 +74,8 @@ typedef struct SceneVertex {
                          en pixels) ; 0 sinon. */
     float others[2][3]; /* Faces : positions des deux autres sommets du triangle (le jeu rejette
                            un triangle d'après la somme de ses trois profondeurs) ; sinon nulles. */
+    float bounds[4];    /* Rectangle de texture de la face ou du sprite, en texels (u et v mini, u et
+                           v maxi) : le filtrage lissé ne lit pas au-delà ; nul sans texture. */
 } SceneVertex;
 
 /** Jeu de pages de texture, tableau de textures de la carte graphique. */
@@ -108,7 +111,8 @@ typedef struct GpuView {
                             rectangle de la vue. */
     float misc[4];       /* depth_bias, plan proche, unités de découpe par pixel de l'image du jeu
                             (largeur, hauteur). */
-    float fill[4];       /* Couleur de palette du fond de la vue (x), ou -1. */
+    float fill[4];       /* Couleur de palette du fond de la vue (x), ou -1 ; filtrage lissé (y : 1)
+                            ou net (0), docs/GRAPHICS_PLAN.md. */
 } GpuView;
 
 /** Objet pour le shader : position relative à la caméra (w : vue), colonnes de sa rotation. */
@@ -182,10 +186,11 @@ static const char s_shader_vertex_source[] =
     "@group(0) @binding(3) var<storage, read> materials: array<vec4f>;\n"
     "@group(1) @binding(0) var pages: texture_2d_array<u32>;\n"
     "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32,\n"
-    "    @location(3) corner: vec2f, @location(4) other0: vec3f, @location(5) other1: vec3f };\n"
+    "    @location(3) corner: vec2f, @location(4) other0: vec3f, @location(5) other1: vec3f,\n"
+    "    @location(6) bounds: vec4f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
     "    @location(1) @interpolate(flat) page: u32, @location(2) @interpolate(flat) cull: u32,\n"
-    "    @location(3) @interpolate(flat) view: u32 };\n"
+    "    @location(3) @interpolate(flat) view: u32, @location(4) @interpolate(flat) bounds: vec4f };\n"
     /* Profondeur d'un sommet avant la borne du jeu (Z + depth_bias). */
     "fn vertex_depth(view: View, object: Object, position: vec3f) -> f32 {\n"
     "    let world = object.offset.xyz + object.c0.xyz * position.x\n"
@@ -219,13 +224,14 @@ static const char s_shader_vertex_source[] =
     "                                - corner.y * view.misc.w,\n"
     "                            view.misc.y * w / max(w - ahead, view.misc.y), w);\n"
     "    output.texel = input.texel;\n"
+    "    output.bounds = input.bounds;\n"
     "    output.page = input.page;\n"
     "    output.view = u32(object.offset.w);\n"
     /* Faces des maillages (coin nul : ni sprite ni point) : éliminées vues de dos, comme le jeu
      * (aire signée à l'écran) ; bit 1 : vue en miroir (rétroviseur, échelle de projection négative),
-     * où le jeu inverse le signe. */
+     * où le jeu inverse le signe ; bit 2 : filtrage lissé de la vue (docs/GRAPHICS_PLAN.md). */
     "    output.cull = select(0u, 1u, input.corner.x == 0.0 && input.corner.y == 0.0)\n"
-    "        | select(0u, 2u, view.projection.y > 0.0);\n"
+    "        | select(0u, 2u, view.projection.y > 0.0) | select(0u, 4u, view.fill.y > 0.5);\n"
     /* Sprites et points (coin non nul) : le jeu ne les trace que si leur profondeur, en quarts
      * d'unité, dépasse 200 (0x0044D220, 0x0044D360, 0x0044DCE0) ; sinon une lueur frôlée par la
      * caméra couvrirait l'écran. */
@@ -263,13 +269,60 @@ static const char s_shader_fragment_source[] =
     "    let texel = vec2i(floor(input.texel)) & vec2i(255);\n"
     "    return textureLoad(pages, texel, i32(input.page & 0xffffu), 0).r;\n"
     "}\n"
+    /* Filtrage lissé (docs/GRAPHICS_PLAN.md, étape 1) : quatre texels voisins, chacun passé par la
+     * palette ou par sa ligne de mélange, puis mélangés ; jamais les numéros de couleur entre eux. Un
+     * texel est pris dans le rectangle de texture de la face (les autres images de la page ne
+     * débordent pas), puis bouclé sur la page comme le fait le jeu. */
+    "fn is_smooth(input: VertexOutput) -> bool {\n"
+    "    return (input.cull & 4u) != 0u;\n"
+    "}\n"
+    "fn texel_at(input: VertexOutput, texel: vec2i) -> u32 {\n"
+    "    let low = vec2i(floor(input.bounds.xy));\n"
+    "    let high = max(low, vec2i(ceil(input.bounds.zw)) - vec2i(1));\n"
+    "    let wrapped = clamp(texel, low, high) & vec2i(255);\n"
+    "    return textureLoad(pages, wrapped, i32(input.page & 0xffffu), 0).r;\n"
+    "}\n"
+    "fn palette_color(view: u32, index: u32) -> vec4f {\n"
+    "    let color = palette[view * 256u + index];\n"
+    "    return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
+    "}\n"
+    /* Ligne de la table de mélange d'un texel (row_base : 0, 256 ou 512) ; couleur et alpha ajustés. */
+    "fn material_color(input: VertexOutput, row_base: u32, index: u32) -> vec4f {\n"
+    "    return materials[input.view * 768u + row_base + index];\n"
+    "}\n"
+    /* Coins du mélange bilinéaire : premier texel et part du suivant, centres des texels à + 0,5. */
+    "fn smooth_origin(input: VertexOutput) -> vec2f {\n"
+    "    return input.texel - vec2f(0.5);\n"
+    "}\n"
+    "fn smooth_palette(input: VertexOutput) -> vec4f {\n"
+    "    let p = smooth_origin(input);\n"
+    "    let base = vec2i(floor(p));\n"
+    "    let f = p - floor(p);\n"
+    "    let c00 = palette_color(input.view, texel_at(input, base));\n"
+    "    let c10 = palette_color(input.view, texel_at(input, base + vec2i(1, 0)));\n"
+    "    let c01 = palette_color(input.view, texel_at(input, base + vec2i(0, 1)));\n"
+    "    let c11 = palette_color(input.view, texel_at(input, base + vec2i(1, 1)));\n"
+    "    return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);\n"
+    "}\n"
+    "fn smooth_material(input: VertexOutput, row_base: u32) -> vec4f {\n"
+    "    let p = smooth_origin(input);\n"
+    "    let base = vec2i(floor(p));\n"
+    "    let f = p - floor(p);\n"
+    "    let c00 = material_color(input, row_base, texel_at(input, base));\n"
+    "    let c10 = material_color(input, row_base, texel_at(input, base + vec2i(1, 0)));\n"
+    "    let c01 = material_color(input, row_base, texel_at(input, base + vec2i(0, 1)));\n"
+    "    let c11 = material_color(input, row_base, texel_at(input, base + vec2i(1, 1)));\n"
+    "    return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);\n"
+    "}\n"
     "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
     "    if (is_back_face(input, front_facing)) {\n"
     "        discard;\n"
     "    }\n"
-    "    let color = palette[input.view * 256u + texel_index(input)];\n"
-    "    return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
+    "    if (is_smooth(input)) {\n"
+    "        return smooth_palette(input);\n"
+    "    }\n"
+    "    return palette_color(input.view, texel_index(input));\n"
     "}\n"
     "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
@@ -285,8 +338,14 @@ static const char s_shader_fragment_source[] =
     "    if (kind == 2u || kind == 4u) {\n"
     "        row = 256u + (input.page & 255u);\n"
     "    } else if (kind == 5u) {\n"
+    "        if (is_smooth(input)) {\n"
+    "            return smooth_material(input, 512u);\n"
+    "        }\n"
     "        row = 512u + texel_index(input);\n"
     "    } else {\n"
+    "        if (is_smooth(input)) {\n"
+    "            return smooth_material(input, kind * 256u);\n"
+    "        }\n"
     "        row = kind * 256u + texel_index(input);\n"
     "    }\n"
     "    return materials[input.view * 768u + row];\n"
@@ -341,7 +400,8 @@ static int create_pipelines(WGPUTextureFormat color_format)
     WGPUBindGroupLayout layouts[2];
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
-    WGPUVertexAttribute attributes[6] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+    WGPUVertexAttribute attributes[7] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
@@ -403,9 +463,12 @@ static int create_pipelines(WGPUTextureFormat color_format)
     attributes[5].format = WGPUVertexFormat_Float32x3;
     attributes[5].offset = 44;
     attributes[5].shaderLocation = 5;
+    attributes[6].format = WGPUVertexFormat_Float32x4;
+    attributes[6].offset = 56;
+    attributes[6].shaderLocation = 6;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SceneVertex);
-    vertex_layout.attributeCount = 6;
+    vertex_layout.attributeCount = SDL_arraysize(attributes);
     vertex_layout.attributes = attributes;
 
     target.format = color_format;
@@ -606,6 +669,8 @@ void ft_render_webgpu_scene_destroy(void)
 /**
  * @brief Outil de contrôle (FT_RENDER_RESOURCE_CHECK=fichier) : note un pointeur du jeu qu'aucune zone
  * déclarée vivante ne contient (les 64 premiers seulement).
+ * @param what Ce que le pointeur devait désigner (« table translucide »...).
+ * @param address Le pointeur reçu du jeu.
  */
 static void log_unresolved(const char *what, const void *address)
 {
@@ -680,11 +745,32 @@ static void link_triangle(SceneVertex *triangle)
     }
 }
 
-/** @brief Ajoute les trois sommets d'une face texturée (page, sorte de mélange). */
+/**
+ * @brief Ajoute les trois sommets d'une face texturée, avec le rectangle de ses coordonnées de
+ *        texture (bornes du filtrage lissé).
+ * @param out Reçoit les trois sommets.
+ * @param vertices Sommets du maillage (x, y, z entiers).
+ * @param face Face du jeu : code, trois rangs de sommets, puis u et v de chaque sommet (256e de
+ *        texel) à partir du mot 4.
+ * @param page Page de texture (16 bits bas) et sorte de mélange (bits 16 et suivants).
+ */
 static void add_textured_face(SceneVertex *out, const int32_t *vertices, const int32_t *face,
                               uint32_t page)
 {
+    float bounds[4];
     int corner;
+
+    bounds[0] = bounds[2] = (float)face[4] / 256.0f;
+    bounds[1] = bounds[3] = (float)face[5] / 256.0f;
+    for (corner = 1; corner < 3; ++corner) {
+        float u = (float)face[4 + corner * 2] / 256.0f;
+        float v = (float)face[5 + corner * 2] / 256.0f;
+
+        bounds[0] = SDL_min(bounds[0], u);
+        bounds[1] = SDL_min(bounds[1], v);
+        bounds[2] = SDL_max(bounds[2], u);
+        bounds[3] = SDL_max(bounds[3], v);
+    }
 
     for (corner = 0; corner < 3; ++corner) {
         const int32_t *vertex = vertices + face[1 + corner] * 3;
@@ -698,6 +784,7 @@ static void add_textured_face(SceneVertex *out, const int32_t *vertices, const i
         out[corner].page = page;
         out[corner].corner[0] = 0.0f;
         out[corner].corner[1] = 0.0f;
+        SDL_memcpy(out[corner].bounds, bounds, sizeof(bounds));
     }
     link_triangle(out);
 }
@@ -707,7 +794,14 @@ static void add_textured_face(SceneVertex *out, const int32_t *vertices, const i
  * de texture (u gauche, v haut, u droit, v bas, en 256e de texel) et deux facteurs ; à l'écran,
  * la demi-largeur vaut demi-largeur de texture × facteur a / (65536 × profondeur) en 256e de
  * pixel (facteur b pour la hauteur), soit, en pixels × profondeur, (u droit - u gauche) / 2 × a /
- * (256 × 65536).
+ * (256 × 65536). Le rectangle de texture borne aussi le filtrage lissé.
+ * @param out Reçoit les six sommets.
+ * @param vertices Sommets du maillage (x, y, z entiers).
+ * @param face Face du jeu : code, rang du sommet, rectangle de texture (mots 2 à 5), facteurs.
+ * @param page Page de texture du jeu de textures de l'objet.
+ * @param kind Sorte de mélange (SCENE_BLEND_OVERLAY ou SCENE_BLEND_COLOR).
+ * @param scale_x Facteur a de la demi-largeur.
+ * @param scale_y Facteur b de la demi-hauteur.
  */
 static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t *face, uint32_t page,
                        uint32_t kind, double scale_x, double scale_y)
@@ -730,12 +824,18 @@ static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t 
         out[index].page = (kind << 16) | page;
         out[index].corner[0] = (float)(right ? half_width : -half_width);
         out[index].corner[1] = (float)(bottom ? half_height : -half_height);
+        out[index].bounds[0] = (float)SDL_min(face[2], face[4]) / 256.0f;
+        out[index].bounds[1] = (float)SDL_min(face[3], face[5]) / 256.0f;
+        out[index].bounds[2] = (float)SDL_max(face[2], face[4]) / 256.0f;
+        out[index].bounds[3] = (float)SDL_max(face[3], face[5]) / 256.0f;
     }
 }
 
 /**
- * @brief Octets d'un maillage (en-tête, sommets, faces jusqu'à l'arrêt de la liste), ou 0 s'il
- * déborde des available octets lisibles de sa zone.
+ * @brief Taille d'un maillage : en-tête, sommets, faces jusqu'à l'arrêt de la liste.
+ * @param mesh Premier mot du maillage (nombre de sommets).
+ * @param available Octets lisibles de sa zone à partir de mesh.
+ * @return Taille en octets, ou 0 si le maillage déborde de sa zone (il n'est alors pas lu).
  */
 static size_t mesh_extent(const int32_t *mesh, size_t available)
 {
@@ -874,6 +974,13 @@ static void dump_preview_views(const FtRenderSceneView *views, int view_count)
 /**
  * @brief Convertit un maillage du jeu : faces opaques (17, 21), translucides (18, 19, 22, 23)
  * et ombres (20) ; les autres codes sont comptés mais pas tracés.
+ * @param mesh Maillage, dont la taille a été vérifiée (mesh_extent).
+ * @param texture_set Première page du jeu de textures de l'objet, ou NULL.
+ * @param slot Place de s_meshes où ranger la conversion.
+ * @param content_hash Empreinte du contenu (zone dynamique), ou 0.
+ * @param resource Numéro de la zone qui contient le maillage (ft_render_resources.h).
+ * @param view Vue où l'objet est tracé (tailles des sprites de taille fixe).
+ * @return slot, ou -1 si la conversion échoue (place, mémoire).
  */
 static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slot, uint32_t content_hash,
                         int resource, const FtRenderSceneView *view)
@@ -1082,10 +1189,11 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     return slot;
 }
 
-/** @brief Maillage converti d'un objet (converti à la première rencontre ou s'il a changé). */
 /**
  * @brief Outil de contrôle (FT_RENDER_RESOURCE_CHECK=fichier) : un maillage d'une zone statique ne
  * doit jamais changer après sa conversion ; tout changement est noté dans le fichier (une fois).
+ * @param entry Maillage converti.
+ * @param is_dynamic Non nul si sa zone est déclarée dynamique (rien n'est alors vérifié).
  */
 static void check_static_mesh(MeshEntry *entry, int is_dynamic)
 {
@@ -1409,6 +1517,8 @@ static void update_materials(const FtRenderSceneView *view, int slot, const uint
 /**
  * @brief Copie d'une vue dont les tables de couleurs sont dans des zones déclarées vivantes ; une
  * table hors de ces zones (pointeur resté sur une course libérée) est ignorée, pas lue.
+ * @param view Vue donnée par le jeu.
+ * @param out Reçoit la copie, tables non déclarées mises à NULL.
  */
 static void resolve_view_tables(const FtRenderSceneView *view, FtRenderSceneView *out)
 {
@@ -1540,6 +1650,7 @@ static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea 
     out->misc[2] = (float)(2.0 * scale_x / viewport[2]);
     out->misc[3] = (float)(2.0 * scale_y / viewport[3]);
     out->fill[0] = (float)view->background;
+    out->fill[1] = (float)ft_render_option_get(FT_RENDER_OPTION_FILTERING);
 }
 
 /**

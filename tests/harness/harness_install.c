@@ -5,6 +5,8 @@
  * La plateforme et le rendu ignorent le harnais : quand un scénario est donné (FT_HARNESS_SCRIPT),
  * c'est ici, et seulement ici, que ses sources remplacent celles du système : horloge, touches,
  * sortie son, lecteur de CD, observateurs d'images, réglages, présentation et captures d'écran.
+ *
+ * Origine : aucune ; ajout de la recomp.
  */
 #include "tests/harness/ft_harness.h"
 
@@ -15,9 +17,15 @@
 #include "platform/ft_settings.h"
 #include "platform/ft_time.h"
 #include "render/ft_render.h"
+#include "render/ft_render_options.h"
 #include "render/ft_render_webgpu.h"
 
-/** @brief Dit si l'image en cours est demandée par le scénario (source des captures WebGPU). */
+#include <SDL3/SDL.h>
+
+/**
+ * @brief Source des captures WebGPU : l'image en cours est-elle demandée par le scénario ?
+ * @return Non nul pour une image de la commande « image ».
+ */
 static int is_capture_frame(void)
 {
     return ft_harness_is_image_frame();
@@ -26,6 +34,8 @@ static int is_capture_frame(void)
 /** @brief Branche le harnais, si un scénario est donné (voir ft_harness.h). */
 void ft_harness_install(void)
 {
+    int index;
+
     if (!ft_harness_is_active()) {
         return;
     }
@@ -38,4 +48,14 @@ void ft_harness_install(void)
     ft_settings_detach();
     ft_render_set_waits_for_vblank(0);
     ft_render_webgpu_set_capture_source(is_capture_frame, ft_harness_peek_clock_ms);
+    /* Réglages du rendu du scénario (commande « option »), après le détachement des réglages. */
+    for (index = 0; index < ft_harness_option_count(); ++index) {
+        const char *key;
+        const char *value;
+
+        ft_harness_option_at(index, &key, &value);
+        if (!ft_render_option_set_by_name(key, value)) {
+            SDL_Log("harnais : réglage inconnu %s = %s", key, value);
+        }
+    }
 }

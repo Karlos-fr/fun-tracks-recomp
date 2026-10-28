@@ -236,6 +236,9 @@ typedef enum FtTextId {
     FT_TEXT_MENU_FORMAT_WIDE, /**< Format : écran large (ajout de la recomp). */
     FT_TEXT_MENU_FORMAT_4_3, /**< Format : 4:3 (ajout de la recomp). */
     FT_TEXT_MENU_DEMO, /**< Libellé des menus de la course de démo en fond (options graphiques, ajout de la recomp). */
+    FT_TEXT_MENU_FILTERING, /**< Ligne FILTRAGE des options graphiques (docs/GRAPHICS_PLAN.md). */
+    FT_TEXT_MENU_FILTERING_SHARP, /**< Filtrage : net (texels francs). */
+    FT_TEXT_MENU_FILTERING_SMOOTH, /**< Filtrage : lissé. */
     FT_TEXT_WARNING_LAST, /**< Mode poursuite : la voiture est dernière (0x0043F050). */
     FT_TEXT_LAP_RECORD, /**< Message : record du tour. */
     FT_TEXT_TRACK_RECORD, /**< Message : record du circuit. */

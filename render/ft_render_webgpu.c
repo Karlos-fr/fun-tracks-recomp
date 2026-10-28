@@ -503,7 +503,13 @@ static int set_image_size(int width, int height)
     return 1;
 }
 
-/** @brief Envoie une image de width × height pixels à une texture. */
+/**
+ * @brief Envoie une image à une texture de même taille.
+ * @param texture Texture BGRA (create_layer).
+ * @param pixels Image, width × height mots 0xAARRGGBB, ligne après ligne.
+ * @param width Largeur en pixels.
+ * @param height Hauteur en pixels.
+ */
 static void write_texture(WGPUTexture texture, const uint32_t *pixels, int width, int height)
 {
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
@@ -519,7 +525,12 @@ static void write_texture(WGPUTexture texture, const uint32_t *pixels, int width
     wgpuQueueWriteTexture(s_queue, &destination, pixels, (size_t)width * (size_t)height * 4u, &layout, &size);
 }
 
-/** @brief Envoie une image de width pixels de large (hauteur de l'image du jeu) à une texture. */
+/**
+ * @brief Envoie une image de la hauteur de l'image du jeu à une texture (image, calque d'interface).
+ * @param texture Texture BGRA (create_layer).
+ * @param pixels Image, width × hauteur de l'image du jeu mots 0xAARRGGBB.
+ * @param width Largeur en pixels.
+ */
 static void write_layer(WGPUTexture texture, const uint32_t *pixels, int width)
 {
     write_texture(texture, pixels, width, s_image_height);
@@ -853,6 +864,13 @@ static FtRenderDisplayArea scaled_area(const FtRenderDisplayArea *area)
  * demandée), la scène 3D par-dessus dans les vues de course, puis le calque et les sprites de
  * l'interface, puis les autres vues 3D (voitures de l'aperçu des menus), posées sur l'interface ;
  * enfin le calque d'effet, sur tout.
+ * @param pixels Image du jeu en couleurs vraies (0xAARRGGBB), largeur × hauteur de l'image.
+ * @param palette Les 256 couleurs courantes (0xAARRGGBB).
+ * @param overlay Calque d'interface à poser sur la scène 3D, ou NULL.
+ * @param overlay_width Largeur du calque d'interface (plus grande que l'image en écran large).
+ * @param effect Calque d'effet posé en dernier sur toute la zone d'affichage, ou NULL.
+ * @param effect_width Largeur du calque d'effet.
+ * @param effect_height Hauteur du calque d'effet.
  */
 static void present(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width,
                     const uint32_t *effect, int effect_width, int effect_height)
@@ -987,7 +1005,10 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     wgpuTextureRelease(surface_texture.texture);
 }
 
-/** @brief Oublie les copies tirées d'une zone libérée : scène 3D et sprites d'interface. */
+/**
+ * @brief Oublie les copies tirées d'une zone libérée : scène 3D et sprites d'interface.
+ * @param resource Numéro de la zone (ft_render_resources.h).
+ */
 static void forget_resource(int resource)
 {
     ft_render_webgpu_scene_forget_resource(resource);

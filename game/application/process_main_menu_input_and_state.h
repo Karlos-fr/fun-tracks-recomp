@@ -4,6 +4,7 @@
  */
 #ifndef FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H
 #define FUNTRACKS_APPLICATION_PROCESS_MAIN_MENU_INPUT_AND_STATE_H
+#include "render/ft_render_options.h"
 #include "game/application/menu_object_records.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/renderer/cdp_types.h"
@@ -74,6 +75,12 @@ extern int32_t g_menu_engine_choice;
 extern int32_t g_menu_format_choice;
 /** Choix de la ligne DEMO EN FOND des options graphiques : 0 non, 1 oui. */
 extern int32_t g_menu_demo_choice;
+/** Rang de la première ligne des améliorations du rendu dans la page des options graphiques. */
+#define FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION 9
+/** Lignes de la page des options graphiques : les neuf du jeu et de la recomp, puis les améliorations. */
+#define FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT (FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + FT_RENDER_OPTION_COUNT)
+/** Choix des lignes des améliorations du rendu, une par FtRenderOption (ajout de la recomp). */
+extern int32_t g_menu_render_option_choices[FT_RENDER_OPTION_COUNT];
 /** Pages du menu, dans l'ordre de FtMenuPage. */
 extern FtMenuObjectRecord *g_menu_default_pages[FT_MENU_PAGE_COUNT];
 /** 1 quand la page de menu doit être redessinée. */

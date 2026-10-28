@@ -2,6 +2,8 @@
  * @file race_load_profile.c
  * @brief Recomp (docs/RECOMP_LAYER_PLAN.md, étape 4) : profil de chargement d'une course (voir
  * race_load_profile.h).
+ *
+ * Origine : aucune ; ajout de la recomp.
  */
 #include "game/application/race_load_profile.h"
 #include "render/ft_render_resources.h"

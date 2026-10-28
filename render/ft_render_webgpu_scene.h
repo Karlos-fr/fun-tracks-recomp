@@ -41,7 +41,11 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
 /** @brief Libère maillages, textures et pipeline du tracé 3D. */
 void ft_render_webgpu_scene_destroy(void);
 
-/** @brief Oublie ce qui a été lu dans une zone libérée (ft_render_resources) ; -1 : tout. */
+/**
+ * @brief Oublie ce qui a été lu dans une zone libérée (maillages convertis, jeux de pages, lignes de
+ *        mélange des vues) ; leurs places resservent.
+ * @param resource Numéro de la zone (ft_render_resources.h), ou -1 pour tout oublier.
+ */
 void ft_render_webgpu_scene_forget_resource(int resource);
 
 /**

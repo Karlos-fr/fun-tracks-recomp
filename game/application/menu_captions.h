@@ -89,6 +89,12 @@ extern FtMenuTextElement g_menu_display_options_engine_captions[FT_MENU_ENGINE_C
 extern FtMenuTextElement g_menu_display_options_format_captions[12];
 /** Recomp : ligne DEMO EN FOND des options graphiques (libellés actifs, puis grisés). */
 extern FtMenuTextElement g_menu_display_options_demo_captions[12];
+/** Plus grand nombre de libellés d'une ligne d'amélioration du rendu : l'entrée et huit valeurs, actifs
+ *  puis grisés. */
+#define FT_MENU_RENDER_OPTION_CAPTION_MAX 36
+/** Recomp (docs/GRAPHICS_PLAN.md) : lignes des améliorations du rendu, à la suite des options
+ *  graphiques, une par réglage de render/ft_render_options.h. */
+extern FtMenuTextElement g_menu_render_option_captions[][FT_MENU_RENDER_OPTION_CAPTION_MAX];
 /** Libellés « sound options cd music captions ». */
 extern FtMenuTextElement g_menu_sound_options_cd_music_captions[6];
 /** Libellés « sound options sfx volume captions ». */

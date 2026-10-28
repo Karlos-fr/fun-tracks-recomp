@@ -6,6 +6,8 @@
  * (menu_demo.h) en charge moins : pas d'écran de chargement, de son, de HUD, de fantôme ni de CD,
  * et elle garde l'affichage des menus. L'appelant choisit le profil avant de charger ; le
  * chargement lit ce qu'il doit faire dans le profil en service.
+ *
+ * Origine : aucune ; ajout de la recomp.
  */
 #ifndef FUNTRACKS_RACE_LOAD_PROFILE_H
 #define FUNTRACKS_RACE_LOAD_PROFILE_H
@@ -25,7 +27,10 @@ typedef struct FtRaceLoadProfile {
     int resource_owner;       /**< Propriétaire des zones déclarées au rendu (FtRenderResourceOwner). */
 } FtRaceLoadProfile;
 
-/** @brief Profil en service : celui d'une course jouée, sauf choix de l'appelant. */
+/**
+ * @brief Profil en service.
+ * @return Le profil choisi par ft_race_set_load_profile, ou celui d'une course jouée.
+ */
 const FtRaceLoadProfile *ft_race_load_profile(void);
 
 /**

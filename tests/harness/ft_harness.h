@@ -60,6 +60,24 @@ bool ft_harness_is_unlocked(void);
  */
 bool ft_harness_is_image_frame(void);
 
+/** Nombre maximal de commandes « option » d'un scénario. */
+#define FT_HARNESS_OPTION_COUNT_MAX 16
+
+/**
+ * @brief Nombre de réglages du rendu donnés par le scénario (commande « option <clé> <valeur> »,
+ *        clés et valeurs de fun_tracks_recomp.ini, docs/GRAPHICS_PLAN.md).
+ * @return 0 hors harnais.
+ */
+int ft_harness_option_count(void);
+
+/**
+ * @brief Réglage du rendu de rang index donné par le scénario.
+ * @param index De 0 à ft_harness_option_count() - 1.
+ * @param key Reçoit la clé.
+ * @param value Reçoit la valeur.
+ */
+void ft_harness_option_at(int index, const char **key, const char **value);
+
 /**
  * @brief Langue imposée au jeu par le scénario (commande « language », « fr » sinon) : les
  *        parties du harnais ne dépendent pas de la langue du système.
