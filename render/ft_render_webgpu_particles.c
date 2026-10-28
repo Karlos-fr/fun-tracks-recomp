@@ -11,7 +11,7 @@
 #include <string.h>
 
 /** Météos (valeurs du réglage FT_RENDER_OPTION_WEATHER). */
-enum {
+enum WeatherKind {
     WEATHER_ORIGINAL = 0, /* Celle du jeu seule. */
     WEATHER_RAIN = 1,
     WEATHER_STORM = 2,

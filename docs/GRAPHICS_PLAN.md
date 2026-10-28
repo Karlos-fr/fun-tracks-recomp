@@ -275,3 +275,20 @@ l'éclairage dynamique. Scénarios `tests/render/moment_nuit.txt` et `moment_cre
 
 Les étapes 1 à 5 améliorent l'image sans trahir le jeu ; 6 à 8 en font un « remaster » : à valider
 une à une par le joueur avant de passer à la suivante.
+
+## Bilan (2026-10-28)
+
+Les huit étapes sont faites ; onze lignes au bout des options graphiques (FILTRAGE, MIPMAPS, ANISOTROPE,
+NETTETE, TEXTURES, METEO, ECLAIRAGE, OMBRES, MOMENT), toutes à leur valeur d'origine par défaut, sur PC
+comme sur Android.
+
+- Le jeu n'a pas changé : `tools/check.ps1` passe (traces 32 et 64 bits ; la référence du scénario
+  `menus_display_options` a été reprise, ses lignes grisées en plus). Le banc d'essai garde ses
+  références d'avant le plan (égales) et en ajoute une par amélioration ; 20 enchaînements sans plantage.
+- Coût, sur le scénario Tokyo complet, dans les mêmes conditions : jeu d'avant la refonte de la couche
+  recomp 23,0 s ; réglages par défaut 17,9 s ; toutes les améliorations au maximum (lissé, mipmaps,
+  anisotrope 16×, netteté moyenne, pack HD ×4, orage, éclairage dynamique, ombres détaillées, nuit) 21,4 s,
+  soit environ 19 % de plus que par défaut.
+- Android : l'APK se construit (le shader de la scène est désormais découpé en morceaux de moins de
+  4 095 caractères, limite du compilateur d'Android) ; le coût sur la console reste à mesurer en jeu. Les
+  réglages y sont, comme ailleurs, coupés par défaut.

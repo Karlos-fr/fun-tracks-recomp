@@ -214,12 +214,12 @@ static uint32_t s_view_palettes[FT_RENDER_SCENE_MAX_VIEWS][256];
 static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 
 /*
- * Shader WGSL : projection du jeu, texel lu dans la page, palette ou mélange ajusté. En deux
- * chaînes (sommets, puis pixels) réunies à la création : C99 ne garantit pas plus de 4095
- * caractères par chaîne (refusé par le compilateur d'Android).
+ * Shader WGSL : projection du jeu, texel lu dans la page, palette ou mélange ajusté. En plusieurs
+ * chaînes (sommets, puis pixels) réunies à la création (join_shader_source) : C99 ne garantit pas
+ * plus de 4095 caractères par chaîne (refusé par le compilateur d'Android).
  */
 /** Shader WGSL, première partie : déclarations et traitement des sommets. */
-static const char s_shader_vertex_source[] =
+static const char *const s_shader_vertex_source[] = {
     "const FRONT_FACING: bool = true;\n"
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
@@ -313,6 +313,7 @@ static const char s_shader_vertex_source[] =
     "    }\n"
     "    return output;\n"
     "}\n"
+    ,
     /* Carte d'ombre (étape 7) : le sommet vu du soleil, en projection orthogonale autour de la caméra. */
     "@vertex fn vertex_shadow(input: VertexInput, @builtin(instance_index) object_index: u32)\n"
     "    -> @builtin(position) vec4f {\n"
@@ -322,10 +323,11 @@ static const char s_shader_vertex_source[] =
     "        + object.c1.xyz * input.position.y + object.c2.xyz * input.position.z;\n"
     "    return vec4f(dot(view.shadow0.xyz, world) + view.shadow0.w, dot(view.shadow1.xyz, world) + view.shadow1.w,\n"
     "                 dot(view.shadow2.xyz, world) + view.shadow2.w, 1.0);\n"
-    "}\n";
+    "}\n"
+};
 
 /** Shader WGSL, seconde partie : traitement des pixels. */
-static const char s_shader_fragment_source[] =
+static const char *const s_shader_fragment_source[] = {
     "fn is_back_face(input: VertexOutput, front_facing: bool) -> bool {\n"
     "    if ((input.cull & 1u) == 0u) {\n"
     "        return false;\n"
@@ -401,6 +403,7 @@ static const char s_shader_fragment_source[] =
     "    }\n"
     "    return vec4f(to_srgb(color.rgb), 1.0);\n"
     "}\n"
+    ,
     /* Météo ajoutée (étape 6) : couleur multipliée par la teinte de la vue, plus un voile blanc. */
     "fn weather_tint(input: VertexOutput, color: vec4f) -> vec4f {\n"
     "    return vec4f(color.rgb * input.tint.rgb + vec3f(input.tint.a * color.a), color.a);\n"
@@ -463,6 +466,7 @@ static const char s_shader_fragment_source[] =
     "    let color = opaque_color(input, front_facing, dpdx(input.texel), dpdy(input.texel));\n"
     "    return weather_tint(input, apply_light(input, color, wx, wy));\n"
     "}\n"
+    ,
     "fn opaque_color(input: VertexOutput, front_facing: bool, ddx: vec2f, ddy: vec2f) -> vec4f {\n"
     "    if (is_back_face(input, front_facing)) {\n"
     "        discard;\n"
@@ -526,7 +530,8 @@ static const char s_shader_fragment_source[] =
     "    let color = palette[input.color];\n"
     "    let rgb = vec3f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u)) / 255.0;\n"
     "    return vec4f(rgb * input.tint.rgb + vec3f(input.tint.a), 1.0);\n"
-    "}\n";
+    "}\n"
+};
 
 /** @brief Chaîne WebGPU d'une chaîne C. */
 static WGPUStringView string_view(const char *text)
@@ -546,6 +551,36 @@ static WGPUBuffer create_buffer(uint64_t size, WGPUBufferUsage usage)
     descriptor.size = size;
     descriptor.usage = usage | WGPUBufferUsage_CopyDst;
     return wgpuDeviceCreateBuffer(s_device, &descriptor);
+}
+
+/**
+ * @brief Shader WGSL entier : les morceaux de s_shader_vertex_source puis de s_shader_fragment_source.
+ * @return Chaîne à libérer par SDL_free, ou NULL si la mémoire manque.
+ */
+static char *join_shader_source(void)
+{
+    size_t size = 1;
+    size_t index;
+    char *source;
+
+    for (index = 0; index < SDL_arraysize(s_shader_vertex_source); ++index) {
+        size += SDL_strlen(s_shader_vertex_source[index]);
+    }
+    for (index = 0; index < SDL_arraysize(s_shader_fragment_source); ++index) {
+        size += SDL_strlen(s_shader_fragment_source[index]);
+    }
+    source = (char *)SDL_malloc(size);
+    if (source == NULL) {
+        return NULL;
+    }
+    source[0] = '\0';
+    for (index = 0; index < SDL_arraysize(s_shader_vertex_source); ++index) {
+        SDL_strlcat(source, s_shader_vertex_source[index], size);
+    }
+    for (index = 0; index < SDL_arraysize(s_shader_fragment_source); ++index) {
+        SDL_strlcat(source, s_shader_fragment_source[index], size);
+    }
+    return source;
 }
 
 /** @brief Pipelines du tracé 3D (faces opaques, faces mélangées) et dispositions des liaisons. */
@@ -576,9 +611,9 @@ static int create_pipelines(WGPUTextureFormat color_format)
     WGPUDepthStencilState depth = WGPU_DEPTH_STENCIL_STATE_INIT;
     WGPURenderPipelineDescriptor pipeline_descriptor = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
     int index;
-    char *source = NULL;
+    char *source = join_shader_source();
 
-    if (SDL_asprintf(&source, "%s%s", s_shader_vertex_source, s_shader_fragment_source) < 0) {
+    if (source == NULL) {
         return 0;
     }
     wgsl.code = string_view(source);
