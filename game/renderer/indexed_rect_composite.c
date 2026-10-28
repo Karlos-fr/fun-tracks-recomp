@@ -4,6 +4,8 @@
  */
 #include "game/renderer/indexed_rect_composite.h"
 
+#include "render/ft_render.h"
+
 /* Origine : 0x00446370 CompositeIndexedRectWithLookup. */
 /** Compose un rectangle de pixels source sur la destination par une
  *  table de 65 536 octets (indice source × 256 + destination). */
@@ -27,6 +29,12 @@ void ft_gfx_composite_indexed_rect_with_lookup(
     const unsigned char *lookup;
     unsigned int lookup_index;
 
+    /* Recomp (mode 3D) : ces pixels sont de l'interface, jamais des trous du calque sur la scène. */
+    if (source_bottom > source_y && source_right > source_x) {
+        ft_render_mark_interface_pixels(destination + destination_y * destination_stride + destination_x,
+                                        destination_stride, source + source_y * source_stride + source_x,
+                                        source_stride, source_right - source_x, source_bottom - source_y);
+    }
     if (source_bottom > source_y) {
         source_row = (const unsigned char *)(uintptr_t)source + source_y * source_stride;
         destination_row = (unsigned char *)(uintptr_t)destination + (destination_y * destination_stride - source_x + destination_x);

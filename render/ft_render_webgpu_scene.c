@@ -81,6 +81,9 @@ typedef struct TextureSet {
     int needed_page_count;   /* Pages demandées par les maillages convertis. */
     WGPUTexture texture;
     WGPUBindGroup bind_group;
+    unsigned long last_frame; /* Dernière image qui l'a utilisé (s_frame_serial). */
+    uint32_t histogram[256]; /* Texels de chaque couleur dans ses histogram_pages premières pages. */
+    int histogram_pages;
 } TextureSet;
 
 /** Maillage converti : les faces opaques, puis les faces mélangées, dans un seul tampon. */
@@ -92,6 +95,7 @@ typedef struct MeshEntry {
     uint32_t blended_count;  /* Sommets des faces translucides et des ombres (à la suite). */
     uint32_t content_hash;   /* Empreinte du maillage à sa conversion. */
     int page_count;          /* Pages de son jeu de textures lues par ses faces. */
+    unsigned long last_frame; /* Dernière image qui l'a tracé (s_frame_serial). */
 } MeshEntry;
 
 /** Vue pour le shader : lignes de la rotation, projection, profondeur, fond. */
@@ -141,6 +145,9 @@ static MeshEntry s_meshes[MAX_MESHES];
 static int s_mesh_count;
 static TextureSet s_texture_sets[MAX_TEXTURE_SETS];
 static int s_texture_set_count;
+/** Numéro de l'image en préparation. Plein, un cache (maillages, jeux de textures) reprend la
+ *  place la moins récemment utilisée : les mondes des courses passées ne le remplissent pas. */
+static unsigned long s_frame_serial;
 static GpuObject s_frame_objects[MAX_FRAME_OBJECTS];
 /** Lignes de mélange ajustées de chaque vue (couleur c, transparence a), pour s_material_buffer. */
 static float s_materials[FT_RENDER_SCENE_MAX_VIEWS][MATERIAL_ROWS][4];
@@ -152,6 +159,8 @@ static const uint8_t *s_material_tables[FT_RENDER_SCENE_MAX_VIEWS][3];
  *  adresses. */
 static uint32_t s_material_hashes[FT_RENDER_SCENE_MAX_VIEWS][3];
 static int s_has_materials[FT_RENDER_SCENE_MAX_VIEWS];
+/** Empreinte des textures qui ont pondéré les lignes ajustées de chaque vue. */
+static uint32_t s_material_weight_keys[FT_RENDER_SCENE_MAX_VIEWS];
 /** Palettes des vues de l'image, pour s_palette_buffer. */
 static uint32_t s_view_palettes[FT_RENDER_SCENE_MAX_VIEWS][256];
 /** Faces rencontrées par code, pour le journal (FT_RENDER_SCENE_LOG). */
@@ -199,11 +208,16 @@ static const char s_shader_vertex_source[] =
     "    if (kind == 4u || kind == 5u) {\n"
     "        corner = corner * w;\n"
     "    }\n"
+    /* Le jeu trie les faces des objets mobiles (voitures, trains : étiquette 100 et plus) comme
+     * plus proches qu'elles ne sont (avance c0.w, en unités) : elles passent devant le sol qu'elles
+     * touchent. Seule la profondeur testée en tient compte, pas la place à l'écran. */
+    "    let ahead = object.c0.w;\n"
     "    var output: VertexOutput;\n"
     "    output.position = vec4f(view.projection.x * w + view.projection.y * x\n"
     "                                + corner.x * view.misc.z,\n"
     "                            view.projection.z * w + view.projection.w * y\n"
-    "                                - corner.y * view.misc.w, view.misc.y, w);\n"
+    "                                - corner.y * view.misc.w,\n"
+    "                            view.misc.y * w / max(w - ahead, view.misc.y), w);\n"
     "    output.texel = input.texel;\n"
     "    output.page = input.page;\n"
     "    output.view = u32(object.offset.w);\n"
@@ -212,6 +226,12 @@ static const char s_shader_vertex_source[] =
      * où le jeu inverse le signe. */
     "    output.cull = select(0u, 1u, input.corner.x == 0.0 && input.corner.y == 0.0)\n"
     "        | select(0u, 2u, view.projection.y > 0.0);\n"
+    /* Sprites et points (coin non nul) : le jeu ne les trace que si leur profondeur, en quarts
+     * d'unité, dépasse 200 (0x0044D220, 0x0044D360, 0x0044DCE0) ; sinon une lueur frôlée par la
+     * caméra couvrirait l'écran. */
+    "    if ((output.cull & 1u) == 0u && 4.0 * w <= 200.0) {\n"
+    "        output.position = vec4f(2.0, 2.0, 0.0, 1.0);\n"
+    "    }\n"
     /* Le jeu ne trace une face que si la somme des profondeurs (bornées) de ses trois sommets,
      * en quarts d'unité, dépasse 600 : la face trop proche de la caméra est rejetée entière (ses
      * trois sommets, qui font le même calcul, sont posés au même point hors de l'image). Le jeu
@@ -225,7 +245,7 @@ static const char s_shader_vertex_source[] =
     "        if (4.0 * sum <= 600.0) {\n"
     "            output.position = vec4f(2.0, 2.0, 0.0, 1.0);\n"
     "        } else if (min(depth, min(depth0, depth1)) < view.misc.x) {\n"
-    "            output.position.z = view.misc.y * 3.0 / sum * w;\n"
+    "            output.position.z = view.misc.y * 3.0 / max(sum - 3.0 * ahead, 3.0 * view.misc.y) * w;\n"
     "        }\n"
     "    }\n"
     "    return output;\n"
@@ -567,17 +587,31 @@ static int find_texture_set(const uint8_t *texture_set)
     uintptr_t base = (uintptr_t)texture_set & ~(uintptr_t)(PAGE_BYTES - 1u);
     int index;
 
+    int oldest = -1;
+
     for (index = 0; index < s_texture_set_count; ++index) {
         if (s_texture_sets[index].base == base) {
+            s_texture_sets[index].last_frame = s_frame_serial;
             return index;
         }
+        if (s_texture_sets[index].last_frame != s_frame_serial &&
+            (oldest < 0 || s_texture_sets[index].last_frame < s_texture_sets[oldest].last_frame)) {
+            oldest = index;
+        }
     }
-    if (s_texture_set_count == MAX_TEXTURE_SETS) {
+    if (s_texture_set_count < MAX_TEXTURE_SETS) {
+        index = s_texture_set_count++;
+    } else if (oldest >= 0) {
+        /* Plein : la place du jeu le moins récemment utilisé (monde d'une course passée). */
+        index = oldest;
+        release_texture_set(&s_texture_sets[index]);
+    } else {
         return -1;
     }
-    SDL_zero(s_texture_sets[s_texture_set_count]);
-    s_texture_sets[s_texture_set_count].base = base;
-    return s_texture_set_count++;
+    SDL_zero(s_texture_sets[index]);
+    s_texture_sets[index].base = base;
+    s_texture_sets[index].last_frame = s_frame_serial;
+    return index;
 }
 
 /** @brief Donne à chaque sommet d'une face les positions des deux autres. */
@@ -936,19 +970,33 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
      * avec les menus) : le maillage converti garde son jeu de pages, à vérifier aussi. */
     int texture_set = object->texture_set != NULL ? find_texture_set(object->texture_set) : -1;
     int index;
+    int oldest = -1;
+    int slot;
 
     for (index = 0; index < s_mesh_count; ++index) {
         if (s_meshes[index].mesh == object->mesh) {
+            s_meshes[index].last_frame = s_frame_serial;
             if (s_meshes[index].content_hash == content_hash && s_meshes[index].texture_set == texture_set) {
                 return index;
             }
             return convert_mesh(object->mesh, object->texture_set, index, content_hash, view);
         }
+        if (s_meshes[index].last_frame != s_frame_serial &&
+            (oldest < 0 || s_meshes[index].last_frame < s_meshes[oldest].last_frame)) {
+            oldest = index;
+        }
     }
     if (s_mesh_count < MAX_MESHES) {
-        s_meshes[s_mesh_count].vertices = NULL;
+        slot = s_mesh_count;
+        s_meshes[slot].vertices = NULL;
+    } else if (oldest >= 0) {
+        /* Plein : la place du maillage le moins récemment tracé (monde d'une course passée). */
+        slot = oldest;
+    } else {
+        return -1;
     }
-    return convert_mesh(object->mesh, object->texture_set, s_mesh_count, content_hash, view);
+    s_meshes[slot].last_frame = s_frame_serial;
+    return convert_mesh(object->mesh, object->texture_set, slot, content_hash, view);
 }
 
 /**
@@ -1014,34 +1062,47 @@ static void upload_texture_set(TextureSet *set, int frame_page_count)
  */
 void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette, float *out)
 {
+    ft_render_webgpu_fit_blend_row_weighted(row, palette, NULL, out);
+}
+
+/** @brief Ajustement pondéré d'une ligne de table (voir ft_render_webgpu_scene.h). */
+void ft_render_webgpu_fit_blend_row_weighted(const uint8_t *row, const uint32_t *palette,
+                                             const double *weights, float *out)
+{
     double mean_in[3] = { 0.0, 0.0, 0.0 };
     double mean_out[3] = { 0.0, 0.0, 0.0 };
     double covariance = 0.0;
     double variance = 0.0;
+    double total = 0.0;
     double keep;
     int color;
     int channel;
 
     for (color = 0; color < 256; ++color) {
+        double weight = weights != NULL ? weights[color] : 1.0;
+
+        total += weight;
         for (channel = 0; channel < 3; ++channel) {
             int shift = 16 - 8 * channel;
 
-            mean_in[channel] += (double)((palette[color] >> shift) & 255u) / 255.0;
-            mean_out[channel] += (double)((palette[row[color]] >> shift) & 255u) / 255.0;
+            mean_in[channel] += weight * (double)((palette[color] >> shift) & 255u) / 255.0;
+            mean_out[channel] += weight * (double)((palette[row[color]] >> shift) & 255u) / 255.0;
         }
     }
     for (channel = 0; channel < 3; ++channel) {
-        mean_in[channel] /= 256.0;
-        mean_out[channel] /= 256.0;
+        mean_in[channel] /= total;
+        mean_out[channel] /= total;
     }
     for (color = 0; color < 256; ++color) {
+        double weight = weights != NULL ? weights[color] : 1.0;
+
         for (channel = 0; channel < 3; ++channel) {
             int shift = 16 - 8 * channel;
             double in = (double)((palette[color] >> shift) & 255u) / 255.0 - mean_in[channel];
             double result = (double)((palette[row[color]] >> shift) & 255u) / 255.0 - mean_out[channel];
 
-            covariance += in * result;
-            variance += in * in;
+            covariance += weight * in * result;
+            variance += weight * in * in;
         }
     }
     keep = variance > 0.0 ? covariance / variance : 0.0;
@@ -1055,11 +1116,72 @@ void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette,
     out[3] = (float)(1.0 - keep);
 }
 
-/** @brief Refait les lignes de mélange d'une vue si sa palette ou ses tables ont changé. */
-static void update_materials(const FtRenderSceneView *view, int slot, const uint32_t *palette)
+/**
+ * @brief Poids des couleurs de la palette pour l'ajustement des tables d'une vue : leur part dans
+ * les pages de texture de ses objets (ce que ses faces translucides recouvrent surtout), plus un
+ * petit plancher pour les autres. Rend l'empreinte des textures prises en compte.
+ */
+static uint32_t view_color_weights(const int *mesh_of_object, int object_count, double *weights)
+{
+    static int pages_of_set[MAX_TEXTURE_SETS];
+    uint32_t key = 2166136261u;
+    double total = 0.0;
+    int index;
+    int color;
+
+    SDL_memset(pages_of_set, 0, sizeof(pages_of_set));
+    for (index = 0; index < object_count; ++index) {
+        int mesh_index = mesh_of_object[index];
+
+        if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0 &&
+            s_meshes[mesh_index].page_count > pages_of_set[s_meshes[mesh_index].texture_set]) {
+            pages_of_set[s_meshes[mesh_index].texture_set] = s_meshes[mesh_index].page_count;
+        }
+    }
+    for (color = 0; color < 256; ++color) {
+        weights[color] = 0.0;
+    }
+    for (index = 0; index < s_texture_set_count; ++index) {
+        TextureSet *set = &s_texture_sets[index];
+
+        if (pages_of_set[index] == 0) {
+            continue;
+        }
+        if (set->histogram_pages < pages_of_set[index]) {
+            const uint8_t *texels = (const uint8_t *)set->base;
+            size_t count = (size_t)pages_of_set[index] * PAGE_BYTES;
+            size_t texel;
+
+            SDL_memset(set->histogram, 0, sizeof(set->histogram));
+            for (texel = 0; texel < count; ++texel) {
+                ++set->histogram[texels[texel]];
+            }
+            set->histogram_pages = pages_of_set[index];
+        }
+        key = (key ^ (uint32_t)set->base) * 16777619u;
+        key = (key ^ (uint32_t)set->histogram_pages) * 16777619u;
+        for (color = 0; color < 256; ++color) {
+            weights[color] += (double)set->histogram[color];
+        }
+    }
+    for (color = 0; color < 256; ++color) {
+        total += weights[color];
+    }
+    for (color = 0; color < 256; ++color) {
+        /* Plancher : une couleur absente compte 1/64 d'une couleur moyenne (sans texture : égales). */
+        weights[color] += total > 0.0 ? total / (256.0 * 64.0) : 1.0;
+    }
+    return key;
+}
+
+/** @brief Refait les lignes de mélange d'une vue si sa palette, ses tables ou ses textures ont changé. */
+static void update_materials(const FtRenderSceneView *view, int slot, const uint32_t *palette,
+                             const int *mesh_of_object, int object_count)
 {
     const uint8_t *tables[3];
     uint32_t hashes[3];
+    double weights[256];
+    uint32_t weight_key = view_color_weights(mesh_of_object, object_count, weights);
     int table;
     int row;
 
@@ -1072,10 +1194,12 @@ static void update_materials(const FtRenderSceneView *view, int slot, const uint
     if (s_has_materials[slot] && tables[0] == s_material_tables[slot][0] &&
         tables[1] == s_material_tables[slot][1] && tables[2] == s_material_tables[slot][2] &&
         memcmp(hashes, s_material_hashes[slot], sizeof(hashes)) == 0 &&
+        weight_key == s_material_weight_keys[slot] &&
         memcmp(palette, s_material_palette[slot], sizeof(s_material_palette[slot])) == 0) {
         return;
     }
     memcpy(s_material_hashes[slot], hashes, sizeof(hashes));
+    s_material_weight_keys[slot] = weight_key;
     for (table = 0; table < 3; ++table) {
         for (row = 0; row < 256; ++row) {
             float *out = s_materials[slot][table * 256 + row];
@@ -1084,7 +1208,7 @@ static void update_materials(const FtRenderSceneView *view, int slot, const uint
                 out[0] = out[1] = out[2] = 0.0f;
                 out[3] = 0.0f; /* Sans table : rien n'est tracé. */
             } else {
-                ft_render_webgpu_fit_blend_row(tables[table] + row * 256, palette, out);
+                ft_render_webgpu_fit_blend_row_weighted(tables[table] + row * 256, palette, weights, out);
             }
         }
     }
@@ -1227,7 +1351,10 @@ static void build_object(const FtRenderObject *object, const FtRenderCamera *cam
     out->columns[0][0] = (float)(cy * cr + sr * sp * sy);
     out->columns[0][1] = (float)(-(sr * cp));
     out->columns[0][2] = (float)(sp * cy * sr - sy * cr);
-    out->columns[0][3] = 0.0f;
+    /* Avance de profondeur des objets mobiles : leurs faces sont classées 76 cases plus près (une
+     * case : 16 quarts d'unité de la somme des trois profondeurs), soit 1216 / 12 unités par sommet
+     * (0x0044D030). */
+    out->columns[0][3] = object->tag >= 100 ? 1216.0f / 12.0f : 0.0f;
     out->columns[1][0] = (float)(sp * sy * cr - sr * cy);
     out->columns[1][1] = (float)(-(cp * cr));
     out->columns[1][2] = (float)(sy * sr + sp * cy * cr);
@@ -1301,6 +1428,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     if (s_frame.view_count == 0) {
         return;
     }
+    ++s_frame_serial;
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
     for (view_index = 0; view_index < view_count; ++view_index) {
         const FtRenderSceneView *view = &views[view_index];
@@ -1331,7 +1459,9 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             ++object_total;
         }
         if (view->is_world_drawn) {
-            update_materials(view, view_index, s_view_palettes[view_index]);
+            update_materials(view, view_index, s_view_palettes[view_index],
+                             s_frame.mesh_of_object + s_frame.first_object[view_index],
+                             object_total - s_frame.first_object[view_index]);
         }
     }
     dump_preview_views(views, view_count);

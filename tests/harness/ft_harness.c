@@ -44,13 +44,15 @@ static const FtHarnessKeyName s_key_names[] = {
     {"X", 0x2D}, {"C", 0x2E}, {"V", 0x2F}, {"B", 0x30}, {"N", 0x31}, {"M", 0x32},
     {"RSHIFT", 0x36}, {"SPACE", 0x39}, {"F1", 0x3B}, {"F2", 0x3C}, {"F3", 0x3D},
     {"F4", 0x3E}, {"F5", 0x3F}, {"F6", 0x40}, {"F7", 0x41}, {"F8", 0x42}, {"F9", 0x43},
-    {"F10", 0x44}, {"UP", 0xC8}, {"LEFT", 0xCB}, {"RIGHT", 0xCD}, {"DOWN", 0xD0},
+    {"F10", 0x44}, {"UP", 0xC8}, {"LEFT", 0xCB}, {"RIGHT", 0xCD}, {"DOWN", 0xD0}, {"KP_PLUS", 0x4E},
 };
 
 static bool s_is_initialized;
 static bool s_is_active;
 /** Commande « autopilot » du scénario : la voiture du joueur conduite par l'IA du jeu. */
 static bool s_is_autopilot;
+/** Commande « unlock » du scénario : circuits et voitures bonus ouverts, comme après les victoires. */
+static bool s_is_unlocked;
 /** Commande « language » du scénario : langue imposée au jeu ; « fr » par défaut, langue de la
  *  version dont les références ont été faites. */
 static char s_language_code[8] = "fr";
@@ -171,6 +173,8 @@ static void load_scenario(const char *path)
             s_image_ticks[s_image_tick_count++] = tick;
         } else if (word_count == 2 && strcmp(command, "autopilot") == 0) {
             s_is_autopilot = true;
+        } else if (word_count == 2 && strcmp(command, "unlock") == 0) {
+            s_is_unlocked = true;
         } else if (word_count == 3 && strcmp(command, "language") == 0) {
             snprintf(s_language_code, sizeof(s_language_code), "%s", key_name);
         } else if (word_count == 2 && strcmp(command, "end") == 0) {
@@ -226,6 +230,16 @@ bool ft_harness_is_active(void)
 bool ft_harness_is_autopilot(void)
 {
     return ft_harness_is_active() && s_is_autopilot;
+}
+
+/**
+ * @brief Dit si le scénario ouvre les circuits et voitures bonus (commande « unlock ») : une partie
+ *        sans sauvegarde peut alors choisir Cape Thor et Tokyo Bullet.
+ * @return false hors harnais.
+ */
+bool ft_harness_is_unlocked(void)
+{
+    return ft_harness_is_active() && s_is_unlocked;
 }
 
 /**

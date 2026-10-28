@@ -181,6 +181,22 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
                                 int bottom);
 
 /**
+ * @brief Marque comme interface des pixels composés dans l'image du jeu après le tracé du décor
+ *        (menu pause, question) : le calque 3D les garde opaques, même quand leur couleur est
+ *        celle du fond de la vue ou le noir.
+ * @param destination Premier pixel composé dans l'image du jeu.
+ * @param destination_pitch Octets d'une ligne de l'image du jeu.
+ * @param source Premier pixel de l'image composée ; 0 n'y change rien.
+ * @param source_pitch Octets d'une ligne de l'image composée.
+ * @param width Largeur composée.
+ * @param height Hauteur composée.
+ * @note Sans effet hors du mode 3D ou pour une autre image que celle du décor marqué.
+ */
+void ft_render_mark_interface_pixels(const unsigned char *destination, int destination_pitch,
+                                     const unsigned char *source, int source_pitch, int width,
+                                     int height);
+
+/**
  * @brief Dit si un sprite copié dans cette image est tracé par le moteur GPU plutôt qu'en
  *        logiciel : en mode 3D, dans l'image du jeu, une fois le décor d'une vue tracé
  *        (l'interface de la course, posée sur la scène 3D).

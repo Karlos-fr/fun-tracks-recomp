@@ -24,11 +24,13 @@
 /** Taille d'une page en octets. */
 #define SPRITE_PAGE_BYTES (256u * 256u)
 
-/** Sommet d'un sprite : position dans l'image du jeu, texel, page (16 bits bas) et table (haut). */
+/** Sommet d'un sprite : position dans l'image du jeu, texel, page (16 bits bas) et table (haut),
+ *  rectangle source (premier et dernier texel lus, en u puis v). */
 typedef struct SpriteVertex {
     float position[2];
     float texel[2];
     uint32_t page_table;
+    float bounds[4];
 } SpriteVertex;
 
 /** Taille de l'image du jeu pour le shader. */
@@ -69,19 +71,23 @@ static const char s_shader_source[] =
     "@group(0) @binding(1) var<storage, read> materials: array<vec4f>;\n"
     "@group(0) @binding(2) var pages: texture_2d_array<u32>;\n"
     "struct VertexInput { @location(0) position: vec2f, @location(1) texel: vec2f,\n"
-    "    @location(2) page_table: u32 };\n"
+    "    @location(2) page_table: u32, @location(3) bounds: vec4f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
-    "    @location(1) @interpolate(flat) page_table: u32 };\n"
+    "    @location(1) @interpolate(flat) page_table: u32, @location(2) @interpolate(flat) bounds: vec4f };\n"
     "@vertex fn vertex_main(input: VertexInput) -> VertexOutput {\n"
     "    var output: VertexOutput;\n"
     "    output.position = vec4f(input.position.x / frame.image_size.x * 2.0 - 1.0,\n"
     "                            1.0 - input.position.y / frame.image_size.y * 2.0, 0.0, 1.0);\n"
     "    output.texel = input.texel;\n"
     "    output.page_table = input.page_table;\n"
+    "    output.bounds = input.bounds;\n"
     "    return output;\n"
     "}\n"
+    /* Le texel lu reste dans le rectangle source du sprite, comme dans le noyau de copie : un
+     * pixel du bord, agrandi à l'écran, lisait sinon la rangée voisine de la page (trait au-dessus
+     * de « TOTAL TIME »). */
     "@fragment fn fragment_main(input: VertexOutput) -> @location(0) vec4f {\n"
-    "    let texel = vec2i(floor(input.texel)) & vec2i(255);\n"
+    "    let texel = vec2i(clamp(floor(input.texel), input.bounds.xy, input.bounds.zw)) & vec2i(255);\n"
     "    let index = textureLoad(pages, texel, i32(input.page_table & 0xffffu), 0).r;\n"
     "    return materials[(input.page_table >> 16u) * 256u + index];\n"
     "}\n";
@@ -117,8 +123,8 @@ static int create_pipeline(WGPUTextureFormat color_format)
     WGPUBindGroupLayoutDescriptor layout_descriptor = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
-    WGPUVertexAttribute attributes[3] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT };
+    WGPUVertexAttribute attributes[4] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
     WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
@@ -157,9 +163,12 @@ static int create_pipeline(WGPUTextureFormat color_format)
     attributes[2].format = WGPUVertexFormat_Uint32;
     attributes[2].offset = 16;
     attributes[2].shaderLocation = 2;
+    attributes[3].format = WGPUVertexFormat_Float32x4;
+    attributes[3].offset = 20;
+    attributes[3].shaderLocation = 3;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SpriteVertex);
-    vertex_layout.attributeCount = 3;
+    vertex_layout.attributeCount = 4;
     vertex_layout.attributes = attributes;
 
     blend.color.operation = WGPUBlendOperation_Add;
@@ -462,6 +471,11 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
             s_page_uploaded[layer] = 1;
         }
         layers[index] = drawn;
+        /* Rectangle source : du plus petit texel lu au dernier (bord droit et bas exclus). */
+        float u_min = SDL_min(SDL_min(sprite->u[0], sprite->u[1]), SDL_min(sprite->u[2], sprite->u[3]));
+        float u_max = SDL_max(SDL_max(sprite->u[0], sprite->u[1]), SDL_max(sprite->u[2], sprite->u[3]));
+        float v_min = SDL_min(SDL_min(sprite->v[0], sprite->v[1]), SDL_min(sprite->v[2], sprite->v[3]));
+        float v_max = SDL_max(SDL_max(sprite->v[0], sprite->v[1]), SDL_max(sprite->v[2], sprite->v[3]));
         for (corner = 0; corner < 6; ++corner) {
             SpriteVertex *vertex = &s_vertices[drawn * 6 + corner];
             int k = corners[corner];
@@ -471,6 +485,10 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
             vertex->texel[0] = sprite->u[k];
             vertex->texel[1] = sprite->v[k];
             vertex->page_table = ((uint32_t)table << 16) | (uint32_t)layer;
+            vertex->bounds[0] = SDL_floorf(u_min);
+            vertex->bounds[1] = SDL_floorf(v_min);
+            vertex->bounds[2] = SDL_max(SDL_ceilf(u_max) - 1.0f, SDL_floorf(u_min));
+            vertex->bounds[3] = SDL_max(SDL_ceilf(v_max) - 1.0f, SDL_floorf(v_min));
         }
         ++drawn;
     }

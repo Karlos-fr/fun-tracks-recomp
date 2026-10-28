@@ -85,6 +85,11 @@ static int s_world_pitch;
  */
 static unsigned char *s_anchor_copy;
 static unsigned char *s_anchor_tags;
+/** Pixels de l'image du jeu posés par une composition d'interface (menu pause, question) depuis
+ *  le tracé du décor : toujours opaques dans le calque, même de la couleur du fond de la vue. */
+static unsigned char *s_interface_mask;
+/** Non nul si s_interface_mask a au moins un pixel marqué. */
+static int s_has_interface_mask;
 static int s_anchor_tag;
 static int s_is_anchor_tracking;
 
@@ -119,6 +124,9 @@ static void release_image(void)
     s_anchor_copy = NULL;
     SDL_free(s_anchor_tags);
     s_anchor_tags = NULL;
+    SDL_free(s_interface_mask);
+    s_interface_mask = NULL;
+    s_has_interface_mask = 0;
     s_is_anchor_tracking = 0;
     s_world_rect_count = 0;
     s_width = 0;
@@ -355,8 +363,9 @@ int ft_render_set_image_size(int width, int height)
     s_overlay = (uint32_t *)SDL_calloc((size_t)width * (size_t)height, sizeof(uint32_t));
     s_anchor_copy = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     s_anchor_tags = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
+    s_interface_mask = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     if (s_image == NULL || s_color_image == NULL || s_world_image == NULL || s_overlay == NULL ||
-        s_anchor_copy == NULL || s_anchor_tags == NULL ||
+        s_anchor_copy == NULL || s_anchor_tags == NULL || s_interface_mask == NULL ||
         !s_engine->set_image_size(width, height)) {
         release_image();
         return 0;
@@ -558,6 +567,34 @@ static void close_anchor_period(const unsigned char *frame, int pitch)
     }
 }
 
+/** @brief Marque comme interface les pixels composés dans l'image du jeu (voir ft_render.h). */
+void ft_render_mark_interface_pixels(const unsigned char *destination, int destination_pitch,
+                                     const unsigned char *source, int source_pitch, int width,
+                                     int height)
+{
+    ptrdiff_t offset;
+    int top;
+    int left;
+    int row;
+    int column;
+
+    if (s_world_source == NULL || s_interface_mask == NULL || destination_pitch != s_world_pitch ||
+        destination < s_world_source) {
+        return;
+    }
+    offset = destination - s_world_source;
+    top = (int)(offset / s_world_pitch);
+    left = (int)(offset % s_world_pitch);
+    for (row = 0; row < height && top + row < s_height; ++row) {
+        for (column = 0; column < width && left + column < s_width; ++column) {
+            if (source[(ptrdiff_t)row * source_pitch + column] != 0) {
+                s_interface_mask[(size_t)(top + row) * (size_t)s_width + (size_t)(left + column)] = 1;
+                s_has_interface_mask = 1;
+            }
+        }
+    }
+}
+
 /**
  * @brief Dit si un sprite copié dans cette image est tracé par le moteur GPU plutôt qu'en
  *        logiciel : en mode 3D, dans l'image du jeu, une fois le décor d'une vue tracé
@@ -616,6 +653,7 @@ static void build_wide_overlay(void)
  * large, la vue de course déborde de l'image 4:3 et de son bord : le noir (couleur 0) de
  * l'interface de course devient transparent aussi (bord laissé hors des vues en taille d'écran
  * réduite, restes du HUD) ; pas celui d'un menu posé sur la course de démo, qui est du vrai noir.
+ * Les pixels d'une composition d'interface (ft_render_mark_interface_pixels) restent opaques.
  * @return 1 si le calque est prêt (au moins une vue), 0 sinon.
  */
 static int build_overlay(void)
@@ -632,7 +670,8 @@ static int build_overlay(void)
         return 0;
     }
     for (index = 0; index < count; ++index) {
-        s_overlay[index] = is_black_transparent && s_image[index] == 0 ? 0u : s_color_image[index];
+        s_overlay[index] = is_black_transparent && s_image[index] == 0 && s_interface_mask[index] == 0 ?
+            0u : s_color_image[index];
     }
     for (rect_index = 0; rect_index < s_world_rect_count; ++rect_index) {
         const FtRenderViewport *rect = &s_world_rects[rect_index];
@@ -643,7 +682,8 @@ static int build_overlay(void)
         for (row = rect->top; row <= rect->bottom; ++row) {
             index = (size_t)row * (size_t)s_width;
             for (column = rect->left; column <= rect->right; ++column) {
-                if (s_image[index + (size_t)column] == s_world_image[index + (size_t)column]) {
+                if (s_image[index + (size_t)column] == s_world_image[index + (size_t)column] &&
+                    s_interface_mask[index + (size_t)column] == 0) {
                     s_overlay[index + (size_t)column] = 0;
                 }
             }
@@ -710,6 +750,10 @@ void ft_render_present(void)
     s_world_rect_count = 0;
     s_world_source = NULL;
     s_is_anchor_tracking = 0;
+    if (s_has_interface_mask) {
+        memset(s_interface_mask, 0, (size_t)s_width * (size_t)s_height);
+        s_has_interface_mask = 0;
+    }
     s_image_scale_x = 1.0;
     s_image_scale_y = 1.0;
     ft_render_scene_clear();

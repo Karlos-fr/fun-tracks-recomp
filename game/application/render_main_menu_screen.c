@@ -13,6 +13,7 @@
 #include "game/application/menu_object_records.h"
 #include "game/application/menu_scroll.h"
 #include "game/application/script_player_runtime.h"
+#include "tests/harness/ft_harness.h"
 #include "render/world/world_scene.h"
 #include "render/software/lft_font.h"
 #include "render/software/graphics_dispatch.h"
@@ -747,8 +748,9 @@ void ft_app_initialize_input_defaults(void)
     g_settings_menu.unused_texts[1][2] = 0;
     g_settings_menu.records_view_track = 0;
     g_settings_menu.records_view_kind = 0;
-    g_settings_menu.unlocked_bonus_car_count = 0;
-    g_settings_menu.is_last_bonus_car_unlocked = 0;
+    /* Harnais (commande « unlock ») : tout ouvert, comme après les victoires du championnat. */
+    g_settings_menu.unlocked_bonus_car_count = ft_harness_is_unlocked() ? 3 : 0;
+    g_settings_menu.is_last_bonus_car_unlocked = ft_harness_is_unlocked() ? 1 : 0;
     g_settings_menu.cleared_on_menu_reset = 0;
     /* La version française imposait la langue 5 (ft_language_current : choix, système, anglais). */
     g_settings_menu.language = ft_language_current();

@@ -51,6 +51,14 @@ void ft_render_webgpu_scene_destroy(void);
 void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette, float *out);
 
 /**
+ * @brief Comme ft_render_webgpu_fit_blend_row, chaque couleur de la palette comptant selon son
+ * poids (sa part dans les textures du décor : les couleurs que la face translucide recouvre).
+ * @param weights 256 poids positifs, ou NULL pour des poids égaux.
+ */
+void ft_render_webgpu_fit_blend_row_weighted(const uint8_t *row, const uint32_t *palette,
+                                             const double *weights, float *out);
+
+/**
  * @brief Prépare les vues de la scène de l'image (ft_render_scene) : caméras, objets, maillages
  * convertis, pages de texture et palettes envoyées à la carte graphique.
  * @param surface_width Largeur de la surface en pixels.

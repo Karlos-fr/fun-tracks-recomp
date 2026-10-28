@@ -47,6 +47,13 @@ bool ft_harness_is_active(void);
 bool ft_harness_is_autopilot(void);
 
 /**
+ * @brief Dit si le scénario ouvre les circuits et voitures bonus (commande « unlock ») : une partie
+ *        sans sauvegarde peut alors choisir Cape Thor et Tokyo Bullet.
+ * @return false hors harnais.
+ */
+bool ft_harness_is_unlocked(void);
+
+/**
  * @brief Langue imposée au jeu par le scénario (commande « language », « fr » sinon) : les
  *        parties du harnais ne dépendent pas de la langue du système.
  * @return Code de la langue (« en », « de », « it », « es », « sv », « fr »), NULL hors harnais.

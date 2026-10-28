@@ -561,6 +561,14 @@ void ft_app_update_and_render_main_menu(void)
         apply_menu_image_scale();
         if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_LANGUAGE]) {
             memset(g_gfx_software_framebuffer, 0, 64000);
+        } else if (ft_menu_demo_is_wanted() && (g_menu_ripple_in_time != 0.0 || g_menu_quit_fade_time != 0.0 ||
+                                                g_menu_start_race_fade_time != 0.0)) {
+            /* Recomp : pendant l'ondulation d'entrée ou de sortie, l'image du menu ondule sur du noir
+             * comme tout l'écran en 1997 ; la course de démo n'est pas tracée (ses pixels déplacés
+             * feraient un rectangle noir opaque au milieu de la course). */
+            memset(g_gfx_software_framebuffer, 0,
+                   (size_t)g_display_dimensions[g_gfx_display_mode_index].width *
+                   (size_t)g_display_dimensions[g_gfx_display_mode_index].height);
         } else if (ft_menu_demo_is_wanted()) {
             /* Recomp : en 3D, une vraie course en fond (docs/MENU_DEMO_PLAN.md). */
             ft_menu_demo_start();

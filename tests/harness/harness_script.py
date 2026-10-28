@@ -9,6 +9,7 @@ Un scénario est un fichier texte, une commande par ligne, repérée par son num
     600 image             enregistrer l'image affichée au premier tick >= 600
     2400 end              arrêter le jeu à ce tick
     0 autopilot           voiture du joueur conduite par l'IA du jeu (recomp seulement)
+    0 unlock              circuits et voitures bonus ouverts (recomp seulement)
     0 language en         langue imposée au jeu (recomp seulement ; « fr » par défaut)
 
 Le module C (ft_harness.c) lit le même format ; les deux tables de touches doivent rester égales.
@@ -36,7 +37,7 @@ KEY_CODES = {
     "X": 0x2D, "C": 0x2E, "V": 0x2F, "B": 0x30, "N": 0x31, "M": 0x32, "RSHIFT": 0x36,
     "SPACE": 0x39, "F1": 0x3B, "F2": 0x3C, "F3": 0x3D, "F4": 0x3E, "F5": 0x3F, "F6": 0x40,
     "F7": 0x41, "F8": 0x42, "F9": 0x43, "F10": 0x44, "UP": 0xC8, "LEFT": 0xCB, "RIGHT": 0xCD,
-    "DOWN": 0xD0,
+    "DOWN": 0xD0, "KP_PLUS": 0x4E,
 }
 
 TRACE_HEADER = "# fun-tracks-harness 1"
@@ -130,6 +131,8 @@ def load_scenario(path: pathlib.Path) -> Scenario:
             end_tick = tick
         elif command == "autopilot" and len(words) == 2:
             is_autopilot = True
+        elif command == "unlock" and len(words) == 2:
+            pass  # lu par le harnais intégré de la recomp
         elif command == "language" and len(words) == 3:
             language = words[2]
         else:

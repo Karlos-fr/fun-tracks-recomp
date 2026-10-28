@@ -29,12 +29,13 @@ Format :
 
 ```
 # commentaire
-250 press RETURN      touche enfoncée (codes DirectInput, table dans harness_script.py)
+250 press RETURN      touche enfoncée (codes DirectInput, table dans harness_script.py ; KP_PLUS : + du pavé)
 254 release RETURN    touche relâchée
 600 image             enregistrer en BMP l'image affichée au premier tick >= 600
 1600 end              arrêter le jeu à ce tick
 0 autopilot           recomp seulement : la voiture du joueur est conduite par l'IA du jeu
 0 language de         recomp seulement : langue de départ du jeu (« fr » par défaut, celle des références)
+0 unlock              recomp seulement : circuits et voitures bonus ouverts (Cape Thor, Tokyo Bullet)
 ```
 
 ## Trace
