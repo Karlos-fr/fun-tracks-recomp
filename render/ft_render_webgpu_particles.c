@@ -1,10 +1,10 @@
 /**
- * @file ft_render_webgpu_weather.c
- * @brief Météo ajoutée par le rendu 3D : particules et teinte (voir ft_render_webgpu_weather.h).
+ * @file ft_render_webgpu_particles.c
+ * @brief Particules du rendu 3D : météo et halos des lumières (voir ft_render_webgpu_particles.h).
  *
- * Origine : aucune ; ajout de la recomp (docs/GRAPHICS_PLAN.md, étape 6).
+ * Origine : aucune ; ajout de la recomp (docs/GRAPHICS_PLAN.md, étapes 6 et 8).
  */
-#include "render/ft_render_webgpu_weather.h"
+#include "render/ft_render_webgpu_particles.h"
 
 #include <SDL3/SDL.h>
 #include <math.h>
@@ -22,6 +22,10 @@ enum {
 #define MAX_PARTICLES 2000
 /** Sommets d'une particule : deux triangles. */
 #define VERTICES_PER_PARTICLE 6
+/** Plus grand nombre de halos d'une image. */
+#define MAX_HALOS 512
+/** Recul d'un halo vers la caméra, en unités du monde : il n'est pas caché par l'objet qui l'émet. */
+#define HALO_FORWARD 20.0f
 /** Taille de la boîte de particules autour de la caméra, en unités du monde (x et z, puis y). */
 #define BOX_WIDTH 2400.0
 #define BOX_HEIGHT 1400.0
@@ -36,6 +40,7 @@ typedef struct WeatherVertex {
     float width;      /* Largeur de la bande, en pixels de l'image du jeu. */
     float color[4];   /* Couleur prémultipliée par son alpha. */
     uint32_t view;    /* Rang de la vue. */
+    float shape;      /* 0 : bande pleine (goutte, flocon) ; 1 : disque doux (halo). */
 } WeatherVertex;
 
 /*
@@ -46,11 +51,13 @@ typedef struct WeatherVertex {
 /** Shader WGSL des particules. */
 static const char s_shader_source[] =
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
-    "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f };\n"
+    "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
+    "    lights: vec4f, sky: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "struct WeatherInput { @location(0) start: vec3f, @location(1) end: vec3f, @location(2) corner: vec2f,\n"
-    "    @location(3) width: f32, @location(4) color: vec4f, @location(5) view: u32 };\n"
-    "struct WeatherOutput { @builtin(position) position: vec4f, @location(0) color: vec4f };\n"
+    "    @location(3) width: f32, @location(4) color: vec4f, @location(5) view: u32, @location(6) shape: f32 };\n"
+    "struct WeatherOutput { @builtin(position) position: vec4f, @location(0) color: vec4f,\n"
+    "    @location(1) local: vec2f, @location(2) @interpolate(flat) shape: f32 };\n"
     "fn project(view: View, point: vec3f) -> vec3f {\n"
     "    let w = max(dot(view.r2.xyz, point) + view.misc.x, view.misc.x);\n"
     "    let x = view.projection.x + view.projection.y * dot(view.r0.xyz, point) / w;\n"
@@ -64,6 +71,8 @@ static const char s_shader_source[] =
     "    if (dot(view.r2.xyz, input.start) + view.misc.x < near || dot(view.r2.xyz, input.end) + view.misc.x < near) {\n"
     "        output.position = vec4f(2.0, 2.0, 0.0, 1.0);\n"
     "        output.color = vec4f(0.0);\n"
+    "        output.local = vec2f(0.0);\n"
+    "        output.shape = 0.0;\n"
     "        return output;\n"
     "    }\n"
     "    let a = project(view, input.start);\n"
@@ -78,9 +87,16 @@ static const char s_shader_source[] =
     "    let point = mix(a, b, input.corner.y);\n"
     "    output.position = vec4f(point.xy + side + end_extra, view.misc.y / max(point.z, view.misc.y), 1.0);\n"
     "    output.color = input.color;\n"
+    "    output.local = vec2f(input.corner.x, input.corner.y * 2.0 - 1.0);\n"
+    "    output.shape = input.shape;\n"
     "    return output;\n"
     "}\n"
+    /* Halo : la couleur s'efface du centre vers le bord du disque. */
     "@fragment fn fragment_weather(input: WeatherOutput) -> @location(0) vec4f {\n"
+    "    if (input.shape > 0.5) {\n"
+    "        let fade = max(1.0 - dot(input.local, input.local), 0.0);\n"
+    "        return input.color * fade * fade;\n"
+    "    }\n"
     "    return input.color;\n"
     "}\n";
 
@@ -88,13 +104,19 @@ static WGPUDevice s_device;
 static WGPUQueue s_queue;
 static WGPURenderPipeline s_pipeline;
 static WGPUBuffer s_vertices;
-/** Particules de l'image, vue après vue. */
-static WeatherVertex s_frame_vertices[FT_WEBGPU_WEATHER_MAX_VIEWS * MAX_PARTICLES * VERTICES_PER_PARTICLE];
+/** Particules de l'image, vue après vue, puis les halos, vue après vue. */
+static WeatherVertex s_frame_vertices[FT_WEBGPU_PARTICLES_MAX_VIEWS * MAX_PARTICLES * VERTICES_PER_PARTICLE +
+                                      MAX_HALOS * VERTICES_PER_PARTICLE];
+/** Sommets de l'image (particules et halos) déjà rangés dans s_frame_vertices. */
+static uint32_t s_vertex_total;
+/** Premier sommet et nombre de sommets des halos de chaque vue. */
+static uint32_t s_halo_first[FT_WEBGPU_PARTICLES_MAX_VIEWS];
+static uint32_t s_halo_count[FT_WEBGPU_PARTICLES_MAX_VIEWS];
 /** Premier sommet et nombre de sommets de chaque vue. */
-static uint32_t s_view_first[FT_WEBGPU_WEATHER_MAX_VIEWS];
-static uint32_t s_view_count[FT_WEBGPU_WEATHER_MAX_VIEWS];
-/** Teinte de la scène de chaque vue (voir ft_render_webgpu_weather_tint). */
-static float s_view_tints[FT_WEBGPU_WEATHER_MAX_VIEWS][4];
+static uint32_t s_view_first[FT_WEBGPU_PARTICLES_MAX_VIEWS];
+static uint32_t s_view_count[FT_WEBGPU_PARTICLES_MAX_VIEWS];
+/** Teinte de la scène de chaque vue (voir ft_render_webgpu_particles_tint). */
+static float s_view_tints[FT_WEBGPU_PARTICLES_MAX_VIEWS][4];
 /** Images préparées depuis la création : horloge du mouvement. */
 static uint32_t s_frame;
 /** Tirage au hasard des éclairs (le module a le sien : le jeu garde ses tirages). */
@@ -117,16 +139,17 @@ static WGPUStringView string_view(const char *text)
     return view;
 }
 
-/** @brief Prépare le tracé des particules (voir ft_render_webgpu_weather.h). */
-int ft_render_webgpu_weather_create(WGPUDevice device, WGPUQueue queue, WGPUBindGroupLayout frame_layout,
+/** @brief Prépare le tracé des particules (voir ft_render_webgpu_particles.h). */
+int ft_render_webgpu_particles_create(WGPUDevice device, WGPUQueue queue, WGPUBindGroupLayout frame_layout,
                                     WGPUTextureFormat color_format)
 {
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
     WGPUShaderModuleDescriptor module_descriptor = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     WGPUPipelineLayoutDescriptor layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    WGPUVertexAttribute attributes[6] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+    WGPUVertexAttribute attributes[7] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
     WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
@@ -137,7 +160,7 @@ int ft_render_webgpu_weather_create(WGPUDevice device, WGPUQueue queue, WGPUBind
     WGPUShaderModule module;
     WGPUPipelineLayout pipeline_layout;
 
-    ft_render_webgpu_weather_destroy();
+    ft_render_webgpu_particles_destroy();
     s_device = device;
     s_queue = queue;
     wgsl.code = string_view(s_shader_source);
@@ -167,6 +190,9 @@ int ft_render_webgpu_weather_create(WGPUDevice device, WGPUQueue queue, WGPUBind
     attributes[5].format = WGPUVertexFormat_Uint32;
     attributes[5].offset = offsetof(WeatherVertex, view);
     attributes[5].shaderLocation = 5;
+    attributes[6].format = WGPUVertexFormat_Float32;
+    attributes[6].offset = offsetof(WeatherVertex, shape);
+    attributes[6].shaderLocation = 6;
     vertex_layout.arrayStride = sizeof(WeatherVertex);
     vertex_layout.attributeCount = SDL_arraysize(attributes);
     vertex_layout.attributes = attributes;
@@ -203,8 +229,8 @@ int ft_render_webgpu_weather_create(WGPUDevice device, WGPUQueue queue, WGPUBind
     return s_pipeline != NULL && s_vertices != NULL;
 }
 
-/** @brief Libère le tracé des particules (voir ft_render_webgpu_weather.h). */
-void ft_render_webgpu_weather_destroy(void)
+/** @brief Libère le tracé des particules (voir ft_render_webgpu_particles.h). */
+void ft_render_webgpu_particles_destroy(void)
 {
     if (s_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_pipeline);
@@ -267,6 +293,7 @@ static void add_particle(WeatherVertex *out, const float start[3], const float e
         out[index].width = width;
         SDL_memcpy(out[index].color, color, sizeof(out[index].color));
         out[index].view = view;
+        out[index].shape = 0.0f;
     }
 }
 
@@ -291,9 +318,9 @@ static float storm_flash(void)
     return age < 2 ? 1.0f : age < 4 ? 0.3f : age < 6 ? 0.8f : 0.2f;
 }
 
-/** @brief Prépare les particules d'une image (voir ft_render_webgpu_weather.h). */
-void ft_render_webgpu_weather_prepare(int weather, const double (*camera_positions)[3], const int *is_race_views,
-                                      int view_count)
+/** @brief Commence les particules d'une image : la météo (voir ft_render_webgpu_particles.h). */
+void ft_render_webgpu_particles_prepare(int weather, const double (*camera_positions)[3], const int *is_race_views,
+                                        int view_count)
 {
     double time = (double)s_frame / FRAMES_PER_SECOND;
     float flash = weather == WEATHER_STORM ? storm_flash() : 0.0f;
@@ -301,7 +328,7 @@ void ft_render_webgpu_weather_prepare(int weather, const double (*camera_positio
     int view;
 
     ++s_frame;
-    for (view = 0; view < FT_WEBGPU_WEATHER_MAX_VIEWS; ++view) {
+    for (view = 0; view < FT_WEBGPU_PARTICLES_MAX_VIEWS; ++view) {
         float *tint = s_view_tints[view];
         int count = 0;
         int particle;
@@ -370,15 +397,57 @@ void ft_render_webgpu_weather_prepare(int weather, const double (*camera_positio
         }
         s_view_count[view] = vertex_total - s_view_first[view];
     }
-    if (vertex_total > 0 && s_vertices != NULL) {
-        wgpuQueueWriteBuffer(s_queue, s_vertices, 0, s_frame_vertices, sizeof(WeatherVertex) * vertex_total);
+    s_vertex_total = vertex_total;
+    for (view = 0; view < FT_WEBGPU_PARTICLES_MAX_VIEWS; ++view) {
+        s_halo_first[view] = 0;
+        s_halo_count[view] = 0;
     }
 }
 
-/** @brief Teinte de la scène d'une vue (voir ft_render_webgpu_weather.h). */
-void ft_render_webgpu_weather_tint(int view_index, float tint[4])
+/** @brief Ajoute un halo à une vue (voir ft_render_webgpu_particles.h). */
+void ft_render_webgpu_particles_add_halo(int view_index, const float position[3], float size, const float color[3])
 {
-    if (view_index < 0 || view_index >= FT_WEBGPU_WEATHER_MAX_VIEWS) {
+    float start[3];
+    float premultiplied[4];
+    float length = sqrtf(position[0] * position[0] + position[1] * position[1] + position[2] * position[2]);
+    float pull = length > HALO_FORWARD * 2.0f ? HALO_FORWARD / length : 0.0f;
+    WeatherVertex *out = &s_frame_vertices[s_vertex_total];
+    int axis;
+    int index;
+
+    if (view_index < 0 || view_index >= FT_WEBGPU_PARTICLES_MAX_VIEWS ||
+        s_vertex_total + VERTICES_PER_PARTICLE > SDL_arraysize(s_frame_vertices)) {
+        return;
+    }
+    if (s_halo_count[view_index] == 0) {
+        s_halo_first[view_index] = s_vertex_total;
+    }
+    for (axis = 0; axis < 3; ++axis) {
+        start[axis] = position[axis] * (1.0f - pull);
+        premultiplied[axis] = color[axis];
+    }
+    /* Alpha nul : la couleur s'ajoute à la scène. */
+    premultiplied[3] = 0.0f;
+    add_particle(out, start, start, size, premultiplied, (uint32_t)view_index);
+    for (index = 0; index < VERTICES_PER_PARTICLE; ++index) {
+        out[index].shape = 1.0f;
+    }
+    s_vertex_total += VERTICES_PER_PARTICLE;
+    s_halo_count[view_index] += VERTICES_PER_PARTICLE;
+}
+
+/** @brief Envoie les particules et les halos de l'image (voir ft_render_webgpu_particles.h). */
+void ft_render_webgpu_particles_upload(void)
+{
+    if (s_vertex_total > 0 && s_vertices != NULL) {
+        wgpuQueueWriteBuffer(s_queue, s_vertices, 0, s_frame_vertices, sizeof(WeatherVertex) * s_vertex_total);
+    }
+}
+
+/** @brief Teinte de la scène d'une vue (voir ft_render_webgpu_particles.h). */
+void ft_render_webgpu_particles_tint(int view_index, float tint[4])
+{
+    if (view_index < 0 || view_index >= FT_WEBGPU_PARTICLES_MAX_VIEWS) {
         tint[0] = tint[1] = tint[2] = 1.0f;
         tint[3] = 0.0f;
         return;
@@ -386,15 +455,20 @@ void ft_render_webgpu_weather_tint(int view_index, float tint[4])
     SDL_memcpy(tint, s_view_tints[view_index], sizeof(s_view_tints[view_index]));
 }
 
-/** @brief Trace les particules d'une vue (voir ft_render_webgpu_weather.h). */
-void ft_render_webgpu_weather_draw(WGPURenderPassEncoder pass, WGPUBindGroup frame_group, int view_index)
+/** @brief Trace les particules d'une vue (voir ft_render_webgpu_particles.h). */
+void ft_render_webgpu_particles_draw(WGPURenderPassEncoder pass, WGPUBindGroup frame_group, int view_index)
 {
-    if (s_pipeline == NULL || view_index < 0 || view_index >= FT_WEBGPU_WEATHER_MAX_VIEWS ||
-        s_view_count[view_index] == 0) {
+    if (s_pipeline == NULL || view_index < 0 || view_index >= FT_WEBGPU_PARTICLES_MAX_VIEWS ||
+        s_view_count[view_index] + s_halo_count[view_index] == 0) {
         return;
     }
     wgpuRenderPassEncoderSetPipeline(pass, s_pipeline);
     wgpuRenderPassEncoderSetBindGroup(pass, 0, frame_group, 0, NULL);
     wgpuRenderPassEncoderSetVertexBuffer(pass, 0, s_vertices, 0, WGPU_WHOLE_SIZE);
-    wgpuRenderPassEncoderDraw(pass, s_view_count[view_index], 1, s_view_first[view_index], 0);
+    if (s_view_count[view_index] > 0) {
+        wgpuRenderPassEncoderDraw(pass, s_view_count[view_index], 1, s_view_first[view_index], 0);
+    }
+    if (s_halo_count[view_index] > 0) {
+        wgpuRenderPassEncoderDraw(pass, s_halo_count[view_index], 1, s_halo_first[view_index], 0);
+    }
 }

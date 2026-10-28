@@ -32,6 +32,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "meteo", { "origine", "pluie", "orage", "neige" }, 4 },
     { "eclairage", { "origine", "dynamique" }, 2 },
     { "ombres", { "origine", "simples", "detaillees" }, 3 },
+    { "moment", { "origine", "jour", "crepuscule", "nuit" }, 4 },
 };
 
 /** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */
@@ -106,6 +107,7 @@ int ft_render_option_is_available(int option)
     case FT_RENDER_OPTION_ANISOTROPY:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0;
     case FT_RENDER_OPTION_SHADOWS:
+    case FT_RENDER_OPTION_TIME_OF_DAY:
         return ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0;
     case FT_RENDER_OPTION_TEXTURES:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0 &&

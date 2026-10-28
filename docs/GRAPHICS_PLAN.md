@@ -244,6 +244,21 @@ Ligne **MOMENT : ORIGINE / JOUR / CREPUSCULE / NUIT** (`moment`).
 Fini quand : les quatre moments sur chaque circuit, lisibles en course (HUD inchangé) ; banc égal en
 ORIGINE.
 
+Réalisation (2026-10-28) : ligne MOMENT (ORIGINE / JOUR / CREPUSCULE / NUIT), grisée sans l'éclairage
+dynamique (sans lui, la nuit ne serait qu'une teinte). `ft_render_lights_sun` règle le soleil selon le
+moment (jour haut et blanc ; crépuscule rasant et orangé ; nuit : lune faible et bleutée) et
+l'assombrissement du fond et des faces translucides (champ `sky` de la vue) ; l'éclairage dynamique y
+pèse de tout son poids. Vraie nuit : le jeu déclare au rendu le maillage des lampadaires (descripteur de
+l'éclat de lentille) et, à chaque image de course, les voitures qui freinent (poussée moteur négative) ;
+le rendu en tire jusqu'à 48 sources par vue (tampon du groupe 0) : deux phares en cône à l'avant de
+chaque voiture, deux feux arrière rouges, plus forts et plus larges au freinage, et un lampadaire par
+éclat ; les faces opaques additionnent leur lumière (portée décroissante, cône des phares). Chaque
+source a un halo doux, posé en couleur additive par le module des particules (renommé
+`render/ft_render_webgpu_particles.c/.h` : gouttes, flocons et halos). L'axe avant des voitures a été
+mesuré : allongées selon le x de leur maillage, avant vers les x positifs. Lumières allumées au
+crépuscule (voitures) et la nuit (voitures et lampadaires), et sur Tokyo, circuit de nuit, dès
+l'éclairage dynamique. Scénarios `tests/render/moment_nuit.txt` et `moment_crepuscule.txt`.
+
 ## Ordre et dépendances
 
 | Étape | Dépend de | Change l'aspect du jeu |

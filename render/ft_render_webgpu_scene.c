@@ -32,7 +32,7 @@
 
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_colors.h"
-#include "render/ft_render_webgpu_weather.h"
+#include "render/ft_render_webgpu_particles.h"
 #include "render/ft_render_lights.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
@@ -124,7 +124,20 @@ typedef struct GpuView {
     float shadow_axes[3][4]; /* Carte d'ombre : coordonnées x, y (de -1 à 1) et profondeur (de 0 à 1)
                             d'un point par rapport à la caméra : axe (xyz) et décalage (w). */
     float shadow_info[4];    /* Ombres actives (x), couche de la carte (y), biais de profondeur (z). */
+    float lights[4];         /* Sources de lumière de la vue (étape 8) : première (x) et nombre (y) dans
+                                s_lights. */
+    float sky[4];            /* Multiplicateur du fond et des faces translucides (rgb ; nuit : sombre). */
 } GpuView;
+
+/** Source de lumière pour le shader (étape 8) : phare (cône), feu arrière ou lampadaire. */
+typedef struct GpuLight {
+    float position[4];  /* Par rapport à la caméra de la vue (xyz), portée en unités du monde (w). */
+    float color[4];     /* Couleur et force (rgb) ; w : 1 pour un cône (phare), 0 sinon. */
+    float direction[4]; /* Axe du cône (xyz) et cosinus de son demi-angle extérieur (w). */
+} GpuLight;
+
+/** Plus grand nombre de sources de lumière d'une vue. */
+#define MAX_VIEW_LIGHTS 48
 
 /** Objet pour le shader : position relative à la caméra (w : vue), colonnes de sa rotation. */
 typedef struct GpuObject {
@@ -162,6 +175,9 @@ static WGPUTextureView s_shadow_array_view;
 static WGPUTextureView s_shadow_layer_views[2];
 static WGPUSampler s_shadow_sampler;
 static WGPURenderPipeline s_shadow_pipeline;
+/** Sources de lumière de l'image, vue après vue (étape 8), et leur tampon (groupe 0, liaison 7). */
+static GpuLight s_lights[FT_RENDER_SCENE_MAX_VIEWS * MAX_VIEW_LIGHTS];
+static WGPUBuffer s_light_buffer;
 /** Groupe 0 du tracé des cartes d'ombre : vues et objets seulement (la carte écrite n'y est pas lue). */
 static WGPUBindGroupLayout s_shadow_frame_layout;
 static WGPUBindGroup s_shadow_frame_group;
@@ -206,7 +222,8 @@ static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 static const char s_shader_vertex_source[] =
     "const FRONT_FACING: bool = true;\n"
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
-    "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f };\n"
+    "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
+    "    lights: vec4f, sky: vec4f };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
@@ -215,6 +232,8 @@ static const char s_shader_vertex_source[] =
     "@group(0) @binding(4) var color_sampler: sampler;\n"
     "@group(0) @binding(5) var shadow_map: texture_depth_2d_array;\n"
     "@group(0) @binding(6) var shadow_sampler: sampler_comparison;\n"
+    "struct Light { position: vec4f, color: vec4f, direction: vec4f };\n"
+    "@group(0) @binding(7) var<storage, read> lights: array<Light>;\n"
     "@group(1) @binding(0) var pages: texture_2d_array<u32>;\n"
     "@group(1) @binding(1) var colors: texture_2d_array<f32>;\n"
     "@group(1) @binding(2) var hd_colors: texture_2d_array<f32>;\n"
@@ -398,6 +417,29 @@ static const char s_shader_fragment_source[] =
     "    return textureSampleCompareLevel(shadow_map, shadow_sampler, uv, i32(view.shadow_info.y),\n"
     "                                     p.z - view.shadow_info.z);\n"
     "}\n"
+    /* Sources de lumière (étape 8) : portée décroissante, cône des phares ; un peu de lumière même
+     * de biais, pour que la route devant les phares s'éclaire. */
+    "fn point_lights(view: View, world: vec3f, normal: vec3f) -> vec3f {\n"
+    "    var sum = vec3f(0.0);\n"
+    "    let first = u32(view.lights.x);\n"
+    "    let count = u32(view.lights.y);\n"
+    "    for (var index = 0u; index < count; index = index + 1u) {\n"
+    "        let light = lights[first + index];\n"
+    "        let offset = light.position.xyz - world;\n"
+    "        let distance = length(offset);\n"
+    "        if (distance >= light.position.w) {\n"
+    "            continue;\n"
+    "        }\n"
+    "        let toward = offset / max(distance, 0.001);\n"
+    "        var falloff = 1.0 - distance / light.position.w;\n"
+    "        falloff = falloff * falloff;\n"
+    "        if (light.color.w > 0.5) {\n"
+    "            falloff = falloff * smoothstep(light.direction.w, light.direction.w + 0.08, dot(-toward, light.direction.xyz));\n"
+    "        }\n"
+    "        sum = sum + light.color.rgb * falloff * (0.25 + 0.75 * max(dot(normal, toward), 0.0));\n"
+    "    }\n"
+    "    return sum;\n"
+    "}\n"
     "fn apply_light(input: VertexOutput, color: vec4f, wx: vec3f, wy: vec3f) -> vec4f {\n"
     "    let view = views[input.view];\n"
     "    if (view.sun.w <= 0.0) {\n"
@@ -411,7 +453,7 @@ static const char s_shader_fragment_source[] =
     "    if (view.shadow_info.x > 0.5) {\n"
     "        direct = direct * sun_shadow(view, input.world);\n"
     "    }\n"
-    "    let light = vec3f(view.sun_color.a) + direct * view.sun_color.rgb;\n"
+    "    let light = vec3f(view.sun_color.a) + direct * view.sun_color.rgb + point_lights(view, input.world, normal);\n"
     "    return vec4f(color.rgb * mix(vec3f(1.0), light, view.sun.w), color.a);\n"
     "}\n"
     "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
@@ -435,7 +477,8 @@ static const char s_shader_fragment_source[] =
     "}\n"
     "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
-    "    return weather_tint(input, blended_color(input, front_facing));\n"
+    "    let color = blended_color(input, front_facing);\n"
+    "    return weather_tint(input, vec4f(color.rgb * views[input.view].sky.rgb, color.a));\n"
     "}\n"
     "fn blended_color(input: VertexOutput, front_facing: bool) -> vec4f {\n"
     /* Ombres dynamiques actives : les ombres d'origine (faces sombres posées au sol) disparaissent. */
@@ -476,7 +519,7 @@ static const char s_shader_fragment_source[] =
     "    var output: FillOutput;\n"
     "    output.position = vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
     "    output.color = view_index * 256u + (u32(views[view_index].fill.x) & 255u);\n"
-    "    output.tint = views[view_index].tint;\n"
+    "    output.tint = vec4f(views[view_index].tint.rgb * views[view_index].sky.rgb, views[view_index].tint.a);\n"
     "    return output;\n"
     "}\n"
     "@fragment fn fragment_fill(input: FillOutput) -> @location(0) vec4f {\n"
@@ -511,10 +554,11 @@ static int create_pipelines(WGPUTextureFormat color_format)
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
     WGPUShaderModuleDescriptor module_descriptor = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     WGPUShaderModule module;
-    WGPUBindGroupLayoutEntry frame_entries[7] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+    WGPUBindGroupLayoutEntry frame_entries[8] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
         WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
         WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
-        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
     WGPUBindGroupLayoutEntry page_entries[3] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
         WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
     WGPUBindGroupLayoutDescriptor layout_descriptor = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
@@ -563,7 +607,11 @@ static int create_pipelines(WGPUTextureFormat color_format)
     frame_entries[6].binding = 6;
     frame_entries[6].visibility = WGPUShaderStage_Fragment;
     frame_entries[6].sampler.type = WGPUSamplerBindingType_Comparison;
-    layout_descriptor.entryCount = 7;
+    /* Sources de lumière de l'image (étape 8). */
+    frame_entries[7].binding = 7;
+    frame_entries[7].visibility = WGPUShaderStage_Fragment;
+    frame_entries[7].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
+    layout_descriptor.entryCount = 8;
     layout_descriptor.entries = frame_entries;
     s_frame_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
     /* Pages du jeu (numéros de couleur), puis les mêmes en couleurs vraies avec leurs niveaux. */
@@ -792,10 +840,13 @@ static void build_light(const FtRenderSceneView *view, int shadow_layer, GpuView
         return;
     }
     ft_render_lights_sun(&sun);
+    out->sky[0] = sun.sky[0];
+    out->sky[1] = sun.sky[1];
+    out->sky[2] = sun.sky[2];
     out->sun[0] = sun.direction[0];
     out->sun[1] = sun.direction[1];
     out->sun[2] = sun.direction[2];
-    out->sun[3] = 0.6f;
+    out->sun[3] = sun.strength;
     out->sun_color[0] = sun.color[0];
     out->sun_color[1] = sun.color[1];
     out->sun_color[2] = sun.color[2];
@@ -849,10 +900,10 @@ static void build_light(const FtRenderSceneView *view, int shadow_layer, GpuView
  */
 static int create_frame_group(int anisotropy)
 {
-    WGPUBindGroupEntry entries[7] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+    WGPUBindGroupEntry entries[8] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
                                       WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
                                       WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
-                                      WGPU_BIND_GROUP_ENTRY_INIT };
+                                      WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
     WGPUBindGroupDescriptor descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
     WGPUSamplerDescriptor sampler_descriptor = WGPU_SAMPLER_DESCRIPTOR_INIT;
 
@@ -890,8 +941,11 @@ static int create_frame_group(int anisotropy)
     entries[5].textureView = s_shadow_array_view;
     entries[6].binding = 6;
     entries[6].sampler = s_shadow_sampler;
+    entries[7].binding = 7;
+    entries[7].buffer = s_light_buffer;
+    entries[7].size = sizeof(s_lights);
     descriptor.layout = s_frame_layout;
-    descriptor.entryCount = 7;
+    descriptor.entryCount = 8;
     descriptor.entries = entries;
     s_frame_group = wgpuDeviceCreateBindGroup(s_device, &descriptor);
     if (s_shadow_frame_group == NULL && s_shadow_frame_layout != NULL) {
@@ -921,8 +975,9 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
     s_object_buffer = create_buffer(sizeof(s_frame_objects), WGPUBufferUsage_Storage);
     s_palette_buffer = create_buffer(sizeof(s_view_palettes), WGPUBufferUsage_Storage);
     s_material_buffer = create_buffer(sizeof(s_materials), WGPUBufferUsage_Storage);
+    s_light_buffer = create_buffer(sizeof(s_lights), WGPUBufferUsage_Storage);
     ft_render_webgpu_colors_create(s_device, s_queue, s_frame_layout);
-    ft_render_webgpu_weather_create(s_device, s_queue, s_frame_layout, color_format);
+    ft_render_webgpu_particles_create(s_device, s_queue, s_frame_layout, color_format);
     if (!create_shadow_resources()) {
         return 0;
     }
@@ -1008,12 +1063,13 @@ void ft_render_webgpu_scene_destroy(void)
         s_color_sampler = NULL;
     }
     ft_render_webgpu_colors_destroy();
-    ft_render_webgpu_weather_destroy();
+    ft_render_webgpu_particles_destroy();
     release_shadow_resources();
     release_buffer(&s_view_buffer);
     release_buffer(&s_object_buffer);
     release_buffer(&s_palette_buffer);
     release_buffer(&s_material_buffer);
+    release_buffer(&s_light_buffer);
     if (s_opaque_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_opaque_pipeline);
         s_opaque_pipeline = NULL;
@@ -2020,6 +2076,7 @@ static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea 
     double cr = ft_cos(roll), sr = ft_sin(roll);
 
     SDL_zerop(out);
+    out->sky[0] = out->sky[1] = out->sky[2] = 1.0f;
     out->rows[0][0] = (float)(cr * cy - sp * sy * sr);
     out->rows[0][1] = (float)(-cp * sr);
     out->rows[0][2] = (float)(cr * sy + sp * cy * sr);
@@ -2123,6 +2180,119 @@ typedef struct PreparedFrame {
 static PreparedFrame s_frame;
 
 /**
+ * @brief Ajoute une source de lumière à la liste de l'image, si la vue en a encore la place.
+ * @param view_lights Premier rang des sources de la vue dans s_lights.
+ * @param count Nombre de sources de la vue, augmenté de un si la source est ajoutée.
+ * @param position Position par rapport à la caméra.
+ * @param radius Portée en unités du monde.
+ * @param color Couleur et force.
+ * @param direction Axe du cône d'un phare, ou NULL pour une lumière ronde.
+ * @param cone_cosine Cosinus du demi-angle extérieur du cône.
+ */
+static void add_light(int view_lights, int *count, const float position[3], float radius, const float color[3],
+                      const float direction[3], float cone_cosine)
+{
+    GpuLight *light;
+    int axis;
+
+    if (*count >= MAX_VIEW_LIGHTS) {
+        return;
+    }
+    light = &s_lights[view_lights + *count];
+    for (axis = 0; axis < 3; ++axis) {
+        light->position[axis] = position[axis];
+        light->color[axis] = color[axis];
+        light->direction[axis] = direction != NULL ? direction[axis] : 0.0f;
+    }
+    light->position[3] = radius;
+    light->color[3] = direction != NULL ? 1.0f : 0.0f;
+    light->direction[3] = cone_cosine;
+    ++*count;
+}
+
+/**
+ * @brief Sources de lumière d'une vue de course (étape 8) : phares (cônes) et feux arrière de chaque
+ *        voiture, plus forts au freinage, et lampadaires du circuit ; chacune avec son halo. Les
+ *        feux sont placés aux coins avant et arrière de la boîte du maillage de la voiture (allongée
+ *        selon son x local, l'avant vers les x positifs ; son y local est vers le bas).
+ * @param view Vue de la scène.
+ * @param view_index Rang de la vue.
+ * @param lights_on Sources allumées : 1 voitures, 2 voitures et lampadaires.
+ * @param out Vue pour le shader, dont le champ lights est rempli.
+ */
+static void build_scene_lights(const FtRenderSceneView *view, int view_index, int lights_on, GpuView *out)
+{
+    static const float k_head_color[3] = { 2.4f, 2.2f, 1.8f };
+    static const float k_head_halo[3] = { 0.9f, 0.85f, 0.7f };
+    static const float k_lamp_color[3] = { 1.8f, 1.5f, 1.0f };
+    static const float k_lamp_halo[3] = { 0.8f, 0.65f, 0.4f };
+    const void *lamp_mesh = ft_render_scene_lamp_mesh();
+    int view_lights = view_index * MAX_VIEW_LIGHTS;
+    int count = 0;
+    int pass;
+    int index;
+
+    /* Voitures d'abord (elles comptent le plus), puis les lampadaires dans l'ordre de la vue. */
+    for (pass = 0; pass < 2; ++pass) {
+        for (index = 0; index < view->object_count; ++index) {
+            const FtRenderObject *object = &view->objects[index];
+            const GpuObject *gpu = &s_frame_objects[s_frame.first_object[view_index] + index];
+
+            if (pass == 0 && object->tag >= 100 && object->tag < 100 + FT_RENDER_SCENE_MAX_CARS) {
+                const int32_t *mesh = (const int32_t *)object->mesh;
+                const int32_t *vertex = mesh + 2;
+                float low[3] = { 1e9f, 1e9f, 1e9f };
+                float high[3] = { -1e9f, -1e9f, -1e9f };
+                float forward[3];
+                int braking = ft_render_scene_is_car_braking(object->tag - 100);
+                int vertex_index;
+                int side;
+                int axis;
+
+                if (mesh == NULL || mesh[0] <= 0 || mesh[0] > 4096) {
+                    continue;
+                }
+                for (vertex_index = 0; vertex_index < mesh[0]; ++vertex_index, vertex += 3) {
+                    for (axis = 0; axis < 3; ++axis) {
+                        low[axis] = SDL_min(low[axis], (float)vertex[axis]);
+                        high[axis] = SDL_max(high[axis], (float)vertex[axis]);
+                    }
+                }
+                /* Une voiture est allongée selon le x de son maillage, l'avant vers les x positifs (mesuré :
+                 * la caméra qui suit le joueur regarde selon ce x) ; z est sa largeur. */
+                for (axis = 0; axis < 3; ++axis) {
+                    forward[axis] = gpu->columns[0][axis];
+                }
+                for (side = -1; side <= 1; side += 2) {
+                    float z = (side < 0 ? low[2] : high[2]) * 0.6f;
+                    float y = high[1] + (low[1] - high[1]) * 0.35f;
+                    float head[3];
+                    float tail[3];
+                    float tail_color[3] = { braking ? 3.0f : 0.8f, braking ? 0.15f : 0.04f, braking ? 0.1f : 0.03f };
+                    float tail_halo[3] = { braking ? 1.0f : 0.45f, 0.03f, 0.02f };
+
+                    for (axis = 0; axis < 3; ++axis) {
+                        float base = gpu->offset[axis] + gpu->columns[2][axis] * z + gpu->columns[1][axis] * y;
+
+                        head[axis] = base + gpu->columns[0][axis] * high[0];
+                        tail[axis] = base + gpu->columns[0][axis] * low[0];
+                    }
+                    add_light(view_lights, &count, head, 1100.0f, k_head_color, forward, 0.80f);
+                    add_light(view_lights, &count, tail, braking ? 220.0f : 120.0f, tail_color, NULL, 0.0f);
+                    ft_render_webgpu_particles_add_halo(view_index, head, 16.0f, k_head_halo);
+                    ft_render_webgpu_particles_add_halo(view_index, tail, braking ? 16.0f : 9.0f, tail_halo);
+                }
+            } else if (pass == 1 && lights_on >= 2 && lamp_mesh != NULL && object->mesh == lamp_mesh) {
+                add_light(view_lights, &count, gpu->offset, 900.0f, k_lamp_color, NULL, 0.0f);
+                ft_render_webgpu_particles_add_halo(view_index, gpu->offset, 46.0f, k_lamp_halo);
+            }
+        }
+    }
+    out->lights[0] = (float)view_lights;
+    out->lights[1] = (float)count;
+}
+
+/**
  * @brief Prépare les vues de la scène de l'image (ft_render_scene) : caméras, objets, maillages
  * convertis, pages de texture et palettes envoyées à la carte graphique.
  * @param surface_width Largeur de la surface en pixels.
@@ -2148,15 +2318,15 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     }
     /* Météo ajoutée (étape 6) : particules et teinte de chaque vue de course, autour de sa caméra. */
     {
-        double camera_positions[FT_WEBGPU_WEATHER_MAX_VIEWS][3];
-        int is_race_views[FT_WEBGPU_WEATHER_MAX_VIEWS];
-        int weather_views = SDL_min(view_count, FT_WEBGPU_WEATHER_MAX_VIEWS);
+        double camera_positions[FT_WEBGPU_PARTICLES_MAX_VIEWS][3];
+        int is_race_views[FT_WEBGPU_PARTICLES_MAX_VIEWS];
+        int weather_views = SDL_min(view_count, FT_WEBGPU_PARTICLES_MAX_VIEWS);
 
         for (view_index = 0; view_index < weather_views; ++view_index) {
             SDL_memcpy(camera_positions[view_index], views[view_index].camera.position, sizeof(camera_positions[0]));
             is_race_views[view_index] = views[view_index].is_race_view;
         }
-        ft_render_webgpu_weather_prepare(ft_render_option_get(FT_RENDER_OPTION_WEATHER),
+        ft_render_webgpu_particles_prepare(ft_render_option_get(FT_RENDER_OPTION_WEATHER),
                                          (const double (*)[3])camera_positions, is_race_views, weather_views);
     }
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
@@ -2184,7 +2354,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             (area->wide_width > area->width ? view->is_race_view : view->tables.palette != NULL) &&
             view->background >= 0;
         build_view(view, view_area, rect, viewport, &gpu_views[view_index]);
-        ft_render_webgpu_weather_tint(view_index, gpu_views[view_index].tint);
+        ft_render_webgpu_particles_tint(view_index, gpu_views[view_index].tint);
         /* Ombres : une couche de la carte pour chacune des deux premières vues de course. */
         s_frame.shadow_layers[view_index] = -1;
         if (view->is_race_view && ft_render_option_effective(FT_RENDER_OPTION_SHADOWS) != 0) {
@@ -2203,6 +2373,15 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             build_object(&view->objects[index], &view->camera, view_index, &s_frame_objects[object_total]);
             s_frame.mesh_of_object[object_total] = find_mesh(&view->objects[index], view);
             ++object_total;
+        }
+        /* Nuit (étape 8) : phares, feux et lampadaires, une fois les objets de la vue placés. */
+        if (view->is_race_view && ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0) {
+            FtRenderSun sun;
+
+            ft_render_lights_sun(&sun);
+            if (sun.lights_on > 0) {
+                build_scene_lights(view, view_index, sun.lights_on, &gpu_views[view_index]);
+            }
         }
         if (view->is_world_drawn) {
             update_materials(view, view_index, s_view_palettes[view_index],
@@ -2263,6 +2442,8 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             create_frame_group(anisotropy);
         }
     }
+    ft_render_webgpu_particles_upload();
+    wgpuQueueWriteBuffer(s_queue, s_light_buffer, 0, s_lights, sizeof(GpuLight) * MAX_VIEW_LIGHTS * (size_t)view_count);
     wgpuQueueWriteBuffer(s_queue, s_view_buffer, 0, gpu_views, sizeof(GpuView) * (size_t)view_count);
     if (object_total > 0) {
         wgpuQueueWriteBuffer(s_queue, s_object_buffer, 0, s_frame_objects,
@@ -2423,7 +2604,7 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
             }
         }
         /* Météo ajoutée : gouttes ou flocons, cachés par le décor. */
-        ft_render_webgpu_weather_draw(pass, s_frame_group, view_index);
+        ft_render_webgpu_particles_draw(pass, s_frame_group, view_index);
         wgpuRenderPassEncoderEnd(pass);
         wgpuRenderPassEncoderRelease(pass);
     }

@@ -142,6 +142,37 @@ int ft_render_scene_track(void)
     return s_track;
 }
 
+/** Maillage des lampadaires et éclats (ft_render_scene_set_lamp_mesh), ou NULL. */
+static const void *s_lamp_mesh;
+/** Freinage de chaque voiture (ft_render_scene_set_car_braking). */
+static unsigned char s_car_braking[FT_RENDER_SCENE_MAX_CARS];
+
+/** @brief Maillage des lampadaires et éclats, déclaré par le jeu (voir ft_render_scene.h). */
+void ft_render_scene_set_lamp_mesh(const void *mesh)
+{
+    s_lamp_mesh = mesh;
+}
+
+/** @brief Maillage des lampadaires et éclats (voir ft_render_scene.h). */
+const void *ft_render_scene_lamp_mesh(void)
+{
+    return s_lamp_mesh;
+}
+
+/** @brief Freinage d'une voiture, déclaré par le jeu (voir ft_render_scene.h). */
+void ft_render_scene_set_car_braking(int car, int is_braking)
+{
+    if (car >= 0 && car < FT_RENDER_SCENE_MAX_CARS) {
+        s_car_braking[car] = (unsigned char)(is_braking != 0);
+    }
+}
+
+/** @brief Freinage d'une voiture (voir ft_render_scene.h). */
+int ft_render_scene_is_car_braking(int car)
+{
+    return car >= 0 && car < FT_RENDER_SCENE_MAX_CARS && s_car_braking[car] != 0;
+}
+
 /**
  * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace
  * l'aperçu des menus avec une origine déplacée dans l'image.

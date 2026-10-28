@@ -1958,6 +1958,38 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "DETALJERADE",
         "DETAILLEES"
     },
+    [FT_TEXT_MENU_TIME_OF_DAY] = {
+        "TIME OF DAY",
+        "TAGESZEIT",
+        "ORA",
+        "HORA",
+        "TID",
+        "MOMENT"
+    },
+    [FT_TEXT_MENU_DAY] = {
+        "DAY",
+        "TAG",
+        "GIORNO",
+        "DIA",
+        "DAG",
+        "JOUR"
+    },
+    [FT_TEXT_MENU_DUSK] = {
+        "DUSK",
+        "DAEMMERUNG",
+        "TRAMONTO",
+        "OCASO",
+        "SKYMNING",
+        "CREPUSCULE"
+    },
+    [FT_TEXT_MENU_NIGHT] = {
+        "NIGHT",
+        "NACHT",
+        "NOTTE",
+        "NOCHE",
+        "NATT",
+        "NUIT"
+    },
     [FT_TEXT_MENU_TIMES_16] = {
         "16X",
         "16X",

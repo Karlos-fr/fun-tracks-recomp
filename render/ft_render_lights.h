@@ -20,10 +20,14 @@ typedef struct FtRenderSun {
     float direction[3]; /**< Vers le soleil, vecteur unitaire du monde (y vers le haut). */
     float color[3];     /**< Couleur de la lumière directe (1 : neutre). */
     float ambient;      /**< Part de la lumière ambiante (faces à l'ombre). */
+    float strength;     /**< Poids de l'éclairage dynamique face à l'éclairage peint (1 : lui seul). */
+    float sky[3];       /**< Multiplicateur du ciel, du fond et des faces translucides (nuit : sombre). */
+    int lights_on;      /**< Sources de lumière allumées : 0 aucune, 1 voitures, 2 voitures et lampadaires. */
 } FtRenderSun;
 
 /**
- * @brief Soleil du circuit en cours (ft_render_scene_set_track).
+ * @brief Soleil du circuit en cours (ft_render_scene_set_track), au moment de la journée choisi
+ *        (FT_RENDER_OPTION_TIME_OF_DAY : celui du circuit, jour, crépuscule ou nuit).
  * @param sun Reçoit le soleil ; un circuit inconnu a un soleil haut et neutre.
  */
 void ft_render_lights_sun(FtRenderSun *sun);

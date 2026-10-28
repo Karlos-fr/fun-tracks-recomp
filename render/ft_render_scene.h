@@ -151,6 +151,36 @@ void ft_render_scene_set_track(int track_index);
  */
 int ft_render_scene_track(void);
 
+/** Plus grand nombre de voitures dont le rendu connaît le freinage. */
+#define FT_RENDER_SCENE_MAX_CARS 16
+
+/**
+ * @brief Maillage des lampadaires et éclats du circuit, déclaré par le jeu (docs/GRAPHICS_PLAN.md,
+ *        étape 8) : la nuit, chaque objet qui le porte est une source de lumière.
+ * @param mesh Maillage (descripteur de l'éclat de lentille), ou NULL.
+ */
+void ft_render_scene_set_lamp_mesh(const void *mesh);
+
+/**
+ * @brief Maillage des lampadaires et éclats.
+ * @return Le maillage déclaré, ou NULL.
+ */
+const void *ft_render_scene_lamp_mesh(void);
+
+/**
+ * @brief Freinage d'une voiture à l'image en cours, déclaré par le jeu : ses feux stop s'allument.
+ * @param car Rang de la voiture (son objet porte l'étiquette 100 + rang).
+ * @param is_braking Non nul si la voiture freine.
+ */
+void ft_render_scene_set_car_braking(int car, int is_braking);
+
+/**
+ * @brief Freinage d'une voiture.
+ * @param car Rang de la voiture.
+ * @return Non nul si elle freine.
+ */
+int ft_render_scene_is_car_braking(int car);
+
 /**
  * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace
  * l'aperçu des menus avec une origine déplacée dans l'image.

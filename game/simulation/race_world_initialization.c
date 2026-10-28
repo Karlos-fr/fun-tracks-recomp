@@ -26,6 +26,7 @@
 #include "game/ui/pause_menu_overlay.h"
 #include "game/application/race_load_profile.h"
 #include "render/ft_render_resources.h"
+#include "render/ft_render_scene.h"
 
 /* Nombre d'objets de placement 354 (reflets du soleil) comptés par ft_sim_create_world_objects.
  * Origine : 0x0054F9B8 g_FtObservedAbsoluteData_0054F9B8. */
@@ -478,6 +479,8 @@ void ft_sim_create_world_objects(void)
                                FT_RENDER_OWNER_PERMANENT, 1);
     ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_world_lens_flare_object_descriptor,
                                sizeof(g_world_lens_flare_object_descriptor), FT_RENDER_OWNER_PERMANENT, 0);
+    /* Recomp (docs/GRAPHICS_PLAN.md, étape 8) : la nuit, les lampadaires (éclats) éclairent. */
+    ft_render_scene_set_lamp_mesh(g_world_lens_flare_object_descriptor);
 
     cars = (FtSimCar *)(uintptr_t)g_car_state_base;
     participants = (FtSimRaceParticipant *)(uintptr_t)g_race_participant_base;
