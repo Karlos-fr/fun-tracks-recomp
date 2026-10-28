@@ -9,7 +9,6 @@
 
 #include <SDL3/SDL_timer.h>
 
-#include "tests/harness/ft_harness.h"
 
 /** Instant de démarrage, en nanosecondes de SDL. */
 static Uint64 s_origin_ns;
@@ -29,19 +28,28 @@ void ft_time_initialize(void)
     s_active_ms = 0;
 }
 
+/** Horloge qui remplace celle du système, ou NULL. */
+static long (*s_clock)(void);
+
+/** @brief Remplace l'horloge (voir ft_time.h). */
+void ft_time_set_clock(long (*read_clock_ms)(void))
+{
+    s_clock = read_clock_ms;
+}
+
 /**
  * @brief Millisecondes écoulées depuis le démarrage, comptées seulement fenêtre active.
  * @param is_window_active Non nul si la fenêtre du jeu est active : le temps passé fenêtre
  *        inactive (jeu en pause dans une autre application) n'est pas compté, comme en 1997.
- * @return Millisecondes actives ; avec le harnais, son horloge déterministe (un pas par appel).
+ * @return Millisecondes actives ; avec une horloge remplacée (ft_time_set_clock), la sienne (un pas par appel).
  */
 long ft_time_read_milliseconds(int is_window_active)
 {
     Uint64 sample_ms;
 
-    /* Harnais : horloge déterministe, un pas par lecture. */
-    if (ft_harness_is_active()) {
-        return ft_harness_read_clock_ms();
+    /* Horloge remplacée (harnais : déterministe, un pas par lecture). */
+    if (s_clock != NULL) {
+        return s_clock();
     }
 
     sample_ms = (SDL_GetTicksNS() - s_origin_ns) / SDL_NS_PER_MS;

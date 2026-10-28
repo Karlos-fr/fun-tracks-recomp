@@ -17,7 +17,6 @@
 
 #include "platform/ft_audio.h"
 #include "platform/ft_fs.h"
-#include "tests/harness/ft_harness.h"
 
 /** Gabarit du chemin d'une piste, relatif au dossier du jeu. */
 #define FT_MUSIC_TRACK_PATH_FORMAT "Music/track%02d.ogg"
@@ -73,10 +72,19 @@ static stb_vorbis *open_track_decoder(int track_number)
     return stb_vorbis_open_filename(real_path, &error, NULL);
 }
 
+/** Non nul : le lecteur est vide, quelles que soient les pistes présentes (harnais). */
+static bool s_is_drive_empty;
+
+/** @brief Lecteur vide (voir ft_music.h). */
+void ft_music_set_drive_empty(void)
+{
+    s_is_drive_empty = true;
+}
+
 /**
  * @brief Ouvre le « lecteur » : relève les fichiers Music/track01.ogg à track99.ogg du dossier
  *        des données du jeu (ft_fs) et la durée de chacun.
- * @return true si au moins une piste est trouvée, ou avec le harnais (lecteur vide).
+ * @return true si au moins une piste est trouvée, ou lecteur vide (ft_music_set_drive_empty).
  * @note Déjà ouvert : ne fait rien et rend le même résultat.
  */
 bool ft_music_open(void)
@@ -92,7 +100,7 @@ bool ft_music_open(void)
     s_track_count = 0;
     SDL_memset(s_track_lengths_ms, 0, sizeof(s_track_lengths_ms));
 
-    if (ft_harness_is_active()) {
+    if (s_is_drive_empty) {
         s_drive_state = FT_MUSIC_DRIVE_EMPTY;
         return true;
     }

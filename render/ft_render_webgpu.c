@@ -17,7 +17,6 @@
 #include <webgpu/webgpu.h>
 #include <webgpu/wgpu.h>
 
-#include "tests/harness/ft_harness.h"
 
 /** Instance WebGPU, ou NULL. */
 static WGPUInstance s_instance;
@@ -438,6 +437,11 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     return 1;
 }
 
+/** Source des captures d'écran (harnais) : dit si l'image en cours est à capturer ; NULL : aucune. */
+static int (*s_is_capture_frame)(void);
+/** Horloge notée avec chaque capture (frames.txt), ou NULL. */
+static long (*s_capture_clock)(void);
+
 /**
  * @brief Choisit le dorsal de la carte graphique du prochain create_engine.
  * @param engine_kind FT_RENDER_ENGINE_DIRECT3D, FT_RENDER_ENGINE_VULKAN ou FT_RENDER_ENGINE_METAL.
@@ -445,6 +449,13 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
 void ft_render_webgpu_set_backend(int engine_kind)
 {
     s_backend_kind = engine_kind;
+}
+
+/** @brief Source des captures d'écran (voir ft_render_webgpu.h). */
+void ft_render_webgpu_set_capture_source(int (*is_capture_frame)(void), long (*clock_ms)(void))
+{
+    s_is_capture_frame = is_capture_frame;
+    s_capture_clock = clock_ms;
 }
 
 /** @brief Crée une texture BGRA de la taille de l'image (mots 0xAARRGGBB en mémoire) et sa liaison. */
@@ -748,9 +759,9 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
     size_t byte_count = (size_t)row_bytes * (size_t)s_surface_height;
     int is_mapped = 0;
 
-    /* Sous le harnais, sans FT_RENDER_SCREENSHOT_EVERY : les images demandées par le scénario. */
-    if (every_text == NULL && ft_harness_is_active()) {
-        if (directory == NULL || !ft_harness_is_image_frame()) {
+    /* Avec une source d'images (harnais), sans FT_RENDER_SCREENSHOT_EVERY : les images qu'elle demande. */
+    if (every_text == NULL && s_is_capture_frame != NULL) {
+        if (directory == NULL || !s_is_capture_frame()) {
             return;
         }
     } else if (directory == NULL || every == 0 || frame % every != 0) {
@@ -800,13 +811,13 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
         if (pixels != NULL) {
             SDL_snprintf(path, sizeof(path), "%s/screen_%06lu.bmp", directory, frame);
             write_bmp(path, pixels, s_surface_width, s_surface_height);
-            if (ft_harness_is_active()) {
+            if (s_capture_clock != NULL) {
                 SDL_IOStream *log;
 
                 SDL_snprintf(path, sizeof(path), "%s/frames.txt", directory);
                 log = SDL_IOFromFile(path, "ab");
                 if (log != NULL) {
-                    SDL_IOprintf(log, "%06lu %ld\n", frame, ft_harness_peek_clock_ms());
+                    SDL_IOprintf(log, "%06lu %ld\n", frame, s_capture_clock());
                     SDL_CloseIO(log);
                 }
             }

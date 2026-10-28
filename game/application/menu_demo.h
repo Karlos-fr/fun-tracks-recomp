@@ -25,7 +25,7 @@ int ft_menu_demo_is_wanted(void);
 int ft_menu_demo_is_enabled(void);
 
 /**
- * @brief Change le réglage « demo » et l'écrit dans le fichier de réglages (hors harnais).
+ * @brief Change le réglage « demo » et l'écrit dans le fichier de réglages.
  * @param is_enabled Non nul : la course de démo en fond des menus (en 3D).
  */
 void ft_menu_demo_set_enabled(int is_enabled);

@@ -241,6 +241,13 @@ int ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_c
  */
 int ft_render_takes_interface_sprite(const unsigned char *pixels);
 
+/**
+ * @brief Attente du retour de balayage à chaque présentation, comme la bascule de DirectDraw (par
+ *        défaut) ; le harnais la coupe pour avancer à son propre rythme. À régler avant ft_render_create.
+ * @param waits Non nul pour attendre.
+ */
+void ft_render_set_waits_for_vblank(int waits);
+
 /** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void);
 

@@ -14,7 +14,6 @@
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_stdinc.h>
 
-#include "tests/harness/ft_harness.h"
 
 /** Trames de musique produites par appel de la source (tampon sur la pile du fil audio). */
 #define FT_AUDIO_MUSIC_CHUNK_FRAMES 1024
@@ -29,6 +28,8 @@ static int s_output_bytes_per_frame;
 static int s_output_sample_rate;
 /** Canaux de la sortie des effets. */
 static int s_output_channel_count;
+/** Horloge de la sortie virtuelle des effets (harnais), ou NULL : sortie réelle. */
+static long (*s_virtual_clock)(void);
 /** Harnais : trames écrites dans la sortie virtuelle depuis son ouverture. */
 static Uint64 s_virtual_written_frames;
 /** Harnais : horloge (ms) à l'ouverture de la sortie virtuelle ; elle se vide à partir de là. */
@@ -92,10 +93,10 @@ bool ft_audio_open_output(int sample_rate, int channel_count, int sample_bits)
     spec.channels = channel_count;
     spec.freq = sample_rate;
 
-    if (ft_harness_is_active()) {
-        /* Sortie virtuelle : rien n'est joué, elle se vide au rythme de l'horloge du harnais. */
+    if (s_virtual_clock != NULL) {
+        /* Sortie virtuelle : rien n'est joué, elle se vide au rythme de son horloge. */
         s_virtual_written_frames = 0;
-        s_virtual_origin_ms = ft_harness_peek_clock_ms();
+        s_virtual_origin_ms = s_virtual_clock();
     } else {
         if (!initialize_audio_subsystem()) {
             return false;
@@ -123,10 +124,16 @@ void ft_audio_close_output(void)
     s_output_bytes_per_frame = 0;
 }
 
-/** Harnais : trames déjà jouées par la sortie virtuelle, d'après l'horloge déterministe. */
+/** @brief Rend la sortie des effets virtuelle et coupe la musique (voir ft_audio.h). */
+void ft_audio_set_virtual_output(long (*clock_ms)(void))
+{
+    s_virtual_clock = clock_ms;
+}
+
+/** Trames déjà jouées par la sortie virtuelle, d'après son horloge. */
 static Uint64 virtual_played_frames(void)
 {
-    long elapsed_ms = ft_harness_peek_clock_ms() - s_virtual_origin_ms;
+    long elapsed_ms = s_virtual_clock() - s_virtual_origin_ms;
 
     if (elapsed_ms <= 0) {
         return 0;
@@ -262,7 +269,7 @@ bool ft_audio_start_music(int sample_rate, int channel_count, FtAudioMusicFillFn
 {
     SDL_AudioSpec spec;
 
-    if (ft_harness_is_active() || fill == NULL || sample_rate <= 0 || channel_count < 1 ||
+    if (s_virtual_clock != NULL || fill == NULL || sample_rate <= 0 || channel_count < 1 ||
         channel_count > FT_AUDIO_MUSIC_CHANNELS_MAX || !initialize_audio_subsystem()) {
         return false;
     }

@@ -11,6 +11,8 @@
 #ifndef FT_INPUT_H
 #define FT_INPUT_H
 
+#include <stdbool.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -215,6 +217,16 @@ void ft_input_release_keyboard(void);
  * @return Nombre d'événements rendus ; avec le harnais, les touches de son scénario dues à ce pas.
  */
 int ft_input_read_key_events(FtInputKeyEvent *events, int capacity);
+
+/** Source de touches : rend false quand aucune touche n'est due (voir ft_input_set_key_source). */
+typedef bool (*FtInputKeySource)(int *key_code, bool *is_pressed, unsigned int *timestamp_ms,
+                                 unsigned int *sequence);
+
+/**
+ * @brief Remplace le clavier par une source de touches (harnais : les touches du scénario).
+ * @param source Source lue par ft_input_read_key_events, ou NULL pour le clavier.
+ */
+void ft_input_set_key_source(FtInputKeySource source);
 
 /**
  * @brief Décrit une manette.

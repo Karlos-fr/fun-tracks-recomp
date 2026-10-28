@@ -37,6 +37,12 @@ const char *ft_settings_get(const char *name, const char *default_value);
  */
 int ft_settings_set(const char *name, const char *value);
 
+/**
+ * @brief Détache les réglages de leur fichier (harnais) : il n'est ni lu ni écrit ; chaque réglage
+ *        vaut sa valeur par défaut jusqu'à ce qu'il soit changé pour la partie.
+ */
+void ft_settings_detach(void);
+
 #ifdef __cplusplus
 }
 #endif

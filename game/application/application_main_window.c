@@ -9,6 +9,7 @@
 
 #include "platform/engine/directinput_backend.h"
 #include "tests/harness/crash_report.h"
+#include "tests/harness/ft_harness.h"
 #include "platform/ft_time.h"
 #include "platform/ft_window.h"
 #include "render/ft_render.h"
@@ -43,6 +44,8 @@ int main(int argc, char *argv[])
     (void)argv;
 
     ft_crash_report_install();
+    /* Recomp (docs/RECOMP_LAYER_PLAN.md, étape 5) : le harnais se branche ici, et seulement ici. */
+    ft_harness_install();
     g_direct_play_application_guid_pointer = &g_net_direct_play_application_guid;
 
     if (!ft_window_initialize()) {

@@ -27,6 +27,16 @@ static Setting s_settings[MAX_SETTINGS];
 static int s_setting_count;
 /** Non nul une fois le fichier lu (ou absent). */
 static int s_is_loaded;
+/** Non nul : le fichier n'est ni lu ni écrit (harnais). */
+static int s_is_detached;
+
+/** @brief Détache les réglages de leur fichier (voir ft_settings.h). */
+void ft_settings_detach(void)
+{
+    s_is_detached = 1;
+    s_is_loaded = 1;
+    s_setting_count = 0;
+}
 
 /** @brief Copie un morceau de texte sans les blancs autour, en minuscules. */
 static void copy_trimmed(char *destination, const char *start, const char *end)
@@ -154,6 +164,9 @@ int ft_settings_set(const char *name, const char *value)
         copy_trimmed(s_settings[index].value, value, value + SDL_strlen(value));
     }
 
+    if (s_is_detached) {
+        return 0;
+    }
     /* Le fichier est réécrit ligne par ligne : seule la ligne du réglage change. */
     text = (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size);
     capacity = size + SDL_strlen(name) + SDL_strlen(value) + 8;

@@ -112,4 +112,10 @@ void ft_harness_capture_frame(const unsigned char *pixels, int pitch, int width,
  */
 void ft_harness_probe_read_race_state(FtHarnessRaceState *state);
 
+/**
+ * @brief Branche le harnais au démarrage, si un scénario est donné : ses sources remplacent celles
+ *        du système ; fourni par le jeu (tests/harness/harness_install.c).
+ */
+void ft_harness_install(void);
+
 #endif /* FT_HARNESS_H */

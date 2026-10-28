@@ -7,7 +7,6 @@
 
 #include "platform/ft_window.h"
 #include "render/ft_render.h"
-#include "tests/harness/ft_harness.h"
 
 /* Marque une surface créée, à la taille du mode graphique courant. */
 static void mark_surface_created(FtGraphicsSurfaceRecord *record)
@@ -77,6 +76,18 @@ int32_t ft_platform_shutdown_graphics_display(void)
     return 1;
 }
 
+/** Observateurs des images copiées vers l'écran et des palettes (harnais), ou NULL. */
+static void (*s_frame_observer)(const unsigned char *pixels, int pitch, int width, int height);
+static void (*s_palette_observer)(const unsigned char *rgb);
+
+/** @brief Observateurs des images et des palettes (voir graphics_backend.h). */
+void ft_platform_set_frame_observers(void (*on_frame)(const unsigned char *pixels, int pitch, int width, int height),
+                                     void (*on_palette)(const unsigned char *rgb))
+{
+    s_frame_observer = on_frame;
+    s_palette_observer = on_palette;
+}
+
 /* Origine : 0x0045C300 CopyDirectDrawSurfacePixels. */
 /* Copie un rectangle de pixels 8 bits vers une surface ; la surface primaire s'affiche aussitôt,
  * un tampon arrière à la bascule suivante. Renvoie 1, ou 0 si la surface n'existe pas. */
@@ -94,9 +105,10 @@ int32_t ft_platform_copy_pixels_to_surface(
     const unsigned char *source_row;
 
     source_row = source + source_y * source_pitch + source_x;
-    /* Harnais (étape 2) : chaque image copiée vers l'écran entre dans la trace. */
-    if (ft_harness_is_active())
-        ft_harness_capture_frame(source_row, source_pitch, width, height);
+    /* Observateur (harnais : chaque image copiée vers l'écran entre dans la trace). */
+    if (s_frame_observer != NULL) {
+        s_frame_observer(source_row, source_pitch, width, height);
+    }
 
     if (surface->active == 0) {
         return 0;
@@ -138,9 +150,10 @@ int32_t ft_platform_flip_surface(FtGraphicsSurfaceRecord *record)
 /* Palette de 256 couleurs RGB (768 octets). */
 int32_t ft_platform_upload_rgb_palette(const uint8_t *source_rgb)
 {
-    /* Harnais (étape 2) : palette retenue pour la trace et les images. */
-    if (ft_harness_is_active())
-        ft_harness_record_palette(source_rgb);
+    /* Observateur (harnais : palette retenue pour la trace et les images). */
+    if (s_palette_observer != NULL) {
+        s_palette_observer(source_rgb);
+    }
 
     ft_render_set_palette(source_rgb);
     return 1;

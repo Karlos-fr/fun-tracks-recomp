@@ -1,0 +1,41 @@
+/**
+ * @file harness_install.c
+ * @brief Recomp (docs/RECOMP_LAYER_PLAN.md, étape 5) : branchement du harnais au démarrage du jeu.
+ *
+ * La plateforme et le rendu ignorent le harnais : quand un scénario est donné (FT_HARNESS_SCRIPT),
+ * c'est ici, et seulement ici, que ses sources remplacent celles du système : horloge, touches,
+ * sortie son, lecteur de CD, observateurs d'images, réglages, présentation et captures d'écran.
+ */
+#include "tests/harness/ft_harness.h"
+
+#include "platform/engine/graphics_backend.h"
+#include "platform/ft_audio.h"
+#include "platform/ft_input.h"
+#include "platform/ft_music.h"
+#include "platform/ft_settings.h"
+#include "platform/ft_time.h"
+#include "render/ft_render.h"
+#include "render/ft_render_webgpu.h"
+
+/** @brief Dit si l'image en cours est demandée par le scénario (source des captures WebGPU). */
+static int is_capture_frame(void)
+{
+    return ft_harness_is_image_frame();
+}
+
+/** @brief Branche le harnais, si un scénario est donné (voir ft_harness.h). */
+void ft_harness_install(void)
+{
+    if (!ft_harness_is_active()) {
+        return;
+    }
+    ft_time_set_clock(ft_harness_read_clock_ms);
+    ft_input_set_key_source(ft_harness_pop_key_event);
+    ft_audio_set_virtual_output(ft_harness_peek_clock_ms);
+    ft_music_set_drive_empty();
+    ft_platform_set_frame_observers(ft_harness_capture_frame, ft_harness_record_palette);
+    /* Ni les réglages du joueur ni leur écriture : moteur logiciel, sauf FT_RENDER_ENGINE. */
+    ft_settings_detach();
+    ft_render_set_waits_for_vblank(0);
+    ft_render_webgpu_set_capture_source(is_capture_frame, ft_harness_peek_clock_ms);
+}

@@ -47,7 +47,6 @@
 #include "render/world/world_context.h"
 #include "render/world/world_scene.h"
 #include "platform/ft_settings.h"
-#include "tests/harness/ft_harness.h"
 
 
 /** Circuit de la démo d'origine : le Canada (Moosejaw Falls). */
@@ -130,9 +129,7 @@ int ft_menu_demo_is_enabled(void)
 void ft_menu_demo_set_enabled(int is_enabled)
 {
     s_is_enabled = is_enabled != 0;
-    if (!ft_harness_is_active()) {
-        ft_settings_set("demo", s_is_enabled ? "oui" : "non");
-    }
+    ft_settings_set("demo", s_is_enabled ? "oui" : "non");
 }
 
 /** @brief Non nul quand la course de démo est chargée. */

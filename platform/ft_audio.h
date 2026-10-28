@@ -70,11 +70,18 @@ typedef int (*FtAudioMusicFillFn)(void *user_data, short *samples, int frame_cap
  * @param channel_count Canaux de la source (1 ou 2).
  * @param fill Fonction qui produit les trames, appelée depuis le fil audio de SDL.
  * @param user_data Donnée rendue à fill.
- * @return false sans périphérique de son, ou avec le harnais (musique ignorée).
+ * @return false sans périphérique de son, ou sortie virtuelle (musique ignorée).
  * @note Les trames de la source précédente encore en attente sont abandonnées.
  */
 bool ft_audio_start_music(int sample_rate, int channel_count, FtAudioMusicFillFn fill,
                           void *user_data);
+
+/**
+ * @brief Rend la sortie des effets virtuelle (rien n'est joué ; elle se vide au rythme d'une horloge)
+ *        et coupe la musique : déterminisme du harnais. À appeler avant d'ouvrir la sortie.
+ * @param clock_ms Horloge de la sortie virtuelle, en millisecondes, ou NULL pour la sortie réelle.
+ */
+void ft_audio_set_virtual_output(long (*clock_ms)(void));
 
 /**
  * @brief Arrête le flux de la musique.

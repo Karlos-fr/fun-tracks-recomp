@@ -22,6 +22,14 @@ extern const FtRenderEngine g_render_engine_webgpu;
  */
 void ft_render_webgpu_set_backend(int engine_kind);
 
+/**
+ * @brief Source des captures d'écran (harnais) : sans FT_RENDER_SCREENSHOT_EVERY, seules les images
+ *        qu'elle demande sont capturées dans FT_RENDER_SCREENSHOT, avec l'heure de son horloge.
+ * @param is_capture_frame Dit si l'image en cours est à capturer, ou NULL.
+ * @param clock_ms Horloge notée dans frames.txt, ou NULL.
+ */
+void ft_render_webgpu_set_capture_source(int (*is_capture_frame)(void), long (*clock_ms)(void));
+
 #ifdef __cplusplus
 }
 #endif

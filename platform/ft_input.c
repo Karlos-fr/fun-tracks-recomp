@@ -9,7 +9,6 @@
 
 #include <SDL3/SDL.h>
 
-#include "tests/harness/ft_harness.h"
 #include "platform/ft_settings.h"
 
 /** Taille de la file des touches (le tampon de DirectInput en tenait 32). */
@@ -424,6 +423,15 @@ void ft_input_set_gamepad_capture(void)
     s_capture_time_ms = SDL_GetTicks();
 }
 
+/** Source des touches qui remplace le clavier, ou NULL. */
+static FtInputKeySource s_key_source;
+
+/** @brief Remplace le clavier (voir ft_input.h). */
+void ft_input_set_key_source(FtInputKeySource source)
+{
+    s_key_source = source;
+}
+
 /**
  * @brief Prend les changements de touches arrivés depuis le dernier appel.
  * @param events Reçoit au plus capacity événements, du plus ancien au plus récent.
@@ -435,11 +443,11 @@ int ft_input_read_key_events(FtInputKeyEvent *events, int capacity)
     int count = 0;
     bool is_pressed;
 
-    if (ft_harness_is_active()) {
-        /* Harnais : les touches du scénario dues à ce pas, à la place du clavier. */
+    if (s_key_source != NULL) {
+        /* Source remplacée (harnais : les touches du scénario dues à ce pas). */
         while (count < capacity &&
-               ft_harness_pop_key_event(&events[count].key_code, &is_pressed,
-                                        &events[count].timestamp_ms, &events[count].sequence)) {
+               s_key_source(&events[count].key_code, &is_pressed, &events[count].timestamp_ms,
+                            &events[count].sequence)) {
             events[count].is_pressed = is_pressed;
             ++count;
         }

@@ -18,7 +18,6 @@
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 #include "render/ft_render_webgpu_scene.h"
-#include "tests/harness/ft_harness.h"
 
 #include <SDL3/SDL.h>
 #include <stddef.h>
@@ -32,6 +31,8 @@ static int s_is_scene_3d;
 static int s_engine_kind = -1;
 /** Moteur en service (FtRenderEngineKind). */
 static int s_active_engine_kind = FT_RENDER_ENGINE_SOFTWARE;
+/** Non nul : la présentation attend le retour de balayage (sauf harnais, qui avance à son rythme). */
+static int s_waits_for_vblank = 1;
 /** Format de l'image 3D : 1 écran large, 0 4:3, -1 réglage pas encore lu. */
 static int s_wide_format = -1;
 
@@ -150,6 +151,12 @@ static void release_image(void)
     s_height = 0;
 }
 
+/** @brief Attente du retour de balayage à la présentation (voir ft_render.h). */
+void ft_render_set_waits_for_vblank(int waits)
+{
+    s_waits_for_vblank = waits != 0;
+}
+
 /** @brief Nombre de moteurs proposés sur cette plateforme. */
 int ft_render_engine_count(void)
 {
@@ -184,16 +191,13 @@ static int is_engine_offered(int kind)
 /**
  * @brief Moteur du réglage « moteur » : logiciel, direct3d, vulkan ou metal ; « 3d » donne le
  * premier dorsal 3D de la plateforme, « origine » le logiciel. Un moteur que la plateforme ne
- * propose pas donne son premier dorsal 3D. Le harnais garde le logiciel.
+ * propose pas donne son premier dorsal 3D. Réglages détachés (harnais) : le logiciel.
  */
 static int read_engine_setting(void)
 {
     const char *value = ft_settings_get("moteur", "logiciel");
     int kind;
 
-    if (ft_harness_is_active()) {
-        return FT_RENDER_ENGINE_SOFTWARE;
-    }
     if (SDL_strcasecmp(value, "origine") == 0) {
         return FT_RENDER_ENGINE_SOFTWARE;
     }
@@ -214,16 +218,14 @@ int ft_render_get_engine(void)
     return s_engine_kind;
 }
 
-/** @brief Change le moteur demandé et l'écrit dans le fichier de réglages (hors harnais). */
+/** @brief Change le moteur demandé et l'écrit dans le fichier de réglages. */
 void ft_render_set_engine(int kind)
 {
     if (!is_engine_offered(kind)) {
         kind = FT_RENDER_ENGINE_SOFTWARE;
     }
     s_engine_kind = kind;
-    if (!ft_harness_is_active()) {
-        ft_settings_set("moteur", s_engine_setting_values[kind]);
-    }
+    ft_settings_set("moteur", s_engine_setting_values[kind]);
 }
 
 /** @brief Moteur en service. */
@@ -264,13 +266,11 @@ double ft_render_wide_view_factor(void)
     return (double)width * FT_RENDER_DISPLAY_HEIGHT / ((double)height * FT_RENDER_DISPLAY_WIDTH);
 }
 
-/** @brief Change le format de l'image 3D et l'écrit dans le fichier de réglages (hors harnais). */
+/** @brief Change le format de l'image 3D et l'écrit dans le fichier de réglages. */
 void ft_render_set_wide_format(int is_wide)
 {
     s_wide_format = is_wide != 0;
-    if (!ft_harness_is_active()) {
-        ft_settings_set("format", s_wide_format ? "large" : "4:3");
-    }
+    ft_settings_set("format", s_wide_format ? "large" : "4:3");
 }
 
 /**
@@ -326,7 +326,7 @@ int ft_render_create(int width, int height)
         s_active_engine_kind = FT_RENDER_ENGINE_SOFTWARE;
     }
     /* La bascule de DirectDraw attendait le balayage ; le harnais, lui, ne doit pas attendre. */
-    if (!engine->create(window, ft_harness_is_active() ? 0 : 1)) {
+    if (!engine->create(window, s_waits_for_vblank)) {
         SDL_Log("ft_render : moteur %s (%s) indisponible, repli sur le moteur logiciel", engine->name,
                 s_engine_setting_values[ft_render_get_engine()]);
         if (engine == &g_render_engine_sdl) {
@@ -340,7 +340,7 @@ int ft_render_create(int width, int height)
         if (SDL_getenv("FT_RENDER_ENGINE") == NULL) {
             ft_render_set_engine(FT_RENDER_ENGINE_SOFTWARE);
         }
-        if (!engine->create(window, ft_harness_is_active() ? 0 : 1)) {
+        if (!engine->create(window, s_waits_for_vblank)) {
             return 0;
         }
     }

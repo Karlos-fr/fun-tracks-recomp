@@ -110,11 +110,13 @@ if(ANDROID)
     # Android : SDL charge le jeu comme bibliothèque partagée libmain.so (SDL_main).
     add_library(fun_tracks_recomp SHARED ${FT_LEGACY_GAME_SOURCES}
         ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c
+        ${PROJECT_SOURCE_DIR}/tests/harness/harness_install.c
         ${PROJECT_SOURCE_DIR}/tests/harness/crash_report.c)
     set_target_properties(fun_tracks_recomp PROPERTIES OUTPUT_NAME main)
 else()
     add_executable(fun_tracks_recomp WIN32 ${FT_LEGACY_GAME_SOURCES}
         ${PROJECT_SOURCE_DIR}/tests/harness/harness_probe.c
+        ${PROJECT_SOURCE_DIR}/tests/harness/harness_install.c
         ${PROJECT_SOURCE_DIR}/tests/harness/crash_report.c)
 endif()
 if(FT_SANITIZER STREQUAL "undefined")

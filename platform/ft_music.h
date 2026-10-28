@@ -44,6 +44,9 @@ typedef enum FtMusicDriveState {
  */
 bool ft_music_open(void);
 
+/** @brief Lecteur vide (pas de disque) à la prochaine ouverture : déterminisme du harnais. */
+void ft_music_set_drive_empty(void);
+
 /** @brief Arrête la lecture et ferme le lecteur ; ft_music_open() le rouvre. */
 void ft_music_close(void);
 

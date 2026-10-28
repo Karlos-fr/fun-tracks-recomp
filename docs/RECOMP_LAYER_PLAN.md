@@ -202,6 +202,14 @@ endroit (`FtWorldContext`), rangement et vidage passant tous deux par `ft_world_
 Fini quand : `check.ps1` et le banc passent ; `ft_harness_is_active` n'apparaît plus que dans
 `tests/harness/` et au point d'installation.
 
+Réalisation (2026-10-28) : `tests/harness/harness_install.c` (`ft_harness_install`, appelé au début de
+`main`) branche le harnais : `ft_time_set_clock`, `ft_input_set_key_source`,
+`ft_audio_set_virtual_output`, `ft_music_set_drive_empty`, `ft_platform_set_frame_observers`,
+`ft_settings_detach` (fichier de réglages ni lu ni écrit : moteur logiciel par défaut, plus de « hors
+harnais » dans le rendu et la démo), `ft_render_set_waits_for_vblank` et
+`ft_render_webgpu_set_capture_source`. La plateforme et le rendu n'incluent plus le harnais. Le jeu
+garde ses commandes de scénario (`autopilot`, `unlock`, `language`), qui sont des données du scénario.
+
 ## Étape 6 — Finitions
 
 - Mesure du coût par image avant/après (temps du rendu sur une course).

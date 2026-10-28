@@ -27,6 +27,12 @@ void ft_time_initialize(void);
  */
 long ft_time_read_milliseconds(int is_window_active);
 
+/**
+ * @brief Remplace l'horloge du système (harnais : horloge déterministe).
+ * @param read_clock_ms Horloge lue par ft_time_read_milliseconds, ou NULL pour celle du système.
+ */
+void ft_time_set_clock(long (*read_clock_ms)(void));
+
 #ifdef __cplusplus
 }
 #endif

@@ -47,6 +47,14 @@ int32_t ft_platform_flip_surface(FtGraphicsSurfaceRecord *record);
 /** Palette de 256 couleurs RGB (768 octets). */
 int32_t ft_platform_upload_rgb_palette(const uint8_t *source_rgb);
 
+/**
+ * @brief Observateurs (harnais) : chaque image copiée vers l'écran, chaque palette envoyée.
+ * @param on_frame Reçoit l'image (indices de palette), ou NULL.
+ * @param on_palette Reçoit les 256 couleurs RGB, ou NULL.
+ */
+void ft_platform_set_frame_observers(void (*on_frame)(const unsigned char *pixels, int pitch, int width, int height),
+                                     void (*on_palette)(const unsigned char *rgb));
+
 /** Les surfaces de DirectDraw pouvaient être perdues (changement d'application) ; l'image de
  * ft_render ne l'est jamais : renvoie 1 (aucune surface restaurée). */
 int32_t ft_platform_restore_surfaces(void);
