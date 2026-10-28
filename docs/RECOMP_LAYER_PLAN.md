@@ -165,6 +165,16 @@ dur, est désormais dégradé comme en logiciel ; seul écart du banc (référen
 
 Fini quand : le banc passe ; plus de cas particulier d'écran large dans `update_and_render_main_menu.c`.
 
+Réalisation (2026-10-28) : le cercle d'ouverture et de fermeture de la course et l'ondulation des menus
+(fondus d'entrée, de sortie et de départ) sont un seul effet : `ft_render_effect_shade_row` (une bande et
+une table de couleurs par ligne). En 3D, le rendu l'applique en dernier, sur toute l'image (scène,
+interface, sprites, côtés élargis, et tout l'écran autour des menus réduits) avec un calque d'effet
+ajusté sur la table du jeu ; le jeu ne mélange alors plus la ligne lui-même. Supprimés : la bande par
+ligne prolongée à la main sur les côtés, l'ondulation « sur du noir » qui coupait la course de démo. Le
+HUD est assombri hors du cercle, comme en 1997. Les coins arrondis absents sur la démo restent : c'est un
+choix de la démo, pas de l'écran large. Références du banc reprises : cercle, et course de démo qui
+continue pendant le fondu (la vague de l'eau et la démo sont décalées d'autant, voir l'étape 4).
+
 ## Étape 4 — Course de démo : un profil de chargement et un monde complet
 
 - Les dix conditions `g_race_is_demo` de `race_loading.c` lisent un profil de chargement donné par

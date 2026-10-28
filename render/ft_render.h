@@ -219,16 +219,18 @@ unsigned char *ft_render_interface_coverage(const unsigned char *pixels, int pit
 
 /**
  * @brief Effet d'assombrissement d'une ligne de l'image (cercle d'ouverture ou de fermeture de la
- *        course, 0x004382F0) : en mode 3D, le rendu l'applique à la scène, sur toute la largeur.
+ *        course 0x004382F0, ondulation des menus 0x004043D0) : en mode 3D, le rendu l'applique à
+ *        toute l'image (scène, interface, côtés élargis) ; sinon le jeu le fait lui-même.
  * @param y Ligne de l'image du jeu.
  * @param band_row Valeurs de la bande pour cette ligne (0 : pixel inchangé), band_width colonnes.
  * @param first_column Colonne de la bande qui tombe sur la colonne 0 de l'image.
  * @param band_width Nombre de colonnes de la bande.
  * @param blend_table Table de couleurs du mélange (valeur de la bande × 256 + couleur à l'écran).
+ * @return Non nul si le rendu applique l'effet : le jeu ne mélange pas alors la ligne lui-même.
  * @note Vaut pour l'image en cours ; oublié à son affichage.
  */
-void ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_column, int band_width,
-                                const unsigned char *blend_table);
+int ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_column, int band_width,
+                               const unsigned char *blend_table);
 
 /**
  * @brief Dit si un sprite copié dans cette image est tracé par le moteur GPU plutôt qu'en

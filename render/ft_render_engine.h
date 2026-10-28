@@ -40,9 +40,13 @@ typedef struct FtRenderEngine {
      * courantes (0xAARRGGBB), pour les moteurs qui tracent la scène 3D eux-mêmes ; overlay :
      * calque d'interface (alpha nul hors interface) à poser sur la scène 3D, ou NULL ;
      * overlay_width : sa largeur, plus grande que width en écran large (image élargie,
-     * ft_render_wide_image_width, posée sur toute la largeur de l'écran).
+     * ft_render_wide_image_width, posée sur toute la largeur de l'écran) ; effect : calque d'effet
+     * (assombrissement, ft_render_effect_shade_row) posé en dernier sur toute la zone 4:3, élargie si
+     * le calque est plus large que 4:3, ou NULL ; effect_width × effect_height : sa taille. Un moteur
+     * qui ne trace pas la scène 3D n'en reçoit jamais : le jeu applique alors l'effet lui-même.
      */
-    void (*present)(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width);
+    void (*present)(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width,
+                    const uint32_t *effect, int effect_width, int effect_height);
     /**
      * Oublie ce que le moteur a tiré d'une zone déclarée (ft_render_resources) que le jeu vient de
      * libérer. NULL pour un moteur qui ne garde rien.

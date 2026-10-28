@@ -880,7 +880,11 @@ void ft_app_apply_framebuffer_warp_blend(int32_t amount)
 
         if (inset <= g_frame_width / 2 + 4 && y >= 0 && y < HVAL) {
             x = 0;
-            if (g_frame_width > x) {
+            /* Recomp : en mode 3D, le rendu applique cet assombrissement à toute l'image. */
+            if (g_frame_width > x &&
+                !ft_render_effect_shade_row(y, (*(uint8_t * *)(unsigned char *)&g_gfx_byte_band_lookup_base) + inset * 800,
+                                            400 - g_frame_width / 2, 800,
+                                            (*(uint8_t * *)(unsigned char *)&g_race_color_blend_table))) {
                 inset *= 800;
                 do {
                     uint8_t *dst;
@@ -897,10 +901,6 @@ void ft_app_apply_framebuffer_warp_blend(int32_t amount)
                     ++x;
                     *dst = (*(uint8_t * *)(unsigned char *)&g_race_color_blend_table)[((uint32_t)source << 8) + current];
                 } while (g_frame_width > x);
-                /* Recomp : en mode 3D, le rendu applique cet assombrissement à la scène. */
-                ft_render_effect_shade_row(y, (*(uint8_t * *)(unsigned char *)&g_gfx_byte_band_lookup_base) + inset,
-                                            400 - g_frame_width / 2, 800,
-                                            (*(uint8_t * *)(unsigned char *)&g_race_color_blend_table));
             }
         }
         ++y;

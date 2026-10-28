@@ -88,8 +88,8 @@ static unsigned char *s_coverage;
 static int s_has_coverage;
 /** Marque d'un pixel couvert dans s_coverage. */
 #define COVERED 0x80u
-/** Pour chaque ligne de l'image, la bande d'assombrissement du cercle d'ouverture de la course
- *  (ft_render_effect_shade_row), sur toute la largeur ; NULL : aucune. */
+/** Pour chaque ligne de l'image, la bande de l'effet d'assombrissement (ft_render_effect_shade_row) ;
+ *  NULL : aucune. */
 static const unsigned char **s_side_bands;
 static int *s_side_band_first_columns;
 static int s_side_band_width;
@@ -101,6 +101,10 @@ static const unsigned char *s_shade_fit_table;
 static uint32_t s_shade_colors[256];
 /** Non nul pour une valeur de la bande dont la couleur est ajustée. */
 static unsigned char s_shade_is_fitted[256];
+/** Calque d'effet en couleurs vraies, de s_effect_width × s_effect_height pixels. */
+static uint32_t *s_effect;
+static int s_effect_width;
+static int s_effect_height;
 /** Accroche de l'interface dessinée en ce moment (comme dans s_coverage). */
 static int s_anchor_tag;
 
@@ -129,6 +133,10 @@ static void release_image(void)
     SDL_free(s_wide_overlay);
     s_wide_overlay = NULL;
     s_wide_overlay_width = 0;
+    SDL_free(s_effect);
+    s_effect = NULL;
+    s_effect_width = 0;
+    s_effect_height = 0;
     SDL_free(s_coverage);
     s_coverage = NULL;
     s_has_coverage = 0;
@@ -604,17 +612,18 @@ unsigned char *ft_render_interface_coverage(const unsigned char *pixels, int pit
 }
 
 /** @brief Effet d'assombrissement d'une ligne de l'image (voir ft_render.h). */
-void ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_column, int band_width,
-                                const unsigned char *blend_table)
+int ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_column, int band_width,
+                               const unsigned char *blend_table)
 {
-    if (s_side_bands == NULL || y < 0 || y >= s_height) {
-        return;
+    if (!ft_render_is_scene_3d() || s_side_bands == NULL || y < 0 || y >= s_height) {
+        return 0;
     }
     s_side_bands[y] = band_row;
     s_side_band_first_columns[y] = first_column;
     s_side_band_width = band_width;
     s_side_band_table = blend_table;
     s_has_side_bands = 1;
+    return 1;
 }
 
 /**
@@ -689,22 +698,6 @@ static void build_wide_overlay(void)
         return;
     }
     SDL_memset(s_wide_overlay, 0, (size_t)wide_width * (size_t)s_height * sizeof(uint32_t));
-    /* Cercle d'ouverture ou de fermeture : toute la ligne élargie suit sa bande, prolongée au-delà
-     * de l'image (bornée à ses extrémités) ; l'interface est posée dessus. */
-    if (s_has_side_bands) {
-        int margin = (int)SDL_floorf(ft_render_scene_anchor_shift(-1, 0, s_width, wide_width) + 0.5f);
-
-        for (row = 0; row < s_height; ++row) {
-            int x;
-
-            if (s_side_bands[row] == NULL) {
-                continue;
-            }
-            for (x = 0; x < wide_width; ++x) {
-                s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] = shade_color(row, x - margin);
-            }
-        }
-    }
     for (row = 0; row < s_height; ++row) {
         for (column = 0; column < s_width; ++column) {
             size_t index = (size_t)row * (size_t)s_width + (size_t)column;
@@ -712,7 +705,6 @@ static void build_wide_overlay(void)
             float shift;
             int x;
 
-            /* Hors de l'interface : rien, ou l'assombrissement déjà posé. */
             if (s_coverage[index] == 0) {
                 continue;
             }
@@ -723,6 +715,40 @@ static void build_wide_overlay(void)
             }
         }
     }
+}
+
+/**
+ * @brief Calque d'effet de width × height pixels, à poser sur toute la zone d'affichage (élargie ou
+ *        non) : l'image du jeu y est centrée, à sa taille à l'écran (ft_render_set_image_scale).
+ *        Chaque ligne suit la bande de la ligne de l'image correspondante, la bande étant bornée à
+ *        ses extrémités et les lignes hors de l'image prenant celle du bord.
+ * @return Le calque, ou NULL si la mémoire manque.
+ */
+static const uint32_t *build_effect(int width, int height)
+{
+    int left = (width - s_width) / 2;
+    int top = (height - s_height) / 2;
+    int row;
+    int x;
+
+    if (width != s_effect_width || height != s_effect_height) {
+        SDL_free(s_effect);
+        s_effect = (uint32_t *)SDL_malloc((size_t)width * (size_t)height * sizeof(uint32_t));
+        s_effect_width = s_effect != NULL ? width : 0;
+        s_effect_height = s_effect != NULL ? height : 0;
+    }
+    if (s_effect == NULL) {
+        return NULL;
+    }
+    for (row = 0; row < height; ++row) {
+        uint32_t *line = s_effect + (size_t)row * (size_t)width;
+        int image_row = SDL_clamp(row - top, 0, s_height - 1);
+
+        for (x = 0; x < width; ++x) {
+            line[x] = s_side_bands[image_row] != NULL ? shade_color(image_row, x - left) : 0u;
+        }
+    }
+    return s_effect;
 }
 
 /**
@@ -747,23 +773,6 @@ static int build_overlay(void)
     }
     for (index = 0; index < count; ++index) {
         s_overlay[index] = !has_race_view || s_coverage[index] != 0 ? s_color_image[index] : 0u;
-    }
-    /* Cercle d'ouverture ou de fermeture : assombrit la scène hors de l'interface. */
-    if (has_race_view && s_has_side_bands) {
-        int row;
-        int column;
-
-        for (row = 0; row < s_height; ++row) {
-            if (s_side_bands[row] == NULL) {
-                continue;
-            }
-            for (column = 0; column < s_width; ++column) {
-                index = (size_t)row * (size_t)s_width + (size_t)column;
-                if (s_coverage[index] == 0) {
-                    s_overlay[index] = shade_color(row, column);
-                }
-            }
-        }
     }
     if (has_race_view && ft_render_scene_is_race_frame() && ft_render_wide_view_factor() > 1.0) {
         build_wide_overlay();
@@ -820,15 +829,27 @@ void ft_render_present(void)
     for (index = 0; index < count; ++index) {
         s_color_image[index] = s_palette[s_image[index]];
     }
-    if (s_is_scene_3d && s_engine == &g_render_engine_webgpu && build_overlay()) {
-        if (s_wide_overlay != NULL && s_wide_overlay_width == ft_render_wide_image_width() &&
-            s_wide_overlay_width > s_width) {
-            s_engine->present(s_color_image, s_palette, s_wide_overlay, s_wide_overlay_width);
-        } else {
-            s_engine->present(s_color_image, s_palette, s_overlay, s_width);
+    {
+        const uint32_t *overlay = NULL;
+        int overlay_width = s_width;
+        int effect_width;
+        int effect_height;
+
+        if (s_is_scene_3d && s_engine == &g_render_engine_webgpu && build_overlay()) {
+            overlay = s_overlay;
+            if (s_wide_overlay != NULL && s_wide_overlay_width == ft_render_wide_image_width() &&
+                s_wide_overlay_width > s_width) {
+                overlay = s_wide_overlay;
+                overlay_width = s_wide_overlay_width;
+            }
         }
-    } else {
-        s_engine->present(s_color_image, s_palette, NULL, s_width);
+        /* Effet : toute la zone d'affichage, l'image du jeu à sa taille à l'écran au milieu. */
+        effect_width = (int)((double)overlay_width / s_image_scale_x + 0.5);
+        effect_height = (int)((double)s_height / s_image_scale_y + 0.5);
+
+        s_engine->present(s_color_image, s_palette, overlay, overlay_width,
+                          s_has_side_bands ? build_effect(effect_width, effect_height) : NULL, effect_width,
+                          effect_height);
     }
     s_world_rect_count = 0;
     s_world_source = NULL;

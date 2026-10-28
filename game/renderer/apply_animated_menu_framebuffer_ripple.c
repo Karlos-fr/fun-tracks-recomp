@@ -18,6 +18,7 @@
 #include "game/application/system_graphics_loading.h"
 #include "game/renderer/byte_band_lookup.h"
 #include "game/renderer/software_render_frame_advance.h"
+#include "render/ft_render.h"
 
 /* Timed text overlay. */
 #define FT_TIMED_TEXT_COUNTDOWNS g_app_timed_text_slot_countdowns
@@ -102,7 +103,10 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
         half_width = width / 2;
         if (span <= half_width + 4 && row >= 0 && row < height) {
             height = 0;
-            if (width > 0) {
+            /* Recomp : en mode 3D, le rendu applique cet assombrissement à toute l'image. */
+            if (width > 0 &&
+                !ft_render_effect_shade_row(row, g_gfx_byte_band_lookup_base + span * 800, 400 - width / 2, 800,
+                                            (*(unsigned char * *)&g_gfx_active_level_shadow_data))) {
                 width = span * 800;
                 do {
                     int32_t iter_width = ((int32_t (*)[2])g_display_dimensions)[(*(int32_t *)&g_gfx_display_mode_index)][0];
