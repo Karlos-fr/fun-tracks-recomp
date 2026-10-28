@@ -933,5 +933,5 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
 }
 
 const FtRenderEngine g_render_engine_webgpu = {
-    "webgpu", create_engine, destroy_engine, set_image_size, present
+    "webgpu", create_engine, destroy_engine, set_image_size, present, ft_render_webgpu_scene_forget_world
 };

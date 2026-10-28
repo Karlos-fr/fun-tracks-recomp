@@ -856,6 +856,8 @@ void ft_app_apply_framebuffer_warp_blend(int32_t amount)
     double end_y;
     double normalized;
 
+    /* Recomp (écran large) : l'effet couvre toute l'image ; il n'est accroché à aucun bord. */
+    ft_render_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
     scale_y = (double)(g_frame_width / 320);
     amount = (int32_t)((double)(amount * 4) * scale_y);
     y = (int32_t)(-100.0 * scale_y);
@@ -892,6 +894,10 @@ void ft_app_apply_framebuffer_warp_blend(int32_t amount)
                     ++x;
                     *dst = (*(uint8_t * *)(unsigned char *)&g_race_color_blend_table)[((uint32_t)source << 8) + current];
                 } while (g_frame_width > x);
+                /* Recomp (écran large) : les côtés élargis suivent la bande de cette ligne. */
+                ft_render_set_row_side_band(y, (*(uint8_t * *)(unsigned char *)&g_gfx_byte_band_lookup_base) + inset,
+                                            400 - g_frame_width / 2, 800,
+                                            (*(uint8_t * *)(unsigned char *)&g_race_color_blend_table));
             }
         }
         ++y;

@@ -90,6 +90,13 @@ static unsigned char *s_anchor_tags;
 static unsigned char *s_interface_mask;
 /** Non nul si s_interface_mask a au moins un pixel marqué. */
 static int s_has_interface_mask;
+/** Écran large : pour chaque ligne de l'image, la bande d'assombrissement du cercle d'ouverture de
+ *  la course (ft_render_set_row_side_band) qui couvre aussi les côtés élargis ; NULL : aucune. */
+static const unsigned char **s_side_bands;
+static int *s_side_band_first_columns;
+static int s_side_band_width;
+static const unsigned char *s_side_band_table;
+static int s_has_side_bands;
 static int s_anchor_tag;
 static int s_is_anchor_tracking;
 
@@ -127,6 +134,11 @@ static void release_image(void)
     SDL_free(s_interface_mask);
     s_interface_mask = NULL;
     s_has_interface_mask = 0;
+    SDL_free((void *)s_side_bands);
+    s_side_bands = NULL;
+    SDL_free(s_side_band_first_columns);
+    s_side_band_first_columns = NULL;
+    s_has_side_bands = 0;
     s_is_anchor_tracking = 0;
     s_world_rect_count = 0;
     s_width = 0;
@@ -364,8 +376,11 @@ int ft_render_set_image_size(int width, int height)
     s_anchor_copy = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     s_anchor_tags = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     s_interface_mask = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
+    s_side_bands = (const unsigned char **)SDL_calloc((size_t)height, sizeof(*s_side_bands));
+    s_side_band_first_columns = (int *)SDL_calloc((size_t)height, sizeof(int));
     if (s_image == NULL || s_color_image == NULL || s_world_image == NULL || s_overlay == NULL ||
         s_anchor_copy == NULL || s_anchor_tags == NULL || s_interface_mask == NULL ||
+        s_side_bands == NULL || s_side_band_first_columns == NULL ||
         !s_engine->set_image_size(width, height)) {
         release_image();
         return 0;
@@ -595,6 +610,20 @@ void ft_render_mark_interface_pixels(const unsigned char *destination, int desti
     }
 }
 
+/** @brief Bande d'assombrissement d'une ligne, prolongée sur les côtés élargis (voir ft_render.h). */
+void ft_render_set_row_side_band(int y, const unsigned char *band_row, int first_column, int band_width,
+                                 const unsigned char *blend_table)
+{
+    if (s_side_bands == NULL || y < 0 || y >= s_height) {
+        return;
+    }
+    s_side_bands[y] = band_row;
+    s_side_band_first_columns[y] = first_column;
+    s_side_band_width = band_width;
+    s_side_band_table = blend_table;
+    s_has_side_bands = 1;
+}
+
 /**
  * @brief Dit si un sprite copié dans cette image est tracé par le moteur GPU plutôt qu'en
  *        logiciel : en mode 3D, dans l'image du jeu, une fois le décor d'une vue tracé
@@ -641,6 +670,37 @@ static void build_wide_overlay(void)
             x = column + (int)SDL_floorf(shift + 0.5f);
             if (x >= 0 && x < wide_width) {
                 s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] = pixel;
+            }
+        }
+    }
+    /* Cercle d'ouverture ou de fermeture de la course : les côtés élargis suivent la bande
+     * d'assombrissement de leur ligne, prolongée au-delà de l'image (bornée à ses extrémités). Le jeu
+     * mélange la table de couleurs sur l'écran ; la scène 3D n'étant pas lue, le mélange est fait sur
+     * du noir, ce que donnent les lignes d'assombrissement hors du cercle. */
+    if (s_has_side_bands) {
+        int margin = (int)SDL_floorf(ft_render_scene_anchor_shift(-1, 0, s_width, wide_width) + 0.5f);
+
+        for (row = 0; row < s_height; ++row) {
+            const unsigned char *band = s_side_bands[row];
+            int x;
+
+            if (band == NULL) {
+                continue;
+            }
+            for (x = 0; x < wide_width; ++x) {
+                int band_column = s_side_band_first_columns[row] + (x - margin);
+                unsigned char source;
+
+                if (x >= margin && x < margin + s_width) {
+                    continue;
+                }
+                if (band_column < 0) band_column = 0;
+                if (band_column >= s_side_band_width) band_column = s_side_band_width - 1;
+                source = band[band_column];
+                if (source != 0) {
+                    s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] =
+                        s_palette[s_side_band_table[(size_t)source << 8]];
+                }
             }
         }
     }
@@ -710,6 +770,14 @@ int ft_render_is_scene_3d(void)
     return s_is_scene_3d && s_engine == &g_render_engine_webgpu;
 }
 
+/** @brief Le jeu a libéré la mémoire du monde (voir ft_render.h). */
+void ft_render_forget_world(void)
+{
+    if (s_engine != NULL && s_engine->forget_world != NULL) {
+        s_engine->forget_world();
+    }
+}
+
 /** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void)
 {
@@ -753,6 +821,10 @@ void ft_render_present(void)
     if (s_has_interface_mask) {
         memset(s_interface_mask, 0, (size_t)s_width * (size_t)s_height);
         s_has_interface_mask = 0;
+    }
+    if (s_has_side_bands) {
+        memset((void *)s_side_bands, 0, (size_t)s_height * sizeof(*s_side_bands));
+        s_has_side_bands = 0;
     }
     s_image_scale_x = 1.0;
     s_image_scale_y = 1.0;

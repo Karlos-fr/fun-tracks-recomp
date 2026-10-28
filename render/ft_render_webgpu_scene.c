@@ -81,7 +81,6 @@ typedef struct TextureSet {
     int needed_page_count;   /* Pages demandées par les maillages convertis. */
     WGPUTexture texture;
     WGPUBindGroup bind_group;
-    unsigned long last_frame; /* Dernière image qui l'a utilisé (s_frame_serial). */
     uint32_t histogram[256]; /* Texels de chaque couleur dans ses histogram_pages premières pages. */
     int histogram_pages;
 } TextureSet;
@@ -95,7 +94,6 @@ typedef struct MeshEntry {
     uint32_t blended_count;  /* Sommets des faces translucides et des ombres (à la suite). */
     uint32_t content_hash;   /* Empreinte du maillage à sa conversion. */
     int page_count;          /* Pages de son jeu de textures lues par ses faces. */
-    unsigned long last_frame; /* Dernière image qui l'a tracé (s_frame_serial). */
 } MeshEntry;
 
 /** Vue pour le shader : lignes de la rotation, projection, profondeur, fond. */
@@ -145,9 +143,6 @@ static MeshEntry s_meshes[MAX_MESHES];
 static int s_mesh_count;
 static TextureSet s_texture_sets[MAX_TEXTURE_SETS];
 static int s_texture_set_count;
-/** Numéro de l'image en préparation. Plein, un cache (maillages, jeux de textures) reprend la
- *  place la moins récemment utilisée : les mondes des courses passées ne le remplissent pas. */
-static unsigned long s_frame_serial;
 static GpuObject s_frame_objects[MAX_FRAME_OBJECTS];
 /** Lignes de mélange ajustées de chaque vue (couleur c, transparence a), pour s_material_buffer. */
 static float s_materials[FT_RENDER_SCENE_MAX_VIEWS][MATERIAL_ROWS][4];
@@ -528,8 +523,12 @@ static void release_buffer(WGPUBuffer *buffer)
     }
 }
 
-/** @brief Libère maillages, textures et pipeline du tracé 3D. */
-void ft_render_webgpu_scene_destroy(void)
+/**
+ * @brief Libère les maillages convertis et les jeux de textures : le jeu vient de libérer la
+ * mémoire d'un monde (ft_scene_shutdown_world_memory_pools), d'où ils avaient été lus. Un nouveau
+ * monde rangé aux mêmes adresses est ainsi relu, et les mondes passés n'occupent plus de place.
+ */
+void ft_render_webgpu_scene_forget_world(void)
 {
     int index;
 
@@ -541,6 +540,12 @@ void ft_render_webgpu_scene_destroy(void)
         release_texture_set(&s_texture_sets[index]);
     }
     s_texture_set_count = 0;
+}
+
+/** @brief Libère maillages, textures et pipeline du tracé 3D. */
+void ft_render_webgpu_scene_destroy(void)
+{
+    ft_render_webgpu_scene_forget_world();
     if (s_depth_view != NULL) {
         wgpuTextureViewRelease(s_depth_view);
         s_depth_view = NULL;
@@ -587,31 +592,17 @@ static int find_texture_set(const uint8_t *texture_set)
     uintptr_t base = (uintptr_t)texture_set & ~(uintptr_t)(PAGE_BYTES - 1u);
     int index;
 
-    int oldest = -1;
-
     for (index = 0; index < s_texture_set_count; ++index) {
         if (s_texture_sets[index].base == base) {
-            s_texture_sets[index].last_frame = s_frame_serial;
             return index;
         }
-        if (s_texture_sets[index].last_frame != s_frame_serial &&
-            (oldest < 0 || s_texture_sets[index].last_frame < s_texture_sets[oldest].last_frame)) {
-            oldest = index;
-        }
     }
-    if (s_texture_set_count < MAX_TEXTURE_SETS) {
-        index = s_texture_set_count++;
-    } else if (oldest >= 0) {
-        /* Plein : la place du jeu le moins récemment utilisé (monde d'une course passée). */
-        index = oldest;
-        release_texture_set(&s_texture_sets[index]);
-    } else {
+    if (s_texture_set_count == MAX_TEXTURE_SETS) {
         return -1;
     }
-    SDL_zero(s_texture_sets[index]);
-    s_texture_sets[index].base = base;
-    s_texture_sets[index].last_frame = s_frame_serial;
-    return index;
+    SDL_zero(s_texture_sets[s_texture_set_count]);
+    s_texture_sets[s_texture_set_count].base = base;
+    return s_texture_set_count++;
 }
 
 /** @brief Donne à chaque sommet d'une face les positions des deux autres. */
@@ -970,33 +961,19 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
      * avec les menus) : le maillage converti garde son jeu de pages, à vérifier aussi. */
     int texture_set = object->texture_set != NULL ? find_texture_set(object->texture_set) : -1;
     int index;
-    int oldest = -1;
-    int slot;
 
     for (index = 0; index < s_mesh_count; ++index) {
         if (s_meshes[index].mesh == object->mesh) {
-            s_meshes[index].last_frame = s_frame_serial;
             if (s_meshes[index].content_hash == content_hash && s_meshes[index].texture_set == texture_set) {
                 return index;
             }
             return convert_mesh(object->mesh, object->texture_set, index, content_hash, view);
         }
-        if (s_meshes[index].last_frame != s_frame_serial &&
-            (oldest < 0 || s_meshes[index].last_frame < s_meshes[oldest].last_frame)) {
-            oldest = index;
-        }
     }
     if (s_mesh_count < MAX_MESHES) {
-        slot = s_mesh_count;
-        s_meshes[slot].vertices = NULL;
-    } else if (oldest >= 0) {
-        /* Plein : la place du maillage le moins récemment tracé (monde d'une course passée). */
-        slot = oldest;
-    } else {
-        return -1;
+        s_meshes[s_mesh_count].vertices = NULL;
     }
-    s_meshes[slot].last_frame = s_frame_serial;
-    return convert_mesh(object->mesh, object->texture_set, slot, content_hash, view);
+    return convert_mesh(object->mesh, object->texture_set, s_mesh_count, content_hash, view);
 }
 
 /**
@@ -1428,7 +1405,6 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     if (s_frame.view_count == 0) {
         return;
     }
-    ++s_frame_serial;
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
     for (view_index = 0; view_index < view_count; ++view_index) {
         const FtRenderSceneView *view = &views[view_index];

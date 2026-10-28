@@ -41,6 +41,10 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
 /** @brief Libère maillages, textures et pipeline du tracé 3D. */
 void ft_render_webgpu_scene_destroy(void);
 
+/** @brief Libère les maillages convertis et les jeux de textures d'un monde que le jeu vient de
+ *  libérer. */
+void ft_render_webgpu_scene_forget_world(void);
+
 /**
  * @brief Ajuste une ligne d'une table du jeu : sortie ≈ c + k × écran (k commun aux trois
  * composantes, borné à [0, 1]) par moindres carrés sur les 256 couleurs ; rend c et a = 1 - k.

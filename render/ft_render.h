@@ -197,6 +197,19 @@ void ft_render_mark_interface_pixels(const unsigned char *destination, int desti
                                      int height);
 
 /**
+ * @brief Écran large : bande d'assombrissement d'une ligne de l'image (cercle d'ouverture ou de
+ *        fermeture de la course, 0x004382F0), que les côtés élargis suivent aussi.
+ * @param y Ligne de l'image du jeu.
+ * @param band_row Valeurs de la bande pour cette ligne (0 : pixel inchangé), band_width colonnes.
+ * @param first_column Colonne de la bande qui tombe sur la colonne 0 de l'image.
+ * @param band_width Nombre de colonnes de la bande.
+ * @param blend_table Table de couleurs du mélange (valeur de la bande × 256 + couleur à l'écran).
+ * @note Vaut pour l'image en cours ; oublié à son affichage.
+ */
+void ft_render_set_row_side_band(int y, const unsigned char *band_row, int first_column, int band_width,
+                                 const unsigned char *blend_table);
+
+/**
  * @brief Dit si un sprite copié dans cette image est tracé par le moteur GPU plutôt qu'en
  *        logiciel : en mode 3D, dans l'image du jeu, une fois le décor d'une vue tracé
  *        (l'interface de la course, posée sur la scène 3D).
@@ -204,6 +217,12 @@ void ft_render_mark_interface_pixels(const unsigned char *destination, int desti
  * @return Non nul si le sprite va au moteur GPU (ft_render_scene_add_sprite).
  */
 int ft_render_takes_interface_sprite(const unsigned char *pixels);
+
+/**
+ * @brief Le jeu vient de libérer la mémoire du monde (maillages, pages de texture) : le moteur
+ *        oublie ce qu'il en avait tiré, avant qu'un autre monde ne soit rangé aux mêmes adresses.
+ */
+void ft_render_forget_world(void);
 
 /** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void);

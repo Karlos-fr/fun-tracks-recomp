@@ -100,5 +100,5 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
 }
 
 const FtRenderEngine g_render_engine_sdl = {
-    "sdl", create_engine, destroy_engine, set_image_size, present
+    "sdl", create_engine, destroy_engine, set_image_size, present, NULL
 };

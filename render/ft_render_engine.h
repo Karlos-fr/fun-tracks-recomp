@@ -43,6 +43,11 @@ typedef struct FtRenderEngine {
      * ft_render_wide_image_width, posée sur toute la largeur de l'écran).
      */
     void (*present)(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width);
+    /**
+     * Oublie ce que le moteur a tiré de la mémoire du monde (maillages, textures) : le jeu vient de
+     * la libérer. NULL pour un moteur qui ne garde rien.
+     */
+    void (*forget_world)(void);
 } FtRenderEngine;
 
 
