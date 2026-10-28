@@ -12,6 +12,7 @@
 #include "render/software/raster/software_rasterizer_command_list.h"
 #include "game/data/kernel_workspaces.h"
 
+#include "render/ft_render.h"
 #include "render/ft_render_primitives.h"
 #include "render/software/ft_render_flat.h"
 #include "render/software/ft_render_textured.h"
@@ -31,6 +32,35 @@
 #define FT_RESTORE_DOUBLE_PRECISION() ((void)0)
 #endif
 #include <string.h>
+
+/**
+ * Recomp : en mode 3D, marque dans le calque d'interface les pixels qu'une commande d'interface vient
+ * d'écrire, en la traçant une seconde fois, avec la même découpe, dans le masque de couverture. Les
+ * sprites et triangles texturés de l'interface vont au moteur GPU ; restent les aplats.
+ */
+static void cover_command(const FtRenderFlatTarget *target, const uint32_t *record)
+{
+    FtRenderFlatTarget coverage = *target;
+    unsigned char value;
+    int32_t xy[6];
+    int vertex;
+
+    coverage.pixels = ft_render_interface_coverage(target->pixels, target->pitch, &value);
+    if (coverage.pixels == NULL) {
+        return;
+    }
+    if (record[0] == FT_RENDER_COMMAND_FILL) {
+        ft_render_fill_clip_rectangle(&coverage, value);
+    } else if (record[0] == FT_RENDER_COMMAND_FLAT_TRIANGLE) {
+        const FtRenderCommandFlatTriangle *triangle = (const FtRenderCommandFlatTriangle *)record;
+
+        for (vertex = 0; vertex < 3; ++vertex) {
+            xy[vertex * 2] = triangle->vertices[vertex].position.x_fixed8;
+            xy[vertex * 2 + 1] = triangle->vertices[vertex].position.y_fixed8;
+        }
+        ft_render_draw_flat_triangle(&coverage, xy, value);
+    }
+}
 
 #if defined(_M_IX86)
 extern int ft_raster_dispatch_commands(void);
@@ -341,6 +371,9 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
 
             ft_render_fill_clip_rectangle(&target, ft_render_fill_shade_color(list->shade_table, fill->shade_row,
                                                                               fill->shade_column_fixed8));
+            if (!skip_scene_commands) {
+                cover_command(&target, record);
+            }
             continue;
         }
         if (skip_scene_commands && record[0] <= 22) {
@@ -367,6 +400,7 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
         }
 #endif
         if (draw_command_in_c(list, &target, record)) {
+            cover_command(&target, record);
             continue;
         }
         /* Autres types : une commande à la fois par le distributeur d'origine (qui rend -1 sur un

@@ -17,6 +17,7 @@
 #include "render/ft_render_engine.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
+#include "render/ft_render_webgpu_scene.h"
 #include "tests/harness/ft_harness.h"
 
 #include <SDL3/SDL.h>
@@ -58,8 +59,6 @@ static uint32_t *s_color_image;
 static int s_width;
 /** Hauteur de l'image en pixels. */
 static int s_height;
-/** Image du jeu gardée après le tracé du décor de chaque vue (ft_render_mark_world_image). */
-static unsigned char *s_world_image;
 /** Calque d'interface en couleurs vraies, alpha nul là où l'image est celle du décor. */
 static uint32_t *s_overlay;
 /** Calque d'interface élargi (écran large : interface accrochée aux bords des vues élargies). */
@@ -80,28 +79,31 @@ static const unsigned char *s_world_source;
 /** Octets d'une ligne de s_world_source. */
 static int s_world_pitch;
 /*
- * Écran large : accroche de chaque pixel de l'interface (calque d'interface). À chaque changement
- * d'accroche, l'image du jeu est comparée à sa copie du changement précédent : les pixels changés
- * entre-temps prennent l'accroche de cette période (0 : aucune, sinon accroche | vue << 2).
+ * Couverture : pixels de l'image du jeu écrits par l'interface depuis le tracé du décor d'une vue
+ * (ft_render_mark_interface_*), seuls opaques dans le calque d'une image de course. Un pixel couvert
+ * vaut COVERED | son accroche (0 : aucune, sinon accroche | vue << 2).
  */
-static unsigned char *s_anchor_copy;
-static unsigned char *s_anchor_tags;
-/** Pixels de l'image du jeu posés par une composition d'interface (menu pause, question) depuis
- *  le tracé du décor : toujours opaques dans le calque, même de la couleur du fond de la vue. */
-static unsigned char *s_interface_mask;
-/** Non nul si s_interface_mask a au moins un pixel marqué. */
-static int s_has_interface_mask;
-/** Écran large : pour chaque ligne de l'image, la bande d'assombrissement du cercle d'ouverture de
- *  la course (ft_render_set_row_side_band) qui couvre aussi les côtés élargis ; NULL : aucune. */
+static unsigned char *s_coverage;
+/** Non nul si s_coverage a au moins un pixel couvert. */
+static int s_has_coverage;
+/** Marque d'un pixel couvert dans s_coverage. */
+#define COVERED 0x80u
+/** Pour chaque ligne de l'image, la bande d'assombrissement du cercle d'ouverture de la course
+ *  (ft_render_effect_shade_row), sur toute la largeur ; NULL : aucune. */
 static const unsigned char **s_side_bands;
 static int *s_side_band_first_columns;
 static int s_side_band_width;
 static const unsigned char *s_side_band_table;
 static int s_has_side_bands;
+/** Table de s_side_band_table dont les lignes sont ajustées dans s_shade_colors. */
+static const unsigned char *s_shade_fit_table;
+/** Par valeur de la bande : couleur et alpha qui, posés sur la scène, imitent la ligne de la table. */
+static uint32_t s_shade_colors[256];
+/** Non nul pour une valeur de la bande dont la couleur est ajustée. */
+static unsigned char s_shade_is_fitted[256];
+/** Accroche de l'interface dessinée en ce moment (comme dans s_coverage). */
 static int s_anchor_tag;
-static int s_is_anchor_tracking;
 
-static void close_anchor_period(const unsigned char *frame, int pitch);
 static void forget_resource(int resource);
 
 /** @brief Palette de départ de DirectDraw en 1997 : couleur 0 noire, toutes les autres blanches. */
@@ -122,26 +124,19 @@ static void release_image(void)
     s_image = NULL;
     SDL_free(s_color_image);
     s_color_image = NULL;
-    SDL_free(s_world_image);
-    s_world_image = NULL;
     SDL_free(s_overlay);
     s_overlay = NULL;
     SDL_free(s_wide_overlay);
     s_wide_overlay = NULL;
     s_wide_overlay_width = 0;
-    SDL_free(s_anchor_copy);
-    s_anchor_copy = NULL;
-    SDL_free(s_anchor_tags);
-    s_anchor_tags = NULL;
-    SDL_free(s_interface_mask);
-    s_interface_mask = NULL;
-    s_has_interface_mask = 0;
+    SDL_free(s_coverage);
+    s_coverage = NULL;
+    s_has_coverage = 0;
     SDL_free((void *)s_side_bands);
     s_side_bands = NULL;
     SDL_free(s_side_band_first_columns);
     s_side_band_first_columns = NULL;
     s_has_side_bands = 0;
-    s_is_anchor_tracking = 0;
     s_world_rect_count = 0;
     s_width = 0;
     s_height = 0;
@@ -374,15 +369,11 @@ int ft_render_set_image_size(int width, int height)
     release_image();
     s_image = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     s_color_image = (uint32_t *)SDL_calloc((size_t)width * (size_t)height, sizeof(uint32_t));
-    s_world_image = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     s_overlay = (uint32_t *)SDL_calloc((size_t)width * (size_t)height, sizeof(uint32_t));
-    s_anchor_copy = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
-    s_anchor_tags = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
-    s_interface_mask = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
+    s_coverage = (unsigned char *)SDL_calloc((size_t)width * (size_t)height, 1);
     s_side_bands = (const unsigned char **)SDL_calloc((size_t)height, sizeof(*s_side_bands));
     s_side_band_first_columns = (int *)SDL_calloc((size_t)height, sizeof(int));
-    if (s_image == NULL || s_color_image == NULL || s_world_image == NULL || s_overlay == NULL ||
-        s_anchor_copy == NULL || s_anchor_tags == NULL || s_interface_mask == NULL ||
+    if (s_image == NULL || s_color_image == NULL || s_overlay == NULL || s_coverage == NULL ||
         s_side_bands == NULL || s_side_band_first_columns == NULL ||
         !s_engine->set_image_size(width, height)) {
         release_image();
@@ -406,6 +397,7 @@ void ft_render_set_palette(const unsigned char *rgb)
         s_palette[index] = 0xff000000u | ((uint32_t)rgb[3 * index] << 16) |
                            ((uint32_t)rgb[3 * index + 1] << 8) | (uint32_t)rgb[3 * index + 2];
     }
+    SDL_zeroa(s_shade_is_fitted);
 }
 
 /**
@@ -465,26 +457,24 @@ void ft_render_write_image(const unsigned char *source, int source_pitch, int wi
 }
 
 /**
- * @brief Garde l'image du jeu juste après le tracé du décor d'une vue, avant l'interface.
+ * @brief Note le tracé du décor d'une vue, avant son interface.
  * @param pixels Image 8 bits du jeu (même taille que celle de ft_render).
  * @param pitch Octets d'une ligne de pixels.
  * @param left Colonne de gauche de la vue.
  * @param top Ligne du haut de la vue.
  * @param right Colonne de droite de la vue (comprise).
  * @param bottom Ligne du bas de la vue (comprise).
- * @note Ce que le jeu dessine ensuite dans la vue (compteurs, textes) forme le calque
- * d'interface que le moteur 3D pose sur sa scène ; hors des vues, tout est interface.
+ * @note Ce que le jeu marque ensuite comme interface (ft_render_mark_interface_*) forme le calque
+ * que le moteur 3D pose sur sa scène.
  */
 void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left, int top, int right,
                                 int bottom)
 {
-    int row;
     FtRenderViewport *rect;
     const FtRenderSceneView *views;
     int view_count;
-    int is_race;
 
-    if (s_world_image == NULL || s_world_rect_count == FT_RENDER_SCENE_MAX_VIEWS) {
+    if (s_image == NULL || s_world_rect_count == FT_RENDER_SCENE_MAX_VIEWS) {
         return;
     }
     if (left < 0) left = 0;
@@ -495,16 +485,8 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
         return;
     }
     views = ft_render_scene_get_views(&view_count);
-    is_race = view_count > 0 && views[view_count - 1].is_race_view;
-    /* Le décor n'est gardé que pour une vue de course : l'aperçu des menus, posé sur l'interface, ne
-     * la rend pas transparente (et ne recouvre pas le décor gardé de la course de démo). */
-    if (is_race) {
-        for (row = top; row <= bottom; ++row) {
-            memcpy(s_world_image + (size_t)row * (size_t)s_width + (size_t)left,
-                   pixels + (ptrdiff_t)row * pitch + left, (size_t)(right - left + 1));
-        }
-    }
-    s_world_rect_is_race[s_world_rect_count] = is_race;
+    /* Seule une vue de course rend le calque transparent : l'aperçu des menus est posé dessus. */
+    s_world_rect_is_race[s_world_rect_count] = view_count > 0 && views[view_count - 1].is_race_view;
     rect = &s_world_rects[s_world_rect_count++];
     s_world_source = pixels;
     s_world_pitch = pitch;
@@ -515,17 +497,6 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
     /* En mode 3D, le jeu n'a tracé de la vue que son fond, d'une seule couleur (commande de
      * remplissage) : le moteur 3D la prolonge sur les côtés en écran large. */
     ft_render_scene_mark_world_drawn(pixels[(ptrdiff_t)top * pitch + left]);
-    /* Écran large : suivi des pixels de l'interface à partir du décor de la première vue. */
-    if (!s_is_anchor_tracking && ft_render_scene_is_race_frame() && ft_render_wide_view_factor() > 1.0) {
-        memset(s_anchor_tags, 0, (size_t)s_width * (size_t)s_height);
-        for (row = 0; row < s_height; ++row) {
-            memcpy(s_anchor_copy + (size_t)row * (size_t)s_width, pixels + (ptrdiff_t)row * pitch, (size_t)s_width);
-        }
-        s_anchor_tag = 0;
-        s_is_anchor_tracking = 1;
-    } else {
-        close_anchor_period(pixels, pitch);
-    }
 }
 
 /** Taille de l'image du jeu à l'écran pour l'image en cours (ft_render_set_image_scale). */
@@ -546,43 +517,40 @@ void ft_render_get_image_scale(double *scale_x, double *scale_y)
     *scale_y = s_image_scale_y;
 }
 
-/** @brief Accroche de l'interface dessinée ensuite ; termine la période d'accroche en cours. */
+/** @brief Accroche de l'interface dessinée ensuite. */
 void ft_render_set_interface_anchor(int anchor)
 {
     int view_count = 0;
 
-    if (s_is_anchor_tracking && s_world_source != NULL) {
-        close_anchor_period(s_world_source, s_world_pitch);
-    }
     ft_render_scene_get_views(&view_count);
     s_anchor_tag = anchor != FT_RENDER_ANCHOR_NONE && view_count > 0 ? anchor | (ft_render_scene_anchor_view() << 2) : 0;
     ft_render_scene_set_interface_anchor(anchor);
 }
 
 /**
- * @brief Termine une période d'accroche : les pixels de l'image du jeu (frame, pitch octets par
- *        ligne) changés depuis la copie prennent l'accroche de la période, puis la copie est refaite.
+ * @brief Premier pixel couvert d'un rectangle écrit à destination (pitch octets par ligne), rogné à
+ *        l'image : rend son rang dans s_coverage et rogne width et height, ou -1 si destination
+ *        n'est pas dans l'image du jeu d'une vue tracée pour l'image en cours.
  */
-static void close_anchor_period(const unsigned char *frame, int pitch)
+static ptrdiff_t coverage_start(const unsigned char *destination, int pitch, int *width, int *height)
 {
-    int row;
-    int column;
+    ptrdiff_t offset;
+    int top;
+    int left;
 
-    if (!s_is_anchor_tracking) {
-        return;
+    if (!s_is_scene_3d || s_world_source == NULL || s_coverage == NULL || pitch != s_world_pitch ||
+        destination < s_world_source) {
+        return -1;
     }
-    for (row = 0; row < s_height; ++row) {
-        const unsigned char *source = frame + (ptrdiff_t)row * pitch;
-        unsigned char *copy = s_anchor_copy + (size_t)row * (size_t)s_width;
-        unsigned char *tags = s_anchor_tags + (size_t)row * (size_t)s_width;
-
-        for (column = 0; column < s_width; ++column) {
-            if (source[column] != copy[column]) {
-                copy[column] = source[column];
-                tags[column] = (unsigned char)s_anchor_tag;
-            }
-        }
+    offset = destination - s_world_source;
+    top = (int)(offset / s_world_pitch);
+    left = (int)(offset % s_world_pitch);
+    if (top >= s_height || left >= s_width) {
+        return -1;
     }
+    if (*width > s_width - left) *width = s_width - left;
+    if (*height > s_height - top) *height = s_height - top;
+    return (ptrdiff_t)top * s_width + left;
 }
 
 /** @brief Marque comme interface les pixels composés dans l'image du jeu (voir ft_render.h). */
@@ -590,32 +558,54 @@ void ft_render_mark_interface_pixels(const unsigned char *destination, int desti
                                      const unsigned char *source, int source_pitch, int width,
                                      int height)
 {
-    ptrdiff_t offset;
-    int top;
-    int left;
+    ptrdiff_t start = coverage_start(destination, destination_pitch, &width, &height);
     int row;
     int column;
 
-    if (s_world_source == NULL || s_interface_mask == NULL || destination_pitch != s_world_pitch ||
-        destination < s_world_source) {
+    if (start < 0) {
         return;
     }
-    offset = destination - s_world_source;
-    top = (int)(offset / s_world_pitch);
-    left = (int)(offset % s_world_pitch);
-    for (row = 0; row < height && top + row < s_height; ++row) {
-        for (column = 0; column < width && left + column < s_width; ++column) {
+    for (row = 0; row < height; ++row) {
+        unsigned char *coverage = s_coverage + start + (ptrdiff_t)row * s_width;
+
+        for (column = 0; column < width; ++column) {
             if (source[(ptrdiff_t)row * source_pitch + column] != 0) {
-                s_interface_mask[(size_t)(top + row) * (size_t)s_width + (size_t)(left + column)] = 1;
-                s_has_interface_mask = 1;
+                coverage[column] = (unsigned char)(COVERED | (unsigned)s_anchor_tag);
+                s_has_coverage = 1;
             }
         }
     }
 }
 
-/** @brief Bande d'assombrissement d'une ligne, prolongée sur les côtés élargis (voir ft_render.h). */
-void ft_render_set_row_side_band(int y, const unsigned char *band_row, int first_column, int band_width,
-                                 const unsigned char *blend_table)
+/** @brief Marque comme interface un rectangle écrit dans l'image du jeu (voir ft_render.h). */
+void ft_render_mark_interface_rect(const unsigned char *destination, int destination_pitch, int width, int height)
+{
+    ptrdiff_t start = coverage_start(destination, destination_pitch, &width, &height);
+    int row;
+
+    if (start < 0 || width <= 0) {
+        return;
+    }
+    for (row = 0; row < height; ++row) {
+        memset(s_coverage + start + (ptrdiff_t)row * s_width, (int)(COVERED | (unsigned)s_anchor_tag), (size_t)width);
+        s_has_coverage = 1;
+    }
+}
+
+/** @brief Masque de couverture du calque d'interface (voir ft_render.h). */
+unsigned char *ft_render_interface_coverage(const unsigned char *pixels, int pitch, unsigned char *value)
+{
+    if (!s_is_scene_3d || s_coverage == NULL || pixels == NULL || pixels != s_world_source || pitch != s_width) {
+        return NULL;
+    }
+    *value = (unsigned char)(COVERED | (unsigned)s_anchor_tag);
+    s_has_coverage = 1;
+    return s_coverage;
+}
+
+/** @brief Effet d'assombrissement d'une ligne de l'image (voir ft_render.h). */
+void ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_column, int band_width,
+                                const unsigned char *blend_table)
 {
     if (s_side_bands == NULL || y < 0 || y >= s_height) {
         return;
@@ -640,9 +630,49 @@ int ft_render_takes_interface_sprite(const unsigned char *pixels)
 }
 
 /**
+ * @brief Couleur du calque qui imite l'assombrissement de la ligne row à la colonne column de
+ *        l'image (bande bornée à ses extrémités) : la ligne de la table est ajustée en c + k × scène
+ *        (ft_render_webgpu_fit_blend_row), posée en couleur c / a d'alpha a = 1 - k. 0 : aucun.
+ */
+static uint32_t shade_color(int row, int column)
+{
+    int band_column = s_side_band_first_columns[row] + column;
+    unsigned char value;
+
+    if (band_column < 0) band_column = 0;
+    if (band_column >= s_side_band_width) band_column = s_side_band_width - 1;
+    value = s_side_bands[row][band_column];
+    if (value == 0) {
+        return 0;
+    }
+    if (s_shade_fit_table != s_side_band_table) {
+        SDL_zeroa(s_shade_is_fitted);
+        s_shade_fit_table = s_side_band_table;
+    }
+    if (!s_shade_is_fitted[value]) {
+        float fit[4];
+        uint32_t color = 0;
+        int channel;
+
+        ft_render_webgpu_fit_blend_row(s_side_band_table + ((size_t)value << 8), s_palette, fit);
+        if (fit[3] > 0.0f) {
+            for (channel = 0; channel < 3; ++channel) {
+                float level = fit[channel] / fit[3];
+
+                color |= (uint32_t)(SDL_clamp(level, 0.0f, 1.0f) * 255.0f + 0.5f) << (16 - 8 * channel);
+            }
+            color |= (uint32_t)(SDL_clamp(fit[3], 0.0f, 1.0f) * 255.0f + 0.5f) << 24;
+        }
+        s_shade_colors[value] = color;
+        s_shade_is_fitted[value] = 1;
+    }
+    return s_shade_colors[value];
+}
+
+/**
  * @brief Écran large : recopie le calque d'interface dans une image élargie
  *        (ft_render_wide_image_width), chaque pixel décalé selon l'accroche de la partie qui l'a
- *        dessiné (s_anchor_tags), comme les sprites d'interface. Rien si la mémoire manque.
+ *        dessiné (s_coverage), comme les sprites d'interface. Rien si la mémoire manque.
  */
 static void build_wide_overlay(void)
 {
@@ -659,100 +689,83 @@ static void build_wide_overlay(void)
         return;
     }
     SDL_memset(s_wide_overlay, 0, (size_t)wide_width * (size_t)s_height * sizeof(uint32_t));
-    for (row = 0; row < s_height; ++row) {
-        for (column = 0; column < s_width; ++column) {
-            uint32_t pixel = s_overlay[(size_t)row * (size_t)s_width + (size_t)column];
-            int x;
-
-            if (pixel == 0) {
-                continue;
-            }
-            int tag = s_anchor_tags[(size_t)row * (size_t)s_width + (size_t)column];
-            float shift = ft_render_scene_anchor_shift(tag != 0 ? tag >> 2 : -1, tag & 3, s_width, wide_width);
-
-            x = column + (int)SDL_floorf(shift + 0.5f);
-            if (x >= 0 && x < wide_width) {
-                s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] = pixel;
-            }
-        }
-    }
-    /* Cercle d'ouverture ou de fermeture de la course : les côtés élargis suivent la bande
-     * d'assombrissement de leur ligne, prolongée au-delà de l'image (bornée à ses extrémités). Le jeu
-     * mélange la table de couleurs sur l'écran ; la scène 3D n'étant pas lue, le mélange est fait sur
-     * du noir, ce que donnent les lignes d'assombrissement hors du cercle. */
+    /* Cercle d'ouverture ou de fermeture : toute la ligne élargie suit sa bande, prolongée au-delà
+     * de l'image (bornée à ses extrémités) ; l'interface est posée dessus. */
     if (s_has_side_bands) {
         int margin = (int)SDL_floorf(ft_render_scene_anchor_shift(-1, 0, s_width, wide_width) + 0.5f);
 
         for (row = 0; row < s_height; ++row) {
-            const unsigned char *band = s_side_bands[row];
             int x;
 
-            if (band == NULL) {
+            if (s_side_bands[row] == NULL) {
                 continue;
             }
             for (x = 0; x < wide_width; ++x) {
-                int band_column = s_side_band_first_columns[row] + (x - margin);
-                unsigned char source;
+                s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] = shade_color(row, x - margin);
+            }
+        }
+    }
+    for (row = 0; row < s_height; ++row) {
+        for (column = 0; column < s_width; ++column) {
+            size_t index = (size_t)row * (size_t)s_width + (size_t)column;
+            int tag = s_coverage[index] & ~COVERED;
+            float shift;
+            int x;
 
-                if (x >= margin && x < margin + s_width) {
-                    continue;
-                }
-                if (band_column < 0) band_column = 0;
-                if (band_column >= s_side_band_width) band_column = s_side_band_width - 1;
-                source = band[band_column];
-                if (source != 0) {
-                    s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] =
-                        s_palette[s_side_band_table[(size_t)source << 8]];
-                }
+            /* Hors de l'interface : rien, ou l'assombrissement déjà posé. */
+            if (s_coverage[index] == 0) {
+                continue;
+            }
+            shift = ft_render_scene_anchor_shift(tag != 0 ? tag >> 2 : -1, tag & 3, s_width, wide_width);
+            x = column + (int)SDL_floorf(shift + 0.5f);
+            if (x >= 0 && x < wide_width) {
+                s_wide_overlay[(size_t)row * (size_t)wide_width + (size_t)x] = s_overlay[index];
             }
         }
     }
 }
 
 /**
- * @brief Calque d'interface : chaque pixel de l'image, sauf, dans les vues de course dont le décor
- * est gardé, ceux restés égaux au décor (rendus transparents pour laisser voir la scène 3D) ; les
- * autres vues (aperçu des voitures des menus) sont tracées par-dessus le calque. En écran
- * large, la vue de course déborde de l'image 4:3 et de son bord : le noir (couleur 0) de
- * l'interface de course devient transparent aussi (bord laissé hors des vues en taille d'écran
- * réduite, restes du HUD) ; pas celui d'un menu posé sur la course de démo, qui est du vrai noir.
- * Les pixels d'une composition d'interface (ft_render_mark_interface_pixels) restent opaques.
+ * @brief Calque d'interface. Dans une image où une vue de course est tracée, seuls les pixels
+ * couverts par l'interface (ft_render_mark_interface_*) sont opaques : le reste laisse voir la scène
+ * 3D, ou le fond que le moteur prolonge. Sinon (menus, aperçu des voitures posé par-dessus), toute
+ * l'image est opaque.
  * @return 1 si le calque est prêt (au moins une vue), 0 sinon.
  */
 static int build_overlay(void)
 {
     int rect_index;
-    int row;
-    int column;
+    int has_race_view = 0;
     size_t index;
     size_t count = (size_t)s_width * (size_t)s_height;
-    int is_wide = ft_render_scene_is_race_frame() && ft_render_wide_view_factor() > 1.0;
-    int is_black_transparent = is_wide && !ft_render_scene_is_menu_frame();
 
     if (s_world_rect_count == 0) {
         return 0;
     }
-    for (index = 0; index < count; ++index) {
-        s_overlay[index] = is_black_transparent && s_image[index] == 0 && s_interface_mask[index] == 0 ?
-            0u : s_color_image[index];
-    }
     for (rect_index = 0; rect_index < s_world_rect_count; ++rect_index) {
-        const FtRenderViewport *rect = &s_world_rects[rect_index];
+        has_race_view |= s_world_rect_is_race[rect_index];
+    }
+    for (index = 0; index < count; ++index) {
+        s_overlay[index] = !has_race_view || s_coverage[index] != 0 ? s_color_image[index] : 0u;
+    }
+    /* Cercle d'ouverture ou de fermeture : assombrit la scène hors de l'interface. */
+    if (has_race_view && s_has_side_bands) {
+        int row;
+        int column;
 
-        if (!s_world_rect_is_race[rect_index]) {
-            continue;
-        }
-        for (row = rect->top; row <= rect->bottom; ++row) {
-            index = (size_t)row * (size_t)s_width;
-            for (column = rect->left; column <= rect->right; ++column) {
-                if (s_image[index + (size_t)column] == s_world_image[index + (size_t)column] &&
-                    s_interface_mask[index + (size_t)column] == 0) {
-                    s_overlay[index + (size_t)column] = 0;
+        for (row = 0; row < s_height; ++row) {
+            if (s_side_bands[row] == NULL) {
+                continue;
+            }
+            for (column = 0; column < s_width; ++column) {
+                index = (size_t)row * (size_t)s_width + (size_t)column;
+                if (s_coverage[index] == 0) {
+                    s_overlay[index] = shade_color(row, column);
                 }
             }
         }
     }
-    if (is_wide) {
+    if (has_race_view && ft_render_scene_is_race_frame() && ft_render_wide_view_factor() > 1.0) {
         build_wide_overlay();
     }
     return 1;
@@ -807,7 +820,6 @@ void ft_render_present(void)
     for (index = 0; index < count; ++index) {
         s_color_image[index] = s_palette[s_image[index]];
     }
-    close_anchor_period(s_image, s_width);
     if (s_is_scene_3d && s_engine == &g_render_engine_webgpu && build_overlay()) {
         if (s_wide_overlay != NULL && s_wide_overlay_width == ft_render_wide_image_width() &&
             s_wide_overlay_width > s_width) {
@@ -820,10 +832,9 @@ void ft_render_present(void)
     }
     s_world_rect_count = 0;
     s_world_source = NULL;
-    s_is_anchor_tracking = 0;
-    if (s_has_interface_mask) {
-        memset(s_interface_mask, 0, (size_t)s_width * (size_t)s_height);
-        s_has_interface_mask = 0;
+    if (s_has_coverage) {
+        memset(s_coverage, 0, (size_t)s_width * (size_t)s_height);
+        s_has_coverage = 0;
     }
     if (s_has_side_bands) {
         memset((void *)s_side_bands, 0, (size_t)s_height * sizeof(*s_side_bands));

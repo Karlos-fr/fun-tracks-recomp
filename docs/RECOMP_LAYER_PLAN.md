@@ -145,6 +145,16 @@ L'interface n'est plus déduite des pixels égaux au fond.
 Fini quand : le banc passe, avec pour seuls écarts acceptés ceux qui corrigent un défaut connu ; le code de
 `build_overlay` / `close_anchor_period` est remplacé, pas complété.
 
+Réalisation (2026-10-28) : masque de couverture dans `ft_render.c` (un octet par pixel : couvert et son
+accroche), rempli par `ft_render_mark_interface_pixels` / `_rect` et par le distributeur des commandes du
+rastériseur, qui retrace dans le masque, avec la même routine et la même découpe, les aplats de
+l'interface (jauge de turbo, aiguille). Le texte et les sprites de l'interface allaient déjà au GPU. Dans
+une image de course, seul ce qui est couvert est opaque. Supprimés : la copie du décor et sa comparaison,
+la règle du noir transparent et le drapeau « image de menu », le suivi des accroches par périodes. En
+avance sur l'étape 3, le cercle d'ouverture devient l'effet `ft_render_effect_shade_row` : la ligne de la
+table du jeu est ajustée en noir translucide posé sur la scène, côtés élargis compris. Son bord, avant
+dur, est désormais dégradé comme en logiciel ; seul écart du banc (références de Snake Island reprises).
+
 ## Étape 3 — Côtés de l'écran large en un seul endroit
 
 - Une seule règle pour ce qui dépasse de l'image 4:3 : fond de la vue prolongé, interface accrochée (étape

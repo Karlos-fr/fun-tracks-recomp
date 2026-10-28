@@ -182,8 +182,8 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
 
 /**
  * @brief Marque comme interface des pixels composés dans l'image du jeu après le tracé du décor
- *        (menu pause, question) : le calque 3D les garde opaques, même quand leur couleur est
- *        celle du fond de la vue ou le noir.
+ *        (menu pause, question, assombrissement) : dans une image de course, le calque 3D ne garde
+ *        opaques que les pixels marqués, avec l'accroche courante (ft_render_set_interface_anchor).
  * @param destination Premier pixel composé dans l'image du jeu.
  * @param destination_pitch Octets d'une ligne de l'image du jeu.
  * @param source Premier pixel de l'image composée ; 0 n'y change rien.
@@ -197,8 +197,29 @@ void ft_render_mark_interface_pixels(const unsigned char *destination, int desti
                                      int height);
 
 /**
- * @brief Écran large : bande d'assombrissement d'une ligne de l'image (cercle d'ouverture ou de
- *        fermeture de la course, 0x004382F0), que les côtés élargis suivent aussi.
+ * @brief Marque comme interface un rectangle écrit en entier dans l'image du jeu après le tracé du
+ *        décor (voir ft_render_mark_interface_pixels).
+ * @param destination Premier pixel écrit dans l'image du jeu.
+ * @param destination_pitch Octets d'une ligne de l'image du jeu.
+ * @param width Largeur écrite.
+ * @param height Hauteur écrite.
+ */
+void ft_render_mark_interface_rect(const unsigned char *destination, int destination_pitch, int width, int height);
+
+/**
+ * @brief Masque de couverture du calque d'interface, pour tracer une seconde fois dans ce masque ce
+ *        que le jeu vient de dessiner dans l'image après le tracé du décor (mêmes pixels marqués).
+ * @param pixels Image où le jeu dessine.
+ * @param pitch Octets d'une ligne de cette image.
+ * @param value Reçoit la valeur d'un pixel couvert (avec l'accroche courante).
+ * @return Le masque, de même taille et même pas que l'image du jeu ; NULL hors du mode 3D ou pour
+ *         une autre image que celle du décor marqué.
+ */
+unsigned char *ft_render_interface_coverage(const unsigned char *pixels, int pitch, unsigned char *value);
+
+/**
+ * @brief Effet d'assombrissement d'une ligne de l'image (cercle d'ouverture ou de fermeture de la
+ *        course, 0x004382F0) : en mode 3D, le rendu l'applique à la scène, sur toute la largeur.
  * @param y Ligne de l'image du jeu.
  * @param band_row Valeurs de la bande pour cette ligne (0 : pixel inchangé), band_width colonnes.
  * @param first_column Colonne de la bande qui tombe sur la colonne 0 de l'image.
@@ -206,8 +227,8 @@ void ft_render_mark_interface_pixels(const unsigned char *destination, int desti
  * @param blend_table Table de couleurs du mélange (valeur de la bande × 256 + couleur à l'écran).
  * @note Vaut pour l'image en cours ; oublié à son affichage.
  */
-void ft_render_set_row_side_band(int y, const unsigned char *band_row, int first_column, int band_width,
-                                 const unsigned char *blend_table);
+void ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_column, int band_width,
+                                const unsigned char *blend_table);
 
 /**
  * @brief Dit si un sprite copié dans cette image est tracé par le moteur GPU plutôt qu'en

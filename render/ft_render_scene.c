@@ -26,8 +26,6 @@ static int s_is_race_frame;
 /** Non nul : les vues ajoutées ensuite sont des vues de course (jusqu'à
  *  ft_render_scene_end_race_views). */
 static int s_is_adding_race_views;
-/** Non nul : l'interface de l'image est un menu (ft_render_scene_set_menu_frame). */
-static int s_is_menu_frame;
 /** Accroche des sprites ajoutés ensuite (ft_render_scene_set_interface_anchor). */
 static int s_anchor;
 
@@ -127,18 +125,6 @@ void ft_render_scene_end_race_views(void)
 int ft_render_scene_is_race_frame(void)
 {
     return s_is_race_frame;
-}
-
-/** @brief L'interface de l'image en cours est un menu (posé sur la course de démo). */
-void ft_render_scene_set_menu_frame(void)
-{
-    s_is_menu_frame = 1;
-}
-
-/** @brief Non nul si l'interface de l'image en cours est un menu. */
-int ft_render_scene_is_menu_frame(void)
-{
-    return s_is_menu_frame;
 }
 
 /**
@@ -256,7 +242,6 @@ void ft_render_scene_clear(void)
     s_sprite_count = 0;
     s_is_race_frame = 0;
     s_is_adding_race_views = 0;
-    s_is_menu_frame = 0;
     s_anchor = FT_RENDER_ANCHOR_NONE;
     ++s_frame_number;
 }

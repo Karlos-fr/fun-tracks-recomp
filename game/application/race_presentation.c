@@ -783,6 +783,9 @@ void ft_app_render_race_frame(double delta)
             }
             x++;
         }
+        /* Recomp : la ligne de partage de l'écran est de l'interface. */
+        ft_render_mark_interface_rect((const unsigned char *)FT_FRAME_PIXEL_BUFFER + FT_FRAME_WIDTH / 2 - 1,
+                                      FT_FRAME_WIDTH, 2, FT_FRAME_HEIGHT);
     }
 }
 
@@ -894,8 +897,8 @@ void ft_app_apply_framebuffer_warp_blend(int32_t amount)
                     ++x;
                     *dst = (*(uint8_t * *)(unsigned char *)&g_race_color_blend_table)[((uint32_t)source << 8) + current];
                 } while (g_frame_width > x);
-                /* Recomp (écran large) : les côtés élargis suivent la bande de cette ligne. */
-                ft_render_set_row_side_band(y, (*(uint8_t * *)(unsigned char *)&g_gfx_byte_band_lookup_base) + inset,
+                /* Recomp : en mode 3D, le rendu applique cet assombrissement à la scène. */
+                ft_render_effect_shade_row(y, (*(uint8_t * *)(unsigned char *)&g_gfx_byte_band_lookup_base) + inset,
                                             400 - g_frame_width / 2, 800,
                                             (*(uint8_t * *)(unsigned char *)&g_race_color_blend_table));
             }

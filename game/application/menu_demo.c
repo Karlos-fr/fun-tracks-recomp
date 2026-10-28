@@ -343,7 +343,6 @@ void ft_menu_demo_draw_background(uint8_t *framebuffer, int32_t width, int32_t h
     g_software_render_parameters.viewport_right = width - 1;
     g_software_render_parameters.viewport_bottom = height - 1;
     ft_render_scene_begin_race_views();
-    ft_render_scene_set_menu_frame();
     ft_scene_render_current_world_scene();
     ft_render_scene_end_race_views();
     /* Le moteur 3D trace la scène ; seul le fond est tracé ici : là où le décor du circuit s'arrête
