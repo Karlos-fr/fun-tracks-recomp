@@ -43,6 +43,7 @@ add_library(ft_render STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_scene.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_resources.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_options.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render_texture_pack.c
     ${CMAKE_CURRENT_LIST_DIR}/software/ft_render_sprite.c
     ${CMAKE_CURRENT_LIST_DIR}/software/ft_render_rotated_sprite.c
     ${CMAKE_CURRENT_LIST_DIR}/software/ft_render_flat.c
@@ -55,7 +56,7 @@ add_library(ft_render STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_sharpen.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_sprites.c)
 target_include_directories(ft_render PUBLIC ${PROJECT_SOURCE_DIR})
-target_link_libraries(ft_render PUBLIC ft_platform PRIVATE ft_harness ft_wgpu_native)
+target_link_libraries(ft_render PUBLIC ft_platform PRIVATE ft_harness ft_wgpu_native ft_stb_image)
 set_property(TARGET ft_render PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_render)
 ft_sanitize(ft_render)

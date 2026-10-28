@@ -68,6 +68,30 @@ add_library(ft_platform STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_window_icon.c)
 target_include_directories(ft_platform PUBLIC ${PROJECT_SOURCE_DIR})
 target_link_libraries(ft_platform PUBLIC SDL3::SDL3-static PRIVATE ft_stb_vorbis)
+
+# stb_image (domaine public), lecture des images PNG et BMP des packs de textures HD
+# (render/ft_render_texture_pack, docs/GRAPHICS_PLAN.md) : stb_image.h v2.30 du même commit de stb,
+# vérifié par son empreinte ; son implémentation est compilée dans un fichier généré.
+FetchContent_Declare(stb_image
+    URL https://raw.githubusercontent.com/nothings/stb/${FT_STB_VORBIS_COMMIT}/stb_image.h
+    URL_HASH SHA256=594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3
+    DOWNLOAD_NO_EXTRACT TRUE)
+FetchContent_MakeAvailable(stb_image)
+file(WRITE ${CMAKE_BINARY_DIR}/ft_stb_image.c
+    "#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#define STBI_ONLY_BMP
+#include <stb_image.h>
+")
+add_library(ft_stb_image STATIC ${CMAKE_BINARY_DIR}/ft_stb_image.c)
+target_include_directories(ft_stb_image SYSTEM PUBLIC ${stb_image_SOURCE_DIR})
+target_compile_definitions(ft_stb_image PRIVATE _CRT_SECURE_NO_WARNINGS)
+set_property(TARGET ft_stb_image PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+if(MSVC)
+    target_compile_options(ft_stb_image PRIVATE /W0)
+else()
+    target_compile_options(ft_stb_image PRIVATE -w)
+endif()
 set_property(TARGET ft_platform PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 ft_set_warnings(ft_platform)
 

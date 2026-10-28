@@ -8,6 +8,7 @@
 #include "render/ft_render_options.h"
 
 #include "platform/ft_settings.h"
+#include "render/ft_render_texture_pack.h"
 
 #include <SDL3/SDL.h>
 
@@ -27,6 +28,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "mipmaps", { "non", "oui" }, 2 },
     { "anisotrope", { "non", "2", "4", "8", "16" }, 5 },
     { "nettete", { "non", "faible", "moyenne" }, 3 },
+    { "textures", { "origine", "hd2", "hd4" }, 3 },
 };
 
 /** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */
@@ -100,6 +102,9 @@ int ft_render_option_is_available(int option)
         return ft_render_option_get(FT_RENDER_OPTION_FILTERING) != 0;
     case FT_RENDER_OPTION_ANISOTROPY:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0;
+    case FT_RENDER_OPTION_TEXTURES:
+        return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0 &&
+               (ft_render_texture_pack_is_present(2) || ft_render_texture_pack_is_present(4));
     default:
         return option >= 0 && option < FT_RENDER_OPTION_COUNT;
     }
@@ -109,6 +114,14 @@ int ft_render_option_is_available(int option)
 int ft_render_option_effective(int option)
 {
     return ft_render_option_is_available(option) ? ft_render_option_get(option) : 0;
+}
+
+/** @brief Agrandissement des textures HD en service (voir ft_render_options.h). */
+int ft_render_option_texture_scale(void)
+{
+    int scale = 2 * ft_render_option_effective(FT_RENDER_OPTION_TEXTURES);
+
+    return scale > 0 && ft_render_texture_pack_is_present(scale) ? scale : 0;
 }
 
 /** @brief Nombre de valeurs d'un réglage (voir ft_render_options.h). */

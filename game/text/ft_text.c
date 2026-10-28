@@ -1846,6 +1846,38 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "MEDEL",
         "MOYENNE"
     },
+    [FT_TEXT_MENU_TEXTURES] = {
+        "TEXTURES",
+        "TEXTUREN",
+        "TEXTURE",
+        "TEXTURAS",
+        "TEXTURER",
+        "TEXTURES"
+    },
+    [FT_TEXT_MENU_TEXTURES_ORIGINAL] = {
+        "ORIGINAL",
+        "ORIGINAL",
+        "ORIGINALI",
+        "ORIGINALES",
+        "ORIGINAL",
+        "ORIGINE"
+    },
+    [FT_TEXT_MENU_TEXTURES_HD2] = {
+        "HD 2X",
+        "HD 2X",
+        "HD 2X",
+        "HD 2X",
+        "HD 2X",
+        "HD 2X"
+    },
+    [FT_TEXT_MENU_TEXTURES_HD4] = {
+        "HD 4X",
+        "HD 4X",
+        "HD 4X",
+        "HD 4X",
+        "HD 4X",
+        "HD 4X"
+    },
     [FT_TEXT_MENU_TIMES_16] = {
         "16X",
         "16X",

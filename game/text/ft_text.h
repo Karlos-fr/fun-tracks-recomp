@@ -248,6 +248,10 @@ typedef enum FtTextId {
     FT_TEXT_MENU_SHARPNESS, /**< Ligne NETTETE des options graphiques. */
     FT_TEXT_MENU_SHARPNESS_LOW, /**< Netteté : faible. */
     FT_TEXT_MENU_SHARPNESS_MEDIUM, /**< Netteté : moyenne. */
+    FT_TEXT_MENU_TEXTURES, /**< Ligne TEXTURES des options graphiques. */
+    FT_TEXT_MENU_TEXTURES_ORIGINAL, /**< Textures : d'origine. */
+    FT_TEXT_MENU_TEXTURES_HD2, /**< Textures : pack HD ×2. */
+    FT_TEXT_MENU_TEXTURES_HD4, /**< Textures : pack HD ×4. */
     FT_TEXT_WARNING_LAST, /**< Mode poursuite : la voiture est dernière (0x0043F050). */
     FT_TEXT_LAP_RECORD, /**< Message : record du tour. */
     FT_TEXT_TRACK_RECORD, /**< Message : record du circuit. */

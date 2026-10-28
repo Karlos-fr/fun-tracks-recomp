@@ -21,6 +21,7 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_MIPMAPS,    /**< Niveaux réduits des textures (avec le filtrage lissé) : 0 non, 1 oui. */
     FT_RENDER_OPTION_ANISOTROPY, /**< Filtrage anisotrope (avec les mipmaps) : 0 non, puis 2×, 4×, 8×, 16×. */
     FT_RENDER_OPTION_SHARPNESS,  /**< Netteté de la scène (avec le filtrage lissé) : 0 non, 1 faible, 2 moyenne. */
+    FT_RENDER_OPTION_TEXTURES,   /**< Textures (avec les mipmaps) : 0 d'origine, 1 pack HD ×2, 2 pack HD ×4. */
     FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
 } FtRenderOption;
 
@@ -43,8 +44,8 @@ void ft_render_option_set(int option, int value);
 
 /**
  * @brief Dit si un réglage a un effet avec les autres réglages (mipmaps, anisotrope et netteté
- *        demandent le filtrage lissé, l'anisotrope les mipmaps) : sinon, sa ligne est grisée et il
- *        est ignoré.
+ *        demandent le filtrage lissé, l'anisotrope et les textures HD les mipmaps, les textures HD un
+ *        pack présent) : sinon, sa ligne est grisée et il est ignoré.
  * @param option Un FtRenderOption.
  * @return Non nul si le réglage a un effet.
  */
@@ -56,6 +57,13 @@ int ft_render_option_is_available(int option);
  * @return Rang de la valeur en service.
  */
 int ft_render_option_effective(int option);
+
+/**
+ * @brief Agrandissement des textures HD en service : celui du pack choisi, s'il est présent et que le
+ *        réglage a un effet.
+ * @return 2 ou 4, ou 0 pour les textures d'origine.
+ */
+int ft_render_option_texture_scale(void);
 
 /**
  * @brief Nombre de valeurs d'un réglage.

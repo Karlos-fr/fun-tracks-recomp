@@ -7,7 +7,9 @@
  * filtrer telles quelles. Pour chaque jeu de pages, une texture sRGB de même taille reçoit les pages
  * passées par la palette d'une vue, puis ses niveaux réduits, calculés en lumière linéaire (le format
  * sRGB décode et encode). Tout se fait sur la carte graphique, seulement pour les pages dont le contenu
- * ou la palette a changé (l'eau du jeu réécrit ses pages à chaque image).
+ * ou la palette a changé (l'eau du jeu réécrit ses pages à chaque image). Avec un pack de textures HD
+ * (étape 4), une seconde texture, deux ou quatre fois plus grande, prend les images du pack, et les
+ * autres pages agrandies au plus proche.
  *
  * Origine : aucune ; ajout de la recomp.
  */
@@ -28,33 +30,40 @@ extern "C" {
 /** Pages en couleurs vraies d'un jeu de textures. */
 typedef struct FtWebgpuColorPages {
     WGPUTexture texture;                              /**< Pages sRGB et leurs niveaux réduits ; NULL : aucune. */
+    WGPUTexture hd_texture;                           /**< Pages HD et leurs niveaux réduits ; NULL : aucune. */
+    int hd_scale;                                     /**< Agrandissement des pages HD (2 ou 4), 0 sans. */
     WGPUBindGroup source_group;                       /**< Pages du jeu (R8), lues par la conversion. */
     int page_count;                                   /**< Pages de la texture. */
-    uint32_t page_hashes[FT_WEBGPU_COLOR_MAX_PAGES];  /**< Empreinte du contenu de chaque page convertie. */
+    uint32_t page_hashes[FT_WEBGPU_COLOR_MAX_PAGES];  /**< Empreinte de chaque page convertie
+                                                           (ft_render_texture_pack_hash). */
     uint8_t is_dirty[FT_WEBGPU_COLOR_MAX_PAGES];      /**< Non nul : page à reconvertir. */
     uint32_t palette_hash;                            /**< Empreinte de la palette des pages converties. */
     int palette_view;                                 /**< Vue dont la palette convertit les pages. */
 } FtWebgpuColorPages;
 
 /**
- * @brief Prépare les pipelines de conversion et de réduction.
+ * @brief Prépare les pipelines de conversion, de réduction et d'agrandissement.
  * @param device Périphérique WebGPU.
+ * @param queue File de commandes (envoi des images des packs).
  * @param frame_layout Disposition du groupe 0 du tracé 3D, dont la liaison 2 porte les palettes des vues.
  * @return 1 en cas de succès, 0 sinon.
  */
-int ft_render_webgpu_colors_create(WGPUDevice device, WGPUBindGroupLayout frame_layout);
+int ft_render_webgpu_colors_create(WGPUDevice device, WGPUQueue queue, WGPUBindGroupLayout frame_layout);
 
 /** @brief Libère les pipelines de conversion et de réduction. */
 void ft_render_webgpu_colors_destroy(void);
 
 /**
- * @brief Crée la texture en couleurs vraies d'un jeu de pages (toutes les pages à convertir).
+ * @brief Crée la texture en couleurs vraies d'un jeu de pages (toutes les pages à convertir), et sa
+ *        texture HD si demandé.
  * @param pages Pages en couleurs vraies à remplir ; libérées d'abord si besoin.
  * @param page_texture Texture des pages du jeu (R8Uint, page_count couches de 256 × 256).
  * @param page_count Nombre de pages.
+ * @param hd_scale Agrandissement du pack de textures HD (2 ou 4), ou 0 sans pages HD.
  * @return 1 en cas de succès, 0 sinon (pages laissées vides).
  */
-int ft_render_webgpu_colors_create_pages(FtWebgpuColorPages *pages, WGPUTexture page_texture, int page_count);
+int ft_render_webgpu_colors_create_pages(FtWebgpuColorPages *pages, WGPUTexture page_texture, int page_count,
+                                         int hd_scale);
 
 /**
  * @brief Libère la texture en couleurs vraies d'un jeu de pages.
@@ -70,6 +79,13 @@ void ft_render_webgpu_colors_release_pages(FtWebgpuColorPages *pages);
 WGPUTextureView ft_render_webgpu_colors_create_view(const FtWebgpuColorPages *pages);
 
 /**
+ * @brief Vue de la texture HD (tableau de pages, tous les niveaux), à lier au tracé.
+ * @param pages Pages créées par ft_render_webgpu_colors_create_pages.
+ * @return Vue à libérer par l'appelant, ou NULL sans pages HD.
+ */
+WGPUTextureView ft_render_webgpu_colors_create_hd_view(const FtWebgpuColorPages *pages);
+
+/**
  * @brief Note le contenu des pages envoyées pour l'image et la palette qui les convertit : une page
  *        dont l'empreinte change, ou toutes si la palette change, est à reconvertir.
  * @param pages Pages en couleurs vraies du jeu de textures.
@@ -83,7 +99,8 @@ void ft_render_webgpu_colors_note_pages(FtWebgpuColorPages *pages, const uint8_t
                                         size_t available_bytes, int palette_view, const uint32_t *palette);
 
 /**
- * @brief Convertit les pages à refaire et calcule leurs niveaux réduits.
+ * @brief Convertit les pages à refaire et calcule leurs niveaux réduits ; avec des pages HD, y met
+ *        l'image du pack de chaque page, ou la page agrandie, et leurs niveaux réduits.
  * @param encoder Encodeur de commandes de l'image (avant le tracé de la scène).
  * @param frame_group Groupe 0 du tracé 3D de l'image (palettes des vues).
  * @param pages Pages en couleurs vraies du jeu de textures.
