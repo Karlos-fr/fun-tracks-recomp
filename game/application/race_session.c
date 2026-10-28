@@ -10,6 +10,7 @@
 #include "game/race/ghost_file.h"
 #include "game/application/race_session.h"
 #include "render/ft_render_resources.h"
+#include "render/world/world_context.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
@@ -296,6 +297,8 @@ void ft_app_reload_session_resources(void)
     /* Recomp : le rendu oublie les zones de la course avant que son arène ne soit rendue. */
     ft_render_resource_release_owner(FT_RENDER_OWNER_RACE);
     ft_platform_release_named_memory_arena(FT_MAIN_MEMORY_ARENA);
+    /* Recomp : le monde de la course est libéré ; ses globales ne désignent plus sa mémoire. */
+    ft_world_context_clear();
     /* Recomp : plus de voitures en mémoire ; rien ne doit lire celles de la course, libérées avec
      * son arène (le relevé du harnais les lisait au retour dans les menus). */
     g_car_state_base = 0;

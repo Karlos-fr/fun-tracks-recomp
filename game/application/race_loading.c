@@ -5,7 +5,7 @@
  */
 #include "game/io/le_reader.h"
 #include "game/application/race_loading.h"
-#include "game/application/menu_demo.h"
+#include "game/application/race_load_profile.h"
 #include "tests/harness/ft_harness.h"
 #include "game/text/ft_language.h"
 #include "game/text/ft_text.h"
@@ -248,7 +248,7 @@ void ft_app_update_loading_progress(int32_t scale)
     int32_t center_x;
 
     /* Recomp : la course de démo des menus se charge sans écran de chargement. */
-    if (g_race_is_demo) {
+    if (!ft_race_load_profile()->shows_loading_screen) {
         return;
     }
     row = 0;
@@ -397,7 +397,7 @@ void ft_app_initialize_world_assets_with_progress(void)
     ft_app_update_loading_progress(52);
 
     /* Recomp : la course de démo des menus est muette ; le son reste celui des menus. */
-    if (!g_race_is_demo) {
+    if (ft_race_load_profile()->loads_sound) {
         ft_app_initialize_game_audio_assets();
     }
     ft_app_update_loading_progress(60);
@@ -489,7 +489,7 @@ void ft_app_load_level_surface(void)
     ft_sim_initialize_dynamic_world_object_pool();
     ft_app_update_loading_progress(78);
     /* Recomp : la course de démo des menus n'a ni HUD ni fantôme. */
-    if (!g_race_is_demo) {
+    if (ft_race_load_profile()->loads_interface) {
         ft_sim_initialize_race_renderer_resources();
     }
     ft_app_update_loading_progress(81);
@@ -497,7 +497,7 @@ void ft_app_load_level_surface(void)
     ft_app_update_loading_progress(84);
     ft_app_rebuild_special_level_mesh_records();
     ft_app_update_loading_progress(90);
-    if (!g_race_is_demo) {
+    if (ft_race_load_profile()->loads_ghost) {
         ft_app_load_ghost_car_recording();
     }
     ft_app_update_loading_progress(95);
@@ -511,7 +511,7 @@ void ft_app_load_level_surface(void)
 
     ft_app_update_loading_progress(100);
     /* Recomp : la course de démo des menus garde l'affichage des menus. */
-    if (!g_race_is_demo) {
+    if (ft_race_load_profile()->sets_race_display) {
         ft_gfx_configure_race_graphics_mode();
     }
 
@@ -547,7 +547,7 @@ void ft_app_load_level_surface(void)
     FT_HOST_RESTART_NOTIFICATION_AGE = 0;
     session_stage = FT_VOLATILE_SESSION_STAGE;
     cd_audio_media_present = session_stage;
-    if (cd_audio_media_present == FT_SESSION_STATE_RACING && !g_race_is_demo) {
+    if (cd_audio_media_present == FT_SESSION_STATE_RACING && ft_race_load_profile()->plays_cd_audio) {
         ft_audio_update_cd_audio_status();
         cd_audio_media_present = FT_VOLATILE_CD_AUDIO_MEDIA_PRESENT;
         session_stage = cd_audio_media_present;
@@ -624,12 +624,12 @@ void ft_app_load_level_data_bundle(void)
     ft_fs_read(file_handle, (void *)FT_RENDERER_STATE, file_size);
     /* Recomp : table de couleurs lue par le moteur 3D jusqu'à la libération de la course. */
     ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, (const void *)FT_RENDERER_STATE, file_size,
-                               ft_menu_demo_race_owner(), 0);
+                               ft_race_load_profile()->resource_owner, 0);
     ft_fs_close(file_handle);
 
     /* Recomp : la course de démo des menus se charge sans écran de chargement, dans l'affichage
      * des menus. */
-    if (!g_race_is_demo) {
+    if (ft_race_load_profile()->shows_loading_screen) {
         sprintf(
             picture_path,
             FT_LEVEL_PIC_FORMAT,
@@ -680,7 +680,7 @@ void ft_app_load_level_data_bundle(void)
     ft_fs_read(file_handle, (void *)FT_LEVEL_SHD_ALIGNED_ALLOCATION, file_size);
     /* Recomp : table de couleurs lue par le moteur 3D jusqu'à la libération de la course. */
     ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, (const void *)FT_LEVEL_SHD_ALIGNED_ALLOCATION, file_size,
-                               ft_menu_demo_race_owner(), 0);
+                               ft_race_load_profile()->resource_owner, 0);
     ft_fs_close(file_handle);
     FT_RENDER_DATA = FT_LEVEL_SHD_ALIGNED_ALLOCATION;
 
@@ -708,7 +708,7 @@ void ft_app_load_level_data_bundle(void)
     ft_fs_read(file_handle, (void *)FT_LEVEL_SHADOW_DATA, file_size);
     /* Recomp : table de couleurs lue par le moteur 3D jusqu'à la libération de la course. */
     ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, (const void *)FT_LEVEL_SHADOW_DATA, file_size,
-                               ft_menu_demo_race_owner(), 0);
+                               ft_race_load_profile()->resource_owner, 0);
     ft_fs_close(file_handle);
 
     ft_app_update_loading_progress(5);
@@ -741,7 +741,7 @@ void ft_app_load_level_data_bundle(void)
     ft_fs_close(file_handle);
 
     /* Recomp : polices et images du HUD, absent de la course de démo des menus. */
-    if (!g_race_is_demo) {
+    if (ft_race_load_profile()->loads_interface) {
         ft_app_load_fonts();
         ft_app_load_ui_picture_assets();
     }
@@ -771,9 +771,9 @@ void ft_app_load_selected_track_configuration(void)
 
     /* Recomp : la course de démo des menus part des réglages des menus (fun_win.btz n'est écrit
      * qu'au premier départ), puis prend les siens (circuit, voitures de l'IA). */
-    if (g_race_is_demo) {
+    if (ft_race_load_profile()->configure_settings != NULL) {
         g_settings_race = g_settings_menu;
-        ft_menu_demo_configure_settings(&g_settings_race);
+        ft_race_load_profile()->configure_settings(&g_settings_race);
     } else {
         file = ft_fs_open_read(g_app_settings_file_name);
         if (file == NULL) {
@@ -823,7 +823,7 @@ void ft_app_load_selected_track_configuration(void)
     /* Recomp (docs/WIDESCREEN_PLAN.md, étape 5) : en 3D, la scène est tracée à la taille de la
      * fenêtre ; l'image du jeu (fond et interface) prend la mise en page des grandes résolutions,
      * 640 × 480. Le réglage du joueur est gardé pour le moteur logiciel. */
-    if (ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE && !g_race_is_demo) {
+    if (ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE && ft_race_load_profile()->sets_race_display) {
         other_value = 1;
     }
     FT_TRACK_REGION_VALUE_80 = other_value;

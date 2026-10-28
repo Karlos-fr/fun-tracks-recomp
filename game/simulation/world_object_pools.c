@@ -6,7 +6,7 @@
  * après celles de ft_sim_create_world_objects.
  */
 #include "game/simulation/race_world_initialization.h"
-#include "game/application/menu_demo.h"
+#include "game/application/race_load_profile.h"
 #include "render/ft_render_resources.h"
 #include "game/simulation/world_object_pools.h"
 #include "game/data/global_data_links.h"
@@ -152,9 +152,9 @@ void ft_sim_initialize_world_weather_and_cameras(void)
         g_race_level_info = (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 40000u);
         g_sim_weather_secondary_bounds = (uint8_t *)ft_platform_allocate_from_memory_arena(g_race_memory_arena, 40000u);
         /* Recomp : maillages de la pluie et de la neige, réécrits à chaque image, lus par le moteur 3D. */
-        ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_race_level_info, 40000u, ft_menu_demo_race_owner(), 1);
+        ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_race_level_info, 40000u, ft_race_load_profile()->resource_owner, 1);
         ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_sim_weather_secondary_bounds, 40000u,
-                                   ft_menu_demo_race_owner(), 1);
+                                   ft_race_load_profile()->resource_owner, 1);
 
         bounds_camera_index = 0;
         if (g_race_player_view_count > bounds_camera_index) {

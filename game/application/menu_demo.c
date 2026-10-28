@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "game/application/menu_demo.h"
+#include "game/application/race_load_profile.h"
 #include "game/application/menu_demo_director.h"
 #include "game/application/application_main_window.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -60,8 +61,6 @@
  *  la palette du Canada (37, 62, 60), proche de ses forêts. */
 #define FT_MENU_DEMO_GROUND_COLOUR 85
 
-int32_t g_race_is_demo;
-
 /** Non nul quand la course de démo est chargée. */
 static int s_is_running;
 /** Monde de dessin de la course de démo, et celui des menus pendant qu'elle est active. */
@@ -73,8 +72,12 @@ static uint8_t *s_menu_color_lookup_table;
 /** Palette de la scène de la démo : celle du circuit, que la pluie et les éclairs changent. */
 static uint8_t s_scene_palette[768];
 
-/** @brief Réglages de la course de démo (voir menu_demo.h). */
-void ft_menu_demo_configure_settings(FtSettings *settings)
+/**
+ * @brief Réglages de la course de démo, appliqués aux réglages des menus à son chargement : course
+ *        unique sur le Canada, six voitures de l'IA, sans son ni fantôme.
+ * @param settings Réglages de la course (g_settings_race).
+ */
+static void configure_settings(FtSettings *settings)
 {
     int32_t index;
 
@@ -138,6 +141,10 @@ int ft_menu_demo_is_running(void)
     return s_is_running;
 }
 
+/** Chargement de la course de démo : ni écran de chargement, ni son, ni HUD, ni fantôme, ni CD ;
+ *  l'affichage des menus est gardé. */
+static const FtRaceLoadProfile k_demo_profile = { 0, 0, 0, 0, 0, 0, configure_settings, FT_RENDER_OWNER_DEMO };
+
 /** @brief Le monde de la course de démo devient le monde actif ; celui des menus est rangé. */
 static void enter_demo_world(void)
 {
@@ -146,13 +153,13 @@ static void enter_demo_world(void)
     ft_world_context_store(&s_menu_world);
     ft_world_context_restore(&s_demo_world);
     ft_render_redirect_graphics_palette(s_scene_palette);
-    g_race_is_demo = 1;
+    ft_race_set_load_profile(&k_demo_profile);
 }
 
 /** @brief Le monde des menus redevient le monde actif ; celui de la course de démo est rangé. */
 static void leave_demo_world(void)
 {
-    g_race_is_demo = 0;
+    ft_race_set_load_profile(NULL);
     ft_render_redirect_graphics_palette(NULL);
     ft_world_context_store(&s_demo_world);
     ft_world_context_restore(&s_menu_world);
@@ -185,12 +192,6 @@ void ft_menu_demo_start(void)
     ft_render_configure_software_render_target(g_gfx_software_framebuffer, display->width, display->width,
                                                display->height, 8);
     s_is_running = 1;
-}
-
-/** @brief Propriétaire des zones de la course en chargement (voir menu_demo.h). */
-int ft_menu_demo_race_owner(void)
-{
-    return g_race_is_demo ? FT_RENDER_OWNER_DEMO : FT_RENDER_OWNER_RACE;
 }
 
 /** @brief Libère la course de démo (voir menu_demo.h). Comme ft_app_reload_session_resources,

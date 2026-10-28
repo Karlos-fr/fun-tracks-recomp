@@ -13,26 +13,6 @@
 #define FUNTRACKS_MENU_DEMO_H
 
 #include "game/base_types.h"
-#include "game/settings/settings_file.h"
-
-/**
- * 1 pendant le chargement et la simulation de la course de démo : le code des courses s'y passe de
- * ce qui ne sert qu'au joueur (écran de chargement, son, HUD, fantôme, affichage de la course).
- */
-extern int32_t g_race_is_demo;
-
-/**
- * @brief Propriétaire (FtRenderResourceOwner) des zones que la course en chargement déclare au rendu :
- *        la course de démo des menus, ou la course.
- */
-int ft_menu_demo_race_owner(void);
-
-/**
- * @brief Réglages de la course de démo, appliqués aux réglages lus de fun_win.btz au chargement :
- *        course unique sur le Canada, six voitures de l'IA, sans son ni fantôme.
- * @param settings Réglages de la course (g_settings_race).
- */
-void ft_menu_demo_configure_settings(FtSettings *settings);
 
 /**
  * @brief Dit si le fond des menus doit être la course de démo : moteur 3D en service et ligne

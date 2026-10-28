@@ -6,7 +6,7 @@
 #include <string.h>
 #include "game/io/le_reader.h"
 #include "game/application/session_asset_loading.h"
-#include "game/application/menu_demo.h"
+#include "game/application/race_load_profile.h"
 #include "render/ft_render_resources.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"
@@ -155,7 +155,7 @@ void ft_app_load_mesh_data(void)
     (void)ft_fs_close(file_handle);
     /* Recomp : maillages du circuit, lus par le moteur 3D jusqu'à la libération de la course ; le jeu
      * en réécrit en course (eau animée) : zone dynamique. */
-    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, allocation, file_size, ft_menu_demo_race_owner(), 1);
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, allocation, file_size, ft_race_load_profile()->resource_owner, 1);
 
     sprintf(file_name, FT_CAR_MESH_PATH_FORMAT, FT_CAR_ASSET_DIRECTORY_NAME);
     file_handle = ft_fs_open_read(file_name);
@@ -179,7 +179,7 @@ void ft_app_load_mesh_data(void)
     (void)ft_fs_close(file_handle);
     /* Recomp : maillages des voitures, lus par le moteur 3D jusqu'à la libération de la course ; le
      * jeu en réécrit selon l'état des voitures : zone dynamique. */
-    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, allocation, file_size, ft_menu_demo_race_owner(), 1);
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, allocation, file_size, ft_race_load_profile()->resource_owner, 1);
 }
 
 
@@ -369,7 +369,7 @@ void ft_app_load_texture_data(void)
     }
     /* Recomp : pages de texture du circuit, des voitures et des effets, d'un seul bloc aligné. */
     ft_render_resource_declare(FT_RENDER_RESOURCE_TEXTURE_PAGES, aligned_allocation_base, total_texture_size,
-                               ft_menu_demo_race_owner(), 0);
+                               ft_race_load_profile()->resource_owner, 0);
 
     sprintf(
         workspace.texture_path,

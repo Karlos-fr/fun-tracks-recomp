@@ -63,6 +63,13 @@ typedef struct FtWorldContext {
 void ft_world_context_store(FtWorldContext *context);
 
 /**
+ * @brief Vide les globales du monde actif (un monde vide, comme au lancement du jeu), quand sa
+ *        mémoire vient d'être libérée : plus aucun pointeur vers elle (tables de couleurs de la
+ *        course, lues sinon par la vue de l'aperçu des menus).
+ */
+void ft_world_context_clear(void);
+
+/**
  * @brief Remet un monde rangé : ses globales redeviennent celles du code d'origine.
  * @param context Monde rangé par ft_world_context_store (le monde actif doit avoir été rangé avant).
  */

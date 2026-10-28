@@ -46,15 +46,18 @@ void ft_world_context_store(FtWorldContext *context)
     context->overlay_table = g_race_world_render_data;
     context->object_filter = g_render_world_object_filter;
     context->scene_palette = g_world_scene_palette;
+    ft_world_context_clear();
+}
+
+/** @brief Vide les globales du monde actif (voir world_context.h). */
+void ft_world_context_clear(void)
+{
+    static const FtWorldContext empty = { 0 };
+    FtWorldContext initial = empty;
 
     /* Monde vide : les valeurs des globales au lancement du jeu. */
-    {
-        static const FtWorldContext empty = { 0 };
-        FtWorldContext initial = empty;
-
-        initial.memory_sample_frame = 1;
-        ft_world_context_restore(&initial);
-    }
+    initial.memory_sample_frame = 1;
+    ft_world_context_restore(&initial);
 }
 
 /** @brief Remet un monde rangé (voir world_context.h). */

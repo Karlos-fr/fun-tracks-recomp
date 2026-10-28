@@ -184,6 +184,15 @@ continue pendant le fondu (la vague de l'eau et la démo sont décalées d'autan
 
 Fini quand : le banc passe ; plus aucune lecture de `g_race_is_demo` hors du profil.
 
+Réalisation (2026-10-28) : `game/application/race_load_profile.c/.h` : un profil (écran de chargement,
+son, HUD, fantôme, CD, affichage de la course, réglages, propriétaire des ressources) choisi par
+l'appelant ; la démo pose le sien en entrant dans son monde. `g_race_is_demo` et
+`ft_menu_demo_race_owner` ont disparu. `ft_world_context_clear` remet le monde à son état du lancement
+quand la course est libérée (`ft_app_reload_session_resources`) : le contrôle des ressources ne voit plus
+aucune table d'une course morte. Écart : pas de test unitaire de la liste, le contexte dépendant de
+globales de l'exécutable du jeu que le banc unitaire ne peut lier ; la liste reste écrite à un seul
+endroit (`FtWorldContext`), rangement et vidage passant tous deux par `ft_world_context_restore`.
+
 ## Étape 5 — Harnais branché à un seul endroit
 
 - Les modules de la plateforme et du rendu ne testent plus `ft_harness_is_active()` : le harnais installe

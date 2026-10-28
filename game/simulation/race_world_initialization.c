@@ -24,7 +24,7 @@
 #include "game/simulation/race_render_configuration.h"
 #include "game/simulation/race_timing_reset.h"
 #include "game/ui/pause_menu_overlay.h"
-#include "game/application/menu_demo.h"
+#include "game/application/race_load_profile.h"
 #include "render/ft_render_resources.h"
 
 /* Nombre d'objets de placement 354 (reflets du soleil) comptés par ft_sim_create_world_objects.
@@ -96,7 +96,7 @@ uint8_t *ft_sim_initialize_renderer_byte_lookup(void)
     result = ft_gfx_initialize_byte_selection_lookup_table(g_race_transparent_overlay_table);
     /* Recomp : table lue par le moteur 3D jusqu'à la libération de la course. */
     ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, g_race_transparent_overlay_table, 65536u,
-                               ft_menu_demo_race_owner(), 0);
+                               ft_race_load_profile()->resource_owner, 0);
     g_world_transparent_overlay_table = g_race_transparent_overlay_table;
     g_world_color_blend_table = g_race_color_blend_table;
     return result;

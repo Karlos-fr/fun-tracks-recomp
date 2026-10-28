@@ -220,6 +220,7 @@ set(FT_LEGACY_ENGINE_SOURCES
     game/text/ft_text.c
     game/application/menu_captions.c
     game/application/menu_demo.c
+    game/application/race_load_profile.c
     game/application/menu_demo_director.c
     game/application/menu_scroll.c
 )
