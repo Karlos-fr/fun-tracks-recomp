@@ -82,10 +82,14 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
  * @brief Trace par-dessus la surface les vues préparées d'un calque : les vues de course, sous
  * l'interface, ou les autres vues (aperçu des voitures des menus), posées sur l'interface.
  * @param encoder Encodeur de commandes de l'image.
- * @param color_view Image de la surface (son contenu est gardé).
+ * @param color_view Image de la surface (son contenu est gardé), ou texture à quatre échantillons
+ *        par pixel (MSAA) quand resolve_view est donnée.
+ * @param resolve_view Image où ramener la texture à quatre échantillons après chaque vue, ou NULL
+ *        pour un tracé direct.
  * @param is_race_layer Non nul pour les vues de course, nul pour les autres.
  */
-void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view, int is_race_layer);
+void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
+                                 WGPUTextureView resolve_view, int is_race_layer);
 
 #ifdef __cplusplus
 }

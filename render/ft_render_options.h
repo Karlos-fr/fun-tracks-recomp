@@ -21,6 +21,7 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_MIPMAPS,    /**< Niveaux réduits des textures (avec le filtrage lissé) : 0 non, 1 oui. */
     FT_RENDER_OPTION_ANISOTROPY, /**< Filtrage anisotrope (avec les mipmaps) : 0 non, puis 2×, 4×, 8×, 16×. */
     FT_RENDER_OPTION_SHARPNESS,  /**< Netteté de la scène (avec le filtrage lissé) : 0 non, 1 faible, 2 moyenne. */
+    FT_RENDER_OPTION_ANTIALIASING, /**< Anticrénelage de la scène : un FtRenderAntialiasing. */
     FT_RENDER_OPTION_TEXTURES,   /**< Textures (avec les mipmaps) : 0 d'origine, 1 pack HD ×2, 2 pack HD ×4. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */
     FT_RENDER_OPTION_LIGHTING,   /**< Éclairage : 0 celui peint par le jeu, 1 nuancé par le soleil du circuit. */
@@ -28,6 +29,13 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_TIME_OF_DAY, /**< Moment (avec l'éclairage dynamique) : 0 celui du circuit, 1 jour, 2 crépuscule, 3 nuit. */
     FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
 } FtRenderOption;
+
+/** Valeurs du réglage FT_RENDER_OPTION_ANTIALIASING. */
+typedef enum FtRenderAntialiasing {
+    FT_RENDER_ANTIALIASING_NONE, /**< Aucun : bords des faces en escalier, comme le jeu. */
+    FT_RENDER_ANTIALIASING_FXAA, /**< Lissage des bords repérés sur l'image (FXAA). */
+    FT_RENDER_ANTIALIASING_MSAA  /**< Quatre échantillons par pixel au tracé des faces (MSAA 4×). */
+} FtRenderAntialiasing;
 
 /**
  * @brief Valeur d'un réglage.

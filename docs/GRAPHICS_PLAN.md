@@ -113,7 +113,8 @@ Ligne **NETTETE : NON / FAIBLE / MOYENNE** (`nettete`).
 
 Fini quand : réglage visible et réglable, sans halo autour des bords ; banc égal réglage coupé.
 
-Réalisation (2026-10-28) : `render/ft_render_webgpu_sharpen.c/.h`. Netteté active, l'image du jeu et la
+Réalisation (2026-10-28) : `render/ft_render_webgpu_sharpen.c/.h` (devenu
+`render/ft_render_webgpu_post.c/.h` à l'étape 9). Netteté active, l'image du jeu et la
 scène sont tracées dans une texture intermédiaire de la taille de la surface ; une passe la recopie
 en renforçant chaque pixel d'après ses quatre voisins (poids négatif d'autant plus faible que le
 contraste local est fort, à la manière de CAS), puis l'interface, les sprites et l'effet sont posés
@@ -259,6 +260,30 @@ mesuré : allongées selon le x de leur maillage, avant vers les x positifs. Lum
 crépuscule (voitures) et la nuit (voitures et lampadaires), et sur Tokyo, circuit de nuit, dès
 l'éclairage dynamique. Scénarios `tests/render/moment_nuit.txt` et `moment_crepuscule.txt`.
 
+## Étape 9 — Anticrénelage
+
+Ligne **ANTICRENELAGE : NON / FXAA / MSAA 4X** (`anticrenelage`), ajoutée après le plan, à la demande
+du joueur : les bords des faces (bordures de la route, banderole du départ) sont en escalier.
+
+- MSAA 4× : quatre échantillons par pixel au tracé des faces ; corrige exactement les bords, sans
+  toucher à l'intérieur des textures.
+- FXAA : une passe sur l'image de la scène, moins coûteuse, qui repère les bords au contraste ; elle
+  adoucit aussi les textures très contrastées du jeu.
+- La scène 3D seule : l'interface, les textes et les menus restent nets.
+
+Fini quand : les deux modes visibles et réglables ; banc égal réglage coupé.
+
+Réalisation (2026-10-28) : le module de netteté devient `render/ft_render_webgpu_post.c/.h`, les passes
+sur l'image de la scène. Avec l'anticrénelage ou la netteté, l'image du jeu et la scène sont tracées
+dans la texture intermédiaire, recopiée sur la surface avant l'interface : par FXAA (seuils habituels,
+bord suivi sur 4 pixels au plus), puis par la netteté, une seconde texture séparant les deux quand ils
+sont demandés ensemble ; sinon recopiée telle quelle. En MSAA, l'image du jeu est recopiée dans une
+texture à quatre échantillons par pixel, la scène y est tracée (pipelines des faces, du fond et des
+particules en deux variantes, profondeur à quatre échantillons), puis ramenée dans la texture
+intermédiaire à la fin de chaque vue. Les vues posées sur l'interface (aperçu des voitures des menus)
+restent tracées directement. Scénarios `tests/render/anticrenelage_fxaa.txt` et
+`anticrenelage_msaa4.txt`.
+
 ## Ordre et dépendances
 
 | Étape | Dépend de | Change l'aspect du jeu |
@@ -272,14 +297,16 @@ l'éclairage dynamique. Scénarios `tests/render/moment_nuit.txt` et `moment_cre
 | 6 Météo | 0 | oui (décor) |
 | 7 Éclairage et ombres | 2 | oui |
 | 8 Jour et nuit | 7 | oui |
+| 9 Anticrénelage | 0 | peu |
 
 Les étapes 1 à 5 améliorent l'image sans trahir le jeu ; 6 à 8 en font un « remaster » : à valider
 une à une par le joueur avant de passer à la suivante.
 
 ## Bilan (2026-10-28)
 
-Les huit étapes sont faites ; onze lignes au bout des options graphiques (FILTRAGE, MIPMAPS, ANISOTROPE,
-NETTETE, TEXTURES, METEO, ECLAIRAGE, OMBRES, MOMENT), toutes à leur valeur d'origine par défaut, sur PC
+Les huit étapes sont faites ; neuf lignes au bout des options graphiques (FILTRAGE, MIPMAPS, ANISOTROPE,
+NETTETE, TEXTURES, METEO, ECLAIRAGE, OMBRES, MOMENT), et ANTICRENELAGE après NETTETE depuis l'étape 9,
+toutes à leur valeur d'origine par défaut, sur PC
 comme sur Android.
 
 - Le jeu n'a pas changé : `tools/check.ps1` passe (traces 32 et 64 bits ; la référence du scénario

@@ -1846,6 +1846,30 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "MEDEL",
         "MOYENNE"
     },
+    [FT_TEXT_MENU_ANTIALIASING] = {
+        "ANTI-ALIASING",
+        "KANTENGLAETTUNG",
+        "ANTIALIASING",
+        "SUAVIZADO",
+        "KANTUTJAMNING",
+        "ANTICRENELAGE"
+    },
+    [FT_TEXT_MENU_FXAA] = {
+        "FXAA",
+        "FXAA",
+        "FXAA",
+        "FXAA",
+        "FXAA",
+        "FXAA"
+    },
+    [FT_TEXT_MENU_MSAA_4] = {
+        "MSAA 4X",
+        "MSAA 4X",
+        "MSAA 4X",
+        "MSAA 4X",
+        "MSAA 4X",
+        "MSAA 4X"
+    },
     [FT_TEXT_MENU_TEXTURES] = {
         "TEXTURES",
         "TEXTUREN",

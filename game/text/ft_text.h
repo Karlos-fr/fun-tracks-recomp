@@ -248,6 +248,9 @@ typedef enum FtTextId {
     FT_TEXT_MENU_SHARPNESS, /**< Ligne NETTETE des options graphiques. */
     FT_TEXT_MENU_SHARPNESS_LOW, /**< Netteté : faible. */
     FT_TEXT_MENU_SHARPNESS_MEDIUM, /**< Netteté : moyenne. */
+    FT_TEXT_MENU_ANTIALIASING, /**< Ligne ANTICRENELAGE des options graphiques. */
+    FT_TEXT_MENU_FXAA, /**< Anticrénelage : FXAA. */
+    FT_TEXT_MENU_MSAA_4, /**< Anticrénelage : MSAA 4X. */
     FT_TEXT_MENU_TEXTURES, /**< Ligne TEXTURES des options graphiques. */
     FT_TEXT_MENU_TEXTURES_ORIGINAL, /**< Textures : d'origine. */
     FT_TEXT_MENU_TEXTURES_HD2, /**< Textures : pack HD ×2. */

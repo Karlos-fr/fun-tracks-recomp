@@ -77,8 +77,11 @@ void ft_render_webgpu_particles_tint(int view_index, float tint[4]);
  * @param pass Passe de la vue, groupe 0 et tampon de profondeur de la scène en place.
  * @param frame_group Groupe 0 du tracé 3D de l'image.
  * @param view_index Rang de la vue.
+ * @param is_multisampled Non nul quand la passe trace dans une cible à quatre échantillons par pixel
+ *        (anticrénelage MSAA).
  */
-void ft_render_webgpu_particles_draw(WGPURenderPassEncoder pass, WGPUBindGroup frame_group, int view_index);
+void ft_render_webgpu_particles_draw(WGPURenderPassEncoder pass, WGPUBindGroup frame_group, int view_index,
+                                     int is_multisampled);
 
 #ifdef __cplusplus
 }
