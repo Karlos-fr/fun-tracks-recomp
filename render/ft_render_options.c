@@ -24,6 +24,8 @@ typedef struct OptionInfo {
 /** Réglages, dans l'ordre de FtRenderOption. */
 static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "filtrage", { "net", "lisse" }, 2 },
+    { "mipmaps", { "non", "oui" }, 2 },
+    { "anisotrope", { "non", "2", "4", "8", "16" }, 5 },
 };
 
 /** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */
@@ -86,6 +88,25 @@ void ft_render_option_set(int option, int value)
         s_values[option] = value;
         ft_settings_set(s_options[option].key, s_options[option].values[value]);
     }
+}
+
+/** @brief Dit si un réglage a un effet (voir ft_render_options.h). */
+int ft_render_option_is_available(int option)
+{
+    switch (option) {
+    case FT_RENDER_OPTION_MIPMAPS:
+        return ft_render_option_get(FT_RENDER_OPTION_FILTERING) != 0;
+    case FT_RENDER_OPTION_ANISOTROPY:
+        return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0;
+    default:
+        return option >= 0 && option < FT_RENDER_OPTION_COUNT;
+    }
+}
+
+/** @brief Valeur d'un réglage qui a un effet (voir ft_render_options.h). */
+int ft_render_option_effective(int option)
+{
+    return ft_render_option_is_available(option) ? ft_render_option_get(option) : 0;
 }
 
 /** @brief Nombre de valeurs d'un réglage (voir ft_render_options.h). */

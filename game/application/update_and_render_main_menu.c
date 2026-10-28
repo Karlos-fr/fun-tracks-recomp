@@ -165,7 +165,7 @@ static int update_display_options(void)
     changed |= set_item_enabled(&page->items[7], is_3d);
     changed |= set_item_enabled(&page->items[8], is_3d);
     /* Améliorations du rendu (docs/GRAPHICS_PLAN.md) : appliquées dès qu'elles changent, grisées en
-     * logiciel. */
+     * logiciel ou sans effet avec les autres réglages (mipmaps sans lissage...). */
     {
         int option;
 
@@ -173,7 +173,8 @@ static int update_display_options(void)
             if (g_menu_render_option_choices[option] != ft_render_option_get(option)) {
                 ft_render_option_set(option, g_menu_render_option_choices[option]);
             }
-            changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + option], is_3d);
+            changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + option],
+                                        is_3d && ft_render_option_is_available(option));
         }
     }
     return changed;

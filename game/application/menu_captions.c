@@ -928,6 +928,9 @@ typedef struct FtMenuRenderOptionLine {
 /** Lignes des améliorations du rendu, dans l'ordre de FtRenderOption. */
 static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_COUNT] = {
     { FT_TEXT_MENU_FILTERING, { FT_TEXT_MENU_FILTERING_SHARP, FT_TEXT_MENU_FILTERING_SMOOTH }, 2 },
+    { FT_TEXT_MENU_MIPMAPS, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
+    { FT_TEXT_MENU_ANISOTROPY,
+      { FT_TEXT_MENU_OFF, FT_TEXT_MENU_TIMES_2, FT_TEXT_MENU_TIMES_4, FT_TEXT_MENU_TIMES_8, FT_TEXT_MENU_TIMES_16 }, 5 },
 };
 
 FtMenuTextElement g_menu_render_option_captions[FT_RENDER_OPTION_COUNT][FT_MENU_RENDER_OPTION_CAPTION_MAX];

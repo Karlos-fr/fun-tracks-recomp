@@ -17,8 +17,10 @@ extern "C" {
 
 /** Réglages des améliorations du rendu 3D, dans l'ordre des lignes des options graphiques. */
 typedef enum FtRenderOption {
-    FT_RENDER_OPTION_FILTERING, /**< Filtrage des textures : 0 net (texels francs), 1 lissé. */
-    FT_RENDER_OPTION_COUNT      /**< Nombre de réglages. */
+    FT_RENDER_OPTION_FILTERING,  /**< Filtrage des textures : 0 net (texels francs), 1 lissé. */
+    FT_RENDER_OPTION_MIPMAPS,    /**< Niveaux réduits des textures (avec le filtrage lissé) : 0 non, 1 oui. */
+    FT_RENDER_OPTION_ANISOTROPY, /**< Filtrage anisotrope (avec les mipmaps) : 0 non, puis 2×, 4×, 8×, 16×. */
+    FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
 } FtRenderOption;
 
 /**
@@ -37,6 +39,21 @@ int ft_render_option_get(int option);
  * @param value Rang de la valeur ; hors bornes, la valeur 0.
  */
 void ft_render_option_set(int option, int value);
+
+/**
+ * @brief Dit si un réglage a un effet avec les autres réglages (mipmaps et anisotrope demandent le
+ *        filtrage lissé, l'anisotrope les mipmaps) : sinon, sa ligne est grisée et il est ignoré.
+ * @param option Un FtRenderOption.
+ * @return Non nul si le réglage a un effet.
+ */
+int ft_render_option_is_available(int option);
+
+/**
+ * @brief Valeur d'un réglage qui a un effet : sa valeur s'il est disponible, 0 sinon.
+ * @param option Un FtRenderOption.
+ * @return Rang de la valeur en service.
+ */
+int ft_render_option_effective(int option);
 
 /**
  * @brief Nombre de valeurs d'un réglage.

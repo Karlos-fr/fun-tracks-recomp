@@ -92,6 +92,18 @@ actives avec le filtrage lissé.
 Fini quand : la route ne scintille plus au loin et reste nette jusqu'à l'horizon (captures en
 mouvement) ; banc égal réglages coupés ; coût et mémoire mesurés sur la console.
 
+Réalisation (2026-10-28) : `render/ft_render_webgpu_colors.c/.h`. Pour chaque jeu de pages, une texture
+sRGB de même taille, avec ses neuf niveaux ; la carte graphique y convertit les pages par la palette
+de la première vue qui les montre, puis calcule chaque niveau (moyenne de quatre texels, en lumière
+linéaire). Seules les pages dont le contenu (empreinte) ou la palette change sont refaites. Les faces
+opaques lisent cette texture par l'échantillonneur du groupe 0 (mipmaps, anisotrope refait quand le
+réglage change), le texel borné au rectangle de la face ; les faces translucides gardent le lissage de
+l'étape 1 (leurs couleurs passent par les tables de mélange). Pas de marges ni de nouvelle planche : au
+niveau le plus fin, la borne de la face suffit ; aux niveaux réduits, une image peut prendre un peu de la
+couleur de ses voisines, au loin seulement. Lignes MIPMAPS et ANISOTROPE grisées sans le lissage (et
+sans les mipmaps pour l'anisotrope). Scénario `tests/render/mipmaps.txt`. Coût et mémoire : mesurés à la
+fin du plan.
+
 ## Étape 3 — Netteté
 
 Ligne **NETTETE : NON / FAIBLE / MOYENNE** (`nettete`).

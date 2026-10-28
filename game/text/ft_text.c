@@ -1782,6 +1782,54 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "MJUK",
         "LISSE"
     },
+    [FT_TEXT_MENU_MIPMAPS] = {
+        "MIPMAPS",
+        "MIPMAPS",
+        "MIPMAPS",
+        "MIPMAPS",
+        "MIPMAPS",
+        "MIPMAPS"
+    },
+    [FT_TEXT_MENU_ANISOTROPY] = {
+        "ANISOTROPIC",
+        "ANISOTROP",
+        "ANISOTROPO",
+        "ANISOTROPICO",
+        "ANISOTROP",
+        "ANISOTROPE"
+    },
+    [FT_TEXT_MENU_TIMES_2] = {
+        "2X",
+        "2X",
+        "2X",
+        "2X",
+        "2X",
+        "2X"
+    },
+    [FT_TEXT_MENU_TIMES_4] = {
+        "4X",
+        "4X",
+        "4X",
+        "4X",
+        "4X",
+        "4X"
+    },
+    [FT_TEXT_MENU_TIMES_8] = {
+        "8X",
+        "8X",
+        "8X",
+        "8X",
+        "8X",
+        "8X"
+    },
+    [FT_TEXT_MENU_TIMES_16] = {
+        "16X",
+        "16X",
+        "16X",
+        "16X",
+        "16X",
+        "16X"
+    },
 };
 
 /** Lettre accentuée (point de code) et son code dans les polices du jeu. */

@@ -1,0 +1,38 @@
+# Mipmaps et anisotrope 16× (docs/GRAPHICS_PLAN.md, étape 2) : Snake Island en écran large, comme snake_island.txt.
+0 option filtrage lisse
+0 option mipmaps oui
+0 option anisotrope 16
+0 unlock
+0 autopilot
+0 language en
+250 press RETURN
+254 release RETURN
+330 image
+340 press RETURN
+344 release RETURN
+400 image
+410 press RETURN
+414 release RETURN
+445 press DOWN
+449 release DOWN
+480 press RETURN
+484 release RETURN
+530 image
+560 press RETURN
+564 release RETURN
+590 image
+600 press DOWN
+604 release DOWN
+635 press DOWN
+639 release DOWN
+700 press RETURN
+704 release RETURN
+765 image
+775 image
+785 image
+900 image
+1100 image
+1450 press ESCAPE
+1454 release ESCAPE
+1500 image
+1520 end

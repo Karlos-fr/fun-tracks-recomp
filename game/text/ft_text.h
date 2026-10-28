@@ -239,6 +239,12 @@ typedef enum FtTextId {
     FT_TEXT_MENU_FILTERING, /**< Ligne FILTRAGE des options graphiques (docs/GRAPHICS_PLAN.md). */
     FT_TEXT_MENU_FILTERING_SHARP, /**< Filtrage : net (texels francs). */
     FT_TEXT_MENU_FILTERING_SMOOTH, /**< Filtrage : lissé. */
+    FT_TEXT_MENU_MIPMAPS, /**< Ligne MIPMAPS des options graphiques (docs/GRAPHICS_PLAN.md). */
+    FT_TEXT_MENU_ANISOTROPY, /**< Ligne ANISOTROPE des options graphiques. */
+    FT_TEXT_MENU_TIMES_2, /**< Valeur « 2X ». */
+    FT_TEXT_MENU_TIMES_4, /**< Valeur « 4X ». */
+    FT_TEXT_MENU_TIMES_8, /**< Valeur « 8X ». */
+    FT_TEXT_MENU_TIMES_16, /**< Valeur « 16X ». */
     FT_TEXT_WARNING_LAST, /**< Mode poursuite : la voiture est dernière (0x0043F050). */
     FT_TEXT_LAP_RECORD, /**< Message : record du tour. */
     FT_TEXT_TRACK_RECORD, /**< Message : record du circuit. */
