@@ -161,6 +161,16 @@ Pas de calcul dans le jeu : un outil (`tools/upscale_textures.py`) fabrique un p
 Fini quand : pack ×2 et ×4 de tous les circuits produits par l'outil, sans couture visible sur la route
 ni les falaises ; poids et mémoire mesurés (Android : ×2 au plus si ×4 ne tient pas).
 
+Réalisation (2026-10-28) : `tools/upscale_textures.py`, Python seul (aucune bibliothèque à installer).
+Scale2x (EPX) sur les numéros de couleur, une fois pour ×2, deux fois pour ×4 : aucune couleur ni aucun
+détail inventés, seuls les escaliers des diagonales s'adoucissent ; pas de renforcement dans l'outil,
+la ligne NETTETE le fait en jeu. Voisins pris en boucle sur la page, comme le jeu lit ses textures : les
+raccords tiennent. Écrit `textures_hd\x2` et `textures_hd\x4` (PNG nommés par l'empreinte) dans le
+dossier du jeu, en une minute ; 126 pages, 7 Mo et 15 Mo. Les couleurs des fichiers communs (voitures)
+ne diffèrent d'un circuit à l'autre que de 0 à 2 couleurs sur 96 : une image par page suffit. Essai en
+jeu ×4 : textures plus fines, couleurs et raccords inchangés. Les packs ne sont pas versionnés (tirés
+des données du jeu).
+
 ## Étape 6 — Météo
 
 Ligne **METEO : ORIGINE / CLAIR / PLUIE / ORAGE / NEIGE** (`meteo`, défaut : origine).
