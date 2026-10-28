@@ -14,6 +14,60 @@ comportement du jeu.
   « Réalisation » ici.
 - Pas de nouvelle abstraction sans un usage dans l'étape même. Du C, dans le style du projet.
 
+## Architecture cible
+
+Principe : **le jeu déclare, le rendu exécute.** Le rendu ne lit plus la mémoire du jeu au hasard et ne
+déduit plus rien de l'image ; il reçoit, à chaque image, une description complète de ce qu'il doit
+dessiner, faite de ressources qu'on lui a déclarées.
+
+```mermaid
+flowchart LR
+    subgraph Jeu["Jeu décompilé (comportement de 1997)"]
+        CH[Chargeurs<br/>course, menus, démo]
+        DES[Dessin logiciel<br/>image 8 bits, HUD, menus, effets]
+        SC[Scène<br/>caméra, objets visibles]
+    end
+    subgraph Recomp["Couche recomp"]
+        RES[Ressources<br/>ft_render_resources]
+        IMG[Image et couverture<br/>ft_render]
+        LIST[Description de l'image<br/>ft_render_scene : vues, sprites, effets]
+        SRV[Services<br/>temps, entrées, son]
+    end
+    subgraph Moteurs
+        SW[Moteur SDL<br/>image seule]
+        GPU[Moteur WebGPU<br/>scène 3D, calque, sprites, effets]
+    end
+    H[Harnais] -. installe .-> SRV
+    CH -- déclare / libère --> RES
+    SC -- vues et objets --> LIST
+    DES -- pixels + couverture + accroche --> IMG
+    DES -- effets --> LIST
+    IMG --> SW
+    IMG --> GPU
+    LIST --> GPU
+    RES --> GPU
+    SRV --> Jeu
+```
+
+| Module | Possède | Sait | Ne fait plus |
+|---|---|---|---|
+| Jeu décompilé | sa mémoire (arènes, menus, registre d'images) | quand il charge et libère, ce qu'il dessine | — (il dessine comme en 1997) |
+| `ft_render_resources` | la liste des zones déclarées (sorte, base, taille, propriétaire, dynamique) | quelles adresses sont vivantes | — (nouveau) |
+| `ft_render` | l'image 8 bits, la palette, le masque de couverture | quels pixels sont de l'interface et à quel bord ils s'accrochent | comparer les pixels au fond, deviner le noir, suivre des périodes |
+| `ft_render_scene` | la description de l'image : vues, objets (numéros de ressources), sprites, effets | tout ce que l'image contient | porter des pointeurs bruts |
+| Moteur WebGPU | ses copies sur la carte graphique, rangées par numéro de ressource | quand une ressource naît, change ou meurt | lire une adresse non déclarée, calculer des empreintes, arrondir à 64 Ko, garder des listes sans fin |
+| Moteur SDL | rien de plus qu'aujourd'hui | l'image | — |
+| Services de la plateforme | temps, entrées, sortie son | rien du harnais | tester s'il tourne sous le harnais |
+
+Fin de vie des données :
+
+| Propriétaire | Naît | Meurt | Ce que le rendu oublie alors |
+|---|---|---|---|
+| Course (arène) | chargement de la course | `ft_app_reload_session_resources` | maillages, textures, tables, voitures |
+| Course de démo | `ft_menu_demo_start` | `ft_menu_demo_stop` | idem pour la démo |
+| Menus | entrée dans les menus | fermeture des menus | voiture de l'aperçu, table des menus |
+| Registre d'images | page créée (0x00461660) | page vide (0x004619E0) | la page d'images |
+
 ## Étape 0 — Banc d'essai du rendu 3D
 
 Avant de toucher au rendu, pouvoir dire « rien n'a changé » ou « seul ce bug a changé ».
