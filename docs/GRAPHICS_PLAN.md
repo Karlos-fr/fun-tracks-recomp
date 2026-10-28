@@ -1,0 +1,174 @@
+# Plan : améliorations graphiques du rendu 3D
+
+Suite de la refonte de la couche recomp ([RECOMP_LAYER_PLAN.md](RECOMP_LAYER_PLAN.md)). But : une image
+plus fine en 3D, **réglage par réglage**, sans toucher au jeu ni à son moteur logiciel. Chaque
+amélioration est une ligne des options, désactivable ; tout désactivé, l'image 3D est celle
+d'aujourd'hui.
+
+## Règles
+
+- Le jeu décompilé ne change pas : `tools/check.ps1` (traces 32 et 64 bits) passe à chaque étape. La
+  simulation n'est jamais touchée, météo comprise.
+- Tout se fait dans le rendu (shaders, pages de texture, calques) à partir de ce que le jeu déclare
+  (ressources, vues, effets). Le moteur logiciel reste celui de 1997 ; les lignes sans effet en
+  logiciel sont grisées, comme FORMAT et DEMO EN FOND.
+- Chaque réglage : une ligne des options (six langues), une clé de `fun_tracks_recomp.ini`, une
+  valeur par défaut qui garde l'image actuelle tant que l'amélioration n'est pas validée, une commande
+  du harnais pour le banc.
+- Banc d'essai à chaque étape (`tools/render_check.ps1`) : réglages par défaut, captures **égales** aux
+  références ; réglage actif, nouvelles références prises et regardées. Coût par image mesuré sur PC
+  et sur la console Android (Odin 2 Portal) ; un réglage trop cher sur Android y est désactivé par
+  défaut.
+- Chaque étape se termine par un commit et une ligne « Réalisation » ici. Pas d'abstraction sans
+  usage dans l'étape même.
+
+## Ce que le code impose
+
+- **Textures indexées** : une page de 256 × 256 octets, chaque octet une couleur de palette. Le shader
+  lit le texel (`textureLoad`, sans lissage) puis la palette de la vue.
+- **Planches** : une page porte plusieurs petites images ; certaines se répètent sur la face
+  (coordonnées bouclées sur 256). Lisser ou réduire une image sans connaître son rectangle mélange ses
+  voisines.
+- **Palette vivante** : une palette par vue ; la pluie et les éclairs la changent pendant la course.
+  Une conversion des pages en couleurs vraies doit suivre la palette.
+- **Pas de lumière** : l'éclairage est peint dans les tables d'ombre du jeu ; les ombres des voitures
+  sont des faces sombres posées au sol (code 20). Les faces translucides passent par des tables de
+  mélange (ajustées en couleur + alpha).
+- **Couleur 0 transparente** sur les faces découpées (arbres, grillages) et les sprites.
+
+## Étape 0 — Page AMÉLIORATIONS des options
+
+- Nouvelle ligne AMÉLIORATIONS dans les options graphiques, qui ouvre une page à elle (le défilement
+  des menus est déjà là si elle dépasse l'écran). Les lignes des étapes suivantes y sont ajoutées au fil
+  des étapes ; la page est grisée en logiciel.
+- Un module de réglages du rendu (`render/ft_render_options.c/.h`) : lecture et écriture des clés, valeur
+  lue par le rendu à chaque image (un changement s'applique tout de suite, sans relancer la course).
+- Commande du harnais `option <clé> <valeur>` : le banc joue un scénario avec un réglage.
+
+Fini quand : la page s'ouvre et revient, dans les six langues, au clavier et à la manette ; banc égal.
+
+## Étape 1 — Filtrage lissé
+
+Ligne **FILTRAGE : NET / LISSE** (`filtrage = net | lisse`, défaut : net).
+
+- Lissé : le shader lit les quatre texels voisins, les passe chacun par la palette, puis les mélange
+  (jamais les numéros de couleur entre eux).
+- Chaque face connaît le rectangle de son image dans la page (comme les sprites depuis le test de la
+  0.2.0) : un texel hors du rectangle est pris au bord, ou en boucle pour une image qui se répète.
+- Couleur 0 transparente : les texels transparents ne comptent pas dans le mélange (pas de contour
+  sombre), et le bord de la découpe garde sa netteté.
+- Faces translucides et ombres : la ligne de table de chacun des quatre texels, puis mélange.
+
+Fini quand : banc égal en NET ; en LISSE, plus de gros pixels sur la route ni de liserés autour des
+arbres et des panneaux (captures regardées) ; coût mesuré.
+
+## Étape 2 — Mipmaps et filtrage anisotrope
+
+Lignes **MIPMAPS : NON / OUI** (`mipmaps`) et **ANISOTROPE : NON / 2× / 4× / 8× / 16×** (`anisotrope`),
+actives avec le filtrage lissé.
+
+- Pages de couleurs vraies, faites par le rendu à partir des pages du jeu et de la palette de la vue :
+  chaque image rangée avec une marge (bords recopiés, ou bouclés pour une image qui se répète), puis ses
+  niveaux réduits calculés en lumière linéaire. Refaites quand la palette change ; quelques palettes
+  gardées (éclairs : deux palettes qui alternent).
+- Les rectangles des images viennent des faces des maillages déclarés (étape 1).
+- Anisotrope : l'échantillonneur de la carte graphique sur ces pages.
+
+Fini quand : la route ne scintille plus au loin et reste nette jusqu'à l'horizon (captures en
+mouvement) ; banc égal réglages coupés ; coût et mémoire mesurés sur la console.
+
+## Étape 3 — Netteté
+
+Ligne **NETTETE : NON / FAIBLE / MOYENNE** (`nettete`).
+
+- Une passe sur l'image finale de la scène, à la manière de CAS (contraste adaptatif) : rend le piqué
+  perdu par le lissage, sans toucher à l'interface ni aux textes.
+
+Fini quand : réglage visible et réglable, sans halo autour des bords ; banc égal réglage coupé.
+
+## Étape 4 — Remplacement des textures
+
+Ligne **TEXTURES : ORIGINE / HD** (`textures`).
+
+- Chaque image d'une page a une empreinte (son contenu). Un dossier `textures_hd/` à côté des données du
+  jeu donne, pour une empreinte, une image en couleurs vraies plus grande (PNG, deux ou quatre fois la
+  taille, avec transparence). Trouvée : elle remplace l'image dans la page de couleurs vraies (étape 2) ;
+  absente : l'image d'origine.
+- Outil d'extraction (`tools/dump_textures`) : toutes les images des circuits et des voitures, en PNG
+  nommés par empreinte, avec leur palette et l'indication « se répète » ; base de travail d'un pack.
+- Les fichiers `.TEX` du jeu ne sont pas modifiés ; un pack ne contient que des images.
+
+Fini quand : un pack d'essai (quelques images retouchées) s'affiche, les autres restent d'origine ;
+ORIGINE donne le banc égal ; pas de pack : la ligne est grisée.
+
+## Étape 5 — Agrandissement des textures (outil)
+
+Pas de calcul dans le jeu : un outil (`tools/upscale_textures.py`) fabrique un pack pour l'étape 4.
+
+- Agrandissement ×2 ou ×4 fidèle au dessin : algorithme pour pixel-art (famille xBR / ScaleFX), puis
+  léger renforcement ; pas d'IA qui invente des détails.
+- Tenu aux raccords : une image qui se répète est agrandie entourée de ses propres bords (en boucle),
+  puis recoupée ; une image découpée garde une transparence nette.
+- Ligne **TEXTURES** de l'étape 4 : ORIGINE / HD ×2 / HD ×4 selon les packs présents.
+
+Fini quand : pack ×2 et ×4 de tous les circuits produits par l'outil, sans couture visible sur la route
+ni les falaises ; poids et mémoire mesurés (Android : ×2 au plus si ×4 ne tient pas).
+
+## Étape 6 — Météo
+
+Ligne **METEO : ORIGINE / CLAIR / PLUIE / ORAGE / NEIGE** (`meteo`, défaut : origine).
+
+- D'abord, relever ce que le jeu fait de la pluie et des éclairs (palette, objets d'éclair, son) et
+  s'ils changent la conduite. La météo ajoutée est un **décor** : particules de pluie ou de neige, voile,
+  éclairs (flash de palette et son), sol mouillé ou enneigé par teinte. Rien n'entre dans la
+  simulation ; une météo d'origine qui change la conduite reste liée à son circuit.
+- Tirages au hasard séparés de ceux du jeu (le harnais garde les mêmes traces).
+- ORIGINE : la météo du circuit, comme en 1997.
+
+Fini quand : chaque météo jouable sur chaque circuit, traces du harnais identiques avec et sans ; banc
+égal en ORIGINE ; coût mesuré sur la console.
+
+## Étape 7 — Éclairage et ombres dynamiques
+
+Lignes **ECLAIRAGE : ORIGINE / DYNAMIQUE** (`eclairage`) et **OMBRES : ORIGINE / SIMPLES / DETAILLEES**
+(`ombres`).
+
+- Une lumière de soleil par circuit (direction et couleur choisies circuit par circuit, d'après ses
+  ombres peintes), normales calculées sur les faces des maillages. L'éclairage peint du jeu est gardé
+  et seulement nuancé, pour ne pas perdre l'aspect d'origine.
+- Ombres : carte d'ombre du soleil pour les voitures et le décor proche (SIMPLES : voitures seules ;
+  DETAILLEES : voitures et décor). Les ombres d'origine (faces sombres) sont retirées quand les
+  nouvelles sont actives.
+- Phares et lampadaires : lumières ponctuelles, préparées pour l'étape 8.
+
+Fini quand : chaque circuit réglé (fichier de lumières par circuit, versionné) ; ORIGINE donne le banc
+égal ; coût mesuré, valeur par défaut choisie par plateforme.
+
+## Étape 8 — Jour et nuit
+
+Ligne **MOMENT : ORIGINE / JOUR / CREPUSCULE / NUIT** (`moment`).
+
+- Teinte de la palette du circuit et de la lumière du soleil (étape 7) selon le moment ; ciel et fond
+  suivent.
+- Nuit : phares des voitures, lampadaires et halos (l'éclat de lentille du jeu) allumés ; sans
+  l'éclairage dynamique, la nuit n'est qu'une teinte et la ligne le dit (grisée sur NUIT).
+
+Fini quand : les quatre moments sur chaque circuit, lisibles en course (HUD inchangé) ; banc égal en
+ORIGINE.
+
+## Ordre et dépendances
+
+| Étape | Dépend de | Change l'aspect du jeu |
+|---|---|---|
+| 0 Page des options | — | non |
+| 1 Filtrage lissé | 0 | peu |
+| 2 Mipmaps, anisotrope | 1 | peu |
+| 3 Netteté | 1 | peu |
+| 4 Remplacement des textures | 2 | selon le pack |
+| 5 Agrandissement (outil) | 4 | oui, fidèle au dessin |
+| 6 Météo | 0 | oui (décor) |
+| 7 Éclairage et ombres | 2 | oui |
+| 8 Jour et nuit | 7 | oui |
+
+Les étapes 1 à 5 améliorent l'image sans trahir le jeu ; 6 à 8 en font un « remaster » : à valider
+une à une par le joueur avant de passer à la suivante.
