@@ -13,6 +13,7 @@
 #include "game/world/world.h"
 #include "render/world/world_scene.h"
 #include "render/ft_render.h"
+#include "render/ft_render_resources.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/world/world_geometry_pipeline.h"
 #include "game/simulation/world_object_pools.h"
@@ -621,6 +622,9 @@ void ft_app_load_level_data_bundle(void)
     }
     FT_RENDERER_STATE = ft_align_address(FT_RENDERER_STATE, FT_PANORAMA_ALIGNMENT_BYTES);
     ft_fs_read(file_handle, (void *)FT_RENDERER_STATE, file_size);
+    /* Recomp : table de couleurs lue par le moteur 3D jusqu'à la libération de la course. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, (const void *)FT_RENDERER_STATE, file_size,
+                               ft_menu_demo_race_owner(), 0);
     ft_fs_close(file_handle);
 
     /* Recomp : la course de démo des menus se charge sans écran de chargement, dans l'affichage
@@ -674,6 +678,9 @@ void ft_app_load_level_data_bundle(void)
     FT_LEVEL_SHD_ALIGNED_ALLOCATION =
         ft_align_address(FT_LEVEL_SHD_ALIGNED_ALLOCATION, FT_PANORAMA_ALIGNMENT_BYTES);
     ft_fs_read(file_handle, (void *)FT_LEVEL_SHD_ALIGNED_ALLOCATION, file_size);
+    /* Recomp : table de couleurs lue par le moteur 3D jusqu'à la libération de la course. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, (const void *)FT_LEVEL_SHD_ALIGNED_ALLOCATION, file_size,
+                               ft_menu_demo_race_owner(), 0);
     ft_fs_close(file_handle);
     FT_RENDER_DATA = FT_LEVEL_SHD_ALIGNED_ALLOCATION;
 
@@ -699,6 +706,9 @@ void ft_app_load_level_data_bundle(void)
     }
     FT_LEVEL_SHADOW_DATA = ft_align_address(FT_LEVEL_SHADOW_DATA, FT_SHADOW_ALIGNMENT_BYTES);
     ft_fs_read(file_handle, (void *)FT_LEVEL_SHADOW_DATA, file_size);
+    /* Recomp : table de couleurs lue par le moteur 3D jusqu'à la libération de la course. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, (const void *)FT_LEVEL_SHADOW_DATA, file_size,
+                               ft_menu_demo_race_owner(), 0);
     ft_fs_close(file_handle);
 
     ft_app_update_loading_progress(5);

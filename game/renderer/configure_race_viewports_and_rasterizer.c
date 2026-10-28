@@ -85,8 +85,9 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
         ft_diag_debug_log("Error while initializing lisaGM\n");
         exit(1);
     }
-    g_race_unread_viewport_extents[0] = g_race_view_width_scale * 500;
-    g_race_unread_viewport_extents[1] = g_race_view_height_scale * 500;
+    /* Taille du sprite de l'éclat de lentille (mots 12 et 13 de son descripteur). */
+    g_world_lens_flare_object_descriptor[12] = g_race_view_width_scale * 500;
+    g_world_lens_flare_object_descriptor[13] = g_race_view_height_scale * 500;
 }
 
 /* Pont vers le noyau : EAX largeur, EBX hauteur, ESI contexte ; le résultat du

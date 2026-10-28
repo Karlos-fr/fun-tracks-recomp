@@ -6,6 +6,7 @@
  *
  * Ses routines partagent des constantes que seul un fichier peut tenir (0x0047AEF8, 0x0047AF04...).
  */
+#include "render/ft_render_resources.h"
 #include "render/software/resource_memory.h"
 #include "platform/ft_math.h"
 #include <math.h>
@@ -497,6 +498,9 @@ void ft_render_create_renderer_registry_block(void)
     *block = g_render_image_page_block_template;
     block->next = g_render_image_page_list_head;
     block->aligned_storage = ft_render_allocate_aligned_memory(65536, 65536);
+    /* Recomp : page lue par le moteur 3D (sprites de l'interface) jusqu'à sa libération. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_IMAGE_PAGE, block->aligned_storage, 65536u,
+                               FT_RENDER_OWNER_IMAGES, 1);
     if (g_render_image_page_list_head != 0) {
         g_render_image_page_list_head->previous = block;
     }
@@ -622,6 +626,7 @@ void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor
 
     if (leaf->next == 0 && leaf->previous == 0) {
         if (middle->next == 0 && middle->previous == 0) {
+            ft_render_resource_release_at(outer->aligned_storage);
             ft_render_free_aligned_memory(outer->aligned_storage);
             if (outer->previous != 0) {
                 outer->previous->next = outer->next;

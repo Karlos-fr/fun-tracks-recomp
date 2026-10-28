@@ -49,6 +49,9 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
                                    const FtRenderDisplayArea *area, const uint32_t *palette,
                                    int wide_image_width);
 
+/** @brief Oublie les pages et tables tirées d'une zone libérée (ft_render_resources) ; -1 : toutes. */
+void ft_render_webgpu_sprites_forget_resource(int resource);
+
 #ifdef __cplusplus
 }
 #endif

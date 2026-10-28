@@ -9,6 +9,7 @@
  */
 #include "game/race/ghost_file.h"
 #include "game/application/race_session.h"
+#include "render/ft_render_resources.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
@@ -161,6 +162,11 @@ void ft_app_load_ghost_car_recording(void)
             (int32_t)(FT_GHOST_FIRST_CAR->pitch_rad *
                 572.957795130822);
 
+        /* Recomp : maillages de la voiture fantôme, recopiés par le jeu, lus par le moteur 3D. */
+        ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_ghost_body_mesh_vertex_count,
+                                   sizeof(g_ghost_body_mesh_vertex_count), FT_RENDER_OWNER_PERMANENT, 1);
+        ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_race_ghost_wheel_meshes,
+                                   sizeof(g_race_ghost_wheel_meshes), FT_RENDER_OWNER_PERMANENT, 1);
         body_mesh = g_car_mesh_table[g_ghost_playback_car_index];
         if (ghost_mesh_value_count(body_mesh) > FT_GHOST_BODY_RESOURCE_LIMIT) {
             ft_diag_debug_log("TO LITTLE CAR MSH MEMORY!!\n");
@@ -287,6 +293,8 @@ void ft_app_reload_session_resources(void)
         ((char *)(uintptr_t)g_frame_buffer)[byte_index] = 0;
     }
     ft_gfx_present_frame();
+    /* Recomp : le rendu oublie les zones de la course avant que son arène ne soit rendue. */
+    ft_render_resource_release_owner(FT_RENDER_OWNER_RACE);
     ft_platform_release_named_memory_arena(FT_MAIN_MEMORY_ARENA);
     /* Recomp : plus de voitures en mémoire ; rien ne doit lire celles de la course, libérées avec
      * son arène (le relevé du harnais les lisait au retour dans les menus). */

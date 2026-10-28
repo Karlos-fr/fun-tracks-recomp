@@ -11,6 +11,7 @@
  * découpe du jeu par un ciseau.
  */
 #include "render/ft_render_webgpu_sprites.h"
+#include "render/ft_render_resources.h"
 
 #include "render/ft_render_scene.h"
 
@@ -48,11 +49,15 @@ static WGPUBuffer s_frame_buffer;
 static WGPUBuffer s_material_buffer;
 static WGPUBuffer s_vertex_buffer;
 static WGPUTexture s_page_texture;
-/** Pages du jeu rangées dans les couches de s_page_texture. */
+/** Pages du jeu rangées dans les couches de s_page_texture (NULL : couche libre), et leur zone
+ *  déclarée (ft_render_resources) : la couche se libère avec elle. */
 static const unsigned char *s_pages[MAX_SPRITE_PAGES];
+static int s_page_resources[MAX_SPRITE_PAGES];
 static int s_page_count;
-/** Tables du jeu ajustées dans s_material_buffer, et palette de cet ajustement. */
+/** Tables du jeu ajustées dans s_material_buffer (NULL : place libre), leur zone, et la palette de
+ *  cet ajustement. */
 static const unsigned char *s_tables[MAX_SPRITE_TABLES];
+static int s_table_resources[MAX_SPRITE_TABLES];
 static int s_table_count;
 static uint32_t s_material_palette[256];
 /** Empreinte du contenu de chaque table et rang de la palette de son ajustement : une table n'est
@@ -288,18 +293,53 @@ void ft_render_webgpu_sprites_destroy(void)
 /** @brief Couche de la page (ajoutée à sa première rencontre) ; -1 si toutes sont prises. */
 static int find_page(const unsigned char *page)
 {
+    int resource = ft_render_resource_find(FT_RENDER_RESOURCE_IMAGE_PAGE, page, SPRITE_PAGE_BYTES, NULL);
     int index;
+    int slot = -1;
 
+    if (resource < 0) {
+        return -1; /* Page hors du registre d'images : pas lue. */
+    }
     for (index = 0; index < s_page_count; ++index) {
         if (s_pages[index] == page) {
             return index;
         }
+        if (s_pages[index] == NULL && slot < 0) {
+            slot = index;
+        }
     }
-    if (s_page_count == MAX_SPRITE_PAGES) {
-        return -1;
+    if (slot < 0) {
+        if (s_page_count == MAX_SPRITE_PAGES) {
+            return -1;
+        }
+        slot = s_page_count++;
     }
-    s_pages[s_page_count] = page;
-    return s_page_count++;
+    s_pages[slot] = page;
+    s_page_resources[slot] = resource;
+    return slot;
+}
+
+/** @brief Oublie les pages et tables tirées d'une zone libérée (ft_render_resources) ; -1 : toutes. */
+void ft_render_webgpu_sprites_forget_resource(int resource)
+{
+    int index;
+
+    for (index = 0; index < s_page_count; ++index) {
+        if (s_pages[index] != NULL && (resource < 0 || s_page_resources[index] == resource)) {
+            s_pages[index] = NULL;
+        }
+    }
+    for (index = 0; index < s_table_count; ++index) {
+        if (s_tables[index] != NULL && (resource < 0 || s_table_resources[index] == resource)) {
+            s_tables[index] = NULL;
+        }
+    }
+    while (s_page_count > 0 && s_pages[s_page_count - 1] == NULL) {
+        --s_page_count;
+    }
+    while (s_table_count > 0 && s_tables[s_table_count - 1] == NULL) {
+        --s_table_count;
+    }
 }
 
 /** @brief Envoie une page à la carte graphique (son contenu peut changer d'une image à l'autre). */
@@ -351,19 +391,32 @@ static int find_table(const unsigned char *table, const uint32_t *palette, unsig
     int index;
     uint32_t hash;
 
+    int resource = ft_render_resource_find(FT_RENDER_RESOURCE_COLOR_TABLE, table, 65536u, NULL);
+    int slot = -1;
+
+    if (resource < 0) {
+        return -1; /* Table hors des zones déclarées : pas lue. */
+    }
     for (index = 0; index < s_table_count; ++index) {
         if (s_tables[index] == table) {
             break;
         }
+        if (s_tables[index] == NULL && slot < 0) {
+            slot = index;
+        }
     }
     if (index == s_table_count) {
-        if (s_table_count == MAX_SPRITE_TABLES) {
-            return -1;
+        if (slot < 0) {
+            if (s_table_count == MAX_SPRITE_TABLES) {
+                return -1;
+            }
+            slot = s_table_count++;
         }
-        s_tables[s_table_count] = table;
-        s_table_palette_serials[s_table_count] = s_palette_serial - 1u;
-        is_checked[s_table_count] = 0;
-        ++s_table_count;
+        index = slot;
+        s_tables[index] = table;
+        s_table_resources[index] = resource;
+        s_table_palette_serials[index] = s_palette_serial - 1u;
+        is_checked[index] = 0;
     }
     if (!is_checked[index]) {
         is_checked[index] = 1;

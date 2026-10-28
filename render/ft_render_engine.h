@@ -44,10 +44,10 @@ typedef struct FtRenderEngine {
      */
     void (*present)(const uint32_t *pixels, const uint32_t *palette, const uint32_t *overlay, int overlay_width);
     /**
-     * Oublie ce que le moteur a tiré de la mémoire du monde (maillages, textures) : le jeu vient de
-     * la libérer. NULL pour un moteur qui ne garde rien.
+     * Oublie ce que le moteur a tiré d'une zone déclarée (ft_render_resources) que le jeu vient de
+     * libérer. NULL pour un moteur qui ne garde rien.
      */
-    void (*forget_world)(void);
+    void (*forget_resource)(int resource);
 } FtRenderEngine;
 
 

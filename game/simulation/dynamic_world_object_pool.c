@@ -8,7 +8,6 @@
 #include "game/simulation/dynamic_world_object.h"
 #include "game/simulation/dynamic_world_object_pool.h"
 
-#define FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE 160000
 #define FT_DYNAMIC_WORLD_OBJECT_COUNT 200
 
 /* Origine : 0x00528800 g_FtDynamicWorldObjectBoundsStorage. */

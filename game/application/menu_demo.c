@@ -37,6 +37,7 @@
 #include "game/world/world_geometry_pipeline.h"
 #include "platform/engine/memory_resource_management.h"
 #include "render/ft_render.h"
+#include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 #include "render/software/graphics_dispatch.h"
 #include "render/software/raster/software_rasterizer_command_list.h"
@@ -186,6 +187,12 @@ void ft_menu_demo_start(void)
     s_is_running = 1;
 }
 
+/** @brief Propriétaire des zones de la course en chargement (voir menu_demo.h). */
+int ft_menu_demo_race_owner(void)
+{
+    return g_race_is_demo ? FT_RENDER_OWNER_DEMO : FT_RENDER_OWNER_RACE;
+}
+
 /** @brief Libère la course de démo (voir menu_demo.h). Comme ft_app_reload_session_resources,
  *  sans ce que la démo n'a pas chargé (son, HUD, polices, image de chargement). */
 void ft_menu_demo_stop(void)
@@ -198,6 +205,8 @@ void ft_menu_demo_stop(void)
     ft_track_release_opponent_track_data();
     ft_scene_shutdown_world_memory_pools();
     ft_app_release_session_resource_collection();
+    /* Le rendu oublie les zones de la démo avant que leur mémoire ne soit rendue. */
+    ft_render_resource_release_owner(FT_RENDER_OWNER_DEMO);
     ft_platform_release_named_memory_arena(g_race_memory_arena);
     /* Plus de voitures en mémoire : rien ne doit lire celles de la démo, libérées. */
     g_car_state_base = 0;

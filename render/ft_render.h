@@ -218,12 +218,6 @@ void ft_render_set_row_side_band(int y, const unsigned char *band_row, int first
  */
 int ft_render_takes_interface_sprite(const unsigned char *pixels);
 
-/**
- * @brief Le jeu vient de libérer la mémoire du monde (maillages, pages de texture) : le moteur
- *        oublie ce qu'il en avait tiré, avant qu'un autre monde ne soit rangé aux mêmes adresses.
- */
-void ft_render_forget_world(void);
-
 /** @brief Remet toute l'image à la couleur 0. */
 void ft_render_clear_image(void);
 

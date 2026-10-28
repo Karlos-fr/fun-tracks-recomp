@@ -14,6 +14,7 @@
  * routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
 
+#include "render/ft_render_resources.h"
 #include "game/application/menu_canada_resources.h"
 #include "game/text/ft_text.h"
 #include "platform/ft_input.h"
@@ -138,6 +139,9 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
         0);
     g_gfx_active_level_shadow_data = g_menu_color_table.table;
     g_render_active_color_lookup_table = g_menu_color_table.table;
+    /* Recomp : table des menus, lue par le moteur 3D jusqu'à leur fermeture. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, g_menu_color_table.table, 65536u,
+                               FT_RENDER_OWNER_MENUS, 0);
 
     entry_offset = g_gfx_display_mode_index << 3;
     ft_render_configure_software_render_target(
@@ -618,6 +622,8 @@ int ft_gfx_shutdown_game_runtime_resources(void)
     g_gfx_is_sound_queue_enabled = 0;
     ft_app_release_script_player_memory_arena();
     ft_scene_shutdown_world_memory_pools();
+    /* Recomp : le rendu oublie les zones des menus avant que leur mémoire ne soit rendue. */
+    ft_render_resource_release_owner(FT_RENDER_OWNER_MENUS);
 
     if (g_menu_car_picture_sprite != 0) ft_render_manage_software_resource_handle(0, g_menu_car_picture_sprite);
     if (g_menu_track_picture_sprite != 0) ft_render_manage_software_resource_handle(0, g_menu_track_picture_sprite);

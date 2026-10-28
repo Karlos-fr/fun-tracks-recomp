@@ -218,9 +218,6 @@ extern int32_t g_race_track_fill_colours[8];
 /** Ordre des circuits du championnat (4 niveaux × 7 circuits), lu à l'indice difficulté × 7 +
  *  circuit. */
 extern int32_t g_race_track_order_by_difficulty[4][7];
-/** Largeur et hauteur de la vue de course multipliées par 500, écrites à la configuration des vues
- *  et lues par aucun code. */
-extern int32_t g_race_unread_viewport_extents[2];
 /** Échelles de largeur et de hauteur de la vue de course, par configuration de rendu. */
 extern double g_race_view_scale_pairs[8];
 /** Deux suites de cadres de sprite des particules émises par les voitures. */
@@ -240,7 +237,8 @@ extern int32_t g_sim_type7_object_sprite_frames[44];
 extern FtSoftwareRenderParameters g_software_render_parameters;
 /** Images entre deux pas d'animation des objets du monde, par circuit. */
 extern int32_t g_track_world_frame_intervals[7];
-/** Descripteur des objets d'éclat de lentille (lens flare) créés avec les objets du monde. */
-extern int32_t g_world_lens_flare_object_descriptor[12];
+/** Descripteur des objets d'éclat de lentille (lens flare) : un sommet et un sprite (code 7) dont la
+ *  largeur et la hauteur sont les mots 12 et 13. */
+extern int32_t g_world_lens_flare_object_descriptor[14];
 
 #endif /* FUNTRACKS_GAME_LIFECYCLE_GRAPHICS_H */

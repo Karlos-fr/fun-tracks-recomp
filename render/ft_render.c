@@ -15,6 +15,7 @@
 #include "platform/ft_settings.h"
 #include "platform/ft_window.h"
 #include "render/ft_render_engine.h"
+#include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 #include "tests/harness/ft_harness.h"
 
@@ -101,6 +102,7 @@ static int s_anchor_tag;
 static int s_is_anchor_tracking;
 
 static void close_anchor_period(const unsigned char *frame, int pitch);
+static void forget_resource(int resource);
 
 /** @brief Palette de départ de DirectDraw en 1997 : couleur 0 noire, toutes les autres blanches. */
 static void reset_palette(void)
@@ -307,6 +309,7 @@ int ft_render_create(int width, int height)
     const FtRenderEngine *engine;
 
     ft_render_destroy();
+    ft_render_resource_set_release_listener(forget_resource);
     window = ft_window_sdl_window();
     if (window == NULL) {
         return 0;
@@ -770,11 +773,11 @@ int ft_render_is_scene_3d(void)
     return s_is_scene_3d && s_engine == &g_render_engine_webgpu;
 }
 
-/** @brief Le jeu a libéré la mémoire du monde (voir ft_render.h). */
-void ft_render_forget_world(void)
+/** @brief Une zone déclarée vient d'être libérée : le moteur actif oublie ce qu'il en avait tiré. */
+static void forget_resource(int resource)
 {
-    if (s_engine != NULL && s_engine->forget_world != NULL) {
-        s_engine->forget_world();
+    if (s_engine != NULL && s_engine->forget_resource != NULL) {
+        s_engine->forget_resource(resource);
     }
 }
 

@@ -464,8 +464,6 @@ void ft_scene_shutdown_world_memory_pools(void)
     }
     g_world_owned_allocation_table = 0;
     g_world_owned_allocation_count = 0;
-    /* Recomp : le moteur 3D oublie les maillages et textures lus dans cette mémoire. */
-    ft_render_forget_world();
     g_world_memory_pool_descriptor_count = 0;
     g_scene_memory_sample_frame = 1;
     g_scene_texture_detail_enabled = 0;

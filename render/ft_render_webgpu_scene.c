@@ -30,6 +30,7 @@
 #include "render/ft_render_webgpu_scene.h"
 #include "platform/ft_math.h"
 
+#include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 
 #include <SDL3/SDL.h>
@@ -81,13 +82,17 @@ typedef struct TextureSet {
     int needed_page_count;   /* Pages demandées par les maillages convertis. */
     WGPUTexture texture;
     WGPUBindGroup bind_group;
+    int resource;            /* Zone déclarée qui porte ses pages (ft_render_resources). */
+    size_t available_bytes;  /* Octets lisibles depuis base, jusqu'à la fin de la zone. */
     uint32_t histogram[256]; /* Texels de chaque couleur dans ses histogram_pages premières pages. */
     int histogram_pages;
 } TextureSet;
 
 /** Maillage converti : les faces opaques, puis les faces mélangées, dans un seul tampon. */
 typedef struct MeshEntry {
-    const int32_t *mesh;
+    const int32_t *mesh;     /* NULL : place libre. */
+    int resource;            /* Zone déclarée qui le porte (ft_render_resources). */
+    uint32_t check_hash;     /* Contrôle des zones statiques (FT_RENDER_RESOURCE_CHECK) : 0 inconnu, 1 changé. */
     int texture_set;
     WGPUBuffer vertices;
     uint32_t opaque_count;   /* Sommets des faces opaques (en tête). */
@@ -524,28 +529,40 @@ static void release_buffer(WGPUBuffer *buffer)
 }
 
 /**
- * @brief Libère les maillages convertis et les jeux de textures : le jeu vient de libérer la
- * mémoire d'un monde (ft_scene_shutdown_world_memory_pools), d'où ils avaient été lus. Un nouveau
- * monde rangé aux mêmes adresses est ainsi relu, et les mondes passés n'occupent plus de place.
+ * @brief Oublie ce qui a été lu dans une zone que le jeu vient de libérer (ft_render_resources) :
+ * maillages convertis, jeux de pages, lignes de mélange des vues. Leurs places resservent.
+ * @param resource Numéro de la zone, ou -1 pour tout oublier.
  */
-void ft_render_webgpu_scene_forget_world(void)
+void ft_render_webgpu_scene_forget_resource(int resource)
 {
     int index;
 
     for (index = 0; index < s_mesh_count; ++index) {
-        release_buffer(&s_meshes[index].vertices);
+        if (s_meshes[index].mesh != NULL && (resource < 0 || s_meshes[index].resource == resource)) {
+            release_buffer(&s_meshes[index].vertices);
+            s_meshes[index].mesh = NULL;
+        }
     }
-    s_mesh_count = 0;
     for (index = 0; index < s_texture_set_count; ++index) {
-        release_texture_set(&s_texture_sets[index]);
+        if (s_texture_sets[index].base != 0 && (resource < 0 || s_texture_sets[index].resource == resource)) {
+            release_texture_set(&s_texture_sets[index]);
+            s_texture_sets[index].base = 0;
+        }
     }
-    s_texture_set_count = 0;
+    while (s_mesh_count > 0 && s_meshes[s_mesh_count - 1].mesh == NULL) {
+        --s_mesh_count;
+    }
+    while (s_texture_set_count > 0 && s_texture_sets[s_texture_set_count - 1].base == 0) {
+        --s_texture_set_count;
+    }
+    /* Une table de couleurs a pu partir : les lignes de mélange des vues sont refaites. */
+    SDL_memset(s_has_materials, 0, sizeof(s_has_materials));
 }
 
 /** @brief Libère maillages, textures et pipeline du tracé 3D. */
 void ft_render_webgpu_scene_destroy(void)
 {
-    ft_render_webgpu_scene_forget_world();
+    ft_render_webgpu_scene_forget_resource(-1);
     if (s_depth_view != NULL) {
         wgpuTextureViewRelease(s_depth_view);
         s_depth_view = NULL;
@@ -586,23 +603,70 @@ void ft_render_webgpu_scene_destroy(void)
     }
 }
 
-/** @brief Jeu de pages commençant à la page de base (créé à la première rencontre). */
+/**
+ * @brief Outil de contrôle (FT_RENDER_RESOURCE_CHECK=fichier) : note un pointeur du jeu qu'aucune zone
+ * déclarée vivante ne contient (les 64 premiers seulement).
+ */
+static void log_unresolved(const char *what, const void *address)
+{
+    static int s_logged;
+    const char *path = SDL_getenv("FT_RENDER_RESOURCE_CHECK");
+    SDL_IOStream *log;
+
+    if (path == NULL || address == NULL || s_logged >= 64) {
+        return;
+    }
+    ++s_logged;
+    log = SDL_IOFromFile(path, "ab");
+    if (log != NULL) {
+        SDL_IOprintf(log, "non déclaré : %s %p\n", what, address);
+        SDL_CloseIO(log);
+    }
+}
+
+/**
+ * @brief Jeu de pages commençant à la page de base (créé à la première rencontre), ou -1 si ses pages
+ * ne sont pas dans une zone de pages de texture déclarée vivante.
+ */
 static int find_texture_set(const uint8_t *texture_set)
 {
     uintptr_t base = (uintptr_t)texture_set & ~(uintptr_t)(PAGE_BYTES - 1u);
+    size_t offset = 0;
+    int resource = ft_render_resource_find(FT_RENDER_RESOURCE_TEXTURE_PAGES, texture_set, 1, &offset);
+    uintptr_t resource_base;
+    uintptr_t resource_end;
     int index;
+    int slot = -1;
 
+    if (resource < 0) {
+        log_unresolved("pages de texture", texture_set);
+        return -1;
+    }
+    resource_base = (uintptr_t)ft_render_resource_base(resource);
+    resource_end = resource_base + ft_render_resource_size(resource);
+    if (base < resource_base) {
+        return -1;
+    }
     for (index = 0; index < s_texture_set_count; ++index) {
         if (s_texture_sets[index].base == base) {
             return index;
         }
+        if (s_texture_sets[index].base == 0 && slot < 0) {
+            slot = index;
+        }
     }
-    if (s_texture_set_count == MAX_TEXTURE_SETS) {
-        return -1;
+    if (slot < 0) {
+        if (s_texture_set_count == MAX_TEXTURE_SETS) {
+            return -1;
+        }
+        slot = s_texture_set_count++;
     }
-    SDL_zero(s_texture_sets[s_texture_set_count]);
-    s_texture_sets[s_texture_set_count].base = base;
-    return s_texture_set_count++;
+    SDL_zero(s_texture_sets[slot]);
+    s_texture_sets[slot].base = base;
+    s_texture_sets[slot].resource = resource;
+    /* Pages lisibles : celles de la zone, la dernière éventuellement partielle. */
+    s_texture_sets[slot].available_bytes = (size_t)(resource_end - base);
+    return slot;
 }
 
 /** @brief Donne à chaque sommet d'une face les positions des deux autres. */
@@ -667,6 +731,45 @@ static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t 
         out[index].corner[0] = (float)(right ? half_width : -half_width);
         out[index].corner[1] = (float)(bottom ? half_height : -half_height);
     }
+}
+
+/**
+ * @brief Octets d'un maillage (en-tête, sommets, faces jusqu'à l'arrêt de la liste), ou 0 s'il
+ * déborde des available octets lisibles de sa zone.
+ */
+static size_t mesh_extent(const int32_t *mesh, size_t available)
+{
+    size_t bytes = 2 * sizeof(int32_t);
+    const int32_t *face;
+    int32_t face_index;
+
+    if (available < bytes || mesh[0] < 0 || mesh[1] < 0) {
+        return 0;
+    }
+    bytes += (size_t)mesh[0] * 3 * sizeof(int32_t);
+    if (bytes > available) {
+        return 0;
+    }
+    face = mesh + 2 + mesh[0] * 3;
+    for (face_index = 0; face_index < mesh[1]; ++face_index) {
+        int code;
+        size_t face_bytes;
+
+        if (bytes + sizeof(int32_t) > available) {
+            return 0;
+        }
+        code = (signed char)(face[0] & 0xff);
+        if (code < 0 || code >= FACE_CODE_COUNT || s_face_code_dwords[code] == 0) {
+            break;
+        }
+        face_bytes = (size_t)s_face_code_dwords[code] * sizeof(int32_t);
+        if (bytes + face_bytes > available) {
+            return 0;
+        }
+        bytes += face_bytes;
+        face += s_face_code_dwords[code];
+    }
+    return bytes;
 }
 
 /**
@@ -749,14 +852,20 @@ static void dump_preview_views(const FtRenderSceneView *views, int view_count)
                                 2166136261u));
         for (index = 0; index < view->object_count; ++index) {
             const FtRenderObject *object = &view->objects[index];
+            const uint8_t *page = (const uint8_t *)((uintptr_t)object->texture_set & ~(uintptr_t)(PAGE_BYTES - 1u));
+            size_t offset = 0;
+            int mesh_resource = ft_render_resource_find(FT_RENDER_RESOURCE_MESHES, object->mesh, 2 * sizeof(int32_t),
+                                                        &offset);
+            int is_mesh_readable = mesh_resource >= 0 &&
+                mesh_extent((const int32_t *)object->mesh, ft_render_resource_size(mesh_resource) - offset) != 0;
+            int is_page_readable = object->texture_set != NULL &&
+                ft_render_resource_find(FT_RENDER_RESOURCE_TEXTURE_PAGES, page, PAGE_BYTES, NULL) >= 0;
 
             SDL_IOprintf(file, "  objet %d %d %d angles %d %d %d genre %d maillage %08x texture %08x\n",
                          object->position[0], object->position[1], object->position[2], object->angles[0],
-                         object->angles[1], object->angles[2], object->tag, hash_mesh(object->mesh),
-                         object->texture_set != NULL
-                             ? hash_bytes((const uint8_t *)((uintptr_t)object->texture_set & ~(uintptr_t)(PAGE_BYTES - 1u)),
-                                          PAGE_BYTES, 2166136261u)
-                             : 0u);
+                         object->angles[1], object->angles[2], object->tag,
+                         is_mesh_readable ? hash_mesh(object->mesh) : 0u,
+                         is_page_readable ? hash_bytes(page, PAGE_BYTES, 2166136261u) : 0u);
         }
     }
     SDL_CloseIO(file);
@@ -767,7 +876,7 @@ static void dump_preview_views(const FtRenderSceneView *views, int view_count)
  * et ombres (20) ; les autres codes sont comptés mais pas tracés.
  */
 static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slot, uint32_t content_hash,
-                        const FtRenderSceneView *view)
+                        int resource, const FtRenderSceneView *view)
 {
     MeshEntry *entry;
     const int32_t *vertices = mesh + 2;
@@ -783,7 +892,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     int32_t face_index;
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
 
-    if ((slot == s_mesh_count && s_mesh_count == MAX_MESHES) || mesh[0] < 0 || face_count < 0) {
+    if (slot >= MAX_MESHES || mesh[0] < 0 || face_count < 0) {
         return -1;
     }
     if (texture_set != NULL) {
@@ -807,6 +916,24 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
         }
         if (++s_face_code_counts[code] == 1 && SDL_getenv("FT_RENDER_SCENE_LOG") != NULL) {
             SDL_Log("tracé 3D : première face de code %d", code);
+        }
+        {
+            /* Sommets lus par la face : un indice hors du maillage la fait sauter. */
+            int used = (code == 2 || code == 7 || code == 8) ? 1 : 3;
+            int corner;
+            int is_valid = 1;
+
+            if (code == 2 || code == 7 || code == 8 || code == 15 || code == 20 || s_face_code_dwords[code] == 11) {
+                for (corner = 0; corner < used; ++corner) {
+                    if (face[1 + corner] < 0 || face[1 + corner] >= mesh[0]) {
+                        is_valid = 0;
+                    }
+                }
+            }
+            if (!is_valid) {
+                face += s_face_code_dwords[code];
+                continue;
+            }
         }
         if (code == 20) {
             /* Ombre : trois sommets et une ligne de la table de surimpression. */
@@ -928,6 +1055,8 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     release_buffer(&entry->vertices);
     entry->content_hash = content_hash;
     entry->mesh = mesh;
+    entry->resource = resource;
+    entry->check_hash = 0u;
     entry->texture_set = set_index;
     entry->page_count = mesh_page_count;
     entry->opaque_count = opaque_count;
@@ -954,26 +1083,80 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
 }
 
 /** @brief Maillage converti d'un objet (converti à la première rencontre ou s'il a changé). */
+/**
+ * @brief Outil de contrôle (FT_RENDER_RESOURCE_CHECK=fichier) : un maillage d'une zone statique ne
+ * doit jamais changer après sa conversion ; tout changement est noté dans le fichier (une fois).
+ */
+static void check_static_mesh(MeshEntry *entry, int is_dynamic)
+{
+    const char *path = SDL_getenv("FT_RENDER_RESOURCE_CHECK");
+    uint32_t hash;
+
+    if (path == NULL || is_dynamic || entry->check_hash == 1u) {
+        return;
+    }
+    hash = hash_mesh(entry->mesh) | 2u;
+    if (entry->check_hash == 0u) {
+        entry->check_hash = hash;
+    } else if (entry->check_hash != hash) {
+        SDL_IOStream *log = SDL_IOFromFile(path, "ab");
+
+        if (log != NULL) {
+            SDL_IOprintf(log, "maillage statique changé : zone %d, décalage %ld\n", entry->resource,
+                         (long)((const unsigned char *)entry->mesh - ft_render_resource_base(entry->resource)));
+            SDL_CloseIO(log);
+        }
+        entry->check_hash = 1u; /* noté une fois */
+    }
+}
+
+/**
+ * @brief Maillage converti d'un objet : retrouvé, ou converti depuis sa zone déclarée ; -1 si son
+ * maillage n'est dans aucune zone vivante ou en déborde.
+ */
 static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view)
 {
-    uint32_t content_hash = hash_mesh(object->mesh);
+    size_t offset = 0;
+    int resource = ft_render_resource_find(FT_RENDER_RESOURCE_MESHES, object->mesh, 2 * sizeof(int32_t), &offset);
+    /* Seul un maillage réécrit par le jeu (zone dynamique : roues, ombres) est relu à chaque image ;
+     * les autres sont convertis une fois, jusqu'à la libération de leur zone. */
+    int is_dynamic = ft_render_resource_is_dynamic(resource);
+    uint32_t content_hash = 0;
     /* Le même maillage peut revenir avec d'autres pages de texture (voiture de l'aperçu rechargée
      * avec les menus) : le maillage converti garde son jeu de pages, à vérifier aussi. */
-    int texture_set = object->texture_set != NULL ? find_texture_set(object->texture_set) : -1;
+    int texture_set;
     int index;
+    int slot = -1;
 
+    if (resource < 0 ||
+        mesh_extent((const int32_t *)object->mesh, ft_render_resource_size(resource) - offset) == 0) {
+        log_unresolved(resource < 0 ? (object->tag >= 100 ? "maillage d'objet mobile" : "maillage de décor")
+                                    : "maillage débordant", object->mesh);
+        return -1; /* Maillage hors des zones déclarées, ou qui en déborde : pas lu. */
+    }
+    texture_set = object->texture_set != NULL ? find_texture_set(object->texture_set) : -1;
+    if (is_dynamic) {
+        content_hash = hash_mesh(object->mesh);
+    }
     for (index = 0; index < s_mesh_count; ++index) {
         if (s_meshes[index].mesh == object->mesh) {
             if (s_meshes[index].content_hash == content_hash && s_meshes[index].texture_set == texture_set) {
+                check_static_mesh(&s_meshes[index], is_dynamic);
                 return index;
             }
-            return convert_mesh(object->mesh, object->texture_set, index, content_hash, view);
+            return convert_mesh(object->mesh, object->texture_set, index, content_hash, resource, view);
+        }
+        if (s_meshes[index].mesh == NULL && slot < 0) {
+            slot = index;
         }
     }
-    if (s_mesh_count < MAX_MESHES) {
-        s_meshes[s_mesh_count].vertices = NULL;
+    if (slot < 0) {
+        slot = s_mesh_count;
     }
-    return convert_mesh(object->mesh, object->texture_set, s_mesh_count, content_hash, view);
+    if (slot < MAX_MESHES) {
+        s_meshes[slot].vertices = NULL;
+    }
+    return convert_mesh(object->mesh, object->texture_set, slot, content_hash, resource, view);
 }
 
 /**
@@ -1025,9 +1208,29 @@ static void upload_texture_set(TextureSet *set, int frame_page_count)
     if (frame_page_count > set->page_count) {
         frame_page_count = set->page_count;
     }
-    size.depthOrArrayLayers = (uint32_t)frame_page_count;
-    wgpuQueueWriteTexture(s_queue, &destination, (const void *)set->base,
-                          (size_t)frame_page_count * PAGE_BYTES, &layout, &size);
+    /* Pages entières de la zone, puis la dernière, partielle, complétée de zéros ; rien au-delà. */
+    {
+        int whole_pages = (int)(set->available_bytes / PAGE_BYTES);
+        size_t rest = set->available_bytes % PAGE_BYTES;
+
+        if (whole_pages > frame_page_count) {
+            whole_pages = frame_page_count;
+        }
+        if (whole_pages > 0) {
+            size.depthOrArrayLayers = (uint32_t)whole_pages;
+            wgpuQueueWriteTexture(s_queue, &destination, (const void *)set->base,
+                                  (size_t)whole_pages * PAGE_BYTES, &layout, &size);
+        }
+        if (whole_pages < frame_page_count && rest > 0) {
+            static uint8_t s_last_page[PAGE_BYTES];
+
+            SDL_memset(s_last_page, 0, sizeof(s_last_page));
+            SDL_memcpy(s_last_page, (const void *)(set->base + (uintptr_t)whole_pages * PAGE_BYTES), rest);
+            destination.origin.z = (uint32_t)whole_pages;
+            size.depthOrArrayLayers = 1;
+            wgpuQueueWriteTexture(s_queue, &destination, s_last_page, PAGE_BYTES, &layout, &size);
+        }
+    }
 }
 
 /**
@@ -1126,7 +1329,7 @@ static uint32_t view_color_weights(const int *mesh_of_object, int object_count, 
         }
         if (set->histogram_pages < pages_of_set[index]) {
             const uint8_t *texels = (const uint8_t *)set->base;
-            size_t count = (size_t)pages_of_set[index] * PAGE_BYTES;
+            size_t count = SDL_min((size_t)pages_of_set[index] * PAGE_BYTES, set->available_bytes);
             size_t texel;
 
             SDL_memset(set->histogram, 0, sizeof(set->histogram));
@@ -1166,7 +1369,12 @@ static void update_materials(const FtRenderSceneView *view, int slot, const uint
     tables[1] = view->tables.overlay;
     tables[2] = view->tables.color_blend;
     for (table = 0; table < 3; ++table) {
-        hashes[table] = tables[table] != NULL ? hash_bytes(tables[table], 65536u, 2166136261u) : 0u;
+        /* Seule une table que le jeu réécrit est relue ; une autre ne change qu'en étant libérée, ce qui
+         * efface les lignes des vues (forget_resource). */
+        int resource = ft_render_resource_find(FT_RENDER_RESOURCE_COLOR_TABLE, tables[table], 65536u, NULL);
+
+        hashes[table] = ft_render_resource_is_dynamic(resource) ? hash_bytes(tables[table], 65536u, 2166136261u)
+                                                                 : 0u;
     }
     if (s_has_materials[slot] && tables[0] == s_material_tables[slot][0] &&
         tables[1] == s_material_tables[slot][1] && tables[2] == s_material_tables[slot][2] &&
@@ -1196,6 +1404,32 @@ static void update_materials(const FtRenderSceneView *view, int slot, const uint
     s_has_materials[slot] = 1;
     wgpuQueueWriteBuffer(s_queue, s_material_buffer, sizeof(s_materials[0]) * (size_t)slot, s_materials[slot],
                          sizeof(s_materials[slot]));
+}
+
+/**
+ * @brief Copie d'une vue dont les tables de couleurs sont dans des zones déclarées vivantes ; une
+ * table hors de ces zones (pointeur resté sur une course libérée) est ignorée, pas lue.
+ */
+static void resolve_view_tables(const FtRenderSceneView *view, FtRenderSceneView *out)
+{
+    *out = *view;
+    if (ft_render_resource_find(FT_RENDER_RESOURCE_COLOR_TABLE, view->tables.translucent, 65536u, NULL) < 0) {
+        log_unresolved("table translucide", view->tables.translucent);
+        out->tables.translucent = NULL;
+    }
+    if (ft_render_resource_find(FT_RENDER_RESOURCE_COLOR_TABLE, view->tables.overlay, 65536u, NULL) < 0) {
+        log_unresolved("table de surimpression", view->tables.overlay);
+        out->tables.overlay = NULL;
+    }
+    if (ft_render_resource_find(FT_RENDER_RESOURCE_COLOR_TABLE, view->tables.color_blend, 65536u, NULL) < 0) {
+        log_unresolved("table de mélange", view->tables.color_blend);
+        out->tables.color_blend = NULL;
+    }
+    /* Table d'ombrage : lue en couleur × 256 (couleurs 0 à 255). */
+    if (ft_render_resource_find(FT_RENDER_RESOURCE_COLOR_TABLE, view->tables.shade, 255u * 256u + 1u, NULL) < 0) {
+        log_unresolved("table d'ombrage", view->tables.shade);
+        out->tables.shade = NULL;
+    }
 }
 
 /** @brief Palette d'une vue : la sienne (256 couleurs RVB), sinon la palette affichée. */
@@ -1407,7 +1641,10 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     }
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
     for (view_index = 0; view_index < view_count; ++view_index) {
-        const FtRenderSceneView *view = &views[view_index];
+        static FtRenderSceneView s_resolved_views[FT_RENDER_SCENE_MAX_VIEWS];
+        const FtRenderSceneView *view = &s_resolved_views[view_index];
+
+        resolve_view_tables(&views[view_index], &s_resolved_views[view_index]);
         /* Les vues de course prennent toute la zone ; l'aperçu des menus suit l'image du jeu. */
         const FtRenderDisplayArea *view_area = view->is_race_view ? area : image_area;
         float rect[4];

@@ -22,6 +22,12 @@
 extern int32_t g_race_is_demo;
 
 /**
+ * @brief Propriétaire (FtRenderResourceOwner) des zones que la course en chargement déclare au rendu :
+ *        la course de démo des menus, ou la course.
+ */
+int ft_menu_demo_race_owner(void);
+
+/**
  * @brief Réglages de la course de démo, appliqués aux réglages lus de fun_win.btz au chargement :
  *        course unique sur le Canada, six voitures de l'IA, sans son ni fantôme.
  * @param settings Réglages de la course (g_settings_race).

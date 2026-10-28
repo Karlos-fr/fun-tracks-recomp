@@ -8,6 +8,7 @@
  * suivent restent ici : rien ne dit où le fichier finit avant
  * ft_app_update_insert_cd_loading_screen (0x00418270), dont la réserve répète 0,45 et 0,5.
  */
+#include "render/ft_render_resources.h"
 #include "game/application/timed_messages.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/menu_demo.h"
@@ -782,13 +783,13 @@ int32_t g_sim_car_particle_frames[2][16] = { {
 /* Origine : 0x00498418 g_FtObservedInitializedBlock_00498388. */
 /** Cadre de sprite unique des particules projetées au hasard par les voitures. */
 int32_t g_sim_single_particle_frame[4] = { 0, 148, 33, 181 };
-/* Origine : 0x00498428 g_FtObservedInitializedBlock_00498388. */
-/** Descripteur des objets d'éclat de lentille (lens flare) créés avec les objets du monde. */
-int32_t g_world_lens_flare_object_descriptor[12] = { 1, 1, 0, 0, 0, 7, 0, 0, 0, 16384, 16384, 0 };
-/* Origine : 0x00498458 g_FtObservedAbsoluteData_00498458. */
-/** Largeur et hauteur de la vue de course multipliées par 500, écrites à la configuration des vues
- *  et lues par aucun code. */
-int32_t g_race_unread_viewport_extents[2] = { 6553500, 6553500 };
+/* Origine : 0x00498428 g_FtObservedInitializedBlock_00498388 et 0x00498458 (ses deux derniers mots). */
+/** Descripteur des objets d'éclat de lentille (lens flare) créés avec les objets du monde : un sommet
+ *  et un sprite (code 7) dont la largeur et la hauteur, mots 12 et 13, sont réécrites à la
+ *  configuration des vues (échelles de la vue × 500). */
+int32_t g_world_lens_flare_object_descriptor[14] = {
+    1, 1, 0, 0, 0, 7, 0, 0, 0, 16384, 16384, 0, 6553500, 6553500
+};
 /* Origine : 0x00498460 g_FtTrackWorldFrameIntervals. */
 int32_t g_track_world_frame_intervals[7] = { 6, 20, 2, 4, 12, 9, 12 };
 /* Origine : 0x00498480 g_FtObservedInitializedBlock_00498480. */
@@ -1318,6 +1319,9 @@ int ft_app_initialize_game_core(void)
     } while (row_offset < 65536);
 
     g_render_active_color_lookup_table = g_race_color_lookup_table;
+    /* Recomp : table des sprites de l'interface, dans une réserve du programme. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, g_race_color_lookup_table, 65536u,
+                               FT_RENDER_OWNER_PERMANENT, 0);
     g_gfx_byte_band_lookup_arena_index = ft_platform_create_named_memory_arena(0);
 
     g_graphics_width = 640;

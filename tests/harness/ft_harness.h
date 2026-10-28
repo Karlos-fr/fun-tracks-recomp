@@ -54,6 +54,13 @@ bool ft_harness_is_autopilot(void);
 bool ft_harness_is_unlocked(void);
 
 /**
+ * @brief Dit si l'image copiée en dernier est une image demandée par le scénario (commande « image ») :
+ *        le moteur WebGPU capture alors aussi l'écran (banc d'essai du rendu 3D, tests/render).
+ * @return false hors harnais.
+ */
+bool ft_harness_is_image_frame(void);
+
+/**
  * @brief Langue imposée au jeu par le scénario (commande « language », « fr » sinon) : les
  *        parties du harnais ne dépendent pas de la langue du système.
  * @return Code de la langue (« en », « de », « it », « es », « sv », « fr »), NULL hors harnais.

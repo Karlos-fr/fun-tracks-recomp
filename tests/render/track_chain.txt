@@ -1,0 +1,51 @@
+# Yodel Peaks puis, par QUIT, Lost Ruins : libération du premier monde, second circuit entier.
+0 unlock
+0 autopilot
+0 language en
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+410 press RETURN
+414 release RETURN
+445 press DOWN
+449 release DOWN
+480 press RETURN
+484 release RETURN
+560 press RETURN
+564 release RETURN
+600 press DOWN
+604 release DOWN
+635 press DOWN
+639 release DOWN
+670 press DOWN
+674 release DOWN
+705 press DOWN
+709 release DOWN
+770 press RETURN
+774 release RETURN
+1170 image
+1470 press ESCAPE
+1474 release ESCAPE
+1510 press DOWN
+1514 release DOWN
+1530 press DOWN
+1534 release DOWN
+1560 press RETURN
+1564 release RETURN
+1600 press Y
+1604 release Y
+1770 image
+1870 press RETURN
+1874 release RETURN
+1940 press RETURN
+1944 release RETURN
+2010 press RETURN
+2014 release RETURN
+2050 press UP
+2054 release UP
+2100 press RETURN
+2104 release RETURN
+2270 image
+2470 image
+2520 end

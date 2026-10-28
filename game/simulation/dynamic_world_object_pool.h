@@ -13,8 +13,10 @@
 extern "C" {
 #endif
 
-/** Existing storage owner; initialization bodies live in race_world_initialization.c. */
-extern unsigned char g_dynamic_world_object_bounds_storage[];
+/** Taille de g_dynamic_world_object_bounds_storage : un maillage de 800 octets par objet dynamique. */
+#define FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE 160000
+/** Maillages des objets dynamiques du monde, remplis dans race_world_initialization.c. */
+extern unsigned char g_dynamic_world_object_bounds_storage[FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE];
 /** Les 200 emplacements d'objets dynamiques du monde. */
 extern FtDynamicWorldObject g_dynamic_world_objects[];
 /** Adresse des emplacements de propriétaire spatial des objets dynamiques (32 octets chacun). */

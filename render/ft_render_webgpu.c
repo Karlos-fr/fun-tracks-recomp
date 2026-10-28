@@ -716,7 +716,8 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
  * @brief Outil de mesure (FT_RENDER_SCREENSHOT=dossier, FT_RENDER_SCREENSHOT_EVERY=n, 50 par défaut) :
  * une image affichée sur n, telle qu'à l'écran (taille de la fenêtre), écrite en BMP
  * (dossier/screen_<numéro>.bmp). Avec le harnais, l'heure de son horloge est notée pour chaque
- * image dans dossier/frames.txt (montage avec le son de FT_HARNESS_AUDIO).
+ * image dans dossier/frames.txt (montage avec le son de FT_HARNESS_AUDIO) ; sans
+ * FT_RENDER_SCREENSHOT_EVERY, seules les images demandées par le scénario sont prises.
  */
 static void capture_surface(WGPUTexture texture, unsigned long frame)
 {
@@ -735,7 +736,12 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
     size_t byte_count = (size_t)row_bytes * (size_t)s_surface_height;
     int is_mapped = 0;
 
-    if (directory == NULL || every == 0 || frame % every != 0) {
+    /* Sous le harnais, sans FT_RENDER_SCREENSHOT_EVERY : les images demandées par le scénario. */
+    if (every_text == NULL && ft_harness_is_active()) {
+        if (directory == NULL || !ft_harness_is_image_frame()) {
+            return;
+        }
+    } else if (directory == NULL || every == 0 || frame % every != 0) {
         return;
     }
     buffer_descriptor.size = byte_count;
@@ -932,6 +938,13 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     wgpuTextureRelease(surface_texture.texture);
 }
 
+/** @brief Oublie les copies tirées d'une zone libérée : scène 3D et sprites d'interface. */
+static void forget_resource(int resource)
+{
+    ft_render_webgpu_scene_forget_resource(resource);
+    ft_render_webgpu_sprites_forget_resource(resource);
+}
+
 const FtRenderEngine g_render_engine_webgpu = {
-    "webgpu", create_engine, destroy_engine, set_image_size, present, ft_render_webgpu_scene_forget_world
+    "webgpu", create_engine, destroy_engine, set_image_size, present, forget_resource
 };

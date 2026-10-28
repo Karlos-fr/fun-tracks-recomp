@@ -84,6 +84,13 @@ Avant de toucher au rendu, pouvoir dire « rien n'a changé » ou « seul ce bug
 Fini quand : le banc passe deux fois de suite sur le code actuel ; il retrouve le plantage connu en
 moins de 30 enchaînements, ou on note sa fréquence.
 
+Réalisation (2026-10-28) : `tests/render/` (Snake Island en écran large avec pause, Tokyo Bullet,
+enchaînement de circuits par QUIT ; menus, démo et choix de la voiture traversés en chemin) et
+`tools/render_check.ps1` (`-Update`, `-Only`, `-Stress N`). Sous le harnais, le moteur WebGPU ne capture
+que les images demandées par le scénario. Deux passes identiques sur le code d'avant. Le plantage connu
+n'est pas ressorti en 30 enchaînements : sa cause (tables lues par des pointeurs restés sur la course
+libérée) a été trouvée en lisant le code, et l'étape 1 la supprime.
+
 ## Étape 1 — Ressources déclarées
 
 Le rendu ne lit plus que des zones de mémoire déclarées, et les oublie quand le jeu les libère.
@@ -109,6 +116,18 @@ Le rendu ne lit plus que des zones de mémoire déclarées, et les oublie quand 
 
 Fini quand : le banc passe sans écart ; 100 enchaînements sans plantage ; les listes « 64 pages / 8 tables »
 et les arrondis à 64 Ko ont disparu du moteur.
+
+Réalisation (2026-10-28) : module `render/ft_render_resources.c/.h` ; déclarations aux chargements et
+libérations par propriétaire (course ou démo, menus, registre d'images) ; `ft_render_forget_world`
+supprimé. Le moteur WebGPU résout chaque maillage, jeu de pages, table et page d'images, borne ses
+lectures à la zone déclarée et reprend les places des zones libérées (plus de liste circulaire ni
+d'arrondi à 64 Ko). Les blocs de maillages du circuit et des voitures sont déclarés dynamiques, car le
+jeu les réécrit (eau animée, états des voitures) : seuls ces maillages et les tables dynamiques gardent
+une empreinte par image. Le contrôle `FT_RENDER_RESOURCE_CHECK=fichier` a révélé que le descripteur de
+l'éclat de lentille fait 14 mots, et non 12 (sa taille, 0x00498458, était prise pour une donnée jamais
+lue) : les halos des lampadaires de Tokyo s'affichent désormais en 3D comme en logiciel, et la
+référence de Tokyo a été reprise pour cela. Après une course, le monde des menus pointe encore sur les
+tables libérées : elles sont refusées au lieu d'être lues, et l'étape 4 effacera ces pointeurs.
 
 ## Étape 2 — Calque d'interface par couverture
 

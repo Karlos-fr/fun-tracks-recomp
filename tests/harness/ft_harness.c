@@ -63,6 +63,8 @@ static size_t s_next_key_event;
 static long s_image_ticks[FT_HARNESS_IMAGE_TICK_COUNT_MAX];
 static size_t s_image_tick_count;
 static size_t s_next_image_tick;
+/** Vrai si l'image copiée en dernier est une image demandée par le scénario (commande « image »). */
+static bool s_is_image_frame;
 static long s_end_tick;
 static long s_tick = -1;
 static long s_frame;
@@ -243,6 +245,16 @@ bool ft_harness_is_unlocked(void)
 }
 
 /**
+ * @brief Dit si l'image copiée en dernier est une image demandée par le scénario (commande « image ») :
+ *        le moteur WebGPU capture alors aussi l'écran (banc d'essai du rendu 3D, tests/render).
+ * @return false hors harnais.
+ */
+bool ft_harness_is_image_frame(void)
+{
+    return ft_harness_is_active() && s_is_image_frame;
+}
+
+/**
  * @brief Langue imposée au jeu par le scénario (commande « language », « fr » sinon) : les
  *        parties du harnais ne dépendent pas de la langue du système.
  * @return Code de la langue (« en », « de », « it », « es », « sv », « fr »), NULL hors harnais.
@@ -387,9 +399,11 @@ void ft_harness_capture_frame(const unsigned char *pixels, int pitch, int width,
     fputc('\n', s_trace);
     /* Ligne écrite tout de suite : la trace reste lisible si le jeu s'arrête brutalement. */
     fflush(s_trace);
+    s_is_image_frame = false;
     if (s_next_image_tick < s_image_tick_count && s_tick >= s_image_ticks[s_next_image_tick]) {
         ++s_next_image_tick;
         write_bmp(pixels, pitch, width, height);
+        s_is_image_frame = true;
     }
     ++s_frame;
 }

@@ -24,6 +24,8 @@
 #include "game/simulation/race_render_configuration.h"
 #include "game/simulation/race_timing_reset.h"
 #include "game/ui/pause_menu_overlay.h"
+#include "game/application/menu_demo.h"
+#include "render/ft_render_resources.h"
 
 /* Nombre d'objets de placement 354 (reflets du soleil) comptés par ft_sim_create_world_objects.
  * Origine : 0x0054F9B8 g_FtObservedAbsoluteData_0054F9B8. */
@@ -92,6 +94,9 @@ uint8_t *ft_sim_initialize_renderer_byte_lookup(void)
     }
     g_race_transparent_overlay_table = ft_align_address(g_race_transparent_overlay_table, 65536u);
     result = ft_gfx_initialize_byte_selection_lookup_table(g_race_transparent_overlay_table);
+    /* Recomp : table lue par le moteur 3D jusqu'à la libération de la course. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_COLOR_TABLE, g_race_transparent_overlay_table, 65536u,
+                               ft_menu_demo_race_owner(), 0);
     g_world_transparent_overlay_table = g_race_transparent_overlay_table;
     g_world_color_blend_table = g_race_color_blend_table;
     return result;
@@ -458,6 +463,21 @@ void ft_sim_create_world_objects(void)
     g_race_car_object_transforms = ft_platform_allocate_from_memory_arena(g_race_memory_arena,g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform));
     g_game_arena_allocated_byte_count = g_game_arena_allocated_byte_count + (g_sim_active_car_count*(int32_t)sizeof(FtAnimatedObjectTransform));
     if (g_race_car_object_transforms == 0) ft_app_fatal_out_of_memory();
+
+    /* Recomp : maillages des voitures que le jeu réécrit à chaque image (roues, ombres, pièces,
+     * noms, flèches) et descripteur des reflets ; tableaux du programme, lus par le moteur 3D. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_sim_car_wheel_meshes, sizeof(g_sim_car_wheel_meshes),
+                               FT_RENDER_OWNER_PERMANENT, 1);
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_sim_car_shadow_bounds, sizeof(g_sim_car_shadow_bounds),
+                               FT_RENDER_OWNER_PERMANENT, 1);
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_sim_car_special_bounds, sizeof(g_sim_car_special_bounds),
+                               FT_RENDER_OWNER_PERMANENT, 1);
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_sim_car_name_sprites, sizeof(g_sim_car_name_sprites),
+                               FT_RENDER_OWNER_PERMANENT, 1);
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_race_car_arrow_bounds, sizeof(g_race_car_arrow_bounds),
+                               FT_RENDER_OWNER_PERMANENT, 1);
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_world_lens_flare_object_descriptor,
+                               sizeof(g_world_lens_flare_object_descriptor), FT_RENDER_OWNER_PERMANENT, 0);
 
     cars = (FtSimCar *)(uintptr_t)g_car_state_base;
     participants = (FtSimRaceParticipant *)(uintptr_t)g_race_participant_base;
