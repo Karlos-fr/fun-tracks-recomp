@@ -32,6 +32,7 @@
 
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_colors.h"
+#include "render/ft_render_webgpu_weather.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 
@@ -115,6 +116,7 @@ typedef struct GpuView {
                             (largeur, hauteur). */
     float fill[4];       /* Couleur de palette du fond de la vue (x), ou -1 ; filtrage lissé (y : 1)
                             ou net (0), mipmaps (z : 1) et textures HD (w : 1), docs/GRAPHICS_PLAN.md. */
+    float tint[4];       /* Teinte de la météo ajoutée : multiplicateur des couleurs (rgb), voile blanc (a). */
 } GpuView;
 
 /** Objet pour le shader : position relative à la caméra (w : vue), colonnes de sa rotation. */
@@ -186,7 +188,7 @@ static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 /** Shader WGSL, première partie : déclarations et traitement des sommets. */
 static const char s_shader_vertex_source[] =
     "const FRONT_FACING: bool = true;\n"
-    "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f };\n"
+    "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
@@ -201,7 +203,8 @@ static const char s_shader_vertex_source[] =
     "    @location(6) bounds: vec4f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
     "    @location(1) @interpolate(flat) page: u32, @location(2) @interpolate(flat) cull: u32,\n"
-    "    @location(3) @interpolate(flat) view: u32, @location(4) @interpolate(flat) bounds: vec4f };\n"
+    "    @location(3) @interpolate(flat) view: u32, @location(4) @interpolate(flat) bounds: vec4f,\n"
+    "    @location(5) @interpolate(flat) tint: vec4f };\n"
     /* Profondeur d'un sommet avant la borne du jeu (Z + depth_bias). */
     "fn vertex_depth(view: View, object: Object, position: vec3f) -> f32 {\n"
     "    let world = object.offset.xyz + object.c0.xyz * position.x\n"
@@ -236,6 +239,7 @@ static const char s_shader_vertex_source[] =
     "                            view.misc.y * w / max(w - ahead, view.misc.y), w);\n"
     "    output.texel = input.texel;\n"
     "    output.bounds = input.bounds;\n"
+    "    output.tint = view.tint;\n"
     "    output.page = input.page;\n"
     "    output.view = u32(object.offset.w);\n"
     /* Faces des maillages (coin nul : ni sprite ni point) : éliminées vues de dos, comme le jeu
@@ -347,11 +351,15 @@ static const char s_shader_fragment_source[] =
     "    }\n"
     "    return vec4f(to_srgb(color.rgb), 1.0);\n"
     "}\n"
+    /* Météo ajoutée (étape 6) : couleur multipliée par la teinte de la vue, plus un voile blanc. */
+    "fn weather_tint(input: VertexOutput, color: vec4f) -> vec4f {\n"
+    "    return vec4f(color.rgb * input.tint.rgb + vec3f(input.tint.a * color.a), color.a);\n"
+    "}\n"
     "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
-    /* Dérivées d'abord, dans un flot uniforme. */
-    "    let ddx = dpdx(input.texel);\n"
-    "    let ddy = dpdy(input.texel);\n"
+    "    return weather_tint(input, opaque_color(input, front_facing, dpdx(input.texel), dpdy(input.texel)));\n"
+    "}\n"
+    "fn opaque_color(input: VertexOutput, front_facing: bool, ddx: vec2f, ddy: vec2f) -> vec4f {\n"
     "    if (is_back_face(input, front_facing)) {\n"
     "        discard;\n"
     "    }\n"
@@ -365,6 +373,9 @@ static const char s_shader_fragment_source[] =
     "}\n"
     "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
+    "    return weather_tint(input, blended_color(input, front_facing));\n"
+    "}\n"
+    "fn blended_color(input: VertexOutput, front_facing: bool) -> vec4f {\n"
     "    if (is_back_face(input, front_facing)) {\n"
     "        discard;\n"
     "    }\n"
@@ -391,18 +402,21 @@ static const char s_shader_fragment_source[] =
     "}\n"
     /* Fond d'une vue élargie : un triangle qui couvre la fenêtre de la vue, de la couleur de son
      * fond dans la palette (les vues ne sont lues qu'au traitement des sommets). */
-    "struct FillOutput { @builtin(position) position: vec4f, @location(0) @interpolate(flat) color: u32 };\n"
+    "struct FillOutput { @builtin(position) position: vec4f, @location(0) @interpolate(flat) color: u32,\n"
+    "    @location(1) @interpolate(flat) tint: vec4f };\n"
     "@vertex fn vertex_fill(@builtin(vertex_index) index: u32, @builtin(instance_index) view_index: u32)\n"
     "    -> FillOutput {\n"
     "    let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
     "    var output: FillOutput;\n"
     "    output.position = vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
     "    output.color = view_index * 256u + (u32(views[view_index].fill.x) & 255u);\n"
+    "    output.tint = views[view_index].tint;\n"
     "    return output;\n"
     "}\n"
     "@fragment fn fragment_fill(input: FillOutput) -> @location(0) vec4f {\n"
     "    let color = palette[input.color];\n"
-    "    return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
+    "    let rgb = vec3f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u)) / 255.0;\n"
+    "    return vec4f(rgb * input.tint.rgb + vec3f(input.tint.a), 1.0);\n"
     "}\n";
 
 /** @brief Chaîne WebGPU d'une chaîne C. */
@@ -649,6 +663,7 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
     s_palette_buffer = create_buffer(sizeof(s_view_palettes), WGPUBufferUsage_Storage);
     s_material_buffer = create_buffer(sizeof(s_materials), WGPUBufferUsage_Storage);
     ft_render_webgpu_colors_create(s_device, s_queue, s_frame_layout);
+    ft_render_webgpu_weather_create(s_device, s_queue, s_frame_layout, color_format);
     return create_frame_group(1);
 }
 
@@ -731,6 +746,7 @@ void ft_render_webgpu_scene_destroy(void)
         s_color_sampler = NULL;
     }
     ft_render_webgpu_colors_destroy();
+    ft_render_webgpu_weather_destroy();
     release_buffer(&s_view_buffer);
     release_buffer(&s_object_buffer);
     release_buffer(&s_palette_buffer);
@@ -1865,6 +1881,19 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     if (s_frame.view_count == 0) {
         return;
     }
+    /* Météo ajoutée (étape 6) : particules et teinte de chaque vue de course, autour de sa caméra. */
+    {
+        double camera_positions[FT_WEBGPU_WEATHER_MAX_VIEWS][3];
+        int is_race_views[FT_WEBGPU_WEATHER_MAX_VIEWS];
+        int weather_views = SDL_min(view_count, FT_WEBGPU_WEATHER_MAX_VIEWS);
+
+        for (view_index = 0; view_index < weather_views; ++view_index) {
+            SDL_memcpy(camera_positions[view_index], views[view_index].camera.position, sizeof(camera_positions[0]));
+            is_race_views[view_index] = views[view_index].is_race_view;
+        }
+        ft_render_webgpu_weather_prepare(ft_render_option_get(FT_RENDER_OPTION_WEATHER),
+                                         (const double (*)[3])camera_positions, is_race_views, weather_views);
+    }
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
     for (view_index = 0; view_index < view_count; ++view_index) {
         static FtRenderSceneView s_resolved_views[FT_RENDER_SCENE_MAX_VIEWS];
@@ -1890,6 +1919,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             (area->wide_width > area->width ? view->is_race_view : view->tables.palette != NULL) &&
             view->background >= 0;
         build_view(view, view_area, rect, viewport, &gpu_views[view_index]);
+        ft_render_webgpu_weather_tint(view_index, gpu_views[view_index].tint);
         view_palette(view, palette, s_view_palettes[view_index]);
         s_frame.first_object[view_index] = object_total;
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
@@ -2066,6 +2096,8 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
                 }
             }
         }
+        /* Météo ajoutée : gouttes ou flocons, cachés par le décor. */
+        ft_render_webgpu_weather_draw(pass, s_frame_group, view_index);
         wgpuRenderPassEncoderEnd(pass);
         wgpuRenderPassEncoderRelease(pass);
     }

@@ -1878,6 +1878,46 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "HD 4X",
         "HD 4X"
     },
+    [FT_TEXT_MENU_WEATHER] = {
+        "WEATHER",
+        "WETTER",
+        "METEO",
+        "CLIMA",
+        "VADER",
+        "METEO"
+    },
+    [FT_TEXT_MENU_WEATHER_ORIGINAL] = {
+        "ORIGINAL",
+        "ORIGINAL",
+        "ORIGINALE",
+        "ORIGINAL",
+        "ORIGINAL",
+        "ORIGINE"
+    },
+    [FT_TEXT_MENU_WEATHER_RAIN] = {
+        "RAIN",
+        "REGEN",
+        "PIOGGIA",
+        "LLUVIA",
+        "REGN",
+        "PLUIE"
+    },
+    [FT_TEXT_MENU_WEATHER_STORM] = {
+        "STORM",
+        "GEWITTER",
+        "TEMPORALE",
+        "TORMENTA",
+        "OVADER",
+        "ORAGE"
+    },
+    [FT_TEXT_MENU_WEATHER_SNOW] = {
+        "SNOW",
+        "SCHNEE",
+        "NEVE",
+        "NIEVE",
+        "SNO",
+        "NEIGE"
+    },
     [FT_TEXT_MENU_TIMES_16] = {
         "16X",
         "16X",

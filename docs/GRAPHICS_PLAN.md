@@ -185,6 +185,18 @@ Ligne **METEO : ORIGINE / CLAIR / PLUIE / ORAGE / NEIGE** (`meteo`, défaut : or
 Fini quand : chaque météo jouable sur chaque circuit, traces du harnais identiques avec et sans ; banc
 égal en ORIGINE ; coût mesuré sur la console.
 
+Réalisation (2026-10-28) : relevé du jeu : chaque circuit a un mode météo (pluie ou neige) avec ses
+zones ; les gouttes et les flocons sont un maillage refait autour de la voiture suivie, la pluie
+assombrit la palette, l'orage tire des éclairs avec un son, et **tout passe par le tirage au hasard du
+jeu**, partagé avec l'IA : changer la météo du jeu changerait les courses. La météo ajoutée est donc
+entièrement dans le rendu (`render/ft_render_webgpu_weather.c/.h`) : particules autour de la caméra de
+chaque vue de course (segments tracés en bandes face à l'écran, cachés par le décor), teinte de la scène
+(champ `tint` de la vue : assombrie sous la pluie et l'orage, voile blanc sous la neige), éclairs en flash
+toutes les 5 à 15 secondes ; tirages et mouvement propres au module (horloge des images, 60 par
+seconde). Valeurs ORIGINE / PLUIE / ORAGE / NEIGE : pas de CLAIR, retirer la pluie d'un circuit voudrait
+changer le dessin du jeu ; pas de tonnerre, le son est au jeu. Le jeu n'étant pas touché, ses traces ne
+changent pas. Scénarios `tests/render/meteo_pluie.txt`, `meteo_orage.txt`, `meteo_neige.txt`.
+
 ## Étape 7 — Éclairage et ombres dynamiques
 
 Lignes **ECLAIRAGE : ORIGINE / DYNAMIQUE** (`eclairage`) et **OMBRES : ORIGINE / SIMPLES / DETAILLEES**
