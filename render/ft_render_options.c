@@ -30,6 +30,8 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "nettete", { "non", "faible", "moyenne" }, 3 },
     { "textures", { "origine", "hd2", "hd4" }, 3 },
     { "meteo", { "origine", "pluie", "orage", "neige" }, 4 },
+    { "eclairage", { "origine", "dynamique" }, 2 },
+    { "ombres", { "origine", "simples", "detaillees" }, 3 },
 };
 
 /** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */
@@ -103,6 +105,8 @@ int ft_render_option_is_available(int option)
         return ft_render_option_get(FT_RENDER_OPTION_FILTERING) != 0;
     case FT_RENDER_OPTION_ANISOTROPY:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0;
+    case FT_RENDER_OPTION_SHADOWS:
+        return ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0;
     case FT_RENDER_OPTION_TEXTURES:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0 &&
                (ft_render_texture_pack_is_present(2) || ft_render_texture_pack_is_present(4));

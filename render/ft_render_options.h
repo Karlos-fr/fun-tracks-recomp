@@ -23,6 +23,8 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_SHARPNESS,  /**< Netteté de la scène (avec le filtrage lissé) : 0 non, 1 faible, 2 moyenne. */
     FT_RENDER_OPTION_TEXTURES,   /**< Textures (avec les mipmaps) : 0 d'origine, 1 pack HD ×2, 2 pack HD ×4. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */
+    FT_RENDER_OPTION_LIGHTING,   /**< Éclairage : 0 celui peint par le jeu, 1 nuancé par le soleil du circuit. */
+    FT_RENDER_OPTION_SHADOWS,    /**< Ombres (avec l'éclairage dynamique) : 0 d'origine, 1 voitures, 2 voitures et décor. */
     FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
 } FtRenderOption;
 
@@ -46,7 +48,7 @@ void ft_render_option_set(int option, int value);
 /**
  * @brief Dit si un réglage a un effet avec les autres réglages (mipmaps, anisotrope et netteté
  *        demandent le filtrage lissé, l'anisotrope et les textures HD les mipmaps, les textures HD un
- *        pack présent) : sinon, sa ligne est grisée et il est ignoré.
+ *        pack présent, les ombres l'éclairage dynamique) : sinon, sa ligne est grisée et il est ignoré.
  * @param option Un FtRenderOption.
  * @return Non nul si le réglage a un effet.
  */

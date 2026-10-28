@@ -139,6 +139,19 @@ int ft_render_scene_anchor_view(void);
 int ft_render_scene_is_race_frame(void);
 
 /**
+ * @brief Circuit chargé, déclaré par le jeu à son choix (docs/GRAPHICS_PLAN.md, étape 7) : le rendu
+ *        en tire le soleil de l'éclairage dynamique. Gardé jusqu'au circuit suivant.
+ * @param track_index Rang du circuit dans le jeu (0 Moosejaw Falls à 6 Tokyo Bullet).
+ */
+void ft_render_scene_set_track(int track_index);
+
+/**
+ * @brief Circuit chargé.
+ * @return Rang du circuit, ou -1 avant le premier.
+ */
+int ft_render_scene_track(void);
+
+/**
  * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace
  * l'aperçu des menus avec une origine déplacée dans l'image.
  * @param x Décalage horizontal en pixels (0 pour revenir à l'origine de l'image).

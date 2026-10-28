@@ -33,6 +33,7 @@
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_colors.h"
 #include "render/ft_render_webgpu_weather.h"
+#include "render/ft_render_lights.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 
@@ -117,6 +118,12 @@ typedef struct GpuView {
     float fill[4];       /* Couleur de palette du fond de la vue (x), ou -1 ; filtrage lissé (y : 1)
                             ou net (0), mipmaps (z : 1) et textures HD (w : 1), docs/GRAPHICS_PLAN.md. */
     float tint[4];       /* Teinte de la météo ajoutée : multiplicateur des couleurs (rgb), voile blanc (a). */
+    float sun[4];        /* Éclairage dynamique (étape 7) : vers le soleil (xyz), force (w ; 0 : éclairage
+                            peint seul). */
+    float sun_color[4];  /* Couleur de la lumière directe (rgb), part ambiante (a). */
+    float shadow_axes[3][4]; /* Carte d'ombre : coordonnées x, y (de -1 à 1) et profondeur (de 0 à 1)
+                            d'un point par rapport à la caméra : axe (xyz) et décalage (w). */
+    float shadow_info[4];    /* Ombres actives (x), couche de la carte (y), biais de profondeur (z). */
 } GpuView;
 
 /** Objet pour le shader : position relative à la caméra (w : vue), colonnes de sa rotation. */
@@ -148,6 +155,16 @@ static WGPUSampler s_color_sampler;
 static int s_color_sampler_anisotropy;
 /** Agrandissement des pages HD des jeux de textures (0 : sans), pour les refaire quand il change. */
 static int s_texture_scale;
+/** Cartes d'ombre du soleil (étape 7) : une couche par vue de course ombrée, leurs vues, la
+ *  comparaison de profondeur et le tracé de la profondeur vue du soleil. */
+static WGPUTexture s_shadow_texture;
+static WGPUTextureView s_shadow_array_view;
+static WGPUTextureView s_shadow_layer_views[2];
+static WGPUSampler s_shadow_sampler;
+static WGPURenderPipeline s_shadow_pipeline;
+/** Groupe 0 du tracé des cartes d'ombre : vues et objets seulement (la carte écrite n'y est pas lue). */
+static WGPUBindGroupLayout s_shadow_frame_layout;
+static WGPUBindGroup s_shadow_frame_group;
 static WGPUBuffer s_view_buffer;
 static WGPUBuffer s_object_buffer;
 /** Palettes des vues (256 couleurs chacune) : la course de démo des menus a celle de son circuit. */
@@ -188,13 +205,16 @@ static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 /** Shader WGSL, première partie : déclarations et traitement des sommets. */
 static const char s_shader_vertex_source[] =
     "const FRONT_FACING: bool = true;\n"
-    "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f };\n"
+    "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
+    "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
     "@group(0) @binding(2) var<storage, read> palette: array<u32>;\n"
     "@group(0) @binding(3) var<storage, read> materials: array<vec4f>;\n"
     "@group(0) @binding(4) var color_sampler: sampler;\n"
+    "@group(0) @binding(5) var shadow_map: texture_depth_2d_array;\n"
+    "@group(0) @binding(6) var shadow_sampler: sampler_comparison;\n"
     "@group(1) @binding(0) var pages: texture_2d_array<u32>;\n"
     "@group(1) @binding(1) var colors: texture_2d_array<f32>;\n"
     "@group(1) @binding(2) var hd_colors: texture_2d_array<f32>;\n"
@@ -204,7 +224,7 @@ static const char s_shader_vertex_source[] =
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
     "    @location(1) @interpolate(flat) page: u32, @location(2) @interpolate(flat) cull: u32,\n"
     "    @location(3) @interpolate(flat) view: u32, @location(4) @interpolate(flat) bounds: vec4f,\n"
-    "    @location(5) @interpolate(flat) tint: vec4f };\n"
+    "    @location(5) @interpolate(flat) tint: vec4f, @location(6) world: vec3f };\n"
     /* Profondeur d'un sommet avant la borne du jeu (Z + depth_bias). */
     "fn vertex_depth(view: View, object: Object, position: vec3f) -> f32 {\n"
     "    let world = object.offset.xyz + object.c0.xyz * position.x\n"
@@ -240,6 +260,7 @@ static const char s_shader_vertex_source[] =
     "    output.texel = input.texel;\n"
     "    output.bounds = input.bounds;\n"
     "    output.tint = view.tint;\n"
+    "    output.world = world;\n"
     "    output.page = input.page;\n"
     "    output.view = u32(object.offset.w);\n"
     /* Faces des maillages (coin nul : ni sprite ni point) : éliminées vues de dos, comme le jeu
@@ -272,6 +293,16 @@ static const char s_shader_vertex_source[] =
     "        }\n"
     "    }\n"
     "    return output;\n"
+    "}\n"
+    /* Carte d'ombre (étape 7) : le sommet vu du soleil, en projection orthogonale autour de la caméra. */
+    "@vertex fn vertex_shadow(input: VertexInput, @builtin(instance_index) object_index: u32)\n"
+    "    -> @builtin(position) vec4f {\n"
+    "    let object = objects[object_index];\n"
+    "    let view = views[u32(object.offset.w)];\n"
+    "    let world = object.offset.xyz + object.c0.xyz * input.position.x\n"
+    "        + object.c1.xyz * input.position.y + object.c2.xyz * input.position.z;\n"
+    "    return vec4f(dot(view.shadow0.xyz, world) + view.shadow0.w, dot(view.shadow1.xyz, world) + view.shadow1.w,\n"
+    "                 dot(view.shadow2.xyz, world) + view.shadow2.w, 1.0);\n"
     "}\n";
 
 /** Shader WGSL, seconde partie : traitement des pixels. */
@@ -355,9 +386,40 @@ static const char s_shader_fragment_source[] =
     "fn weather_tint(input: VertexOutput, color: vec4f) -> vec4f {\n"
     "    return vec4f(color.rgb * input.tint.rgb + vec3f(input.tint.a * color.a), color.a);\n"
     "}\n"
+    /* Éclairage dynamique (étape 7) : normale de la face (dérivées de sa position), lumière du soleil
+     * et ombre de la carte ; l'éclairage peint du jeu est gardé, et nuancé de la force du soleil. */
+    "fn sun_shadow(view: View, world: vec3f) -> f32 {\n"
+    "    let p = vec3f(dot(view.shadow0.xyz, world) + view.shadow0.w, dot(view.shadow1.xyz, world) + view.shadow1.w,\n"
+    "                  dot(view.shadow2.xyz, world) + view.shadow2.w);\n"
+    "    let uv = vec2f(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);\n"
+    "    if (any(uv < vec2f(0.0)) || any(uv > vec2f(1.0)) || p.z > 1.0) {\n"
+    "        return 1.0;\n"
+    "    }\n"
+    "    return textureSampleCompareLevel(shadow_map, shadow_sampler, uv, i32(view.shadow_info.y),\n"
+    "                                     p.z - view.shadow_info.z);\n"
+    "}\n"
+    "fn apply_light(input: VertexOutput, color: vec4f, wx: vec3f, wy: vec3f) -> vec4f {\n"
+    "    let view = views[input.view];\n"
+    "    if (view.sun.w <= 0.0) {\n"
+    "        return color;\n"
+    "    }\n"
+    "    var normal = normalize(cross(wx, wy));\n"
+    "    if (dot(normal, input.world) > 0.0) {\n"
+    "        normal = -normal;\n"
+    "    }\n"
+    "    var direct = max(dot(normal, view.sun.xyz), 0.0);\n"
+    "    if (view.shadow_info.x > 0.5) {\n"
+    "        direct = direct * sun_shadow(view, input.world);\n"
+    "    }\n"
+    "    let light = vec3f(view.sun_color.a) + direct * view.sun_color.rgb;\n"
+    "    return vec4f(color.rgb * mix(vec3f(1.0), light, view.sun.w), color.a);\n"
+    "}\n"
     "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
-    "    return weather_tint(input, opaque_color(input, front_facing, dpdx(input.texel), dpdy(input.texel)));\n"
+    "    let wx = dpdx(input.world);\n"
+    "    let wy = dpdy(input.world);\n"
+    "    let color = opaque_color(input, front_facing, dpdx(input.texel), dpdy(input.texel));\n"
+    "    return weather_tint(input, apply_light(input, color, wx, wy));\n"
     "}\n"
     "fn opaque_color(input: VertexOutput, front_facing: bool, ddx: vec2f, ddy: vec2f) -> vec4f {\n"
     "    if (is_back_face(input, front_facing)) {\n"
@@ -376,6 +438,10 @@ static const char s_shader_fragment_source[] =
     "    return weather_tint(input, blended_color(input, front_facing));\n"
     "}\n"
     "fn blended_color(input: VertexOutput, front_facing: bool) -> vec4f {\n"
+    /* Ombres dynamiques actives : les ombres d'origine (faces sombres posées au sol) disparaissent. */
+    "    if ((input.page >> 16u) == 2u && views[input.view].shadow_info.x > 0.5) {\n"
+    "        discard;\n"
+    "    }\n"
     "    if (is_back_face(input, front_facing)) {\n"
     "        discard;\n"
     "    }\n"
@@ -445,7 +511,8 @@ static int create_pipelines(WGPUTextureFormat color_format)
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
     WGPUShaderModuleDescriptor module_descriptor = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     WGPUShaderModule module;
-    WGPUBindGroupLayoutEntry frame_entries[5] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+    WGPUBindGroupLayoutEntry frame_entries[7] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
         WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
         WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
     WGPUBindGroupLayoutEntry page_entries[3] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
@@ -487,7 +554,16 @@ static int create_pipelines(WGPUTextureFormat color_format)
     frame_entries[4].binding = 4;
     frame_entries[4].visibility = WGPUShaderStage_Fragment;
     frame_entries[4].sampler.type = WGPUSamplerBindingType_Filtering;
-    layout_descriptor.entryCount = 5;
+    /* Les vues servent aussi aux pixels (soleil, carte d'ombre) ; cartes d'ombre et leur comparaison. */
+    frame_entries[0].visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
+    frame_entries[5].binding = 5;
+    frame_entries[5].visibility = WGPUShaderStage_Fragment;
+    frame_entries[5].texture.sampleType = WGPUTextureSampleType_Depth;
+    frame_entries[5].texture.viewDimension = WGPUTextureViewDimension_2DArray;
+    frame_entries[6].binding = 6;
+    frame_entries[6].visibility = WGPUShaderStage_Fragment;
+    frame_entries[6].sampler.type = WGPUSamplerBindingType_Comparison;
+    layout_descriptor.entryCount = 7;
     layout_descriptor.entries = frame_entries;
     s_frame_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
     /* Pages du jeu (numéros de couleur), puis les mêmes en couleurs vraies avec leurs niveaux. */
@@ -587,9 +663,182 @@ static int create_pipelines(WGPUTextureFormat color_format)
     pipeline_descriptor.vertex.bufferCount = 0;
     pipeline_descriptor.vertex.buffers = NULL;
     s_fill_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    /* Carte d'ombre : profondeur seule, vue du soleil (la plus petite l'emporte), sans pixels ; son
+     * groupe 0 n'a que les vues et les objets. */
+    wgpuPipelineLayoutRelease(pipeline_layout);
+    layout_descriptor.entryCount = 2;
+    layout_descriptor.entries = frame_entries;
+    s_shadow_frame_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
+    pipeline_layout_descriptor.bindGroupLayoutCount = 1;
+    pipeline_layout_descriptor.bindGroupLayouts = &s_shadow_frame_layout;
+    pipeline_layout = wgpuDeviceCreatePipelineLayout(s_device, &pipeline_layout_descriptor);
+    pipeline_descriptor.layout = pipeline_layout;
+    pipeline_descriptor.vertex.entryPoint = string_view("vertex_shadow");
+    pipeline_descriptor.vertex.bufferCount = 1;
+    pipeline_descriptor.vertex.buffers = &vertex_layout;
+    pipeline_descriptor.fragment = NULL;
+    depth.depthWriteEnabled = WGPUOptionalBool_True;
+    depth.depthCompare = WGPUCompareFunction_Less;
+    s_shadow_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
-    return s_opaque_pipeline != NULL && s_blended_pipeline != NULL && s_fill_pipeline != NULL;
+    return s_opaque_pipeline != NULL && s_blended_pipeline != NULL && s_fill_pipeline != NULL &&
+           s_shadow_pipeline != NULL;
+}
+
+/** Côté d'une carte d'ombre, en texels. */
+#define SHADOW_MAP_SIZE 2048
+/** Demi-largeur couverte par une carte d'ombre autour de la caméra, en unités du monde. */
+#define SHADOW_HALF_WIDTH 1600.0
+/** Demi-profondeur couverte vue du soleil, en unités du monde. */
+#define SHADOW_HALF_DEPTH 1500.0
+
+/**
+ * @brief Crée les cartes d'ombre (une couche par vue de course ombrée, deux au plus) et leur
+ *        comparaison de profondeur.
+ * @return 1 en cas de succès, 0 sinon.
+ */
+static int create_shadow_resources(void)
+{
+    WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
+    WGPUTextureViewDescriptor view_descriptor = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
+    WGPUSamplerDescriptor sampler_descriptor = WGPU_SAMPLER_DESCRIPTOR_INIT;
+    int layer;
+
+    descriptor.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
+    descriptor.dimension = WGPUTextureDimension_2D;
+    descriptor.size.width = SHADOW_MAP_SIZE;
+    descriptor.size.height = SHADOW_MAP_SIZE;
+    descriptor.size.depthOrArrayLayers = 2;
+    descriptor.format = WGPUTextureFormat_Depth32Float;
+    s_shadow_texture = wgpuDeviceCreateTexture(s_device, &descriptor);
+    if (s_shadow_texture == NULL) {
+        return 0;
+    }
+    view_descriptor.dimension = WGPUTextureViewDimension_2DArray;
+    view_descriptor.arrayLayerCount = 2;
+    s_shadow_array_view = wgpuTextureCreateView(s_shadow_texture, &view_descriptor);
+    for (layer = 0; layer < 2; ++layer) {
+        view_descriptor.dimension = WGPUTextureViewDimension_2D;
+        view_descriptor.baseArrayLayer = (uint32_t)layer;
+        view_descriptor.arrayLayerCount = 1;
+        s_shadow_layer_views[layer] = wgpuTextureCreateView(s_shadow_texture, &view_descriptor);
+    }
+    /* Comparaison lissée : quatre texels voisins (bord d'ombre adouci). */
+    sampler_descriptor.magFilter = WGPUFilterMode_Linear;
+    sampler_descriptor.minFilter = WGPUFilterMode_Linear;
+    sampler_descriptor.compare = WGPUCompareFunction_LessEqual;
+    s_shadow_sampler = wgpuDeviceCreateSampler(s_device, &sampler_descriptor);
+    return s_shadow_array_view != NULL && s_shadow_sampler != NULL;
+}
+
+/** @brief Libère les cartes d'ombre, leurs vues, leur comparaison et leur tracé. */
+static void release_shadow_resources(void)
+{
+    int layer;
+
+    for (layer = 0; layer < 2; ++layer) {
+        if (s_shadow_layer_views[layer] != NULL) {
+            wgpuTextureViewRelease(s_shadow_layer_views[layer]);
+            s_shadow_layer_views[layer] = NULL;
+        }
+    }
+    if (s_shadow_array_view != NULL) {
+        wgpuTextureViewRelease(s_shadow_array_view);
+        s_shadow_array_view = NULL;
+    }
+    if (s_shadow_texture != NULL) {
+        wgpuTextureRelease(s_shadow_texture);
+        s_shadow_texture = NULL;
+    }
+    if (s_shadow_sampler != NULL) {
+        wgpuSamplerRelease(s_shadow_sampler);
+        s_shadow_sampler = NULL;
+    }
+    if (s_shadow_pipeline != NULL) {
+        wgpuRenderPipelineRelease(s_shadow_pipeline);
+        s_shadow_pipeline = NULL;
+    }
+    if (s_shadow_frame_group != NULL) {
+        wgpuBindGroupRelease(s_shadow_frame_group);
+        s_shadow_frame_group = NULL;
+    }
+    if (s_shadow_frame_layout != NULL) {
+        wgpuBindGroupLayoutRelease(s_shadow_frame_layout);
+        s_shadow_frame_layout = NULL;
+    }
+}
+
+/**
+ * @brief Soleil et carte d'ombre d'une vue (étape 7) : direction et couleur du soleil du circuit, axes
+ *        de la projection orthogonale vue du soleil, centrée sur la caméra et calée sur les texels
+ *        de la carte (l'ombre ne scintille pas quand la caméra avance).
+ * @param view Vue de la scène (position de sa caméra).
+ * @param shadow_layer Couche de la carte d'ombre de la vue, ou -1 sans ombre.
+ * @param out Vue pour le shader, dont les champs sun, sun_color, shadow_axes et shadow_info sont remplis.
+ */
+static void build_light(const FtRenderSceneView *view, int shadow_layer, GpuView *out)
+{
+    FtRenderSun sun;
+    double forward[3];
+    double right[3];
+    double up[3];
+    double length;
+    double texel = 2.0 * SHADOW_HALF_WIDTH / SHADOW_MAP_SIZE;
+    int shadows = ft_render_option_effective(FT_RENDER_OPTION_SHADOWS);
+    int axis;
+
+    if (ft_render_option_get(FT_RENDER_OPTION_LIGHTING) == 0 || !view->is_race_view) {
+        return;
+    }
+    ft_render_lights_sun(&sun);
+    out->sun[0] = sun.direction[0];
+    out->sun[1] = sun.direction[1];
+    out->sun[2] = sun.direction[2];
+    out->sun[3] = 0.6f;
+    out->sun_color[0] = sun.color[0];
+    out->sun_color[1] = sun.color[1];
+    out->sun_color[2] = sun.color[2];
+    out->sun_color[3] = sun.ambient;
+    if (shadows == 0 || shadow_layer < 0) {
+        return;
+    }
+    /* Axes vus du soleil : regard vers -soleil, droite horizontale, haut perpendiculaire. */
+    forward[0] = -sun.direction[0];
+    forward[1] = -sun.direction[1];
+    forward[2] = -sun.direction[2];
+    right[0] = forward[2];
+    right[1] = 0.0;
+    right[2] = -forward[0];
+    length = sqrt(right[0] * right[0] + right[2] * right[2]);
+    if (length < 1e-6) {
+        right[0] = 1.0;
+        right[2] = 0.0;
+        length = 1.0;
+    }
+    right[0] /= length;
+    right[2] /= length;
+    up[0] = right[1] * forward[2] - right[2] * forward[1];
+    up[1] = right[2] * forward[0] - right[0] * forward[2];
+    up[2] = right[0] * forward[1] - right[1] * forward[0];
+    for (axis = 0; axis < 3; ++axis) {
+        out->shadow_axes[0][axis] = (float)(right[axis] / SHADOW_HALF_WIDTH);
+        out->shadow_axes[1][axis] = (float)(up[axis] / SHADOW_HALF_WIDTH);
+        out->shadow_axes[2][axis] = (float)(forward[axis] / (2.0 * SHADOW_HALF_DEPTH));
+    }
+    /* Calage sur les texels : la carte suit la caméra par pas d'un texel. */
+    {
+        const double *camera = view->camera.position;
+        double along_right = right[0] * camera[0] + right[1] * camera[1] + right[2] * camera[2];
+        double along_up = up[0] * camera[0] + up[1] * camera[1] + up[2] * camera[2];
+
+        out->shadow_axes[0][3] = (float)((along_right - floor(along_right / texel) * texel) / SHADOW_HALF_WIDTH);
+        out->shadow_axes[1][3] = (float)((along_up - floor(along_up / texel) * texel) / SHADOW_HALF_WIDTH);
+    }
+    out->shadow_axes[2][3] = 0.5f;
+    out->shadow_info[0] = 1.0f;
+    out->shadow_info[1] = (float)shadow_layer;
+    out->shadow_info[2] = shadows == 2 ? 0.0012f : 0.0004f;
 }
 
 /**
@@ -600,7 +849,8 @@ static int create_pipelines(WGPUTextureFormat color_format)
  */
 static int create_frame_group(int anisotropy)
 {
-    WGPUBindGroupEntry entries[5] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+    WGPUBindGroupEntry entries[7] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+                                      WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
                                       WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
                                       WGPU_BIND_GROUP_ENTRY_INIT };
     WGPUBindGroupDescriptor descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
@@ -636,10 +886,19 @@ static int create_frame_group(int anisotropy)
     entries[3].size = sizeof(s_materials);
     entries[4].binding = 4;
     entries[4].sampler = s_color_sampler;
+    entries[5].binding = 5;
+    entries[5].textureView = s_shadow_array_view;
+    entries[6].binding = 6;
+    entries[6].sampler = s_shadow_sampler;
     descriptor.layout = s_frame_layout;
-    descriptor.entryCount = 5;
+    descriptor.entryCount = 7;
     descriptor.entries = entries;
     s_frame_group = wgpuDeviceCreateBindGroup(s_device, &descriptor);
+    if (s_shadow_frame_group == NULL && s_shadow_frame_layout != NULL) {
+        descriptor.layout = s_shadow_frame_layout;
+        descriptor.entryCount = 2;
+        s_shadow_frame_group = wgpuDeviceCreateBindGroup(s_device, &descriptor);
+    }
     return s_frame_group != NULL;
 }
 
@@ -664,6 +923,9 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
     s_material_buffer = create_buffer(sizeof(s_materials), WGPUBufferUsage_Storage);
     ft_render_webgpu_colors_create(s_device, s_queue, s_frame_layout);
     ft_render_webgpu_weather_create(s_device, s_queue, s_frame_layout, color_format);
+    if (!create_shadow_resources()) {
+        return 0;
+    }
     return create_frame_group(1);
 }
 
@@ -747,6 +1009,7 @@ void ft_render_webgpu_scene_destroy(void)
     }
     ft_render_webgpu_colors_destroy();
     ft_render_webgpu_weather_destroy();
+    release_shadow_resources();
     release_buffer(&s_view_buffer);
     release_buffer(&s_object_buffer);
     release_buffer(&s_palette_buffer);
@@ -1853,6 +2116,8 @@ typedef struct PreparedFrame {
     int page_counts[MAX_TEXTURE_SETS];
     /* Non nul tant que les pages en couleurs vraies de l'image restent à refaire (mipmaps). */
     int is_color_refresh_pending;
+    /* Couche de la carte d'ombre de chaque vue (-1 : sans ombre). */
+    int shadow_layers[FT_RENDER_SCENE_MAX_VIEWS];
 } PreparedFrame;
 
 static PreparedFrame s_frame;
@@ -1920,6 +2185,18 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             view->background >= 0;
         build_view(view, view_area, rect, viewport, &gpu_views[view_index]);
         ft_render_webgpu_weather_tint(view_index, gpu_views[view_index].tint);
+        /* Ombres : une couche de la carte pour chacune des deux premières vues de course. */
+        s_frame.shadow_layers[view_index] = -1;
+        if (view->is_race_view && ft_render_option_effective(FT_RENDER_OPTION_SHADOWS) != 0) {
+            int layer;
+            int earlier;
+
+            for (layer = 0, earlier = 0; earlier < view_index; ++earlier) {
+                layer += s_frame.shadow_layers[earlier] >= 0;
+            }
+            s_frame.shadow_layers[view_index] = layer < 2 ? layer : -1;
+        }
+        build_light(view, s_frame.shadow_layers[view_index], &gpu_views[view_index]);
         view_palette(view, palette, s_view_palettes[view_index]);
         s_frame.first_object[view_index] = object_total;
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
@@ -2011,6 +2288,45 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
 }
 
 /**
+ * @brief Trace la carte d'ombre d'une vue : la profondeur, vue du soleil, des faces opaques des objets
+ *        qui portent une ombre (voitures et objets mobiles ; tout le décor avec les ombres détaillées).
+ * @param encoder Encodeur de commandes de l'image.
+ * @param view Vue de la scène (étiquettes de ses objets).
+ * @param view_index Rang de la vue.
+ * @param layer Couche de la carte d'ombre.
+ */
+static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView *view, int view_index, int layer)
+{
+    WGPURenderPassDepthStencilAttachment depth = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    WGPURenderPassEncoder pass;
+    int is_detailed = ft_render_option_effective(FT_RENDER_OPTION_SHADOWS) == 2;
+    int first_object = s_frame.first_object[view_index];
+    int index;
+
+    depth.view = s_shadow_layer_views[layer];
+    depth.depthLoadOp = WGPULoadOp_Clear;
+    depth.depthStoreOp = WGPUStoreOp_Store;
+    depth.depthClearValue = 1.0f;
+    pass_descriptor.depthStencilAttachment = &depth;
+    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+    wgpuRenderPassEncoderSetPipeline(pass, s_shadow_pipeline);
+    wgpuRenderPassEncoderSetBindGroup(pass, 0, s_shadow_frame_group, 0, NULL);
+    for (index = first_object; index < first_object + view->object_count && index < MAX_FRAME_OBJECTS; ++index) {
+        int mesh_index = s_frame.mesh_of_object[index];
+
+        if (mesh_index < 0 || s_meshes[mesh_index].opaque_count == 0 ||
+            (!is_detailed && view->objects[index - first_object].tag < 100)) {
+            continue;
+        }
+        wgpuRenderPassEncoderSetVertexBuffer(pass, 0, s_meshes[mesh_index].vertices, 0, WGPU_WHOLE_SIZE);
+        wgpuRenderPassEncoderDraw(pass, s_meshes[mesh_index].opaque_count, 1, 0, (uint32_t)index);
+    }
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
+}
+
+/**
  * @brief Trace par-dessus la surface les vues préparées d'un calque : les vues de course, sous
  * l'interface, ou les autres vues (aperçu des voitures des menus), posées sur l'interface.
  * @param encoder Encodeur de commandes de l'image.
@@ -2039,6 +2355,16 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
         for (index = 0; index < s_texture_set_count; ++index) {
             if (s_frame.page_counts[index] > 0) {
                 ft_render_webgpu_colors_refresh(encoder, s_frame_group, &s_texture_sets[index].colors);
+            }
+        }
+    }
+    /* Cartes d'ombre (étape 7) : la profondeur de chaque vue ombrée vue du soleil, avant sa scène. */
+    if (is_race_layer) {
+        for (view_index = 0; view_index < view_count; ++view_index) {
+            int layer = s_frame.shadow_layers[view_index];
+
+            if (layer >= 0) {
+                draw_shadow_map(encoder, &views[view_index], view_index, layer);
             }
         }
     }

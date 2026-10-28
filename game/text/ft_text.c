@@ -1918,6 +1918,46 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "SNO",
         "NEIGE"
     },
+    [FT_TEXT_MENU_LIGHTING] = {
+        "LIGHTING",
+        "BELEUCHTUNG",
+        "LUCI",
+        "ILUMINACION",
+        "LJUS",
+        "ECLAIRAGE"
+    },
+    [FT_TEXT_MENU_LIGHTING_DYNAMIC] = {
+        "DYNAMIC",
+        "DYNAMISCH",
+        "DINAMICA",
+        "DINAMICA",
+        "DYNAMISKT",
+        "DYNAMIQUE"
+    },
+    [FT_TEXT_MENU_SHADOWS] = {
+        "SHADOWS",
+        "SCHATTEN",
+        "OMBRE",
+        "SOMBRAS",
+        "SKUGGOR",
+        "OMBRES"
+    },
+    [FT_TEXT_MENU_SHADOWS_SIMPLE] = {
+        "SIMPLE",
+        "EINFACH",
+        "SEMPLICI",
+        "SIMPLES",
+        "ENKLA",
+        "SIMPLES"
+    },
+    [FT_TEXT_MENU_SHADOWS_DETAILED] = {
+        "DETAILED",
+        "DETAILLIERT",
+        "DETTAGLIATE",
+        "DETALLADAS",
+        "DETALJERADE",
+        "DETAILLEES"
+    },
     [FT_TEXT_MENU_TIMES_16] = {
         "16X",
         "16X",

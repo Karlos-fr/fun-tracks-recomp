@@ -127,6 +127,21 @@ int ft_render_scene_is_race_frame(void)
     return s_is_race_frame;
 }
 
+/** Circuit chargé (ft_render_scene_set_track), ou -1. */
+static int s_track = -1;
+
+/** @brief Circuit chargé, déclaré par le jeu (voir ft_render_scene.h). */
+void ft_render_scene_set_track(int track_index)
+{
+    s_track = track_index;
+}
+
+/** @brief Circuit chargé (voir ft_render_scene.h). */
+int ft_render_scene_track(void)
+{
+    return s_track;
+}
+
 /**
  * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace
  * l'aperçu des menus avec une origine déplacée dans l'image.

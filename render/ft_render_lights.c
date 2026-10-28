@@ -1,0 +1,49 @@
+/**
+ * @file ft_render_lights.c
+ * @brief Lumières du rendu 3D : soleil de chaque circuit (voir ft_render_lights.h).
+ *
+ * Origine : aucune ; ajout de la recomp (docs/GRAPHICS_PLAN.md, étape 7).
+ */
+#include "render/ft_render_lights.h"
+
+#include "render/ft_render_scene.h"
+
+#include <math.h>
+
+/** Soleil d'un circuit tel que réglé : angles en degrés, couleur et part ambiante. */
+typedef struct SunSetting {
+    float azimuth_degrees;   /**< Direction horizontale du soleil (0 : vers +z, 90 : vers +x). */
+    float elevation_degrees; /**< Hauteur du soleil au-dessus de l'horizon. */
+    float color[3];          /**< Couleur de la lumière directe. */
+    float ambient;           /**< Part de la lumière ambiante. */
+} SunSetting;
+
+/** Soleil de chaque circuit, dans l'ordre du jeu (g_app_selected_track_index). */
+static const SunSetting k_suns[7] = {
+    { 135.0f, 40.0f, { 1.00f, 0.95f, 0.85f }, 0.55f }, /* 0 Moosejaw Falls (Canada) : matin. */
+    { 200.0f, 45.0f, { 1.00f, 0.93f, 0.80f }, 0.60f }, /* 1 Gold Rush (USA) : désert, plein jour. */
+    { 160.0f, 45.0f, { 1.00f, 0.98f, 0.90f }, 0.62f }, /* 2 Snake Island (Caraïbes) : midi. */
+    { 120.0f, 45.0f, { 0.96f, 1.00f, 0.90f }, 0.55f }, /* 3 Lost Ruins (Brésil) : jungle. */
+    { 210.0f, 35.0f, { 0.95f, 0.97f, 1.00f }, 0.58f }, /* 4 Yodel Peaks (Autriche) : montagne. */
+    { 240.0f, 20.0f, { 1.00f, 0.90f, 0.80f }, 0.55f }, /* 5 Cape Thor (Islande) : soleil bas. */
+    { 180.0f, 45.0f, { 0.70f, 0.76f, 0.92f }, 0.70f }, /* 6 Tokyo Bullet (Japon) : nuit, lune. */
+};
+
+/** @brief Soleil du circuit en cours (voir ft_render_lights.h). */
+void ft_render_lights_sun(FtRenderSun *sun)
+{
+    static const SunSetting k_default = { 180.0f, 60.0f, { 1.0f, 1.0f, 1.0f }, 0.6f };
+    int track = ft_render_scene_track();
+    const SunSetting *setting = track >= 0 && track < 7 ? &k_suns[track] : &k_default;
+    double azimuth = setting->azimuth_degrees * 3.14159265358979 / 180.0;
+    double elevation = setting->elevation_degrees * 3.14159265358979 / 180.0;
+    int channel;
+
+    sun->direction[0] = (float)(cos(elevation) * sin(azimuth));
+    sun->direction[1] = (float)sin(elevation);
+    sun->direction[2] = (float)(cos(elevation) * cos(azimuth));
+    for (channel = 0; channel < 3; ++channel) {
+        sun->color[channel] = setting->color[channel];
+    }
+    sun->ambient = setting->ambient;
+}

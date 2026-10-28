@@ -213,14 +213,33 @@ Lignes **ECLAIRAGE : ORIGINE / DYNAMIQUE** (`eclairage`) et **OMBRES : ORIGINE /
 Fini quand : chaque circuit réglé (fichier de lumières par circuit, versionné) ; ORIGINE donne le banc
 égal ; coût mesuré, valeur par défaut choisie par plateforme.
 
+Réalisation (2026-10-28) : le jeu déclare son circuit au rendu (`ft_render_scene_set_track`, appel court
+dans `ft_app_set_selected_track_asset_names`) ; `render/ft_render_lights.c/.h` donne le soleil de chaque
+circuit (direction, couleur, part ambiante : table versionnée, réglée à l'œil ; Tokyo a une lune).
+Éclairage : la normale de chaque face vient des dérivées de sa position, la lumière (ambiante + soleil)
+multiplie l'éclairage peint du jeu à 60 % de sa force. Ombres : une carte de 2048 × 2048 par vue de course
+(deux au plus), vue du soleil en projection orthogonale autour de la caméra, calée sur ses texels ; tracée
+avant la scène avec son propre groupe de liaisons (la carte écrite ne peut être lue dans la même passe) ;
+comparaison lissée. SIMPLES : voitures et objets mobiles ; DETAILLEES : tout le décor. Les ombres
+d'origine (faces sombres du code 20) sont masquées quand les ombres sont actives. Les ombres du jeu
+étant juste sous les voitures (soleil au zénith), les soleils sont réglés entre 20 et 45° de hauteur pour
+que les nouvelles ombres se voient. Lignes ECLAIRAGE (ORIGINE / DYNAMIQUE) et OMBRES (ORIGINE / SIMPLES /
+DETAILLEES, grisée sans l'éclairage). Scénarios `tests/render/ombres_simples.txt` et
+`ombres_detaillees.txt`. Phares et lampadaires : étape 8.
+
 ## Étape 8 — Jour et nuit
 
 Ligne **MOMENT : ORIGINE / JOUR / CREPUSCULE / NUIT** (`moment`).
 
 - Teinte de la palette du circuit et de la lumière du soleil (étape 7) selon le moment ; ciel et fond
   suivent.
-- Nuit : phares des voitures, lampadaires et halos (l'éclat de lentille du jeu) allumés ; sans
-  l'éclairage dynamique, la nuit n'est qu'une teinte et la ligne le dit (grisée sur NUIT).
+- Vraie nuit (demande du joueur, 2026-10-28) : des sources de lumière qui éclairent la scène, pas une
+  simple teinte : phares avant de chaque voiture (éclairent la route devant elle), feux arrière, et
+  lampadaires et éclats de lentille du circuit allumés.
+- Phares et feux arrière avec un léger halo, surtout sur les circuits sombres.
+- Feux stop : les feux arrière s'allument vraiment au freinage (le rendu lit l'état de freinage de
+  chaque voiture, déclaré par le jeu).
+- Sans l'éclairage dynamique, la nuit n'est qu'une teinte : la ligne le dit (NUIT grisée).
 
 Fini quand : les quatre moments sur chaque circuit, lisibles en course (HUD inchangé) ; banc égal en
 ORIGINE.

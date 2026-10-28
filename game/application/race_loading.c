@@ -13,6 +13,7 @@
 #include "game/world/world.h"
 #include "render/world/world_scene.h"
 #include "render/ft_render.h"
+#include "render/ft_render_scene.h"
 #include "render/ft_render_resources.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/world/world_geometry_pipeline.h"
@@ -1175,6 +1176,8 @@ void ft_app_set_selected_track_asset_names(void)
             FT_TRACK_REGION_BRAZIL,
             FT_TRACK_NAME_LOST_RUIN);
     }
+    /* Recomp (docs/GRAPHICS_PLAN.md, étape 7) : le rendu 3D éclaire selon le circuit. */
+    ft_render_scene_set_track(FT_SELECTED_TRACK_INDEX);
 }
 
 

@@ -257,6 +257,11 @@ typedef enum FtTextId {
     FT_TEXT_MENU_WEATHER_RAIN, /**< Météo : pluie. */
     FT_TEXT_MENU_WEATHER_STORM, /**< Météo : orage. */
     FT_TEXT_MENU_WEATHER_SNOW, /**< Météo : neige. */
+    FT_TEXT_MENU_LIGHTING, /**< Ligne ECLAIRAGE des options graphiques. */
+    FT_TEXT_MENU_LIGHTING_DYNAMIC, /**< Éclairage : dynamique. */
+    FT_TEXT_MENU_SHADOWS, /**< Ligne OMBRES des options graphiques. */
+    FT_TEXT_MENU_SHADOWS_SIMPLE, /**< Ombres : voitures seules. */
+    FT_TEXT_MENU_SHADOWS_DETAILED, /**< Ombres : voitures et décor. */
     FT_TEXT_WARNING_LAST, /**< Mode poursuite : la voiture est dernière (0x0043F050). */
     FT_TEXT_LAP_RECORD, /**< Message : record du tour. */
     FT_TEXT_TRACK_RECORD, /**< Message : record du circuit. */
