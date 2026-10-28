@@ -216,6 +216,12 @@ garde ses commandes de scénario (`autopilot`, `unlock`, `language`), qui sont d
 - Mise à jour de `RECOMP_LAYER_AUDIT.md` (état final), des README et des notes.
 - Essai sur la console Android.
 
+Réalisation (2026-10-28) : mesure avant/après sur deux scénarios 3D complets, trois essais chacun
+(ancien jeu : d342c26) : Tokyo 15,4 s → 12,1 s, Snake Island 11,9 s → 9,6 s (environ 20 % de moins).
+`RECOMP_LAYER_AUDIT.md` § 7 (état final), README (banc d'essai, lien vers ce plan), notes de
+`MENU_DEMO_PLAN.md`. APK construit ; l'essai sur la console reste à faire par le joueur (console non
+branchée à la fin du plan).
+
 ## Ordre et durée estimée
 
 | Étape | Dépend de | Estimation |

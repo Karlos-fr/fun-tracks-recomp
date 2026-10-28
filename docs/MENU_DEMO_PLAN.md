@@ -96,6 +96,8 @@ changent comme dans la démo d'origine. Les menus et les crédits restent dessin
 
 Réalisation :
 
+- (Depuis l'étape 4 de [RECOMP_LAYER_PLAN.md](RECOMP_LAYER_PLAN.md), `g_race_is_demo` est remplacé
+  par le profil de chargement `game/application/race_load_profile.h`.)
 - `game/application/menu_demo.c/.h` : `g_race_is_demo` vaut 1 pendant le chargement et les pas de
   la course de démo. Le chargement est celui des courses (`ft_app_initialize_race_session_memory_and_load_level`,
   `ft_app_initialize_world_assets_with_progress`, `ft_app_load_level_surface`), avec des conditions
@@ -273,7 +275,9 @@ Résultats (2026-10-27) :
 - **Flèches de défilement** : le fond bleu de leur glyphe (bulle des valeurs) est transparent.
 - **HUD** : le petit trait noir au-dessus de POS et du compteur venait de la règle du noir changée
   à l'étape 4 ; la règle de l'écran large est rétablie pour les courses, et le noir reste opaque
-  seulement dans les menus posés sur la démo (`ft_render_scene_set_menu_frame`).
+  seulement dans les menus posés sur la démo (`ft_render_scene_set_menu_frame`). Depuis l'étape 2 de
+  [RECOMP_LAYER_PLAN.md](RECOMP_LAYER_PLAN.md), l'interface est marquée par couverture : cette règle
+  et ce drapeau ont disparu.
 - **Plantages au retour d'une course** (1 essai sur 4 environ) : le moteur 3D gardait des choses
   par adresse et relisait la mémoire d'un monde libéré : tables de couleurs des sprites, nombre de
   pages d'un jeu de textures, jeu de textures d'un maillage rechargé (voiture de l'aperçu). Il ne

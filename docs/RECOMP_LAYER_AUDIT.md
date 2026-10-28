@@ -165,3 +165,31 @@ pixel par pixel (et une seconde fois en écran large), conversion par la palette
 - **Harnais branché à un seul endroit** : sources de temps, d'entrées et de son remplaçables, au lieu
   d'une branche dans chaque module.
 - Le moteur logiciel reste celui de 1997 ; le harnais vérifie à chaque étape que le jeu ne change pas.
+
+## 7. État après la refonte (2026-10-28)
+
+Plan réalisé : [RECOMP_LAYER_PLAN.md](RECOMP_LAYER_PLAN.md), étapes 0 à 6 (commits 471239b à la fin du
+plan). Constat par constat :
+
+- **3.1 Ressources** : le jeu déclare ce que le rendu lit (`render/ft_render_resources.h` : maillages,
+  pages de texture, tables, pages d'images, avec taille et propriétaire) et le libère avec sa mémoire.
+  Le rendu ne lit plus rien hors d'une zone déclarée ; ses caches sont rangés par zone et vidés avec
+  elle. Seuls les blocs que le jeu réécrit (eau, voitures) gardent une empreinte par image.
+- **3.2 Interface** : un masque de couverture, rempli par ce que l'interface écrit (compositions,
+  aplats du rastériseur retracés dans le masque) ; plus de comparaison au fond ni de règle du noir.
+- **3.3 Écran large** : l'accroche est rangée dans le masque au moment du dessin ; plus de suivi des
+  pixels changés.
+- **3.4 Effets** : cercle d'ouverture et ondulation des menus sont un seul effet
+  (`ft_render_effect_shade_row`) appliqué par le rendu à tout l'écran.
+- **3.5 Démo** : un profil de chargement (`race_load_profile.h`) remplace `g_race_is_demo` ; le monde
+  d'une course libérée est vidé (`ft_world_context_clear`).
+- **3.6 Harnais** : branché au démarrage par `tests/harness/harness_install.c` ; la plateforme et le
+  rendu ne le connaissent plus.
+- **3.7 Coût** : scénarios 3D complets (chargements compris, harnais sans attente de l'écran) :
+  Tokyo 15,4 s → 12,1 s, Snake Island 11,9 s → 9,6 s, soit environ 20 % de moins (médianes de trois
+  essais, Windows 32 bits).
+- **4. Plantage** : 100 enchaînements « course, QUIT, course » sans plantage après l'étape 1, puis 20 à
+  40 à chaque étape. Un arrêt isolé (1 sur 20) a été vu une fois à l'étape 3 sans journal ; il n'est pas
+  revenu en 100 enchaînements depuis.
+- Le jeu décompilé ne change pas : `tools/check.ps1` (traces 32 et 64 bits) passe à chaque étape.
+
