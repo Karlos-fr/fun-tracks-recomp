@@ -260,6 +260,7 @@ typedef enum FtTextId {
     FT_TEXT_MENU_WEATHER_RAIN, /**< Météo : pluie. */
     FT_TEXT_MENU_WEATHER_STORM, /**< Météo : orage. */
     FT_TEXT_MENU_WEATHER_SNOW, /**< Météo : neige. */
+    FT_TEXT_MENU_WEATHER_ON_CAMERA, /**< Ligne METEO SUR CAMERA des options graphiques. */
     FT_TEXT_MENU_LIGHTING, /**< Ligne ECLAIRAGE des options graphiques. */
     FT_TEXT_MENU_LIGHTING_DYNAMIC, /**< Éclairage : dynamique. */
     FT_TEXT_MENU_SHADOWS, /**< Ligne OMBRES des options graphiques. */

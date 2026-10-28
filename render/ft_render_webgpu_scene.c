@@ -32,6 +32,7 @@
 
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_colors.h"
+#include "render/ft_render_webgpu_lens.h"
 #include "render/ft_render_webgpu_particles.h"
 #include "render/ft_render_webgpu_post.h"
 #include "render/ft_render_lights.h"
@@ -486,6 +487,11 @@ static const char *const s_shader_fragment_source[] = {
     "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
     "    let color = blended_color(input, front_facing);\n"
+    /* Sprites de taille fixe (flèche du joueur, noms, éclats des lampadaires) : repères et lueurs, ni
+     * assombris par le moment ni teintés par la météo. */
+    "    if ((input.page >> 16u) == 5u) {\n"
+    "        return color;\n"
+    "    }\n"
     "    return weather_tint(input, vec4f(color.rgb * views[input.view].sky.rgb, color.a));\n"
     "}\n"
     "fn blended_color(input: VertexOutput, front_facing: bool) -> vec4f {\n"
@@ -2322,6 +2328,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
                 float low[3] = { 1e9f, 1e9f, 1e9f };
                 float high[3] = { -1e9f, -1e9f, -1e9f };
                 float forward[3];
+                float backward[3];
                 int braking = ft_render_scene_is_car_braking(object->tag - 100);
                 int vertex_index;
                 int side;
@@ -2340,13 +2347,14 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
                  * la caméra qui suit le joueur regarde selon ce x) ; z est sa largeur. */
                 for (axis = 0; axis < 3; ++axis) {
                     forward[axis] = gpu->columns[0][axis];
+                    backward[axis] = -forward[axis];
                 }
                 for (side = -1; side <= 1; side += 2) {
                     float z = (side < 0 ? low[2] : high[2]) * 0.6f;
                     float y = high[1] + (low[1] - high[1]) * 0.35f;
                     float head[3];
                     float tail[3];
-                    float tail_color[3] = { braking ? 3.0f : 0.8f, braking ? 0.15f : 0.04f, braking ? 0.1f : 0.03f };
+                    float tail_color[3] = { braking ? 1.4f : 0.35f, braking ? 0.08f : 0.02f, braking ? 0.05f : 0.015f };
                     float tail_halo[3] = { braking ? 1.0f : 0.45f, 0.03f, 0.02f };
 
                     for (axis = 0; axis < 3; ++axis) {
@@ -2356,7 +2364,9 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
                         tail[axis] = base + gpu->columns[0][axis] * low[0];
                     }
                     add_light(view_lights, &count, head, 1100.0f, k_head_color, forward, 0.80f);
-                    add_light(view_lights, &count, tail, braking ? 220.0f : 120.0f, tail_color, NULL, 0.0f);
+                    /* Feux arrière : un faisceau court vers l'arrière, une lueur rouge sur la route
+                     * derrière la voiture, et non une flaque tout autour. */
+                    add_light(view_lights, &count, tail, braking ? 180.0f : 80.0f, tail_color, backward, 0.5f);
                     ft_render_webgpu_particles_add_halo(view_index, head, 16.0f, k_head_halo);
                     ft_render_webgpu_particles_add_halo(view_index, tail, braking ? 16.0f : 9.0f, tail_halo);
                 }
@@ -2521,6 +2531,21 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
         }
     }
     ft_render_webgpu_particles_upload();
+    /* Météo sur la caméra (étape 10) : gouttes sur l'objectif de chaque vue de course tracée. */
+    {
+        double camera_positions[FT_WEBGPU_LENS_MAX_VIEWS][3];
+        int is_race_views[FT_WEBGPU_LENS_MAX_VIEWS];
+        int lens_views = SDL_min(view_count, FT_WEBGPU_LENS_MAX_VIEWS);
+
+        for (view_index = 0; view_index < lens_views; ++view_index) {
+            SDL_memcpy(camera_positions[view_index], views[view_index].camera.position, sizeof(camera_positions[0]));
+            is_race_views[view_index] = views[view_index].is_race_view && views[view_index].is_world_drawn &&
+                                        s_frame.is_visible[view_index];
+        }
+        ft_render_webgpu_lens_prepare(ft_render_option_get(FT_RENDER_OPTION_WEATHER),
+                                      (const float (*)[4])s_frame.viewports, (const double (*)[3])camera_positions,
+                                      is_race_views, lens_views);
+    }
     wgpuQueueWriteBuffer(s_queue, s_light_buffer, 0, s_lights, sizeof(GpuLight) * MAX_VIEW_LIGHTS * (size_t)view_count);
     wgpuQueueWriteBuffer(s_queue, s_view_buffer, 0, gpu_views, sizeof(GpuView) * (size_t)view_count);
     if (object_total > 0) {

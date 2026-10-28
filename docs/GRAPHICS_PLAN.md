@@ -260,6 +260,12 @@ mesuré : allongées selon le x de leur maillage, avant vers les x positifs. Lum
 crépuscule (voitures) et la nuit (voitures et lampadaires), et sur Tokyo, circuit de nuit, dès
 l'éclairage dynamique. Scénarios `tests/render/moment_nuit.txt` et `moment_crepuscule.txt`.
 
+Correctifs (2026-10-28, vus sur une vidéo de nuit) : les sprites de taille fixe (code 8 : flèche
+au-dessus de la voiture du joueur, noms des voitures, éclats des lampadaires) sont des repères et des
+lueurs, plus assombris par le moment ni teintés par la météo ; la flèche restait terne la nuit. Les feux
+arrière n'éclairent plus tout autour comme une ampoule (grosse flaque rouge) : un faisceau court vers
+l'arrière, faible en roulant, plus fort au freinage.
+
 ## Étape 9 — Anticrénelage
 
 Ligne **ANTICRENELAGE : NON / FXAA / MSAA 4X** (`anticrenelage`), ajoutée après le plan, à la demande
@@ -284,6 +290,33 @@ intermédiaire à la fin de chaque vue. Les vues posées sur l'interface (aperç
 restent tracées directement. Scénarios `tests/render/anticrenelage_fxaa.txt` et
 `anticrenelage_msaa4.txt`.
 
+## Étape 10 — Météo sur la caméra
+
+Ligne **METEO SUR CAMERA : NON / OUI** (`meteo_camera`), ajoutée après le plan, à la demande du joueur,
+grisée sans météo ajoutée : gouttes et flocons qui frappent l'objectif, glissent, fondent et sèchent.
+
+- Rendu photographique : une goutte collée à l'objectif est trop près pour être nette ; c'est une tache
+  d'eau floue qui déforme la scène derrière elle, sans contour dessiné (comme les gouttes des
+  retransmissions de course sous la pluie).
+- La scène seule : l'interface reste nette.
+
+Fini quand : pluie, orage et neige jouables avec l'effet ; banc égal réglage coupé.
+
+Réalisation (2026-10-28) : `render/ft_render_webgpu_lens.c/.h`. Simulation propre au module (tirage au
+hasard à lui, horloge des images) : impacts d'autant plus nombreux que la caméra avance (vitesse tirée
+de sa position d'une image à l'autre), deux fois plus sous l'orage ; une goutte assez lourde glisse en
+zigzaguant, plus vite et plus tôt quand la caméra va vite, l'air l'écartant vers les bords ; elle avale
+les gouttes qu'elle touche (les aires s'ajoutent) et laisse une traînée humide qui sèche ; les autres
+sèchent sur place. Sous la neige, un flocon se pose, reste blanc un moment puis fond en tache d'eau.
+Tracé : une instance par goutte, posée sur la surface après les passes sur l'image de la scène et avant
+l'interface ; le shader lit l'image de la scène (texture intermédiaire, que le réglage met en service)
+renversée vers le centre de la goutte et rejoignant l'image voisine au bord, floutée par huit lectures
+en disque avec une frange de couleur, bord à peine assombri et lumière concentrée en bas ; opacité qui
+s'efface en douceur. Un flocon est une tache blanche floue qui devient eau en fondant. Essais écartés :
+petites gouttes nettes avec reflet et flocons à six branches, jugés « dessinés » ; la piste
+photographique (gouttes floues) vient des effets de course et de pluie sur vitre publiés (MotoGP,
+« Heartfelt »). Scénario `tests/render/meteo_camera.txt`.
+
 ## Ordre et dépendances
 
 | Étape | Dépend de | Change l'aspect du jeu |
@@ -298,6 +331,7 @@ restent tracées directement. Scénarios `tests/render/anticrenelage_fxaa.txt` e
 | 7 Éclairage et ombres | 2 | oui |
 | 8 Jour et nuit | 7 | oui |
 | 9 Anticrénelage | 0 | peu |
+| 10 Météo sur la caméra | 6 | oui (décor) |
 
 Les étapes 1 à 5 améliorent l'image sans trahir le jeu ; 6 à 8 en font un « remaster » : à valider
 une à une par le joueur avant de passer à la suivante.
@@ -306,7 +340,7 @@ une à une par le joueur avant de passer à la suivante.
 
 Les huit étapes sont faites ; neuf lignes au bout des options graphiques (FILTRAGE, MIPMAPS, ANISOTROPE,
 NETTETE, TEXTURES, METEO, ECLAIRAGE, OMBRES, MOMENT), et ANTICRENELAGE après NETTETE depuis l'étape 9,
-toutes à leur valeur d'origine par défaut, sur PC
+METEO SUR CAMERA après METEO depuis l'étape 10, toutes à leur valeur d'origine par défaut, sur PC
 comme sur Android.
 
 - Le jeu n'a pas changé : `tools/check.ps1` passe (traces 32 et 64 bits ; la référence du scénario

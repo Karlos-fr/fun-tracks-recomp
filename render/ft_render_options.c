@@ -31,6 +31,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "anticrenelage", { "non", "fxaa", "msaa4" }, 3 },
     { "textures", { "origine", "hd2", "hd4" }, 3 },
     { "meteo", { "origine", "pluie", "orage", "neige" }, 4 },
+    { "meteo_camera", { "non", "oui" }, 2 },
     { "eclairage", { "origine", "dynamique" }, 2 },
     { "ombres", { "origine", "simples", "detaillees" }, 3 },
     { "moment", { "origine", "jour", "crepuscule", "nuit" }, 4 },
@@ -107,6 +108,8 @@ int ft_render_option_is_available(int option)
         return ft_render_option_get(FT_RENDER_OPTION_FILTERING) != 0;
     case FT_RENDER_OPTION_ANISOTROPY:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0;
+    case FT_RENDER_OPTION_LENS:
+        return ft_render_option_get(FT_RENDER_OPTION_WEATHER) != 0;
     case FT_RENDER_OPTION_SHADOWS:
     case FT_RENDER_OPTION_TIME_OF_DAY:
         return ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0;

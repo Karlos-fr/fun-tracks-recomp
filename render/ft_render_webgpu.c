@@ -10,6 +10,7 @@
 #include "render/ft_render_engine.h"
 #include "render/ft_render.h"
 #include "render/ft_render_webgpu_scene.h"
+#include "render/ft_render_webgpu_lens.h"
 #include "render/ft_render_webgpu_post.h"
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_sprites.h"
@@ -323,6 +324,7 @@ static void release_image_texture(void)
 /** @brief Libère tous les objets WebGPU, dans l'ordre inverse de leur création. */
 static void destroy_engine(void)
 {
+    ft_render_webgpu_lens_destroy();
     ft_render_webgpu_post_destroy();
     ft_render_webgpu_sprites_destroy();
     ft_render_webgpu_scene_destroy();
@@ -434,7 +436,8 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     if (!choose_surface_format() || !create_pipeline() ||
         !ft_render_webgpu_scene_create(s_device, s_queue, s_surface_format) ||
         !ft_render_webgpu_sprites_create(s_device, s_queue, s_surface_format) ||
-        !ft_render_webgpu_post_create(s_device, s_queue, s_surface_format)) {
+        !ft_render_webgpu_post_create(s_device, s_queue, s_surface_format) ||
+        !ft_render_webgpu_lens_create(s_device, s_queue, s_surface_format)) {
         destroy_engine();
         return 0;
     }
@@ -970,7 +973,8 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     scene_view = view;
     sharpness = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_SHARPNESS) : 0;
     antialiasing = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_ANTIALIASING) : 0;
-    if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE) {
+    if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE ||
+        (is_scene_drawn && ft_render_webgpu_lens_is_enabled())) {
         WGPUTextureView target = ft_render_webgpu_post_target(s_surface_width, s_surface_height);
 
         if (target != NULL) {
@@ -1008,6 +1012,8 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
             /* Netteté : faible 0,5, moyenne 1. */
             ft_render_webgpu_post_apply(encoder, view, antialiasing == FT_RENDER_ANTIALIASING_FXAA,
                                         0.5f * (float)sharpness);
+            /* Météo sur la caméra (étape 10) : gouttes et flocons sur l'objectif, sous l'interface. */
+            ft_render_webgpu_lens_draw(encoder, view, scene_view, s_surface_width, s_surface_height);
         }
         /* Interface : l'image élargie (écran large) couvre toute la place des vues élargies. */
         interface_area = image_area;

@@ -1942,6 +1942,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "SNO",
         "NEIGE"
     },
+    [FT_TEXT_MENU_WEATHER_ON_CAMERA] = {
+        "WEATHER ON CAMERA",
+        "WETTER AUF KAMERA",
+        "METEO SU CAMERA",
+        "CLIMA EN CAMARA",
+        "VADER PA KAMERAN",
+        "METEO SUR CAMERA"
+    },
     [FT_TEXT_MENU_LIGHTING] = {
         "LIGHTING",
         "BELEUCHTUNG",
