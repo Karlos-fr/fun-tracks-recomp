@@ -135,6 +135,19 @@ Ligne **TEXTURES : ORIGINE / HD** (`textures`).
 Fini quand : un pack d'essai (quelques images retouchées) s'affiche, les autres restent d'origine ;
 ORIGINE donne le banc égal ; pas de pack : la ligne est grisée.
 
+Réalisation (2026-10-28) : remplacement **par page** plutôt que par image. Le jeu charge chaque fichier
+.TEX page par page (64 Ko alignés), et une page n'a pas de liste d'images : l'empreinte du contenu de
+la page (FNV-1a sur ses mots, complétée de zéros) nomme l'image du pack, `textures_hd\x2\1a2b3c4d.png`
+(ou `x4`, PNG ou BMP lus par stb_image, du même commit de stb que stb_vorbis). Une page que le jeu
+réécrit (eau animée) n'a plus l'empreinte du fichier : elle n'est jamais remplacée et reste animée.
+`render/ft_render_texture_pack.c/.h` (empreintes, présence des packs, lecture, mémoire des pages
+absentes) ; le module des couleurs tient une seconde texture, deux ou quatre fois plus grande : l'image
+du pack, ou la page agrandie au plus proche, puis ses niveaux. `tools/dump_textures.py` extrait les 126
+pages distinctes du jeu (BMP indexés, nommés par la même empreinte, et index.csv). Ligne TEXTURES
+(ORIGINE / HD 2X / HD 4X, les deux valeurs HD faisant aussi l'étape 5), grisée sans mipmaps ni pack.
+Essai : pack rouge des 17 pages de Snake Island, remplacées ; voitures et effets inchangés. Les fichiers
+communs (voitures, effets) sont extraits avec la palette du Canada.
+
 ## Étape 5 — Agrandissement des textures (outil)
 
 Pas de calcul dans le jeu : un outil (`tools/upscale_textures.py`) fabrique un pack pour l'étape 4.
