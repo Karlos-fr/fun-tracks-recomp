@@ -8,6 +8,7 @@
 #include "game/application/car_lamps.h"
 #include "game/players/local_players.h"
 #include "game/players/race_humans.h"
+#include "game/views/race_view_director.h"
 #include "game/application/race_load_profile.h"
 #include "tests/harness/ft_harness.h"
 #include "game/text/ft_language.h"
@@ -958,6 +959,7 @@ void ft_app_load_selected_track_configuration(void)
     /* Recomp (docs/MULTIPLAYER_PLAN.md) : les joueurs du poste conduisent les premiers participants ;
      * à plus de deux, les joueurs 3 à 6 conduisent à la manette (pas de touches du jeu). */
     ft_local_players_assign_race_cars(g_race_is_two_players != 1 ? 1 : ft_local_players_count() > 2 ? ft_local_players_count() : 2);
+    ft_race_view_director_reset();
     for (participant = 2; participant < ft_race_human_count() && participant < g_sim_active_car_count; ++participant) {
         FT_PARTICIPANT(participant * 76)->input_device = 0;
         FT_PARTICIPANT(participant * 76)->auto_accelerate = ft_local_player(participant)->auto_accelerate;
