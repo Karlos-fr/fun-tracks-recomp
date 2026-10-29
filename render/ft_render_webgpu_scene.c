@@ -90,7 +90,8 @@ enum SceneMaterial {
     MATERIAL_ROAD = 1,   /* Route (genre 0). */
     MATERIAL_GROUND = 2, /* Autres faces du circuit qui se touchent : bas-côtés, falaises, murs. */
     MATERIAL_CAR = 3,    /* Carrosserie (étiquettes 100 et plus). */
-    MATERIAL_TYRE = 4    /* Roues (étiquette 210). */
+    MATERIAL_TYRE = 4,   /* Roues (étiquette 210). */
+    MATERIAL_WATER = 5   /* Eau : faces dont le jeu fait glisser la texture (ft_render_scene_set_water_faces). */
 };
 
 /** Jeu de pages de texture, tableau de textures de la carte graphique. */
@@ -121,6 +122,8 @@ typedef struct MeshEntry {
     uint32_t blended_count;  /* Sommets des faces translucides et des ombres (à la suite). */
     uint32_t content_hash;   /* Empreinte du maillage à sa conversion. */
     int page_count;          /* Pages de son jeu de textures lues par ses faces. */
+    int has_water;           /* Porte des faces d'eau : le jeu fait glisser leur texture, à relire. */
+    unsigned int water_generation; /* Déclaration des faces d'eau connue à sa conversion. */
 } MeshEntry;
 
 /** Vue pour le shader : lignes de la rotation, projection, profondeur, fond. */
@@ -139,12 +142,14 @@ typedef struct GpuView {
     float shadow_axes[3][4]; /* Carte d'ombre : coordonnées x, y (de -1 à 1) et profondeur (de 0 à 1)
                             d'un point par rapport à la caméra : axe (xyz) et décalage (w). */
     float shadow_info[4];    /* Ombres actives (x), couche de la carte (y), biais de profondeur (z) ;
-                                docs/MATERIALS_PLAN.md (w) : bit 1 reflets, bit 2 relief. */
+                                docs/MATERIALS_PLAN.md (w) : bit 1 reflets, bit 2 relief, bit 4
+                                impacts de pluie. */
     float lights[4];         /* Sources de lumière de la vue (étape 8) : première (x) et nombre (y) dans
                                 s_lights. */
     float sky[4];            /* Multiplicateur du fond et des faces translucides (rgb ; nuit : sombre) ;
                                 humidité du sol (a : 0 sec, 1 mouillé par la pluie ajoutée). */
-    float camera[4];         /* Position de la caméra dans le monde (xyz) : flaques fixes au sol. */
+    float camera[4];         /* Position de la caméra dans le monde (xyz) : flaques fixes au sol ;
+                                horloge des ronds de pluie, en secondes (w, de 0 à 100). */
 } GpuView;
 
 /** Source de lumière pour le shader (étape 8) : phare (cône), feu arrière ou lampadaire. */
@@ -156,6 +161,12 @@ typedef struct GpuLight {
 
 /** Plus grand nombre de sources de lumière d'une vue. */
 #define MAX_VIEW_LIGHTS 48
+
+/** Images par seconde supposées pour l'horloge des ronds de pluie (comme les particules). */
+#define RIPPLE_FRAMES_PER_SECOND 60u
+/** Période de l'horloge des ronds de pluie, en secondes : un nombre entier de leurs cycles (1,25 par
+ *  seconde), pour qu'ils ne sautent pas quand elle repart de zéro. */
+#define RIPPLE_CLOCK_PERIOD 100u
 
 /** Objet pour le shader : position relative à la caméra (w : vue), colonnes de sa rotation. */
 typedef struct GpuObject {
@@ -231,6 +242,8 @@ static int s_has_materials[FT_RENDER_SCENE_MAX_VIEWS];
 static uint32_t s_material_weight_keys[FT_RENDER_SCENE_MAX_VIEWS];
 /** Palettes des vues de l'image, pour s_palette_buffer. */
 static uint32_t s_view_palettes[FT_RENDER_SCENE_MAX_VIEWS][256];
+/** Images préparées depuis le lancement : horloge des ronds de pluie (le banc d'essai reste reproductible). */
+static uint32_t s_clock;
 /** Faces rencontrées par code, pour le journal (FT_RENDER_SCENE_LOG). */
 static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 
@@ -444,8 +457,9 @@ static const char *const s_shader_fragment_source[] = {
     "                                     p.z - view.shadow_info.z);\n"
     "}\n"
     /* Sources de lumière (étape 8) : portée décroissante, cône des phares ; un peu de lumière même
-     * de biais, pour que la route devant les phares s'éclaire. */
-    "fn point_lights(view: View, world: vec3f, normal: vec3f, gloss: vec3f, shine: ptr<function, vec3f>) -> vec3f {\n"
+     * de biais, pour que la route devant les phares s'éclaire. Reflet de finesse exponent. */
+    "fn point_lights(view: View, world: vec3f, normal: vec3f, gloss: vec3f, exponent: f32,\n"
+    "                shine: ptr<function, vec3f>) -> vec3f {\n"
     "    var sum = vec3f(0.0);\n"
     "    let first = u32(view.lights.x);\n"
     "    let count = u32(view.lights.y);\n"
@@ -459,12 +473,15 @@ static const char *const s_shader_fragment_source[] = {
     "        let toward = offset / max(distance, 0.001);\n"
     "        var falloff = 1.0 - distance / light.position.w;\n"
     "        falloff = falloff * falloff;\n"
+    /* Phare : bord du faisceau adouci, centre plus fort (point chaud du réflecteur). */
     "        if (light.color.w > 0.5) {\n"
-    "            falloff = falloff * smoothstep(light.direction.w, light.direction.w + 0.08, dot(-toward, light.direction.xyz));\n"
+    "            let c = dot(-toward, light.direction.xyz);\n"
+    "            falloff *= smoothstep(light.direction.w, light.direction.w + 0.12, c) *\n"
+    "                       (0.6 + 0.4 * smoothstep(light.direction.w + 0.1, 1.0, c));\n"
     "        }\n"
     "        sum = sum + light.color.rgb * falloff * (0.25 + 0.75 * max(dot(normal, toward), 0.0));\n"
     "        if (gloss.x > 0.0) {\n"
-    "            *shine += light.color.rgb * falloff * pow(max(dot(normal, normalize(toward - normalize(world))), 0.0), gloss.y * 0.35);\n"
+    "            *shine += light.color.rgb * falloff * pow(max(dot(normal, normalize(toward - normalize(world))), 0.0), exponent);\n"
     "        }\n"
     "    }\n"
     "    return sum;\n"
@@ -493,11 +510,37 @@ static const char *const s_shader_fragment_source[] = {
     "    let puddle = puddle_amount(input, view, face_normal);\n"
     "    var gloss = surface_gloss(input, view);\n"
     "    gloss = mix(gloss, vec3f(1.6, 240.0, 0.4), puddle);\n"
+    "    let is_ground = material == 1u || material == 2u;\n"
+    "    var flat_wet = 0.0;\n"
+    "    if ((u32(view.shadow_info.w) & 1u) != 0u && is_ground) {\n"
+    "        flat_wet = view.sky.w * smoothstep(0.6, 0.85, abs(face_normal.y));\n"
+    "    }\n"
+    /* Eau (rivières, mer ; faces animées par le jeu ou pages qui changent) : un miroir à plat, avec ou
+     * sans pluie. */
+    "    var flat_water = 0.0;\n"
+    "    if ((u32(view.shadow_info.w) & 1u) != 0u && is_water(input)) {\n"
+    "        flat_water = smoothstep(0.6, 0.85, abs(face_normal.y));\n"
+    "    }\n"
+    "    let level = max(flat_wet, flat_water);\n"
+    "    var mirror = normalize(mix(normal, vec3f(0.0, sign(face_normal.y), 0.0), level));\n"
+    /* Impacts de pluie (ligne à part, bit 4), sur le sol mouillé et l'eau : ils inclinent le miroir. Effacés
+     * au loin, où leurs crêtes fines tiendraient dans moins de deux pixels (scintillement). */
+    "    var crest = 0.0;\n"
+    "    let rain = select(0.0, 1.0, (u32(view.shadow_info.w) & 4u) != 0u) * level *\n"
+    "               (1.0 - smoothstep(0.4, 0.9, length(wx)));\n"
+    "    if (rain > 0.0) {\n"
+    "        let ripple = rain_ripple(input.world.xz + view.camera.xz, view.camera.w) * rain;\n"
+    "        mirror = normalize(mirror + vec3f(ripple.x, 0.0, ripple.y) * 0.35);\n"
+    "        crest = min(ripple.z, 1.0);\n"
+    "    }\n"
     "    var shine = vec3f(0.0);\n"
     /* L'eau fonce le sol, y compris sous les phares et les lampadaires (moins qu'au ciel) : sur
-     * l'asphalte mouillé, la lumière se voit surtout par ses reflets. */
-    "    let points = point_lights(view, input.world, normal, gloss, &shine);\n"
-    "    let light = (vec3f(view.sun_color.a) + direct * view.sun_color.rgb) * gloss.z + points * mix(1.0, gloss.z, 0.6);\n"
+     * l'asphalte mouillé, la lumière se voit surtout par ses reflets. Ceux des phares s'étalent sur le
+     * sol ; sur les voitures, ils restent fins. L'eau laisse passer la lumière des phares plus qu'elle
+     * ne la renvoie : elle s'éclaire peu et se voit par ses reflets. */
+    "    let points = point_lights(view, input.world, mirror, gloss, gloss.y * select(1.0, 0.35, is_ground), &shine);\n"
+    "    let light = (vec3f(view.sun_color.a) + direct * view.sun_color.rgb) * gloss.z +\n"
+    "                points * mix(1.0, gloss.z, 0.6) * (1.0 - 0.7 * flat_water);\n"
     "    var lit = color.rgb * mix(vec3f(gloss.z), light, view.sun.w);\n"
     /* Relief : ombrage à part, rapport de la lumière du soleil sur la normale inclinée à celle sur la
      * face plate ; les creux foncent et les bosses s'éclairent, quel que soit l'ombrage peint. */
@@ -508,23 +551,26 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    if (gloss.x > 0.0) {\n"
     "        let eye = -normalize(input.world);\n"
-    "        if (dot(normal, view.sun.xyz) > 0.0) {\n"
-    "            shine += view.sun_color.rgb * shadow * pow(max(dot(normal, normalize(view.sun.xyz + eye)), 0.0), gloss.y);\n"
+    "        if (dot(mirror, view.sun.xyz) > 0.0) {\n"
+    "            shine += view.sun_color.rgb * shadow * pow(max(dot(mirror, normalize(view.sun.xyz + eye)), 0.0), gloss.y);\n"
     "        }\n"
-    "        let fresnel = mix(0.35, 1.0, pow(1.0 - max(dot(normal, eye), 0.0), 5.0));\n"
+    "        let fresnel = mix(0.35, 1.0, pow(1.0 - max(dot(mirror, eye), 0.0), 5.0));\n"
     "        lit += shine * gloss.x * fresnel;\n"
     /* Sol mouillé : il renvoie la lumière du ciel (ambiante et soleil), d'autant plus qu'il est vu
      * de loin ; la nuit, ce reflet est sombre. */
     "        let sky_light = (vec3f(view.sun_color.a) * 1.4 + view.sun_color.rgb * 0.5) * view.sky.rgb;\n"
-    "        lit = mix(lit, sky_light, fresnel * (view.sky.w * 0.25 + puddle * 0.6) * step(0.5, gloss.x));\n"
+    "        lit = mix(lit, sky_light, fresnel * (view.sky.w * 0.25 + puddle * 0.6 + flat_water * 0.3 + crest * 0.15) * step(0.5, gloss.x));\n"
     "    }\n"
-    /* Sol mouillé et à plat (route, bas-côtés) : marqué dans l'alpha (1 - force du reflet) pour la
-     * passe des reflets du décor (ft_render_webgpu_post.c) ; 1 partout ailleurs. */
-    "    var wet_mask = 0.0;\n"
-    "    if ((u32(view.shadow_info.w) & 1u) != 0u && (material == 1u || material == 2u)) {\n"
-    "        wet_mask = step(0.5, view.sky.w) * smoothstep(0.8, 0.97, abs(face_normal.y)) * mix(0.6, 1.0, puddle);\n"
+    /* Marquage dans l'alpha pour la passe des reflets du décor (ft_render_webgpu_post.c) : 1 sec ; de 1 à
+     * 0,5 sol mouillé et à plat (route, bas-côtés), sous 0,5 eau ; l'écart à 1 ou à 0,5 donne la force du
+     * reflet, troublée par les ronds des gouttes. */
+    "    var mark = 1.0;\n"
+    "    if (flat_water > 0.0) {\n"
+    "        mark = 0.5 - 0.4 * flat_water * (1.0 - 0.5 * crest);\n"
+    "    } else if (view.sky.w >= 0.5) {\n"
+    "        mark = 1.0 - 0.5 * flat_wet * mix(0.6, 1.0, puddle) * (1.0 - 0.5 * crest);\n"
     "    }\n"
-    "    return vec4f(lit, 1.0 - wet_mask);\n"
+    "    return vec4f(lit, mark);\n"
     "}\n"
     ,
     "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
@@ -567,10 +613,40 @@ static const char *const s_shader_fragment_source[] = {
     "    return normalize(normal - (gu * t + gv * b) * scale * 4.0);\n"
     "}\n"
     ,
+    /* Impacts de pluie (d'après l'effet Pluie de codex-glass, rendu au plus près du réel) : trois couches
+     * décalées de cases de 40 unités, une goutte par case et par cycle (1,25 par seconde), tombée à un
+     * endroit et un instant tirés au hasard, d'une taille au hasard (de 0,35 à 1). Son onde part vite puis
+     * ralentit ; derrière le front, deux ou trois crêtes fines (longueur d'onde de 2,5 unités) qui
+     * s'aplatissent en s'élargissant. Rend la pente de la surface d'eau (xy, plan x, z) et la hauteur des
+     * crêtes (z). L'onde reste dans sa case. */
+    "fn rain_ripple(ground: vec2f, time: f32) -> vec3f {\n"
+    "    var result = vec3f(0.0);\n"
+    "    for (var layer = 0; layer < 3; layer++) {\n"
+    "        let p = ground / 40.0 + vec2f(f32(layer) * 0.33, f32(layer) * 0.61);\n"
+    "        let cell = floor(p);\n"
+    "        let cycle = time * 1.25 + noise_hash(cell + vec2f(f32(layer) * 101.0, 7.0));\n"
+    "        let seed = cell + vec2f(floor(cycle) * 17.0, f32(layer) * 53.0);\n"
+    "        let center = cell + 0.4 + 0.2 * vec2f(noise_hash(seed), noise_hash(seed + vec2f(31.0, 0.0)));\n"
+    "        let size = 0.35 + 0.65 * noise_hash(seed + vec2f(0.0, 47.0));\n"
+    "        let age = fract(cycle);\n"
+    "        let delta = (p - center) * 40.0;\n"
+    "        let d = max(length(delta), 0.001);\n"
+    "        let behind = 1.0 + 14.0 * size * pow(age, 0.6) - d;\n"
+    "        let train = smoothstep(-0.8, 0.0, behind) * (1.0 - smoothstep(2.0, 7.0, behind));\n"
+    "        let wave = train * sin(behind * 2.5) * size * (1.0 - age) * (1.0 - age);\n"
+    "        result += vec3f(delta / d * wave, max(wave, 0.0));\n"
+    "    }\n"
+    "    return result;\n"
+    "}\n"
+    ,
     /* Flaques (docs/MATERIALS_PLAN.md, étape 2) : sur la route et les bas-côtés mouillés, à plat, là où
-     * un bruit fixe dans le monde (plan horizontal x, z) dépasse un seuil ; bord adouci. */
+     * un bruit fixe dans le monde (plan horizontal x, z) dépasse un seuil ; bord adouci. Hachage en
+     * entiers : un sinus de grand argument n'est pas assez précis loin de l'origine (bords en escalier). */
     "fn noise_hash(cell: vec2f) -> f32 {\n"
-    "    return fract(sin(dot(cell, vec2f(127.1, 311.7))) * 43758.5453);\n"
+    "    var h = bitcast<u32>(i32(cell.x)) * 0x8da6b343u ^ bitcast<u32>(i32(cell.y)) * 0xd8163841u;\n"
+    "    h = (h ^ (h >> 15u)) * 0x2c1b3c6du;\n"
+    "    h = (h ^ (h >> 12u)) * 0x297a2d39u;\n"
+    "    return f32((h ^ (h >> 15u)) & 0xffffu) / 65535.0;\n"
     "}\n"
     "fn value_noise(point: vec2f) -> f32 {\n"
     "    let cell = floor(point);\n"
@@ -581,12 +657,12 @@ static const char *const s_shader_fragment_source[] = {
     "}\n"
     "fn puddle_amount(input: VertexOutput, view: View, normal: vec3f) -> f32 {\n"
     "    let material = input.page >> 24u;\n"
-    "    if ((u32(view.shadow_info.w) & 1u) == 0u || view.sky.w < 0.5 || (material != 1u && material != 2u) || abs(normal.y) < 0.95) {\n"
+    "    if ((u32(view.shadow_info.w) & 1u) == 0u || view.sky.w < 0.5 || (material != 1u && material != 2u)) {\n"
     "        return 0.0;\n"
     "    }\n"
     "    let ground = (input.world.xz + view.camera.xz) / 260.0;\n"
     "    let n = value_noise(ground) * 0.65 + value_noise(ground * 2.7 + vec2f(17.0, 5.0)) * 0.35;\n"
-    "    return smoothstep(0.55, 0.63, n) * view.sky.w;\n"
+    "    return smoothstep(0.55, 0.63, n) * view.sky.w * smoothstep(0.85, 0.95, abs(normal.y));\n"
     "}\n"
     /* Reflet de la face (docs/MATERIALS_PLAN.md) : force (x), finesse (y), clarté de la couleur (z) ;
      * le sol mouillé (sky.w) brille davantage et fonce. */
@@ -596,17 +672,20 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    let wet = view.sky.w;\n"
     "    if (is_water(input)) {\n"
-    "        return vec3f(1.0, 150.0, 1.0);\n"
+    "        return vec3f(1.0, 150.0, 0.85);\n"
     "    }\n"
     "    switch (input.page >> 24u) {\n"
     "        case 1u: { return vec3f(mix(0.12, 2.5, wet), mix(24.0, 90.0, wet), mix(1.0, 0.45, wet)); }\n"
     "        case 2u: { return vec3f(mix(0.04, 1.0, wet), mix(10.0, 30.0, wet), mix(1.0, 0.7, wet)); }\n"
     "        case 3u: { return vec3f(0.45 + 0.15 * wet, 220.0, 1.0); }\n"
-    "        case 4u: { return vec3f(mix(0.03, 0.3, wet), mix(8.0, 20.0, wet), mix(1.0, 0.8, wet)); }\n"
+    "        case 4u: { return vec3f(mix(0.03, 0.08, wet), mix(8.0, 20.0, wet), mix(1.0, 0.8, wet)); }\n"
     "        default: { return vec3f(mix(0.03, 0.25, wet), mix(10.0, 20.0, wet), mix(1.0, 0.8, wet)); }\n"
     "    }\n"
     "}\n"
     "fn is_water(input: VertexOutput) -> bool {\n"
+    "    if ((input.page >> 24u) == 5u) {\n"
+    "        return true;\n"
+    "    }\n"
     "    let page = input.page & 0xffffu;\n"
     "    return ((animated_pages[page / 128u][(page / 32u) % 4u] >> (page % 32u)) & 1u) != 0u;\n"
     "}\n"
@@ -1082,6 +1161,9 @@ static void build_light(const FtRenderSceneView *view, int shadow_layer, GpuView
     }
     if (ft_render_option_effective(FT_RENDER_OPTION_RELIEF) != 0) {
         out->shadow_info[3] += 2.0f;
+    }
+    if (ft_render_option_effective(FT_RENDER_OPTION_RIPPLES) != 0) {
+        out->shadow_info[3] += 4.0f;
     }
     if (shadows == 0 || shadow_layer < 0) {
         return;
@@ -1689,6 +1771,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     int mesh_page_count = 0;
     uintptr_t base = 0;
     int32_t face_index;
+    int has_water = 0;
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
 
     if (slot >= MAX_MESHES || mesh[0] < 0 || face_count < 0) {
@@ -1852,7 +1935,12 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
             }
         }
         /* Matière de la face (docs/MATERIALS_PLAN.md), dans les bits 24 à 31 de ses sommets. */
-        material = face_material(object_tag, (uint32_t)face[0] >> 16);
+        if (ft_render_scene_is_water_face(face)) {
+            material = MATERIAL_WATER;
+            has_water = 1;
+        } else {
+            material = face_material(object_tag, (uint32_t)face[0] >> 16);
+        }
         while (first_opaque < opaque_count) {
             opaque[first_opaque++].page |= material << 24;
         }
@@ -1869,6 +1957,8 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     entry->check_hash = 0u;
     entry->texture_set = set_index;
     entry->page_count = mesh_page_count;
+    entry->has_water = has_water;
+    entry->water_generation = ft_render_scene_water_generation();
     entry->opaque_count = opaque_count;
     entry->blended_count = blended_count;
     entry->vertices = NULL;
@@ -1951,12 +2041,18 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
     }
     for (index = 0; index < s_mesh_count; ++index) {
         if (s_meshes[index].mesh == object->mesh) {
-            if (s_meshes[index].content_hash == content_hash && s_meshes[index].texture_set == texture_set) {
-                check_static_mesh(&s_meshes[index], is_dynamic);
+            /* Eau (docs/MATERIALS_PLAN.md) : le jeu fait glisser sa texture d'une image à l'autre ; son
+             * maillage est relu comme un maillage dynamique. Une nouvelle déclaration de l'eau le fait
+             * reconvertir. */
+            int is_water_mesh = !is_dynamic && s_meshes[index].has_water;
+            uint32_t hash = is_water_mesh ? hash_mesh(object->mesh) : content_hash;
+
+            if (s_meshes[index].content_hash == hash && s_meshes[index].texture_set == texture_set &&
+                s_meshes[index].water_generation == ft_render_scene_water_generation()) {
+                check_static_mesh(&s_meshes[index], is_dynamic || is_water_mesh);
                 return index;
             }
-            return convert_mesh(object->mesh, object->texture_set, index, content_hash, resource, view,
-                                object->tag);
+            return convert_mesh(object->mesh, object->texture_set, index, hash, resource, view, object->tag);
         }
         if (s_meshes[index].mesh == NULL && slot < 0) {
             slot = index;
@@ -2405,6 +2501,8 @@ static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea 
     out->camera[0] = (float)view->camera.position[0];
     out->camera[1] = (float)view->camera.position[1];
     out->camera[2] = (float)view->camera.position[2];
+    out->camera[3] = (float)(s_clock % (uint32_t)(RIPPLE_CLOCK_PERIOD * RIPPLE_FRAMES_PER_SECOND)) /
+                     (float)RIPPLE_FRAMES_PER_SECOND;
     /* Vue en fausses couleurs des matières (docs/MATERIALS_PLAN.md, étape 0), pour vérifier leur table. */
     out->lights[2] = SDL_getenv("FT_RENDER_MATERIAL_VIEW") != NULL ? 1.0f : 0.0f;
     /* Une valeur en chiffres n'allume que cette matière ; sinon (« tout »), une couleur par matière. */
@@ -2543,6 +2641,47 @@ static void add_light(int view_lights, int *count, const float position[3], floa
     ++*count;
 }
 
+/** Allumage des feux stop de chaque voiture (de 0 à 1), et image de sa dernière mise à jour. */
+static float s_brake_levels[FT_RENDER_SCENE_MAX_CARS];
+static uint32_t s_brake_clocks[FT_RENDER_SCENE_MAX_CARS];
+
+/**
+ * @brief Allumage des feux stop d'une voiture : une ampoule monte et descend en un dixième de seconde
+ *        environ, au lieu de passer d'un coup ; mis à jour une fois par image, quel que soit le nombre de
+ *        vues.
+ * @param car Rang de la voiture.
+ * @param is_braking Non nul si elle freine.
+ * @return Allumage, de 0 (feux de position) à 1 (freinage).
+ */
+static float brake_level(int car, int is_braking)
+{
+    if (s_brake_clocks[car] != s_clock) {
+        s_brake_clocks[car] = s_clock;
+        s_brake_levels[car] += ((is_braking ? 1.0f : 0.0f) - s_brake_levels[car]) * 0.35f;
+    }
+    return s_brake_levels[car];
+}
+
+/**
+ * @brief Part d'un feu vue par la caméra : une lampe derrière son réflecteur et sa glace n'éblouit que
+ *        de face ; de dos, on n'en voit presque rien.
+ * @param position Feu, par rapport à la caméra.
+ * @param axis Direction où il éclaire.
+ * @return De 0 (vu de dos ou de côté) à 1 (vu de face).
+ */
+static float lamp_facing(const float position[3], const float axis[3])
+{
+    float length = sqrtf(position[0] * position[0] + position[1] * position[1] + position[2] * position[2]);
+    float facing = length > 0.0f ?
+        -(position[0] * axis[0] + position[1] * axis[1] + position[2] * axis[2]) / length : 0.0f;
+    float t = SDL_clamp(facing / 0.8f, 0.0f, 1.0f);
+
+    return t * t * (3.0f - 2.0f * t);
+}
+
+/** Avance des halos des feux devant leur glace, en unités du monde. */
+#define LAMP_GLOW_OFFSET 4.0f
+
 /** Distance à la caméra où les feux d'une voiture commencent à s'estomper, puis s'éteignent. */
 #define CAR_LIGHT_FADE_START 1800.0f
 #define CAR_LIGHT_FADE_END 2600.0f
@@ -2556,19 +2695,21 @@ static void add_light(int view_lights, int *count, const float position[3], floa
  * @param view_index Rang de la vue (halos).
  * @param mesh Maillage de la caisse.
  * @param gpu Caisse placée par rapport à la caméra (build_object).
- * @param braking Non nul si la voiture freine.
+ * @param brake Allumage des feux stop, de 0 (feux de position) à 1 (freinage ; voir brake_level).
  * @param fade Force des feux, de 0 (éteints) à 1 : ils s'estompent avec la distance.
  */
 static void add_car_lights(int view_lights, int *count, int view_index, const int32_t *mesh, const GpuObject *gpu,
-                           int braking, float fade)
+                           float brake, float fade)
 {
     const int32_t *vertex = mesh + 2;
     float low[3] = { 1e9f, 1e9f, 1e9f };
     float high[3] = { -1e9f, -1e9f, -1e9f };
     float forward[3];
     float backward[3];
-    float head_color[3] = { 2.4f, 2.2f, 1.8f };
-    float head_halo[3] = { 0.9f, 0.85f, 0.7f };
+    float beam[3];
+    /* Lampes à incandescence des années 1990 : blanc chaud. */
+    float head_color[3] = { 2.4f, 2.1f, 1.6f };
+    float head_halo[3] = { 1.1f, 0.95f, 0.75f };
     int vertex_index;
     int side;
     int axis;
@@ -2584,31 +2725,51 @@ static void add_car_lights(int view_lights, int *count, int view_index, const in
     for (axis = 0; axis < 3; ++axis) {
         forward[axis] = gpu->columns[0][axis];
         backward[axis] = -forward[axis];
+        /* Faisceau de croisement, un peu baissé vers la route (y local vers le bas). */
+        beam[axis] = forward[axis] + 0.06f * gpu->columns[1][axis];
         head_color[axis] *= fade;
         head_halo[axis] *= fade;
     }
     for (side = -1; side <= 1; side += 2) {
         float z = (side < 0 ? low[2] : high[2]) * 0.6f;
         float y = high[1] + (low[1] - high[1]) * 0.35f;
+        /* Feux arrière plus haut que les phares, à mi-hauteur de la caisse. */
+        float tail_y = high[1] + (low[1] - high[1]) * 0.6f;
         float head[3];
         float tail[3];
-        float tail_color[3] = { braking ? 1.4f : 0.35f, braking ? 0.08f : 0.02f, braking ? 0.05f : 0.015f };
-        float tail_halo[3] = { braking ? 1.0f : 0.45f, 0.03f, 0.02f };
+        float head_glow[3];
+        float tail_glow[3];
+        /* Feux de position rouges, trois à quatre fois plus forts au freinage. */
+        float tail_color[3] = { 0.35f + 1.25f * brake, 0.02f + 0.06f * brake, 0.015f + 0.035f * brake };
+        float tail_halo[3] = { 1.6f + 1.4f * brake, 0.12f + 0.10f * brake, 0.06f + 0.05f * brake };
+        float head_glare;
+        float tail_glare;
 
         for (axis = 0; axis < 3; ++axis) {
             float base = gpu->offset[axis] + gpu->columns[2][axis] * z + gpu->columns[1][axis] * y;
 
             head[axis] = base + gpu->columns[0][axis] * high[0];
-            tail[axis] = base + gpu->columns[0][axis] * low[0];
+            tail[axis] = base + gpu->columns[0][axis] * low[0] + gpu->columns[1][axis] * (tail_y - y);
+            /* Halos un peu devant la glace du feu : posés sur la caisse, elle les cacherait. */
+            head_glow[axis] = head[axis] + forward[axis] * LAMP_GLOW_OFFSET;
+            tail_glow[axis] = tail[axis] + backward[axis] * LAMP_GLOW_OFFSET;
             tail_color[axis] *= fade;
             tail_halo[axis] *= fade;
         }
-        add_light(view_lights, count, head, 1100.0f, head_color, forward, 0.80f);
+        add_light(view_lights, count, head, 1100.0f, head_color, beam, 0.80f);
         /* Feux arrière : un faisceau court vers l'arrière, une lueur rouge sur la route derrière la
          * voiture, et non une flaque tout autour. */
-        add_light(view_lights, count, tail, braking ? 180.0f : 80.0f, tail_color, backward, 0.5f);
-        ft_render_webgpu_particles_add_halo(view_index, head, 16.0f, head_halo);
-        ft_render_webgpu_particles_add_halo(view_index, tail, braking ? 16.0f : 9.0f, tail_halo);
+        add_light(view_lights, count, tail, 80.0f + 120.0f * brake, tail_color, backward, 0.5f);
+        /* Halos : éblouissants de face, presque rien de dos (une lueur reste visible de côté). */
+        head_glare = lamp_facing(head, forward);
+        tail_glare = lamp_facing(tail, backward);
+        for (axis = 0; axis < 3; ++axis) {
+            head_halo[axis] *= 0.05f + 0.95f * head_glare;
+            tail_halo[axis] *= 0.15f + 0.85f * tail_glare;
+        }
+        ft_render_webgpu_particles_add_halo(view_index, head_glow, 12.0f + 16.0f * head_glare, head_halo);
+        ft_render_webgpu_particles_add_halo(view_index, tail_glow, (16.0f + 12.0f * brake) * (0.6f + 0.4f * tail_glare),
+                                            tail_halo);
     }
 }
 
@@ -2651,6 +2812,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
     if (car_count > 0) {
         GpuObject cars[FT_RENDER_SCENE_MAX_CARS];
         int braking[FT_RENDER_SCENE_MAX_CARS];
+        int ranks[FT_RENDER_SCENE_MAX_CARS];
         const int32_t *meshes[FT_RENDER_SCENE_MAX_CARS];
         float distances[FT_RENDER_SCENE_MAX_CARS];
         int order[FT_RENDER_SCENE_MAX_CARS];
@@ -2666,6 +2828,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
             }
             build_object(body, &view->camera, view_index, &cars[used]);
             meshes[used] = mesh;
+            ranks[used] = index;
             distances[used] = cars[used].offset[0] * cars[used].offset[0] + cars[used].offset[1] * cars[used].offset[1] +
                               cars[used].offset[2] * cars[used].offset[2];
             /* Rangées de la plus proche à la plus lointaine : les places de sources vont d'abord aux
@@ -2681,7 +2844,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
 
             if (fade > 0.0f) {
                 add_car_lights(view_lights, &count, view_index, meshes[order[index]], &cars[order[index]],
-                               braking[order[index]], fade);
+                               brake_level(ranks[order[index]], braking[order[index]]), fade);
             }
         }
     } else {
@@ -2692,7 +2855,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
             if (object->tag >= 100 && object->tag < 100 + FT_RENDER_SCENE_MAX_CARS && mesh != NULL && mesh[0] > 0 &&
                 mesh[0] <= 4096) {
                 add_car_lights(view_lights, &count, view_index, mesh,
-                               &s_frame_objects[s_frame.first_object[view_index] + index], 0, 1.0f);
+                               &s_frame_objects[s_frame.first_object[view_index] + index], 0.0f, 1.0f);
             }
         }
     }
@@ -2728,6 +2891,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     GpuView gpu_views[FT_RENDER_SCENE_MAX_VIEWS];
 
     views = ft_render_scene_get_views(&view_count);
+    ++s_clock;
     s_frame.view_count = s_opaque_pipelines[0] != NULL ? view_count : 0;
     if (s_frame.view_count == 0) {
         return;

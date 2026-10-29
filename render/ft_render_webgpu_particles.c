@@ -41,13 +41,20 @@ typedef struct WeatherVertex {
     float width;      /* Largeur de la bande, en pixels de l'image du jeu. */
     float color[4];   /* Couleur prémultipliée par son alpha. */
     uint32_t view;    /* Rang de la vue. */
-    float shape;      /* 0 : bande pleine (goutte, flocon) ; 1 : disque doux (halo). */
+    float shape;      /* 0 : bande pleine (flocon) ; 1 : disque doux (halo) ; 2 : goutte de pluie (éclairée
+                         par la scène, effilée, floue de près). */
 } WeatherVertex;
 
 /*
  * Chaque sommet projette les deux bouts de son segment comme le tracé 3D projette ses sommets, puis
  * s'écarte perpendiculairement au segment à l'écran ; la profondeur est celle d'un sommet du décor à
  * la même distance (la particule est cachée par ce qui est devant).
+ *
+ * Gouttes de pluie : une vraie goutte ne se voit que par la lumière qu'elle renvoie. Elle prend la
+ * lumière ambiante du ciel et celle des sources de la vue (phares, lampadaires : la nuit, la pluie
+ * brille dans leurs faisceaux), lues dans le tampon des lumières du tracé 3D. De près, elle est floue
+ * (hors de la netteté de l'objectif) : plus large et d'autant plus transparente ; son trait s'effile
+ * aux deux bouts (filé de sa chute).
  */
 /** Shader WGSL des particules. */
 static const char s_shader_source[] =
@@ -55,10 +62,13 @@ static const char s_shader_source[] =
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
     "    lights: vec4f, sky: vec4f, camera: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
+    "struct Light { position: vec4f, color: vec4f, direction: vec4f };\n"
+    "@group(0) @binding(7) var<storage, read> lights: array<Light>;\n"
     "struct WeatherInput { @location(0) start: vec3f, @location(1) end: vec3f, @location(2) corner: vec2f,\n"
     "    @location(3) width: f32, @location(4) color: vec4f, @location(5) view: u32, @location(6) shape: f32 };\n"
     "struct WeatherOutput { @builtin(position) position: vec4f, @location(0) color: vec4f,\n"
-    "    @location(1) local: vec2f, @location(2) @interpolate(flat) shape: f32 };\n"
+    "    @location(1) local: vec2f, @location(2) @interpolate(flat) shape: f32, @location(3) world: vec3f,\n"
+    "    @location(4) @interpolate(flat) view: u32 };\n"
     "fn project(view: View, point: vec3f) -> vec3f {\n"
     "    let w = max(dot(view.r2.xyz, point) + view.misc.x, view.misc.x);\n"
     "    let x = view.projection.x + view.projection.y * dot(view.r0.xyz, point) / w;\n"
@@ -83,20 +93,56 @@ static const char s_shader_source[] =
     "    if (dot(along, along) < 1e-6) {\n"
     "        along = vec2f(0.0, 1.0);\n"
     "    }\n"
-    "    let side = normalize(vec2f(-along.y, along.x)) * pixel * input.width * 0.5 * input.corner.x;\n"
-    "    let end_extra = normalize(along) * pixel * input.width * 0.5 * (input.corner.y * 2.0 - 1.0);\n"
     "    let point = mix(a, b, input.corner.y);\n"
+    "    var width = input.width;\n"
+    "    var color = input.color;\n"
+    "    if (input.shape > 1.5) {\n"
+    "        width = max(input.width, 500.0 / point.z);\n"
+    "        color *= input.width / width;\n"
+    "    }\n"
+    "    let side = normalize(vec2f(-along.y, along.x)) * pixel * width * 0.5 * input.corner.x;\n"
+    "    let end_extra = normalize(along) * pixel * width * 0.5 * (input.corner.y * 2.0 - 1.0);\n"
     "    output.position = vec4f(point.xy + side + end_extra, view.misc.y / max(point.z, view.misc.y), 1.0);\n"
-    "    output.color = input.color;\n"
+    "    output.color = color;\n"
+    "    output.world = mix(input.start, input.end, input.corner.y);\n"
+    "    output.view = input.view;\n"
     "    output.local = vec2f(input.corner.x, input.corner.y * 2.0 - 1.0);\n"
     "    output.shape = input.shape;\n"
     "    return output;\n"
     "}\n"
-    /* Halo : la couleur s'efface du centre vers le bord du disque. */
+    /* Halo, comme sur une photo de nuit : un cœur très vif et petit, puis une lueur large qui s'efface
+     * jusqu'au bord du disque. */
+    "fn drop_light(view: View, world: vec3f) -> vec3f {\n"
+    "    var sum = (vec3f(view.sun_color.a) + view.sun_color.rgb * 0.4) * view.sky.rgb;\n"
+    "    for (var i = 0u; i < u32(view.lights.y); i++) {\n"
+    "        let light = lights[u32(view.lights.x) + i];\n"
+    "        let offset = light.position.xyz - world;\n"
+    "        let d = length(offset);\n"
+    "        if (d >= light.position.w) {\n"
+    "            continue;\n"
+    "        }\n"
+    "        var f = 1.0 - d / light.position.w;\n"
+    "        f = f * f;\n"
+    "        if (light.color.w > 0.5) {\n"
+    "            f *= smoothstep(light.direction.w, light.direction.w + 0.08, dot(-offset / max(d, 0.001), light.direction.xyz));\n"
+    "        }\n"
+    "        sum += light.color.rgb * f * 1.5;\n"
+    "    }\n"
+    "    return sum;\n"
+    "}\n"
     "@fragment fn fragment_weather(input: WeatherOutput) -> @location(0) vec4f {\n"
+    "    if (input.shape > 1.5) {\n"
+    "        let view = views[input.view];\n"
+    "        let profile = exp(-3.0 * input.local.x * input.local.x) * (1.0 - smoothstep(0.4, 1.0, abs(input.local.y)));\n"
+    "        var light = vec3f(0.85);\n"
+    "        if (view.sun.w > 0.0) {\n"
+    "            light = drop_light(view, input.world);\n"
+    "        }\n"
+    "        return vec4f(input.color.rgb * light, input.color.a * min(dot(light, vec3f(0.33)), 1.0)) * profile;\n"
+    "    }\n"
     "    if (input.shape > 0.5) {\n"
-    "        let fade = max(1.0 - dot(input.local, input.local), 0.0);\n"
-    "        return input.color * fade * fade;\n"
+    "        let r = length(input.local);\n"
+    "        return input.color * (exp(-30.0 * r * r) * 1.5 + exp(-3.5 * r)) * max(1.0 - r * r, 0.0);\n"
     "    }\n"
     "    return input.color;\n"
     "}\n";
@@ -284,9 +330,10 @@ static double wrap(double value, double size)
  * @param width Largeur en pixels de l'image du jeu.
  * @param color Couleur prémultipliée.
  * @param view Rang de la vue.
+ * @param shape Forme (voir WeatherVertex).
  */
 static void add_particle(WeatherVertex *out, const float start[3], const float end[3], float width,
-                         const float color[4], uint32_t view)
+                         const float color[4], uint32_t view, float shape)
 {
     static const float corners[VERTICES_PER_PARTICLE][2] = {
         { -1.0f, 0.0f }, { 1.0f, 0.0f }, { -1.0f, 1.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f }
@@ -301,7 +348,7 @@ static void add_particle(WeatherVertex *out, const float start[3], const float e
         out[index].width = width;
         SDL_memcpy(out[index].color, color, sizeof(out[index].color));
         out[index].view = view;
-        out[index].shape = 0.0f;
+        out[index].shape = shape;
     }
 }
 
@@ -393,13 +440,15 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
                 static const float k_snow[4] = { 0.85f, 0.85f, 0.88f, 0.85f };
 
                 end[1] -= 6.0f;
-                add_particle(&s_frame_vertices[vertex_total], start, end, 2.0f, k_snow, (uint32_t)view);
+                add_particle(&s_frame_vertices[vertex_total], start, end, 2.0f, k_snow, (uint32_t)view, 0.0f);
             } else {
-                static const float k_rain[4] = { 0.20f, 0.21f, 0.24f, 0.28f };
+                float strength = 0.5f + 0.5f * (float)hash_unit(seed + 100003u);
+                float stretch = 0.6f + 0.7f * (float)hash_unit(seed + 200003u);
+                float rain[4] = { 0.30f * strength, 0.32f * strength, 0.36f * strength, 0.42f * strength };
 
-                end[0] += 7.0f;
-                end[1] -= 70.0f;
-                add_particle(&s_frame_vertices[vertex_total], start, end, 0.7f, k_rain, (uint32_t)view);
+                end[0] += 7.0f * stretch;
+                end[1] -= 70.0f * stretch;
+                add_particle(&s_frame_vertices[vertex_total], start, end, 0.7f, rain, (uint32_t)view, 2.0f);
             }
             vertex_total += VERTICES_PER_PARTICLE;
         }
@@ -436,7 +485,7 @@ void ft_render_webgpu_particles_add_halo(int view_index, const float position[3]
     }
     /* Alpha nul : la couleur s'ajoute à la scène. */
     premultiplied[3] = 0.0f;
-    add_particle(out, start, start, size, premultiplied, (uint32_t)view_index);
+    add_particle(out, start, start, size, premultiplied, (uint32_t)view_index, 0.0f);
     for (index = 0; index < VERTICES_PER_PARTICLE; ++index) {
         out[index].shape = 1.0f;
     }

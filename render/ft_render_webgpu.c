@@ -886,7 +886,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     WGPUTextureView multisampled_view;
     int sharpness;
     int antialiasing;
-    int is_wet;
+    int is_reflecting;
     FtRenderDisplayArea interface_area;
     FtRenderDisplayArea image_area;
     FtRenderDisplayArea area;
@@ -974,10 +974,9 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     scene_view = view;
     sharpness = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_SHARPNESS) : 0;
     antialiasing = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_ANTIALIASING) : 0;
-    /* Sol mouillé (docs/MATERIALS_PLAN.md, étape 3) : reflets et pluie ou orage ajoutés. */
-    is_wet = is_scene_drawn && ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0 &&
-             (ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 1 || ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 2);
-    if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE || is_wet ||
+    /* Reflets du décor sur l'eau et le sol mouillé (docs/MATERIALS_PLAN.md, étape 3). */
+    is_reflecting = is_scene_drawn && ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0;
+    if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE || is_reflecting ||
         (is_scene_drawn && ft_render_webgpu_lens_is_enabled())) {
         WGPUTextureView target = ft_render_webgpu_post_target(s_surface_width, s_surface_height);
 
@@ -1015,7 +1014,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
         if (scene_view != view) {
             /* Netteté : faible 0,5, moyenne 1. */
             ft_render_webgpu_post_apply(encoder, view, antialiasing == FT_RENDER_ANTIALIASING_FXAA,
-                                        0.5f * (float)sharpness, is_wet);
+                                        0.5f * (float)sharpness, is_reflecting);
             /* Météo sur la caméra (étape 10) : gouttes et flocons sur l'objectif, sous l'interface. */
             ft_render_webgpu_lens_draw(encoder, view, scene_view, s_surface_width, s_surface_height);
         }

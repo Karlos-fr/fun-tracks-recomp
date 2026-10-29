@@ -169,6 +169,8 @@ void ft_app_rebuild_special_level_mesh_records(void)
                 0);
         }
     }
+    /* Recomp (docs/MATERIALS_PLAN.md) : les faces animées sont l'eau du circuit. */
+    ft_app_declare_water_faces();
 }
 #define FT_BYTE_BAND_LOOKUP_BASE g_gfx_byte_band_lookup_base
 #define FT_BYTE_BAND_LOOKUP_ARENA_INDEX g_gfx_byte_band_lookup_arena_index

@@ -20,12 +20,6 @@
  * Netteté : minimum et maximum de la croix (pixel et ses quatre voisins), puis un poids négatif sur
  * les voisins, d'autant plus faible que le pixel est déjà proche du noir ou du blanc (amplitude) ; la
  * force règle le poids de pointe (de -1/8 à -1/5).
- * Reflets du décor sur le sol mouillé (docs/MATERIALS_PLAN.md, étape 3) : la scène marque chaque pixel
- * de sol mouillé dans son alpha (1 - force du reflet). Sur ces pixels, on additionne ce qui est au-dessus
- * dans l'image, de plus en plus loin (écarts croissants, du centième au tiers de la hauteur), en ne
- * gardant que le très clair (lumières, phares, halos) et sec (pas le sol mouillé lui-même) : sous
- * chaque lumière, la longue traînée verticale d'une route mouillée. Les lectures sont un peu décalées de
- * côté, au hasard, comme sur un asphalte rugueux.
  */
 /** Shader WGSL des passes sur l'image (moins de 4 095 caractères, limite du compilateur d'Android). */
 static const char s_shader_source[] =
@@ -85,27 +79,8 @@ static const char s_shader_source[] =
     "    let weight = amplitude * (-1.0 / mix(8.0, 5.0, settings.x));\n"
     "    let color = (center + (up + left + right + down) * weight) / (vec3f(1.0) + 4.0 * weight);\n"
     "    return vec4f(clamp(color, vec3f(0.0), vec3f(1.0)), 1.0);\n"
-    "}\n"
-    "@fragment fn fragment_reflect(@builtin(position) position: vec4f) -> @location(0) vec4f {\n"
-    "    let size = vec2i(textureDimensions(source));\n"
-    "    let p = vec2i(position.xy);\n"
-    "    let base = textureLoad(source, p, 0);\n"
-    "    let wet = 1.0 - base.a;\n"
-    "    if (wet <= 0.01) {\n"
-    "        return vec4f(base.rgb, 1.0);\n"
-    "    }\n"
-    "    var sum = vec3f(0.0);\n"
-    "    var total = 0.0;\n"
-    "    for (var i = 4; i <= 28; i++) {\n"
-    "        let jitter = i32((fract(sin(f32(p.x * 7 + p.y * 13 + i * 31)) * 43758.5) - 0.5) * 4.0);\n"
-    "        let q = vec2i(p.x + jitter, p.y - i32(f32(i * i) * settings.y * 0.45));\n"
-    "        let seen = textureLoad(source, clamp(q, vec2i(0), size - vec2i(1)), 0);\n"
-    "        let weight = 1.0 / f32(i);\n"
-    "        sum += max(seen.rgb - vec3f(0.6), vec3f(0.0)) * seen.a * seen.a * weight;\n"
-    "        total += weight;\n"
-    "    }\n"
-    "    return vec4f(base.rgb + sum / total * 3.0 * wet, 1.0);\n"
     "}\n";
+
 
 /** Texture de la chaîne : la texture, sa vue, la liaison qui la lit (à un échantillon) et sa taille. */
 typedef struct PostTexture {
@@ -120,6 +95,47 @@ typedef struct PostTexture {
     /** Hauteur en pixels. */
     int height;
 } PostTexture;
+
+/*
+ * Reflets du décor (docs/MATERIALS_PLAN.md, étape 3) : la scène marque dans son alpha le sol mouillé
+ * (de 1 à 0,5) et l'eau (sous 0,5) ; l'écart donne la force du reflet. Sur ces pixels, on additionne ce
+ * qui est au-dessus dans l'image, de plus en plus loin (écarts croissants, du centième au tiers de la
+ * hauteur), sans le sol mouillé ni l'eau eux-mêmes. Le sol mouillé ne garde que le très clair
+ * (lumières, phares, halos) : sous chaque lumière, la longue traînée verticale d'une route mouillée.
+ * L'eau renvoie aussi le décor plus sombre (berges, arbres), comme un miroir troublé. Les lectures
+ * sont un peu décalées, au hasard (asphalte rugueux, eau agitée).
+ */
+/** Shader WGSL de la passe des reflets (moins de 4 095 caractères). */
+static const char s_reflect_shader_source[] =
+    "@group(0) @binding(0) var source: texture_2d<f32>;\n"
+    "@group(0) @binding(1) var<uniform> settings: vec4f;\n"
+    "@vertex fn vertex_cover(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {\n"
+    "    let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
+    "    return vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
+    "}\n"
+    "@fragment fn fragment_reflect(@builtin(position) position: vec4f) -> @location(0) vec4f {\n"
+    "    let size = vec2i(textureDimensions(source));\n"
+    "    let p = vec2i(position.xy);\n"
+    "    let base = textureLoad(source, p, 0);\n"
+    "    let is_water = base.a < 0.5;\n"
+    "    let wet = select(2.0 * (1.0 - base.a), 1.0 - 2.0 * base.a, is_water);\n"
+    "    if (wet <= 0.01) {\n"
+    "        return vec4f(base.rgb, 1.0);\n"
+    "    }\n"
+    "    let threshold = select(0.6, 0.12, is_water);\n"
+    "    var sum = vec3f(0.0);\n"
+    "    var total = 0.0;\n"
+    "    let shift = fract(sin(f32(p.x * 3 + p.y * 17)) * 43758.5);\n"
+    "    for (var i = 4; i <= 28; i++) {\n"
+    "        let jitter = i32((fract(sin(f32(p.x * 7 + p.y * 13 + i * 31)) * 43758.5) - 0.5) * 4.0);\n"
+    "        let q = vec2i(p.x + jitter, p.y - i32(pow(f32(i) + shift, 2.0) * settings.y * 0.45));\n"
+    "        let seen = textureLoad(source, clamp(q, vec2i(0), size - vec2i(1)), 0);\n"
+    "        let weight = 1.0 / f32(i);\n"
+    "        sum += max(seen.rgb - vec3f(threshold), vec3f(0.0)) * smoothstep(0.75, 1.0, seen.a) * weight;\n"
+    "        total += weight;\n"
+    "    }\n"
+    "    return vec4f(base.rgb + sum / total * select(3.0, 0.9, is_water) * wet, 1.0);\n"
+    "}\n";
 
 static WGPUDevice s_device;
 static WGPUQueue s_queue;
@@ -311,11 +327,16 @@ int ft_render_webgpu_post_create(WGPUDevice device, WGPUQueue queue, WGPUTexture
     s_copy_pipeline = create_pipeline(module, pipeline_layout, "fragment_copy", 1);
     s_fxaa_pipeline = create_pipeline(module, pipeline_layout, "fragment_fxaa", 1);
     s_sharpen_pipeline = create_pipeline(module, pipeline_layout, "fragment_sharpen", 1);
-    s_reflect_pipeline = create_pipeline(module, pipeline_layout, "fragment_reflect", 1);
     s_multisampled_copy_pipeline = create_pipeline(module, pipeline_layout, "fragment_copy",
                                                    FT_RENDER_WEBGPU_POST_SAMPLES);
-    wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
+    wgsl.code = string_view(s_reflect_shader_source);
+    module = wgpuDeviceCreateShaderModule(s_device, &module_descriptor);
+    if (module != NULL) {
+        s_reflect_pipeline = create_pipeline(module, pipeline_layout, "fragment_reflect", 1);
+        wgpuShaderModuleRelease(module);
+    }
+    wgpuPipelineLayoutRelease(pipeline_layout);
     sampler_descriptor.magFilter = WGPUFilterMode_Linear;
     sampler_descriptor.minFilter = WGPUFilterMode_Linear;
     s_sampler = wgpuDeviceCreateSampler(s_device, &sampler_descriptor);
@@ -419,7 +440,7 @@ WGPUTextureView ft_render_webgpu_post_multisampled(WGPUCommandEncoder encoder)
 
 /** @brief Recopie la texture intermédiaire, lissée puis renforcée (voir ft_render_webgpu_post.h). */
 void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView surface_view, int is_fxaa,
-                                 float sharpness, int is_wet)
+                                 float sharpness, int is_reflecting)
 {
     float settings[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     const PostTexture *source = &s_scene;
@@ -430,8 +451,8 @@ void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView sur
     settings[0] = SDL_min(sharpness, 1.0f);
     settings[1] = (float)s_scene.height * 0.001f;
     wgpuQueueWriteBuffer(s_queue, s_settings, 0, settings, sizeof(settings));
-    /* Reflets du décor sur le sol mouillé, d'abord : ils lisent le marquage de la scène (alpha). */
-    if (is_wet && ensure_texture(&s_reflected, s_scene.width, s_scene.height, 1) != NULL) {
+    /* Reflets du décor sur le sol mouillé et l'eau, d'abord : ils lisent le marquage de la scène (alpha). */
+    if (is_reflecting && s_reflect_pipeline != NULL && ensure_texture(&s_reflected, s_scene.width, s_scene.height, 1) != NULL) {
         draw_pass(encoder, s_reflect_pipeline, source, s_reflected.view);
         source = &s_reflected;
     }

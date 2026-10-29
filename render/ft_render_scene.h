@@ -191,6 +191,31 @@ int ft_render_scene_car_count(void);
  */
 const FtRenderObject *ft_render_scene_car(int car, int *is_braking);
 
+/** Plus grand nombre de faces d'eau déclarées. */
+#define FT_RENDER_SCENE_MAX_WATER_FACES 8192
+
+/**
+ * @brief Faces d'eau du circuit, déclarées par le jeu (docs/MATERIALS_PLAN.md) : celles dont il fait
+ *        glisser la texture à chaque image (rivières, mer, cascades). Remplace la liste précédente.
+ * @param faces Adresses des faces dans les maillages du jeu.
+ * @param count Nombre de faces (au plus FT_RENDER_SCENE_MAX_WATER_FACES ; le reste est ignoré).
+ */
+void ft_render_scene_set_water_faces(const void *const *faces, int count);
+
+/**
+ * @brief Numéro de la déclaration des faces d'eau : il change à chaque ft_render_scene_set_water_faces
+ *        (les maillages convertis avant sont à reconvertir).
+ * @return Numéro de la dernière déclaration.
+ */
+unsigned int ft_render_scene_water_generation(void);
+
+/**
+ * @brief Dit si une face d'un maillage du jeu est de l'eau (ft_render_scene_set_water_faces).
+ * @param face Adresse de la face.
+ * @return 1 si elle a été déclarée, 0 sinon.
+ */
+int ft_render_scene_is_water_face(const void *face);
+
 /**
  * @brief Décale les vues ajoutées ensuite (rectangle et centre de projection) : le jeu trace
  * l'aperçu des menus avec une origine déplacée dans l'image.

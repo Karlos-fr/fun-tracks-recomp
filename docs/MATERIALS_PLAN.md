@@ -121,6 +121,27 @@ croissants, du centième au tiers de la hauteur, avec un léger tremblé horizon
 très clair et sec : phares, feux, lampadaires, poteaux éclairés. On obtient les longues traînées verticales
 d'une route de nuit sous la pluie. La passe ne tourne que s'il pleut avec REFLETS ; le HUD n'est pas touché.
 
+Suite (2026-10-29) :
+
+- Route sans facettes : sur le sol mouillé et à plat, le reflet (soleil, ciel, phares) et la lumière des
+  phares suivent la verticale (un film d'eau), et non la pente de chaque grande face. Les flaques
+  utilisent un hachage en entiers : le sinus de grand argument perdait sa précision loin de l'origine et
+  découpait leurs bords en escalier.
+- Eau : les faces dont le jeu fait glisser la texture (ses enregistrements d'animation des maillages,
+  0x00401F00) sont déclarées au rendu après leur reconstruction (`ft_app_declare_water_faces`) : matière
+  eau, miroir à plat, peu éclairée par les phares. Leurs maillages sont relus à chaque image (le
+  glissement est suivi) et reconvertis à chaque déclaration. Sur Snake Island, ce sont les 868 faces de la
+  mer ; la rivière du départ est du sol peint, laissée telle quelle (pas de détection par la couleur).
+- Passe des reflets : marquage dans l'alpha, de 1 à 0,5 sol mouillé, sous 0,5 eau ; l'eau renvoie aussi
+  le décor sombre. Elle tourne dès que REFLETS est actif.
+- Impacts de pluie : ligne à part IMPACTS DE PLUIE (`impacts_pluie`), bit 4 de `shadow_info.w`, avec
+  REFLETS et une pluie ou un orage ajoutés. Méthode de l'effet Pluie de codex-glass (goutte par case,
+  instant et place au hasard, anneau qui s'élargit et s'efface), rendue plus réaliste : taille au hasard,
+  onde rapide puis ralentie, deux ou trois crêtes fines, effacée au loin ; elle incline le miroir.
+  Horloge : `camera.w` de la vue.
+- Pluie : chaque goutte prend la lumière ambiante et celle des sources de la vue (tampon des lumières lu
+  par les particules) ; floue et transparente de près, effilée, longueur et force variées.
+
 ## Étape 4 — Relief
 
 Ligne **RELIEF : NON / OUI** (`relief`).

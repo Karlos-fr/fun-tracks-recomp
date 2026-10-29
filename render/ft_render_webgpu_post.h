@@ -60,11 +60,11 @@ WGPUTextureView ft_render_webgpu_post_multisampled(WGPUCommandEncoder encoder);
  * @param surface_view Image de la surface, entièrement réécrite.
  * @param is_fxaa Non nul pour lisser les bords des faces (FXAA).
  * @param sharpness Force de la netteté, de 0 (aucune) à 1.
- * @param is_wet Non nul pour ajouter les reflets du décor sur le sol mouillé, marqué par la scène dans
- *        l'alpha de l'image (docs/MATERIALS_PLAN.md, étape 3).
+ * @param is_reflecting Non nul pour ajouter les reflets du décor sur le sol mouillé et l'eau, marqués
+ *        par la scène dans l'alpha de l'image (docs/MATERIALS_PLAN.md, étape 3).
  */
 void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView surface_view, int is_fxaa,
-                                 float sharpness, int is_wet);
+                                 float sharpness, int is_reflecting);
 
 #ifdef __cplusplus
 }

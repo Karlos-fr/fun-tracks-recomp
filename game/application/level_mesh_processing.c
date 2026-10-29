@@ -8,6 +8,7 @@
 
 #include "game/base_types.h"
 #include "game/application/level_mesh_processing.h"
+#include "render/ft_render_scene.h"
 
 /** Face d'un maillage du décor (commande de 44 octets, genre 17 et plus) : coordonnées de texture
  *  des trois sommets et mot de page de texture. */
@@ -264,6 +265,28 @@ int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
     return entry_index;
 }
 
+
+/** @brief Déclare au rendu les faces d'eau (voir level_mesh_processing.h). */
+void ft_app_declare_water_faces(void)
+{
+    static const void *s_faces[FT_RENDER_SCENE_MAX_WATER_FACES];
+    int count = 0;
+    int record_index;
+    int allocation_index;
+    FtLevelMeshEntry **object_cursor;
+
+    for (record_index = 0; record_index < FT_NESTED_RECORD_COUNT; ++record_index) {
+        const FtNestedAllocationRecord *record = FT_NESTED_RECORDS[record_index];
+
+        for (allocation_index = 0; allocation_index < record->allocation_count; ++allocation_index) {
+            for (object_cursor = record->object_lists[allocation_index];
+                 *object_cursor != 0 && count < FT_RENDER_SCENE_MAX_WATER_FACES; ++object_cursor) {
+                s_faces[count++] = *object_cursor;
+            }
+        }
+    }
+    ft_render_scene_set_water_faces(s_faces, count);
+}
 
 /* Origine : 0x00401F00 ApplyNestedAllocationRecordFrameDeltas. */
 /** Applique à chaque objet lié l'écart entre deux images

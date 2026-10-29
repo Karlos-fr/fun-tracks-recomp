@@ -1998,6 +1998,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "REFLEXER",
         "REFLETS"
     },
+    [FT_TEXT_MENU_RIPPLES] = {
+        "RAIN RIPPLES",
+        "REGENRINGE",
+        "CERCHI DI PIOGGIA",
+        "ONDAS DE LLUVIA",
+        "REGNRINGAR",
+        "IMPACTS DE PLUIE"
+    },
     [FT_TEXT_MENU_RELIEF] = {
         "SURFACE RELIEF",
         "RELIEF",

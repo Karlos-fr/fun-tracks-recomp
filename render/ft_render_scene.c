@@ -151,6 +151,51 @@ static unsigned char s_car_declared[FT_RENDER_SCENE_MAX_CARS];
 /** Plus grand rang déclaré plus un. */
 static int s_car_count;
 
+/** Faces d'eau déclarées (ft_render_scene_set_water_faces), rangées par adresse. */
+static const void *s_water_faces[FT_RENDER_SCENE_MAX_WATER_FACES];
+static int s_water_face_count;
+/** Numéro de la dernière déclaration des faces d'eau. */
+static unsigned int s_water_generation;
+
+/**
+ * @brief Ordre de deux adresses de faces, pour le tri et la recherche.
+ * @param left Première adresse (pointeur vers l'adresse).
+ * @param right Seconde adresse (pointeur vers l'adresse).
+ * @return Négatif, nul ou positif.
+ */
+static int compare_faces(const void *left, const void *right)
+{
+    uintptr_t a = (uintptr_t)*(const void *const *)left;
+    uintptr_t b = (uintptr_t)*(const void *const *)right;
+
+    return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** @brief Faces d'eau du circuit, déclarées par le jeu (voir ft_render_scene.h). */
+void ft_render_scene_set_water_faces(const void *const *faces, int count)
+{
+    ++s_water_generation;
+    s_water_face_count = SDL_clamp(count, 0, FT_RENDER_SCENE_MAX_WATER_FACES);
+    if (s_water_face_count > 0) {
+        SDL_memcpy((void *)s_water_faces, (const void *)faces, sizeof(s_water_faces[0]) * (size_t)s_water_face_count);
+        SDL_qsort((void *)s_water_faces, (size_t)s_water_face_count, sizeof(s_water_faces[0]), compare_faces);
+    }
+}
+
+/** @brief Numéro de la déclaration des faces d'eau (voir ft_render_scene.h). */
+unsigned int ft_render_scene_water_generation(void)
+{
+    return s_water_generation;
+}
+
+/** @brief Dit si une face est de l'eau (voir ft_render_scene.h). */
+int ft_render_scene_is_water_face(const void *face)
+{
+    return s_water_face_count > 0 &&
+           SDL_bsearch(&face, s_water_faces, (size_t)s_water_face_count, sizeof(s_water_faces[0]),
+                       compare_faces) != NULL;
+}
+
 /** @brief Maillage des lampadaires et éclats, déclaré par le jeu (voir ft_render_scene.h). */
 void ft_render_scene_set_lamp_mesh(const void *mesh)
 {

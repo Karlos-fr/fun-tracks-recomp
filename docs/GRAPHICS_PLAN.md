@@ -271,6 +271,22 @@ position, angles, freinage ; la déclaration du seul freinage est retirée) ; le
 plus proche à la plus lointaine et s'estompent entre 1 800 et 2 600 unités de la caméra. Sans
 déclaration (course de démo des menus), les voitures de la vue, comme avant.
 
+Feux photoréalistes (2026-10-29) :
+
+- Halos selon le sens du feu (`lamp_facing`) : une lampe derrière son réflecteur n'éblouit que de face.
+  Vus de dos, les phares ne gardent que 5 % de leur halo (on voit leur faisceau sur la route) ; vus de
+  face, le halo grandit. Les feux arrière sont vus de derrière.
+- Phares : blanc chaud (lampes à incandescence), faisceau de croisement un peu baissé vers la route ;
+  bord du faisceau adouci et point chaud au centre (shader du tracé 3D).
+- Feux arrière : à mi-hauteur de la caisse, plus forts ; leurs halos sont posés un peu devant la glace
+  (`LAMP_GLOW_OFFSET`), sinon la carrosserie les cachait.
+- Freinage progressif (`brake_level`) : les feux stop montent et descendent en un dixième de seconde
+  environ, une fois par image quel que soit le nombre de vues ; trois à quatre fois plus forts, ils
+  éclairent la route derrière la voiture (portée de 80 à 200 unités).
+- Halos comme sur une photo de nuit (particules) : un cœur très vif et petit, puis une lueur large qui
+  s'efface ; les lampadaires en profitent aussi. Sur une peinture très claire, le rouge ajouté tire vers
+  le blanc (addition sans tonalité).
+
 ## Étape 9 — Anticrénelage
 
 Ligne **ANTICRENELAGE : NON / FXAA / MSAA 4X** (`anticrenelage`), ajoutée après le plan, à la demande

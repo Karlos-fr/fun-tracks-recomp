@@ -35,6 +35,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "eclairage", { "origine", "dynamique" }, 2 },
     { "ombres", { "origine", "simples", "detaillees" }, 3 },
     { "reflets", { "non", "oui" }, 2 },
+    { "impacts_pluie", { "non", "oui" }, 2 },
     { "relief", { "non", "oui" }, 2 },
     { "moment", { "origine", "jour", "crepuscule", "nuit" }, 4 },
 };
@@ -117,6 +118,9 @@ int ft_render_option_is_available(int option)
     case FT_RENDER_OPTION_RELIEF:
     case FT_RENDER_OPTION_TIME_OF_DAY:
         return ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0;
+    case FT_RENDER_OPTION_RIPPLES:
+        return ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0 &&
+               (ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 1 || ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 2);
     case FT_RENDER_OPTION_TEXTURES:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0 &&
                (ft_render_texture_pack_is_present(2) || ft_render_texture_pack_is_present(4));

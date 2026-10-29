@@ -28,6 +28,7 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_LIGHTING,   /**< Éclairage : 0 celui peint par le jeu, 1 nuancé par le soleil du circuit. */
     FT_RENDER_OPTION_SHADOWS,    /**< Ombres (avec l'éclairage dynamique) : 0 d'origine, 1 voitures, 2 voitures et décor. */
     FT_RENDER_OPTION_REFLECTIONS, /**< Reflets selon la matière, sol mouillé sous la pluie (avec l'éclairage dynamique) : 0 non, 1 oui. */
+    FT_RENDER_OPTION_RIPPLES,    /**< Impacts de pluie sur le sol mouillé et l'eau (avec les reflets et une pluie ajoutée) : 0 non, 1 oui. */
     FT_RENDER_OPTION_RELIEF,     /**< Relief de la route et du sol (avec l'éclairage dynamique) : 0 non, 1 oui. */
     FT_RENDER_OPTION_TIME_OF_DAY, /**< Moment (avec l'éclairage dynamique) : 0 celui du circuit, 1 jour, 2 crépuscule, 3 nuit. */
     FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
