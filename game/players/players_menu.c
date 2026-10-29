@@ -35,7 +35,7 @@
 
 /** Panneau dessiné hors de l'image puis posé dessus : largeur et plus grande hauteur. */
 #define PANEL_WIDTH 600
-#define PANEL_HEIGHT 300
+#define PANEL_HEIGHT 290
 /** Colonne des entrées des réglages. */
 #define LABEL_X 40
 /** Polices des menus, chacune sur sa capsule (menu_pills.h). */
@@ -58,10 +58,12 @@ typedef enum Nav {
     NAV_SETTINGS
 } Nav;
 
-/** Lignes des réglages d'un joueur : l'appareil, les actions, puis trois lignes. */
+/** Lignes des réglages d'un joueur : le joueur réglé (ouverts depuis OPTIONS seulement), l'appareil,
+ *  les actions, puis trois lignes. */
 typedef enum SettingsLine {
-    LINE_DEVICE = 0,
-    LINE_FIRST_ACTION = 1,
+    LINE_PLAYER = 0,
+    LINE_DEVICE = 1,
+    LINE_FIRST_ACTION = 2,
     LINE_DEFAULTS = LINE_FIRST_ACTION + FT_PLAYER_ACTION_COUNT,
     LINE_GEARBOX,
     LINE_AUTO_ACCELERATE,
@@ -88,6 +90,10 @@ static int s_car_picture_cars[FT_LOCAL_PLAYER_MAX] = { -1, -1, -1, -1, -1, -1 };
 static int s_settings_player = -1;
 static int s_settings_line;
 static int s_settings_first;
+/** Réglages ouverts depuis OPTIONS : on y choisit le joueur, et les touches des menus y naviguent. */
+static int s_is_any_player;
+/** Réglages fermés par une touche encore tenue : les menus l'attendent relâchée. */
+static int s_is_waiting_release;
 static int s_is_capturing;
 /** Message « déjà prise par » : joueur qui l'a, et images restantes. */
 static int s_taken_by;
@@ -599,9 +605,13 @@ void ft_players_menu_open_settings(int player)
     if (player < 0 || player >= FT_LOCAL_PLAYER_MAX) {
         return;
     }
+    /* Relevé neuf : les appuis d'avant l'ouverture (celui qui l'a demandée, Échap de la pause) ne
+     * comptent pas dans les réglages. */
+    ft_input_devices_latch();
     s_settings_player = player;
-    s_settings_line = 0;
-    s_settings_first = 0;
+    s_is_any_player = 0;
+    s_settings_line = LINE_DEVICE;
+    s_settings_first = LINE_DEVICE;
     s_is_capturing = 0;
     s_taken_frames = 0;
 }
@@ -690,6 +700,50 @@ static void copy_to_game_settings(int player)
     }
 }
 
+/** @brief Ouvre les réglages depuis OPTIONS (voir players_menu.h). */
+void ft_players_menu_open_any_player_settings(void)
+{
+    ft_players_menu_open_settings(0);
+    s_is_any_player = 1;
+    s_settings_line = LINE_PLAYER;
+    s_settings_first = LINE_PLAYER;
+}
+
+/** @brief Rappel de l'entrée JOUEURS de la page OPTIONS (voir players_menu.h). */
+void __cdecl ft_players_menu_options_callback(int32_t argument, unsigned char code)
+{
+    (void)argument;
+    /* Code 6 : entrée validée. */
+    if (code == 6) {
+        ft_players_menu_open_any_player_settings();
+    }
+}
+
+/**
+ * @brief Première ligne des réglages ouverts.
+ * @return LINE_PLAYER depuis OPTIONS, LINE_DEVICE sinon.
+ */
+static int first_settings_line(void)
+{
+    return s_is_any_player ? LINE_PLAYER : LINE_DEVICE;
+}
+
+/**
+ * @brief Navigation dans les réglages : l'appareil du joueur réglé ; depuis OPTIONS, aussi les touches
+ *        des menus (le joueur choisi peut ne pas avoir son appareil en main). La saisie d'une commande
+ *        reste celle de l'appareil du joueur.
+ * @param nav Commande de navigation.
+ * @return 1 si elle vient d'être enfoncée, 0 sinon.
+ */
+static int settings_nav(Nav nav)
+{
+    static const int k_menu_keys[] = { FT_KEY_LEFT, FT_KEY_RIGHT, FT_KEY_UP, FT_KEY_DOWN, FT_KEY_RETURN, FT_KEY_ESCAPE };
+
+    return nav_pressed(s_settings_player, nav) ||
+           (s_is_any_player && nav <= NAV_BACK &&
+            ft_input_device_control_pressed(FT_INPUT_DEVICE_KEYBOARD_RIGHT, key(k_menu_keys[nav])));
+}
+
 /** @brief Touches et dessin des réglages ouverts (voir players_menu.h). */
 void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int y)
 {
@@ -720,17 +774,23 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
             }
         }
     } else {
-        if (nav_pressed(s_settings_player, NAV_UP) && s_settings_line > 0) {
+        if (settings_nav(NAV_UP) && s_settings_line > first_settings_line()) {
             --s_settings_line;
         }
-        if (nav_pressed(s_settings_player, NAV_DOWN) && s_settings_line < LINE_COUNT - 1) {
+        if (settings_nav(NAV_DOWN) && s_settings_line < LINE_COUNT - 1) {
             ++s_settings_line;
         }
-        if (nav_pressed(s_settings_player, NAV_LEFT) || nav_pressed(s_settings_player, NAV_RIGHT) ||
-            nav_pressed(s_settings_player, NAV_OK)) {
-            int step = nav_pressed(s_settings_player, NAV_LEFT) ? -1 : 1;
+        if (settings_nav(NAV_LEFT) || settings_nav(NAV_RIGHT) ||
+            settings_nav(NAV_OK)) {
+            int step = settings_nav(NAV_LEFT) ? -1 : 1;
 
-            if (s_settings_line == LINE_DEVICE) {
+            if (s_settings_line == LINE_PLAYER) {
+                /* Le joueur quitté garde ses réglages. */
+                copy_to_game_settings(s_settings_player);
+                ft_local_players_save(s_settings_player);
+                s_settings_player = (s_settings_player + step + FT_LOCAL_PLAYER_MAX) % FT_LOCAL_PLAYER_MAX;
+                entry = ft_local_player(s_settings_player);
+            } else if (s_settings_line == LINE_DEVICE) {
                 int device = next_device(entry->device, step);
 
                 ft_local_players_set_device(s_settings_player, device);
@@ -739,11 +799,11 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
                     s_joined[s_settings_player] = device;
                 }
             } else if (s_settings_line < LINE_DEFAULTS) {
-                if (nav_pressed(s_settings_player, NAV_OK)) {
+                if (settings_nav(NAV_OK)) {
                     s_is_capturing = 1;
                 }
             } else if (s_settings_line == LINE_DEFAULTS) {
-                if (nav_pressed(s_settings_player, NAV_OK)) {
+                if (settings_nav(NAV_OK)) {
                     ft_local_players_default_controls(entry->device, entry->controls);
                 }
             } else if (s_settings_line == LINE_GEARBOX) {
@@ -752,7 +812,7 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
                 entry->auto_accelerate = !entry->auto_accelerate;
             }
         }
-        if (nav_pressed(s_settings_player, NAV_BACK)) {
+        if (settings_nav(NAV_BACK)) {
             copy_to_game_settings(s_settings_player);
             ft_local_players_save(s_settings_player);
             s_settings_player = -1;
@@ -766,8 +826,9 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
     }
 
     /* Dessin : titre (joueur), aide, lignes ; valeurs alignées après la plus longue entrée. */
-    for (line = 0; line < LINE_COUNT; ++line) {
-        int id = line == LINE_DEVICE ? FT_TEXT_PLAYERS_DEVICE :
+    for (line = first_settings_line(); line < LINE_COUNT; ++line) {
+        int id = line == LINE_PLAYER ? FT_TEXT_PLAYERS_TITLE :
+                 line == LINE_DEVICE ? FT_TEXT_PLAYERS_DEVICE :
                  line < LINE_DEFAULTS ? k_action_texts[line - LINE_FIRST_ACTION] :
                  line == LINE_DEFAULTS ? FT_TEXT_PLAYERS_DEFAULTS :
                  line == LINE_GEARBOX ? FT_TEXT_PLAYERS_GEARBOX : FT_TEXT_PLAYERS_AUTO_ACCELERATE;
@@ -792,7 +853,10 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
         int is_chosen = line == s_settings_line;
         int id;
 
-        if (line == LINE_DEVICE) {
+        if (line == LINE_PLAYER) {
+            id = FT_TEXT_PLAYERS_TITLE;
+            snprintf(buffer, sizeof(buffer), "J%d", s_settings_player + 1);
+        } else if (line == LINE_DEVICE) {
             id = FT_TEXT_PLAYERS_DEVICE;
             snprintf(buffer, sizeof(buffer), "%s", device_name(entry->device));
         } else if (line < LINE_DEFAULTS) {
@@ -825,20 +889,57 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
     ft_menu_pills_copy(&s_pills, PANEL_HEIGHT, image + (ptrdiff_t)y * pitch + x, pitch);
 }
 
+/** @brief Les réglages tiennent-ils dans une image de course (voir players_menu.h). */
+int ft_players_menu_settings_fit(int width, int height)
+{
+    return width >= PANEL_WIDTH && height >= PANEL_HEIGHT;
+}
+
+/** @brief Réglages ouverts dans le menu de pause (voir players_menu.h). */
+void ft_players_menu_update_pause_settings(unsigned char *image, int width, int height)
+{
+    if (s_settings_player < 0 || !ft_players_menu_settings_fit(width, height)) {
+        return;
+    }
+    /* Commandes enfoncées depuis l'image précédente de la course. */
+    ft_input_devices_latch();
+    ft_players_menu_update_settings(image, width, (width - PANEL_WIDTH) / 2, (height - PANEL_HEIGHT) / 2);
+}
+
+/**
+ * @brief Dit si une touche de validation ou de retour des menus est tenue (clavier, ou manette par
+ *        ses touches des menus).
+ * @return 1 si oui, 0 sinon.
+ */
+static int is_menu_key_held(void)
+{
+    return g_input_state_byte_table_base[FT_KEY_RETURN] != 0 || g_input_state_byte_table_base[FT_KEY_KP_ENTER] != 0 ||
+           g_input_state_byte_table_base[FT_KEY_ESCAPE] != 0;
+}
+
 /** @brief Panneaux des joueurs de la page en cours (voir players_menu.h). */
 void ft_players_menu_update(void)
 {
     /* Commandes enfoncées depuis l'image précédente des menus. */
     ft_input_devices_latch();
     if (s_settings_player >= 0) {
-        const FtDisplayDimensions *display = &g_display_dimensions[g_gfx_display_mode_index];
-
-        /* Réglages ouverts : ils prennent les touches des menus. */
+        /* Réglages ouverts : ils prennent les touches des menus et remplacent la page à l'écran. */
         ft_app_set_menu_input_lock_time(54);
-        ft_players_menu_update_settings(g_gfx_software_framebuffer, ft_menu_canvas_pitch(), 160 - PANEL_WIDTH / 2, -60);
-        ft_render_configure_software_render_target(g_gfx_software_framebuffer, (uint32_t)ft_menu_canvas_pitch(), display->width,
-                                                   display->height + ft_menu_canvas_margin(), 8);
+        /* Sous le titre des menus ; le panneau descend dans la marge du bas de la grande image. */
+        ft_players_menu_update_settings(g_gfx_software_framebuffer, ft_menu_canvas_pitch(), 160 - PANEL_WIDTH / 2, 44);
+        if (s_settings_player < 0) {
+            /* Fermés : la page revient, et la touche qui les a fermés ne compte pas pour elle. */
+            g_menu_needs_redraw = 1;
+            s_is_waiting_release = 1;
+        }
         return;
+    }
+    if (s_is_waiting_release) {
+        if (is_menu_key_held()) {
+            ft_app_set_menu_input_lock_time(54);
+            return;
+        }
+        s_is_waiting_release = 0;
     }
     if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_MULTIPLAYER] && is_shared_screen()) {
         update_join();

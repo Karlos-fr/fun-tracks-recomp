@@ -10,6 +10,7 @@
 #include <SDL3/SDL.h>
 
 #include "platform/ft_settings.h"
+#include "platform/input/ft_input_devices.h"
 
 /** Taille de la file des touches (le tampon de DirectInput en tenait 32). */
 #define FT_INPUT_KEY_QUEUE_SIZE 64
@@ -36,13 +37,13 @@ static SDL_Joystick *s_joysticks[FT_INPUT_JOYSTICK_COUNT];
 
 /** Directions et gâchettes tenues comme des touches. */
 enum FtInputAxisKey {
-    FT_INPUT_AXIS_LEFT,
-    FT_INPUT_AXIS_RIGHT,
-    FT_INPUT_AXIS_UP,
-    FT_INPUT_AXIS_DOWN,
-    FT_INPUT_AXIS_LEFT_TRIGGER,
-    FT_INPUT_AXIS_RIGHT_TRIGGER,
-    FT_INPUT_AXIS_KEY_COUNT
+    AXIS_KEY_LEFT,
+    AXIS_KEY_RIGHT,
+    AXIS_KEY_UP,
+    AXIS_KEY_DOWN,
+    AXIS_KEY_LEFT_TRIGGER,
+    AXIS_KEY_RIGHT_TRIGGER,
+    AXIS_KEY_COUNT
 };
 
 /** Manettes ouvertes (NULL : place libre). */
@@ -54,7 +55,7 @@ static bool s_has_gamepad_keys;
 /** Touche envoyée par chaque bouton enfoncé (0 : aucune), relâchée avec lui. */
 static int s_button_keys[SDL_GAMEPAD_BUTTON_COUNT];
 /** Touche tenue par chaque direction ou gâchette (0 : aucune). */
-static int s_axis_keys[FT_INPUT_AXIS_KEY_COUNT];
+static int s_axis_keys[AXIS_KEY_COUNT];
 
 /** Une correspondance entre code de SDL (position de la touche) et code de DirectInput. */
 typedef struct FtInputKeyMapping {
@@ -201,6 +202,19 @@ static FtInputGamepadKeys current_gamepad_keys(void)
     return keys;
 }
 
+/**
+ * @brief Dit si une manette donne des touches dans l'état courant : toutes, sauf quand le jeu n'en
+ *        écoute qu'une (menu de pause piloté par l'appareil qui l'a ouvert).
+ * @param instance Numéro de la manette pour SDL.
+ * @return Non nul si elle est écoutée.
+ */
+static int is_listened_gamepad(SDL_JoystickID instance)
+{
+    FtInputGamepadKeys keys = current_gamepad_keys();
+
+    return !keys.is_one_device || ft_input_device_of_gamepad_instance((uint32_t)instance) == keys.device;
+}
+
 /* Touche d'une direction : celle donnée par le jeu, sinon la flèche ; aucune en conduite. */
 static int direction_key(int key_code, int arrow)
 {
@@ -291,6 +305,7 @@ void ft_input_handle_gamepad_event(const SDL_Event *event)
     unsigned int timestamp_ms = (unsigned int)(event->common.timestamp / SDL_NS_PER_MS);
     FtInputGamepadKeys keys;
     int index;
+    int value;
 
     if (SDL_strcmp(ft_settings_get("gamepad_keyboard", "1"), "0") == 0) {
         return;
@@ -318,6 +333,9 @@ void ft_input_handle_gamepad_event(const SDL_Event *event)
         }
         return;
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+        if (!is_listened_gamepad(event->gbutton.which)) {
+            return;
+        }
         if (event->gbutton.button < SDL_GAMEPAD_BUTTON_COUNT && s_button_keys[event->gbutton.button] == 0) {
             s_button_keys[event->gbutton.button] = key_of_button(event->gbutton.button);
             queue_key_code(s_button_keys[event->gbutton.button], 1, timestamp_ms);
@@ -331,24 +349,26 @@ void ft_input_handle_gamepad_event(const SDL_Event *event)
         return;
     case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         keys = current_gamepad_keys();
+        /* Une manette non écoutée vaut un axe au repos : ce qu'elle tenait est relâché. */
+        value = is_listened_gamepad(event->gaxis.which) ? event->gaxis.value : 0;
         switch (event->gaxis.axis) {
         case SDL_GAMEPAD_AXIS_LEFTX:
-            handle_stick_axis(event->gaxis.value,
-                              FT_INPUT_AXIS_LEFT, direction_key(keys.left, FT_KEY_LEFT),
-                              FT_INPUT_AXIS_RIGHT, direction_key(keys.right, FT_KEY_RIGHT),
+            handle_stick_axis(value,
+                              AXIS_KEY_LEFT, direction_key(keys.left, FT_KEY_LEFT),
+                              AXIS_KEY_RIGHT, direction_key(keys.right, FT_KEY_RIGHT),
                               timestamp_ms);
             break;
         case SDL_GAMEPAD_AXIS_LEFTY:
-            handle_stick_axis(event->gaxis.value,
-                              FT_INPUT_AXIS_UP, direction_key(keys.up, FT_KEY_UP),
-                              FT_INPUT_AXIS_DOWN, direction_key(keys.down, FT_KEY_DOWN),
+            handle_stick_axis(value,
+                              AXIS_KEY_UP, direction_key(keys.up, FT_KEY_UP),
+                              AXIS_KEY_DOWN, direction_key(keys.down, FT_KEY_DOWN),
                               timestamp_ms);
             break;
         case SDL_GAMEPAD_AXIS_LEFT_TRIGGER:
-            handle_trigger_axis(event->gaxis.value, FT_INPUT_AXIS_LEFT_TRIGGER, keys.left_trigger, timestamp_ms);
+            handle_trigger_axis(value, AXIS_KEY_LEFT_TRIGGER, keys.left_trigger, timestamp_ms);
             break;
         case SDL_GAMEPAD_AXIS_RIGHT_TRIGGER:
-            handle_trigger_axis(event->gaxis.value, FT_INPUT_AXIS_RIGHT_TRIGGER, keys.right_trigger, timestamp_ms);
+            handle_trigger_axis(value, AXIS_KEY_RIGHT_TRIGGER, keys.right_trigger, timestamp_ms);
             break;
         default:
             break;

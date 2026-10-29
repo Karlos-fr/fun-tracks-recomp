@@ -14,6 +14,7 @@
 #include "game/application/process_race_frame_input_and_state.h"
 #include "game/application/race_participant.h"
 #include "game/players/local_players.h"
+#include "game/players/players_menu.h"
 #include "game/players/race_humans.h"
 #include "game/simulation/race_participant_vehicles.h"
 #include "game/data/global_data_links.h"
@@ -39,11 +40,36 @@
 #include "game/ui/pause_menu_overlay.h"
 #define FT_FRAME_BUFFER_BYTES ((unsigned char *)(uintptr_t)g_frame_buffer)
 
-/* Recomp (étape 10) : touches données aux boutons de la manette pendant la course, pour les menus
- * seulement. En conduite, aucune : chaque manette conduit la voiture de son joueur par ses actions
- * (docs/MULTIPLAYER_PLAN.md, game/players/local_players) ; Start met en pause (Échap).
- * En pause et sur l'écran des résultats : A valide, B revient. Question oui/non : A répond oui
- * (touche de la langue), B répond non. */
+/** Recomp (docs/MULTIPLAYER_PLAN.md) : joueur qui a mis la course en pause ; son appareil pilote le
+ *  menu de pause. */
+static int s_pause_player;
+
+/**
+ * @brief Recomp : retient le joueur qui vient de mettre la course en pause.
+ */
+static void note_pausing_player(void)
+{
+    s_pause_player = ft_local_players_find_pausing_player(ft_race_human_count());
+}
+
+/**
+ * @brief Recomp : dernière ligne du menu pause, JOUEURS quand les réglages tiennent dans l'image.
+ * @return Rang de la ligne.
+ */
+static int last_pause_line(void)
+{
+    return ft_players_menu_settings_fit((int32_t)g_frame_width, (int32_t)g_frame_height) ? FT_PAUSE_MENU_PLAYERS_LINE :
+                                                                                         FT_PAUSE_MENU_OPTIONS_LINE;
+}
+
+/**
+ * @brief Recomp (étape 10) : touches données aux boutons de la manette pendant la course, pour les
+ *        menus seulement. En conduite, aucune : chaque manette conduit la voiture de son joueur par
+ *        ses actions (docs/MULTIPLAYER_PLAN.md, game/players/local_players) ; Start met en pause
+ *        (Échap). En pause et sur l'écran des résultats : A valide, B revient ; à plusieurs, seule la
+ *        manette de celui qui a mis en pause pilote le menu. Question oui/non : A répond oui (touche
+ *        de la langue), B répond non.
+ */
 static void set_race_gamepad_keys(void)
 {
     static const int yes_keys[6] = {FT_KEY_Y, FT_KEY_J, FT_KEY_S, FT_KEY_S, FT_KEY_J, FT_KEY_O};
@@ -57,6 +83,11 @@ static void set_race_gamepad_keys(void)
         keys.a = FT_KEY_RETURN;
         keys.b = FT_KEY_ESCAPE;
         keys.start = FT_KEY_ESCAPE;
+        /* À plusieurs, seul l'appareil de celui qui a mis en pause pilote le menu. */
+        if (g_game_paused != 0 && ft_race_human_count() > 1) {
+            keys.is_one_device = 1;
+            keys.device = ft_local_player(s_pause_player)->device;
+        }
     } else {
         /* Conduite : les directions ne donnent plus les flèches des menus. */
         keys.up = FT_INPUT_GAMEPAD_NO_KEY;
@@ -103,11 +134,22 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Recomp (étape 10) : boutons de la manette selon l'état de la course (platform/ft_input). */
     set_race_gamepad_keys();
 
+    /* Recomp : réglages d'un joueur ouverts dans la pause ; ils lisent eux-mêmes son appareil
+     * (players_menu). La touche tenue à leur fermeture ne compte pas une seconde fois. */
+    if (g_game_paused == 1 && ft_players_menu_is_settings_open()) {
+        g_race_last_key_code = ft_platform_get_keyboard_key_state(FT_KEY_ESCAPE) == 1 ? FT_KEY_ESCAPE :
+                               ft_platform_get_keyboard_key_state(FT_KEY_RETURN) == 1 ? FT_KEY_RETURN : 0;
+        return;
+    }
+
     /* Bloc 01: key FT_KEY_P toggles pause and clears transient overlay state. */
     if (ft_platform_get_keyboard_key_state(FT_KEY_P) == 1) {
         handled = 1;
         if (g_race_last_key_code != FT_KEY_P) {
             g_game_paused ^= 1;
+            if (g_game_paused != 0) {
+                note_pausing_player();
+            }
             if (g_game_paused != 0 && g_race_is_sound_effects_enabled == 1 && g_race_network_mode == 2) {
                 ft_audio_clear_sound_output_buffer_forwarder();
             }
@@ -216,6 +258,9 @@ void ft_app_process_race_frame_input_and_state(void)
                 g_app_simulation_threshold_reached = 1;
             } else if (g_race_last_key_code != FT_KEY_ESCAPE) {
                 g_game_paused ^= 1;
+                if (g_game_paused != 0) {
+                    note_pausing_player();
+                }
                 g_ui_confirmation_prompt_mode = 0;
                 g_race_pause_menu_selection = 0;
                 if (g_game_paused != 0 && g_race_is_sound_effects_enabled == 1 && g_race_network_mode == 2) {
@@ -245,6 +290,9 @@ void ft_app_process_race_frame_input_and_state(void)
             } else if (g_game_paused == 1 && g_race_pause_menu_selection == FT_PAUSE_MENU_OPTIONS_LINE) {
                 /* Recomp : la ligne OPTIONS ouvre la page des améliorations du rendu. */
                 ft_pause_render_options_open();
+            } else if (g_game_paused == 1 && g_race_pause_menu_selection == FT_PAUSE_MENU_PLAYERS_LINE) {
+                /* Recomp : la ligne JOUEURS ouvre les réglages du joueur qui a mis en pause. */
+                ft_players_menu_open_settings(s_pause_player);
             } else if (g_game_paused == 1) {
                 if (g_race_pause_menu_selection == 0) {
                     g_game_paused = 0;
@@ -403,8 +451,8 @@ void ft_app_process_race_frame_input_and_state(void)
                 if (g_race_last_key_code != cursor_key) {
                     g_race_last_key_code = cursor_key;
                     g_race_pause_menu_selection++;
-                    if (g_race_pause_menu_selection > FT_PAUSE_MENU_OPTIONS_LINE) {
-                        g_race_pause_menu_selection = FT_PAUSE_MENU_OPTIONS_LINE;
+                    if (g_race_pause_menu_selection > last_pause_line()) {
+                        g_race_pause_menu_selection = last_pause_line();
                     }
                     if (g_race_network_mode == 4) {
                         if (g_race_pause_menu_selection == 1) {

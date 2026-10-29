@@ -1,0 +1,36 @@
+# Réglages des joueurs en 3D (docs/MULTIPLAYER_PLAN.md, étape 5) : OPTIONS, entrée JOUEURS, choix de J2,
+# puis Échap revient à la page OPTIONS.
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+420 press DOWN
+423 release DOWN
+450 press RETURN
+454 release RETURN
+520 press DOWN
+523 release DOWN
+540 press DOWN
+543 release DOWN
+560 press DOWN
+563 release DOWN
+580 press DOWN
+583 release DOWN
+600 press DOWN
+603 release DOWN
+620 press DOWN
+623 release DOWN
+640 press DOWN
+643 release DOWN
+660 image
+670 press RETURN
+673 release RETURN
+700 press RIGHT
+703 release RIGHT
+720 image
+730 press ESCAPE
+733 release ESCAPE
+770 image
+773 end

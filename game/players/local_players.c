@@ -409,6 +409,25 @@ int ft_local_player_action_held(int player, FtPlayerAction action)
     return ft_local_player_action_value(player, action) > 0.5f;
 }
 
+/** @brief Joueur qui vient de mettre la course en pause (voir local_players.h). */
+int ft_local_players_find_pausing_player(int count)
+{
+    int player;
+
+    for (player = 0; player < count && player < FT_LOCAL_PLAYER_MAX; ++player) {
+        if (ft_input_device_kind(s_players[player].device) == FT_INPUT_DEVICE_KIND_GAMEPAD &&
+            ft_local_player_gamepad_action_value(player, FT_PLAYER_ACTION_PAUSE) > 0.5f) {
+            return player;
+        }
+    }
+    for (player = 0; player < count && player < FT_LOCAL_PLAYER_MAX; ++player) {
+        if (ft_input_device_kind(s_players[player].device) == FT_INPUT_DEVICE_KIND_KEYBOARD) {
+            return player;
+        }
+    }
+    return 0;
+}
+
 /** @brief Joueur qui conduit une voiture (voir local_players.h). */
 int ft_local_player_of_car(int car)
 {

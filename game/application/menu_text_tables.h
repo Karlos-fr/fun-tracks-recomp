@@ -33,7 +33,12 @@ extern uint8_t g_menu_default_assignable_keys[256];
 extern uint8_t g_menu_default_key_commands[256];
 /** Actions des entrées de menu (quitter, départ, réglages par défaut,
  *  effacer les fantômes...). */
-extern FtMenuTransitionCallback g_menu_default_transition_callbacks[5];
+/** Rappels des entrées des menus : les cinq du jeu, puis l'entrée JOUEURS de la page OPTIONS (recomp). */
+#define FT_MENU_TRANSITION_CALLBACK_COUNT 6
+/** Action (FtMenuItem.action) de l'entrée JOUEURS de la page OPTIONS : son rappel, sixième. */
+#define FT_MENU_ACTION_PLAYERS_SETTINGS 6
+/** Rappels des entrées des menus (FtMenuItem.action n : rappel n - 1). */
+extern FtMenuTransitionCallback g_menu_default_transition_callbacks[FT_MENU_TRANSITION_CALLBACK_COUNT];
 /** Vidéos de la séquence d'accueil (baltazar/data/ign1.cdp à ign6.cdp). */
 extern const char *g_menu_intro_video_files[6];
 /** 1 tant que le son d'ambiance des menus reste à lancer. */

@@ -125,6 +125,15 @@ float ft_local_player_action_value(int player, FtPlayerAction action);
 float ft_local_player_gamepad_action_value(int player, FtPlayerAction action);
 
 /**
+ * @brief Joueur qui vient de mettre la course en pause : celui dont la manette tient sa commande de
+ *        pause, sinon le premier joueur au clavier (Échap et P sont des touches du clavier commun),
+ *        sinon le joueur 1.
+ * @param count Nombre de joueurs de la course.
+ * @return Rang du joueur.
+ */
+int ft_local_players_find_pausing_player(int count);
+
+/**
  * @brief Dit si un joueur conduit au clavier (une moitié du clavier pour appareil).
  * @param player Rang du joueur.
  * @return 1 si oui, 0 sinon.

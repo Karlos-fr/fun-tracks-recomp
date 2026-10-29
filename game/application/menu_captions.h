@@ -199,6 +199,8 @@ extern FtMenuTextElement g_menu_options_player2_options_captions[2];
 extern FtMenuTextElement g_menu_options_restore_settings_captions[2];
 /** Libellés « options reset ghost car captions ». */
 extern FtMenuTextElement g_menu_options_reset_ghost_car_captions[2];
+/** Recomp : entrée JOUEURS de la page OPTIONS (docs/MULTIPLAYER_PLAN.md). */
+extern FtMenuTextElement g_menu_options_players_captions[2];
 /** Libellés « main single player captions ». */
 extern FtMenuTextElement g_menu_main_single_player_captions[2];
 /** Libellés « main multi player captions ». */

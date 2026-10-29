@@ -176,6 +176,9 @@ typedef struct FtInputGamepadKeys {
     int select;        /**< Bouton Select (vue). */
     int left_trigger;  /**< Gâchette gauche. */
     int right_trigger; /**< Gâchette droite. */
+    int is_one_device; /**< Non nul : seule la manette de la place device donne ces touches (menu de
+                        *   pause piloté par l'appareil qui l'a ouvert) ; les autres n'en donnent aucune. */
+    int device;        /**< Place de cette manette (ft_input_devices), ou d'un autre appareil : aucune. */
 } FtInputGamepadKeys;
 
 /** Changement d'état d'une touche, dans l'ordre d'arrivée. */

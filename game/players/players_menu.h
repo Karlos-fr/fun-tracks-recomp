@@ -20,6 +20,8 @@
 #ifndef FUNTRACKS_PLAYERS_PLAYERS_MENU_H
 #define FUNTRACKS_PLAYERS_PLAYERS_MENU_H
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -48,6 +50,37 @@ int ft_players_menu_is_settings_open(void);
  * @param player Rang du joueur.
  */
 void ft_players_menu_open_settings(int player);
+
+/**
+ * @brief Ouvre les réglages depuis OPTIONS : une ligne de plus choisit le joueur réglé (J1 à J6), et
+ *        les touches des menus y naviguent aussi.
+ */
+void ft_players_menu_open_any_player_settings(void);
+
+/**
+ * @brief Rappel de l'entrée JOUEURS de la page OPTIONS (table des rappels des entrées des menus).
+ * @param argument Argument de l'entrée (inutilisé).
+ * @param code 6 à la validation de l'entrée.
+ */
+void __cdecl ft_players_menu_options_callback(int32_t argument, unsigned char code);
+
+/**
+ * @brief Dit si les réglages d'un joueur tiennent dans une image de course (ligne JOUEURS du menu de
+ *        pause : en 3D ; l'image du moteur logiciel est trop petite).
+ * @param width Largeur de l'image.
+ * @param height Hauteur de l'image.
+ * @return 1 si oui, 0 sinon.
+ */
+int ft_players_menu_settings_fit(int width, int height);
+
+/**
+ * @brief Relève les commandes, puis avance et dessine les réglages ouverts au centre d'une image de
+ *        course (menu de pause).
+ * @param image Image de la course.
+ * @param width Largeur (et octets d'une ligne) de l'image.
+ * @param height Hauteur de l'image.
+ */
+void ft_players_menu_update_pause_settings(unsigned char *image, int width, int height);
 
 /**
  * @brief Avance et dessine les réglages ouverts dans une image donnée (menu de pause).

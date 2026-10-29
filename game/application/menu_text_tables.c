@@ -19,6 +19,7 @@
 #include "game/input/set_input_counter_and_rate_a_on_code6.h"
 #include "game/application/menu_text_tables.h"
 #include "game/application/menu_object_records.h"
+#include "game/players/players_menu.h"
 
 /* Origine : 0x0047DC28 g_FtDisplayDimensions. */
 FtDisplayDimensions g_display_dimensions[3] = { { 320, 200 }, { 640, 480 }, { 800, 600 } };
@@ -103,12 +104,14 @@ uint8_t g_menu_default_assignable_keys[256] = {
 /* Callbacks of src/platform/input_mode_switch.c; the last two take an
  * unsigned first parameter. */
 /* Origine : 0x0047DF68 g_FtRendererDefaultTransitionCallbacks. */
-FtMenuTransitionCallback g_menu_default_transition_callbacks[5] = {
+/* Recomp : sixième rappel, l'entrée JOUEURS de la page OPTIONS (docs/MULTIPLAYER_PLAN.md). */
+FtMenuTransitionCallback g_menu_default_transition_callbacks[FT_MENU_TRANSITION_CALLBACK_COUNT] = {
     ft_sys_set_input_counter_and_rate_a_on_code6,
     ft_sys_set_input_counter_and_rate_b_on_code6,
     ft_sys_reinitialize_runtime_subsystems_for_mode_change,
     ft_sys_reset_input_defaults_preserving_selected_fields_on_code6,
-    ft_sys_delete_bundled_ghost_files_on_code6
+    ft_sys_delete_bundled_ghost_files_on_code6,
+    ft_players_menu_options_callback
 };
 
 /* Cheat codes, read by ft_app_process_keyboard_cheat_codes (0x00409ED0). */

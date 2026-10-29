@@ -196,6 +196,13 @@ int ft_input_device_capture(int device, FtInputControl *control);
 int ft_input_device_any_pressed(int device);
 
 /**
+ * @brief Place d'une manette branchée, d'après son numéro pour SDL.
+ * @param instance Numéro de la manette pour SDL (SDL_JoystickID).
+ * @return Sa place, ou -1 si aucune manette de l'inventaire ne le porte.
+ */
+int ft_input_device_of_gamepad_instance(uint32_t instance);
+
+/**
  * @brief Moitié du clavier où se trouve une touche, pour rejoindre la partie.
  * @param key_code Code de la touche (FtKeyCode).
  * @return FT_INPUT_DEVICE_KEYBOARD_LEFT ou FT_INPUT_DEVICE_KEYBOARD_RIGHT.

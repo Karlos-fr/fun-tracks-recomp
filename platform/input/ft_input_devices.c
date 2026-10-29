@@ -176,6 +176,19 @@ static void add_gamepad(SDL_JoystickID instance)
                 sizeof(s_devices[index].name));
 }
 
+/** @brief Place d'une manette branchée (voir ft_input_devices.h). */
+int ft_input_device_of_gamepad_instance(uint32_t instance)
+{
+    int index;
+
+    for (index = FT_INPUT_DEVICE_FIRST_GAMEPAD; index < FT_INPUT_DEVICE_MAX; ++index) {
+        if (s_devices[index].gamepad != NULL && s_devices[index].instance == (SDL_JoystickID)instance) {
+            return index;
+        }
+    }
+    return -1;
+}
+
 /** @brief Prépare l'inventaire (voir ft_input_devices.h). */
 void ft_input_devices_initialize(void)
 {

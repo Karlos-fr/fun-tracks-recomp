@@ -15,6 +15,9 @@
 
 /** Ligne OPTIONS du menu pause (g_race_pause_menu_selection), après la piste du CD. */
 #define FT_PAUSE_MENU_OPTIONS_LINE 4
+/** Ligne JOUEURS du menu pause, après OPTIONS : réglages du joueur qui a mis en pause
+ *  (docs/MULTIPLAYER_PLAN.md), quand ils tiennent dans l'image (ft_players_menu_settings_fit). */
+#define FT_PAUSE_MENU_PLAYERS_LINE 5
 /** Panneau de la page : plus large que celui du menu pause (320), pour les entrées longues et leurs
  *  valeurs ; assez haut pour cinq lignes de 19 pixels et leurs polices de 16. */
 #define FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH 480

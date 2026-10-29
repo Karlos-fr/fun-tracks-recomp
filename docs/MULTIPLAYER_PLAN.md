@@ -127,7 +127,9 @@ appareils (platform/input)  →  joueurs locaux (game/players)  →  course (rè
   - à 1 et 2 joueurs en moteur logiciel, les pages d'origine (VOITURE JOUEUR 1, VOITURE JOUEUR 2)
     restent telles quelles.
 - **Mode de jeu et circuit** : les quatre modes du jeu d'origine, les mêmes en solo et à plusieurs
-  (page MODE DE JEU, `g_menu_game_mode_items` ; aucune restriction à deux joueurs dans le code) :
+  (page MODE DE JEU, `g_menu_game_mode_items`). L'original ne grise le championnat qu'en jeu en
+  réseau (validation de MULTIJOUEUR : `is_enabled = choix ^ 1`) ; en écran partagé, les quatre modes
+  restent ouverts :
   1. **Championnat** : les circuits les uns après les autres depuis le premier, points cumulés ; pas
      de choix de circuit ;
   2. **Course simple** : un circuit au choix parmi les 7 ;

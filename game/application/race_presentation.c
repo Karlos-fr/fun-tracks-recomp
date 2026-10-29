@@ -14,6 +14,7 @@
 #include "game/simulation/world_object_records.h"
 #include "game/simulation/dynamic_world_object_update.h"
 #include "game/application/pause_render_options.h"
+#include "game/players/players_menu.h"
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
 #include "game/players/race_humans.h"
@@ -101,8 +102,9 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 
-/** Recomp : hauteur du panneau du menu pause (100 dans le jeu), assez pour sa cinquième ligne. */
-#define FT_PAUSE_PANEL_HEIGHT 112
+/** Recomp : hauteur du panneau du menu pause (100 dans le jeu), assez pour ses lignes OPTIONS et
+ *  JOUEURS. */
+#define FT_PAUSE_PANEL_HEIGHT 131
 #define FT_PAUSE_PERCENT_STRING_FORMAT "%s"
 #define FT_PAUSE_DECIMAL_INTEGER_FORMAT "%d"
 #define FT_PAUSE_TWO_DIGIT_PLACEHOLDER "00"
@@ -1297,6 +1299,15 @@ void ft_app_render_pause_menu_overlay(void)
         temporary[i] = 0;
     }
 
+    /* Recomp : réglages d'un joueur ouverts, à la place des lignes du menu pause. */
+    if (ft_players_menu_is_settings_open()) {
+        ft_players_menu_update_pause_settings(g_frame_buffer, (int32_t)g_frame_width, (int32_t)g_frame_height);
+        ft_render_configure_software_render_target(g_frame_buffer, (int32_t)g_frame_width, (int32_t)g_frame_width,
+                                                   (int32_t)g_frame_height, 8);
+        FT_PAUSE_ACTIVE_COLOR_LOOKUP = FT_PAUSE_RENDERER_STATE;
+        return;
+    }
+
     /* Recomp : page OPTIONS ouverte, à la place des lignes du menu pause. */
     if (ft_pause_render_options_is_open()) {
         ft_pause_render_options_draw(g_frame_buffer, (int32_t)g_frame_width,
@@ -1335,6 +1346,12 @@ void ft_app_render_pause_menu_overlay(void)
     text_width = ft_render_measure_lft_text_width(
         ft_text(FT_TEXT_MENU_OPTIONS, FT_PAUSE_LANGUAGE_INDEX), FT_PAUSE_PROMPT_FONT);
     ft_gfx_append_region_node(57, FT_PAUSE_MENU_OPTIONS_LINE, text_width, 0, 0);
+    /* Recomp : sixième ligne JOUEURS, quand les réglages tiennent dans l'image. */
+    if (ft_players_menu_settings_fit((int32_t)g_frame_width, (int32_t)g_frame_height)) {
+        text_width = ft_render_measure_lft_text_width(
+            ft_text(FT_TEXT_PLAYERS_TITLE, FT_PAUSE_LANGUAGE_INDEX), FT_PAUSE_PROMPT_FONT);
+        ft_gfx_append_region_node(57, FT_PAUSE_MENU_PLAYERS_LINE, text_width, 0, 0);
+    }
     ft_gfx_render_region_node_chain_to_buffer((uint8_t *)temporary, 320);
     ft_gfx_reset_region_node_chain();
 
@@ -1381,6 +1398,12 @@ void ft_app_render_pause_menu_overlay(void)
                        FT_PAUSE_PAUSE_MENU_SELECTION == FT_PAUSE_MENU_OPTIONS_LINE ? FT_PAUSE_PROMPT_FONT :
                                                                                  FT_PAUSE_SYSTEM_FONT_HANDLES[0],
                        70, 88);
+    if (ft_players_menu_settings_fit((int32_t)g_frame_width, (int32_t)g_frame_height)) {
+        ft_render_lft_text(ft_text(FT_TEXT_PLAYERS_TITLE, FT_PAUSE_LANGUAGE_INDEX),
+                           FT_PAUSE_PAUSE_MENU_SELECTION == FT_PAUSE_MENU_PLAYERS_LINE ? FT_PAUSE_PROMPT_FONT :
+                                                                                     FT_PAUSE_SYSTEM_FONT_HANDLES[0],
+                           70, 107);
+    }
 
     if (FT_PAUSE_CD_TRACK_CHOICE == 0) {
         /* DÉFAUT est quatre cases de 30 octets après RECOMMENCER dans chaque ligne de sept cases. */

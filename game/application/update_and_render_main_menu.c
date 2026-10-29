@@ -185,6 +185,27 @@ static int update_display_options(void)
     return changed;
 }
 
+/**
+ * @brief Recomp (docs/MULTIPLAYER_PLAN.md) : entrée JOUEURS de la page OPTIONS, en 3D seulement (le
+ *        moteur logiciel garde les deux joueurs et la page d'origine, à 7 entrées).
+ * @return Non nul si la page a changé.
+ */
+static int update_options_page(void)
+{
+    FtMenuObjectRecord *page = g_menu_pages[FT_MENU_PAGE_OPTIONS];
+    int32_t count = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE ? FT_MENU_OPTIONS_ITEM_COUNT :
+                                                                             FT_MENU_OPTIONS_ITEM_COUNT - 1;
+
+    if (page->item_count == count) {
+        return 0;
+    }
+    page->item_count = count;
+    if (page->selected_item >= count) {
+        page->selected_item = count - 1;
+    }
+    return 1;
+}
+
 /*
  * Recomp : les menus, toujours dessinés en 320 × 200, prennent à l'écran la place qu'ils auraient
  * dans la résolution du jeu, comme le menu pause en course : 640 × 480 en 3D, la résolution choisie
@@ -459,6 +480,10 @@ void ft_app_update_and_render_main_menu(void)
         g_settings_menu.language = language;
         g_menu_language_index = language;
         ft_menu_apply_language(language);
+        ft_app_rebuild_active_page_entry_resources();
+        g_menu_needs_redraw = 1;
+    }
+    if (update_options_page() && g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_OPTIONS]) {
         ft_app_rebuild_active_page_entry_resources();
         g_menu_needs_redraw = 1;
     }
@@ -810,7 +835,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 #include "game/base_types.h"
 
-extern void (__cdecl *g_menu_default_transition_callbacks[5])(int32_t unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[6])(int32_t unused, unsigned char code);
 
 #define g_display_dimensions ((uint32_t (*)[2])&g_display_dimensions)
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)
