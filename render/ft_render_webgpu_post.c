@@ -20,6 +20,12 @@
  * Netteté : minimum et maximum de la croix (pixel et ses quatre voisins), puis un poids négatif sur
  * les voisins, d'autant plus faible que le pixel est déjà proche du noir ou du blanc (amplitude) ; la
  * force règle le poids de pointe (de -1/8 à -1/5).
+ * Reflets du décor sur le sol mouillé (docs/MATERIALS_PLAN.md, étape 3) : la scène marque chaque pixel
+ * de sol mouillé dans son alpha (1 - force du reflet). Sur ces pixels, on additionne ce qui est au-dessus
+ * dans l'image, de plus en plus loin (écarts croissants, du centième au tiers de la hauteur), en ne
+ * gardant que le très clair (lumières, phares, halos) et sec (pas le sol mouillé lui-même) : sous
+ * chaque lumière, la longue traînée verticale d'une route mouillée. Les lectures sont un peu décalées de
+ * côté, au hasard, comme sur un asphalte rugueux.
  */
 /** Shader WGSL des passes sur l'image (moins de 4 095 caractères, limite du compilateur d'Android). */
 static const char s_shader_source[] =
@@ -79,6 +85,26 @@ static const char s_shader_source[] =
     "    let weight = amplitude * (-1.0 / mix(8.0, 5.0, settings.x));\n"
     "    let color = (center + (up + left + right + down) * weight) / (vec3f(1.0) + 4.0 * weight);\n"
     "    return vec4f(clamp(color, vec3f(0.0), vec3f(1.0)), 1.0);\n"
+    "}\n"
+    "@fragment fn fragment_reflect(@builtin(position) position: vec4f) -> @location(0) vec4f {\n"
+    "    let size = vec2i(textureDimensions(source));\n"
+    "    let p = vec2i(position.xy);\n"
+    "    let base = textureLoad(source, p, 0);\n"
+    "    let wet = 1.0 - base.a;\n"
+    "    if (wet <= 0.01) {\n"
+    "        return vec4f(base.rgb, 1.0);\n"
+    "    }\n"
+    "    var sum = vec3f(0.0);\n"
+    "    var total = 0.0;\n"
+    "    for (var i = 4; i <= 28; i++) {\n"
+    "        let jitter = i32((fract(sin(f32(p.x * 7 + p.y * 13 + i * 31)) * 43758.5) - 0.5) * 4.0);\n"
+    "        let q = vec2i(p.x + jitter, p.y - i32(f32(i * i) * settings.y * 0.45));\n"
+    "        let seen = textureLoad(source, clamp(q, vec2i(0), size - vec2i(1)), 0);\n"
+    "        let weight = 1.0 / f32(i);\n"
+    "        sum += max(seen.rgb - vec3f(0.6), vec3f(0.0)) * seen.a * seen.a * weight;\n"
+    "        total += weight;\n"
+    "    }\n"
+    "    return vec4f(base.rgb + sum / total * 3.0 * wet, 1.0);\n"
     "}\n";
 
 /** Texture de la chaîne : la texture, sa vue, la liaison qui la lit (à un échantillon) et sa taille. */
@@ -102,17 +128,22 @@ static WGPUTextureFormat s_format;
 static WGPURenderPipeline s_copy_pipeline;
 static WGPURenderPipeline s_fxaa_pipeline;
 static WGPURenderPipeline s_sharpen_pipeline;
+/** Reflets du décor sur le sol mouillé (étape 3 du plan des matières). */
+static WGPURenderPipeline s_reflect_pipeline;
 /** Recopie de l'image vers la texture à quatre échantillons. */
 static WGPURenderPipeline s_multisampled_copy_pipeline;
 static WGPUBindGroupLayout s_layout;
 /** Échantillonneur filtrant (bilinéaire, bords prolongés) du FXAA. */
 static WGPUSampler s_sampler;
-/** Force de la netteté (x), envoyée à chaque application. */
+/** Force de la netteté (x) et écart de base des lectures des reflets, en pixels (y), envoyés à chaque
+ *  application. */
 static WGPUBuffer s_settings;
 /** Image du jeu et scène, à la taille de la surface. */
 static PostTexture s_scene;
 /** Image lissée par FXAA avant la netteté, quand les deux sont demandés. */
 static PostTexture s_between;
+/** Image avec les reflets du sol mouillé, avant FXAA et netteté. */
+static PostTexture s_reflected;
 /** Scène à quatre échantillons par pixel (MSAA). */
 static PostTexture s_multisampled;
 
@@ -280,6 +311,7 @@ int ft_render_webgpu_post_create(WGPUDevice device, WGPUQueue queue, WGPUTexture
     s_copy_pipeline = create_pipeline(module, pipeline_layout, "fragment_copy", 1);
     s_fxaa_pipeline = create_pipeline(module, pipeline_layout, "fragment_fxaa", 1);
     s_sharpen_pipeline = create_pipeline(module, pipeline_layout, "fragment_sharpen", 1);
+    s_reflect_pipeline = create_pipeline(module, pipeline_layout, "fragment_reflect", 1);
     s_multisampled_copy_pipeline = create_pipeline(module, pipeline_layout, "fragment_copy",
                                                    FT_RENDER_WEBGPU_POST_SAMPLES);
     wgpuPipelineLayoutRelease(pipeline_layout);
@@ -291,6 +323,7 @@ int ft_render_webgpu_post_create(WGPUDevice device, WGPUQueue queue, WGPUTexture
     buffer_descriptor.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
     s_settings = wgpuDeviceCreateBuffer(s_device, &buffer_descriptor);
     return s_copy_pipeline != NULL && s_fxaa_pipeline != NULL && s_sharpen_pipeline != NULL &&
+           s_reflect_pipeline != NULL &&
            s_multisampled_copy_pipeline != NULL && s_sampler != NULL && s_settings != NULL;
 }
 
@@ -311,10 +344,12 @@ void ft_render_webgpu_post_destroy(void)
 {
     release_texture(&s_scene);
     release_texture(&s_between);
+    release_texture(&s_reflected);
     release_texture(&s_multisampled);
     release_pipeline(&s_copy_pipeline);
     release_pipeline(&s_fxaa_pipeline);
     release_pipeline(&s_sharpen_pipeline);
+    release_pipeline(&s_reflect_pipeline);
     release_pipeline(&s_multisampled_copy_pipeline);
     if (s_layout != NULL) {
         wgpuBindGroupLayoutRelease(s_layout);
@@ -384,13 +419,21 @@ WGPUTextureView ft_render_webgpu_post_multisampled(WGPUCommandEncoder encoder)
 
 /** @brief Recopie la texture intermédiaire, lissée puis renforcée (voir ft_render_webgpu_post.h). */
 void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView surface_view, int is_fxaa,
-                                 float sharpness)
+                                 float sharpness, int is_wet)
 {
     float settings[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     const PostTexture *source = &s_scene;
 
     if (s_scene.group == NULL) {
         return;
+    }
+    settings[0] = SDL_min(sharpness, 1.0f);
+    settings[1] = (float)s_scene.height * 0.001f;
+    wgpuQueueWriteBuffer(s_queue, s_settings, 0, settings, sizeof(settings));
+    /* Reflets du décor sur le sol mouillé, d'abord : ils lisent le marquage de la scène (alpha). */
+    if (is_wet && ensure_texture(&s_reflected, s_scene.width, s_scene.height, 1) != NULL) {
+        draw_pass(encoder, s_reflect_pipeline, source, s_reflected.view);
+        source = &s_reflected;
     }
     if (sharpness <= 0.0f) {
         draw_pass(encoder, is_fxaa ? s_fxaa_pipeline : s_copy_pipeline, source, surface_view);
@@ -401,7 +444,5 @@ void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView sur
         draw_pass(encoder, s_fxaa_pipeline, source, s_between.view);
         source = &s_between;
     }
-    settings[0] = SDL_min(sharpness, 1.0f);
-    wgpuQueueWriteBuffer(s_queue, s_settings, 0, settings, sizeof(settings));
     draw_pass(encoder, s_sharpen_pipeline, source, surface_view);
 }

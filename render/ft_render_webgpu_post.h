@@ -1,7 +1,8 @@
 /**
  * @file ft_render_webgpu_post.h
- * @brief Passes sur l'image de la scène 3D : anticrénelage (FXAA ou MSAA 4×) et netteté à la manière
- * de CAS (contraste adaptatif), docs/GRAPHICS_PLAN.md, étapes 3 et 9.
+ * @brief Passes sur l'image de la scène 3D : anticrénelage (FXAA ou MSAA 4×), netteté à la manière
+ * de CAS (contraste adaptatif), docs/GRAPHICS_PLAN.md, étapes 3 et 9, et reflets du décor sur le sol
+ * mouillé, docs/MATERIALS_PLAN.md, étape 3.
  *
  * Quand l'une d'elles est demandée, l'image du jeu et la scène 3D sont tracées dans une texture
  * intermédiaire à la taille de la surface. En MSAA, la scène est tracée dans une texture à quatre
@@ -59,9 +60,11 @@ WGPUTextureView ft_render_webgpu_post_multisampled(WGPUCommandEncoder encoder);
  * @param surface_view Image de la surface, entièrement réécrite.
  * @param is_fxaa Non nul pour lisser les bords des faces (FXAA).
  * @param sharpness Force de la netteté, de 0 (aucune) à 1.
+ * @param is_wet Non nul pour ajouter les reflets du décor sur le sol mouillé, marqué par la scène dans
+ *        l'alpha de l'image (docs/MATERIALS_PLAN.md, étape 3).
  */
 void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView surface_view, int is_fxaa,
-                                 float sharpness);
+                                 float sharpness, int is_wet);
 
 #ifdef __cplusplus
 }

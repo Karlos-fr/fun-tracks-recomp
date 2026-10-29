@@ -70,6 +70,9 @@ lumière et regard, à l'ombre près) et de chaque source ponctuelle (finesse r�
 larges), pesé par un Fresnel simple (plus fort de loin). Drapeau en service dans `shadow_info.w` de la
 vue (bit 1), place libre du tampon des vues.
 
+Renfort (2026-10-29), après le bilan : carrosserie en vernis fin (0,45 et 220, plus 0,15 mouillée) au lieu
+d'une large tache blanche.
+
 ## Étape 2 — Route mouillée
 
 Pas de ligne à part : avec REFLETS, la pluie et l'orage ajoutés mouillent le sol.
@@ -93,7 +96,12 @@ reflet du ciel trop fort donnait un voile laiteux de jour ; l'humidité qui fon�
 phares éteignait la route de nuit. La pluie d'origine d'un circuit ne mouille pas (le jeu ne la déclare
 pas au rendu). Scénario `tests/render/reflets_pluie_nuit.txt`.
 
-## Étape 3 — Reflet du décor (à décider après l'étape 2)
+Renfort (2026-10-29) : route mouillée bien plus brillante (2,5 et 90), bas-côtés plats 1 ; le surcroît
+de brillance ne touche que la route et le sol (sur les pneus et les carrosseries, il faisait des blocs
+blancs). L'eau fonce aussi la lumière des phares et des lampadaires (moins que celle du ciel) : sur
+l'asphalte mouillé, la lumière se voit surtout par ses reflets (étape 3).
+
+## Étape 3 — Reflet du décor
 
 - Sur l'eau et la route mouillée, le reflet de la scène elle-même (voitures, lampadaires, décor), pris
   dans l'image déjà tracée.
@@ -104,6 +112,14 @@ Décision (2026-10-28) : pas fait. La scène est tracée vue par vue, chaque pas
 (non gardée) : un reflet pris dans l'image demanderait de garder et relire la profondeur de chaque vue et
 une passe de plus, pour des défauts aux bords de l'écran. Le reflet du ciel et les flaques de l'étape 2
 suffisent à donner la route mouillée.
+
+Réalisation (2026-10-29), décision revue : le joueur ne voyait pas de différence. Sans profondeur à garder :
+la scène écrit dans la couche alpha de l'image la part mouillée de chaque pixel (route et sol plats, plus
+dans les flaques), puis une passe sur l'image entière (`fragment_reflect`, render/ft_render_webgpu_post.c)
+ajoute à chaque pixel mouillé ce qu'il voit au-dessus de lui à l'écran, de plus en plus loin (écarts
+croissants, du centième au tiers de la hauteur, avec un léger tremblé horizontal), en ne gardant que le
+très clair et sec : phares, feux, lampadaires, poteaux éclairés. On obtient les longues traînées verticales
+d'une route de nuit sous la pluie. La passe ne tourne que s'il pleut avec REFLETS ; le HUD n'est pas touché.
 
 ## Étape 4 — Relief
 
@@ -127,6 +143,12 @@ route et le sol (matières de l'étape 0) : ni décor (panneaux, palmiers), ni v
 l'œil (7 unités du monde pour toute la clarté) : au-delà, des stries aux bords des texels. Drapeau :
 bit 2 de `shadow_info.w`. Scénario `tests/render/relief.txt`.
 
+Renfort (2026-10-29) : la pente se prend dans la texture elle-même (différences centrales entre texels
+voisins de la page en couleurs vraies, au pas du niveau de mipmap vu, donc sans stries et effacée au loin)
+et se porte dans le repère de la face (repère cotangent, Schüler 2013). L'ombrage du relief s'applique en
+plus de celui déjà peint dans les textures (rapport borné entre 0,5 et 1,5) : la roche prend un vrai
+volume.
+
 ## Étape 5 — Bilan
 
 - Coût sur le scénario Tokyo complet, chaque ligne seule et toutes ensemble, sur PC et sur la console.
@@ -142,7 +164,8 @@ Réalisation (2026-10-28) :
   les lignes y sont coupées par défaut comme partout.
 - Vidéos comparatives envoyées au joueur (nuit sous la pluie avec et sans reflets ; crépuscule avec et
   sans relief) : les effets sont réels (sur une même image, 172 000 pixels changent avec les reflets,
-  77 000 avec le relief) mais discrets à l'œil ; leur force est à revoir avec le joueur.
+  77 000 avec le relief) mais discrets à l'œil ; renforcés le 2026-10-29 (étapes 1 à 4, « Renfort »),
+  vidéo de démo nuit et jour sous la pluie validée par le joueur.
 - Vu en route sur la vidéo de nuit : les phares d'une voiture qui sortait de l'écran par l'arrière
   s'éteignaient d'un coup ; corrigé (docs/GRAPHICS_PLAN.md, étape 8, correctifs).
 - Changelog : section « Unreleased » du dépôt des releases.
@@ -154,6 +177,6 @@ Réalisation (2026-10-28) :
 | 0 Relevé des matières | — | non |
 | 1 Reflets | 0, éclairage dynamique | oui |
 | 2 Route mouillée | 1, météo ajoutée | oui (pluie) |
-| 3 Reflet du décor | 2 | oui (optionnel) |
+| 3 Reflet du décor | 2 | oui (pluie) |
 | 4 Relief | 0, éclairage dynamique | oui |
 | 5 Bilan | toutes | non |
