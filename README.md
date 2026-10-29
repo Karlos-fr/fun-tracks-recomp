@@ -66,5 +66,10 @@ Banc d'essai du rendu 3D (captures comparées à des références, enchaînement
 Packs de textures HD (lignes TEXTURES des options graphiques) : `python tools\upscale_textures.py --game <dossier du jeu>` écrit `textures_hd\x2` et `textures_hd\x4` dans le dossier du jeu ; `tools\dump_textures.py` extrait les pages d'origine pour en retoucher (docs/GRAPHICS_PLAN.md).
 Architecture de la couche recomp (le jeu déclare, le rendu exécute) : [docs/RECOMP_LAYER_PLAN.md](docs/RECOMP_LAYER_PLAN.md).
 Conventions de code : [CONVENTIONS.md](CONVENTIONS.md).
-Différences de rendu de la version 3dfx de 1997 (analyse, plan, sous-menu 3DFX) : [docs/3DFX_PLAN.md](docs/3DFX_PLAN.md).
+### Version 3dfx
+
+En 3D, OPTIONS → 3DFX règle les différences de rendu de l'édition 3dfx de 1997 (`fun_3dfx.exe`), une
+par ligne ou toutes d'un coup (PRÉRÉGLAGE) : effets des atlas TFX en vraies couleurs, décor redessiné
+des circuits, pluie en traits lumineux, ombres semi-transparentes, couleurs 16 bits tramées. Analyse,
+comparaisons avec l'original et outils : [docs/3DFX_PLAN.md](docs/3DFX_PLAN.md).
 Publier une version alpha (fichiers, CHANGELOG, README du dépôt des versions) : [docs/RELEASE.md](docs/RELEASE.md).

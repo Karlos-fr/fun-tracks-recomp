@@ -68,14 +68,13 @@ réglages avec ses lignes, ses valeurs et sa navigation). Grisée avec le moteur
 |---|---|---|
 | PRÉRÉGLAGE | ORIGINAL / 3DFX | Toutes les lignes ci-dessous d'un coup, plus FILTRAGE lissé et MIPMAPS non (9) |
 | EFFETS | ORIGINAL / 3DFX | 1, 2 et 3 |
-| PLUIE | ORIGINAL / 3DFX | 4 |
 | OMBRES DU JEU | ORIGINAL / 3DFX | 5 |
-| DÉCOR | ORIGINAL / 3DFX | 6 |
-| MENUS | ORIGINAL / 3DFX | 7 |
+| DÉCOR | ORIGINAL / 3DFX | 6 (et faces 19 et 23 tracées comme le 3dfx) |
+| PLUIE | ORIGINAL / 3DFX | 4 |
 | COULEURS | 24 BITS / 16 BITS | 10 |
 
 Clés du fichier de réglages : `3dfx_effects`, `3dfx_rain`, `3dfx_shadows`, `3dfx_scenery`,
-`3dfx_menus`, `3dfx_colors` (valeurs `original` / `3dfx`, et `24bit` / `16bit`), documentées dans `SETTINGS.md`.
+`3dfx_colors` (valeurs `original` / `3dfx`, et `24bit` / `16bit`), documentées dans `SETTINGS.md`.
 Le moteur logiciel et le harnais restent strictement ceux de 1997.
 
 ## Comparer avec l'original 3dfx
@@ -115,3 +114,26 @@ Le moteur logiciel et le harnais restent strictement ceux de 1997.
 
 Les étapes 3 à 7 commencent chacune par un essai avec la ligne à ORIGINAL : rien ne change par
 rapport à aujourd'hui (banc de rendu et harnais identiques).
+
+## Réalisé (2026-10-29)
+
+- Étapes 1 et 2 : `tools/3dfx/original_driver.py` et `compare_grids.py` (original piloté depuis une
+  copie du dossier, sauvegarde remise et tout débloqué ; recomp par le banc de rendu, 4:3) ; liens
+  dans [analysis/3dfx/LINKS.md](analysis/3dfx/LINKS.md).
+- Étapes 3 à 7 : `game/renderer/tfx_atlases` (atlas d'effets TFX et cases redessinées des circuits,
+  au chargement d'une course) ; dans le rendu 3D, sprites additifs et assombrissants (découpe sur la
+  couleur 0), faces 19 et 23 opaques découpées, gouttes de la pluie du circuit (face 13), ombres du
+  jeu à moitié transparentes, passe 16 bits tramée. Réglages `3dfx_*`, en 3D seulement.
+- Étape 8 : entrée 3DFX de la page OPTIONS (sous JOUEURS), page `game/application/options_3dfx_menu`
+  en capsules (`menu_pills`) : PRÉRÉGLAGE, EFFETS, DÉCOR, PLUIE, OMBRES, COULEURS ; six langues.
+- Comparaison : grilles de départ des sept circuits avec le préréglage 3DFX, côte à côte avec
+  l'original 3dfx (`build/3dfx/grids`) : mer de Snake Island, feuillage et banderole de Lost Ruins,
+  cônes des lampadaires de Tokyo, nuages et grilles conformes. Course de Yodel Peaks (fumée, neige)
+  et pluie de Moosejaw Falls comparées en mouvement.
+- Écarts trouvés en chemin, corrigés : mer brunie et feuillage orangé (faces 19 au mélange du jeu),
+  banderole terne et lampadaires noirs (faces 23), carré autour des éclats (couleur 0 non découpée).
+
+Point 7 (matériaux par case) : la table `0x0048BE40` ne règle que les images des pages de menu.
+Elle y donne surtout la découpe sur la couleur 0, que les menus de la recomp font déjà ; seules 4 cases
+de la page 5 sont additives, sans image de menu repérée qui les lise. Les menus de l'original 3dfx et
+de la recomp sont identiques à l'écran (menu principal, comparé) : pas de ligne MENUS.
