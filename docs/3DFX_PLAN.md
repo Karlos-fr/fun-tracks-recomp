@@ -25,8 +25,9 @@ régénérées par les outils de `tools/analysis/` (voir la passe complète). C'
   - les TFX des circuits sont des compléments : nuages (tous sauf Carib, Japan, USA), feuillage et
     bannières (Brazil), eau et escalier (Carib), grilles et grillages (Austria, Carib, Iceland, Japan,
     USA), drapeaux à damier (Iceland, USA).
-- Le `glide2x.dll` du dossier est le pilote officiel 3dfx (Glide 2.61, Voodoo3) : sans carte Voodoo,
-  l'original 3dfx ne tourne qu'avec un émulateur Glide moderne.
+- Le `glide2x.dll` du dossier se déclare pilote officiel 3dfx (Glide 2.61, Voodoo3). D'après le
+  joueur, `fun_3dfx.exe` se lance pourtant tel quel sur ce PC : à confirmer à l'étape 1, et à noter
+  (ce qui rend réellement l'image Glide fait partie de la référence).
 
 ## Ce qu'on peut intégrer
 
@@ -78,9 +79,9 @@ Le moteur logiciel et le harnais restent strictement ceux de 1997.
 
 ## Comparer avec l'original 3dfx
 
-1. **Faire tourner l'original** : une copie séparée du dossier du jeu (l'original n'est jamais
-   modifié), avec un émulateur Glide 2 moderne (nGlide ou dgVoodoo2) à la place du pilote Voodoo.
-   Son téléchargement demande ton accord.
+1. **Faire tourner l'original** : `fun_3dfx.exe` tel qu'installé, depuis une copie séparée du
+   dossier du jeu (l'original n'est jamais modifié). S'il ne démarre pas, un émulateur Glide 2
+   moderne (nGlide ou dgVoodoo2), dont le téléchargement demande l'accord du joueur.
 2. **Mêmes scènes des deux côtés** : l'original 3dfx ne suit pas le harnais. On compare donc des
    scènes figées :
    - la grille de départ de chaque circuit, puis la pause (image arrêtée) ;
@@ -94,8 +95,7 @@ Le moteur logiciel et le harnais restent strictement ceux de 1997.
 
 ## Étapes
 
-1. **Faire tourner l'original 3dfx** (émulateur, copie du dossier) et capturer les scènes de
-   référence. Fini quand : les 7 grilles de départ, une fumée, une explosion, la pluie, en images.
+1. **Faire tourner l'original 3dfx** (copie du dossier) et capturer les scènes de référence. Fini quand : les 7 grilles de départ, une fumée, une explosion, la pluie, en images.
 2. **Établir les liens manquants** dans le code 3dfx, pour 3, 6 et 7 : cases de DIVSPR et de LIGHT
    par effet ; faces qui utilisent les TFX des circuits ; pages couvertes par la table des
    matériaux. Fini quand : une table par point, avec adresses, dans `docs/analysis/3dfx/`.
