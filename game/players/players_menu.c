@@ -36,8 +36,6 @@
 /** Panneau dessiné hors de l'image puis posé dessus : largeur et plus grande hauteur. */
 #define PANEL_WIDTH 600
 #define PANEL_HEIGHT 290
-/** Colonne des entrées des réglages. */
-#define LABEL_X 40
 /** Polices des menus, chacune sur sa capsule (menu_pills.h). */
 #define FONT_NORMAL FT_MENU_PILL_FONT_NORMAL
 #define FONT_CHOSEN FT_MENU_PILL_FONT_CHOSEN
@@ -744,12 +742,57 @@ static int settings_nav(Nav nav)
             ft_input_device_control_pressed(FT_INPUT_DEVICE_KEYBOARD_RIGHT, key(k_menu_keys[nav])));
 }
 
+/**
+ * @brief Textes d'une ligne des réglages : son entrée et sa valeur.
+ * @param entry Joueur réglé.
+ * @param line Ligne (SettingsLine).
+ * @param buffer Reçoit la valeur (vide pour COMMANDES PAR DÉFAUT).
+ * @param size Taille de buffer.
+ * @return Identifiant du texte de l'entrée (FT_TEXT_*).
+ */
+static int settings_line_texts(const FtLocalPlayer *entry, int line, char *buffer, size_t size)
+{
+    if (line == LINE_PLAYER) {
+        snprintf(buffer, size, "J%d", s_settings_player + 1);
+        return FT_TEXT_PLAYERS_TITLE;
+    }
+    if (line == LINE_DEVICE) {
+        snprintf(buffer, size, "%s", device_name(entry->device));
+        return FT_TEXT_PLAYERS_DEVICE;
+    }
+    if (line < LINE_DEFAULTS) {
+        int action = line - LINE_FIRST_ACTION;
+        char second[32];
+
+        control_name(entry->controls[action][0], buffer, size);
+        if (entry->controls[action][1].kind != FT_INPUT_CONTROL_NONE) {
+            control_name(entry->controls[action][1], second, sizeof(second));
+            strncat(buffer, " / ", size - strlen(buffer) - 1);
+            strncat(buffer, second, size - strlen(buffer) - 1);
+        }
+        return k_action_texts[action];
+    }
+    if (line == LINE_DEFAULTS) {
+        buffer[0] = '\0';
+        return FT_TEXT_PLAYERS_DEFAULTS;
+    }
+    if (line == LINE_GEARBOX) {
+        snprintf(buffer, size, "%s", text(entry->gearbox ? FT_TEXT_PLAYERS_AUTOMATIC : FT_TEXT_PLAYERS_MANUAL));
+        return FT_TEXT_PLAYERS_GEARBOX;
+    }
+    snprintf(buffer, size, "%s", text(entry->auto_accelerate ? FT_TEXT_MENU_YES : FT_TEXT_MENU_NO));
+    return FT_TEXT_PLAYERS_AUTO_ACCELERATE;
+}
+
 /** @brief Touches et dessin des réglages ouverts (voir players_menu.h). */
 void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int y)
 {
     FtLocalPlayer *entry = ft_local_player(s_settings_player);
     int visible = (PANEL_HEIGHT - FT_MENU_PILL_ROWS_HEIGHT(3)) / FT_MENU_PILL_ROW_HEIGHT;
-    int value_x = 0;
+    int label_column = 0;
+    int value_column = 0;
+    int label_x;
+    int value_x;
     int line;
     char buffer[96];
 
@@ -825,18 +868,18 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
         s_settings_first = s_settings_line - visible + 1;
     }
 
-    /* Dessin : titre (joueur), aide, lignes ; valeurs alignées après la plus longue entrée. */
+    /* Dessin : titre (joueur), aide, puis les lignes en deux colonnes (entrées, valeurs), le bloc
+     * centré sur toutes ses lignes (il ne bouge pas quand la liste défile). */
     for (line = first_settings_line(); line < LINE_COUNT; ++line) {
-        int id = line == LINE_PLAYER ? FT_TEXT_PLAYERS_TITLE :
-                 line == LINE_DEVICE ? FT_TEXT_PLAYERS_DEVICE :
-                 line < LINE_DEFAULTS ? k_action_texts[line - LINE_FIRST_ACTION] :
-                 line == LINE_DEFAULTS ? FT_TEXT_PLAYERS_DEFAULTS :
-                 line == LINE_GEARBOX ? FT_TEXT_PLAYERS_GEARBOX : FT_TEXT_PLAYERS_AUTO_ACCELERATE;
-        int width = ft_menu_pill_text_width(text(id), FONT_NORMAL);
+        int label_width = ft_menu_pill_text_width(text(settings_line_texts(entry, line, buffer, sizeof(buffer))),
+                                                  FONT_NORMAL);
+        int value_width = ft_menu_pill_text_width(buffer, FONT_VALUE);
 
-        value_x = width > value_x ? width : value_x;
+        label_column = label_width > label_column ? label_width : label_column;
+        value_column = value_width > value_column ? value_width : value_column;
     }
-    value_x += LABEL_X + FT_MENU_PILL_GAP;
+    label_x = (PANEL_WIDTH - (label_column + FT_MENU_PILL_GAP + value_column)) / 2;
+    value_x = label_x + label_column + FT_MENU_PILL_GAP;
     panel_begin(PANEL_HEIGHT);
     snprintf(buffer, sizeof(buffer), "%s J%d", text(FT_TEXT_PLAYERS_SETTINGS), s_settings_player + 1);
     ft_menu_pills_add(&s_pills, buffer, FONT_CHOSEN, PANEL_WIDTH / 2, 0, FT_MENU_PILL_ALIGN_CENTER);
@@ -851,36 +894,9 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
     for (line = s_settings_first; line < LINE_COUNT && line < s_settings_first + visible; ++line) {
         int row = 3 + line - s_settings_first;
         int is_chosen = line == s_settings_line;
-        int id;
+        int id = settings_line_texts(entry, line, buffer, sizeof(buffer));
 
-        if (line == LINE_PLAYER) {
-            id = FT_TEXT_PLAYERS_TITLE;
-            snprintf(buffer, sizeof(buffer), "J%d", s_settings_player + 1);
-        } else if (line == LINE_DEVICE) {
-            id = FT_TEXT_PLAYERS_DEVICE;
-            snprintf(buffer, sizeof(buffer), "%s", device_name(entry->device));
-        } else if (line < LINE_DEFAULTS) {
-            char second[32];
-            int action = line - LINE_FIRST_ACTION;
-
-            id = k_action_texts[action];
-            control_name(entry->controls[action][0], buffer, sizeof(buffer));
-            if (entry->controls[action][1].kind != FT_INPUT_CONTROL_NONE) {
-                control_name(entry->controls[action][1], second, sizeof(second));
-                strncat(buffer, " / ", sizeof(buffer) - strlen(buffer) - 1);
-                strncat(buffer, second, sizeof(buffer) - strlen(buffer) - 1);
-            }
-        } else if (line == LINE_DEFAULTS) {
-            id = FT_TEXT_PLAYERS_DEFAULTS;
-            buffer[0] = '\0';
-        } else if (line == LINE_GEARBOX) {
-            id = FT_TEXT_PLAYERS_GEARBOX;
-            snprintf(buffer, sizeof(buffer), "%s", text(entry->gearbox ? FT_TEXT_PLAYERS_AUTOMATIC : FT_TEXT_PLAYERS_MANUAL));
-        } else {
-            id = FT_TEXT_PLAYERS_AUTO_ACCELERATE;
-            snprintf(buffer, sizeof(buffer), "%s", text(entry->auto_accelerate ? FT_TEXT_MENU_YES : FT_TEXT_MENU_NO));
-        }
-        ft_menu_pills_add(&s_pills, text(id), is_chosen ? FONT_CHOSEN : FONT_NORMAL, LABEL_X, row,
+        ft_menu_pills_add(&s_pills, text(id), is_chosen ? FONT_CHOSEN : FONT_NORMAL, label_x, row,
                           FT_MENU_PILL_ALIGN_LEFT);
         ft_menu_pills_add(&s_pills, buffer, is_chosen ? FONT_VALUE_CHOSEN : FONT_VALUE, value_x, row,
                           FT_MENU_PILL_ALIGN_LEFT);
