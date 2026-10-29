@@ -275,8 +275,10 @@ Performances (2026-10-29), mesurées en 2560 × 1440 sur Snake Island (course en
 amélioration, 60 s avec les réglages du joueur ; mesures bruitées de quelques secondes, la carte
 graphique faisant l'essentiel du travail) :
 
-- Reflets du décor : 10 lectures par pixel mouillé au lieu de 25, décalées au hasard d'un pixel à
-  l'autre (même portée) ; environ 4 s de moins.
+- Reflets du décor : essayés à 10 lectures par pixel mouillé au lieu de 25 (environ 4 s de moins),
+  puis rétablis à 25 : le joueur trouvait les reflets en pointillé, puis ondulés avec des lectures
+  filtrées ; le gain ne se voit pas en jeu, la course étant plafonnée à 36 images par seconde par le
+  pas du jeu (1/36 s).
 - Pluie : la lumière de chaque goutte (ciel et sources de la vue) est calculée par sommet et non par
   pixel ; le flou des gouttes proches est plafonné à six pixels de l'image du jeu. Pluie seule : de
   36,7 à 32,0 s.
