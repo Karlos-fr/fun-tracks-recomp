@@ -72,7 +72,7 @@ C'est la version française : la langue 5 est imposée à deux endroits.
 
 - [x] `platform/ft_locale` lit `SDL_GetPreferredLocales` ; `game/text/ft_language` rend la première
       langue reconnue (`en`, `de`, `it`, `es`, `sv`, `fr`), sinon l'anglais.
-- [x] Réglage `langue = auto|en|de|it|es|sv|fr` dans `fun_tracks_recomp.ini`, `auto` par défaut ;
+- [x] Réglage `language = auto|en|de|it|es|sv|fr` dans `fun_tracks_recomp.ini`, `auto` par défaut ;
       `ft_settings_set` réécrit la seule ligne du réglage (banc d'essai `recomp_settings_test`).
 - [x] Ordre de choix : langue choisie par le joueur, sinon langue du système, sinon anglais.
 - [x] Les trois « langue = 5 » imposés sont retirés (menus, course, réglages remis à zéro) ;

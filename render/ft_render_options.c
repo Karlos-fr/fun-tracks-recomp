@@ -24,22 +24,22 @@ typedef struct OptionInfo {
 
 /** Réglages, dans l'ordre de FtRenderOption. */
 static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
-    { "filtrage", { "net", "lisse" }, 2 },
-    { "mipmaps", { "non", "oui" }, 2 },
-    { "anisotrope", { "non", "2", "4", "8", "16" }, 5 },
-    { "nettete", { "non", "faible", "moyenne" }, 3 },
-    { "anticrenelage", { "non", "fxaa", "msaa4" }, 3 },
-    { "lissage_interface", { "non", "oui" }, 2 },
-    { "textures", { "origine", "hd2", "hd4" }, 3 },
-    { "meteo", { "origine", "pluie", "orage", "neige" }, 4 },
-    { "meteo_camera", { "non", "oui" }, 2 },
-    { "eclairage", { "origine", "dynamique" }, 2 },
-    { "ombres", { "origine", "simples", "detaillees" }, 3 },
-    { "reflets", { "non", "oui", "complets" }, 3 },
-    { "impacts_pluie", { "non", "oui" }, 2 },
-    { "relief", { "non", "oui" }, 2 },
-    { "moment", { "origine", "jour", "crepuscule", "nuit" }, 4 },
-    { "compteur_fps", { "non", "oui" }, 2 },
+    { "filtering", { "nearest", "smooth" }, 2 },
+    { "mipmaps", { "no", "yes" }, 2 },
+    { "anisotropy", { "no", "2", "4", "8", "16" }, 5 },
+    { "sharpness", { "no", "low", "medium" }, 3 },
+    { "antialiasing", { "no", "fxaa", "msaa4" }, 3 },
+    { "smooth_interface", { "no", "yes" }, 2 },
+    { "textures", { "original", "hd2", "hd4" }, 3 },
+    { "weather", { "original", "rain", "storm", "snow" }, 4 },
+    { "weather_camera", { "no", "yes" }, 2 },
+    { "lighting", { "original", "dynamic" }, 2 },
+    { "shadows", { "original", "simple", "detailed" }, 3 },
+    { "reflections", { "no", "yes", "full" }, 3 },
+    { "rain_ripples", { "no", "yes" }, 2 },
+    { "relief", { "no", "yes" }, 2 },
+    { "time_of_day", { "original", "day", "dusk", "night" }, 4 },
+    { "fps_counter", { "no", "yes" }, 2 },
 };
 
 /** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */
@@ -55,6 +55,7 @@ static int find_value(int option, const char *word)
 {
     int value;
 
+    word = ft_settings_canonical_value(s_options[option].key, word);
     for (value = 0; value < s_options[option].value_count; ++value) {
         if (SDL_strcasecmp(word, s_options[option].values[value]) == 0) {
             return value;
@@ -157,7 +158,7 @@ int ft_render_option_set_by_name(const char *key, const char *value)
     int option;
 
     for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
-        if (SDL_strcasecmp(key, s_options[option].key) == 0) {
+        if (SDL_strcasecmp(ft_settings_canonical_name(key), s_options[option].key) == 0) {
             int index = find_value(option, value);
 
             if (index < 0) {

@@ -2,12 +2,18 @@
  * @file ft_settings.h
  * @brief Réglages de la recomp, lus dans le fichier fun_tracks_recomp.ini du dossier du jeu.
  *
- * Réglages propres à la recomp, absents du jeu de 1997 (le jeu garde ses propres options dans ses
- * fichiers de sauvegarde). Une ligne par réglage, « nom = valeur » ; « # » commence un
- * commentaire ; noms et valeurs sans différence entre majuscules et minuscules. Exemple :
+ * Origine : aucune ; ajout de la recomp.
  *
- *     # moteur d'affichage : origine (image de 1997) ou 3d (WebGPU)
- *     moteur = 3d
+ * Réglages propres à la recomp, absents du jeu de 1997 (le jeu garde ses propres options dans ses
+ * fichiers de sauvegarde). Une ligne par réglage, « clé=valeur », clés et valeurs en anglais
+ * (liste : docs/SETTINGS.md) ; « # » commence un commentaire ; noms et valeurs sans différence
+ * entre majuscules et minuscules. Exemple :
+ *
+ *     # moteur d'affichage : software (image de 1997) ou 3d (WebGPU)
+ *     engine=3d
+ *
+ * Le fichier absent est créé au premier accès avec toutes les valeurs par défaut. Les anciennes
+ * clés et valeurs françaises sont traduites en anglais à la lecture ; les commentaires sont gardés.
  */
 #ifndef FT_SETTINGS_H
 #define FT_SETTINGS_H
@@ -20,10 +26,31 @@ extern "C" {
 #define FT_SETTINGS_FILE_NAME "fun_tracks_recomp.ini"
 
 /**
+ * @brief Retrouve la clé anglaise d'un réglage, en acceptant les anciens noms.
+ * @param name Clé lue ou demandée.
+ * @return Clé canonique, ou name pour une clé inconnue.
+ */
+const char *ft_settings_canonical_name(const char *name);
+
+/**
+ * @brief Traduit une valeur historique d'un réglage connu en anglais.
+ * @param name Clé actuelle ou ancienne du réglage.
+ * @param value Valeur lue ou demandée.
+ * @return Valeur anglaise, ou value si elle ne nécessite pas de traduction.
+ */
+const char *ft_settings_canonical_value(const char *name, const char *value);
+
+/**
+ * @brief Relit le fichier (le crée s'il manque), par exemple après qu'un banc d'essai l'a changé.
+ * @note Sans effet lorsque les réglages sont détachés du fichier (harnais).
+ */
+void ft_settings_reload(void);
+
+/**
  * @brief Valeur d'un réglage.
  * @param name Nom du réglage.
  * @param default_value Valeur rendue si le fichier ou le réglage manque.
- * @return La valeur lue (texte gardé jusqu'à la fin du programme) ou default_value.
+ * @return La valeur lue (gardée jusqu'au prochain rechargement) ou default_value.
  * @note Le fichier est lu au premier appel.
  */
 const char *ft_settings_get(const char *name, const char *default_value);

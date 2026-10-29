@@ -29,7 +29,7 @@ l'original (4:3, résolutions de 1997).
   3. L'interface : les **sprites** du jeu (textes, compteurs, jauges, cadres) tracés par la
      carte graphique (`ft_render_webgpu_sprites.c`), et un **calque** pour le reste de ce que
      le jeu dessine après le décor (`build_overlay` dans `render/ft_render.c`).
-- Choix actuel : réglage `moteur = 3d` du fichier ini, ou F11 en cours de jeu.
+- Choix actuel : réglage `engine=3d` du fichier ini, ou F11 en cours de jeu.
 - Dorsal de la 3D imposé par la plateforme (`render/ft_render_webgpu.c`) :
   - Windows 64 bits : Direct3D 12 ;
   - Windows 32 bits : Vulkan, car wgpu-native n'arrive pas à créer un pipeline Direct3D 12 ;
@@ -91,8 +91,8 @@ Avec MOTEUR et FORMAT, la page passe à 8 lignes. La page OPTIONS n'avait pas la
   - Windows 64 bits : LOGICIEL, DIRECT3D, VULKAN ;
   - Windows 32 bits, Android, Linux : LOGICIEL, VULKAN ;
   - macOS : LOGICIEL, METAL.
-- [x] Réglage `moteur = logiciel | direct3d | vulkan | metal` ; `3d` donne le premier dorsal 3D
-      de la plateforme, `origine` le logiciel. Le harnais garde toujours le logiciel.
+- [x] Réglage `engine = software | direct3d | vulkan | metal` ; `3d` donne le premier dorsal 3D
+      de la plateforme, `original` le logiciel. Le harnais garde toujours le logiciel.
 - [x] Changement de moteur à chaud, dans tous les cas : la fenêtre et l'affichage sont refaits
       comme par Alt+Entrée (`ft_app_change_render_engine`). Vérifié logiciel → Direct3D →
       Vulkan → logiciel (64 bits) et logiciel → Vulkan → logiciel (32 bits).
@@ -110,7 +110,7 @@ Avec MOTEUR et FORMAT, la page passe à 8 lignes. La page OPTIONS n'avait pas la
 
 ## Étape 2 : écran large de la scène 3D (faite)
 
-- [x] Réglage `format = large | 4:3` (`large` par défaut), ligne FORMAT grisée en logiciel.
+- [x] Réglage `aspect_ratio = wide | 4:3` (`wide` par défaut), ligne FORMAT grisée en logiciel.
 - [x] Chaque vue de course a son rectangle à l'écran : la même part de la largeur de la fenêtre
       que de l'image 4:3, la même hauteur. La projection est faite par rapport à ce rectangle,
       avec la focale du jeu en pixels de l'écran (« Hor+ » : plus de décor sur les côtés, rien

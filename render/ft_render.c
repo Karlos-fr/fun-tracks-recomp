@@ -51,8 +51,8 @@ static const int s_engines[] = {
 #endif
 };
 
-/** Valeurs du réglage « moteur », dans l'ordre de FtRenderEngineKind. */
-static const char *const s_engine_setting_values[] = { "logiciel", "direct3d", "vulkan", "metal" };
+/** Valeurs du réglage « engine », dans l'ordre de FtRenderEngineKind. */
+static const char *const s_engine_setting_values[] = { "software", "direct3d", "vulkan", "metal" };
 /** Image 8 bits du jeu (une couleur de palette par octet), ligne après ligne. */
 static unsigned char *s_image;
 /** Image en couleurs vraies (0xAARRGGBB), refaite à chaque présentation. */
@@ -191,16 +191,16 @@ static int is_engine_offered(int kind)
 }
 
 /**
- * @brief Moteur du réglage « moteur » : logiciel, direct3d, vulkan ou metal ; « 3d » donne le
- * premier dorsal 3D de la plateforme, « origine » le logiciel. Un moteur que la plateforme ne
+ * @brief Moteur du réglage « engine » : software, direct3d, vulkan ou metal ; « 3d » donne le
+ * premier dorsal 3D de la plateforme, « original » le logiciel. Un moteur que la plateforme ne
  * propose pas donne son premier dorsal 3D. Réglages détachés (harnais) : le logiciel.
  */
 static int read_engine_setting(void)
 {
-    const char *value = ft_settings_get("moteur", "logiciel");
+    const char *value = ft_settings_get("engine", "software");
     int kind;
 
-    if (SDL_strcasecmp(value, "origine") == 0) {
+    if (SDL_strcasecmp(value, "original") == 0) {
         return FT_RENDER_ENGINE_SOFTWARE;
     }
     for (kind = 0; kind < (int)SDL_arraysize(s_engine_setting_values); ++kind) {
@@ -211,7 +211,7 @@ static int read_engine_setting(void)
     return SDL_strcasecmp(value, "3d") == 0 ? ft_render_engine_at(1) : FT_RENDER_ENGINE_SOFTWARE;
 }
 
-/** @brief Moteur demandé (réglage « moteur » lu au premier appel). */
+/** @brief Moteur demandé (réglage « engine » lu au premier appel). */
 int ft_render_get_engine(void)
 {
     if (s_engine_kind < 0) {
@@ -227,7 +227,7 @@ void ft_render_set_engine(int kind)
         kind = FT_RENDER_ENGINE_SOFTWARE;
     }
     s_engine_kind = kind;
-    ft_settings_set("moteur", s_engine_setting_values[kind]);
+    ft_settings_set("engine", s_engine_setting_values[kind]);
 }
 
 /** @brief Moteur en service. */
@@ -236,11 +236,11 @@ int ft_render_active_engine(void)
     return s_active_engine_kind;
 }
 
-/** @brief Format demandé pour l'image 3D (réglage « format » lu au premier appel). */
+/** @brief Format demandé pour l'image 3D (réglage « aspect_ratio » lu au premier appel). */
 int ft_render_get_wide_format(void)
 {
     if (s_wide_format < 0) {
-        s_wide_format = SDL_strcasecmp(ft_settings_get("format", "large"), "4:3") != 0;
+        s_wide_format = SDL_strcasecmp(ft_settings_get("aspect_ratio", "wide"), "4:3") != 0;
     }
     return s_wide_format;
 }
@@ -272,7 +272,7 @@ double ft_render_wide_view_factor(void)
 void ft_render_set_wide_format(int is_wide)
 {
     s_wide_format = is_wide != 0;
-    ft_settings_set("format", s_wide_format ? "large" : "4:3");
+    ft_settings_set("aspect_ratio", s_wide_format ? "wide" : "4:3");
 }
 
 /**

@@ -57,7 +57,7 @@ décrites une fois dans `menu_captions.c` (six langues, grisées en logiciel), c
 
 ## Étape 1 — Filtrage lissé
 
-Ligne **FILTRAGE : NET / LISSE** (`filtrage = net | lisse`, défaut : net).
+Ligne **FILTRAGE : NET / LISSE** (`filtering = nearest | smooth`, défaut : nearest).
 
 - Lissé : le shader lit les quatre texels voisins, les passe chacun par la palette, puis les mélange
   (jamais les numéros de couleur entre eux).
@@ -285,7 +285,7 @@ graphique faisant l'essentiel du travail) :
 - Lampes : une source dont toute la portée est derrière la caméra n'est pas posée (une lampe hors champ
   qui éclaire un objet visible reste) ; nuit seule : de 41,7 à 38,4 s.
 - Reste cher par nature à cette taille : l'anticrénelage MSAA 4X.
-- Ligne COMPTEUR FPS (`compteur_fps`) : images par seconde, mises à jour deux fois par seconde, en
+- Ligne COMPTEUR FPS (`fps_counter`) : images par seconde, mises à jour deux fois par seconde, en
   chiffres de 3 × 5 pixels dans le coin en haut à droite (`draw_fps_counter`, `ft_render.c`), avec tous
   les moteurs.
 
@@ -339,7 +339,7 @@ Feux par véhicule (2026-10-29) :
 
 ## Étape 9 — Anticrénelage
 
-Ligne **ANTICRENELAGE : NON / FXAA / MSAA 4X** (`anticrenelage`), ajoutée après le plan, à la demande
+Ligne **ANTICRENELAGE : NON / FXAA / MSAA 4X** (`antialiasing`), ajoutée après le plan, à la demande
 du joueur : les bords des faces (bordures de la route, banderole du départ) sont en escalier.
 
 - MSAA 4× : quatre échantillons par pixel au tracé des faces ; corrige exactement les bords, sans

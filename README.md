@@ -20,6 +20,15 @@ cmake --build --preset windows-x86
 
 Le jeu importé du decomp est `build/windows-x86/Release/fun_tracks_recomp.exe` : le lancer depuis le dossier d'une installation de Fun Tracks. Sous Windows 10/11, ce jeu 8 bits DirectDraw demande la compatibilité `DWM8And16BitMitigation` (variable `__COMPAT_LAYER` ou onglet Compatibilité). Les ressources d'origine (icône, dialogue du multijoueur) sont facultatives : voir `local/settings.cmake.example`.
 
+### Réglages de la recomp
+
+Au premier lancement, `fun_tracks_recomp.ini` est créé dans le dossier des données du jeu avec les
+21 réglages et leurs valeurs par défaut. Les clés et les valeurs sont en anglais
+(`engine=software`, `weather=rain`, `mipmaps=yes`…), sans espaces autour de `=`. Un fichier existant conserve
+ses choix et ses commentaires ; ses anciennes clés et valeurs sont traduites à la lecture.
+Les valeurs manquantes gardent leur défaut sans compléter le fichier existant.
+Liste des clés, valeurs et anciens noms : [docs/SETTINGS.md](docs/SETTINGS.md).
+
 ### Android (consoles portables à manette)
 
 Prérequis : Android Studio (SDK, NDK 30 et CMake 4.1 installés par son gestionnaire de SDK), Python, et

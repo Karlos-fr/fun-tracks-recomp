@@ -4,7 +4,7 @@
  *
  * Le jeu de 1997 contient six langues (menus et textes de course), rangées dans cet ordre dans
  * toutes ses tables ; la version française imposait la langue 5. La recomp prend la langue choisie
- * par le joueur (réglage « langue » de fun_tracks_recomp.ini, ligne « langue » des options de
+ * par le joueur (réglage « language » de fun_tracks_recomp.ini, ligne « langue » des options de
  * jeu), sinon celle du système, sinon l'anglais. Une partie du harnais part de la langue de son
  * scénario (« fr » par défaut) et n'écrit pas le réglage.
  *
@@ -28,11 +28,11 @@ typedef enum FtLanguage {
     FT_LANGUAGE_COUNT = 6
 } FtLanguage;
 
-/** Choix « langue du système » (réglage « langue = auto »). */
+/** Choix « langue du système » (réglage « language = auto »). */
 #define FT_LANGUAGE_AUTO (-1)
 
 /** Nom du réglage de fun_tracks_recomp.ini. */
-#define FT_LANGUAGE_SETTING_NAME "langue"
+#define FT_LANGUAGE_SETTING_NAME "language"
 
 /**
  * @brief Code ISO 639-1 d'une langue du jeu.

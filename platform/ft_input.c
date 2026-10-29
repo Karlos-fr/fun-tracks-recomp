@@ -321,7 +321,7 @@ void ft_input_handle_gamepad_event(const SDL_Event *event)
     FtInputGamepadKeys keys;
     int index;
 
-    if (SDL_strcmp(ft_settings_get("manette_clavier", "1"), "0") == 0) {
+    if (SDL_strcmp(ft_settings_get("gamepad_keyboard", "1"), "0") == 0) {
         return;
     }
     switch (event->type) {

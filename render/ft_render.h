@@ -9,10 +9,10 @@
  * et sa palette de 256 couleurs, la convertit en couleurs vraies et l'affiche par une texture, en
  * 4:3 sur toute la hauteur de la fenêtre (bandes noires sur les côtés si besoin).
  *
- * Choix du moteur : réglage « moteur » de fun_tracks_recomp.ini (ft_settings), ligne MOTEUR des
- * options graphiques : « logiciel » (par défaut, l'image de 1997), « direct3d », « vulkan » ou
+ * Choix du moteur : réglage « engine » de fun_tracks_recomp.ini (ft_settings), ligne MOTEUR des
+ * options graphiques : « software » (par défaut, l'image de 1997), « direct3d », « vulkan » ou
  * « metal » (WebGPU, scène 3D moderne, selon la plateforme ; image d'origine si la carte graphique
- * ne le permet pas). Anciennes valeurs : « origine » (logiciel), « 3d » (premier dorsal 3D de la
+ * ne le permet pas). Anciennes valeurs : « original » (logiciel), « 3d » (premier dorsal 3D de la
  * plateforme). Le harnais garde le moteur logiciel. Les variables d'environnement
  * FT_RENDER_ENGINE=webgpu et FT_RENDER_3D=1 l'emportent (outils de mesure).
  */
@@ -31,7 +31,7 @@ extern "C" {
 /** Hauteur de la zone d'affichage en 4:3 sur laquelle l'image est étirée. */
 #define FT_RENDER_DISPLAY_HEIGHT 480
 
-/** Moteurs d'affichage (réglage « moteur », ligne MOTEUR des options graphiques). */
+/** Moteurs d'affichage (réglage « engine », ligne MOTEUR des options graphiques). */
 typedef enum FtRenderEngineKind {
     FT_RENDER_ENGINE_SOFTWARE = 0, /**< Image d'origine, tracée par le jeu (SDL). */
     FT_RENDER_ENGINE_DIRECT3D = 1, /**< Scène 3D, WebGPU sur Direct3D 12. */
@@ -54,7 +54,7 @@ int ft_render_engine_at(int index);
  */
 int ft_render_engine_index(int kind);
 
-/** @brief Moteur demandé (réglage « moteur », ou dernier choix), un FtRenderEngineKind. */
+/** @brief Moteur demandé (réglage « engine », ou dernier choix), un FtRenderEngineKind. */
 int ft_render_get_engine(void);
 
 /**
@@ -68,8 +68,8 @@ void ft_render_set_engine(int kind);
 int ft_render_active_engine(void);
 
 /**
- * @brief Format demandé pour l'image 3D (réglage « format », ligne FORMAT des options graphiques) :
- *        écran large (« large », par défaut) ou 4:3. Sans effet avec le moteur logiciel.
+ * @brief Format demandé pour l'image 3D (réglage « aspect_ratio », ligne FORMAT des options graphiques) :
+ *        écran large (« wide », par défaut) ou 4:3. Sans effet avec le moteur logiciel.
  * @return Non nul pour l'écran large.
  */
 int ft_render_get_wide_format(void);

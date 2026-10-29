@@ -121,7 +121,7 @@ static int s_is_enabled = -1;
 int ft_menu_demo_is_enabled(void)
 {
     if (s_is_enabled < 0) {
-        s_is_enabled = strcmp(ft_settings_get("demo", "oui"), "non") != 0;
+        s_is_enabled = strcmp(ft_settings_get("menu_demo", "yes"), "no") != 0;
     }
     return s_is_enabled;
 }
@@ -130,7 +130,7 @@ int ft_menu_demo_is_enabled(void)
 void ft_menu_demo_set_enabled(int is_enabled)
 {
     s_is_enabled = is_enabled != 0;
-    ft_settings_set("demo", s_is_enabled ? "oui" : "non");
+    ft_settings_set("menu_demo", s_is_enabled ? "yes" : "no");
 }
 
 /** @brief Non nul quand la course de démo est chargée. */
