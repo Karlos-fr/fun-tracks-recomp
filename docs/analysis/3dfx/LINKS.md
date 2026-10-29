@@ -46,8 +46,38 @@ chaque image des pages de menu, son tracé : 1 opaque (commande 117), 2 découpe
 4 additif (124) avec son alpha ; au-delà de la page 15, opaque. **Elle ne concerne pas le décor des
 circuits** : c'est un réglage des menus.
 
+## Effets (points 1 à 3) : mêmes rectangles, mélange choisi à l'émission
+
+**Atlas.** Le code des effets est commun aux deux jeux (routines appariées) : un effet lit le même
+rectangle dans `DIVSPR.TEX` (logiciel) et dans `DIVSPR.TFX` (3dfx). Charger les TFX à la place des
+TEX donne donc, par construction, ce que montre le 3dfx pour chaque effet ; aucune table « case →
+effet » n'est nécessaire. Pages des atlas communs (table de chargement `0x004704B0`, et
+`g_race_level_texture_addresses` de la recomp) : 0 menus, 1 voitures, 2 DIVSPR, 3 LIGHT, 4 SMOKE,
+5 fumée sombre (`SMOKE.TFX` aussi dans le 3dfx), 6 BOOM, 7 EXSMOKE ; le circuit à partir de 8.
+
+**Codes de faces 24 à 29**, propres au 3dfx (le logiciel s'arrête à 23) : la table des producteurs
+`0x0048FA80` (une adresse par code) range en 24 `0x004503C0` (triangle texturé additif), 25
+`0x004506C0`, 26 `0x004508A0` (sprite additif), 27 `0x00450A70` (sprite assombrissant), 28
+`0x0044F0F0` (triangle d'une couleur additif), 29 `0x0044F370` (assombrissant).
+
+Le 3dfx écrit ces codes à l'émission des effets, dans un champ que sa structure des objets
+dynamiques a en plus de celle du logiciel :
+
+| Routine 3dfx | Équivalent logiciel (recomp) | Code 3dfx | Logiciel |
+|---|---|---|---|
+| `0x0042C470`, `0x0042C7D0` | `UpdateTransparentSpriteObject(Alt)` (`0x0042E2E0`, `0x0042E5A0`) | 26 si la page du sprite est 4 (fumée), 27 si 5 (fumée sombre), 7 sinon | 7 |
+| `0x0042D070` | `UpdateDynamicWorldObjectType3` (`0x0042ED60`) | 26 | sprite |
+| `0x004427B0` | `EmitActiveCarParticleEffects` (`0x00443760`) | 26 | sprite |
+| `0x004336A0` | construction des faces météo (`0x00434C50`) | 26 pour la neige (mode 2) ; 13 pour la pluie | 7 / 13 |
+| `0x0042E020` | `UpdateFlyingPartsObject` (`0x0042FC80`) | 28 | — |
+| `0x0041C8B0` | `LoadGhostCarRecording` (`0x00420230`) | 28 (faces de la voiture fantôme) | — |
+
+**Conséquence pour la recomp** : la règle peut être posée dans le rendu 3D, sans toucher à la
+simulation ni au harnais : pour les sprites, selon la page d'atlas (fumée additive, fumée sombre
+assombrissante, étincelles, particules et neige additives, explosions en transparence).
+`DIVSPR.TFX` diffère de son TEX à l'endroit des flèches jaunes (disque blanc, tuile brune) : c'est ce
+que le 3dfx affiche à cet endroit, et la substitution le reproduit.
+
 ## Reste à établir
 
-- Point 3 : quelle case de `DIVSPR.TFX` et de `LIGHT.TFX` sert à quel effet (turbo, repères,
-  phares, éclats) ; la disposition de DIVSPR diffère de son TEX (flèches absentes, disque blanc et
-  tuile brune en plus).
+- Voiture fantôme et débris (code 28) : relier les faces concernées dans le rendu de la recomp.
