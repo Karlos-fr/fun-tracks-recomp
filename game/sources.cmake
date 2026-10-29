@@ -2,6 +2,7 @@
 # game : objets de l'exécutable ; world, raster, engine : les trois bibliothèques statiques de 1996.
 
 set(FT_LEGACY_GAME_SOURCES
+    game/renderer/menu_pills.c
     game/renderer/region_rendering.c
     game/application/level_mesh_processing.c
     game/renderer/palette.c
@@ -228,6 +229,7 @@ set(FT_LEGACY_ENGINE_SOURCES
     game/players/local_players.c
     game/players/race_humans.c
     game/views/race_view_director.c
+    game/players/players_menu.c
     game/application/menu_canvas.c
 )
 

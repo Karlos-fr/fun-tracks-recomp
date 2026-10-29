@@ -41,10 +41,13 @@ void ft_pause_render_options_close(void);
 void ft_pause_render_options_press(int key);
 
 /**
- * @brief Dessine la page dans son panneau, effacé puis pris comme cible logicielle.
- * @return Le panneau (FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH sur FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT
- *         octets d'une couleur chacun, 0 transparent), à poser sur l'image par l'appelant.
+ * @brief Dessine la page dans son panneau (pris comme cible logicielle ; l'appelant rend la sienne),
+ *        puis la pose sur l'image du jeu.
+ * @param image Image du jeu.
+ * @param pitch Octets d'une ligne de l'image.
+ * @param x Colonne du coin du panneau.
+ * @param y Ligne du coin du panneau.
  */
-uint8_t *ft_pause_render_options_draw(void);
+void ft_pause_render_options_draw(uint8_t *image, int pitch, int x, int y);
 
 #endif

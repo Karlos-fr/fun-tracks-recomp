@@ -103,11 +103,18 @@ void ft_input_devices_set_key_reader(FtInputKeyStateReader reader);
 void ft_input_devices_handle_event(const union SDL_Event *event);
 
 /**
- * @brief Note l'état de toutes les commandes : à appeler une fois par image, avant les lectures ;
- *        les commandes enfoncées depuis l'appel précédent sont alors « nouvelles »
- *        (ft_input_device_capture, ft_input_device_any_pressed).
+ * @brief Note l'état de toutes les commandes (à chaque lecture du clavier par le jeu) et retient
+ *        celles qui viennent d'être enfoncées jusqu'au prochain relevé (ft_input_devices_latch).
  */
 void ft_input_devices_update(void);
+
+/**
+ * @brief Relevé des commandes enfoncées, une fois par image de l'écran qui les lit (panneaux des
+ *        joueurs) : celles enfoncées depuis le relevé précédent deviennent « nouvelles »
+ *        (ft_input_device_control_pressed, ft_input_device_capture, ft_input_device_any_pressed), quel
+ *        que soit le nombre de lectures du clavier entre deux relevés.
+ */
+void ft_input_devices_latch(void);
 
 /**
  * @brief Genre de l'appareil d'une place.
@@ -162,6 +169,14 @@ float ft_input_device_control_value(int device, FtInputControl control);
  * @return 1 si tenue, 0 sinon.
  */
 int ft_input_device_control_held(int device, FtInputControl control);
+
+/**
+ * @brief Dit si une commande d'un appareil vient d'être enfoncée (depuis l'image précédente).
+ * @param device Place.
+ * @param control Commande ; une touche se lit sur tout le clavier.
+ * @return 1 si oui, 0 sinon.
+ */
+int ft_input_device_control_pressed(int device, FtInputControl control);
 
 /**
  * @brief Commande nouvellement enfoncée d'un appareil depuis l'image précédente (saisie d'une touche

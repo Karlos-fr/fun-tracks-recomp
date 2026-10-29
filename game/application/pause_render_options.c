@@ -10,7 +10,7 @@
 #include "game/application/process_main_menu_input_and_state.h"
 #include "game/application/race_session.h"
 #include "game/application/system_graphics_loading.h"
-#include "game/renderer/region_rendering.h"
+#include "game/renderer/menu_pills.h"
 #include "game/text/ft_text.h"
 #include "platform/ft_input.h"
 #include "render/ft_render_options.h"
@@ -25,11 +25,13 @@
 #define LABEL_X 40
 /** Écart entre l'entrée la plus longue et la colonne des valeurs. */
 #define VALUE_GAP 30
-/** Marge du fond d'un texte, de chaque côté. */
-#define PILL_MARGIN 13
 
 /** Panneau de la page. */
 static uint8_t s_panel[FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH * FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT];
+/** Surface couverte du panneau (menu_pills.h). */
+static uint8_t s_surface[FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH * FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT];
+/** Textes et capsules de la page. */
+static FtMenuPills s_pills;
 
 /** Page ouverte, ligne choisie et première ligne visible. */
 static int s_is_open;
@@ -98,8 +100,8 @@ void ft_pause_render_options_press(int key)
     }
 }
 
-/** @brief Dessine la page dans son panneau (voir pause_render_options.h). */
-uint8_t *ft_pause_render_options_draw(void)
+/** @brief Dessine la page et la pose sur l'image (voir pause_render_options.h). */
+void ft_pause_render_options_draw(uint8_t *image, int pitch, int x, int y)
 {
     int language = g_settings_race.language;
     int value_x = 0;
@@ -108,51 +110,31 @@ uint8_t *ft_pause_render_options_draw(void)
 
     /* Colonne des valeurs après l'entrée la plus longue, pour toutes les lignes. */
     for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
-        int width = ft_render_measure_lft_text_width(ft_text(ft_menu_render_option_text(option, -1), language),
-                                                     g_app_system_font_handles[1]);
+        int width = ft_menu_pill_text_width(ft_text(ft_menu_render_option_text(option, -1), language),
+                                            FT_MENU_PILL_FONT_CHOSEN);
 
         value_x = width > value_x ? width : value_x;
     }
     value_x += LABEL_X + VALUE_GAP;
-    memset(s_panel, 0, sizeof(s_panel));
-    ft_render_configure_software_render_target(s_panel, FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH,
-                                               FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH,
-                                               FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT, 8);
-
-    /* Fonds des lignes : rouge sous l'entrée, bleu sous la valeur (comme la piste du CD). */
-    for (row = 0; row < VISIBLE_LINES && s_first + row < FT_RENDER_OPTION_COUNT; ++row) {
-        const char *label;
-        const char *value;
-
-        option = s_first + row;
-        label = ft_text(ft_menu_render_option_text(option, -1), language);
-        value = ft_text(ft_menu_render_option_text(option, ft_render_option_get(option)), language);
-
-        ft_gfx_append_region_node(LABEL_X - PILL_MARGIN, row,
-                                  ft_render_measure_lft_text_width(label, g_app_system_font_handles[1]), 0, 0);
-        ft_gfx_append_region_node(value_x - PILL_MARGIN, row,
-                                  ft_render_measure_lft_text_width(value, g_app_system_font_handles[3]), 0, 1);
-    }
-    ft_gfx_render_region_node_chain_to_buffer(s_panel, FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH);
-    ft_gfx_reset_region_node_chain();
-    /* Textes : la ligne choisie en clair, les lignes sans effet grisées (polices du menu pause et des
-     * options graphiques : 1 choisie, 0 normale, 4 grisée ; valeurs 3 choisie, 2 normale, 5 grisée). */
+    ft_menu_pills_begin(&s_pills, s_panel, s_surface, FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH,
+                        FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT);
+    /* La ligne choisie en clair, les lignes sans effet grisées. */
     for (row = 0; row < VISIBLE_LINES && s_first + row < FT_RENDER_OPTION_COUNT; ++row) {
         int is_available;
         int is_chosen;
-        int label_font;
-        int value_font;
 
         option = s_first + row;
         is_available = ft_render_option_is_available(option);
         is_chosen = option == s_selection;
-        label_font = !is_available ? 4 : is_chosen ? 1 : 0;
-        value_font = !is_available ? 5 : is_chosen ? 3 : 2;
-
-        ft_render_lft_text(ft_text(ft_menu_render_option_text(option, -1), language),
-                           g_app_system_font_handles[label_font], LABEL_X, 12 + 19 * row);
-        ft_render_lft_text(ft_text(ft_menu_render_option_text(option, ft_render_option_get(option)), language),
-                           g_app_system_font_handles[value_font], value_x, 12 + 19 * row);
+        ft_menu_pills_add(&s_pills, ft_text(ft_menu_render_option_text(option, -1), language),
+                          !is_available ? FT_MENU_PILL_FONT_GREY : is_chosen ? FT_MENU_PILL_FONT_CHOSEN :
+                                                                               FT_MENU_PILL_FONT_NORMAL,
+                          LABEL_X, row, FT_MENU_PILL_ALIGN_LEFT);
+        ft_menu_pills_add(&s_pills, ft_text(ft_menu_render_option_text(option, ft_render_option_get(option)), language),
+                          !is_available ? FT_MENU_PILL_FONT_VALUE_GREY : is_chosen ? FT_MENU_PILL_FONT_VALUE_CHOSEN :
+                                                                                     FT_MENU_PILL_FONT_VALUE,
+                          value_x, row, FT_MENU_PILL_ALIGN_LEFT);
     }
-    return s_panel;
+    ft_menu_pills_draw(&s_pills);
+    ft_menu_pills_copy(&s_pills, FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT, image + (ptrdiff_t)y * pitch + x, pitch);
 }

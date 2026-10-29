@@ -8,6 +8,7 @@
 #include "platform/input/ft_input_devices.h"
 
 #include <SDL3/SDL.h>
+#include <string.h>
 
 #include "platform/ft_input.h"
 
@@ -31,7 +32,8 @@ typedef struct Device {
     char name[FT_INPUT_DEVICE_TEXT_CAPACITY];       /**< Nom donné par SDL. */
     float simulated[CONTROL_SLOTS];                 /**< Valeurs d'une manette simulée. */
     uint8_t held[CONTROL_SLOTS];                    /**< Commandes tenues à la dernière mise à jour. */
-    uint8_t pressed[CONTROL_SLOTS];                 /**< Commandes enfoncées depuis la mise à jour d'avant. */
+    uint8_t pending[CONTROL_SLOTS];                 /**< Commandes enfoncées depuis le dernier relevé. */
+    uint8_t pressed[CONTROL_SLOTS];                 /**< Commandes enfoncées entre les deux derniers relevés. */
 } Device;
 
 static Device s_devices[FT_INPUT_DEVICE_MAX];
@@ -219,6 +221,7 @@ void ft_input_devices_handle_event(const SDL_Event *event)
                 SDL_CloseGamepad(s_devices[index].gamepad);
                 s_devices[index].gamepad = NULL;
                 SDL_zeroa(s_devices[index].held);
+                SDL_zeroa(s_devices[index].pending);
                 SDL_zeroa(s_devices[index].pressed);
             }
         }
@@ -289,9 +292,20 @@ void ft_input_devices_update(void)
             FtInputControl control = control_of_slot(slot);
             uint8_t is_held = (uint8_t)(read_control(device, control) > AXIS_HELD);
 
-            device->pressed[slot] = (uint8_t)(is_held && !device->held[slot]);
+            device->pending[slot] |= (uint8_t)(is_held && !device->held[slot]);
             device->held[slot] = is_held;
         }
+    }
+}
+
+/** @brief Relève les commandes enfoncées (voir ft_input_devices.h). */
+void ft_input_devices_latch(void)
+{
+    int index;
+
+    for (index = 0; index < FT_INPUT_DEVICE_MAX; ++index) {
+        memcpy(s_devices[index].pressed, s_devices[index].pending, sizeof(s_devices[index].pressed));
+        SDL_zeroa(s_devices[index].pending);
     }
 }
 
@@ -373,6 +387,20 @@ int ft_input_keyboard_half_of_key(int key_code)
         }
     }
     return FT_INPUT_DEVICE_KEYBOARD_RIGHT;
+}
+
+/** @brief Dit si une commande vient d'être enfoncée (voir ft_input_devices.h). */
+int ft_input_device_control_pressed(int device, FtInputControl control)
+{
+    int slot = control_slot(control);
+
+    if (!ft_input_device_is_connected(device) || slot < 0) {
+        return 0;
+    }
+    if (s_devices[device].kind == FT_INPUT_DEVICE_KIND_KEYBOARD) {
+        return control.kind == FT_INPUT_CONTROL_KEY && s_devices[FT_INPUT_DEVICE_KEYBOARD_LEFT].pressed[slot];
+    }
+    return control.kind != FT_INPUT_CONTROL_KEY && s_devices[device].pressed[slot];
 }
 
 /** @brief Commande nouvellement enfoncée (voir ft_input_devices.h). */

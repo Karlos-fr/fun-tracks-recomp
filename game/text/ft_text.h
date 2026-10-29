@@ -279,6 +279,34 @@ typedef enum FtTextId {
     FT_TEXT_WARNING_LAST, /**< Mode poursuite : la voiture est dernière (0x0043F050). */
     FT_TEXT_LAP_RECORD, /**< Message : record du tour. */
     FT_TEXT_TRACK_RECORD, /**< Message : record du circuit. */
+    FT_TEXT_PLAYERS_TITLE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Titre du panneau des joueurs. */
+    FT_TEXT_PLAYERS_JOIN_HELP, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Aide du panneau « rejoindre ». */
+    FT_TEXT_PLAYERS_FREE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Place libre du panneau « rejoindre ». */
+    FT_TEXT_PLAYERS_KEYBOARD_LEFT, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Appareil : moitié gauche du clavier. */
+    FT_TEXT_PLAYERS_KEYBOARD_RIGHT, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Appareil : moitié droite du clavier. */
+    FT_TEXT_PLAYERS_UNPLUGGED, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Appareil débranché. */
+    FT_TEXT_PLAYERS_CHOOSE_CAR, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Titre du choix des voitures. */
+    FT_TEXT_PLAYERS_CARS_HELP, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Aide du choix des voitures. */
+    FT_TEXT_PLAYERS_READY, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Joueur prêt. */
+    FT_TEXT_PLAYERS_SETTINGS, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Titre des réglages d'un joueur. */
+    FT_TEXT_PLAYERS_SETTINGS_HELP, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Aide des réglages d'un joueur. */
+    FT_TEXT_PLAYERS_DEVICE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Ligne de l'appareil. */
+    FT_TEXT_PLAYERS_ACTION_LEFT, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : gauche. */
+    FT_TEXT_PLAYERS_ACTION_RIGHT, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : droite. */
+    FT_TEXT_PLAYERS_ACTION_ACCELERATE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : accélérer. */
+    FT_TEXT_PLAYERS_ACTION_BRAKE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : freiner. */
+    FT_TEXT_PLAYERS_ACTION_GEAR_UP, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : rapport supérieur. */
+    FT_TEXT_PLAYERS_ACTION_GEAR_DOWN, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : rapport inférieur. */
+    FT_TEXT_PLAYERS_ACTION_TURBO, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : turbo. */
+    FT_TEXT_PLAYERS_ACTION_REAR_VIEW, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : regard arrière. */
+    FT_TEXT_PLAYERS_ACTION_PAUSE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : pause. */
+    FT_TEXT_PLAYERS_DEFAULTS, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Ligne des commandes par défaut. */
+    FT_TEXT_PLAYERS_GEARBOX, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Ligne de la boîte. */
+    FT_TEXT_PLAYERS_MANUAL, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Boîte manuelle. */
+    FT_TEXT_PLAYERS_AUTOMATIC, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Boîte automatique. */
+    FT_TEXT_PLAYERS_AUTO_ACCELERATE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Ligne de l'accélération automatique. */
+    FT_TEXT_PLAYERS_PRESS_CONTROL, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Saisie d'une commande. */
+    FT_TEXT_PLAYERS_TAKEN, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Commande déjà prise par un autre joueur (suivi de son numéro). */
     FT_TEXT_COUNT
 } FtTextId;
 

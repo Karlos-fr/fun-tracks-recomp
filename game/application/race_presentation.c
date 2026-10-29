@@ -1299,14 +1299,9 @@ void ft_app_render_pause_menu_overlay(void)
 
     /* Recomp : page OPTIONS ouverte, à la place des lignes du menu pause. */
     if (ft_pause_render_options_is_open()) {
-        uint8_t *panel = ft_pause_render_options_draw();
-
-        ft_gfx_composite_indexed_rect_with_lookup(panel, 0, 0, FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH,
-                     FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT, g_frame_buffer,
-                     (int32_t)g_frame_width / 2 - FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH / 2,
-                     (int32_t)g_frame_height / 2 - FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT / 2,
-                     FT_PAUSE_RENDERER_STATE, FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH,
-                     (*(int32_t *)(unsigned char *)&g_frame_width));
+        ft_pause_render_options_draw(g_frame_buffer, (int32_t)g_frame_width,
+                                     (int32_t)g_frame_width / 2 - FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH / 2,
+                                     (int32_t)g_frame_height / 2 - FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT / 2);
         ft_render_configure_software_render_target(g_frame_buffer, (int32_t)g_frame_width, (int32_t)g_frame_width,
                                                    (int32_t)g_frame_height, 8);
         FT_PAUSE_ACTIVE_COLOR_LOOKUP = FT_PAUSE_RENDERER_STATE;

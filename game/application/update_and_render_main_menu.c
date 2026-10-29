@@ -10,6 +10,7 @@
 #include "game/application/menu_captions.h"
 #include "game/application/menu_demo.h"
 #include "game/application/menu_scroll.h"
+#include "game/players/players_menu.h"
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
 #include "platform/ft_input.h"
@@ -656,7 +657,8 @@ void ft_app_update_and_render_main_menu(void)
     }
 
     if (g_menu_credits_time < 1080.0) {
-        if (is_car_page()) {
+        /* Recomp (docs/MULTIPLAYER_PLAN.md) : à plusieurs, le choix des voitures a un cadre par joueur. */
+        if (is_car_page() && !ft_players_menu_is_car_choice()) {
             double scale = spin_scale(g_menu_car_spin_time, 0.00625);
 
             if (g_menu_car_spin_time == 0) {
@@ -692,7 +694,7 @@ void ft_app_update_and_render_main_menu(void)
             }
         }
 
-        if (is_car_page()) {
+        if (is_car_page() && !ft_players_menu_is_car_choice()) {
             int32_t player = g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] ? 0 : 1;
 
             if (player == 1 && g_menu_is_page_changed != 0) {
@@ -707,6 +709,10 @@ void ft_app_update_and_render_main_menu(void)
     } else {
         g_menu_network_session.role = 2;
         g_menu_page_entry_frame_count = 0;
+    }
+    /* Recomp (docs/MULTIPLAYER_PLAN.md, étape 5) : panneaux des joueurs (rejoindre, voitures, réglages). */
+    if (g_menu_credits_time < 1080.0) {
+        ft_players_menu_update();
     }
 
     /* Coins de l'écran (pendant le fondu d'entrée, pas encore). */

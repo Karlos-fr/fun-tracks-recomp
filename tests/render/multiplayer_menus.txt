@@ -1,0 +1,42 @@
+# Menus multijoueurs en 3D (docs/MULTIPLAYER_PLAN.md, étape 5) : menu principal, MULTIJOUEUR, écran
+# partagé ; deux manettes simulées rejoignent (Y) ; mode, choix des voitures à trois (J1 au clavier, J2
+# et J3 aux manettes : droite puis A), circuit, course.
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 pad 0 button:Y=1
+524 pad 0 button:Y=0
+550 pad 1 button:Y=1
+554 pad 1 button:Y=0
+600 image
+640 press RETURN
+644 release RETURN
+720 press RETURN
+724 release RETURN
+800 image
+820 pad 0 button:RIGHT=1
+824 pad 0 button:RIGHT=0
+840 pad 1 button:RIGHT=1
+844 pad 1 button:RIGHT=0
+860 pad 1 button:RIGHT=1
+864 pad 1 button:RIGHT=0
+900 image
+920 press RETURN
+924 release RETURN
+940 pad 0 button:A=1
+944 pad 0 button:A=0
+960 image
+980 pad 1 button:A=1
+984 pad 1 button:A=0
+1060 image
+1120 press RETURN
+1124 release RETURN
+1250 image
+1600 image
+2100 image
+2103 end

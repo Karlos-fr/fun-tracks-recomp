@@ -1734,6 +1734,230 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "VARV REKORD",
         "RECORD DU TOUR"
     },
+    [FT_TEXT_PLAYERS_TITLE] = {
+        "PLAYERS",
+        "SPIELER",
+        "GIOCATORI",
+        "JUGADORES",
+        "SPELARE",
+        "JOUEURS"
+    },
+    [FT_TEXT_PLAYERS_JOIN_HELP] = {
+        "Y: JOIN OR LEAVE - SELECT: SETTINGS",
+        "Y: BEITRETEN/VERLASSEN - SELECT: EINSTELLUNGEN",
+        "Y: ENTRA/ESCI - SELECT: IMPOSTAZIONI",
+        "Y: UNIRSE/SALIR - SELECT: AJUSTES",
+        "Y: GA MED/LAMNA - SELECT: INSTALLNINGAR",
+        "Y : REJOINDRE/QUITTER - SELECT : REGLAGES"
+    },
+    [FT_TEXT_PLAYERS_FREE] = {
+        "PRESS Y",
+        "Y DRUECKEN",
+        "PREMI Y",
+        "PULSA Y",
+        "TRYCK Y",
+        "APPUYEZ SUR Y"
+    },
+    [FT_TEXT_PLAYERS_KEYBOARD_LEFT] = {
+        "LEFT KEYBOARD",
+        "TASTATUR LINKS",
+        "TASTIERA SINISTRA",
+        "TECLADO IZQUIERDO",
+        "VANSTER TANGENTBORD",
+        "CLAVIER GAUCHE"
+    },
+    [FT_TEXT_PLAYERS_KEYBOARD_RIGHT] = {
+        "RIGHT KEYBOARD",
+        "TASTATUR RECHTS",
+        "TASTIERA DESTRA",
+        "TECLADO DERECHO",
+        "HOGER TANGENTBORD",
+        "CLAVIER DROIT"
+    },
+    [FT_TEXT_PLAYERS_UNPLUGGED] = {
+        "UNPLUGGED",
+        "GETRENNT",
+        "SCOLLEGATO",
+        "DESCONECTADO",
+        "URKOPPLAD",
+        "DEBRANCHE"
+    },
+    [FT_TEXT_PLAYERS_CHOOSE_CAR] = {
+        "CHOOSE YOUR CAR",
+        "WAEHLE DEIN AUTO",
+        "SCEGLI LA TUA AUTO",
+        "ELIGE TU COCHE",
+        "VALJ DIN BIL",
+        "CHOISISSEZ VOTRE VOITURE"
+    },
+    [FT_TEXT_PLAYERS_CARS_HELP] = {
+        "LEFT/RIGHT: CAR - A: READY - B: CANCEL",
+        "LINKS/RECHTS: AUTO - A: BEREIT - B: ZURUECK",
+        "SINISTRA/DESTRA: AUTO - A: PRONTO - B: ANNULLA",
+        "IZQ./DER.: COCHE - A: LISTO - B: CANCELAR",
+        "VANSTER/HOGER: BIL - A: REDO - B: AVBRYT",
+        "GAUCHE/DROITE : VOITURE - A : PRET - B : ANNULER"
+    },
+    [FT_TEXT_PLAYERS_READY] = {
+        "READY",
+        "BEREIT",
+        "PRONTO",
+        "LISTO",
+        "REDO",
+        "PRET"
+    },
+    [FT_TEXT_PLAYERS_SETTINGS] = {
+        "PLAYER SETTINGS",
+        "SPIELER-EINSTELLUNGEN",
+        "IMPOSTAZIONI GIOCATORE",
+        "AJUSTES DEL JUGADOR",
+        "SPELARINSTALLNINGAR",
+        "REGLAGES DU JOUEUR"
+    },
+    [FT_TEXT_PLAYERS_SETTINGS_HELP] = {
+        "UP/DOWN: LINE - A: CHANGE - B: DONE",
+        "HOCH/RUNTER: ZEILE - A: AENDERN - B: FERTIG",
+        "SU/GIU: RIGA - A: CAMBIA - B: FINE",
+        "ARRIBA/ABAJO: LINEA - A: CAMBIAR - B: LISTO",
+        "UPP/NER: RAD - A: ANDRA - B: KLAR",
+        "HAUT/BAS : LIGNE - A : CHANGER - B : FINI"
+    },
+    [FT_TEXT_PLAYERS_DEVICE] = {
+        "DEVICE",
+        "GERAET",
+        "DISPOSITIVO",
+        "DISPOSITIVO",
+        "ENHET",
+        "APPAREIL"
+    },
+    [FT_TEXT_PLAYERS_ACTION_LEFT] = {
+        "STEER LEFT",
+        "LINKS",
+        "SINISTRA",
+        "IZQUIERDA",
+        "VANSTER",
+        "GAUCHE"
+    },
+    [FT_TEXT_PLAYERS_ACTION_RIGHT] = {
+        "STEER RIGHT",
+        "RECHTS",
+        "DESTRA",
+        "DERECHA",
+        "HOGER",
+        "DROITE"
+    },
+    [FT_TEXT_PLAYERS_ACTION_ACCELERATE] = {
+        "ACCELERATE",
+        "GAS",
+        "ACCELERA",
+        "ACELERAR",
+        "GAS",
+        "ACCELERER"
+    },
+    [FT_TEXT_PLAYERS_ACTION_BRAKE] = {
+        "BRAKE",
+        "BREMSE",
+        "FRENO",
+        "FRENAR",
+        "BROMS",
+        "FREINER"
+    },
+    [FT_TEXT_PLAYERS_ACTION_GEAR_UP] = {
+        "GEAR UP",
+        "GANG HOCH",
+        "MARCIA SU",
+        "SUBIR MARCHA",
+        "VAXEL UPP",
+        "RAPPORT +"
+    },
+    [FT_TEXT_PLAYERS_ACTION_GEAR_DOWN] = {
+        "GEAR DOWN",
+        "GANG RUNTER",
+        "MARCIA GIU",
+        "BAJAR MARCHA",
+        "VAXEL NER",
+        "RAPPORT -"
+    },
+    [FT_TEXT_PLAYERS_ACTION_TURBO] = {
+        "TURBO",
+        "TURBO",
+        "TURBO",
+        "TURBO",
+        "TURBO",
+        "TURBO"
+    },
+    [FT_TEXT_PLAYERS_ACTION_REAR_VIEW] = {
+        "LOOK BACK",
+        "RUECKBLICK",
+        "GUARDA DIETRO",
+        "MIRAR ATRAS",
+        "BAKATSIKT",
+        "REGARD ARRIERE"
+    },
+    [FT_TEXT_PLAYERS_ACTION_PAUSE] = {
+        "PAUSE",
+        "PAUSE",
+        "PAUSA",
+        "PAUSA",
+        "PAUS",
+        "PAUSE"
+    },
+    [FT_TEXT_PLAYERS_DEFAULTS] = {
+        "DEFAULT CONTROLS",
+        "STANDARDTASTEN",
+        "COMANDI PREDEFINITI",
+        "CONTROLES POR DEFECTO",
+        "STANDARDKONTROLLER",
+        "COMMANDES PAR DEFAUT"
+    },
+    [FT_TEXT_PLAYERS_GEARBOX] = {
+        "GEARBOX",
+        "GETRIEBE",
+        "CAMBIO",
+        "CAMBIO",
+        "VAXELLADA",
+        "BOITE"
+    },
+    [FT_TEXT_PLAYERS_MANUAL] = {
+        "MANUAL",
+        "MANUELL",
+        "MANUALE",
+        "MANUAL",
+        "MANUELL",
+        "MANUELLE"
+    },
+    [FT_TEXT_PLAYERS_AUTOMATIC] = {
+        "AUTOMATIC",
+        "AUTOMATIK",
+        "AUTOMATICO",
+        "AUTOMATICO",
+        "AUTOMATISK",
+        "AUTOMATIQUE"
+    },
+    [FT_TEXT_PLAYERS_AUTO_ACCELERATE] = {
+        "AUTO ACCELERATE",
+        "AUTO-GAS",
+        "ACCELERAZIONE AUTO",
+        "ACELERACION AUTO",
+        "AUTOGAS",
+        "ACCELERATION AUTO"
+    },
+    [FT_TEXT_PLAYERS_PRESS_CONTROL] = {
+        "PRESS A KEY OR BUTTON",
+        "TASTE ODER KNOPF DRUECKEN",
+        "PREMI UN TASTO",
+        "PULSA UNA TECLA O BOTON",
+        "TRYCK PA EN TANGENT",
+        "APPUYEZ SUR UNE TOUCHE"
+    },
+    [FT_TEXT_PLAYERS_TAKEN] = {
+        "ALREADY USED BY",
+        "SCHON BELEGT VON",
+        "GIA USATO DA",
+        "YA USADO POR",
+        "REDAN ANVAND AV",
+        "DEJA PRISE PAR"
+    },
     [FT_TEXT_TRACK_RECORD] = {
         "TRACK RECORD",
         "STRECKENREKORD",
