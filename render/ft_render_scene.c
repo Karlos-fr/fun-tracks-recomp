@@ -152,6 +152,12 @@ static unsigned char s_car_declared[FT_RENDER_SCENE_MAX_CARS];
 /** Plus grand rang déclaré plus un. */
 static int s_car_count;
 
+/** Feux déclarés des voitures (ft_render_scene_set_car_lamps) : maillage, table et nombre de feux. */
+static const void *s_car_lamp_meshes[FT_RENDER_SCENE_MAX_CAR_MODELS];
+static const FtRenderCarLamp *s_car_lamp_tables[FT_RENDER_SCENE_MAX_CAR_MODELS];
+static int s_car_lamp_counts[FT_RENDER_SCENE_MAX_CAR_MODELS];
+static int s_car_lamp_model_count;
+
 /** Faces d'eau déclarées (ft_render_scene_set_water_faces), rangées par adresse. */
 static const void *s_water_faces[FT_RENDER_SCENE_MAX_WATER_FACES];
 static int s_water_face_count;
@@ -195,6 +201,213 @@ int ft_render_scene_is_water_face(const void *face)
     return s_water_face_count > 0 &&
            SDL_bsearch(&face, s_water_faces, (size_t)s_water_face_count, sizeof(s_water_faces[0]),
                        compare_faces) != NULL;
+}
+
+/** @brief Oublie les feux déclarés des voitures (voir ft_render_scene.h). */
+void ft_render_scene_clear_car_lamps(void)
+{
+    s_car_lamp_model_count = 0;
+}
+
+/** @brief Feux d'un maillage de voiture, déclarés par le jeu (voir ft_render_scene.h). */
+void ft_render_scene_set_car_lamps(const void *mesh, const FtRenderCarLamp *lamps, int count)
+{
+    int model;
+
+    if (mesh == NULL || lamps == NULL || count <= 0) {
+        return;
+    }
+    for (model = 0; model < s_car_lamp_model_count && s_car_lamp_meshes[model] != mesh; ++model) {
+    }
+    if (model == FT_RENDER_SCENE_MAX_CAR_MODELS) {
+        return;
+    }
+    s_car_lamp_meshes[model] = mesh;
+    s_car_lamp_tables[model] = lamps;
+    s_car_lamp_counts[model] = count;
+    s_car_lamp_model_count = SDL_max(s_car_lamp_model_count, model + 1);
+}
+
+/** @brief Feux déclarés d'un maillage de voiture (voir ft_render_scene.h). */
+const FtRenderCarLamp *ft_render_scene_car_lamps(const void *mesh, int *count)
+{
+    int model;
+
+    for (model = 0; model < s_car_lamp_model_count; ++model) {
+        if (s_car_lamp_meshes[model] == mesh) {
+            *count = s_car_lamp_counts[model];
+            return s_car_lamp_tables[model];
+        }
+    }
+    *count = 0;
+    return NULL;
+}
+
+/** Durée d'affichage d'un modèle par le visualiseur automatique, en images (8 s à 36 images par
+ *  seconde). */
+#define CAR_VIEWER_MODEL_FRAMES 288ul
+/** Images pendant lesquelles les feux stop restent allumés, puis éteints. */
+#define CAR_VIEWER_BRAKE_FRAMES 36ul
+
+/** Numéro de l'image où le visualiseur a commencé (images comptées depuis : captures reproductibles). */
+static unsigned long s_car_viewer_first_frame;
+static int s_car_viewer_started;
+
+/**
+ * @brief Réglage du visualiseur de voitures (FT_CAR_VIEWER, voir ft_render_scene.h) pour l'image en
+ *        cours.
+ * @param model Reçoit le rang du modèle parmi les maillages dont les feux sont déclarés.
+ * @param yaw Reçoit l'angle de la caméra autour de la voiture, en degrés (0 : de face, 180 : de dos).
+ * @param pitch Reçoit la hauteur de la caméra, en degrés au-dessus de l'horizon.
+ * @param distance Reçoit la distance de la caméra au centre de la voiture, en longueurs de caisse.
+ * @param is_braking Reçoit 1 si les feux stop sont allumés.
+ * @return 1 si le visualiseur est demandé, 0 sinon.
+ */
+static int car_viewer_setting(int *model, double *yaw, double *pitch, double *distance, int *is_braking)
+{
+    const char *setting = SDL_getenv("FT_CAR_VIEWER");
+    unsigned long frame;
+
+    if (setting == NULL || setting[0] == '\0' || s_car_lamp_model_count == 0) {
+        return 0;
+    }
+    if (!s_car_viewer_started) {
+        s_car_viewer_started = 1;
+        s_car_viewer_first_frame = s_frame_number;
+    }
+    /* Automatique : chaque modèle à son tour, un tour complet par modèle en partant de face, feux stop
+     * une seconde sur deux. */
+    frame = s_frame_number - s_car_viewer_first_frame;
+    *model = (int)((frame / CAR_VIEWER_MODEL_FRAMES) % (unsigned long)s_car_lamp_model_count);
+    *yaw = (double)(frame % CAR_VIEWER_MODEL_FRAMES) * 360.0 / (double)CAR_VIEWER_MODEL_FRAMES;
+    *pitch = 15.0;
+    *distance = 1.6;
+    *is_braking = (int)((frame / CAR_VIEWER_BRAKE_FRAMES) % 2ul);
+    if (SDL_strcmp(setting, "auto") != 0) {
+        /* Vue fixe : « modèle,angle,hauteur,distance,freinage ». */
+        double values[5] = { 0.0, 0.0, 15.0, 1.6, 0.0 };
+        const char *cursor = setting;
+        int index;
+
+        for (index = 0; index < 5 && *cursor != '\0'; ++index) {
+            char *end;
+
+            values[index] = SDL_strtod(cursor, &end);
+            cursor = *end == ',' ? end + 1 : end;
+        }
+        *model = SDL_clamp((int)values[0], 0, s_car_lamp_model_count - 1);
+        *yaw = values[1];
+        *pitch = values[2];
+        *distance = values[3];
+        *is_braking = values[4] != 0.0;
+    }
+    return 1;
+}
+
+/** @brief Visualiseur de voitures, s'il est demandé (voir ft_render_scene.h). */
+void ft_render_scene_apply_car_viewer(void)
+{
+    const double degree = 0.017453292519943295;
+    const int *mesh;
+    FtRenderSceneView *view = NULL;
+    FtRenderObject *objects;
+    FtRenderObject body;
+    double cp, sp, cy, sy, cr, sr;
+    double forward[3];
+    double side[3];
+    double up[3];
+    double target[3];
+    double look[3];
+    double length;
+    double yaw;
+    double pitch;
+    double distance;
+    double low = 1e9;
+    double high = -1e9;
+    int model;
+    int is_braking;
+    int kept = 0;
+    int index;
+    int axis;
+
+    if (!car_viewer_setting(&model, &yaw, &pitch, &distance, &is_braking) || s_car_count == 0 ||
+        !s_car_declared[0]) {
+        return;
+    }
+    for (index = 0; index < s_view_count && view == NULL; ++index) {
+        if (s_views[index].is_race_view) {
+            view = &s_views[index];
+        }
+    }
+    if (view == NULL) {
+        return;
+    }
+    /* La voiture du modèle prend la place de la voiture 0 sur la route (même position, mêmes angles,
+     * même jeu de textures : celui de toutes les voitures) ; les autres voitures et leurs roues
+     * disparaissent. */
+    mesh = (const int *)s_car_lamp_meshes[model];
+    body = s_cars[0];
+    body.mesh = mesh;
+    objects = s_objects[view - s_views];
+    for (index = 0; index < view->object_count; ++index) {
+        if (objects[index].tag >= 100 && objects[index].tag < 100 + FT_RENDER_SCENE_MAX_CARS) {
+            if (objects[index].texture_set != NULL) {
+                body.texture_set = objects[index].texture_set;
+            }
+            continue;
+        }
+        objects[kept++] = objects[index];
+    }
+    if (body.texture_set == NULL || kept == FT_RENDER_SCENE_MAX_OBJECTS) {
+        return;
+    }
+    objects[kept++] = body;
+    view->object_count = kept;
+    s_cars[0] = body;
+    s_car_braking[0] = (unsigned char)is_braking;
+    s_car_turbo[0] = 0;
+    s_car_count = 1;
+    /* Axes de la caisse dans le monde, comme au tracé (y du maillage vers le bas, y du monde vers le
+     * haut). */
+    cp = SDL_cos(body.angles[0] * degree / 10.0);
+    sp = -SDL_sin(body.angles[0] * degree / 10.0);
+    cy = SDL_cos(body.angles[1] * degree / 10.0);
+    sy = -SDL_sin(body.angles[1] * degree / 10.0);
+    cr = SDL_cos(body.angles[2] * degree / 10.0);
+    sr = SDL_sin(body.angles[2] * degree / 10.0);
+    forward[0] = cy * cr + sr * sp * sy;
+    forward[1] = -(sr * cp);
+    forward[2] = sp * cy * sr - sy * cr;
+    up[0] = -(sp * sy * cr - sr * cy);
+    up[1] = cp * cr;
+    up[2] = -(sy * sr + sp * cy * cr);
+    side[0] = cp * sy;
+    side[1] = sp;
+    side[2] = cp * cy;
+    for (index = 0; index < mesh[0]; ++index) {
+        low = SDL_min(low, (double)mesh[2 + index * 3]);
+        high = SDL_max(high, (double)mesh[2 + index * 3]);
+    }
+    /* Caméra autour du centre de la caisse : de face à 0°, de dos à 180°. */
+    for (axis = 0; axis < 3; ++axis) {
+        double center = (double)body.position[axis] + forward[axis] * (low + high) * 0.5;
+        double toward = SDL_cos(pitch * degree) * (SDL_cos(yaw * degree) * forward[axis] +
+                                                   SDL_sin(yaw * degree) * side[axis]) +
+                        SDL_sin(pitch * degree) * up[axis];
+
+        target[axis] = center;
+        view->camera.position[axis] = center + toward * distance * (high - low);
+        look[axis] = target[axis] - view->camera.position[axis];
+    }
+    length = SDL_sqrt(look[0] * look[0] + look[1] * look[1] + look[2] * look[2]);
+    if (length <= 0.0) {
+        return;
+    }
+    /* Axe de visée de la caméra (troisième ligne de sa rotation) : (-sin lacet cos tangage, sin
+     * tangage, cos lacet cos tangage), ses angles comptés négativement en dixièmes de degré. */
+    view->camera.angles_tenth_degree[0] = -SDL_asin(look[1] / length) / degree * 10.0;
+    view->camera.angles_tenth_degree[1] = -SDL_atan2(-look[0], look[2]) / degree * 10.0;
+    view->camera.angles_tenth_degree[2] = 0.0;
 }
 
 /** @brief Maillage des lampadaires et éclats, déclaré par le jeu (voir ft_render_scene.h). */

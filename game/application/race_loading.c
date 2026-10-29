@@ -5,6 +5,7 @@
  */
 #include "game/io/le_reader.h"
 #include "game/application/race_loading.h"
+#include "game/application/car_lamps.h"
 #include "game/application/race_load_profile.h"
 #include "tests/harness/ft_harness.h"
 #include "game/text/ft_language.h"
@@ -392,6 +393,8 @@ void ft_app_initialize_world_assets_with_progress(void)
     ft_app_update_loading_progress(40);
 
     ft_sim_initialize_race_cars_and_wheels();
+    /* Recomp (docs/GRAPHICS_PLAN.md, feux par véhicule) : feux dessinés sur chaque modèle de voiture. */
+    ft_app_declare_car_lamps();
     ft_app_update_loading_progress(46);
 
     ft_sim_initialize_car_cameras();

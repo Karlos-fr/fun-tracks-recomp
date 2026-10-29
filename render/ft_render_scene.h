@@ -193,6 +193,66 @@ int ft_render_scene_car_count(void);
  */
 const FtRenderObject *ft_render_scene_car(int car, int *is_braking, int *is_turbo);
 
+/** Genres des feux dessinés sur une voiture (FtRenderCarLamp). */
+typedef enum FtRenderCarLampKind {
+    FT_RENDER_CAR_LAMP_HEAD,   /**< Phare : éclaire la route devant. */
+    FT_RENDER_CAR_LAMP_TAIL,   /**< Feu arrière, feu stop au freinage : lueur rouge derrière. */
+    FT_RENDER_CAR_LAMP_MARKER  /**< Feu de gabarit : brille sans éclairer. */
+} FtRenderCarLampKind;
+
+/** Formes des feux dessinés sur une voiture (FtRenderCarLamp). */
+typedef enum FtRenderCarLampShape {
+    FT_RENDER_CAR_LAMP_ROUND,    /**< Feu rond ou ovale. */
+    FT_RENDER_CAR_LAMP_RECTANGLE /**< Feu aux bords droits. */
+} FtRenderCarLampShape;
+
+/** Feu dessiné sur la texture d'une voiture, en coordonnées de son maillage chargé (x vers l'avant,
+ *  y vers le bas, z vers la droite) ; sa glace est tournée vers l'avant ou l'arrière. */
+typedef struct FtRenderCarLamp {
+    FtRenderCarLampKind kind;   /**< Genre du feu. */
+    float position[3];          /**< Centre du feu dessiné. */
+    float size[2];              /**< Largeur (selon z) et hauteur (selon y) du feu dessiné : son halo en
+                                     prend la taille. */
+    FtRenderCarLampShape shape; /**< Forme du feu dessiné : son halo la reprend. */
+} FtRenderCarLamp;
+
+/** Plus grand nombre de maillages de voitures dont les feux sont déclarés. */
+#define FT_RENDER_SCENE_MAX_CAR_MODELS 16
+
+/**
+ * @brief Oublie les feux déclarés des voitures (avant de déclarer ceux d'une nouvelle course).
+ */
+void ft_render_scene_clear_car_lamps(void);
+
+/**
+ * @brief Feux d'un maillage de voiture, déclarés par le jeu (docs/GRAPHICS_PLAN.md, feux par
+ *        véhicule) : ses phares et feux sont posés sur leurs dessins.
+ * @param mesh Maillage de la caisse.
+ * @param lamps Feux du modèle ; la table doit durer (elle n'est pas copiée).
+ * @param count Nombre de feux.
+ */
+void ft_render_scene_set_car_lamps(const void *mesh, const FtRenderCarLamp *lamps, int count);
+
+/**
+ * @brief Feux déclarés d'un maillage de voiture.
+ * @param mesh Maillage de la caisse.
+ * @param count Reçoit le nombre de feux (0 sans déclaration).
+ * @return Ses feux, ou NULL s'ils n'ont pas été déclarés.
+ */
+const FtRenderCarLamp *ft_render_scene_car_lamps(const void *mesh, int *count);
+
+/**
+ * @brief Visualiseur de voitures (outil de mise au point des feux, docs/GRAPHICS_PLAN.md) : avec la
+ *        variable d'environnement FT_CAR_VIEWER, la première vue de course ne montre plus qu'une
+ *        voiture, à la place de la voiture 0 sur la route, vue par une caméra qui tourne autour d'elle.
+ *        « auto » : chaque modèle dont les feux sont déclarés à son tour (288 images, 8 s, chacun : un tour
+ *        complet en partant de face),
+ *        feux stop une seconde sur deux ; « modèle,angle,hauteur,distance,freinage » : vue fixe (angle
+ *        en degrés, 0 de face et 180 de dos ; hauteur en degrés au-dessus de l'horizon ; distance en
+ *        longueurs de caisse ; freinage 0 ou 1). Sans la variable, ne fait rien.
+ */
+void ft_render_scene_apply_car_viewer(void);
+
 /** Plus grand nombre de sprites lumineux (ft_render_scene_set_glowing_mesh). */
 #define FT_RENDER_SCENE_MAX_GLOWING_MESHES 256
 

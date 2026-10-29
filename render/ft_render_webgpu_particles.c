@@ -25,8 +25,13 @@ enum WeatherKind {
 #define VERTICES_PER_PARTICLE 6
 /** Plus grand nombre de halos d'une image. */
 #define MAX_HALOS 512
-/** Recul d'un halo vers la caméra, en unités du monde : il n'est pas caché par l'objet qui l'émet. */
+/** Avance de profondeur d'un halo, en unités du monde : il n'est pas caché par l'objet qui l'émet.
+ *  Seule la profondeur testée change : déplacer le halo vers la caméra le décalerait à l'écran (la
+ *  projection du jeu ajoute depth_bias à la profondeur). */
 #define HALO_FORWARD 20.0f
+/** Taille de la bande tracée pour le halo d'un feu dessiné, en tailles de sa glace : la glace pleine au
+ *  milieu, une lueur courte autour (elle ne déborde pas de la carrosserie). */
+#define LAMP_BAND_SCALE 1.5f
 /** Taille de la boîte de particules autour de la caméra, en unités du monde (x et z, puis y). */
 #define BOX_WIDTH 2400.0
 #define BOX_HEIGHT 1400.0
@@ -43,6 +48,8 @@ typedef struct WeatherVertex {
     uint32_t view;    /* Rang de la vue. */
     float shape;      /* 0 : bande pleine (flocon) ; 1 : disque doux (halo) ; 2 : goutte de pluie (éclairée
                          par la scène, effilée, floue de près). */
+    float ahead;      /* Avance de profondeur, en unités : celle de l'objet qui émet le halo (une voiture
+                         est tracée plus près qu'elle n'est, ses halos aussi, sinon elle les cache). */
 } WeatherVertex;
 
 /*
@@ -57,8 +64,9 @@ typedef struct WeatherVertex {
  * l'objectif) : plus large, jusqu'à six pixels de l'image du jeu, et d'autant plus transparente ; son
  * trait s'effile aux deux bouts (filé de sa chute).
  */
-/** Shader WGSL des particules. */
-static const char s_shader_source[] =
+/** Shader WGSL des particules, en morceaux réunis à la création (join_shader_source) : C99 ne garantit
+ *  pas plus de 4095 caractères par chaîne (refusé par le compilateur d'Android). */
+static const char *const s_shader_source[] = {
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
     "    lights: vec4f, sky: vec4f, camera: vec4f };\n"
@@ -66,7 +74,8 @@ static const char s_shader_source[] =
     "struct Light { position: vec4f, color: vec4f, direction: vec4f };\n"
     "@group(0) @binding(7) var<storage, read> lights: array<Light>;\n"
     "struct WeatherInput { @location(0) start: vec3f, @location(1) end: vec3f, @location(2) corner: vec2f,\n"
-    "    @location(3) width: f32, @location(4) color: vec4f, @location(5) view: u32, @location(6) shape: f32 };\n"
+    "    @location(3) width: f32, @location(4) color: vec4f, @location(5) view: u32, @location(6) shape: f32,\n"
+    "    @location(7) ahead: f32 };\n"
     "struct WeatherOutput { @builtin(position) position: vec4f, @location(0) color: vec4f,\n"
     "    @location(1) local: vec2f, @location(2) @interpolate(flat) shape: f32 };\n"
     "fn project(view: View, point: vec3f) -> vec3f {\n"
@@ -105,6 +114,13 @@ static const char s_shader_source[] =
     "        return output;\n"
     "    }\n"
     "    let a = project(view, input.start);\n"
+    "    if (input.shape > 2.5) {\n"
+    "        output.position = vec4f(a.xy, view.misc.y / max(a.z - input.ahead, view.misc.y), 1.0);\n"
+    "        output.color = input.color;\n"
+    "        output.local = input.corner;\n"
+    "        output.shape = input.shape;\n"
+    "        return output;\n"
+    "    }\n"
     "    let b = project(view, input.end);\n"
     "    let pixel = vec2f(view.misc.z, view.misc.w);\n"
     "    var along = (b.xy - a.xy) / pixel;\n"
@@ -114,7 +130,7 @@ static const char s_shader_source[] =
     "    let point = mix(a, b, input.corner.y);\n"
     "    var width = input.width;\n"
     "    var color = input.color;\n"
-    "    if (input.shape > 1.5) {\n"
+    "    if (input.shape > 1.5 && input.shape < 2.5) {\n"
     "        width = min(max(input.width, 500.0 / point.z), 6.0);\n"
     "        color *= input.width / width;\n"
     "        if (view.sun.w > 0.0) {\n"
@@ -126,15 +142,24 @@ static const char s_shader_source[] =
     "    }\n"
     "    let side = normalize(vec2f(-along.y, along.x)) * pixel * width * 0.5 * input.corner.x;\n"
     "    let end_extra = normalize(along) * pixel * width * 0.5 * (input.corner.y * 2.0 - 1.0);\n"
-    "    output.position = vec4f(point.xy + side + end_extra, view.misc.y / max(point.z, view.misc.y), 1.0);\n"
+    "    output.position = vec4f(point.xy + side + end_extra, view.misc.y / max(point.z - input.ahead, view.misc.y), 1.0);\n"
     "    output.color = color;\n"
     "    output.local = vec2f(input.corner.x, input.corner.y * 2.0 - 1.0);\n"
     "    output.shape = input.shape;\n"
     "    return output;\n"
     "}\n"
-    /* Halo, comme sur une photo de nuit : un cœur très vif et petit, puis une lueur large qui s'efface
-     * jusqu'au bord du disque. */
+    ,
+    /* Feu dessiné (forme 3 rond, 4 rectangle ; quadrilatère dans le plan du feu, ses coins projetés
+     * tels quels) : la glace pleine sur les deux tiers du milieu (sa taille et sa forme : disque ou
+     * rectangle aux bords droits), puis une lueur courte qui s'efface jusqu'au bord. Halo, comme sur une photo de nuit : un cœur
+     * très vif et petit, puis une lueur large qui s'efface jusqu'au bord du disque. */
     "@fragment fn fragment_weather(input: WeatherOutput) -> @location(0) vec4f {\n"
+    "    if (input.shape > 2.5) {\n"
+    "        let q = abs(input.local);\n"
+    "        let r = select(length(input.local), max(q.x, q.y), input.shape > 3.5);\n"
+    "        let glass = 1.0 - smoothstep(0.62, 0.7, r);\n"
+    "        return input.color * (glass + 0.5 * exp(-4.0 * r) * max(1.0 - r * r, 0.0));\n"
+    "    }\n"
     "    if (input.shape > 1.5) {\n"
     "        let profile = exp(-3.0 * input.local.x * input.local.x) * (1.0 - smoothstep(0.4, 1.0, abs(input.local.y)));\n"
     "        return input.color * profile;\n"
@@ -144,7 +169,8 @@ static const char s_shader_source[] =
     "        return input.color * (exp(-30.0 * r * r) * 1.5 + exp(-3.5 * r)) * max(1.0 - r * r, 0.0);\n"
     "    }\n"
     "    return input.color;\n"
-    "}\n";
+    "}\n"
+};
 
 static WGPUDevice s_device;
 static WGPUQueue s_queue;
@@ -186,6 +212,30 @@ static WGPUStringView string_view(const char *text)
     return view;
 }
 
+/**
+ * @brief Shader WGSL entier : les morceaux de s_shader_source bout à bout.
+ * @return Chaîne à libérer par SDL_free, ou NULL si la mémoire manque.
+ */
+static char *join_shader_source(void)
+{
+    size_t size = 1;
+    size_t index;
+    char *source;
+
+    for (index = 0; index < SDL_arraysize(s_shader_source); ++index) {
+        size += SDL_strlen(s_shader_source[index]);
+    }
+    source = (char *)SDL_malloc(size);
+    if (source == NULL) {
+        return NULL;
+    }
+    source[0] = '\0';
+    for (index = 0; index < SDL_arraysize(s_shader_source); ++index) {
+        SDL_strlcat(source, s_shader_source[index], size);
+    }
+    return source;
+}
+
 /** @brief Prépare le tracé des particules (voir ft_render_webgpu_particles.h). */
 int ft_render_webgpu_particles_create(WGPUDevice device, WGPUQueue queue, WGPUBindGroupLayout frame_layout,
                                     WGPUTextureFormat color_format)
@@ -193,10 +243,10 @@ int ft_render_webgpu_particles_create(WGPUDevice device, WGPUQueue queue, WGPUBi
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
     WGPUShaderModuleDescriptor module_descriptor = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     WGPUPipelineLayoutDescriptor layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-    WGPUVertexAttribute attributes[7] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+    WGPUVertexAttribute attributes[8] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT };
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
     WGPUColorTargetState targets[2];
@@ -207,13 +257,19 @@ int ft_render_webgpu_particles_create(WGPUDevice device, WGPUQueue queue, WGPUBi
     WGPUBufferDescriptor buffer_descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
     WGPUShaderModule module;
     WGPUPipelineLayout pipeline_layout;
+    char *source;
 
     ft_render_webgpu_particles_destroy();
     s_device = device;
     s_queue = queue;
-    wgsl.code = string_view(s_shader_source);
+    source = join_shader_source();
+    if (source == NULL) {
+        return 0;
+    }
+    wgsl.code = string_view(source);
     module_descriptor.nextInChain = &wgsl.chain;
     module = wgpuDeviceCreateShaderModule(s_device, &module_descriptor);
+    SDL_free(source);
     if (module == NULL) {
         return 0;
     }
@@ -241,6 +297,9 @@ int ft_render_webgpu_particles_create(WGPUDevice device, WGPUQueue queue, WGPUBi
     attributes[6].format = WGPUVertexFormat_Float32;
     attributes[6].offset = offsetof(WeatherVertex, shape);
     attributes[6].shaderLocation = 6;
+    attributes[7].format = WGPUVertexFormat_Float32;
+    attributes[7].offset = offsetof(WeatherVertex, ahead);
+    attributes[7].shaderLocation = 7;
     vertex_layout.arrayStride = sizeof(WeatherVertex);
     vertex_layout.attributeCount = SDL_arraysize(attributes);
     vertex_layout.attributes = attributes;
@@ -363,6 +422,7 @@ static void add_particle(WeatherVertex *out, const float start[3], const float e
         SDL_memcpy(out[index].color, color, sizeof(out[index].color));
         out[index].view = view;
         out[index].shape = shape;
+        out[index].ahead = 0.0f;
     }
 }
 
@@ -476,12 +536,10 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
 }
 
 /** @brief Ajoute un halo à une vue (voir ft_render_webgpu_particles.h). */
-void ft_render_webgpu_particles_add_halo(int view_index, const float position[3], float size, const float color[3])
+void ft_render_webgpu_particles_add_halo(int view_index, const float position[3], float size, const float color[3],
+                                         float ahead)
 {
-    float start[3];
     float premultiplied[4];
-    float length = sqrtf(position[0] * position[0] + position[1] * position[1] + position[2] * position[2]);
-    float pull = length > HALO_FORWARD * 2.0f ? HALO_FORWARD / length : 0.0f;
     WeatherVertex *out = &s_frame_vertices[s_vertex_total];
     int axis;
     int index;
@@ -494,14 +552,58 @@ void ft_render_webgpu_particles_add_halo(int view_index, const float position[3]
         s_halo_first[view_index] = s_vertex_total;
     }
     for (axis = 0; axis < 3; ++axis) {
-        start[axis] = position[axis] * (1.0f - pull);
         premultiplied[axis] = color[axis];
     }
     /* Alpha nul : la couleur s'ajoute à la scène. */
     premultiplied[3] = 0.0f;
-    add_particle(out, start, start, size, premultiplied, (uint32_t)view_index, 0.0f);
+    add_particle(out, position, position, size, premultiplied, (uint32_t)view_index, 0.0f);
     for (index = 0; index < VERTICES_PER_PARTICLE; ++index) {
         out[index].shape = 1.0f;
+        out[index].ahead = ahead + HALO_FORWARD;
+    }
+    s_vertex_total += VERTICES_PER_PARTICLE;
+    s_halo_count[view_index] += VERTICES_PER_PARTICLE;
+}
+
+/** @brief Ajoute à une vue le halo d'un feu dessiné (voir ft_render_webgpu_particles.h). */
+void ft_render_webgpu_particles_add_lamp_halo(int view_index, const float corners[4][3], const float color[3],
+                                              float ahead, int is_rectangle)
+{
+    /* Deux triangles du quadrilatère : rangs de ses coins. */
+    static const int k_order[VERTICES_PER_PARTICLE] = { 0, 1, 2, 0, 2, 3 };
+    static const float k_local[4][2] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+    float premultiplied[4] = { color[0], color[1], color[2], 0.0f };
+    float center[3];
+    WeatherVertex *out = &s_frame_vertices[s_vertex_total];
+    int axis;
+    int index;
+
+    if (view_index < 0 || view_index >= FT_WEBGPU_PARTICLES_MAX_VIEWS ||
+        s_vertex_total + VERTICES_PER_PARTICLE > SDL_arraysize(s_frame_vertices)) {
+        return;
+    }
+    if (s_halo_count[view_index] == 0) {
+        s_halo_first[view_index] = s_vertex_total;
+    }
+    for (axis = 0; axis < 3; ++axis) {
+        center[axis] = (corners[0][axis] + corners[1][axis] + corners[2][axis] + corners[3][axis]) * 0.25f;
+    }
+    /* Le quadrilatère tracé fait une fois et demie la glace : la glace pleine au milieu, la lueur
+     * autour. */
+    for (index = 0; index < VERTICES_PER_PARTICLE; ++index) {
+        const float *corner = corners[k_order[index]];
+
+        for (axis = 0; axis < 3; ++axis) {
+            out[index].start[axis] = center[axis] + (corner[axis] - center[axis]) * LAMP_BAND_SCALE;
+            out[index].end[axis] = out[index].start[axis];
+        }
+        SDL_memcpy(out[index].color, premultiplied, sizeof(out[index].color));
+        out[index].width = 0.0f;
+        out[index].view = (uint32_t)view_index;
+        out[index].shape = is_rectangle ? 4.0f : 3.0f;
+        out[index].corner[0] = k_local[k_order[index]][0];
+        out[index].corner[1] = k_local[k_order[index]][1];
+        out[index].ahead = ahead + HALO_FORWARD;
     }
     s_vertex_total += VERTICES_PER_PARTICLE;
     s_halo_count[view_index] += VERTICES_PER_PARTICLE;

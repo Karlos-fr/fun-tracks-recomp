@@ -296,14 +296,46 @@ Feux photoréalistes (2026-10-29) :
   face, le halo grandit. Les feux arrière sont vus de derrière.
 - Phares : blanc chaud (lampes à incandescence), faisceau de croisement un peu baissé vers la route ;
   bord du faisceau adouci et point chaud au centre (shader du tracé 3D).
-- Feux arrière : à mi-hauteur de la caisse, plus forts ; leurs halos sont posés un peu devant la glace
-  (`LAMP_GLOW_OFFSET`), sinon la carrosserie les cachait.
+- Feux arrière : plus forts que les feux de position d'origine ; leurs halos sont avancés vers la caméra
+  au tracé des particules, la carrosserie ne les cache pas.
 - Freinage progressif (`brake_level`) : les feux stop montent et descendent en un dixième de seconde
   environ, une fois par image quel que soit le nombre de vues ; trois à quatre fois plus forts, ils
   éclairent la route derrière la voiture (portée de 80 à 200 unités).
 - Halos comme sur une photo de nuit (particules) : un cœur très vif et petit, puis une lueur large qui
   s'efface ; les lampadaires en profitent aussi. Sur une peinture très claire, le rouge ajouté tire vers
   le blanc (addition sans tonalité).
+
+Feux par véhicule (2026-10-29) :
+
+- Chaque modèle a sa table de feux (`game/application/car_lamps.c`) : genre (phare, feu arrière, feu
+  de gabarit), centre et taille (largeur, hauteur) de chaque feu dessiné. Relevés sur les voitures
+  rendues de face et de dos depuis `CARS/Cars.msh`, `Cars.plc` et `Cars.tex` (tache de couleur de
+  chaque feu). Le nombre de feux varie : doubles phares de la police, trois feux empilés de chaque
+  côté de la jeep, deux feux ronds de chaque côté du bus et ses quatre feux de gabarit en haut.
+- Coordonnées du maillage chargé : au chargement, le jeu remonte chaque caisse pour poser son bas à
+  y = 0 (`ft_sim_initialize_race_cars_and_wheels`) ; des centres pris dans le fichier tombaient sous
+  les feux.
+- Le jeu déclare ces tables au rendu une fois les maillages des voitures chargés
+  (`ft_app_declare_car_lamps`, `ft_render_scene_set_car_lamps`) ; le rendu ne sait d'un maillage que
+  son adresse.
+- Un halo par feu, de sa taille et de sa forme (`ft_render_webgpu_particles_add_lamp_halo`) : un
+  quadrilatère dans le plan du feu, ses quatre coins projetés comme la carrosserie (il suit la
+  perspective). La glace pleine en occupe les deux tiers du milieu : disque pour un feu rond,
+  rectangle aux bords droits pour un feu droit (forme notée dans la table) ; une lueur courte autour
+  (une lueur plus large débordait de la carrosserie). Les voitures sont tracées plus près qu'elles
+  ne sont (avance de profondeur du jeu, environ 100 unités) : leurs halos reçoivent la même avance,
+  sinon la caisse les cachait. L'avance des halos ne touche que la profondeur testée : les déplacer
+  vers la caméra les décalait à l'écran (la projection du jeu ajoute depth_bias).
+- La route est éclairée par une source par genre et par côté, au milieu des feux de ce côté : pas de
+  source de plus pour les doubles phares.
+- Feux de gabarit : halos ambrés, sans éclairage.
+- Voiture sans table (voiture ajoutée) : deux phares et deux feux arrière supposés aux coins de la
+  boîte de son maillage (`guess_car_lamps`).
+- Visualiseur de voitures (mise au point) : variable d'environnement `FT_CAR_VIEWER`. En course, la
+  première vue ne montre plus qu'une voiture, à la place de la voiture 0, la caméra tournant autour.
+  `auto` : chaque modèle à son tour (un tour complet en 8 s, feux stop une seconde sur deux) ;
+  `modèle,angle,hauteur,distance,freinage` : vue fixe (par exemple `5,180,12,1.5,1` : le bus de dos,
+  freinant).
 
 ## Étape 9 — Anticrénelage
 
@@ -331,7 +363,7 @@ restent tracées directement. Scénarios `tests/render/anticrenelage_fxaa.txt` e
 
 ## Étape 10 — Météo sur la caméra
 
-Ligne **METEO SUR CAMERA : NON / OUI** (`meteo_camera`), ajoutée après le plan, à la demande du joueur,
+Ligne **METEO SUR CAMERA : NON / OUI** (`weather_camera`), ajoutée après le plan, à la demande du joueur,
 grisée sans météo ajoutée : gouttes et flocons qui frappent l'objectif, glissent, fondent et sèchent.
 
 - Rendu photographique : une goutte collée à l'objectif est trop près pour être nette ; c'est une tache

@@ -57,8 +57,25 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
  * @param position Centre du halo, par rapport à la caméra de la vue (unités du monde).
  * @param size Diamètre en pixels de l'image du jeu.
  * @param color Couleur ajoutée au centre (rgb ; le bord est nul).
+ * @param ahead Avance de profondeur de l'objet qui l'émet, en unités (0 pour le décor) : le halo d'un
+ *        feu de voiture est testé aussi près que la voiture, que le jeu trace plus près qu'elle n'est.
  */
-void ft_render_webgpu_particles_add_halo(int view_index, const float position[3], float size, const float color[3]);
+void ft_render_webgpu_particles_add_halo(int view_index, const float position[3], float size, const float color[3],
+                                         float ahead);
+
+/**
+ * @brief Ajoute à une vue le halo d'un feu dessiné : un quadrilatère dans le plan du feu, ses coins
+ *        projetés comme la carrosserie ; la glace pleine (disque ou rectangle aux bords droits, de la
+ *        taille du feu), puis une lueur courte autour (LAMP_BAND_SCALE).
+ * @param view_index Rang de la vue.
+ * @param corners Coins de la glace, dans l'ordre du tour, par rapport à la caméra de la vue (unités du
+ *        monde).
+ * @param color Couleur de la glace (rgb) ; la lueur en garde une part.
+ * @param ahead Avance de profondeur de la voiture, en unités (voir ft_render_webgpu_particles_add_halo).
+ * @param is_rectangle Non nul pour un feu aux bords droits ; sinon le feu est rond (ellipse inscrite).
+ */
+void ft_render_webgpu_particles_add_lamp_halo(int view_index, const float corners[4][3], const float color[3],
+                                              float ahead, int is_rectangle);
 
 /** @brief Envoie à la carte graphique les particules et les halos de l'image. */
 void ft_render_webgpu_particles_upload(void);

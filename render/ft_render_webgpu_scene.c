@@ -2801,21 +2801,75 @@ static float lamp_facing(const float position[3], const float axis[3])
     return t * t * (3.0f - 2.0f * t);
 }
 
-/** Avance des halos des feux devant leur glace, en unités du monde. */
-#define LAMP_GLOW_OFFSET 4.0f
-
 /** Distance à la caméra où les feux d'une voiture commencent à s'estomper, puis s'éteignent. */
 #define CAR_LIGHT_FADE_START 1800.0f
 #define CAR_LIGHT_FADE_END 2600.0f
 
+/** Plus grand nombre de feux d'une voiture. */
+#define MAX_CAR_LAMPS 16
+
 /**
- * @brief Phares (cônes) et feux arrière d'une voiture, plus forts au freinage, chacun avec son halo.
- *        Les feux sont placés aux coins avant et arrière de la boîte du maillage de la voiture
- *        (allongée selon son x local, l'avant vers les x positifs ; son y local est vers le bas).
+ * @brief Feux supposés d'une voiture dont le jeu n'a pas déclaré les feux : deux phares et deux feux
+ *        arrière aux coins avant et arrière de la boîte de son maillage.
+ * @param low Coin bas de la boîte du maillage (x arrière, y haut, z gauche).
+ * @param high Coin haut de la boîte du maillage (x avant, y bas, z droite).
+ * @param lamps Reçoit les quatre feux.
+ * @return Nombre de feux (4).
+ */
+static int guess_car_lamps(const float low[3], const float high[3], FtRenderCarLamp lamps[4])
+{
+    int side;
+
+    for (side = 0; side < 2; ++side) {
+        float z = (side == 0 ? low[2] : high[2]) * 0.6f;
+
+        lamps[side].kind = FT_RENDER_CAR_LAMP_HEAD;
+        lamps[side].position[0] = high[0];
+        lamps[side].position[1] = high[1] + (low[1] - high[1]) * 0.35f;
+        lamps[side].position[2] = z;
+        /* Feux arrière plus haut que les phares, à mi-hauteur de la caisse. */
+        lamps[2 + side].kind = FT_RENDER_CAR_LAMP_TAIL;
+        lamps[2 + side].position[0] = low[0];
+        lamps[2 + side].position[1] = high[1] + (low[1] - high[1]) * 0.6f;
+        lamps[2 + side].position[2] = z;
+        /* Glaces moyennes des voitures du jeu. */
+        lamps[side].size[0] = 5.0f;
+        lamps[side].size[1] = 3.5f;
+        lamps[2 + side].size[0] = 5.0f;
+        lamps[2 + side].size[1] = 3.0f;
+        lamps[side].shape = FT_RENDER_CAR_LAMP_RECTANGLE;
+        lamps[2 + side].shape = FT_RENDER_CAR_LAMP_RECTANGLE;
+    }
+    return 4;
+}
+
+/**
+ * @brief Place un point du maillage d'une caisse par rapport à la caméra.
+ * @param gpu Caisse placée par rapport à la caméra (build_object).
+ * @param local Point en coordonnées du maillage.
+ * @param out Reçoit le point placé.
+ */
+static void place_car_point(const GpuObject *gpu, const float local[3], float out[3])
+{
+    int axis;
+
+    for (axis = 0; axis < 3; ++axis) {
+        out[axis] = gpu->offset[axis] + gpu->columns[0][axis] * local[0] + gpu->columns[1][axis] * local[1] +
+                    gpu->columns[2][axis] * local[2];
+    }
+}
+
+/**
+ * @brief Phares (cônes) et feux arrière d'une voiture, plus forts au freinage. Les feux sont ceux que
+ *        le jeu a déclarés pour son modèle (ft_render_scene_set_car_lamps), posés sur leurs dessins ;
+ *        à défaut, ils sont supposés aux coins de la boîte du maillage (guess_car_lamps). Chaque feu
+ *        a son halo ; la route est éclairée par une source par genre et par côté, au milieu des feux de
+ *        ce côté (les doubles phares ne coûtent pas de source de plus).
  * @param view_lights Première place de la vue dans s_lights.
  * @param count Nombre de sources de la vue, augmenté.
  * @param view_index Rang de la vue (halos).
- * @param mesh Maillage de la caisse.
+ * @param mesh Maillage de la caisse (allongée selon son x local, l'avant vers les x positifs ; son y
+ *        local est vers le bas).
  * @param gpu Caisse placée par rapport à la caméra (build_object).
  * @param brake Allumage des feux stop, de 0 (feux de position) à 1 (freinage ; voir brake_level).
  * @param is_turbo Non nul pendant le turbo : ses étoiles (sprites lumineux) éclairent derrière la
@@ -2834,7 +2888,19 @@ static void add_car_lights(int view_lights, int *count, int view_index, const in
     /* Lampes à incandescence des années 1990 : blanc chaud. */
     float head_color[3] = { 2.4f, 2.1f, 1.6f };
     float head_halo[3] = { 1.1f, 0.95f, 0.75f };
+    /* Feux de position rouges, trois à quatre fois plus forts au freinage. */
+    float tail_color[3] = { 0.35f + 1.25f * brake, 0.02f + 0.06f * brake, 0.015f + 0.035f * brake };
+    float tail_halo[3] = { 1.6f + 1.4f * brake, 0.12f + 0.10f * brake, 0.06f + 0.05f * brake };
+    /* Feux de gabarit : petites lampes ambrées. */
+    float marker_halo[3] = { 0.9f, 0.65f, 0.3f };
+    FtRenderCarLamp guessed[4];
+    const FtRenderCarLamp *lamps;
+    /* Somme des centres et nombre des phares [0] et feux arrière [1], côté gauche [0] et droit [1]. */
+    float sums[2][2][4];
+    int lamp_count;
     int vertex_index;
+    int index;
+    int kind;
     int side;
     int axis;
 
@@ -2844,6 +2910,12 @@ static void add_car_lights(int view_lights, int *count, int view_index, const in
             high[axis] = SDL_max(high[axis], (float)vertex[axis]);
         }
     }
+    lamps = ft_render_scene_car_lamps(mesh, &lamp_count);
+    if (lamps == NULL) {
+        lamp_count = guess_car_lamps(low, high, guessed);
+        lamps = guessed;
+    }
+    lamp_count = SDL_min(lamp_count, MAX_CAR_LAMPS);
     /* Une voiture est allongée selon le x de son maillage, l'avant vers les x positifs (mesuré : la
      * caméra qui suit le joueur regarde selon ce x) ; z est sa largeur. */
     for (axis = 0; axis < 3; ++axis) {
@@ -2853,60 +2925,97 @@ static void add_car_lights(int view_lights, int *count, int view_index, const in
         beam[axis] = forward[axis] + 0.06f * gpu->columns[1][axis];
         head_color[axis] *= fade;
         head_halo[axis] *= fade;
+        tail_color[axis] *= fade;
+        tail_halo[axis] *= fade;
+        marker_halo[axis] *= fade;
     }
-    for (side = -1; side <= 1; side += 2) {
-        float z = (side < 0 ? low[2] : high[2]) * 0.6f;
-        float y = high[1] + (low[1] - high[1]) * 0.35f;
-        /* Feux arrière plus haut que les phares, à mi-hauteur de la caisse. */
-        float tail_y = high[1] + (low[1] - high[1]) * 0.6f;
-        float head[3];
-        float tail[3];
-        float head_glow[3];
-        float tail_glow[3];
-        /* Feux de position rouges, trois à quatre fois plus forts au freinage. */
-        float tail_color[3] = { 0.35f + 1.25f * brake, 0.02f + 0.06f * brake, 0.015f + 0.035f * brake };
-        float tail_halo[3] = { 1.6f + 1.4f * brake, 0.12f + 0.10f * brake, 0.06f + 0.05f * brake };
-        float head_glare;
-        float tail_glare;
-
-        for (axis = 0; axis < 3; ++axis) {
-            float base = gpu->offset[axis] + gpu->columns[2][axis] * z + gpu->columns[1][axis] * y;
-
-            head[axis] = base + gpu->columns[0][axis] * high[0];
-            tail[axis] = base + gpu->columns[0][axis] * low[0] + gpu->columns[1][axis] * (tail_y - y);
-            /* Halos un peu devant la glace du feu : posés sur la caisse, elle les cacherait. */
-            head_glow[axis] = head[axis] + forward[axis] * LAMP_GLOW_OFFSET;
-            tail_glow[axis] = tail[axis] + backward[axis] * LAMP_GLOW_OFFSET;
-            tail_color[axis] *= fade;
-            tail_halo[axis] *= fade;
-        }
-        add_light(view_lights, count, head, 1100.0f, head_color, beam, 0.80f);
-        /* Feux arrière : un faisceau court vers l'arrière, une lueur rouge sur la route derrière la
-         * voiture, et non une flaque tout autour. */
-        add_light(view_lights, count, tail, 80.0f + 120.0f * brake, tail_color, backward, 0.5f);
-        /* Halos : éblouissants de face, presque rien de dos (une lueur reste visible de côté). */
-        head_glare = lamp_facing(head, forward);
-        tail_glare = lamp_facing(tail, backward);
-        for (axis = 0; axis < 3; ++axis) {
-            head_halo[axis] *= 0.05f + 0.95f * head_glare;
-            tail_halo[axis] *= 0.15f + 0.85f * tail_glare;
-        }
-        ft_render_webgpu_particles_add_halo(view_index, head_glow, 12.0f + 16.0f * head_glare, head_halo);
-        if (is_turbo && side < 0) {
-            /* Étoiles du turbo (sprites lumineux) : elles éclairent la route derrière la voiture, en
-             * vacillant. */
-            float flicker = 0.75f + 0.25f * sinf((float)s_clock * 1.7f + (float)gpu->offset[0] * 0.01f);
-            float flame[3] = { 2.2f * flicker * fade, 1.1f * flicker * fade, 0.35f * flicker * fade };
-            float exhaust[3];
+    SDL_zeroa(sums);
+    for (index = 0; index < lamp_count; ++index) {
+        if (lamps[index].kind != FT_RENDER_CAR_LAMP_MARKER) {
+            float *sum = sums[lamps[index].kind == FT_RENDER_CAR_LAMP_TAIL][lamps[index].position[2] >= 0.0f];
 
             for (axis = 0; axis < 3; ++axis) {
-                exhaust[axis] = gpu->offset[axis] + gpu->columns[0][axis] * (low[0] - 20.0f) +
-                                gpu->columns[1][axis] * y;
+                sum[axis] += lamps[index].position[axis];
             }
-            add_light(view_lights, count, exhaust, 450.0f, flame, NULL, 0.0f);
+            sum[3] += 1.0f;
         }
-        ft_render_webgpu_particles_add_halo(view_index, tail_glow, (16.0f + 12.0f * brake) * (0.6f + 0.4f * tail_glare),
-                                            tail_halo);
+    }
+    /* Halos, un par feu dessiné, de sa taille et de sa forme : sa glace allumée, posée sur le dessin
+     * dans le plan du feu (y, z du maillage), et une lueur autour (les halos sont avancés vers la
+     * caméra au tracé : la caisse ne les cache pas). Éblouissants de face, presque rien de dos (une
+     * lueur reste visible de côté). */
+    for (index = 0; index < lamp_count; ++index) {
+        /* Coins de la glace, dans l'ordre du tour : demi-largeur selon z, demi-hauteur selon y. */
+        static const float k_corner_signs[4][2] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+        const FtRenderCarLamp *lamp = &lamps[index];
+        const float *facing = lamp->kind == FT_RENDER_CAR_LAMP_HEAD ||
+                              (lamp->kind == FT_RENDER_CAR_LAMP_MARKER && lamp->position[0] > 0.0f) ?
+                              forward : backward;
+        float corners[4][3];
+        float at[3];
+        float halo[3];
+        float glare;
+        int corner;
+
+        for (corner = 0; corner < 4; ++corner) {
+            float local[3];
+
+            local[0] = lamp->position[0];
+            local[1] = lamp->position[1] + k_corner_signs[corner][1] * 0.5f * lamp->size[1];
+            local[2] = lamp->position[2] + k_corner_signs[corner][0] * 0.5f * lamp->size[0];
+            place_car_point(gpu, local, corners[corner]);
+        }
+        place_car_point(gpu, lamp->position, at);
+        glare = lamp_facing(at, facing);
+        if (lamp->kind == FT_RENDER_CAR_LAMP_MARKER) {
+            for (axis = 0; axis < 3; ++axis) {
+                halo[axis] = marker_halo[axis] * (0.3f + 0.7f * glare);
+            }
+        } else if (lamp->kind == FT_RENDER_CAR_LAMP_HEAD) {
+            for (axis = 0; axis < 3; ++axis) {
+                halo[axis] = head_halo[axis] * (0.05f + 0.95f * glare);
+            }
+        } else {
+            for (axis = 0; axis < 3; ++axis) {
+                halo[axis] = tail_halo[axis] * (0.15f + 0.85f * glare);
+            }
+        }
+        ft_render_webgpu_particles_add_lamp_halo(view_index, (const float (*)[3])corners, halo, gpu->columns[0][3],
+                                                 lamp->shape == FT_RENDER_CAR_LAMP_RECTANGLE);
+    }
+    /* Sources de lumière : une par genre et par côté, au milieu de ses feux. */
+    for (kind = 0; kind < 2; ++kind) {
+        for (side = 0; side < 2; ++side) {
+            const float *sum = sums[kind][side];
+            float center[3];
+            float at[3];
+
+            if (sum[3] <= 0.0f) {
+                continue;
+            }
+            for (axis = 0; axis < 3; ++axis) {
+                center[axis] = sum[axis] / sum[3];
+            }
+            place_car_point(gpu, center, at);
+            if (kind == 0) {
+                add_light(view_lights, count, at, 1100.0f, head_color, beam, 0.80f);
+            } else {
+                /* Feux arrière : un faisceau court vers l'arrière, une lueur rouge sur la route derrière
+                 * la voiture, et non une flaque tout autour. */
+                add_light(view_lights, count, at, 80.0f + 120.0f * brake, tail_color, backward, 0.5f);
+            }
+        }
+    }
+    if (is_turbo) {
+        /* Étoiles du turbo (sprites lumineux) : elles éclairent la route derrière la voiture, en
+         * vacillant. */
+        float flicker = 0.75f + 0.25f * sinf((float)s_clock * 1.7f + (float)gpu->offset[0] * 0.01f);
+        float flame[3] = { 2.2f * flicker * fade, 1.1f * flicker * fade, 0.35f * flicker * fade };
+        float exhaust_local[3] = { low[0] - 20.0f, high[1] + (low[1] - high[1]) * 0.35f, 0.0f };
+        float exhaust[3];
+
+        place_car_point(gpu, exhaust_local, exhaust);
+        add_light(view_lights, count, exhaust, 450.0f, flame, NULL, 0.0f);
     }
 }
 
@@ -3015,7 +3124,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
             if (view->objects[index].mesh != lamp_mesh) {
                 continue;
             }
-            ft_render_webgpu_particles_add_halo(view_index, gpu->offset, 46.0f, k_lamp_halo);
+            ft_render_webgpu_particles_add_halo(view_index, gpu->offset, 46.0f, k_lamp_halo, 0.0f);
             distance = gpu->offset[0] * gpu->offset[0] + gpu->offset[1] * gpu->offset[1] +
                        gpu->offset[2] * gpu->offset[2];
             place = SDL_min(lamp_count, MAX_VIEW_LIGHTS - 1);
@@ -3051,7 +3160,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
         SDL_memcpy(lamp.position, position, sizeof(lamp.position));
         build_object(&lamp, &view->camera, view_index, &gpu);
         add_light(view_lights, &count, gpu.offset, 700.0f, color, NULL, 0.0f);
-        ft_render_webgpu_particles_add_halo(view_index, gpu.offset, 36.0f, halo);
+        ft_render_webgpu_particles_add_halo(view_index, gpu.offset, 36.0f, halo, 0.0f);
     }
     out->lights[0] = (float)view_lights;
     out->lights[1] = (float)count;
@@ -3077,6 +3186,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     int index;
     GpuView gpu_views[FT_RENDER_SCENE_MAX_VIEWS];
 
+    ft_render_scene_apply_car_viewer();
     views = ft_render_scene_get_views(&view_count);
     ++s_clock;
     s_frame.view_count = s_opaque_pipelines[0] != NULL ? view_count : 0;
