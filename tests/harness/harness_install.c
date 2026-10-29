@@ -78,13 +78,16 @@ void ft_harness_install(void)
     ft_settings_detach();
     ft_render_set_waits_for_vblank(0);
     ft_render_webgpu_set_capture_source(is_capture_frame, ft_harness_peek_clock_ms);
-    /* Réglages du rendu du scénario (commande « option »), après le détachement des réglages. */
+    /* Réglages du rendu du scénario (commande « option »), après le détachement des réglages : les
+     * améliorations du rendu, et le format de l'image 3D (aspect_ratio : wide ou 4:3). */
     for (index = 0; index < ft_harness_option_count(); ++index) {
         const char *key;
         const char *value;
 
         ft_harness_option_at(index, &key, &value);
-        if (!ft_render_option_set_by_name(key, value)) {
+        if (SDL_strcasecmp(ft_settings_canonical_name(key), "aspect_ratio") == 0) {
+            ft_render_set_wide_format(SDL_strcmp(value, "4:3") != 0);
+        } else if (!ft_render_option_set_by_name(key, value)) {
             SDL_Log("harnais : réglage inconnu %s = %s", key, value);
         }
     }

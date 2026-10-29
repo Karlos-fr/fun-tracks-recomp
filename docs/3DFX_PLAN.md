@@ -41,8 +41,8 @@ coder. Chaque ligne devient une option du sous-menu 3DFX (voir plus bas).
 | 3 | **Étoiles, disques et petits sprites** de DIVSPR (turbo, repères…) | Prouvé pour l'atlas ; **à établir** : quelle case sert à quel effet | Table case → effet tirée du code 3dfx, puis même voie que 1 et 2 |
 | 4 | **Pluie** : segments du bleu au blanc, alpha 128, additifs | Prouvé (commande 13, `0x00451780`) ; largeur et densité à mesurer | Tracé des gouttes de la météo d'origine en lignes additives dégradées |
 | 5 | **Ombres** en triangles semi-transparents (alpha 127, couleurs remappées) au lieu de l'assombrissement par table | Prouvé (commande 20, `0x00450F12–0x00450F81`) | Ombres d'origine (pas nos shadow maps) en mélange alpha |
-| 6 | **Compléments des circuits** : nuages, feuillage, eau, grilles, drapeaux | Fichiers prouvés ; **à établir** : quelles faces les utilisent, et comment (pages ajoutées ? remplacement de régions ?) | Pages ajoutées aux jeux de textures du circuit, avec leur mode |
-| 7 | **Matériau par région** : grille de 4×4 cases de 64×64 par page, mode (découpe, additif) et alpha | Prouvé (table `0x0048BE40`, 16 pages) ; **à établir** : à quelles pages elle s'applique | Mode par région dans nos pages de texture |
+| 6 | **Compléments des circuits** : nuages, feuillage, eau, grilles, drapeaux | Prouvé : cases de 64 × 64 de l'atlas du circuit redessinées, recopiées au chargement ([liens](analysis/3dfx/LINKS.md)) | Même substitution des cases au chargement des pages du circuit |
+| 7 | **Matériau par région** : grille de 4×4 cases de 64×64 par page, mode (découpe, alpha, additif) et alpha | Prouvé : images des pages de menu seulement ([liens](analysis/3dfx/LINKS.md)) | Mode par case des images des menus |
 | 8 | **Découpe chromatique** sur la première couleur de la palette (commandes 18, 118) | Prouvé (`0x00452291`) | Déjà proche (couleur 0 transparente) ; vérifier les bords avec le filtrage |
 | 9 | **Filtrage bilinéaire sans mipmaps** | Prouvé (`0x00450CCB`, `0x00450C80`) | Existe déjà : FILTRAGE lissé, MIPMAPS non. Le préréglage 3DFX les choisit |
 | 10 | **Couleurs 16 bits** (RGB565 tramé du Voodoo) | Prouvé pour les tables RGB565 ; rendu à mesurer | Option d'apparence : réduction à 16 bits avec tramage, en fin d'image |
@@ -70,11 +70,12 @@ réglages avec ses lignes, ses valeurs et sa navigation). Grisée avec le moteur
 | EFFETS | ORIGINAL / 3DFX | 1, 2 et 3 |
 | PLUIE | ORIGINAL / 3DFX | 4 |
 | OMBRES DU JEU | ORIGINAL / 3DFX | 5 |
-| DÉCOR | ORIGINAL / 3DFX | 6 et 7 |
+| DÉCOR | ORIGINAL / 3DFX | 6 |
+| MENUS | ORIGINAL / 3DFX | 7 |
 | COULEURS | 24 BITS / 16 BITS | 10 |
 
 Clés du fichier de réglages : `3dfx_effects`, `3dfx_rain`, `3dfx_shadows`, `3dfx_scenery`,
-`3dfx_colors` (valeurs `original` / `3dfx`, et `24bit` / `16bit`), documentées dans `SETTINGS.md`.
+`3dfx_menus`, `3dfx_colors` (valeurs `original` / `3dfx`, et `24bit` / `16bit`), documentées dans `SETTINGS.md`.
 Le moteur logiciel et le harnais restent strictement ceux de 1997.
 
 ## Comparer avec l'original 3dfx
@@ -87,9 +88,14 @@ Le moteur logiciel et le harnais restent strictement ceux de 1997.
    - la grille de départ de chaque circuit, puis la pause (image arrêtée) ;
    - les menus, l'aperçu des voitures, les résultats ;
    - des gros plans d'effets à l'arrêt : fumée, explosion (mode poursuite), turbo, pluie d'origine.
-3. **Outil** : un script qui lance l'original, envoie les touches d'un parcours de menus fixé, et
-   capture la fenêtre ; côté recomp, le même parcours par un scénario du banc de rendu, avec le
-   préréglage 3DFX. Les deux images côte à côte, plus un agrandissement de la zone de l'effet.
+3. **Outils** (`tools/3dfx/`) : `original_driver.py` lance l'original depuis une copie du dossier,
+   lui envoie des touches (flèches en touches virtuelles de Windows, les autres en codes de scan) et
+   capture l'écran (640 × 400) ; il remet d'abord la sauvegarde de la copie à celle de l'origine,
+   tout débloqué comme la commande `unlock` du harnais. `compare_grids.py` capture la grille de
+   départ de chaque circuit des deux côtés (recomp en 4:3 par le banc de rendu) et les pose côte à
+   côte, dans `build/3dfx/grids` (hors du dépôt). Pièges notés dans les outils : l'original reprend
+   les choix des menus de `fun_win.btz`, ses listes bouclent, ses pages ignorent les touches pendant
+   leur entrée, et il plante s'il est relancé trop vite.
 4. **Critère** : même dessin, mêmes couleurs et même mélange à l'œil, effet par effet. Une
    différence voulue (perspective, profondeur) est notée comme telle.
 
