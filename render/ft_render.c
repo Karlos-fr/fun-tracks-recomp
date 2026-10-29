@@ -9,6 +9,7 @@
  * puis le moteur choisi (ft_render_engine.h) l'affiche.
  */
 #include "render/ft_render.h"
+#include "render/ft_render_options.h"
 #include "render/ft_render_sdl.h"
 #include "render/ft_render_webgpu.h"
 
@@ -841,6 +842,67 @@ void ft_render_clear_image(void)
     }
 }
 
+/** Chiffres du compteur d'images par seconde : 3 × 5 pixels, une ligne par octet (bits 2 à 0). */
+static const unsigned char k_fps_digits[10][5] = {
+    { 7, 5, 5, 5, 7 }, { 2, 6, 2, 2, 7 }, { 7, 1, 7, 4, 7 }, { 7, 1, 7, 1, 7 }, { 5, 5, 7, 1, 1 },
+    { 7, 4, 7, 1, 7 }, { 7, 4, 7, 5, 7 }, { 7, 1, 1, 1, 1 }, { 7, 5, 7, 5, 7 }, { 7, 5, 7, 1, 7 },
+};
+/** Images par seconde affichées, et décompte en cours (mis à jour deux fois par seconde). */
+static int s_fps_shown;
+static int s_fps_frames;
+static Uint64 s_fps_start;
+
+/**
+ * @brief Compteur d'images par seconde (ligne COMPTEUR FPS) : compte les images présentées et inscrit
+ *        leur nombre, en petits chiffres gris clair sur une ombre, dans le coin en haut à droite de
+ *        l'image et de son calque d'interface (opaque à cet endroit ; bord droit de l'écran large).
+ * @param overlay Calque d'interface posé sur la scène 3D, ou NULL.
+ * @param overlay_width Largeur du calque.
+ */
+static void draw_fps_counter(uint32_t *overlay, int overlay_width)
+{
+    Uint64 now = SDL_GetTicks();
+    char digits[8];
+    int length;
+    int index;
+
+    ++s_fps_frames;
+    if (s_fps_start == 0) {
+        s_fps_start = now;
+    } else if (now - s_fps_start >= 500) {
+        s_fps_shown = (int)((Uint64)s_fps_frames * 1000u / (now - s_fps_start));
+        s_fps_frames = 0;
+        s_fps_start = now;
+    }
+    if (!ft_render_option_get(FT_RENDER_OPTION_FPS_COUNTER)) {
+        return;
+    }
+    length = SDL_snprintf(digits, sizeof(digits), "%d", SDL_min(s_fps_shown, 9999));
+    for (index = 0; index < length; ++index) {
+        int left = s_width - 3 - (length - index) * 4;
+        int row;
+        int column;
+
+        for (row = -1; row <= 5; ++row) {
+            for (column = -1; column <= 3; ++column) {
+                int is_lit = row >= 0 && row < 5 && column >= 0 && column < 3 &&
+                             (k_fps_digits[digits[index] - '0'][row] >> (2 - column)) & 1;
+                int x = left + column;
+                int y = 2 + row;
+                uint32_t color = is_lit ? 0xFFD0D0D0u : 0xFF202020u;
+
+                if (x < 0 || x >= s_width || y < 0 || y >= s_height) {
+                    continue;
+                }
+                s_color_image[(size_t)y * (size_t)s_width + (size_t)x] = color;
+                if (overlay != NULL) {
+                    overlay[(size_t)y * (size_t)overlay_width + (size_t)(x + overlay_width - s_width)] = color;
+                }
+            }
+        }
+    }
+}
+
 /**
  * @brief Affiche l'image du jeu avec la palette courante.
  * @note Attend le retour de balayage de l'écran, comme la bascule de DirectDraw, sauf sous le
@@ -874,6 +936,7 @@ void ft_render_present(void)
             }
         }
         /* Effet : toute la zone d'affichage, l'image du jeu à sa taille à l'écran au milieu. */
+        draw_fps_counter((uint32_t *)overlay, overlay_width);
         effect_width = (int)((double)overlay_width / s_image_scale_x + 0.5);
         effect_height = (int)((double)s_height / s_image_scale_y + 0.5);
 

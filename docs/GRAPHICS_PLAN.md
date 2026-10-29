@@ -271,6 +271,22 @@ position, angles, freinage ; la déclaration du seul freinage est retirée) ; le
 plus proche à la plus lointaine et s'estompent entre 1 800 et 2 600 unités de la caméra. Sans
 déclaration (course de démo des menus), les voitures de la vue, comme avant.
 
+Performances (2026-10-29), mesurées en 2560 × 1440 sur Snake Island (course entière : 29,7 s sans
+amélioration, 60 s avec les réglages du joueur ; mesures bruitées de quelques secondes, la carte
+graphique faisant l'essentiel du travail) :
+
+- Reflets du décor : 10 lectures par pixel mouillé au lieu de 25, décalées au hasard d'un pixel à
+  l'autre (même portée) ; environ 4 s de moins.
+- Pluie : la lumière de chaque goutte (ciel et sources de la vue) est calculée par sommet et non par
+  pixel ; le flou des gouttes proches est plafonné à six pixels de l'image du jeu. Pluie seule : de
+  36,7 à 32,0 s.
+- Lampes : une source dont toute la portée est derrière la caméra n'est pas posée (une lampe hors champ
+  qui éclaire un objet visible reste) ; nuit seule : de 41,7 à 38,4 s.
+- Reste cher par nature à cette taille : l'anticrénelage MSAA 4X.
+- Ligne COMPTEUR FPS (`compteur_fps`) : images par seconde, mises à jour deux fois par seconde, en
+  chiffres de 3 × 5 pixels dans le coin en haut à droite (`draw_fps_counter`, `ft_render.c`), avec tous
+  les moteurs.
+
 Feux photoréalistes (2026-10-29) :
 
 - Halos selon le sens du feu (`lamp_facing`) : une lampe derrière son réflecteur n'éblouit que de face.

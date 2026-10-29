@@ -32,6 +32,7 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_RIPPLES,    /**< Impacts de pluie sur le sol mouillé et l'eau (avec les reflets et une pluie ajoutée) : 0 non, 1 oui. */
     FT_RENDER_OPTION_RELIEF,     /**< Relief de la route et du sol (avec l'éclairage dynamique) : 0 non, 1 oui. */
     FT_RENDER_OPTION_TIME_OF_DAY, /**< Moment (avec l'éclairage dynamique) : 0 celui du circuit, 1 jour, 2 crépuscule, 3 nuit. */
+    FT_RENDER_OPTION_FPS_COUNTER, /**< Compteur d'images par seconde dans un coin de l'écran : 0 non, 1 oui. */
     FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
 } FtRenderOption;
 

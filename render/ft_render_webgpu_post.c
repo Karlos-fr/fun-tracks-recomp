@@ -100,7 +100,8 @@ typedef struct PostTexture {
  * Reflets du décor (docs/MATERIALS_PLAN.md, étape 3) : la scène marque dans son alpha le sol mouillé
  * (de 1 à 0,5) et l'eau (sous 0,5) ; l'écart donne la force du reflet. Sur ces pixels, on additionne ce
  * qui est au-dessus dans l'image, de plus en plus loin (écarts croissants, du centième au tiers de la
- * hauteur), sans le sol mouillé ni l'eau eux-mêmes. Le sol mouillé ne garde que le très clair
+ * hauteur, dix lectures décalées au hasard d'un pixel à l'autre), sans le sol mouillé ni l'eau
+ * eux-mêmes. Le sol mouillé ne garde que le très clair
  * (lumières, phares, halos) : sous chaque lumière, la longue traînée verticale d'une route mouillée.
  * L'eau renvoie aussi le décor plus sombre (berges, arbres), comme un miroir troublé. Les lectures
  * sont un peu décalées, au hasard (asphalte rugueux, eau agitée).
@@ -126,11 +127,12 @@ static const char s_reflect_shader_source[] =
     "    var sum = vec3f(0.0);\n"
     "    var total = 0.0;\n"
     "    let shift = fract(sin(f32(p.x * 3 + p.y * 17)) * 43758.5);\n"
-    "    for (var i = 4; i <= 28; i++) {\n"
-    "        let jitter = i32((fract(sin(f32(p.x * 7 + p.y * 13 + i * 31)) * 43758.5) - 0.5) * 4.0);\n"
-    "        let q = vec2i(p.x + jitter, p.y - i32(pow(f32(i) + shift, 2.0) * settings.y * 0.45));\n"
+    "    for (var j = 0; j < 10; j++) {\n"
+    "        let i = 4.0 + (f32(j) + shift) * 2.5;\n"
+    "        let jitter = i32((fract(sin(f32(p.x * 7 + p.y * 13 + j * 31)) * 43758.5) - 0.5) * 4.0);\n"
+    "        let q = vec2i(p.x + jitter, p.y - i32(i * i * settings.y * 0.45));\n"
     "        let seen = textureLoad(source, clamp(q, vec2i(0), size - vec2i(1)), 0);\n"
-    "        let weight = 1.0 / f32(i);\n"
+    "        let weight = 1.0 / i;\n"
     "        sum += max(seen.rgb - vec3f(threshold), vec3f(0.0)) * smoothstep(0.75, 1.0, seen.a) * weight;\n"
     "        total += weight;\n"
     "    }\n"

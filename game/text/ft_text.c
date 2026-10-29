@@ -1998,6 +1998,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "REFLEXER",
         "REFLETS"
     },
+    [FT_TEXT_MENU_FPS_COUNTER] = {
+        "FPS COUNTER",
+        "FPS-ANZEIGE",
+        "CONTATORE FPS",
+        "CONTADOR FPS",
+        "FPS-RAKNARE",
+        "COMPTEUR FPS"
+    },
     [FT_TEXT_MENU_SMOOTH_INTERFACE] = {
         "SMOOTH INTERFACE",
         "WEICHE OBERFLAECHE",

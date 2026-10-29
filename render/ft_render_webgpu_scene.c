@@ -901,7 +901,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     frame_entries[6].sampler.type = WGPUSamplerBindingType_Comparison;
     /* Sources de lumière de l'image (étape 8). */
     frame_entries[7].binding = 7;
-    frame_entries[7].visibility = WGPUShaderStage_Fragment;
+    frame_entries[7].visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
     frame_entries[7].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
     layout_descriptor.entryCount = 8;
     layout_descriptor.entries = frame_entries;
@@ -2614,6 +2614,9 @@ typedef struct PreparedFrame {
 
 static PreparedFrame s_frame;
 
+/** Axe de visée de la vue dont les sources sont posées (build_scene_lights), ou NULL. */
+static const float *s_view_forward;
+
 /**
  * @brief Ajoute une source de lumière à la liste de l'image, si la vue en a encore la place.
  * @param view_lights Premier rang des sources de la vue dans s_lights.
@@ -2631,6 +2634,12 @@ static void add_light(int view_lights, int *count, const float position[3], floa
     int axis;
 
     if (*count >= MAX_VIEW_LIGHTS) {
+        return;
+    }
+    /* Source dont toute la portée est derrière la caméra : elle n'éclaire rien de visible ; chaque
+     * pixel parcourt les sources de sa vue, la liste reste courte. */
+    if (s_view_forward != NULL &&
+        position[0] * s_view_forward[0] + position[1] * s_view_forward[1] + position[2] * s_view_forward[2] < -radius) {
         return;
     }
     light = &s_lights[view_lights + *count];
@@ -2820,6 +2829,8 @@ static float car_light_fade(const GpuObject *gpu)
  */
 static void build_scene_lights(const FtRenderSceneView *view, int view_index, int lights_on, GpuView *out)
 {
+    /* Axe de visée de la vue : troisième ligne de sa rotation (déjà calculée dans out). */
+    s_view_forward = out->rows[2];
     static const float k_lamp_color[3] = { 1.8f, 1.5f, 1.0f };
     static const float k_lamp_halo[3] = { 0.8f, 0.65f, 0.4f };
     const void *lamp_mesh = ft_render_scene_lamp_mesh();
@@ -2935,6 +2946,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
     }
     out->lights[0] = (float)view_lights;
     out->lights[1] = (float)count;
+    s_view_forward = NULL;
 }
 
 /**
