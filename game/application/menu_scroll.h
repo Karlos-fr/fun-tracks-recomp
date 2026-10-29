@@ -3,10 +3,13 @@
  * @brief Défilement des pages du menu trop hautes pour l'écran de 200 lignes (ajout de la recomp,
  * docs/WIDESCREEN_PLAN.md, étape 1).
  *
- * Les menus sont toujours en 320 × 200. Une page dont les lignes (19 pixels chacune, sous la
- * première) dépassent le bas de l'écran n'en montre qu'une partie, qui suit l'entrée choisie ; une
- * flèche au-dessus et une au-dessous signalent les lignes cachées. Une page qui tient garde
- * exactement son affichage d'origine.
+ * Les menus sont dessinés en 320 × 200 ; en 3D, leur image est plus haute (menu_canvas.h) et les
+ * lignes d'une page descendent jusqu'au bas de l'écran. Une page dont les lignes (19 pixels chacune,
+ * sous la première) dépassent la place n'en montre qu'une partie, qui suit l'entrée choisie. S'il
+ * reste des lignes cachées au-dessus, la première case de la place montre une flèche vers le haut et
+ * les lignes descendent d'une case ; s'il en reste au-dessous, la dernière case montre une flèche vers
+ * le bas (docs/MENU_PLAN.md, étape 2) : les flèches ne débordent ni sur le titre ni sur les lignes. Une
+ * page qui tient garde exactement son affichage d'origine.
  */
 #ifndef FUNTRACKS_MENU_SCROLL_H
 #define FUNTRACKS_MENU_SCROLL_H
@@ -22,7 +25,8 @@ extern "C" {
 #define FT_MENU_SCROLL_ROW_HEIGHT 19
 
 /**
- * @brief Nombre d'entrées de la page qui tiennent à l'écran (toutes si la page tient).
+ * @brief Nombre de cases de la place des lignes de la page (toutes ses entrées si elle tient) :
+ *        entrées affichées et flèches.
  * @param page Page du menu.
  */
 int32_t ft_menu_scroll_visible_count(const FtMenuObjectRecord *page);

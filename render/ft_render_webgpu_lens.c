@@ -397,8 +397,10 @@ static void update_view(int view, int weather, double camera_step, float aspect)
             drop->radius *= 0.995f;
             drop->trail = 2 + (int)(random_unit() * 3.0f);
         }
-        /* Elle avale les gouttes qu'elle touche (même volume : les aires s'ajoutent). */
-        if (drop->speed > 0.0005f) {
+        /* Elle avale les gouttes qu'elle touche (même volume : les aires s'ajoutent). Une goutte déjà
+         * avalée (vie nulle) n'avale plus rien : sinon, deux gouttes s'avalaient tour à tour dans la même
+         * image, chacune ressuscitant l'autre, et grossissaient sans fin jusqu'à couvrir l'objectif. */
+        if (drop->speed > 0.0005f && drop->life != 0) {
             for (other = 0; other < s_drop_counts[view]; ++other) {
                 LensDrop *touched = &s_drops[view][other];
                 float dx = (touched->x - drop->x) * aspect;

@@ -13,6 +13,7 @@
  * appelés par les routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
 
+#include "game/application/menu_canvas.h"
 #include "game/renderer/initialize_menu_resources_and_state.h"
 #include "game/renderer/update_frontend_sequence_frame.h"
 #include "game/renderer/configure_current_display_mode.h"
@@ -54,8 +55,8 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
         (uint8_t *)operator new(768);
     g_software_render_shared_workspace =
         (uint8_t *)operator new(64321);
-    g_menu_back_buffer =
-        (uint8_t *)operator new(64321);
+    /* Recomp (docs/MENU_PLAN.md) : image des pages à la taille haute, le jeu vise sa bande. */
+    g_menu_back_buffer = ft_menu_canvas_allocate();
 
     for (index = 0; index < 768; ++index) {
         ((unsigned char *)g_game_active_palette_buffer_address)[index] = 0;

@@ -26,14 +26,17 @@ static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x
                                    const FtRenderSpriteSource *source, const int32_t *matrix)
 {
     FtRenderSceneSprite sprite;
+    /* L'image visée peut commencer plus bas que l'image du monde (bande du jeu dans l'image haute des
+     * menus) : le sprite descend d'autant. */
+    int32_t row = ft_render_interface_sprite_row(target->pixels);
     int corner;
 
     sprite.page = (const unsigned char *)((uintptr_t)source->page & ~(uintptr_t)0xFFFF);
     sprite.table = (const unsigned char *)((uintptr_t)source->blend_table & ~(uintptr_t)0xFFFF);
     sprite.clip.left = target->left;
-    sprite.clip.top = target->top;
+    sprite.clip.top = target->top + row;
     sprite.clip.right = target->right - 1;
-    sprite.clip.bottom = target->bottom - 1;
+    sprite.clip.bottom = target->bottom - 1 + row;
     if (matrix == NULL) {
         /* Comme le noyau : coin haut gauche entier, largeur et hauteur en texels entiers. */
         int32_t x = (int32_t)((uint32_t)x_fixed8 - (uint32_t)source->hotspot_x_fixed8) >> 8;
@@ -78,6 +81,9 @@ static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x
             sprite.u[corner] = (float)((double)source->left_fixed8 / 256.0 + right * width);
             sprite.v[corner] = (float)((double)source->top_fixed8 / 256.0 + bottom * height);
         }
+    }
+    for (corner = 0; corner < 4; ++corner) {
+        sprite.y[corner] += (float)row;
     }
     ft_render_scene_add_sprite(&sprite);
 }

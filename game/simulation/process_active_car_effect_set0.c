@@ -14,6 +14,7 @@
 #include "game/application/world_asset_loading.h"
 #include "game/simulation/active_car_surface_effect.h"
 #include "game/simulation/dynamic_world_object_pool.h"
+#include "render/ft_render_scene.h"
 #include "game/simulation/world_object_slot_pool.h"
 #include "game/world/transparent_sprite_object_update.h"
 
@@ -690,6 +691,14 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
         ft_scene_initialize_spatial_object(
             &g_sim_dynamic_world_owner_slots[object_index],
             (const FtWorldMesh *)&FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->resource_index, 200, 0, 20, 0);
+        /* Recomp (docs/GRAPHICS_PLAN.md, étape 8) : les étoiles du turbo (leurs animations, voir
+         * emit_active_car_particle_effects.c) brillent d'elles-mêmes, la nuit aussi ; un autre effet
+         * repris dans la même place ne brille pas. */
+        ft_render_scene_set_glowing_mesh(
+            &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index],
+            (const void *)state->animation_frames == (const void *)g_sim_single_particle_frame ||
+            ((const uint8_t *)state->animation_frames >= (const uint8_t *)g_sim_car_particle_frames &&
+             (const uint8_t *)state->animation_frames < (const uint8_t *)g_sim_car_particle_frames + sizeof(g_sim_car_particle_frames)));
     }
 
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_0_1c =

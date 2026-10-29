@@ -91,7 +91,8 @@ enum SceneMaterial {
     MATERIAL_GROUND = 2, /* Autres faces du circuit qui se touchent : bas-côtés, falaises, murs. */
     MATERIAL_CAR = 3,    /* Carrosserie (étiquettes 100 et plus). */
     MATERIAL_TYRE = 4,   /* Roues (étiquette 210). */
-    MATERIAL_WATER = 5   /* Eau : faces dont le jeu fait glisser la texture (ft_render_scene_set_water_faces). */
+    MATERIAL_WATER = 5,  /* Eau : faces dont le jeu fait glisser la texture (ft_render_scene_set_water_faces). */
+    MATERIAL_GLOW = 6    /* Sprites lumineux (étoiles du turbo, ft_render_scene_set_glowing_mesh). */
 };
 
 /** Jeu de pages de texture, tableau de textures de la carte graphique. */
@@ -160,7 +161,7 @@ typedef struct GpuLight {
 } GpuLight;
 
 /** Plus grand nombre de sources de lumière d'une vue. */
-#define MAX_VIEW_LIGHTS 48
+#define MAX_VIEW_LIGHTS 128
 
 /** Images par seconde supposées pour l'horloge des ronds de pluie (comme les particules). */
 #define RIPPLE_FRAMES_PER_SECOND 60u
@@ -713,9 +714,9 @@ static const char *const s_shader_fragment_source[] = {
     "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
     "    let color = blended_color(input, front_facing);\n"
-    /* Sprites de taille fixe (flèche du joueur, noms, éclats des lampadaires) : repères et lueurs, ni
-     * assombris par le moment ni teintés par la météo. */
-    "    if (((input.page >> 16u) & 0xffu) == 5u) {\n"
+    /* Sprites de taille fixe (flèche du joueur, noms, éclats des lampadaires) et sprites lumineux
+     * (étoiles du turbo) : repères et lueurs, ni assombris par le moment ni teintés par la météo. */
+    "    if (((input.page >> 16u) & 0xffu) == 5u || (input.page >> 24u) == 6u) {\n"
     "        return color;\n"
     "    }\n"
     "    return weather_tint(input, vec4f(color.rgb * views[input.view].sky.rgb, color.a));\n"
@@ -1772,6 +1773,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     uintptr_t base = 0;
     int32_t face_index;
     int has_water = 0;
+    int is_glowing = ft_render_scene_is_glowing_mesh(mesh);
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
 
     if (slot >= MAX_MESHES || mesh[0] < 0 || face_count < 0) {
@@ -1935,7 +1937,9 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
             }
         }
         /* Matière de la face (docs/MATERIALS_PLAN.md), dans les bits 24 à 31 de ses sommets. */
-        if (ft_render_scene_is_water_face(face)) {
+        if (is_glowing) {
+            material = MATERIAL_GLOW;
+        } else if (ft_render_scene_is_water_face(face)) {
             material = MATERIAL_WATER;
             has_water = 1;
         } else {
@@ -2696,10 +2700,12 @@ static float lamp_facing(const float position[3], const float axis[3])
  * @param mesh Maillage de la caisse.
  * @param gpu Caisse placée par rapport à la caméra (build_object).
  * @param brake Allumage des feux stop, de 0 (feux de position) à 1 (freinage ; voir brake_level).
+ * @param is_turbo Non nul pendant le turbo : ses étoiles (sprites lumineux) éclairent derrière la
+ *        voiture, en vacillant.
  * @param fade Force des feux, de 0 (éteints) à 1 : ils s'estompent avec la distance.
  */
 static void add_car_lights(int view_lights, int *count, int view_index, const int32_t *mesh, const GpuObject *gpu,
-                           float brake, float fade)
+                           float brake, int is_turbo, float fade)
 {
     const int32_t *vertex = mesh + 2;
     float low[3] = { 1e9f, 1e9f, 1e9f };
@@ -2768,6 +2774,19 @@ static void add_car_lights(int view_lights, int *count, int view_index, const in
             tail_halo[axis] *= 0.15f + 0.85f * tail_glare;
         }
         ft_render_webgpu_particles_add_halo(view_index, head_glow, 12.0f + 16.0f * head_glare, head_halo);
+        if (is_turbo && side < 0) {
+            /* Étoiles du turbo (sprites lumineux) : elles éclairent la route derrière la voiture, en
+             * vacillant. */
+            float flicker = 0.75f + 0.25f * sinf((float)s_clock * 1.7f + (float)gpu->offset[0] * 0.01f);
+            float flame[3] = { 2.2f * flicker * fade, 1.1f * flicker * fade, 0.35f * flicker * fade };
+            float exhaust[3];
+
+            for (axis = 0; axis < 3; ++axis) {
+                exhaust[axis] = gpu->offset[axis] + gpu->columns[0][axis] * (low[0] - 20.0f) +
+                                gpu->columns[1][axis] * y;
+            }
+            add_light(view_lights, count, exhaust, 450.0f, flame, NULL, 0.0f);
+        }
         ft_render_webgpu_particles_add_halo(view_index, tail_glow, (16.0f + 12.0f * brake) * (0.6f + 0.4f * tail_glare),
                                             tail_halo);
     }
@@ -2812,6 +2831,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
     if (car_count > 0) {
         GpuObject cars[FT_RENDER_SCENE_MAX_CARS];
         int braking[FT_RENDER_SCENE_MAX_CARS];
+        int turbos[FT_RENDER_SCENE_MAX_CARS];
         int ranks[FT_RENDER_SCENE_MAX_CARS];
         const int32_t *meshes[FT_RENDER_SCENE_MAX_CARS];
         float distances[FT_RENDER_SCENE_MAX_CARS];
@@ -2819,7 +2839,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
         int used = 0;
 
         for (index = 0; index < car_count; ++index) {
-            const FtRenderObject *body = ft_render_scene_car(index, &braking[used]);
+            const FtRenderObject *body = ft_render_scene_car(index, &braking[used], &turbos[used]);
             const int32_t *mesh = body != NULL ? (const int32_t *)body->mesh : NULL;
             int place;
 
@@ -2844,7 +2864,7 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
 
             if (fade > 0.0f) {
                 add_car_lights(view_lights, &count, view_index, meshes[order[index]], &cars[order[index]],
-                               brake_level(ranks[order[index]], braking[order[index]]), fade);
+                               brake_level(ranks[order[index]], braking[order[index]]), turbos[order[index]], fade);
             }
         }
     } else {
@@ -2855,17 +2875,63 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
             if (object->tag >= 100 && object->tag < 100 + FT_RENDER_SCENE_MAX_CARS && mesh != NULL && mesh[0] > 0 &&
                 mesh[0] <= 4096) {
                 add_car_lights(view_lights, &count, view_index, mesh,
-                               &s_frame_objects[s_frame.first_object[view_index] + index], 0.0f, 1.0f);
+                               &s_frame_objects[s_frame.first_object[view_index] + index], 0.0f, 0, 1.0f);
             }
         }
     }
-    for (index = 0; index < view->object_count && lights_on >= 2 && lamp_mesh != NULL; ++index) {
-        if (view->objects[index].mesh == lamp_mesh) {
-            const GpuObject *gpu = &s_frame_objects[s_frame.first_object[view_index] + index];
+    /* Lampes (lampadaires, plots lumineux) : chacune garde son halo ; les sources qui restent vont aux
+     * plus proches de la caméra, pas aux premières de la liste du jeu (les plots voisins restaient
+     * sans lumière quand des lampes lointaines prenaient les places). */
+    if (lights_on >= 2 && lamp_mesh != NULL) {
+        int lamps[MAX_VIEW_LIGHTS];
+        float lamp_distances[MAX_VIEW_LIGHTS];
+        int lamp_count = 0;
 
-            add_light(view_lights, &count, gpu->offset, 900.0f, k_lamp_color, NULL, 0.0f);
+        for (index = 0; index < view->object_count; ++index) {
+            const GpuObject *gpu = &s_frame_objects[s_frame.first_object[view_index] + index];
+            float distance;
+            int place;
+
+            if (view->objects[index].mesh != lamp_mesh) {
+                continue;
+            }
             ft_render_webgpu_particles_add_halo(view_index, gpu->offset, 46.0f, k_lamp_halo);
+            distance = gpu->offset[0] * gpu->offset[0] + gpu->offset[1] * gpu->offset[1] +
+                       gpu->offset[2] * gpu->offset[2];
+            place = SDL_min(lamp_count, MAX_VIEW_LIGHTS - 1);
+            if (lamp_count == MAX_VIEW_LIGHTS && distance >= lamp_distances[place]) {
+                continue;
+            }
+            for (; place > 0 && lamp_distances[place - 1] > distance; --place) {
+                lamps[place] = lamps[place - 1];
+                lamp_distances[place] = lamp_distances[place - 1];
+            }
+            lamps[place] = index;
+            lamp_distances[place] = distance;
+            lamp_count = SDL_min(lamp_count + 1, MAX_VIEW_LIGHTS);
         }
+        for (index = 0; index < lamp_count; ++index) {
+            add_light(view_lights, &count, s_frame_objects[s_frame.first_object[view_index] + lamps[index]].offset,
+                      900.0f, k_lamp_color, NULL, 0.0f);
+        }
+    }
+    /* Plots lumineux déclarés par le jeu : ils n'éclairent que pendant leur éclat (clignotement). */
+    for (index = 0; index < ft_render_scene_beacon_count() && lights_on >= 2; ++index) {
+        float flash = 0.0f;
+        const int *position = ft_render_scene_beacon(index, &flash);
+        FtRenderObject lamp;
+        GpuObject gpu;
+        float color[3] = { 3.4f * flash, 2.3f * flash, 0.7f * flash };
+        float halo[3] = { 1.8f * flash, 1.2f * flash, 0.3f * flash };
+
+        if (flash <= 0.0f) {
+            continue;
+        }
+        SDL_zero(lamp);
+        SDL_memcpy(lamp.position, position, sizeof(lamp.position));
+        build_object(&lamp, &view->camera, view_index, &gpu);
+        add_light(view_lights, &count, gpu.offset, 700.0f, color, NULL, 0.0f);
+        ft_render_webgpu_particles_add_halo(view_index, gpu.offset, 36.0f, halo);
     }
     out->lights[0] = (float)view_lights;
     out->lights[1] = (float)count;

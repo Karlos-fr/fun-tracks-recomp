@@ -2,6 +2,7 @@
  * @file update_and_render_main_menu.c
  * @brief Image du menu principal et dessin des ressources de rendu (0x00409F90-0x0040B6E2).
  */
+#include "game/application/menu_canvas.h"
 #include "render/ft_render_options.h"
 #include "game/application/update_and_render_main_menu.h"
 #include "game/text/ft_text.h"
@@ -159,11 +160,13 @@ static int update_display_options(void)
         ft_menu_demo_set_enabled(g_menu_demo_choice != 0);
     }
     is_3d = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE;
-    changed |= set_item_enabled(&page->items[0], !is_3d);
-    changed |= set_item_enabled(&page->items[2], !is_3d);
-    changed |= set_item_enabled(&page->items[3], !is_3d);
-    changed |= set_item_enabled(&page->items[7], is_3d);
-    changed |= set_item_enabled(&page->items[8], is_3d);
+    changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_RESOLUTION], !is_3d);
+    changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_SMOOTHING], !is_3d);
+    changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_PERSPECTIVE], !is_3d);
+    changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_FORMAT], is_3d);
+    changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_DEMO], is_3d);
+    /* Colonne des valeurs après le libellé le plus long (docs/MENU_PLAN.md, étape 3). */
+    ft_menu_align_value_column(page);
     /* Améliorations du rendu (docs/GRAPHICS_PLAN.md) : appliquées dès qu'elles changent, grisées en
      * logiciel ou sans effet avec les autres réglages (mipmaps sans lissage...). */
     {
@@ -183,7 +186,8 @@ static int update_display_options(void)
 /*
  * Recomp : les menus, toujours dessinés en 320 × 200, prennent à l'écran la place qu'ils auraient
  * dans la résolution du jeu, comme le menu pause en course : 640 × 480 en 3D, la résolution choisie
- * avec le moteur logiciel. La vidéo d'introduction garde tout l'écran.
+ * avec le moteur logiciel. La vidéo d'introduction garde tout l'écran. En 3D, l'image des menus est
+ * haute (docs/MENU_PLAN.md, menu_canvas.h) : toute la hauteur de l'écran, à la même échelle.
  */
 static void apply_menu_image_scale(void)
 {
@@ -194,7 +198,9 @@ static void apply_menu_image_scale(void)
     if (resolution < 0 || resolution > 2) {
         resolution = 0;
     }
-    ft_render_set_image_scale(320.0 / (double)k_widths[resolution], 200.0 / (double)k_heights[resolution]);
+    ft_menu_canvas_set_tall(ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE);
+    ft_render_set_image_scale(320.0 / (double)k_widths[resolution],
+                              (double)ft_menu_canvas_height() / (double)k_heights[resolution]);
 }
 
 /* Page affichée parmi les pages des rangs donnés (liste terminée par -1). */
@@ -342,8 +348,9 @@ static void update_network_session_page(void)
     if (++g_menu_page_entry_frame_count == 1) {
         ft_sys_reset_menu_input_and_selection_state();
     }
-    memset(g_menu_back_buffer, 0, 64000);
-    ft_render_configure_software_render_target(g_menu_back_buffer, display->width, display->width, display->height, 8);
+    ft_menu_canvas_clear(g_menu_back_buffer);
+    ft_render_configure_software_render_target(g_menu_back_buffer, display->width, display->width,
+                                               display->height + ft_menu_canvas_margin(), 8);
     g_render_active_color_lookup_table = g_race_color_lookup_table;
     if (g_menu_network_session.role != 2 && g_settings_menu.game_mode == 2) {
         g_settings_menu.participant_count = g_net_active_direct_play_player_count + 1;
@@ -418,7 +425,7 @@ static void update_network_session_page(void)
     g_render_active_color_lookup_table = g_gfx_active_level_shadow_data;
     display = &g_display_dimensions[g_gfx_display_mode_index];
     ft_render_configure_software_render_target(g_gfx_software_framebuffer, display->width, display->width,
-                                               display->height, 8);
+                                               display->height + ft_menu_canvas_margin(), 8);
 }
 
 /* Origine : 0x00409F90 UpdateAndRenderMainMenu. */
@@ -574,13 +581,13 @@ void ft_app_update_and_render_main_menu(void)
     if (!(g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1278.0)) {
         apply_menu_image_scale();
         if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_LANGUAGE]) {
-            memset(g_gfx_software_framebuffer, 0, 64000);
+            ft_menu_canvas_clear(g_gfx_software_framebuffer);
         } else if (ft_menu_demo_is_wanted()) {
             /* Recomp : en 3D, une vraie course en fond (docs/MENU_DEMO_PLAN.md). */
             ft_menu_demo_start();
-            ft_menu_demo_draw_background(g_gfx_software_framebuffer,
+            ft_menu_demo_draw_background(ft_menu_canvas_top(g_gfx_software_framebuffer),
                                          (int32_t)g_display_dimensions[g_gfx_display_mode_index].width,
-                                         (int32_t)g_display_dimensions[g_gfx_display_mode_index].height);
+                                         ft_menu_canvas_height());
         } else {
             ft_menu_demo_stop();
             g_menu_preview_phase = g_menu_preview_phase + g_frame_delta_time;
@@ -590,6 +597,7 @@ void ft_app_update_and_render_main_menu(void)
                 }
                 ft_app_advance_and_submit_software_render_frame();
             }
+            ft_menu_canvas_clear(g_gfx_software_framebuffer);
             memcpy(g_gfx_software_framebuffer, g_software_render_shared_workspace, 64000);
         }
     }
@@ -640,7 +648,8 @@ void ft_app_update_and_render_main_menu(void)
             composite_menu_rect(0, top, 319, ft_menu_scroll_visible_count(g_menu_snapshot_page) * 19 + top + 5);
             ft_menu_scroll_draw_arrows(g_menu_snapshot_page, g_gfx_software_framebuffer,
                                        (int32_t)g_display_dimensions[g_gfx_display_mode_index].width,
-                                       (int32_t)g_display_dimensions[g_gfx_display_mode_index].height,
+                                       (int32_t)g_display_dimensions[g_gfx_display_mode_index].height +
+                                           ft_menu_canvas_margin(),
                                        g_race_color_lookup_table);
         }
     }

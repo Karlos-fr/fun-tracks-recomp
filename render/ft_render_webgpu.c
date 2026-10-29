@@ -49,6 +49,9 @@ static WGPUSampler s_sampler;
 static WGPUBindGroupLayout s_bind_group_layout;
 /** Pipeline du calque d'interface : comme s_pipeline, avec mélange par l'alpha. */
 static WGPURenderPipeline s_overlay_pipeline;
+/** Les mêmes, interface lissée (fragment_smooth, ligne LISSAGE INTERFACE). */
+static WGPURenderPipeline s_smooth_pipeline;
+static WGPURenderPipeline s_smooth_overlay_pipeline;
 /** Texture de l'image du jeu. */
 static WGPUTexture s_image_texture;
 /** Groupe de liaison de la texture courante. */
@@ -71,7 +74,14 @@ static int s_overlay_width;
 /** Dorsal demandé pour le prochain create_engine (FtRenderEngineKind). */
 static int s_backend_kind = FT_RENDER_ENGINE_DIRECT3D;
 
-/** Shader WGSL : un triangle qui couvre la zone d'affichage, la texture lue sans filtrage. */
+/*
+ * Shader WGSL : un triangle qui couvre la zone d'affichage, la texture lue sans filtrage.
+ * Interface lissée (docs/MENU_PLAN.md, étape 4 ; ligne LISSAGE INTERFACE) : à la même échelle, les
+ * marches en escalier des diagonales sont arrondies comme par un agrandissement de pixel art (règle
+ * EPX : un coin d'un texel prend la couleur de ses deux voisins de ce côté quand ils sont égaux, et
+ * différents des deux autres), et les bords adoucis par quatre échantillons par pixel de l'écran. Les
+ * couleurs sont moyennées pondérées par leur alpha (pas de liseré sombre autour du calque).
+ */
 static const char s_shader_source[] =
     "@group(0) @binding(0) var image_texture: texture_2d<f32>;\n"
     "@group(0) @binding(1) var image_sampler: sampler;\n"
@@ -85,6 +95,38 @@ static const char s_shader_source[] =
     "}\n"
     "@fragment fn fragment_main(input: VertexOutput) -> @location(0) vec4f {\n"
     "    return textureSample(image_texture, image_sampler, input.uv);\n"
+    "}\n"
+    "fn texel(c: vec2i, size: vec2i) -> vec4f {\n"
+    "    return textureLoad(image_texture, clamp(c, vec2i(0), size - vec2i(1)), 0);\n"
+    "}\n"
+    "fn rounded(p: vec2f, size: vec2i) -> vec4f {\n"
+    "    let c = vec2i(floor(p));\n"
+    "    let f = p - floor(p);\n"
+    "    let center = texel(c, size);\n"
+    "    let d = vec2i(select(-1, 1, f.x >= 0.5), select(-1, 1, f.y >= 0.5));\n"
+    "    let h = texel(c + vec2i(d.x, 0), size);\n"
+    "    let v = texel(c + vec2i(0, d.y), size);\n"
+    "    let q = abs(f - vec2f(0.5)) * 2.0;\n"
+    "    if (q.x + q.y > 1.0 && all(h == v) && any(h != center) && any(h != texel(c - vec2i(d.x, 0), size)) &&\n"
+    "        any(v != texel(c - vec2i(0, d.y), size))) {\n"
+    "        return h;\n"
+    "    }\n"
+    "    return center;\n"
+    "}\n"
+    "@fragment fn fragment_smooth(input: VertexOutput) -> @location(0) vec4f {\n"
+    "    let size = vec2i(textureDimensions(image_texture));\n"
+    "    let p = input.uv * vec2f(size);\n"
+    "    let step = fwidth(p) * 0.25;\n"
+    "    var sum = vec4f(0.0);\n"
+    "    for (var i = 0; i < 4; i++) {\n"
+    "        let o = vec2f(select(-1.0, 1.0, (i & 1) != 0), select(-1.0, 1.0, (i & 2) != 0));\n"
+    "        let s = rounded(p + o * step, size);\n"
+    "        sum += vec4f(s.rgb * s.a, s.a);\n"
+    "    }\n"
+    "    if (sum.a <= 0.0) {\n"
+    "        return vec4f(0.0);\n"
+    "    }\n"
+    "    return vec4f(sum.rgb / sum.a, sum.a * 0.25);\n"
     "}\n";
 
 /** @brief Chaîne WebGPU d'une chaîne C. */
@@ -279,6 +321,9 @@ static int create_pipeline(void)
     pipeline_descriptor.primitive.topology = WGPUPrimitiveTopology_TriangleList;
     pipeline_descriptor.fragment = &fragment;
     s_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    fragment.entryPoint = string_view("fragment_smooth");
+    s_smooth_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    fragment.entryPoint = string_view("fragment_main");
     /* Calque d'interface : couleur mélangée selon son alpha (0 : la scène 3D reste visible). */
     blend.color.operation = WGPUBlendOperation_Add;
     blend.color.srcFactor = WGPUBlendFactor_SrcAlpha;
@@ -288,6 +333,8 @@ static int create_pipeline(void)
     blend.alpha.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
     target.blend = &blend;
     s_overlay_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    fragment.entryPoint = string_view("fragment_smooth");
+    s_smooth_overlay_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
 
@@ -295,7 +342,8 @@ static int create_pipeline(void)
     sampler_descriptor.magFilter = WGPUFilterMode_Nearest;
     sampler_descriptor.minFilter = WGPUFilterMode_Nearest;
     s_sampler = wgpuDeviceCreateSampler(s_device, &sampler_descriptor);
-    return s_pipeline != NULL && s_overlay_pipeline != NULL && s_sampler != NULL &&
+    return s_pipeline != NULL && s_overlay_pipeline != NULL && s_smooth_pipeline != NULL &&
+           s_smooth_overlay_pipeline != NULL && s_sampler != NULL &&
            s_bind_group_layout != NULL;
 }
 
@@ -336,6 +384,14 @@ static void destroy_engine(void)
     if (s_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_pipeline);
         s_pipeline = NULL;
+    }
+    if (s_smooth_pipeline != NULL) {
+        wgpuRenderPipelineRelease(s_smooth_pipeline);
+        s_smooth_pipeline = NULL;
+    }
+    if (s_smooth_overlay_pipeline != NULL) {
+        wgpuRenderPipelineRelease(s_smooth_overlay_pipeline);
+        s_smooth_overlay_pipeline = NULL;
     }
     if (s_overlay_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_overlay_pipeline);
@@ -543,6 +599,22 @@ static void write_layer(WGPUTexture texture, const uint32_t *pixels, int width)
     write_texture(texture, pixels, width, s_image_height);
 }
 
+/**
+ * @brief Pipeline de l'image du jeu ou du calque d'interface : lissé avec la ligne LISSAGE INTERFACE
+ *        (docs/MENU_PLAN.md, étape 4), aux pixels francs sinon.
+ * @param is_overlay Non nul pour le calque d'interface (mélange par l'alpha).
+ * @return Le pipeline.
+ */
+static WGPURenderPipeline image_pipeline(int is_overlay)
+{
+    int is_smooth = ft_render_option_effective(FT_RENDER_OPTION_SMOOTH_INTERFACE) != 0;
+
+    if (is_overlay) {
+        return is_smooth ? s_smooth_overlay_pipeline : s_overlay_pipeline;
+    }
+    return is_smooth ? s_smooth_pipeline : s_pipeline;
+}
+
 /** @brief Recopie une texture de la taille du jeu dans la zone 4:3 (passe gardant la surface). */
 static void draw_layer(WGPUCommandEncoder encoder, WGPUTextureView view, WGPURenderPipeline pipeline,
                        WGPUBindGroup bind_group, const FtRenderDisplayArea *area)
@@ -675,10 +747,10 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
     pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
-    draw_layer(encoder, view, s_pipeline, s_bind_group, &area);
+    draw_layer(encoder, view, image_pipeline(0), s_bind_group, &area);
     ft_render_webgpu_scene_prepare(s_image_width, s_image_height, &area, &area, palette);
     ft_render_webgpu_scene_draw(encoder, view, NULL, 1);
-    draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &area);
+    draw_layer(encoder, view, image_pipeline(1), s_overlay_bind_group, &area);
     ft_render_webgpu_sprites_draw(encoder, view, s_image_width, s_image_height, &area, palette, s_image_width);
     ft_render_webgpu_scene_draw(encoder, view, NULL, 0);
     source.texture = texture;
@@ -997,7 +1069,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     /* Image du jeu : toute la zone 4:3, ou la place que les menus auraient dans la résolution du jeu
      * (ft_render_set_image_scale) ; les vues de course gardent toute la zone. */
     image_area = scaled_area(&area);
-    draw_layer(encoder, scene_view, s_pipeline, s_bind_group, &image_area);
+    draw_layer(encoder, scene_view, image_pipeline(0), s_bind_group, &image_area);
     if (is_scene_drawn) {
         ft_render_webgpu_scene_prepare(s_surface_width, s_surface_height, &area, &image_area, palette);
         /* MSAA : la scène est tracée sur une copie de l'image à quatre échantillons par pixel, puis
@@ -1024,7 +1096,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
             interface_area.x = image_area.wide_x;
             interface_area.width = image_area.wide_width;
         }
-        draw_layer(encoder, view, s_overlay_pipeline, s_overlay_bind_group, &interface_area);
+        draw_layer(encoder, view, image_pipeline(1), s_overlay_bind_group, &interface_area);
         ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &image_area, palette,
                                       interface_area.width > image_area.width ? overlay_width : s_image_width);
         ft_render_webgpu_scene_draw(encoder, view, NULL, 0);

@@ -12,6 +12,9 @@
 #include <stddef.h>
 
 #include "game/text/ft_text.h"
+#include "game/application/system_graphics_loading.h"
+#include "game/application/process_main_menu_input_and_state.h"
+#include "render/software/lft_font.h"
 
 /** Texte d'un libellé : aucun. */
 #define FT_MENU_CAPTION_NONE (-100)
@@ -933,6 +936,7 @@ static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_COUNT
       { FT_TEXT_MENU_OFF, FT_TEXT_MENU_TIMES_2, FT_TEXT_MENU_TIMES_4, FT_TEXT_MENU_TIMES_8, FT_TEXT_MENU_TIMES_16 }, 5 },
     { FT_TEXT_MENU_SHARPNESS, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_SHARPNESS_LOW, FT_TEXT_MENU_SHARPNESS_MEDIUM }, 3 },
     { FT_TEXT_MENU_ANTIALIASING, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_FXAA, FT_TEXT_MENU_MSAA_4 }, 3 },
+    { FT_TEXT_MENU_SMOOTH_INTERFACE, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_TEXTURES, { FT_TEXT_MENU_TEXTURES_ORIGINAL, FT_TEXT_MENU_TEXTURES_HD2, FT_TEXT_MENU_TEXTURES_HD4 }, 3 },
     { FT_TEXT_MENU_WEATHER,
       { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_WEATHER_RAIN, FT_TEXT_MENU_WEATHER_STORM, FT_TEXT_MENU_WEATHER_SNOW }, 4 },
@@ -948,6 +952,20 @@ static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_COUNT
 };
 
 FtMenuTextElement g_menu_render_option_captions[FT_RENDER_OPTION_COUNT][FT_MENU_RENDER_OPTION_CAPTION_MAX];
+
+/** @brief Texte d'une ligne d'amélioration du rendu (voir menu_captions.h). */
+int ft_menu_render_option_text(int option, int value)
+{
+    const FtMenuRenderOptionLine *line = &s_render_option_lines[option];
+
+    return value < 0 || value >= line->value_count ? line->label : line->values[value];
+}
+
+/** @brief Nombre de valeurs d'une ligne d'amélioration du rendu (voir menu_captions.h). */
+int ft_menu_render_option_value_count(int option)
+{
+    return s_render_option_lines[option].value_count;
+}
 
 /**
  * @brief Un libellé d'une ligne d'amélioration du rendu, placé comme ceux des options graphiques
@@ -975,6 +993,43 @@ static void set_render_option_caption(FtMenuTextElement *caption, int text, int 
     caption->x = is_label ? k_label_x[language] : k_value_x[language];
     caption->y = (int16_t)y;
     caption->font_index = (int16_t)font_index;
+}
+
+/** Libellés d'une ligne des options graphiques qui descend d'une ligne (move_engine_line_first). */
+typedef struct FtMenuShiftedCaptions {
+    FtMenuTextElement *captions; /**< Libellés de la ligne. */
+    int count;                   /**< Nombre de libellés. */
+} FtMenuShiftedCaptions;
+
+/**
+ * @brief Recomp (docs/MENU_PLAN.md, étape 3) : la ligne MOTEUR monte à la première ligne des options
+ *        graphiques ; les six lignes du jeu (résolution à fumée) descendent d'une ligne (19 pixels).
+ */
+static void move_engine_line_first(void)
+{
+    static const FtMenuShiftedCaptions k_shifted[] = {
+        { g_menu_display_options_resolution_captions, 16 },
+        { g_menu_display_options_screen_size_captions, 10 },
+        { g_menu_display_options_mip_mapping_captions, 12 },
+        { g_menu_display_options_perspective_polygons_captions, 12 },
+        { g_menu_display_options_skid_marks_captions, 6 },
+        { g_menu_display_options_smoke_captions, 6 },
+    };
+    /* Première ligne de la page : celle de la résolution dans le jeu. */
+    int16_t first_y = g_menu_display_options_resolution_captions[0].y;
+    size_t group;
+    int index;
+
+    for (group = 0; group < sizeof(k_shifted) / sizeof(k_shifted[0]); ++group) {
+        for (index = 0; index < k_shifted[group].count; ++index) {
+            k_shifted[group].captions[index].y += 19;
+            k_shifted[group].captions[index].image_y += 19;
+        }
+    }
+    for (index = 0; index < FT_MENU_ENGINE_CAPTION_COUNT; ++index) {
+        g_menu_display_options_engine_captions[index].y = first_y;
+        g_menu_display_options_engine_captions[index].image_y = first_y;
+    }
 }
 
 /**
@@ -1072,4 +1127,50 @@ void ft_menu_apply_language(int language)
         s_value_fields[group].field->x = s_value_fields[group].x[language];
     }
     apply_render_option_language(language);
+    move_engine_line_first();
+}
+
+/**
+ * @brief Dit si une ligne des options graphiques a des libellés grisés après les siens (lignes sans
+ *        effet selon le moteur, améliorations du rendu).
+ * @param index Rang de la ligne.
+ * @return Non nul si elle en a.
+ */
+static int has_greyed_captions(int index)
+{
+    return index == FT_MENU_DISPLAY_OPTIONS_RESOLUTION || index == FT_MENU_DISPLAY_OPTIONS_SMOOTHING ||
+           index == FT_MENU_DISPLAY_OPTIONS_PERSPECTIVE || index == FT_MENU_DISPLAY_OPTIONS_FORMAT ||
+           index == FT_MENU_DISPLAY_OPTIONS_DEMO || index >= FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION;
+}
+
+/** @brief Place les valeurs des options graphiques après leur libellé (voir menu_captions.h). */
+void ft_menu_align_value_column(FtMenuObjectRecord *page)
+{
+    int index;
+
+    for (index = 0; index < page->item_count; ++index) {
+        FtMenuItem *item = &page->items[index];
+        const FtMenuTextElement *label = &item->captions[0];
+        int16_t value_x;
+        int values;
+        int caption;
+
+        if (item->value == NULL || label->text == NULL) {
+            continue;
+        }
+        /* Fond du libellé (13 pixels de chaque côté) et celui de la valeur : 26 pixels entre les textes ;
+         * la colonne d'origine reste celle des libellés courts. */
+        value_x = (int16_t)(label->x + ft_render_measure_lft_text_width(label->text, g_app_system_font_handles[1]) + 26);
+        values = item->maximum - item->minimum + 1;
+        for (caption = 2; caption < 2 + 2 * values; ++caption) {
+            FtMenuTextElement *value = &item->captions[caption];
+
+            value->x = value_x > value->x ? value_x : value->x;
+            value->image_x = value->x;
+            if (has_greyed_captions(index)) {
+                item->captions[2 + 2 * values + caption].x = value->x;
+                item->captions[2 + 2 * values + caption].image_x = value->x;
+            }
+        }
+    }
 }

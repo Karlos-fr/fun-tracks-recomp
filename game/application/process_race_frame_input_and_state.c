@@ -8,6 +8,7 @@
  */
 #include <stdio.h>
 #include "game/race/ghost_file.h"
+#include "game/application/pause_render_options.h"
 #include "platform/ft_input.h"
 #include "render/ft_render.h"
 #include "game/application/process_race_frame_input_and_state.h"
@@ -106,6 +107,7 @@ void ft_app_process_race_frame_input_and_state(void)
             ft_app_compute_frame_delta();
             g_race_pause_menu_selection = 0;
             g_ui_confirmation_prompt_mode = 0;
+            ft_pause_render_options_close();
             if (g_game_paused == 0 && g_race_render_configuration_group != 0) {
                 for (byte_index = 0; byte_index < ((int32_t)g_frame_width) * ((int32_t)g_frame_height); ++byte_index) {
                     FT_FRAME_BUFFER_BYTES[byte_index] = 0;
@@ -196,7 +198,12 @@ void ft_app_process_race_frame_input_and_state(void)
     /* Bloc 07: key 1 toggles pause or accepts a modal prompt. */
     if (ft_platform_get_keyboard_key_state(FT_KEY_ESCAPE) == 1) {
         handled = 1;
-        if (g_ui_confirmation_prompt_mode == 0) {
+        if (ft_pause_render_options_is_open()) {
+            /* Recomp : Échap ferme la page OPTIONS du menu pause. */
+            if (g_race_last_key_code != FT_KEY_ESCAPE) {
+                ft_pause_render_options_press(FT_KEY_ESCAPE);
+            }
+        } else if (g_ui_confirmation_prompt_mode == 0) {
             if (g_race_is_prompt_active == 1) {
                 g_game_mode7_output_flag = 2;
                 g_app_simulation_threshold_reached = 1;
@@ -226,7 +233,12 @@ void ft_app_process_race_frame_input_and_state(void)
         handled = 1;
         if (g_race_last_key_code != FT_KEY_RETURN) {
             g_race_last_key_code = FT_KEY_RETURN;
-            if (g_game_paused == 1) {
+            if (g_game_paused == 1 && ft_pause_render_options_is_open()) {
+                ft_pause_render_options_press(FT_KEY_RETURN);
+            } else if (g_game_paused == 1 && g_race_pause_menu_selection == FT_PAUSE_MENU_OPTIONS_LINE) {
+                /* Recomp : la ligne OPTIONS ouvre la page des améliorations du rendu. */
+                ft_pause_render_options_open();
+            } else if (g_game_paused == 1) {
                 if (g_race_pause_menu_selection == 0) {
                     g_game_paused = 0;
                     if (g_race_render_configuration_group != 0) {
@@ -344,15 +356,31 @@ void ft_app_process_race_frame_input_and_state(void)
     }
 
     /* Blocs 11-14: paused overlay cursor and CD track keys. */
-    if (g_game_paused == 1 && g_ui_confirmation_prompt_mode == 0) {
+    if (g_game_paused == 1 && g_ui_confirmation_prompt_mode == 0 && ft_pause_render_options_is_open()) {
+        /* Recomp : flèches de la page OPTIONS, une fois par appui. */
+        static const int k_arrows[4] = { FT_KEY_UP, FT_KEY_DOWN, FT_KEY_LEFT, FT_KEY_RIGHT };
+        int arrow;
+
+        for (arrow = 0; arrow < 4; ++arrow) {
+            if (ft_platform_get_keyboard_key_state(k_arrows[arrow]) == 1) {
+                handled = 1;
+                if (g_race_last_key_code != k_arrows[arrow]) {
+                    g_race_last_key_code = k_arrows[arrow];
+                    ft_pause_render_options_press(k_arrows[arrow]);
+                }
+                break;
+            }
+        }
+    } else if (g_game_paused == 1 && g_ui_confirmation_prompt_mode == 0) {
         cursor_key = FT_KEY_UP;
         if (ft_platform_get_keyboard_key_state(cursor_key) == 1) {
             handled = 1;
             if (g_race_last_key_code != cursor_key) {
                 g_race_last_key_code = cursor_key;
                 g_race_pause_menu_selection--;
+                /* Recomp : le menu ne boucle plus (on s'y perdait) ; ligne OPTIONS en cinquième. */
                 if (g_race_pause_menu_selection < 0) {
-                    g_race_pause_menu_selection = 3;
+                    g_race_pause_menu_selection = 0;
                 }
                 if (g_race_network_mode == 4) {
                     if (g_race_pause_menu_selection == 1) {
@@ -372,8 +400,8 @@ void ft_app_process_race_frame_input_and_state(void)
                 if (g_race_last_key_code != cursor_key) {
                     g_race_last_key_code = cursor_key;
                     g_race_pause_menu_selection++;
-                    if (g_race_pause_menu_selection > 3) {
-                        g_race_pause_menu_selection = 0;
+                    if (g_race_pause_menu_selection > FT_PAUSE_MENU_OPTIONS_LINE) {
+                        g_race_pause_menu_selection = FT_PAUSE_MENU_OPTIONS_LINE;
                     }
                     if (g_race_network_mode == 4) {
                         if (g_race_pause_menu_selection == 1) {

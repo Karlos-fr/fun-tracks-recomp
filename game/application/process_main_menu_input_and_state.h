@@ -75,6 +75,14 @@ extern int32_t g_menu_engine_choice;
 extern int32_t g_menu_format_choice;
 /** Choix de la ligne DEMO EN FOND des options graphiques : 0 non, 1 oui. */
 extern int32_t g_menu_demo_choice;
+/** Rangs des lignes des options graphiques (docs/MENU_PLAN.md, étape 3 : MOTEUR en premier, puis
+ *  les six lignes du jeu, FORMAT et DEMO EN FOND). */
+#define FT_MENU_DISPLAY_OPTIONS_ENGINE 0
+#define FT_MENU_DISPLAY_OPTIONS_RESOLUTION 1
+#define FT_MENU_DISPLAY_OPTIONS_SMOOTHING 3
+#define FT_MENU_DISPLAY_OPTIONS_PERSPECTIVE 4
+#define FT_MENU_DISPLAY_OPTIONS_FORMAT 7
+#define FT_MENU_DISPLAY_OPTIONS_DEMO 8
 /** Rang de la première ligne des améliorations du rendu dans la page des options graphiques. */
 #define FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION 9
 /** Lignes de la page des options graphiques : les neuf du jeu et de la recomp, puis les améliorations. */

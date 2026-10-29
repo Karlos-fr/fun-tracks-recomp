@@ -640,7 +640,23 @@ int ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_c
  */
 int ft_render_takes_interface_sprite(const unsigned char *pixels)
 {
-    return s_world_rect_count > 0 && pixels == s_world_source && ft_render_is_scene_3d();
+    return ft_render_interface_sprite_row(pixels) >= 0 && ft_render_is_scene_3d();
+}
+
+/** @brief Ligne de l'image du monde où commence l'image visée par un sprite (voir ft_render.h). */
+int ft_render_interface_sprite_row(const unsigned char *pixels)
+{
+    ptrdiff_t offset;
+
+    if (s_world_rect_count <= 0 || s_world_source == NULL || pixels == NULL || pixels < s_world_source ||
+        s_world_pitch <= 0) {
+        return -1;
+    }
+    offset = pixels - s_world_source;
+    if (offset % s_world_pitch != 0 || offset / s_world_pitch >= s_height) {
+        return -1;
+    }
+    return (int)(offset / s_world_pitch);
 }
 
 /**

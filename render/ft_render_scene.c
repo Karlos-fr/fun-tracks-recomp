@@ -147,6 +147,7 @@ static const void *s_lamp_mesh;
 /** Voitures déclarées pour l'image (ft_render_scene_set_car) : caisse, freinage, déclaration. */
 static FtRenderObject s_cars[FT_RENDER_SCENE_MAX_CARS];
 static unsigned char s_car_braking[FT_RENDER_SCENE_MAX_CARS];
+static unsigned char s_car_turbo[FT_RENDER_SCENE_MAX_CARS];
 static unsigned char s_car_declared[FT_RENDER_SCENE_MAX_CARS];
 /** Plus grand rang déclaré plus un. */
 static int s_car_count;
@@ -209,13 +210,14 @@ const void *ft_render_scene_lamp_mesh(void)
 }
 
 /** @brief Voiture de l'image en cours, déclarée par le jeu (voir ft_render_scene.h). */
-void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking)
+void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking, int is_turbo)
 {
     if (car < 0 || car >= FT_RENDER_SCENE_MAX_CARS || body == NULL) {
         return;
     }
     s_cars[car] = *body;
     s_car_braking[car] = (unsigned char)(is_braking != 0);
+    s_car_turbo[car] = (unsigned char)(is_turbo != 0);
     s_car_declared[car] = 1;
     s_car_count = SDL_max(s_car_count, car + 1);
 }
@@ -227,7 +229,7 @@ int ft_render_scene_car_count(void)
 }
 
 /** @brief Voiture déclarée pour l'image en cours (voir ft_render_scene.h). */
-const FtRenderObject *ft_render_scene_car(int car, int *is_braking)
+const FtRenderObject *ft_render_scene_car(int car, int *is_braking, int *is_turbo)
 {
     if (car < 0 || car >= s_car_count || !s_car_declared[car]) {
         return NULL;
@@ -235,7 +237,79 @@ const FtRenderObject *ft_render_scene_car(int car, int *is_braking)
     if (is_braking != NULL) {
         *is_braking = s_car_braking[car];
     }
+    if (is_turbo != NULL) {
+        *is_turbo = s_car_turbo[car];
+    }
     return &s_cars[car];
+}
+
+/** Maillages de sprites lumineux (ft_render_scene_set_glowing_mesh). */
+static const void *s_glowing_meshes[FT_RENDER_SCENE_MAX_GLOWING_MESHES];
+static int s_glowing_mesh_count;
+
+/** @brief Marque un maillage de sprite comme lumineux, ou non (voir ft_render_scene.h). */
+void ft_render_scene_set_glowing_mesh(const void *mesh, int is_glowing)
+{
+    int index;
+
+    for (index = 0; index < s_glowing_mesh_count; ++index) {
+        if (s_glowing_meshes[index] == mesh) {
+            if (!is_glowing) {
+                s_glowing_meshes[index] = s_glowing_meshes[--s_glowing_mesh_count];
+            }
+            return;
+        }
+    }
+    if (is_glowing && s_glowing_mesh_count < FT_RENDER_SCENE_MAX_GLOWING_MESHES) {
+        s_glowing_meshes[s_glowing_mesh_count++] = mesh;
+    }
+}
+
+/** @brief Dit si un maillage de sprite est lumineux (voir ft_render_scene.h). */
+int ft_render_scene_is_glowing_mesh(const void *mesh)
+{
+    int index;
+
+    for (index = 0; index < s_glowing_mesh_count; ++index) {
+        if (s_glowing_meshes[index] == mesh) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/** Plots lumineux déclarés pour l'image (ft_render_scene_add_beacon) : lampe et force de l'éclat. */
+static int s_beacons[FT_RENDER_SCENE_MAX_BEACONS][3];
+static float s_beacon_flashes[FT_RENDER_SCENE_MAX_BEACONS];
+static int s_beacon_count;
+
+/** @brief Plot lumineux de l'image en cours, déclaré par le jeu (voir ft_render_scene.h). */
+void ft_render_scene_add_beacon(const int position[3], float flash)
+{
+    if (s_beacon_count >= FT_RENDER_SCENE_MAX_BEACONS) {
+        return;
+    }
+    SDL_memcpy(s_beacons[s_beacon_count], position, sizeof(s_beacons[0]));
+    s_beacon_flashes[s_beacon_count] = SDL_clamp(flash, 0.0f, 1.0f);
+    ++s_beacon_count;
+}
+
+/** @brief Nombre de plots lumineux déclarés (voir ft_render_scene.h). */
+int ft_render_scene_beacon_count(void)
+{
+    return s_beacon_count;
+}
+
+/** @brief Plot lumineux déclaré pour l'image en cours (voir ft_render_scene.h). */
+const int *ft_render_scene_beacon(int index, float *flash)
+{
+    if (index < 0 || index >= s_beacon_count) {
+        return NULL;
+    }
+    if (flash != NULL) {
+        *flash = s_beacon_flashes[index];
+    }
+    return s_beacons[index];
 }
 
 /**
@@ -353,6 +427,7 @@ void ft_render_scene_clear(void)
     s_sprite_count = 0;
     SDL_zeroa(s_car_declared);
     s_car_count = 0;
+    s_beacon_count = 0;
     s_is_race_frame = 0;
     s_is_adding_race_views = 0;
     s_anchor = FT_RENDER_ANCHOR_NONE;

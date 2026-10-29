@@ -935,11 +935,14 @@ void ft_app_update_and_render_script_player(void)
         case -2: /* entrée précédente, arrêtée à la première */
             move_to_enabled_entry(-1, 0, 1);
             break;
-        case -1: /* entrée précédente, en boucle */
-            move_to_enabled_entry(-1, 1, 0);
+        case -1: /* entrée précédente, en boucle dans l'original */
+            /* Recomp (docs/MENU_PLAN.md) : plus de retour en boucle, on s'y perdait ; arrêtée à la
+             * première entrée, comme -2. */
+            move_to_enabled_entry(-1, 0, 1);
             break;
-        case 1: /* entrée suivante, en boucle */
-            move_to_enabled_entry(1, 1, 0);
+        case 1: /* entrée suivante, en boucle dans l'original */
+            /* Recomp (docs/MENU_PLAN.md) : arrêtée à la dernière entrée, comme 2. */
+            move_to_enabled_entry(1, 0, 1);
             break;
         case 2: /* entrée suivante, arrêtée à la dernière */
             move_to_enabled_entry(1, 0, 1);

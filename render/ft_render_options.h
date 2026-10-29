@@ -22,6 +22,7 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_ANISOTROPY, /**< Filtrage anisotrope (avec les mipmaps) : 0 non, puis 2×, 4×, 8×, 16×. */
     FT_RENDER_OPTION_SHARPNESS,  /**< Netteté de la scène (avec le filtrage lissé) : 0 non, 1 faible, 2 moyenne. */
     FT_RENDER_OPTION_ANTIALIASING, /**< Anticrénelage de la scène : un FtRenderAntialiasing. */
+    FT_RENDER_OPTION_SMOOTH_INTERFACE, /**< Interface lissée (menus, textes, compteurs) : 0 non, 1 oui. */
     FT_RENDER_OPTION_TEXTURES,   /**< Textures (avec les mipmaps) : 0 d'origine, 1 pack HD ×2, 2 pack HD ×4. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */
     FT_RENDER_OPTION_LENS,       /**< Météo sur la caméra (avec une météo ajoutée) : 0 non, 1 gouttes et flocons sur l'objectif. */

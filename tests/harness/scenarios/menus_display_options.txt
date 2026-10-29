@@ -1,6 +1,7 @@
-# Options graphiques (lignes MOTEUR, FORMAT, DEMO EN FOND et améliorations du rendu ajoutées par la
-# recomp) : la page, trop haute pour l'écran de 200 lignes, défile ; les lignes 3D sont grisées avec
-# le moteur logiciel (celui du harnais) et jamais choisies. Aucun réglage n'est changé.
+# Options graphiques (lignes MOTEUR, en premier, FORMAT, DEMO EN FOND et améliorations du rendu
+# ajoutées par la recomp) : la page, trop haute pour l'écran de 200 lignes, défile, ses flèches dans
+# leur propre case ; les lignes 3D sont grisées avec le moteur logiciel (celui du harnais) et jamais
+# choisies ; la page ne boucle pas (docs/MENU_PLAN.md). Aucun réglage n'est changé.
 250 press RETURN
 254 release RETURN
 340 press RETURN
@@ -17,7 +18,8 @@
 500 press RETURN
 504 release RETURN
 540 image
-# Descente jusqu'à MOTEUR : la page défile, FORMAT (grisé) reste visible en bas
+# Descente jusqu'à FUMEE, dernière ligne active en logiciel : la page défile, FORMAT et DEMO EN FOND
+# (grisés) restent visibles en bas
 560 press DOWN
 563 release DOWN
 575 press DOWN
@@ -31,11 +33,11 @@
 635 press DOWN
 638 release DOWN
 660 image
-# Une ligne plus bas : FORMAT est sauté, retour à RESOLUTION en haut
+# Une ligne plus bas : rien d'actif après FUMEE, la page ne revient pas en haut
 680 press DOWN
 683 release DOWN
 700 image
-# Une ligne plus haut : retour à MOTEUR, en bas
+# Une ligne plus haut : TRACES
 720 press UP
 723 release UP
 740 image

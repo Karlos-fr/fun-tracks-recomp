@@ -14,6 +14,7 @@
  * routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
 
+#include "game/application/menu_canvas.h"
 #include "render/ft_render_resources.h"
 #include "game/application/menu_canada_resources.h"
 #include "game/text/ft_text.h"
@@ -111,8 +112,8 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
     g_menu_palette =
         g_menu_palette_resources.palette;
 
-    g_gfx_software_framebuffer =
-        (uint8_t *)operator new(64321);
+    /* Recomp (docs/MENU_PLAN.md) : image des menus à la taille haute, le jeu vise sa bande. */
+    g_gfx_software_framebuffer = ft_menu_canvas_allocate();
     g_game_main_render_state_address = ft_scene_initialize_world_memory_pools();
     g_game_skip_display_mode_prepass_once = 1;
     ft_gfx_configure_current_display_mode();
@@ -647,9 +648,9 @@ int ft_gfx_shutdown_game_runtime_resources(void)
     operator delete((void *)g_game_active_palette_buffer_address);
     operator delete((void *)g_menu_white_palette);
     operator delete((void *)g_menu_blend_palette);
-    operator delete((void *)g_gfx_software_framebuffer);
+    ft_menu_canvas_free(g_gfx_software_framebuffer);
     operator delete((void *)g_software_render_shared_workspace);
-    operator delete((void *)g_menu_back_buffer);
+    ft_menu_canvas_free(g_menu_back_buffer);
     operator delete(g_menu_palette_resources.palette);
     operator delete((void *)g_menu_script_file);
     operator delete(g_render_sequence_record_table);

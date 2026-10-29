@@ -29,6 +29,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "anisotrope", { "non", "2", "4", "8", "16" }, 5 },
     { "nettete", { "non", "faible", "moyenne" }, 3 },
     { "anticrenelage", { "non", "fxaa", "msaa4" }, 3 },
+    { "lissage_interface", { "non", "oui" }, 2 },
     { "textures", { "origine", "hd2", "hd4" }, 3 },
     { "meteo", { "origine", "pluie", "orage", "neige" }, 4 },
     { "meteo_camera", { "non", "oui" }, 2 },

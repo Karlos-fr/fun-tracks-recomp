@@ -210,15 +210,16 @@ int32_t g_menu_render_option_choices[FT_RENDER_OPTION_COUNT];
 /* Origine : 0x0047F900 g_FtInitialMenuObject9Items. Recomp : suivies des lignes des améliorations du
  * rendu, remplies à l'ouverture des menus. */
 FtMenuItem g_menu_display_options_items[FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT] = {
+    /* Recomp (docs/MENU_PLAN.md, étape 3) : moteur d'affichage en premier (ses libellés montent à la
+     * première ligne, ft_menu_apply_language). */
+    { &g_menu_engine_choice, 0, FT_MENU_ENGINE_CAPTION_COUNT / 2 - 2, g_menu_display_options_engine_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.resolution, 0, 2, g_menu_display_options_resolution_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.screen_size, 0, 3, g_menu_display_options_screen_size_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.is_mip_mapping_enabled, 0, 1, g_menu_display_options_mip_mapping_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.has_perspective_polygons, 0, 1, g_menu_display_options_perspective_polygons_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.has_skid_marks, 0, 1, g_menu_display_options_skid_marks_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_menu_display_options_smoke_captions, 0, 0, 0, 1 },
-    /* Recomp : moteur d'affichage, puis format de l'image 3D et course de démo en fond des menus
-     * (grisés en logiciel). */
-    { &g_menu_engine_choice, 0, FT_MENU_ENGINE_CAPTION_COUNT / 2 - 2, g_menu_display_options_engine_captions, 0, 0, 0, 1 },
+    /* Recomp : format de l'image 3D et course de démo en fond des menus (grisés en logiciel). */
     { &g_menu_format_choice, 0, 1, g_menu_display_options_format_captions, 0, 0, 0, 1 },
     { &g_menu_demo_choice, 0, 1, g_menu_display_options_demo_captions, 0, 0, 0, 1 }
 };

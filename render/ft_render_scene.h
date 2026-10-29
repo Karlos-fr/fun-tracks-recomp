@@ -174,8 +174,9 @@ const void *ft_render_scene_lamp_mesh(void);
  * @param car Rang de la voiture (son objet porte l'étiquette 100 + rang).
  * @param body Caisse de la voiture : maillage, position et angles, comme un objet de vue.
  * @param is_braking Non nul si la voiture freine : ses feux stop s'allument.
+ * @param is_turbo Non nul pendant son turbo : ses étoiles éclairent derrière elle.
  */
-void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking);
+void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking, int is_turbo);
 
 /**
  * @brief Nombre de voitures déclarées pour l'image en cours.
@@ -187,9 +188,54 @@ int ft_render_scene_car_count(void);
  * @brief Voiture déclarée pour l'image en cours.
  * @param car Rang de la voiture.
  * @param is_braking Reçoit 1 si elle freine, 0 sinon ; peut être NULL.
+ * @param is_turbo Reçoit 1 pendant son turbo, 0 sinon ; peut être NULL.
  * @return Sa caisse, ou NULL si ce rang n'a pas été déclaré.
  */
-const FtRenderObject *ft_render_scene_car(int car, int *is_braking);
+const FtRenderObject *ft_render_scene_car(int car, int *is_braking, int *is_turbo);
+
+/** Plus grand nombre de sprites lumineux (ft_render_scene_set_glowing_mesh). */
+#define FT_RENDER_SCENE_MAX_GLOWING_MESHES 256
+
+/**
+ * @brief Marque un maillage de sprite du jeu comme lumineux, ou non (docs/GRAPHICS_PLAN.md, étape 8) :
+ *        ses faces brillent d'elles-mêmes (étoiles du turbo), ni assombries la nuit ni teintées par la
+ *        météo. Le marquage reste jusqu'à ce que le jeu le change.
+ * @param mesh Maillage du sprite.
+ * @param is_glowing Non nul s'il est lumineux.
+ */
+void ft_render_scene_set_glowing_mesh(const void *mesh, int is_glowing);
+
+/**
+ * @brief Dit si un maillage de sprite est lumineux (ft_render_scene_set_glowing_mesh).
+ * @param mesh Maillage.
+ * @return 1 s'il est lumineux, 0 sinon.
+ */
+int ft_render_scene_is_glowing_mesh(const void *mesh);
+
+/** Plus grand nombre de plots lumineux déclarés pour une image. */
+#define FT_RENDER_SCENE_MAX_BEACONS 64
+
+/**
+ * @brief Plot lumineux de l'image de course en cours, déclaré par le jeu (docs/GRAPHICS_PLAN.md,
+ *        étape 8) : il n'éclaire que pendant son éclat (clignotement). Oublié après l'image.
+ * @param position Lampe, dans le repère du monde (comme la position d'un objet).
+ * @param flash De 0 (lampe seule) à 1 (éclat).
+ */
+void ft_render_scene_add_beacon(const int position[3], float flash);
+
+/**
+ * @brief Nombre de plots lumineux déclarés pour l'image en cours.
+ * @return Nombre de plots.
+ */
+int ft_render_scene_beacon_count(void);
+
+/**
+ * @brief Plot lumineux déclaré pour l'image en cours.
+ * @param index Rang du plot (moins que ft_render_scene_beacon_count).
+ * @param flash Reçoit la force de son éclat, de 0 à 1.
+ * @return Sa lampe, dans le repère du monde.
+ */
+const int *ft_render_scene_beacon(int index, float *flash);
 
 /** Plus grand nombre de faces d'eau déclarées. */
 #define FT_RENDER_SCENE_MAX_WATER_FACES 8192

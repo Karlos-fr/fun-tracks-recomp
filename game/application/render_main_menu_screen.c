@@ -3,6 +3,7 @@
  * @brief Écran du menu principal, résultats, aperçus et réglages par défaut des entrées
  * (0x0040B6F0-0x0040C926).
  */
+#include "game/application/menu_canvas.h"
 #include "game/application/render_main_menu_screen.h"
 #include "game/text/ft_text.h"
 #include "platform/ft_input.h"
@@ -220,13 +221,15 @@ void ft_app_render_main_menu_screen(void)
     int32_t width;
 
     ft_gfx_process_sound_queue_if_enabled();
-    memset(g_menu_back_buffer, 0, 64000);
+    ft_menu_canvas_clear(g_menu_back_buffer);
     if (g_menu_voice_timer != 0.0) {
         return;
     }
 
     display = &g_display_dimensions[g_gfx_display_mode_index];
-    ft_render_configure_software_render_target(g_menu_back_buffer, display->width, display->width, display->height, 8);
+    /* Recomp (docs/MENU_PLAN.md) : les listes des pages descendent dans la marge du bas. */
+    ft_render_configure_software_render_target(g_menu_back_buffer, display->width, display->width,
+                                               display->height + ft_menu_canvas_margin(), 8);
     g_render_active_color_lookup_table = g_race_color_lookup_table;
     is_credits = g_menu_credits_time >= FT_MENU_CREDITS_START;
 
@@ -533,7 +536,7 @@ void ft_app_render_menu_world_object_preview(
      * 3D, la voiture est tracée par la carte graphique : la liste n'est pas tracée en logiciel et
      * l'image du fond est gardée pour le calque d'interface. */
     ft_render_scene_set_image_offset((int)(x_offset - (display_width + 1) / 2),
-                                     (int)(y_offset - (display_height + 1) / 2));
+                                     (int)ft_menu_canvas_image_y(y_offset - (display_height + 1) / 2));
     ft_scene_render_current_world_scene();
     ft_render_scene_set_image_offset(0, 0);
     if (ft_render_is_scene_3d()) {
@@ -541,8 +544,9 @@ void ft_app_render_menu_world_object_preview(
         int32_t top = y_offset - (display_height + 1) / 2;
 
         ft_raster_draw_command_list(FT_SOFTWARE_RENDER_STATE, 1);
-        ft_render_mark_world_image((const unsigned char *)(uintptr_t)g_gfx_software_framebuffer, display_width + 1,
-                                   (int)left, (int)top, (int)(left + display_width), (int)(top + display_height));
+        ft_render_mark_world_image(ft_menu_canvas_top(g_gfx_software_framebuffer), display_width + 1, (int)left,
+                                   (int)ft_menu_canvas_image_y(top), (int)(left + display_width),
+                                   (int)ft_menu_canvas_image_y(top + display_height));
         return;
     }
     ft_app_submit_menu_software_render_state(FT_SOFTWARE_RENDER_STATE);

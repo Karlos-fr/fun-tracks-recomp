@@ -17,6 +17,7 @@
 #include "game/application/application_main_window.h"
 #include "game/application/menu_text_tables.h"
 #include "game/application/system_graphics_loading.h"
+#include "game/application/menu_canvas.h"
 
 /* Display and sound state. */
 #define FT_DISPLAY_DIMENSIONS g_display_dimensions
@@ -69,6 +70,9 @@ void ft_gfx_configure_current_display_mode(void)
     FT_GRAPHICS_OPTION = 1;
     FT_GRAPHICS_WIDTH = FT_DISPLAY_DIMENSIONS[mode_index].width;
     FT_GRAPHICS_HEIGHT = FT_DISPLAY_DIMENSIONS[mode_index].height;
+    /* Recomp (docs/MENU_PLAN.md) : l'affichage reprend la taille du jeu ; les pages des menus en 3D
+     * repassent à l'image haute (ft_menu_canvas_set_tall). */
+    ft_menu_canvas_reset();
     (void)ft_render_reinitialize_graphics_backend();
 
     mode_index = FT_DISPLAY_MODE_INDEX;
@@ -176,13 +180,14 @@ int32_t ft_gfx_present_software_framebuffer(void)
     mode_index = FT_DISPLAY_MODE_INDEX;
     width = FT_DISPLAY_DIMENSIONS[mode_index].width;
     height = FT_DISPLAY_DIMENSIONS[mode_index].height;
+    /* Recomp (docs/MENU_PLAN.md) : l'image haute des menus en 3D, marges comprises. */
     (void)ft_render_copy_pixels_to_graphics_surface(
-        FT_SOFTWARE_FRAMEBUFFER,
+        ft_menu_canvas_top(FT_SOFTWARE_FRAMEBUFFER),
         width,
         0,
         0,
         width,
-        height,
+        height + 2 * (uint32_t)ft_menu_canvas_margin(),
         FT_GRAPHICS_SURFACE_STATE_ADDRESS,
         0,
         0);

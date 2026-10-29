@@ -12,6 +12,8 @@
 #include "platform/ft_math.h"
 #include "game/renderer/region_rendering.h"
 #include "game/simulation/world_object_records.h"
+#include "game/simulation/dynamic_world_object_update.h"
+#include "game/application/pause_render_options.h"
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
 #include "game/simulation/car.h"
@@ -433,7 +435,23 @@ void ft_app_render_race_frame(double delta)
         body.angles[2] = spatial->angle_z;
         body.tag = (short)(100 + x);
         body.texture_set = NULL;
-        ft_render_scene_set_car(x, &body, FT_SIM_CAR_BODY(x)->drive_force < 0.0);
+        ft_render_scene_set_car(x, &body, FT_SIM_CAR_BODY(x)->drive_force < 0.0,
+                                g_car_state_base[x].turbo_mode != 0);
+    }
+    /* Recomp (docs/GRAPHICS_PLAN.md, étape 8) : les plots lumineux (obstacles de genre 154) éclairent ;
+     * leur éclat (sprite posé 20 unités au-dessus pendant le premier cinquième de leur période, voir
+     * update_collision_object.c) éclaire davantage. */
+    for (x = 0; x < g_sim_collision_object_count; ++x) {
+        const FtSimCollisionObject *obstacle = &g_sim_collision_object_table[x];
+        int lamp[3];
+
+        if (obstacle->kind != 4) {
+            continue;
+        }
+        lamp[0] = (int)obstacle->position_x;
+        lamp[1] = (int)(obstacle->position_y + 20.0);
+        lamp[2] = (int)obstacle->position_z;
+        ft_render_scene_add_beacon(lamp, obstacle->smoke_frame < (float)(obstacle->smoke_period_frames / 5) ? 1.0f : 0.0f);
     }
     if (FT_FRAME_CHEAT_PULSE == 1) {
         /* FST float does not consume the extended value used by FSIN. */
@@ -959,6 +977,22 @@ void ft_app_render_pause_menu_overlay(void)
         temporary[i] = 0;
     }
 
+    /* Recomp : page OPTIONS ouverte, à la place des lignes du menu pause. */
+    if (ft_pause_render_options_is_open()) {
+        uint8_t *panel = ft_pause_render_options_draw();
+
+        ft_gfx_composite_indexed_rect_with_lookup(panel, 0, 0, FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH,
+                     FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT, g_frame_buffer,
+                     (int32_t)g_frame_width / 2 - FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH / 2,
+                     (int32_t)g_frame_height / 2 - FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT / 2,
+                     FT_PAUSE_RENDERER_STATE, FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH,
+                     (*(int32_t *)(unsigned char *)&g_frame_width));
+        ft_render_configure_software_render_target(g_frame_buffer, (int32_t)g_frame_width, (int32_t)g_frame_width,
+                                                   (int32_t)g_frame_height, 8);
+        FT_PAUSE_ACTIVE_COLOR_LOOKUP = FT_PAUSE_RENDERER_STATE;
+        return;
+    }
+
     race_mode = FT_PAUSE_RACE_MODE_STATE;
     if ((race_mode == 2 || race_mode == 3) &&
         FT_PAUSE_RACE_STATE_FLAG_A != 1 && FT_PAUSE_RACE_STATE_FLAG_B != 1 &&
@@ -982,6 +1016,10 @@ void ft_app_render_pause_menu_overlay(void)
     cd_label_width = ft_render_measure_lft_text_width(
         ft_text(FT_TEXT_PAUSE_CD_TRACK, FT_PAUSE_LANGUAGE_INDEX), FT_PAUSE_PROMPT_FONT);
     ft_gfx_append_region_node(57, 3, cd_label_width, 0, 0);
+    /* Recomp : cinquième ligne OPTIONS (pause_render_options.h). */
+    text_width = ft_render_measure_lft_text_width(
+        ft_text(FT_TEXT_MENU_OPTIONS, FT_PAUSE_LANGUAGE_INDEX), FT_PAUSE_PROMPT_FONT);
+    ft_gfx_append_region_node(57, FT_PAUSE_MENU_OPTIONS_LINE, text_width, 0, 0);
     ft_gfx_render_region_node_chain_to_buffer((uint8_t *)temporary, 320);
     ft_gfx_reset_region_node_chain();
 
@@ -1023,6 +1061,11 @@ void ft_app_render_pause_menu_overlay(void)
         ft_render_lft_text(ft_text(FT_TEXT_PAUSE_CD_TRACK, FT_PAUSE_LANGUAGE_INDEX),
             FT_PAUSE_SYSTEM_FONT_HANDLES[0], 70, 69);
     }
+
+    ft_render_lft_text(ft_text(FT_TEXT_MENU_OPTIONS, FT_PAUSE_LANGUAGE_INDEX),
+                       FT_PAUSE_PAUSE_MENU_SELECTION == FT_PAUSE_MENU_OPTIONS_LINE ? FT_PAUSE_PROMPT_FONT :
+                                                                                 FT_PAUSE_SYSTEM_FONT_HANDLES[0],
+                       70, 88);
 
     if (FT_PAUSE_CD_TRACK_CHOICE == 0) {
         /* DÉFAUT est quatre cases de 30 octets après RECOMMENCER dans chaque ligne de sept cases. */

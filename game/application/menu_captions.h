@@ -95,6 +95,30 @@ extern FtMenuTextElement g_menu_display_options_demo_captions[12];
 /** Recomp (docs/GRAPHICS_PLAN.md) : lignes des améliorations du rendu, à la suite des options
  *  graphiques, une par réglage de render/ft_render_options.h. */
 extern FtMenuTextElement g_menu_render_option_captions[][FT_MENU_RENDER_OPTION_CAPTION_MAX];
+
+/**
+ * @brief Recomp (docs/MENU_PLAN.md, étape 3) : place les valeurs de la page des options graphiques
+ *        dans leur colonne d'origine, ou juste après leur libellé s'il est plus long (police des
+ *        entrées choisies) : aucune valeur ne chevauche son libellé ni ne sort de l'écran.
+ * @param page Page des options graphiques (entrée choisie et entrée : deux premiers libellés de chaque
+ *        ligne, puis les valeurs, puis les mêmes grisés pour les lignes qui peuvent l'être).
+ */
+void ft_menu_align_value_column(FtMenuObjectRecord *page);
+
+/**
+ * @brief Texte d'une ligne d'amélioration du rendu (page OPTIONS du menu pause).
+ * @param option Un FtRenderOption.
+ * @param value Rang de la valeur, ou -1 pour l'entrée.
+ * @return Un FtTextId.
+ */
+int ft_menu_render_option_text(int option, int value);
+
+/**
+ * @brief Nombre de valeurs d'une ligne d'amélioration du rendu.
+ * @param option Un FtRenderOption.
+ * @return Nombre de valeurs.
+ */
+int ft_menu_render_option_value_count(int option);
 /** Libellés « sound options cd music captions ». */
 extern FtMenuTextElement g_menu_sound_options_cd_music_captions[6];
 /** Libellés « sound options sfx volume captions ». */

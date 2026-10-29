@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "game/application/menu_canvas.h"
 #include "game/application/menu_demo.h"
 #include "game/application/race_load_profile.h"
 #include "game/application/menu_demo_director.h"
@@ -187,7 +188,7 @@ void ft_menu_demo_start(void)
     /* Le chargement dessine les noms des voitures dans leur texture, puis vise l'image de la course :
      * les menus retrouvent leur cible de dessin. */
     ft_render_configure_software_render_target(g_gfx_software_framebuffer, display->width, display->width,
-                                               display->height, 8);
+                                               display->height + ft_menu_canvas_margin(), 8);
     s_is_running = 1;
 }
 
