@@ -128,8 +128,13 @@ rapport à aujourd'hui (banc de rendu et harnais identiques).
   en capsules (`menu_pills`) : PRÉRÉGLAGE, EFFETS, DÉCOR, PLUIE, OMBRES, COULEURS ; six langues.
 - Comparaison : grilles de départ des sept circuits avec le préréglage 3DFX, côte à côte avec
   l'original 3dfx (`build/3dfx/grids`) : mer de Snake Island, feuillage et banderole de Lost Ruins,
-  cônes des lampadaires de Tokyo, nuages et grilles conformes. Course de Yodel Peaks (fumée, neige)
-  et pluie de Moosejaw Falls comparées en mouvement.
+  cônes des lampadaires de Tokyo, nuages et grilles conformes. Fumée (nuages blancs additifs) et
+  neige comparées en course avec l'original.
+- Pas encore comparés à l'image : la pluie de Moosejaw Falls et une explosion dans l'original. Le
+  pilote des touches ne sait pas conduire l'original jusqu'à la zone de pluie (segments 46 à 119)
+  ni provoquer une explosion (mode poursuite) : il faut une partie jouée à la main, captures prises
+  pendant (`original_driver.py` sait capturer sans touches). La pluie de la recomp suit les
+  paramètres relevés dans le code (commande 13 : couleurs bleu et blanc, alpha 128, additive).
 - Écarts trouvés en chemin, corrigés : mer brunie et feuillage orangé (faces 19 au mélange du jeu),
   banderole terne et lampadaires noirs (faces 23), carré autour des éclats (couleur 0 non découpée).
 
