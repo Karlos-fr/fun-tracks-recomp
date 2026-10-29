@@ -38,6 +38,7 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_3DFX_SCENERY, /**< Décor : 0 du jeu, 1 3dfx (cases redessinées des circuits : nuages, feuillage, eau, grilles). */
     FT_RENDER_OPTION_3DFX_RAIN,  /**< Pluie du circuit : 0 du jeu, 1 3dfx (traits du bleu au blanc, additifs). */
     FT_RENDER_OPTION_3DFX_SHADOWS, /**< Ombres du jeu : 0 du jeu, 1 3dfx (triangles sombres à moitié transparents). */
+    FT_RENDER_OPTION_3DFX_COLORS, /**< Couleurs de la scène : 0 24 bits, 1 16 bits tramés comme une carte Voodoo. */
     FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
 } FtRenderOption;
 

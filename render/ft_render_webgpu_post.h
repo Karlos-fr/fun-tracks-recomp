@@ -63,9 +63,11 @@ WGPUTextureView ft_render_webgpu_post_multisampled(WGPUCommandEncoder encoder);
  * @param is_reflecting Reflets du décor sur le sol mouillé et l'eau, marqués par la scène dans l'alpha
  *        de l'image : 0 aucun, 1 traînées des lumières (docs/MATERIALS_PLAN.md, étape 3), 2 reflets
  *        en espace écran (docs/SSR_PLAN.md).
+ * @param is_16bit Non nul pour réduire l'image à 16 bits tramés, comme une carte Voodoo
+ *        (docs/3DFX_PLAN.md).
  */
 void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView surface_view, int is_fxaa,
-                                 float sharpness, int is_reflecting);
+                                 float sharpness, int is_reflecting, int is_16bit);
 
 #ifdef __cplusplus
 }

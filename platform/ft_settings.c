@@ -64,6 +64,7 @@ static const FtSettingDefault s_defaults[] = {
     { "3dfx_scenery", NULL, "original" },
     { "3dfx_rain", NULL, "original" },
     { "3dfx_shadows", NULL, "original" },
+    { "3dfx_colors", NULL, "24bit" },
 };
 
 /**

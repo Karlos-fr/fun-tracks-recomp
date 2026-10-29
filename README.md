@@ -23,7 +23,7 @@ Le jeu importé du decomp est `build/windows-x86/Release/fun_tracks_recomp.exe` 
 ### Réglages de la recomp
 
 Au premier lancement, `fun_tracks_recomp.ini` est créé dans le dossier des données du jeu avec les
-25 réglages et leurs valeurs par défaut. Les clés et les valeurs sont en anglais
+26 réglages et leurs valeurs par défaut. Les clés et les valeurs sont en anglais
 (`engine=software`, `weather=rain`, `mipmaps=yes`…), sans espaces autour de `=`. Un fichier existant conserve
 ses choix et ses commentaires ; ses anciennes clés et valeurs sont traduites à la lecture.
 Les valeurs manquantes gardent leur défaut sans compléter le fichier existant.

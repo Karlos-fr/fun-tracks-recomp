@@ -1,7 +1,7 @@
 # Réglages de la recomp
 
 `fun_tracks_recomp.ini` se trouve à la racine des données du jeu, y compris sous Android.
-Le premier accès aux réglages le crée s'il est absent, avec les 25 options ci-dessous. Les valeurs
+Le premier accès aux réglages le crée s'il est absent, avec les 26 options ci-dessous. Les valeurs
 par défaut reproduisent les choix initiaux de la recomp : rendu logiciel, langue du système,
 démonstration des menus active et améliorations graphiques désactivées.
 
@@ -36,6 +36,7 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `3dfx_scenery` | identique | `original` | `original`, `3dfx` : cases redessinées des circuits (`.TFX`), faces translucides tracées comme le 3dfx |
 | `3dfx_rain` | identique | `original` | `original`, `3dfx` : pluie du circuit (Moosejaw Falls) en traits du bleu au blanc, additifs |
 | `3dfx_shadows` | identique | `original` | `original`, `3dfx` : ombres du jeu en triangles sombres à moitié transparents |
+| `3dfx_colors` | identique | `24bit` | `24bit`, `16bit` : image de la scène réduite à 16 bits tramés, comme une carte Voodoo |
 
 ## Joueurs du poste
 

@@ -83,6 +83,27 @@ static const char s_shader_source[] =
     "}\n";
 
 
+/*
+ * Couleurs 16 bits (docs/3DFX_PLAN.md) : les cartes Voodoo affichaient leur image en RGB 5-6-5,
+ * tramée par une matrice 4 × 4 ; chaque composante est arrondie à son pas (1/31 ou 1/63) après un
+ * décalage de la trame.
+ */
+/** Shader WGSL de la passe 16 bits (moins de 4 095 caractères). */
+static const char s_dither_shader_source[] =
+    "@group(0) @binding(0) var source: texture_2d<f32>;\n"
+    "@vertex fn vertex_cover(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {\n"
+    "    let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
+    "    return vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
+    "}\n"
+    "const BAYER = array<f32, 16>(0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);\n"
+    "@fragment fn fragment_dither(@builtin(position) position: vec4f) -> @location(0) vec4f {\n"
+    "    let p = vec2u(position.xy);\n"
+    "    let color = textureLoad(source, vec2i(p), 0).rgb;\n"
+    "    let offset = (BAYER[(p.y % 4u) * 4u + p.x % 4u] + 0.5) / 16.0 - 0.5;\n"
+    "    let steps = vec3f(31.0, 63.0, 31.0);\n"
+    "    return vec4f(clamp(floor(color * steps + 0.5 + offset) / steps, vec3f(0.0), vec3f(1.0)), 1.0);\n"
+    "}\n";
+
 /** Texture de la chaîne : la texture, sa vue, la liaison qui la lit (à un échantillon) et sa taille. */
 typedef struct PostTexture {
     /** Texture, ou NULL avant sa création. */
@@ -161,6 +182,10 @@ static PostTexture s_scene;
 static PostTexture s_between;
 /** Image avec les reflets du sol mouillé, avant FXAA et netteté. */
 static PostTexture s_reflected;
+/** Avant la passe 16 bits : l'image lissée ou renforcée. */
+static PostTexture s_before_dither;
+/** Passe 16 bits (couleurs des cartes Voodoo). */
+static WGPURenderPipeline s_dither_pipeline;
 /** Scène à quatre échantillons par pixel (MSAA). */
 static PostTexture s_multisampled;
 
@@ -337,6 +362,12 @@ int ft_render_webgpu_post_create(WGPUDevice device, WGPUQueue queue, WGPUTexture
         s_reflect_pipeline = create_pipeline(module, pipeline_layout, "fragment_reflect", 1);
         wgpuShaderModuleRelease(module);
     }
+    wgsl.code = string_view(s_dither_shader_source);
+    module = wgpuDeviceCreateShaderModule(s_device, &module_descriptor);
+    if (module != NULL) {
+        s_dither_pipeline = create_pipeline(module, pipeline_layout, "fragment_dither", 1);
+        wgpuShaderModuleRelease(module);
+    }
     wgpuPipelineLayoutRelease(pipeline_layout);
     sampler_descriptor.magFilter = WGPUFilterMode_Linear;
     sampler_descriptor.minFilter = WGPUFilterMode_Linear;
@@ -368,6 +399,8 @@ void ft_render_webgpu_post_destroy(void)
 {
     ft_render_webgpu_ssr_destroy();
     release_texture(&s_scene);
+    release_texture(&s_before_dither);
+    release_pipeline(&s_dither_pipeline);
     release_texture(&s_between);
     release_texture(&s_reflected);
     release_texture(&s_multisampled);
@@ -444,13 +477,19 @@ WGPUTextureView ft_render_webgpu_post_multisampled(WGPUCommandEncoder encoder)
 
 /** @brief Recopie la texture intermédiaire, lissée puis renforcée (voir ft_render_webgpu_post.h). */
 void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView surface_view, int is_fxaa,
-                                 float sharpness, int is_reflecting)
+                                 float sharpness, int is_reflecting, int is_16bit)
 {
     float settings[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     const PostTexture *source = &s_scene;
+    WGPUTextureView final_view = surface_view;
 
     if (s_scene.group == NULL) {
         return;
+    }
+    /* Couleurs 16 bits : les passes écrivent dans une texture, que la passe 16 bits recopie. */
+    if (is_16bit && s_dither_pipeline != NULL &&
+        ensure_texture(&s_before_dither, s_scene.width, s_scene.height, 1) != NULL) {
+        surface_view = s_before_dither.view;
     }
     settings[0] = SDL_min(sharpness, 1.0f);
     settings[1] = (float)s_scene.height * 0.001f;
@@ -466,12 +505,15 @@ void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView sur
     }
     if (sharpness <= 0.0f) {
         draw_pass(encoder, is_fxaa ? s_fxaa_pipeline : s_copy_pipeline, source, surface_view);
-        return;
+    } else {
+        /* FXAA puis netteté : le lissage passe par une seconde texture. */
+        if (is_fxaa && ensure_texture(&s_between, s_scene.width, s_scene.height, 1) != NULL) {
+            draw_pass(encoder, s_fxaa_pipeline, source, s_between.view);
+            source = &s_between;
+        }
+        draw_pass(encoder, s_sharpen_pipeline, source, surface_view);
     }
-    /* FXAA puis netteté : le lissage passe par une seconde texture. */
-    if (is_fxaa && ensure_texture(&s_between, s_scene.width, s_scene.height, 1) != NULL) {
-        draw_pass(encoder, s_fxaa_pipeline, source, s_between.view);
-        source = &s_between;
+    if (surface_view != final_view) {
+        draw_pass(encoder, s_dither_pipeline, &s_before_dither, final_view);
     }
-    draw_pass(encoder, s_sharpen_pipeline, source, surface_view);
 }

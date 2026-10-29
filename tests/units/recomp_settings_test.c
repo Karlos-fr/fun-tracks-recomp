@@ -86,7 +86,7 @@ int ft_unit_test_recomp_settings(void)
             ++setting_count;
         }
     }
-    if (text == NULL || setting_count != 25 ||
+    if (text == NULL || setting_count != 26 ||
         SDL_strcmp(ft_settings_get("weather", "absent"), "original") != 0 ||
         SDL_strcmp(ft_settings_get("fps_counter", "absent"), "no") != 0) {
         ft_unit_report("réglages de la recomp", 1, "fichier par défaut incomplet ou absent");

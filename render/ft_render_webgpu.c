@@ -959,6 +959,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     int sharpness;
     int antialiasing;
     int is_reflecting;
+    int is_16bit;
     FtRenderDisplayArea interface_area;
     FtRenderDisplayArea image_area;
     FtRenderDisplayArea area;
@@ -1048,7 +1049,9 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     antialiasing = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_ANTIALIASING) : 0;
     /* Reflets du décor sur l'eau et le sol mouillé (docs/MATERIALS_PLAN.md, étape 3). */
     is_reflecting = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) : 0;
-    if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE || is_reflecting ||
+    /* Couleurs 16 bits de la scène (docs/3DFX_PLAN.md). */
+    is_16bit = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_3DFX_COLORS) : 0;
+    if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE || is_reflecting || is_16bit ||
         (is_scene_drawn && ft_render_webgpu_lens_is_enabled())) {
         WGPUTextureView target = ft_render_webgpu_post_target(s_surface_width, s_surface_height);
 
@@ -1086,7 +1089,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
         if (scene_view != view) {
             /* Netteté : faible 0,5, moyenne 1. */
             ft_render_webgpu_post_apply(encoder, view, antialiasing == FT_RENDER_ANTIALIASING_FXAA,
-                                        0.5f * (float)sharpness, is_reflecting);
+                                        0.5f * (float)sharpness, is_reflecting, is_16bit);
             /* Météo sur la caméra (étape 10) : gouttes et flocons sur l'objectif, sous l'interface. */
             ft_render_webgpu_lens_draw(encoder, view, scene_view, s_surface_width, s_surface_height);
         }
