@@ -43,6 +43,11 @@ Windows et Android, avec le code de partie de l'original. Analyse de départ :
 Fini quand : deux exemplaires sur le même PC passent les quatre étapes de l'original et font une
 course ensemble, chacun voyant la voiture de l'autre.
 
+**Fait (2026-10-29).** `python tools/net/two_games.py --game <jeu> --host
+tools/net/scenarios/host_race.txt --guest tools/net/scenarios/guest_race.txt --output <dossier> --3d`
+: l'invité joue sur une copie du jeu (chaque poste a son `fun_win.btz`) ; la commande `autopilot`
+ne sert qu'à l'hôte, car chez un invité les voitures de l'IA sont conduites par l'hôte.
+
 ### Étape 2 — Salon dans les menus
 
 - Le dialogue DirectPlay est remplacé par une page en capsules (`menu_pills`), ouverte par

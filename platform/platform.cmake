@@ -54,6 +54,28 @@ else()
     target_compile_options(ft_stb_vorbis PRIVATE -w)
 endif()
 
+# ENet (licence MIT), transport du jeu en réseau (ft_net, docs/NETWORK_PLAN.md) : UDP avec messages
+# fiables ou non, connexions et délais ; version figée, compilée par son propre CMake.
+set(FT_ENET_TAG "v1.3.18" CACHE STRING "Version d'ENet compilée avec le jeu")
+set(FT_SAVED_MSVC_RUNTIME "${CMAKE_MSVC_RUNTIME_LIBRARY}")
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+FetchContent_Declare(enet
+    GIT_REPOSITORY https://github.com/lsalzman/enet.git
+    GIT_TAG ${FT_ENET_TAG}
+    GIT_SHALLOW TRUE
+    SYSTEM)
+FetchContent_MakeAvailable(enet)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "${FT_SAVED_MSVC_RUNTIME}")
+target_include_directories(enet SYSTEM INTERFACE ${enet_SOURCE_DIR}/include)
+if(WIN32)
+    target_link_libraries(enet INTERFACE ws2_32 winmm)
+endif()
+if(MSVC)
+    target_compile_options(enet PRIVATE /W0)
+else()
+    target_compile_options(enet PRIVATE -w)
+endif()
+
 add_library(ft_platform STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_audio.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_fs.c
@@ -68,7 +90,7 @@ add_library(ft_platform STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_window.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_window_icon.c)
 target_include_directories(ft_platform PUBLIC ${PROJECT_SOURCE_DIR})
-target_link_libraries(ft_platform PUBLIC SDL3::SDL3-static PRIVATE ft_stb_vorbis)
+target_link_libraries(ft_platform PUBLIC SDL3::SDL3-static PRIVATE ft_stb_vorbis enet)
 
 # stb_image (domaine public), lecture des images PNG et BMP des packs de textures HD
 # (render/ft_render_texture_pack, docs/GRAPHICS_PLAN.md) : stb_image.h v2.30 du même commit de stb,

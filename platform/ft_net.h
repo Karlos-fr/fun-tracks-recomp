@@ -3,12 +3,11 @@
  * @brief Réseau du jeu : choix de la session, liste des joueurs, envoi et réception de messages.
  *
  * Remplace DirectPlay (dplayx.dll, interface IDirectPlay2A) de la couche Windows de 1997
- * (directplay.c du decomp, 0x00459E70-0x0045AE7C). Cette version est un bouchon : aucune session
- * n'est trouvée, aucun joueur n'est vu, un envoi est sans effet et aucun message n'arrive. Le jeu
- * reste jouable seul et à deux sur un poste ; les menus du réseau s'ouvrent et ne trouvent rien.
- *
- * L'interface suit ce que le jeu demandait à DirectPlay, pour qu'un vrai réseau puisse la remplir
- * plus tard sans toucher au jeu : chaque fonction note dans ft_net.c la routine d'origine.
+ * (directplay.c du decomp, 0x00459E70-0x0045AE7C) par UDP, avec ENet (docs/NETWORK_PLAN.md). Même
+ * code sous Windows et Android. L'interface suit ce que le jeu demandait à DirectPlay : le code de
+ * partie de l'original l'utilise sans changement ; chaque fonction note dans ft_net.c la routine
+ * d'origine. Le dialogue de DirectPlay est remplacé par une demande de session posée à l'avance
+ * (ft_net_set_session_request : salon des menus, harnais), exécutée au choix de la session.
  */
 #ifndef FT_NET_H
 #define FT_NET_H
@@ -51,6 +50,42 @@ typedef enum FtNetSessionChoice {
     FT_NET_CHOICE_JOIN      /**< Session d'un autre poste rejointe. */
 } FtNetSessionChoice;
 
+/** Port UDP par défaut d'une session. */
+#define FT_NET_DEFAULT_PORT 17970
+/** Longueur d'un nom de joueur, zéro compris. */
+#define FT_NET_NAME_CAPACITY 32
+/** Longueur d'une adresse d'hôte, zéro compris. */
+#define FT_NET_ADDRESS_CAPACITY 128
+
+/** Genres de session demandés. */
+typedef enum FtNetRequestKind {
+    FT_NET_REQUEST_NONE = 0, /**< Aucune : le choix de la session ne trouve rien. */
+    FT_NET_REQUEST_HOST,     /**< Créer une session, dont ce poste est l'hôte. */
+    FT_NET_REQUEST_JOIN      /**< Rejoindre la session d'un hôte. */
+} FtNetRequestKind;
+
+/** Session à ouvrir au prochain choix du jeu (remplace le dialogue de DirectPlay). */
+typedef struct FtNetSessionRequest {
+    FtNetRequestKind kind;                   /**< Genre. */
+    char address[FT_NET_ADDRESS_CAPACITY];   /**< Adresse ou nom de l'hôte (FT_NET_REQUEST_JOIN). */
+    unsigned short port;                     /**< Port, 0 pour FT_NET_DEFAULT_PORT. */
+    char player_name[FT_NET_NAME_CAPACITY];  /**< Nom du joueur local. */
+} FtNetSessionRequest;
+
+/**
+ * @brief Pose la session à ouvrir au prochain choix du jeu (salon des menus, ou commandes « host »
+ *        et « join » du harnais) ; sans demande, ce choix ne trouve rien.
+ * @param request Demande, recopiée ; NULL l'efface.
+ */
+void ft_net_set_session_request(const FtNetSessionRequest *request);
+
+/**
+ * @brief Fait tourner le réseau sans attendre : connexions, départs et messages arrivés (rangés
+ *        pour ft_net_receive). Appelée à chaque image par la plateforme (ft_window_poll_event) :
+ *        DirectPlay le faisait de lui-même, sur ses propres fils.
+ */
+void ft_net_service(void);
+
 /** Identifiant de l'application, qui distingue les sessions de Fun Tracks (GUID DirectPlay). */
 typedef struct FtNetApplicationId {
     unsigned char bytes[16]; /**< Les 16 octets du GUID, dans l'ordre de la mémoire. */
@@ -79,7 +114,7 @@ typedef bool (*FtNetPlayerFn)(FtNetPlayerId player_id, const char *short_name, v
  * @param application_id Identifiant de Fun Tracks : seules ses sessions sont proposées.
  * @param local_player_id Reçoit l'identifiant du joueur local quand une session est créée ou
  *        rejointe ; inchangé sinon.
- * @return Le choix fait ; le bouchon rend toujours FT_NET_CHOICE_NONE (aucune session trouvée).
+ * @return Le choix fait : hôte, invité, ou FT_NET_CHOICE_NONE sans demande ou en cas d'échec.
  */
 FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_id,
                                          FtNetPlayerId *local_player_id);
@@ -95,13 +130,13 @@ void ft_net_close_session(FtNetPlayerId local_player_id);
  * @brief Énumère les joueurs de la session.
  * @param callback Appelée une fois par joueur.
  * @param context Passé tel quel à callback.
- * @return FT_NET_OK si l'énumération s'est faite ; le bouchon n'a aucun joueur.
+ * @return FT_NET_OK si l'énumération s'est faite.
  */
 FtNetResult ft_net_enumerate_players(FtNetPlayerFn callback, void *context);
 
 /**
  * @brief Capacités de la session.
- * @param caps Reçoit les capacités ; le bouchon les met à zéro.
+ * @param caps Reçoit les capacités.
  * @return FT_NET_OK si les capacités sont lues.
  */
 FtNetResult ft_net_get_session_caps(FtNetCaps *caps);
@@ -109,7 +144,7 @@ FtNetResult ft_net_get_session_caps(FtNetCaps *caps);
 /**
  * @brief Capacités de la liaison vers un joueur.
  * @param player_id Joueur visé.
- * @param caps Reçoit les capacités ; le bouchon les met à zéro.
+ * @param caps Reçoit les capacités.
  * @return FT_NET_OK si les capacités sont lues.
  */
 FtNetResult ft_net_get_player_caps(FtNetPlayerId player_id, FtNetCaps *caps);
@@ -120,7 +155,7 @@ FtNetResult ft_net_get_player_caps(FtNetPlayerId player_id, FtNetCaps *caps);
  * @param destination_player_id Joueur visé, ou FT_NET_ALL_PLAYERS.
  * @param message Octets du message, recopiés avant le retour.
  * @param message_size Taille du message en octets.
- * @return FT_NET_OK si le message est parti ; le bouchon réussit sans rien envoyer.
+ * @return FT_NET_OK si le message est parti.
  */
 FtNetResult ft_net_send(FtNetPlayerId source_player_id, FtNetPlayerId destination_player_id,
                         const void *message, size_t message_size);
@@ -137,8 +172,7 @@ FtNetResult ft_net_send(FtNetPlayerId source_player_id, FtNetPlayerId destinatio
  * @param message Mémoire qui reçoit le message ; un message système commence par son type sur
  *        32 bits.
  * @param message_size Capacité de message en entrée, taille du message reçu en sortie.
- * @return FT_NET_OK si un message est reçu ; le bouchon rend FT_NET_ERROR_NO_MESSAGES sans rien
- *         modifier.
+ * @return FT_NET_OK si un message est reçu, FT_NET_ERROR_NO_MESSAGES sinon.
  */
 FtNetResult ft_net_receive(FtNetPlayerId *source_player_id, FtNetPlayerId *destination_player_id,
                            bool is_any_message, void *message, size_t *message_size);

@@ -361,6 +361,11 @@ int main(int argc, char **argv)
         const char *kind = NULL;
 
         line[length] = 0;
+        /* Une console PowerShell réglée en UTF-8 préfixe la liste d'une marque d'ordre (BOM). */
+        if (length >= 3 && memcmp(line, "\xEF\xBB\xBF", 3) == 0) {
+            memmove(line, line + 3, length - 2);
+            length -= 3;
+        }
         if (length == 0) {
             continue;
         }

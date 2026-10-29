@@ -36,6 +36,8 @@ Format :
 0 autopilot           recomp seulement : la voiture du joueur est conduite par l'IA du jeu
 0 language de         recomp seulement : langue de départ du jeu (« fr » par défaut, celle des références)
 0 unlock              recomp seulement : circuits et voitures bonus ouverts (Cape Thor, Tokyo Bullet)
+0 host HOTE           recomp seulement : MULTI JOUEURS → RÉSEAU crée une partie (nom facultatif)
+0 join 127.0.0.1 BOB  recomp seulement : MULTI JOUEURS → RÉSEAU rejoint cette adresse (nom facultatif)
 ```
 
 ## Trace

@@ -10,6 +10,7 @@
 #include "platform/ft_window_icon.h"
 
 #include "platform/ft_input.h"
+#include "platform/ft_net.h"
 #include "platform/input/ft_input_devices.h"
 
 #include <SDL3/SDL.h>
@@ -297,6 +298,8 @@ int ft_window_poll_event(FtWindowEvent *event)
             return 1;
         }
     }
+    /* Le réseau tourne aussi à chaque image : connexions et messages arrivés. */
+    ft_net_service();
     event->kind = FT_WINDOW_EVENT_NONE;
     return 0;
 }

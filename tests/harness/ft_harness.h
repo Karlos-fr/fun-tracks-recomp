@@ -94,6 +94,22 @@ void ft_harness_option_at(int index, const char **key, const char **value);
  */
 const char *ft_harness_language_code(void);
 
+/** Session réseau demandée par le scénario. */
+typedef enum FtHarnessNetSession {
+    FT_HARNESS_NET_NONE = 0, /**< Aucune. */
+    FT_HARNESS_NET_HOST,     /**< « host [nom] » : créer une partie. */
+    FT_HARNESS_NET_JOIN      /**< « join <adresse> [nom] » : rejoindre une partie. */
+} FtHarnessNetSession;
+
+/**
+ * @brief Session réseau demandée par le scénario (commandes « host » et « join », recomp seulement) :
+ *        le jeu l'ouvre au choix MULTI JOUEURS → RÉSEAU, à la place du salon.
+ * @param address Reçoit l'adresse de l'hôte (FT_HARNESS_NET_JOIN), vide sinon.
+ * @param name Reçoit le nom du joueur, vide s'il n'est pas donné.
+ * @return FT_HARNESS_NET_NONE hors harnais ou sans commande.
+ */
+FtHarnessNetSession ft_harness_net_session(const char **address, const char **name);
+
 /**
  * @brief Remplace l'horloge du jeu : chaque appel avance d'un tick.
  * @return Temps en millisecondes, tick × FT_HARNESS_TICK_MILLISECONDS.

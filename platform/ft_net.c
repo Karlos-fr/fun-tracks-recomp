@@ -1,26 +1,404 @@
 /**
  * @file ft_net.c
- * @brief Bouchon du réseau : aucune session, aucun joueur, envoi sans effet.
+ * @brief Réseau du jeu sur UDP par ENet (voir ft_net.h).
  *
- * Origine : FUN_WIN.EXE 0x00459E70-0x0045AE7C (directplay.c du decomp). DirectPlay est retiré ;
- * chaque fonction note ce que faisait la couche de 1997, pour un vrai réseau plus tard. Les
- * routines du jeu qui gardent les listes de joueurs et traduisent les résultats en codes du jeu
- * (3000 à 3250) restent dans platform/engine/directplay.c et appellent celles-ci.
+ * Origine : FUN_WIN.EXE 0x00459E70-0x0045AE7C (directplay.c du decomp). DirectPlay est remplacé par
+ * ENet (docs/NETWORK_PLAN.md) ; chaque fonction note ce que faisait la couche de 1997. Les routines
+ * du jeu qui gardent les listes de joueurs et traduisent les résultats en codes du jeu (3000 à
+ * 3250) restent dans platform/engine/directplay.c et appellent celles-ci.
  *
- * Données de DirectPlay retirées avec lui : l'interface IDirectPlay2A (0x004BAAFC), l'énumération
- * des sessions en cours (0x004BAB00, le dialogue ignorait alors ses commandes), la description de
- * session passée à Open (0x0050F938, 80 octets) et le paramètre d'ouverture du dialogue
- * (0x0050F9E8).
+ * Topologie en étoile, comme le jeu de 1997 l'utilisait : l'hôte est relié à chaque invité ; un
+ * invité ne voit que l'hôte (il ne parle qu'à lui). Les joueurs ont des identifiants : 1 pour
+ * l'hôte, 2 et suivants pour les invités, donnés par l'hôte. Chaque paquet ENet commence par un
+ * octet de genre : bonjour (nom du joueur), bienvenue (identifiant donné et nom de l'hôte), ou
+ * message du jeu. L'état des voitures (message 5 du jeu, à chaque image) part sans garantie sur le
+ * canal 1 ; tout le reste, fiable et dans l'ordre, sur le canal 0.
  */
 #include "platform/ft_net.h"
 
+#include <enet/enet.h>
+#include <SDL3/SDL.h>
 #include <string.h>
 
-/* Met des capacités à zéro : une liaison sans débit ni délai connus. */
+/** Joueurs de la session au plus (l'hôte et ses invités). */
+#define MAX_PEERS 8
+/** Messages reçus gardés en attente au plus. */
+#define QUEUE_SIZE 256
+/** Plus grand message du jeu, en octets. */
+#define MAX_MESSAGE_BYTES 1024
+/** Identifiant de l'hôte. */
+#define HOST_PLAYER_ID 1u
+/** Message du jeu envoyé sans garantie (état des voitures, FT_NET_MESSAGE_CAR_SYNC). */
+#define UNRELIABLE_MESSAGE_TYPE 5
+/** Délai d'une connexion à l'hôte, en millisecondes. */
+#define CONNECT_TIMEOUT_MS 4000
+/** Message système de DirectPlay que le jeu classe (platform/engine/directplay.h) : session perdue. */
+#define DPSYS_SESSIONLOST 49u
+
+/** Genres de paquets ENet. */
+enum NetPacketKind {
+    PACKET_HELLO = 1,   /**< Invité vers hôte : son nom. */
+    PACKET_WELCOME = 2, /**< Hôte vers invité : identifiant donné, puis nom de l'hôte. */
+    PACKET_GAME = 3     /**< Message du jeu. */
+};
+
+/** Un joueur distant. */
+typedef struct NetPeer {
+    ENetPeer *peer;                       /**< Liaison ENet ; NULL pour une place libre. */
+    FtNetPlayerId id;                     /**< Identifiant du joueur. */
+    char name[FT_NET_NAME_CAPACITY];      /**< Nom du joueur. */
+    bool is_ready;                        /**< Bonjour reçu (hôte) ou bienvenue reçue (invité). */
+} NetPeer;
+
+/** Un message reçu en attente. */
+typedef struct NetMessage {
+    FtNetPlayerId source;                  /**< Émetteur ; 0 pour un message système. */
+    size_t size;                           /**< Taille. */
+    unsigned char data[MAX_MESSAGE_BYTES]; /**< Octets. */
+} NetMessage;
+
+static int s_is_initialized;
+static ENetHost *s_enet_host;
+static bool s_is_server;
+static FtNetPlayerId s_local_id;
+static char s_local_name[FT_NET_NAME_CAPACITY];
+static NetPeer s_peers[MAX_PEERS];
+static FtNetPlayerId s_next_guest_id;
+static NetMessage s_queue[QUEUE_SIZE];
+static int s_queue_head;
+static int s_queue_count;
+/** Session demandée avant que le jeu ouvre le réseau (salon, harnais). */
+static FtNetSessionRequest s_request;
+
+/**
+ * @brief Met des capacités à zéro : une liaison sans débit ni délai connus.
+ * @param caps Capacités, ou NULL.
+ */
 static void clear_caps(FtNetCaps *caps)
 {
     if (caps != NULL) {
         memset(caps, 0, sizeof(*caps));
+    }
+}
+
+/**
+ * @brief Prépare ENet au premier usage.
+ * @return 1 si ENet est prêt, 0 sinon.
+ */
+static int ensure_initialized(void)
+{
+    if (!s_is_initialized) {
+        if (enet_initialize() != 0) {
+            return 0;
+        }
+        s_is_initialized = 1;
+    }
+    return 1;
+}
+
+/**
+ * @brief Ajoute un message à la file d'attente (le plus ancien est perdu si elle est pleine).
+ * @param source Émetteur, 0 pour un message système.
+ * @param data Octets.
+ * @param size Taille.
+ */
+static void push_message(FtNetPlayerId source, const void *data, size_t size)
+{
+    NetMessage *message;
+
+    if (size > MAX_MESSAGE_BYTES) {
+        return;
+    }
+    if (s_queue_count == QUEUE_SIZE) {
+        s_queue_head = (s_queue_head + 1) % QUEUE_SIZE;
+        --s_queue_count;
+    }
+    message = &s_queue[(s_queue_head + s_queue_count) % QUEUE_SIZE];
+    message->source = source;
+    message->size = size;
+    memcpy(message->data, data, size);
+    ++s_queue_count;
+}
+
+/**
+ * @brief Joueur distant d'une liaison ENet.
+ * @param peer Liaison.
+ * @return Le joueur, ou NULL.
+ */
+static NetPeer *find_peer(const ENetPeer *peer)
+{
+    int index;
+
+    for (index = 0; index < MAX_PEERS; ++index) {
+        if (s_peers[index].peer == peer) {
+            return &s_peers[index];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Joueur distant prêt, d'après son identifiant.
+ * @param id Identifiant.
+ * @return Le joueur, ou NULL.
+ */
+static NetPeer *find_player(FtNetPlayerId id)
+{
+    int index;
+
+    for (index = 0; index < MAX_PEERS; ++index) {
+        if (s_peers[index].peer != NULL && s_peers[index].is_ready && s_peers[index].id == id) {
+            return &s_peers[index];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Envoie un paquet d'un genre donné à une liaison.
+ * @param peer Liaison.
+ * @param kind Genre (NetPacketKind).
+ * @param data Octets qui suivent le genre.
+ * @param size Leur taille.
+ * @param is_reliable Vrai pour un envoi garanti et ordonné (canal 0), faux sinon (canal 1).
+ * @return 1 si le paquet est parti, 0 sinon.
+ */
+static int send_packet(ENetPeer *peer, unsigned char kind, const void *data, size_t size, bool is_reliable)
+{
+    ENetPacket *packet = enet_packet_create(NULL, size + 1, is_reliable ? ENET_PACKET_FLAG_RELIABLE : 0);
+
+    if (packet == NULL) {
+        return 0;
+    }
+    packet->data[0] = kind;
+    if (size > 0) {
+        memcpy(packet->data + 1, data, size);
+    }
+    if (enet_peer_send(peer, is_reliable ? 0 : 1, packet) != 0) {
+        enet_packet_destroy(packet);
+        return 0;
+    }
+    return 1;
+}
+
+/**
+ * @brief Recopie un nom reçu, borné à sa place et terminé.
+ * @param destination Nom de destination (FT_NET_NAME_CAPACITY octets).
+ * @param source Octets reçus.
+ * @param size Nombre d'octets reçus.
+ */
+static void copy_received_name(char *destination, const unsigned char *source, size_t size)
+{
+    size_t length = SDL_min(size, (size_t)FT_NET_NAME_CAPACITY - 1);
+
+    SDL_memcpy(destination, source, length);
+    destination[length] = '\0';
+}
+
+/**
+ * @brief Traite un paquet reçu d'une liaison.
+ * @param peer Liaison.
+ * @param packet Paquet.
+ */
+static void handle_packet(ENetPeer *peer, const ENetPacket *packet)
+{
+    NetPeer *entry = find_peer(peer);
+    unsigned char welcome[4 + FT_NET_NAME_CAPACITY];
+
+    if (entry == NULL || packet->dataLength < 1) {
+        return;
+    }
+    switch (packet->data[0]) {
+    case PACKET_HELLO:
+        /* Hôte : l'invité se présente ; il reçoit son identifiant et le nom de l'hôte. */
+        if (s_is_server && !entry->is_ready) {
+            copy_received_name(entry->name, packet->data + 1, packet->dataLength - 1);
+            entry->is_ready = true;
+            SDL_memcpy(welcome, &entry->id, 4);
+            SDL_memset(welcome + 4, 0, FT_NET_NAME_CAPACITY);
+            SDL_strlcpy((char *)welcome + 4, s_local_name, FT_NET_NAME_CAPACITY);
+            send_packet(peer, PACKET_WELCOME, welcome, sizeof(welcome), true);
+        }
+        break;
+    case PACKET_WELCOME:
+        /* Invité : l'hôte donne l'identifiant local et son nom. */
+        if (!s_is_server && packet->dataLength >= 5) {
+            SDL_memcpy(&s_local_id, packet->data + 1, 4);
+            entry->id = HOST_PLAYER_ID;
+            copy_received_name(entry->name, packet->data + 5, packet->dataLength - 5);
+            entry->is_ready = true;
+        }
+        break;
+    case PACKET_GAME:
+        if (entry->is_ready) {
+            push_message(entry->id, packet->data + 1, packet->dataLength - 1);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+/**
+ * @brief Traite les événements ENet en attente.
+ * @param timeout_ms Attente du premier événement, en millisecondes (0 : aucune).
+ */
+static void pump(uint32_t timeout_ms)
+{
+    ENetEvent event;
+
+    if (s_enet_host == NULL) {
+        return;
+    }
+    while (enet_host_service(s_enet_host, &event, timeout_ms) > 0) {
+        timeout_ms = 0;
+        switch (event.type) {
+        case ENET_EVENT_TYPE_CONNECT:
+            if (s_is_server) {
+                int index;
+
+                for (index = 0; index < MAX_PEERS && s_peers[index].peer != NULL; ++index) {
+                }
+                if (index < MAX_PEERS) {
+                    SDL_zero(s_peers[index]);
+                    s_peers[index].peer = event.peer;
+                    s_peers[index].id = s_next_guest_id++;
+                } else {
+                    enet_peer_disconnect(event.peer, 0);
+                }
+            }
+            break;
+        case ENET_EVENT_TYPE_RECEIVE:
+            handle_packet(event.peer, event.packet);
+            enet_packet_destroy(event.packet);
+            break;
+        case ENET_EVENT_TYPE_DISCONNECT: {
+            NetPeer *entry = find_peer(event.peer);
+
+            if (entry != NULL) {
+                entry->peer = NULL;
+                entry->is_ready = false;
+            }
+            /* Invité : l'hôte parti, la session est perdue (DPSYS_SESSIONLOST). */
+            if (!s_is_server) {
+                uint32_t lost = DPSYS_SESSIONLOST;
+
+                push_message(0, &lost, sizeof(lost));
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+}
+
+/** @brief Ferme la liaison et vide l'état du réseau. */
+static void close_host(void)
+{
+    int index;
+
+    if (s_enet_host != NULL) {
+        for (index = 0; index < MAX_PEERS; ++index) {
+            if (s_peers[index].peer != NULL) {
+                enet_peer_disconnect_now(s_peers[index].peer, 0);
+            }
+        }
+        enet_host_flush(s_enet_host);
+        enet_host_destroy(s_enet_host);
+        s_enet_host = NULL;
+    }
+    SDL_zeroa(s_peers);
+    s_queue_head = 0;
+    s_queue_count = 0;
+    s_local_id = 0;
+}
+
+/**
+ * @brief Crée une session dont ce poste est l'hôte.
+ * @param port Port d'écoute.
+ * @return 1 si la session est créée, 0 sinon.
+ */
+static int open_host(uint16_t port)
+{
+    ENetAddress address;
+
+    address.host = ENET_HOST_ANY;
+    address.port = port;
+    s_enet_host = enet_host_create(&address, MAX_PEERS - 1, 2, 0, 0);
+    if (s_enet_host == NULL) {
+        return 0;
+    }
+    s_is_server = true;
+    s_local_id = HOST_PLAYER_ID;
+    s_next_guest_id = HOST_PLAYER_ID + 1;
+    return 1;
+}
+
+/**
+ * @brief Rejoint la session d'un hôte : connexion, bonjour, attente de la bienvenue.
+ * @param host_name Adresse ou nom de l'hôte.
+ * @param port Port de l'hôte.
+ * @return 1 si la session est rejointe, 0 sinon.
+ */
+static int open_guest(const char *host_name, uint16_t port)
+{
+    ENetAddress address;
+    ENetPeer *peer;
+    uint64_t start;
+
+    if (enet_address_set_host(&address, host_name) != 0) {
+        return 0;
+    }
+    address.port = port;
+    s_enet_host = enet_host_create(NULL, 1, 2, 0, 0);
+    if (s_enet_host == NULL) {
+        return 0;
+    }
+    s_is_server = false;
+    peer = enet_host_connect(s_enet_host, &address, 2, 0);
+    if (peer == NULL) {
+        close_host();
+        return 0;
+    }
+    SDL_zero(s_peers[0]);
+    s_peers[0].peer = peer;
+    start = SDL_GetTicks();
+    /* Connexion, puis bonjour et bienvenue. */
+    while (SDL_GetTicks() - start < CONNECT_TIMEOUT_MS) {
+        ENetEvent event;
+
+        if (enet_host_service(s_enet_host, &event, 50) > 0) {
+            if (event.type == ENET_EVENT_TYPE_CONNECT) {
+                send_packet(peer, PACKET_HELLO, s_local_name, FT_NET_NAME_CAPACITY, true);
+            } else if (event.type == ENET_EVENT_TYPE_RECEIVE) {
+                handle_packet(event.peer, event.packet);
+                enet_packet_destroy(event.packet);
+                if (s_peers[0].is_ready) {
+                    return 1;
+                }
+            } else if (event.type == ENET_EVENT_TYPE_DISCONNECT) {
+                break;
+            }
+        }
+    }
+    close_host();
+    return 0;
+}
+
+/** @brief Fait tourner le réseau sans attendre (voir ft_net.h). */
+void ft_net_service(void)
+{
+    pump(0);
+}
+
+/** @brief Pose la session à ouvrir au prochain choix du jeu (voir ft_net.h). */
+void ft_net_set_session_request(const FtNetSessionRequest *request)
+{
+    if (request != NULL) {
+        s_request = *request;
+    } else {
+        SDL_zero(s_request);
     }
 }
 
@@ -44,13 +422,33 @@ static void clear_caps(FtNetCaps *caps)
  * Origine : 0x0045AB00 CreateDirectPlaySessionAndLocalPlayer : « Créer » (1009), Open d'une
  *   session de 23 joueurs au nom saisi en 1006 (drapeaux 0x44), puis CreatePlayer.
  * « Sans réseau » (1002) fermait le dialogue sans session.
- * Le bouchon ne trouve aucune session : rien n'est choisi, comme un dialogue fermé.
+ * Recomp : le salon des menus (ou le harnais) a posé une demande ; elle est exécutée ici, puis
+ * effacée.
  */
 FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_id,
                                          FtNetPlayerId *local_player_id)
 {
+    FtNetSessionRequest request;
+    uint16_t port;
+
     (void)application_id;
-    (void)local_player_id;
+    request = s_request;
+    SDL_zero(s_request);
+    close_host();
+    if (request.kind == FT_NET_REQUEST_NONE || !ensure_initialized()) {
+        return FT_NET_CHOICE_NONE;
+    }
+    port = request.port != 0 ? request.port : FT_NET_DEFAULT_PORT;
+    SDL_strlcpy(s_local_name, request.player_name[0] != '\0' ? request.player_name : "PLAYER",
+                sizeof(s_local_name));
+    if (request.kind == FT_NET_REQUEST_HOST && open_host(port)) {
+        *local_player_id = s_local_id;
+        return FT_NET_CHOICE_HOST;
+    }
+    if (request.kind == FT_NET_REQUEST_JOIN && open_guest(request.address, port)) {
+        *local_player_id = s_local_id;
+        return FT_NET_CHOICE_JOIN;
+    }
     return FT_NET_CHOICE_NONE;
 }
 
@@ -62,16 +460,25 @@ FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_i
 void ft_net_close_session(FtNetPlayerId local_player_id)
 {
     (void)local_player_id;
+    close_host();
 }
 
 /*
  * En 1997 (0x00459FB0 RefreshDirectPlayPlayerList) : EnumPlayers de la session courante
- * (drapeaux 0x10), rappel 0x0045AE00 par joueur avec son DPNAME.
+ * (drapeaux 0x10 : joueurs distants), rappel 0x0045AE00 par joueur avec son DPNAME. Ici : les
+ * invités connectés pour l'hôte, l'hôte pour un invité.
  */
 FtNetResult ft_net_enumerate_players(FtNetPlayerFn callback, void *context)
 {
-    (void)callback;
-    (void)context;
+    int index;
+
+    pump(0);
+    for (index = 0; index < MAX_PEERS; ++index) {
+        if (s_peers[index].peer != NULL && s_peers[index].is_ready &&
+            !callback(s_peers[index].id, s_peers[index].name, context)) {
+            break;
+        }
+    }
     return FT_NET_OK;
 }
 
@@ -79,14 +486,28 @@ FtNetResult ft_net_enumerate_players(FtNetPlayerFn callback, void *context)
 FtNetResult ft_net_get_session_caps(FtNetCaps *caps)
 {
     clear_caps(caps);
+    if (caps != NULL) {
+        caps->is_host = s_is_server && s_enet_host != NULL;
+        caps->max_buffer_size = MAX_MESSAGE_BYTES;
+    }
     return FT_NET_OK;
 }
 
 /* En 1997 (0x00459FB0) : GetPlayerCaps du joueur sur une DPCAPS de 40 octets. */
 FtNetResult ft_net_get_player_caps(FtNetPlayerId player_id, FtNetCaps *caps)
 {
-    (void)player_id;
+    NetPeer *entry = find_player(player_id);
+
     clear_caps(caps);
+    if (entry == NULL) {
+        return FT_NET_ERROR_INVALID_PLAYER;
+    }
+    if (caps != NULL) {
+        caps->is_host = player_id == HOST_PLAYER_ID;
+        caps->max_buffer_size = MAX_MESSAGE_BYTES;
+        caps->latency_ms = entry->peer->roundTripTime / 2;
+        caps->timeout_ms = entry->peer->timeoutMaximum;
+    }
     return FT_NET_OK;
 }
 
@@ -94,24 +515,66 @@ FtNetResult ft_net_get_player_caps(FtNetPlayerId player_id, FtNetCaps *caps)
 FtNetResult ft_net_send(FtNetPlayerId source_player_id, FtNetPlayerId destination_player_id,
                         const void *message, size_t message_size)
 {
+    int32_t message_type = 0;
+    bool is_reliable;
+    int index;
+
     (void)source_player_id;
-    (void)destination_player_id;
-    (void)message;
-    (void)message_size;
+    if (s_enet_host == NULL) {
+        return FT_NET_ERROR_NO_SESSION;
+    }
+    if (message_size > MAX_MESSAGE_BYTES) {
+        return FT_NET_ERROR_SEND_TOO_BIG;
+    }
+    if (message_size >= sizeof(message_type)) {
+        SDL_memcpy(&message_type, message, sizeof(message_type));
+    }
+    is_reliable = message_type != UNRELIABLE_MESSAGE_TYPE;
+    if (destination_player_id == FT_NET_ALL_PLAYERS) {
+        for (index = 0; index < MAX_PEERS; ++index) {
+            if (s_peers[index].peer != NULL && s_peers[index].is_ready) {
+                send_packet(s_peers[index].peer, PACKET_GAME, message, message_size, is_reliable);
+            }
+        }
+    } else {
+        NetPeer *entry = find_player(destination_player_id);
+
+        if (entry == NULL) {
+            return FT_NET_ERROR_INVALID_PLAYER;
+        }
+        if (!send_packet(entry->peer, PACKET_GAME, message, message_size, is_reliable)) {
+            return FT_NET_ERROR_GENERIC;
+        }
+    }
+    enet_host_flush(s_enet_host);
     return FT_NET_OK;
 }
 
 /*
  * En 1997 (0x0045A320 ReceiveDirectPlayMessage) : Receive avec DPRECEIVE_ALL (1) ou
- * DPRECEIVE_TOPLAYER (2) ; un message de l'émetteur 0 est un message système DPSYS_*.
+ * DPRECEIVE_TOPLAYER (2) ; un message de l'émetteur 0 est un message système DPSYS_*. Tous les
+ * messages reçus sont adressés au joueur local : les deux modes prennent le premier en attente.
  */
 FtNetResult ft_net_receive(FtNetPlayerId *source_player_id, FtNetPlayerId *destination_player_id,
                            bool is_any_message, void *message, size_t *message_size)
 {
-    (void)source_player_id;
-    (void)destination_player_id;
+    NetMessage *first;
+
     (void)is_any_message;
-    (void)message;
-    (void)message_size;
-    return FT_NET_ERROR_NO_MESSAGES;
+    pump(0);
+    if (s_queue_count == 0) {
+        return FT_NET_ERROR_NO_MESSAGES;
+    }
+    first = &s_queue[s_queue_head];
+    if (first->size > *message_size) {
+        *message_size = first->size;
+        return FT_NET_ERROR_BUFFER_TOO_SMALL;
+    }
+    SDL_memcpy(message, first->data, first->size);
+    *message_size = first->size;
+    *source_player_id = first->source;
+    *destination_player_id = s_local_id;
+    s_queue_head = (s_queue_head + 1) % QUEUE_SIZE;
+    --s_queue_count;
+    return FT_NET_OK;
 }

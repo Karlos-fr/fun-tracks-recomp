@@ -1,0 +1,68 @@
+"""Deux exemplaires du jeu sur ce PC, un hôte et un invité (docs/NETWORK_PLAN.md).
+
+Chacun joue son scénario du harnais (moteur logiciel par défaut, ou 3D avec --3d) ; le scénario de
+l'hôte porte la commande « 0 host [nom] », celui de l'invité « 0 join 127.0.0.1 [nom] ». Les images
+du harnais vont dans <sortie>/host et <sortie>/guest. L'invité joue sur une copie temporaire du jeu,
+comme un second PC : le jeu garde ses réglages (fun_win.btz) dans son dossier, et les deux
+exemplaires ne doivent pas se les échanger. La commande « autopilot » ne convient qu'à l'hôte : chez
+un invité, une voiture de l'IA est conduite par l'hôte.
+
+    python tools/net/two_games.py --game <dossier du jeu> --host <scénario> --guest <scénario>
+        --output <dossier> [--3d] [--delay 1.0]
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests" / "harness"))
+import harness_script as hs  # noqa: E402
+
+
+def launch(exe: pathlib.Path, game: pathlib.Path, scenario: pathlib.Path, output: pathlib.Path,
+           is_3d: bool) -> subprocess.Popen:
+    """Lance un exemplaire du jeu sur son scénario."""
+    shutil.rmtree(output, ignore_errors=True)
+    output.mkdir(parents=True)
+    environment = dict(os.environ, __COMPAT_LAYER="DWM8And16BitMitigation",
+                       FT_HARNESS_SCRIPT=str(scenario.resolve()), FT_HARNESS_OUTPUT=str(output))
+    if is_3d:
+        environment.update(FT_RENDER_ENGINE="webgpu", FT_RENDER_3D="1", FT_WINDOW_SIZE="1280x720",
+                           FT_RENDER_SCREENSHOT=str(output / "shots"))
+        (output / "shots").mkdir()
+    return subprocess.Popen([str(exe)], cwd=game, env=environment)
+
+
+def main() -> None:
+    """Lance l'hôte, puis l'invité, et attend les deux."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--game", type=pathlib.Path, required=True)
+    parser.add_argument("--host", type=pathlib.Path, required=True)
+    parser.add_argument("--guest", type=pathlib.Path, required=True)
+    parser.add_argument("--output", type=pathlib.Path, required=True)
+    parser.add_argument("--3d", dest="is_3d", action="store_true")
+    parser.add_argument("--delay", type=float, default=1.0, help="secondes entre l'hôte et l'invité")
+    parser.add_argument("--exe", type=pathlib.Path,
+                        default=ROOT / "build" / "windows-x86" / "Release" / "fun_tracks_recomp.exe")
+    arguments = parser.parse_args()
+    with hs.game_lock(), hs.fresh_saves(arguments.game), tempfile.TemporaryDirectory() as copy:
+        guest_game = pathlib.Path(copy) / "game"
+        shutil.copytree(arguments.game, guest_game)
+        host = launch(arguments.exe, arguments.game, arguments.host, arguments.output / "host",
+                      arguments.is_3d)
+        time.sleep(arguments.delay)
+        guest = launch(arguments.exe, guest_game, arguments.guest, arguments.output / "guest",
+                       arguments.is_3d)
+        codes = (host.wait(timeout=3600), guest.wait(timeout=3600))
+    print("codes", codes)
+
+
+if __name__ == "__main__":
+    main()

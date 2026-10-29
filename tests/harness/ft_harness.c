@@ -63,6 +63,11 @@ static char s_language_code[8] = "fr";
 static char s_option_keys[FT_HARNESS_OPTION_COUNT_MAX][32];
 static char s_option_values[FT_HARNESS_OPTION_COUNT_MAX][32];
 static int s_option_count;
+/** Commandes « host » et « join » du scénario : session réseau à ouvrir (FtHarnessNetSession), adresse
+ *  de l'hôte et nom du joueur. */
+static FtHarnessNetSession s_net_session;
+static char s_net_address[128];
+static char s_net_name[32];
 static char s_output_directory[FT_HARNESS_PATH_LENGTH_MAX];
 static FtHarnessKeyEvent s_key_events[FT_HARNESS_KEY_EVENT_COUNT_MAX];
 static size_t s_key_event_count;
@@ -222,6 +227,13 @@ static void load_scenario(const char *path)
             s_image_ticks[s_image_tick_count++] = tick;
         } else if (word_count == 2 && strcmp(command, "autopilot") == 0) {
             s_is_autopilot = true;
+        } else if ((word_count == 2 || word_count == 3) && strcmp(command, "host") == 0) {
+            s_net_session = FT_HARNESS_NET_HOST;
+            snprintf(s_net_name, sizeof(s_net_name), "%s", word_count == 3 ? key_name : "");
+        } else if ((word_count == 3 || word_count == 4) && strcmp(command, "join") == 0) {
+            s_net_session = FT_HARNESS_NET_JOIN;
+            snprintf(s_net_address, sizeof(s_net_address), "%s", key_name);
+            snprintf(s_net_name, sizeof(s_net_name), "%s", word_count == 4 ? value : "");
         } else if (word_count == 2 && strcmp(command, "unlock") == 0) {
             s_is_unlocked = true;
         } else if (word_count == 3 && strcmp(command, "players") == 0) {
@@ -347,6 +359,19 @@ void ft_harness_option_at(int index, const char **key, const char **value)
 const char *ft_harness_language_code(void)
 {
     return ft_harness_is_active() ? s_language_code : NULL;
+}
+
+/**
+ * @brief Session réseau demandée par le scénario (commandes « host » et « join »).
+ * @param address Reçoit l'adresse de l'hôte (FT_HARNESS_NET_JOIN), vide sinon.
+ * @param name Reçoit le nom du joueur, vide s'il n'est pas donné.
+ * @return FT_HARNESS_NET_NONE hors harnais ou sans commande.
+ */
+FtHarnessNetSession ft_harness_net_session(const char **address, const char **name)
+{
+    *address = s_net_address;
+    *name = s_net_name;
+    return ft_harness_is_active() ? s_net_session : FT_HARNESS_NET_NONE;
 }
 
 long ft_harness_read_clock_ms(void)

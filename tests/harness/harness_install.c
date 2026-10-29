@@ -14,6 +14,7 @@
 #include "platform/ft_audio.h"
 #include "platform/ft_input.h"
 #include "platform/ft_music.h"
+#include "platform/ft_net.h"
 #include "platform/ft_settings.h"
 #include "platform/ft_time.h"
 #include "render/ft_render.h"
@@ -58,6 +59,9 @@ static int pop_pad_event(int *gamepad, FtInputControl *control, float *value)
 void ft_harness_install(void)
 {
     int index;
+    FtHarnessNetSession net_session;
+    const char *net_address;
+    const char *net_name;
 
     if (!ft_harness_is_active()) {
         return;
@@ -70,6 +74,17 @@ void ft_harness_install(void)
     /* Joueurs du poste (commande « players »). */
     if (ft_harness_player_count() > 0) {
         ft_local_players_set_count(ft_harness_player_count());
+    }
+    /* Partie en réseau (commandes « host » et « join »). */
+    net_session = ft_harness_net_session(&net_address, &net_name);
+    if (net_session != FT_HARNESS_NET_NONE) {
+        FtNetSessionRequest request;
+
+        SDL_zero(request);
+        request.kind = net_session == FT_HARNESS_NET_HOST ? FT_NET_REQUEST_HOST : FT_NET_REQUEST_JOIN;
+        SDL_strlcpy(request.address, net_address, sizeof(request.address));
+        SDL_strlcpy(request.player_name, net_name, sizeof(request.player_name));
+        ft_net_set_session_request(&request);
     }
     ft_audio_set_virtual_output(ft_harness_peek_clock_ms);
     ft_music_set_drive_empty();
