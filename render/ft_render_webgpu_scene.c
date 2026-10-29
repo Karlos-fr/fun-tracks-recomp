@@ -152,6 +152,9 @@ typedef struct GpuView {
                                 humidité du sol (a : 0 sec, 1 mouillé par la pluie ajoutée). */
     float camera[4];         /* Position de la caméra dans le monde (xyz) : flaques fixes au sol ;
                                 horloge des ronds de pluie, en secondes (w, de 0 à 100). */
+    float shadow_tile[4];    /* Tuile de la vue dans sa couche de la carte d'ombre : coin (xy) et côté (z)
+                                en fraction de la couche ; demi-texel de la tuile (w), en fraction de
+                                la tuile, pour ne pas lire la tuile voisine. */
 } GpuView;
 
 /** Source de lumière pour le shader (étape 8) : phare (cône), feu arrière ou lampadaire. */
@@ -211,11 +214,13 @@ static WGPUSampler s_color_sampler;
 static int s_color_sampler_anisotropy;
 /** Agrandissement des pages HD des jeux de textures (0 : sans), pour les refaire quand il change. */
 static int s_texture_scale;
-/** Cartes d'ombre du soleil (étape 7) : une couche par vue de course ombrée, leurs vues, la
- *  comparaison de profondeur et le tracé de la profondeur vue du soleil. */
+/** Cartes d'ombre du soleil (étape 7) : couches partagées en tuiles entre les vues de course ombrées
+ *  (shadow_tile), leurs vues, la comparaison de profondeur et le tracé de la profondeur vue du soleil. */
 static WGPUTexture s_shadow_texture;
 static WGPUTextureView s_shadow_array_view;
-static WGPUTextureView s_shadow_layer_views[2];
+/** Couches de la carte d'ombre (budget par vue : shadow_tile). */
+#define SHADOW_LAYERS 2
+static WGPUTextureView s_shadow_layer_views[SHADOW_LAYERS];
 static WGPUSampler s_shadow_sampler;
 static WGPURenderPipeline s_shadow_pipeline;
 /** Sources de lumière de l'image, vue après vue (étape 8), et leur tampon (groupe 0, liaison 7). */
@@ -269,7 +274,7 @@ static const char *const s_shader_vertex_source[] = {
     "const FRONT_FACING: bool = true;\n"
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
-    "    lights: vec4f, sky: vec4f, camera: vec4f };\n"
+    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
@@ -461,10 +466,12 @@ static const char *const s_shader_fragment_source[] = {
     "fn sun_shadow(view: View, world: vec3f) -> f32 {\n"
     "    let p = vec3f(dot(view.shadow0.xyz, world) + view.shadow0.w, dot(view.shadow1.xyz, world) + view.shadow1.w,\n"
     "                  dot(view.shadow2.xyz, world) + view.shadow2.w);\n"
-    "    let uv = vec2f(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);\n"
-    "    if (any(uv < vec2f(0.0)) || any(uv > vec2f(1.0)) || p.z > 1.0) {\n"
+    "    let local = vec2f(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);\n"
+    "    if (any(local < vec2f(0.0)) || any(local > vec2f(1.0)) || p.z > 1.0) {\n"
     "        return 1.0;\n"
     "    }\n"
+    "    let inner = clamp(local, vec2f(view.shadow_tile.w), vec2f(1.0 - view.shadow_tile.w));\n"
+    "    let uv = view.shadow_tile.xy + inner * view.shadow_tile.z;\n"
     "    return textureSampleCompareLevel(shadow_map, shadow_sampler, uv, i32(view.shadow_info.y),\n"
     "                                     p.z - view.shadow_info.z);\n"
     "}\n"
@@ -1081,16 +1088,52 @@ static int create_pipelines(WGPUTextureFormat color_format)
     return s_shadow_pipeline != NULL;
 }
 
-/** Côté d'une carte d'ombre, en texels. */
+/** Côté d'une couche de la carte d'ombre, en texels. */
 #define SHADOW_MAP_SIZE 2048
+/** Tuiles par côté d'une couche quand les vues ombrées sont plus nombreuses que les couches. */
+#define SHADOW_TILES_PER_SIDE 2
+
+/** Tuile de la carte d'ombre d'une vue : sa couche (-1 : vue sans ombre), son coin et son côté en
+ *  fraction de la couche. */
+typedef struct ShadowTile {
+    int layer;
+    float x;
+    float y;
+    float size;
+} ShadowTile;
+
+/**
+ * @brief Budget des ombres (docs/MULTIPLAYER_PLAN.md, étape 6) : tuile de la n-ième vue ombrée. Jusqu'à
+ *        SHADOW_LAYERS vues, chacune a une couche entière ; au-delà (écran partagé à plusieurs), chaque
+ *        couche est coupée en tuiles d'un quart : toutes les vues gardent leur ombre, moins fine, sans
+ *        mémoire de plus.
+ * @param rank Rang de la vue parmi les vues ombrées.
+ * @param count Nombre de vues ombrées de l'image.
+ * @return Sa tuile, ou une tuile sans couche s'il n'en reste pas.
+ */
+static ShadowTile shadow_tile(int rank, int count)
+{
+    ShadowTile tile = { -1, 0.0f, 0.0f, 1.0f };
+    int per_layer = SHADOW_TILES_PER_SIDE * SHADOW_TILES_PER_SIDE;
+
+    if (count <= SHADOW_LAYERS) {
+        tile.layer = rank;
+    } else if (rank < SHADOW_LAYERS * per_layer) {
+        tile.layer = rank / per_layer;
+        tile.size = 1.0f / SHADOW_TILES_PER_SIDE;
+        tile.x = (float)(rank % SHADOW_TILES_PER_SIDE) * tile.size;
+        tile.y = (float)(rank % per_layer / SHADOW_TILES_PER_SIDE) * tile.size;
+    }
+    return tile;
+}
 /** Demi-largeur couverte par une carte d'ombre autour de la caméra, en unités du monde. */
 #define SHADOW_HALF_WIDTH 1600.0
 /** Demi-profondeur couverte vue du soleil, en unités du monde. */
 #define SHADOW_HALF_DEPTH 1500.0
 
 /**
- * @brief Crée les cartes d'ombre (une couche par vue de course ombrée, deux au plus) et leur
- *        comparaison de profondeur.
+ * @brief Crée les cartes d'ombre (SHADOW_LAYERS couches, partagées en tuiles entre les vues de course
+ *        ombrées : shadow_tile) et leur comparaison de profondeur.
  * @return 1 en cas de succès, 0 sinon.
  */
 static int create_shadow_resources(void)
@@ -1104,16 +1147,16 @@ static int create_shadow_resources(void)
     descriptor.dimension = WGPUTextureDimension_2D;
     descriptor.size.width = SHADOW_MAP_SIZE;
     descriptor.size.height = SHADOW_MAP_SIZE;
-    descriptor.size.depthOrArrayLayers = 2;
+    descriptor.size.depthOrArrayLayers = SHADOW_LAYERS;
     descriptor.format = WGPUTextureFormat_Depth32Float;
     s_shadow_texture = wgpuDeviceCreateTexture(s_device, &descriptor);
     if (s_shadow_texture == NULL) {
         return 0;
     }
     view_descriptor.dimension = WGPUTextureViewDimension_2DArray;
-    view_descriptor.arrayLayerCount = 2;
+    view_descriptor.arrayLayerCount = SHADOW_LAYERS;
     s_shadow_array_view = wgpuTextureCreateView(s_shadow_texture, &view_descriptor);
-    for (layer = 0; layer < 2; ++layer) {
+    for (layer = 0; layer < SHADOW_LAYERS; ++layer) {
         view_descriptor.dimension = WGPUTextureViewDimension_2D;
         view_descriptor.baseArrayLayer = (uint32_t)layer;
         view_descriptor.arrayLayerCount = 1;
@@ -1132,7 +1175,7 @@ static void release_shadow_resources(void)
 {
     int layer;
 
-    for (layer = 0; layer < 2; ++layer) {
+    for (layer = 0; layer < SHADOW_LAYERS; ++layer) {
         if (s_shadow_layer_views[layer] != NULL) {
             wgpuTextureViewRelease(s_shadow_layer_views[layer]);
             s_shadow_layer_views[layer] = NULL;
@@ -1169,17 +1212,18 @@ static void release_shadow_resources(void)
  *        de la projection orthogonale vue du soleil, centrée sur la caméra et calée sur les texels
  *        de la carte (l'ombre ne scintille pas quand la caméra avance).
  * @param view Vue de la scène (position de sa caméra).
- * @param shadow_layer Couche de la carte d'ombre de la vue, ou -1 sans ombre.
- * @param out Vue pour le shader, dont les champs sun, sun_color, shadow_axes et shadow_info sont remplis.
+ * @param tile Tuile de la carte d'ombre de la vue (couche -1 : sans ombre).
+ * @param out Vue pour le shader, dont les champs sun, sun_color, shadow_axes, shadow_info et shadow_tile
+ *        sont remplis.
  */
-static void build_light(const FtRenderSceneView *view, int shadow_layer, GpuView *out)
+static void build_light(const FtRenderSceneView *view, const ShadowTile *tile, GpuView *out)
 {
     FtRenderSun sun;
     double forward[3];
     double right[3];
     double up[3];
     double length;
-    double texel = 2.0 * SHADOW_HALF_WIDTH / SHADOW_MAP_SIZE;
+    double texel = 2.0 * SHADOW_HALF_WIDTH / (SHADOW_MAP_SIZE * tile->size);
     int shadows = ft_render_option_effective(FT_RENDER_OPTION_SHADOWS);
     int axis;
 
@@ -1212,7 +1256,7 @@ static void build_light(const FtRenderSceneView *view, int shadow_layer, GpuView
     if (ft_render_option_effective(FT_RENDER_OPTION_RIPPLES) != 0) {
         out->shadow_info[3] += 4.0f;
     }
-    if (shadows == 0 || shadow_layer < 0) {
+    if (shadows == 0 || tile->layer < 0) {
         return;
     }
     /* Axes vus du soleil : regard vers -soleil, droite horizontale, haut perpendiculaire. */
@@ -1249,7 +1293,11 @@ static void build_light(const FtRenderSceneView *view, int shadow_layer, GpuView
     }
     out->shadow_axes[2][3] = 0.5f;
     out->shadow_info[0] = 1.0f;
-    out->shadow_info[1] = (float)shadow_layer;
+    out->shadow_info[1] = (float)tile->layer;
+    out->shadow_tile[0] = tile->x;
+    out->shadow_tile[1] = tile->y;
+    out->shadow_tile[2] = tile->size;
+    out->shadow_tile[3] = 0.5f / (SHADOW_MAP_SIZE * tile->size);
     out->shadow_info[2] = shadows == 2 ? 0.0012f : 0.0004f;
 }
 
@@ -2720,7 +2768,7 @@ typedef struct PreparedFrame {
     /* Non nul tant que les pages en couleurs vraies de l'image restent à refaire (mipmaps). */
     int is_color_refresh_pending;
     /* Couche de la carte d'ombre de chaque vue (-1 : sans ombre). */
-    int shadow_layers[FT_RENDER_SCENE_MAX_VIEWS];
+    ShadowTile shadow_tiles[FT_RENDER_SCENE_MAX_VIEWS];
 } PreparedFrame;
 
 static PreparedFrame s_frame;
@@ -3186,6 +3234,8 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     int view_index;
     int object_total = 0;
     int index;
+    int shadow_count = 0;
+    int shadow_rank = 0;
     GpuView gpu_views[FT_RENDER_SCENE_MAX_VIEWS];
 
     ft_render_scene_apply_car_viewer();
@@ -3211,6 +3261,12 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
         }
         ft_render_webgpu_particles_prepare(ft_render_option_get(FT_RENDER_OPTION_WEATHER),
                                          (const double (*)[3])camera_positions, is_race_views, weather_views);
+    }
+    /* Vues ombrées de l'image : leur nombre fixe la taille des tuiles de la carte (shadow_tile). */
+    if (ft_render_option_effective(FT_RENDER_OPTION_SHADOWS) != 0) {
+        for (view_index = 0; view_index < view_count; ++view_index) {
+            shadow_count += views[view_index].is_race_view != 0;
+        }
     }
     /* Objets de toutes les vues, maillages convertis et pages chargées. */
     for (view_index = 0; view_index < view_count; ++view_index) {
@@ -3238,18 +3294,12 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             view->background >= 0;
         build_view(view, view_area, rect, viewport, &gpu_views[view_index]);
         ft_render_webgpu_particles_tint(view_index, gpu_views[view_index].tint);
-        /* Ombres : une couche de la carte pour chacune des deux premières vues de course. */
-        s_frame.shadow_layers[view_index] = -1;
+        /* Ombres : une tuile de la carte pour chaque vue de course (shadow_tile). */
+        s_frame.shadow_tiles[view_index] = shadow_tile(-1, 0);
         if (view->is_race_view && ft_render_option_effective(FT_RENDER_OPTION_SHADOWS) != 0) {
-            int layer;
-            int earlier;
-
-            for (layer = 0, earlier = 0; earlier < view_index; ++earlier) {
-                layer += s_frame.shadow_layers[earlier] >= 0;
-            }
-            s_frame.shadow_layers[view_index] = layer < 2 ? layer : -1;
+            s_frame.shadow_tiles[view_index] = shadow_tile(shadow_rank++, shadow_count);
         }
-        build_light(view, s_frame.shadow_layers[view_index], &gpu_views[view_index]);
+        build_light(view, &s_frame.shadow_tiles[view_index], &gpu_views[view_index]);
         view_palette(view, palette, s_view_palettes[view_index]);
         s_frame.first_object[view_index] = object_total;
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
@@ -3383,9 +3433,11 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
  * @param encoder Encodeur de commandes de l'image.
  * @param view Vue de la scène (étiquettes de ses objets).
  * @param view_index Rang de la vue.
- * @param layer Couche de la carte d'ombre.
+ * @param tile Tuile de la vue dans la carte d'ombre.
+ * @param is_first_of_layer Non nul pour la première tuile tracée de sa couche, qui efface la couche.
  */
-static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView *view, int view_index, int layer)
+static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView *view, int view_index,
+                            const ShadowTile *tile, int is_first_of_layer)
 {
     WGPURenderPassDepthStencilAttachment depth = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
     WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
@@ -3394,14 +3446,21 @@ static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView 
     int first_object = s_frame.first_object[view_index];
     int index;
 
-    depth.view = s_shadow_layer_views[layer];
-    depth.depthLoadOp = WGPULoadOp_Clear;
+    float left = tile->x * SHADOW_MAP_SIZE;
+    float top = tile->y * SHADOW_MAP_SIZE;
+    float side = tile->size * SHADOW_MAP_SIZE;
+
+    depth.view = s_shadow_layer_views[tile->layer];
+    /* Les tuiles d'une couche sont tracées l'une après l'autre : seule la première l'efface. */
+    depth.depthLoadOp = is_first_of_layer ? WGPULoadOp_Clear : WGPULoadOp_Load;
     depth.depthStoreOp = WGPUStoreOp_Store;
     depth.depthClearValue = 1.0f;
     pass_descriptor.depthStencilAttachment = &depth;
     pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
     wgpuRenderPassEncoderSetPipeline(pass, s_shadow_pipeline);
     wgpuRenderPassEncoderSetBindGroup(pass, 0, s_shadow_frame_group, 0, NULL);
+    wgpuRenderPassEncoderSetViewport(pass, left, top, side, side, 0.0f, 1.0f);
+    wgpuRenderPassEncoderSetScissorRect(pass, (uint32_t)left, (uint32_t)top, (uint32_t)side, (uint32_t)side);
     for (index = first_object; index < first_object + view->object_count && index < MAX_FRAME_OBJECTS; ++index) {
         int mesh_index = s_frame.mesh_of_object[index];
 
@@ -3414,6 +3473,54 @@ static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView 
     }
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
+}
+
+/**
+ * @brief Trace une vue préparée dans une passe ouverte : sa fenêtre de tracé, son fond, ses faces
+ *        opaques puis mélangées, et sa météo.
+ * @param pass Passe de tracé (groupe 0 lié).
+ * @param view Vue de la scène.
+ * @param view_index Rang de la vue.
+ * @param variant Variante des pipelines (anticrénelage, cible des positions).
+ */
+static void draw_view(WGPURenderPassEncoder pass, const FtRenderSceneView *view, int view_index, int variant)
+{
+    const float *viewport = s_frame.viewports[view_index];
+    const uint32_t *scissor = s_frame.scissors[view_index];
+    int first_object = s_frame.first_object[view_index];
+    int pass_index;
+    int index;
+
+    /* Chaque vue a sa fenêtre de tracé (projection relative à elle, build_view). */
+    wgpuRenderPassEncoderSetViewport(pass, viewport[0], viewport[1], viewport[2], viewport[3], 0.0f, 1.0f);
+    wgpuRenderPassEncoderSetScissorRect(pass, scissor[0], scissor[1], scissor[2], scissor[3]);
+    if (s_frame.is_filled[view_index]) {
+        wgpuRenderPassEncoderSetPipeline(pass, s_fill_pipelines[variant]);
+        wgpuRenderPassEncoderDraw(pass, 3, 1, 0, (uint32_t)view_index);
+    }
+    /* Faces opaques, puis faces mélangées (translucides, ombres). */
+    for (pass_index = 0; pass_index < 2; ++pass_index) {
+        wgpuRenderPassEncoderSetPipeline(pass, pass_index == 0 ? s_opaque_pipelines[variant] :
+                                                                 s_blended_pipelines[variant]);
+        for (index = first_object; index < first_object + view->object_count && index < MAX_FRAME_OBJECTS; ++index) {
+            int mesh_index = s_frame.mesh_of_object[index];
+
+            if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0 &&
+                s_texture_sets[s_meshes[mesh_index].texture_set].bind_group != NULL) {
+                const MeshEntry *mesh = &s_meshes[mesh_index];
+                uint32_t first = pass_index == 0 ? 0u : mesh->opaque_count;
+                uint32_t count = pass_index == 0 ? mesh->opaque_count : mesh->blended_count;
+
+                if (count > 0) {
+                    wgpuRenderPassEncoderSetBindGroup(pass, 1, s_texture_sets[mesh->texture_set].bind_group, 0, NULL);
+                    wgpuRenderPassEncoderSetVertexBuffer(pass, 0, mesh->vertices, 0, WGPU_WHOLE_SIZE);
+                    wgpuRenderPassEncoderDraw(pass, count, 1, first, (uint32_t)index);
+                }
+            }
+        }
+    }
+    /* Météo ajoutée : gouttes ou flocons, cachés par le décor. */
+    ft_render_webgpu_particles_draw(pass, s_frame_group, view_index, variant);
 }
 
 /**
@@ -3434,7 +3541,6 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     int view_count;
     int view_index;
     int index;
-    int pass_index;
     WGPURenderPassColorAttachment colors[2] = { WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT,
                                                 WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT };
     WGPURenderPassColorAttachment *color = &colors[0];
@@ -3459,11 +3565,14 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     }
     /* Cartes d'ombre (étape 7) : la profondeur de chaque vue ombrée vue du soleil, avant sa scène. */
     if (is_race_layer) {
-        for (view_index = 0; view_index < view_count; ++view_index) {
-            int layer = s_frame.shadow_layers[view_index];
+        int is_layer_cleared[SHADOW_LAYERS] = { 0 };
 
-            if (layer >= 0) {
-                draw_shadow_map(encoder, &views[view_index], view_index, layer);
+        for (view_index = 0; view_index < view_count; ++view_index) {
+            const ShadowTile *tile = &s_frame.shadow_tiles[view_index];
+
+            if (tile->layer >= 0) {
+                draw_shadow_map(encoder, &views[view_index], view_index, tile, !is_layer_cleared[tile->layer]);
+                is_layer_cleared[tile->layer] = 1;
             }
         }
     }
@@ -3488,55 +3597,34 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     pass_descriptor.colorAttachmentCount = has_positions ? 2 : 1;
     pass_descriptor.colorAttachments = colors;
     pass_descriptor.depthStencilAttachment = &depth;
-    /* Une passe par vue, chacune avec sa profondeur remise à zéro : des vues qui se recouvrent (la
-     * course de démo des menus et les voitures de l'aperçu par-dessus) ne se cachent pas. */
+    /* Vues de course : une seule passe pour toutes. Leurs rectangles ne se recouvrent pas : une seule
+     * remise à zéro de la profondeur suffit, et l'image n'est chargée, rangée (et ramenée de ses
+     * quatre échantillons) qu'une fois, quel que soit le nombre de joueurs. Autres vues (la course de
+     * démo des menus et les voitures de l'aperçu par-dessus) : une passe chacune, chacune avec sa
+     * profondeur remise à zéro, pour qu'elles ne se cachent pas. */
+    pass = NULL;
     for (view_index = 0; view_index < view_count; ++view_index) {
         const FtRenderSceneView *view = &views[view_index];
-        const float *viewport = s_frame.viewports[view_index];
-        const uint32_t *scissor = s_frame.scissors[view_index];
-        int first_object = s_frame.first_object[view_index];
 
         /* Seules les vues dont le décor est gardé pour le calque d'interface passent en 3D. */
         if ((view->is_race_view != 0) != (is_race_layer != 0) || !view->is_world_drawn ||
             !s_frame.is_visible[view_index]) {
             continue;
         }
-        pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
-        wgpuRenderPassEncoderSetBindGroup(pass, 0, s_frame_group, 0, NULL);
-        /* Chaque vue a sa fenêtre de tracé (projection relative à elle, build_view). */
-        wgpuRenderPassEncoderSetViewport(pass, viewport[0], viewport[1], viewport[2], viewport[3], 0.0f, 1.0f);
-        wgpuRenderPassEncoderSetScissorRect(pass, scissor[0], scissor[1], scissor[2], scissor[3]);
-        if (s_frame.is_filled[view_index]) {
-            wgpuRenderPassEncoderSetPipeline(pass, s_fill_pipelines[variant]);
-            wgpuRenderPassEncoderDraw(pass, 3, 1, 0, (uint32_t)view_index);
+        if (pass == NULL) {
+            pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+            wgpuRenderPassEncoderSetBindGroup(pass, 0, s_frame_group, 0, NULL);
         }
-        /* Faces opaques, puis faces mélangées (translucides, ombres). */
-        for (pass_index = 0; pass_index < 2; ++pass_index) {
-            wgpuRenderPassEncoderSetPipeline(pass, pass_index == 0 ? s_opaque_pipelines[variant] :
-                                                                     s_blended_pipelines[variant]);
-            for (index = first_object; index < first_object + view->object_count && index < MAX_FRAME_OBJECTS;
-                 ++index) {
-                int mesh_index = s_frame.mesh_of_object[index];
-
-                if (mesh_index >= 0 && s_meshes[mesh_index].texture_set >= 0 &&
-                    s_texture_sets[s_meshes[mesh_index].texture_set].bind_group != NULL) {
-                    const MeshEntry *mesh = &s_meshes[mesh_index];
-                    uint32_t first = pass_index == 0 ? 0u : mesh->opaque_count;
-                    uint32_t count = pass_index == 0 ? mesh->opaque_count : mesh->blended_count;
-
-                    if (count > 0) {
-                        wgpuRenderPassEncoderSetBindGroup(pass, 1, s_texture_sets[mesh->texture_set].bind_group,
-                                                          0, NULL);
-                        wgpuRenderPassEncoderSetVertexBuffer(pass, 0, mesh->vertices, 0, WGPU_WHOLE_SIZE);
-                        wgpuRenderPassEncoderDraw(pass, count, 1, first, (uint32_t)index);
-                    }
-                }
-            }
+        draw_view(pass, view, view_index, variant);
+        if (!is_race_layer) {
+            wgpuRenderPassEncoderEnd(pass);
+            wgpuRenderPassEncoderRelease(pass);
+            pass = NULL;
+            colors[1].loadOp = WGPULoadOp_Load;
         }
-        /* Météo ajoutée : gouttes ou flocons, cachés par le décor. */
-        ft_render_webgpu_particles_draw(pass, s_frame_group, view_index, variant);
+    }
+    if (pass != NULL) {
         wgpuRenderPassEncoderEnd(pass);
         wgpuRenderPassEncoderRelease(pass);
-        colors[1].loadOp = WGPULoadOp_Load;
     }
 }

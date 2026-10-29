@@ -862,6 +862,59 @@ void ft_render_clear_image(void)
     }
 }
 
+/** Mesure des images (FT_RENDER_STATS) : images et secondes cumulées selon le nombre de vues de
+ *  course tracées, et instant de la présentation précédente. */
+static unsigned s_stats_frames[FT_RENDER_SCENE_MAX_VIEWS + 1];
+static double s_stats_seconds[FT_RENDER_SCENE_MAX_VIEWS + 1];
+static Uint64 s_stats_last;
+
+/**
+ * @brief Mesure des images (variable FT_RENDER_STATS = fichier) : range le temps écoulé depuis la
+ *        présentation précédente selon le nombre de vues de course de l'image, et réécrit le fichier
+ *        toutes les 120 images (une ligne par nombre de vues : images, millisecondes par image, images
+ *        par seconde). Sous le harnais, la présentation n'attend pas l'écran : c'est le débit du rendu.
+ */
+static void record_frame_stats(void)
+{
+    const char *path = SDL_getenv("FT_RENDER_STATS");
+    Uint64 now;
+    unsigned total = 0;
+    int views = 0;
+    int index;
+
+    if (path == NULL) {
+        return;
+    }
+    for (index = 0; index < s_world_rect_count; ++index) {
+        views += s_world_rect_is_race[index];
+    }
+    now = SDL_GetPerformanceCounter();
+    if (s_stats_last != 0) {
+        s_stats_frames[views] += 1;
+        s_stats_seconds[views] += (double)(now - s_stats_last) / (double)SDL_GetPerformanceFrequency();
+    }
+    s_stats_last = now;
+    for (index = 0; index <= FT_RENDER_SCENE_MAX_VIEWS; ++index) {
+        total += s_stats_frames[index];
+    }
+    if (total % 120 == 0 && total != 0) {
+        SDL_IOStream *file = SDL_IOFromFile(path, "w");
+
+        if (file == NULL) {
+            return;
+        }
+        for (index = 0; index <= FT_RENDER_SCENE_MAX_VIEWS; ++index) {
+            if (s_stats_frames[index] != 0) {
+                double milliseconds = s_stats_seconds[index] * 1000.0 / s_stats_frames[index];
+
+                SDL_IOprintf(file, "views=%d frames=%u ms=%.2f fps=%.0f\n", index, s_stats_frames[index], milliseconds,
+                             1000.0 / milliseconds);
+            }
+        }
+        SDL_CloseIO(file);
+    }
+}
+
 /** Chiffres du compteur d'images par seconde : 3 × 5 pixels, une ligne par octet (bits 2 à 0). */
 static const unsigned char k_fps_digits[10][5] = {
     { 7, 5, 5, 5, 7 }, { 2, 6, 2, 2, 7 }, { 7, 1, 7, 4, 7 }, { 7, 1, 7, 1, 7 }, { 5, 5, 7, 1, 1 },
@@ -966,6 +1019,7 @@ void ft_render_present(void)
                           s_has_side_bands ? build_effect(effect_width, effect_height) : NULL, effect_width,
                           effect_height);
     }
+    record_frame_stats();
     s_world_rect_count = 0;
     s_world_source = NULL;
     if (s_has_coverage) {
