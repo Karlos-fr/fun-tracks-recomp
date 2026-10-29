@@ -11,6 +11,7 @@
 #include "render/ft_render_resources.h"
 #include "game/application/timed_messages.h"
 #include "game/application/game_lifecycle_graphics.h"
+#include "game/players/race_humans.h"
 #include "game/application/menu_demo.h"
 #include "game/text/ft_text.h"
 #include "game/application/race_presentation.h"
@@ -1056,7 +1057,7 @@ int32_t ft_app_run_game_frame(void)
                     ft_sim_process_active_car_effects_if_unblocked();
                     if (g_race_is_sound_effects_enabled == 1)
                         ft_audio_process_sound_queue();
-                    if (g_app_active_race_participant_index == 0 || (g_app_active_race_participant_index == 1 && g_race_is_two_players == 1)) {
+                    if (ft_race_is_human_car(g_app_active_race_participant_index)) {
                         ft_app_update_participant_speed_range_flags();
                         ft_sim_update_car_heading_alignment_counter(g_app_active_race_participant_index,frame_delta);
                     }

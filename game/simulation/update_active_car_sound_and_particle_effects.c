@@ -7,6 +7,7 @@
  * emit_active_car_sound_and_particle_burst (après).
  */
 #include "game/simulation/update_active_car_sound_and_particle_effects.h"
+#include "game/players/race_humans.h"
 #include "game/audio/audio.h"
 #include "game/data/global_data_links.h"
 #include "game/simulation/emit_active_car_sound_and_particle_burst.h"
@@ -117,8 +118,7 @@ void ft_sim_update_active_car_sound_and_particle_effects(void)
             participant = FT_SIM_ACTIVE_PARTICIPANT;
             *field += *(const double *)(const void *)(((uint8_t *)&g_sim_car_effect_rate_by_model[0]) + participant->vehicle_model * 8);
         } else if (*field > 100.0) {
-            if (g_app_active_race_participant_index == 0 ||
-                (g_race_is_two_players == 1 && g_app_active_race_participant_index == 1)) {
+            if (ft_race_is_human_car(g_app_active_race_participant_index)) {
                 car->turbo_sound_handle = ft_sound_start_positional_sound(0,3,2,0,65536,FT_SOUND_RATE_HZ,0,
                     (float)(int32_t)car->rear_axle_x,
                     (float)(int32_t)car->rear_axle_z);

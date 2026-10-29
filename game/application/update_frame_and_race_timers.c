@@ -6,6 +6,7 @@
  * répète -1.
  */
 #include "game/application/update_frame_and_race_timers.h"
+#include "game/players/race_humans.h"
 #include "game/application/race_participant.h"
 #include "game/simulation/update_active_car_input_and_audio.h"
 #include <math.h>
@@ -63,8 +64,7 @@ void ft_app_update_frame_and_race_timers(void)
     ft_app_update_eligible_car_race_times();
 
     if (FT_RACE_MODE == 1 &&
-        FT_RACE_TIMING_CARS[0].has_finished == 1 &&
-        FT_RACE_TIMING_CARS[1].has_finished == 1 &&
+        ft_race_humans_finished() &&
         FT_RACE_TRIGGER_FLAG == 0 &&
         /* A literal preserves the original FLD value / FCOMP threshold order. */
         FT_DISTANCE_GATE_VALUE >= 120.0) {

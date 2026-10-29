@@ -3,6 +3,7 @@
  * @brief Atténuation selon la distance et son positionné (0x0043E830-0x0043EAD0).
  */
 #include "game/audio/positional_sound.h"
+#include "game/players/race_humans.h"
 #include "game/audio/sound_runtime.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/application/race_session_loading.h"
@@ -27,11 +28,10 @@ int32_t ft_sound_start_positional_sound(
     FtSimCar *car;
     int32_t reference_index;
     int32_t observed_index;
+    int32_t listener;
 
     if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
-        ((g_race_is_two_players == 0 && FT_CARS[0].has_finished == 1) ||
-         (g_race_is_two_players == 1 && FT_CARS[0].has_finished == 1 &&
-          FT_CARS[1].has_finished == 1))) {
+        ft_race_humans_finished()) {
         /* Course finie : l'auditeur est la caméra de fin de course du circuit. */
         reference_index = g_app_selected_track_index*3 + g_sim_trackside_camera_index;
         delta_x = fabs((double)position_x - g_car_sound_track_references[reference_index].x);
@@ -56,9 +56,11 @@ int32_t ft_sound_start_positional_sound(
     if (0.0 > attenuation) {
         attenuation = 0.0;
     }
-    if (g_race_is_two_players == 1 && FT_SECOND_LISTENER_SELECTOR == 0) {
-        delta_x = fabs((double)position_x - FT_CARS[1].position_x);
-        delta_z = fabs((double)position_z - FT_CARS[1].position_z);
+    /* Recomp (docs/MULTIPLAYER_PLAN.md) : un auditeur de plus par joueur du poste ; le son est
+     * entendu depuis le plus proche. */
+    for (listener = 1; listener < ft_race_human_count() && FT_SECOND_LISTENER_SELECTOR == 0; ++listener) {
+        delta_x = fabs((double)position_x - FT_CARS[listener].position_x);
+        delta_z = fabs((double)position_z - FT_CARS[listener].position_z);
         if (delta_x != 0.0 || delta_z != 0.0) {
             delta_x *= 0.8;
             delta_z *= 0.8;

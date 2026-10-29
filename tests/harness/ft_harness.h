@@ -55,6 +55,14 @@ bool ft_harness_is_autopilot(void);
 bool ft_harness_is_unlocked(void);
 
 /**
+ * @brief Nombre de joueurs du poste imposé par le scénario (commande « players », recomp
+ *        seulement) : à plus d'un, la course se joue à plusieurs sur un même écran ; les joueurs 1 et 2
+ *        conduisent au clavier, les suivants avec les manettes simulées 0 à 3 (commande « pad »).
+ * @return Le nombre de joueurs, ou 0 si le scénario ne l'impose pas (et hors harnais).
+ */
+int ft_harness_player_count(void);
+
+/**
  * @brief Dit si l'image copiée en dernier est une image demandée par le scénario (commande « image ») :
  *        le moteur WebGPU capture alors aussi l'écran (banc d'essai du rendu 3D, tests/render).
  * @return false hors harnais.

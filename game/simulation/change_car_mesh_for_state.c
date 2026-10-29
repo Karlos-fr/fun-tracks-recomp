@@ -9,6 +9,7 @@
 #include "game/audio/audio.h"
 #include "platform/ft_math.h"
 #include "game/simulation/change_car_mesh_for_state.h"
+#include "game/players/race_humans.h"
 #include "game/data/global_data_links.h"
 #include "game/simulation/update_car_track_collision_state.h"
 #include <math.h>
@@ -121,7 +122,7 @@ void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
                 car = FT_SIM_CAR(car_index);
                 car->finish_position = car->race_position;
                 g_race_result_row_count++;
-                if (car_index == 0 || (car_index == 1 && g_race_is_two_players == 1)) {
+                if (ft_race_is_human_car(car_index)) {
                     /* L'original écrit les deux mots du double à zéro. */
                     g_dynamic_world_object_distance_gate_value = 0.0;
                     g_sim_trackside_camera_index = 3;

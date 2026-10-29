@@ -11,6 +11,7 @@
 #include "platform/ft_math.h"
 #include "game/simulation/car_collision_spatial_kernel.h"
 #include "game/simulation/update_car_race_state.h"
+#include "game/players/race_humans.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
 #include "game/simulation/update_car_track_collision_state.h"
@@ -373,8 +374,7 @@ void ft_sim_update_car_race_state(int32_t car_index)
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->finish_position =
                     FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->race_position;
                 g_race_result_row_count++;
-                if (car_index == 0 ||
-                        (car_index == 1 && g_race_is_two_players == 1)) {
+                if (ft_race_is_human_car(car_index)) {
                     g_dynamic_world_object_distance_gate_value = 0.0;
                     g_sim_trackside_camera_index = 3;
                     g_app_observed_car_switch_delay = 100;
@@ -406,14 +406,9 @@ void ft_sim_update_car_race_state(int32_t car_index)
             g_sim_current_lap_record_time =
                 FT_CAR_STATE_MOTION_RACE_CAR_AT_OFFSET(car_offset)->lap_times_s[0];
             sprintf(message_text, "%s", ft_text(FT_TEXT_LAP_RECORD, g_settings_race.language));
-            if (car_index == 0 && g_race_is_two_players == 0) {
-                display_target = -1;
-                ft_app_add_timed_message(message_text, 80, 8, display_target);
-            } else if (car_index == 0 && g_race_is_two_players == 1) {
-                display_target = 0;
-                ft_app_add_timed_message(message_text, 80, 8, display_target);
-            } else if (car_index == 1 && g_race_is_two_players == 1) {
-                display_target = 1;
+            /* Recomp (docs/MULTIPLAYER_PLAN.md) : la voiture d'un joueur du poste, dans sa vue. */
+            if (ft_race_is_human_car(car_index)) {
+                display_target = ft_race_message_target(car_index);
                 ft_app_add_timed_message(message_text, 80, 8, display_target);
             }
         }
@@ -432,14 +427,9 @@ void ft_sim_update_car_race_state(int32_t car_index)
 
         sprintf(message_text, "%s", ft_text(FT_TEXT_TRACK_RECORD, g_settings_race.language));
 
-        if (car_index == 0 && g_race_is_two_players == 0) {
-            display_target = -1;
-            ft_app_add_timed_message(message_text, 80, 8, display_target);
-        } else if (car_index == 0 && g_race_is_two_players == 1) {
-            display_target = 0;
-            ft_app_add_timed_message(message_text, 80, 8, display_target);
-        } else if (car_index == 1 && g_race_is_two_players == 1) {
-            display_target = 1;
+        /* Recomp (docs/MULTIPLAYER_PLAN.md) : la voiture d'un joueur du poste, dans sa vue. */
+        if (ft_race_is_human_car(car_index)) {
+            display_target = ft_race_message_target(car_index);
             ft_app_add_timed_message(message_text, 80, 8, display_target);
         }
 

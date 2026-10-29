@@ -7,6 +7,7 @@
 #include "game/application/timed_messages.h"
 #include "game/audio/audio.h"
 #include "game/application/render_race_hud_status.h"
+#include "game/players/race_humans.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
 #include "render/software/software_render_parameters.h"
@@ -387,12 +388,8 @@ void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
         if (((FtSimCar *)(car))->race_position == FT_HUD_g_FtCurrentLapOrPosition && ((FtSimCar *)(car))->has_finished == 0 &&
                 (g_game_paused == 0 || FT_HUD_g_FtRaceMode != 2)) {
             sprintf(text, "%s", ft_text(FT_TEXT_WARNING_LAST, g_settings_race.language));
-            if (car_index == 0 && g_race_is_two_players == 0) {
-                ft_app_add_timed_message(text,0,1,-1);
-            } else if (car_index == 0 && g_race_is_two_players == 1) {
-                ft_app_add_timed_message(text,0,1,0);
-            } else if (car_index == 1 && g_race_is_two_players == 1) {
-                ft_app_add_timed_message(text,0,1,1);
+            if (ft_race_is_human_car(car_index)) {
+                ft_app_add_timed_message(text, 0, 1, ft_race_message_target(car_index));
             }
         }
 

@@ -7,6 +7,7 @@
 #include "game/application/race_loading.h"
 #include "game/application/car_lamps.h"
 #include "game/players/local_players.h"
+#include "game/players/race_humans.h"
 #include "game/application/race_load_profile.h"
 #include "tests/harness/ft_harness.h"
 #include "game/text/ft_language.h"
@@ -795,7 +796,12 @@ void ft_app_load_selected_track_configuration(void)
         /* Recomp : harnais (commande autopilot), voiture du joueur conduite par l'IA du jeu
          * (essais automatiques) ; comme pour la course de démo, c'est le réglage lu qui change. */
         if (ft_harness_is_autopilot()) {
-            g_settings_race.participant_controls[0] = 1;
+            int32_t human;
+
+            /* Avec la commande « players », toutes les voitures des joueurs du poste. */
+            for (human = 0; human < 1 || human < ft_harness_player_count(); ++human) {
+                g_settings_race.participant_controls[human] = 1;
+            }
         }
     }
 
@@ -949,8 +955,14 @@ void ft_app_load_selected_track_configuration(void)
             ++participant;
         } while (participant < g_sim_active_car_count);
     }
-    /* Recomp (docs/MULTIPLAYER_PLAN.md) : les joueurs du poste conduisent les premiers participants. */
-    ft_local_players_assign_race_cars(g_race_is_two_players + 1);
+    /* Recomp (docs/MULTIPLAYER_PLAN.md) : les joueurs du poste conduisent les premiers participants ;
+     * à plus de deux, les joueurs 3 à 6 conduisent à la manette (pas de touches du jeu). */
+    ft_local_players_assign_race_cars(g_race_is_two_players != 1 ? 1 : ft_local_players_count() > 2 ? ft_local_players_count() : 2);
+    for (participant = 2; participant < ft_race_human_count() && participant < g_sim_active_car_count; ++participant) {
+        FT_PARTICIPANT(participant * 76)->input_device = 0;
+        FT_PARTICIPANT(participant * 76)->auto_accelerate = ft_local_player(participant)->auto_accelerate;
+        memset(FT_PARTICIPANT(participant * 76)->key_bindings, 0, sizeof(FT_PARTICIPANT(participant * 76)->key_bindings));
+    }
 
     non_computer_count = 0;
     remaining_participants = g_sim_active_car_count;

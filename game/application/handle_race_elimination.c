@@ -10,6 +10,7 @@
 #include "game/text/ft_text.h"
 #include "game/audio/audio.h"
 #include "game/application/handle_race_elimination.h"
+#include "game/players/race_humans.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
@@ -104,25 +105,27 @@ void ft_app_handle_race_elimination(void)
     car->has_finished = 1;
     car->finish_position = car->race_position;
 
-    if ((g_race_is_two_players == 0 && cars[0].has_finished == 1) ||
-            (g_race_is_two_players == 1 && cars[0].has_finished == 1 &&
-             cars[1].has_finished == 1)) {
+    if (ft_race_humans_finished()) {
         if (0.0 > g_dynamic_world_object_distance_gate_value) {
+            /* Banderoles des deux premières voitures (le jeu d'origine), et de chaque joueur. */
             FT_ELIMINATION_DISTANCE_WORD(0) = 0;
-            g_race_finish_banner_timers[0] = 0;
             FT_ELIMINATION_DISTANCE_WORD(1) = 0;
-            g_race_finish_banner_timers[1] = 0;
+            for (car_index = 0; car_index < 2 || car_index < ft_race_human_count(); car_index++) {
+                g_race_finish_banner_timers[car_index] = 0;
+            }
         }
     }
 
     sprintf(message, ft_text(FT_TEXT_PLAYER_ELIMINATED, g_settings_race.language),
             FT_ELIMINATION_PARTICIPANTS[selected_index].name);
 
-    if (g_race_is_two_players == 0) {
+    /* Recomp (docs/MULTIPLAYER_PLAN.md) : le message dans la vue de chaque joueur du poste. */
+    if (ft_race_human_count() == 1) {
         ft_app_add_timed_message(message, 80, 8, -1);
     } else {
-        ft_app_add_timed_message(message, 80, 8, 0);
-        ft_app_add_timed_message(message, 80, 8, 1);
+        for (car_index = 0; car_index < ft_race_human_count(); car_index++) {
+            ft_app_add_timed_message(message, 80, 8, car_index);
+        }
     }
 
     g_race_result_row_count++;
@@ -148,8 +151,7 @@ void ft_app_handle_race_elimination(void)
         g_app_pending_multiplayer_participant_index = selected_index;
     }
 
-    if (selected_index == 0 ||
-            (selected_index == 1 && g_race_is_two_players == 1)) {
+    if (ft_race_is_human_car(selected_index)) {
         g_sim_trackside_camera_index = 3;
         g_app_observed_car_switch_delay = 100;
         FT_ELIMINATION_DISTANCE_WORD(0) = 0;

@@ -54,6 +54,8 @@ static bool s_is_active;
 static bool s_is_autopilot;
 /** Commande « unlock » du scénario : circuits et voitures bonus ouverts, comme après les victoires. */
 static bool s_is_unlocked;
+/** Nombre de joueurs du poste (commande « players »), 0 : non imposé. */
+static int s_player_count;
 /** Commande « language » du scénario : langue imposée au jeu ; « fr » par défaut, langue de la
  *  version dont les références ont été faites. */
 static char s_language_code[8] = "fr";
@@ -222,6 +224,11 @@ static void load_scenario(const char *path)
             s_is_autopilot = true;
         } else if (word_count == 2 && strcmp(command, "unlock") == 0) {
             s_is_unlocked = true;
+        } else if (word_count == 3 && strcmp(command, "players") == 0) {
+            s_player_count = atoi(key_name);
+            if (s_player_count < 1 || s_player_count > 6) {
+                fail("nombre de joueurs hors de 1 à 6 :", key_name);
+            }
         } else if (word_count == 3 && strcmp(command, "language") == 0) {
             snprintf(s_language_code, sizeof(s_language_code), "%s", key_name);
         } else if (word_count == 4 && strcmp(command, "option") == 0) {
@@ -291,6 +298,11 @@ bool ft_harness_is_autopilot(void)
  *        sans sauvegarde peut alors choisir Cape Thor et Tokyo Bullet.
  * @return false hors harnais.
  */
+int ft_harness_player_count(void)
+{
+    return ft_harness_is_active() ? s_player_count : 0;
+}
+
 bool ft_harness_is_unlocked(void)
 {
     return ft_harness_is_active() && s_is_unlocked;

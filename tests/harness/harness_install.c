@@ -20,6 +20,7 @@
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu.h"
 
+#include "game/players/local_players.h"
 #include "platform/input/ft_input_devices.h"
 
 #include <SDL3/SDL.h>
@@ -66,6 +67,10 @@ void ft_harness_install(void)
     /* Manettes simulées à la place des vraies (commandes « pad »). */
     ft_input_devices_use_simulation();
     ft_input_devices_set_simulation_source(pop_pad_event);
+    /* Joueurs du poste (commande « players »). */
+    if (ft_harness_player_count() > 0) {
+        ft_local_players_set_count(ft_harness_player_count());
+    }
     ft_audio_set_virtual_output(ft_harness_peek_clock_ms);
     ft_music_set_drive_empty();
     ft_platform_set_frame_observers(ft_harness_capture_frame, ft_harness_record_palette);

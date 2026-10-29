@@ -14,6 +14,7 @@
 #include "game/application/process_race_frame_input_and_state.h"
 #include "game/application/race_participant.h"
 #include "game/players/local_players.h"
+#include "game/players/race_humans.h"
 #include "game/simulation/race_participant_vehicles.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
@@ -65,6 +66,23 @@ static void set_race_gamepad_keys(void)
         keys.start = FT_KEY_ESCAPE;
     }
     ft_input_set_gamepad_keys(&keys);
+}
+
+/**
+ * @brief Recomp (docs/MULTIPLAYER_PLAN.md) : un joueur du poste autre que le premier a-t-il fini dans
+ *        les trois premiers (championnat : le podium est montré) ?
+ * @return 1 si oui, 0 sinon.
+ */
+static int any_other_human_on_podium(void)
+{
+    int32_t car;
+
+    for (car = 1; car < ft_race_human_count(); ++car) {
+        if (g_car_state_base[car].finish_position < 4) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* Origine : 0x00420EA0 ProcessRaceFrameInputAndState. */
@@ -275,11 +293,7 @@ void ft_app_process_race_frame_input_and_state(void)
                 }
             } else if (g_race_results_screen_step == 3 && g_race_game_mode == 0) {
                 car = (FtSimCar *)(uintptr_t)g_car_state_base;
-                if (car->finish_position < 4 ||
-                        (g_race_is_two_players == 1 &&
-                         ((FtSimCar *)
-                          ((unsigned char *)g_car_state_base +
-                           (int32_t)sizeof(FtSimCar)))->finish_position < 4)) {
+                if (car->finish_position < 4 || any_other_human_on_podium()) {
                     g_race_revealed_result_rows = 0;
                     g_race_result_reveal_row = g_sim_active_car_count - 1;
                     g_sim_trackside_camera_index++;

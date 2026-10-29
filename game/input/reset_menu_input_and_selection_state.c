@@ -14,6 +14,8 @@
 #include "game/settings/game_settings.h"
 #include "game/data/absolute_symbols.h"
 #include "game/input/reset_menu_input_and_selection_state.h"
+#include "game/players/local_players.h"
+#include "tests/harness/ft_harness.h"
 #include <string.h>
 #include "game/application/menu_text_tables.h"
 #include "platform/engine/directplay_session_shutdown.h"
@@ -123,6 +125,36 @@ void ft_sys_delete_bundled_ghost_files_on_code6(
     }
 }
 
+/**
+ * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étape 3) : à plusieurs, les joueurs 3 à 6 du poste prennent
+ *        les participants 2 à 5 : leur voiture, leur boîte et leur nom ; en contre la montre, la course
+ *        n'a que les joueurs. À 1 et 2 joueurs, rien ne change.
+ */
+static void add_local_players(void)
+{
+    int32_t count = g_settings_menu.is_two_players == 1 ? ft_local_players_count() : 1;
+    int32_t player;
+
+    if (count <= 2) {
+        return;
+    }
+    for (player = 2; player < count; ++player) {
+        const FtLocalPlayer *entry = ft_local_player(player);
+        int32_t car = entry->car >= 0 && entry->car < 11 ? entry->car : 0;
+
+        g_settings_menu.participant_cars[player] = g_menu_available_car_indices[car];
+        g_settings_menu.participant_gearboxes[player] = entry->gearbox;
+        g_settings_menu.participant_controls[player] = 0;
+        strncpy(g_settings_menu.participant_names[player],
+                entry->name[0] != '\0' ? entry->name : g_menu_car_short_names[g_settings_menu.participant_cars[player]],
+                FT_SETTINGS_NAME_LENGTH - 1);
+        g_settings_menu.participant_names[player][FT_SETTINGS_NAME_LENGTH - 1] = '\0';
+    }
+    if (g_settings_menu.game_mode == 2) {
+        g_settings_menu.participant_count = count;
+    }
+}
+
 /* Origine : 0x004047E0 ResetMenuInputAndSelectionState. */
 /** Reporte les choix des pages de menu dans g_settings_menu (mode de jeu, voitures, noms,
  *  boîtes, commandes, circuit, nombre de participants), avant l'écriture de fun_win.btz. */
@@ -139,6 +171,10 @@ void ft_sys_reset_menu_input_and_selection_state(void)
         g_settings_menu.is_two_players = g_settings_menu.menu_option_values[2] ^ 1;
     } else {
         g_settings_menu.is_two_players = 0;
+    }
+    /* Recomp : harnais (commande « players »), course à plusieurs sans passer par les menus. */
+    if (ft_harness_player_count() > 1) {
+        g_settings_menu.is_two_players = 1;
     }
 
     if (g_settings_menu.menu_option_values[3] == 0) {
@@ -225,4 +261,5 @@ void ft_sys_reset_menu_input_and_selection_state(void)
 
     g_settings_menu.network_mode = g_menu_network_session.role;
     g_settings_menu.cleared_on_menu_reset = 0;
+    add_local_players();
 }

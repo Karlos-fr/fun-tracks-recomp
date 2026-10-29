@@ -6,6 +6,7 @@
  * Limite : 120,0, 0,8 et 1500,0 répétés avec update_active_car_sound_response (avant).
  */
 #include "game/simulation/update_car_looping_sound_voices.h"
+#include "game/players/race_humans.h"
 #include "platform/ft_math.h"
 #include "game/data/global_data_links.h"
 #include <math.h>
@@ -60,6 +61,7 @@ void ft_sim_update_car_looping_sound_voices(void)
     FtSimCar *reference;
     FtAudioVoice *voice;
     int32_t camera_index;
+    int32_t listener;
     int32_t squared_distance;
     int32_t response_index;
     int32_t pitch;
@@ -69,8 +71,7 @@ void ft_sim_update_car_looping_sound_voices(void)
     car = FT_SIM_ACTIVE_CAR;
     if (car->is_recovering_fall == 0 && car->is_recovering_crash == 0 && car->is_recovering_drowned == 0) {
         if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
-            ((g_race_is_two_players == 0 && (reference = FT_SIM_CAR(0))->has_finished == 1) ||
-             (g_race_is_two_players == 1 && (reference = FT_SIM_CAR(0))->has_finished == 1 && reference[1].has_finished == 1)) &&
+            ft_race_humans_finished() &&
             g_sim_trackside_camera_index != 3 && FT_SIM_CAR(0)->is_qualified != 1) {
             camera_index = g_app_selected_track_index * 3 + g_sim_trackside_camera_index;
             delta_x = fabs(car->position_x - g_car_sound_track_references[camera_index].x);
@@ -91,10 +92,11 @@ void ft_sim_update_car_looping_sound_voices(void)
             delta_z = 1.0;
         if (0.0 > delta_z)
             delta_z = 0.0;
-        if (g_race_is_two_players == 1 && g_race_is_single_view == 0) {
+        /* Recomp (docs/MULTIPLAYER_PLAN.md) : entendu depuis le joueur du poste le plus proche. */
+        for (listener = 1; listener < ft_race_human_count() && g_race_is_single_view == 0; ++listener) {
             squared_distance = loop_sound_squared_distance(
-                car->position_x - FT_SIM_CAR(1)->position_x,
-                car->position_z - FT_SIM_CAR(1)->position_z);
+                car->position_x - FT_SIM_CAR(listener)->position_x,
+                car->position_z - FT_SIM_CAR(listener)->position_z);
             if (squared_distance != 0)
                 delta_x = (1500.0 - sqrt((double)squared_distance)) * 0.0006666666666666666;
             else
@@ -122,8 +124,7 @@ void ft_sim_update_car_looping_sound_voices(void)
     car = FT_SIM_ACTIVE_CAR;
     if (car->is_recovering_fall == 0 && car->is_recovering_crash == 0 && car->is_recovering_drowned == 0) {
         if (g_dynamic_world_object_distance_gate_value >= 120.0 &&
-            ((g_race_is_two_players == 0 && (reference = FT_SIM_CAR(0))->has_finished == 1) ||
-             (g_race_is_two_players == 1 && (reference = FT_SIM_CAR(0))->has_finished == 1 && reference[1].has_finished == 1))) {
+            ft_race_humans_finished()) {
             camera_index = g_app_selected_track_index * 3 + g_sim_trackside_camera_index;
             delta_x = fabs((double)FT_SIM_GHOST_OBJECTS[0].position_x - g_car_sound_track_references[camera_index].x);
             delta_z = fabs((double)FT_SIM_GHOST_OBJECTS[0].position_z - g_car_sound_track_references[camera_index].z);
@@ -138,12 +139,12 @@ void ft_sim_update_car_looping_sound_voices(void)
         else
             delta_z = 1.0;
         if (0.0 > delta_z) delta_z = 0.0;
-        if (g_race_is_two_players == 1) {
+        for (listener = 1; listener < ft_race_human_count(); ++listener) {
             squared_distance = loop_sound_squared_distance(
                 (double)FT_SIM_GHOST_OBJECTS[0].position_x -
-                    FT_SIM_CAR(1)->position_x,
+                    FT_SIM_CAR(listener)->position_x,
                 (double)FT_SIM_GHOST_OBJECTS[0].position_z -
-                    FT_SIM_CAR(1)->position_z);
+                    FT_SIM_CAR(listener)->position_z);
             if (squared_distance != 0)
                 delta_x = (1500.0 - sqrt((double)squared_distance)) * 0.0006666666666666666;
             else
