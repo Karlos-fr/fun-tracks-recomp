@@ -80,8 +80,18 @@ Fini quand : à 150 ms de latence simulée, les voitures distantes avancent sans
 - Messages clairs : partie introuvable, version différente, hôte parti, port fermé.
 - `docs/SETTINGS.md` (port, nom du joueur), README (jouer en réseau, ouvrir le port), CHANGELOG.
 
+## Suite, dans une autre session : un site pour publier et rejoindre des parties
+
+Un site web, avec un petit service à côté :
+- **liste des parties** : l'hôte publie sa partie (nom, circuit, places libres, version) ; les
+  joueurs la voient sur le site et dans le salon du jeu, et la rejoignent sans échanger d'adresse ;
+- **mise en relation** : le service donne à chacun l'adresse publique de l'autre pour que la
+  connexion traverse les box (perçage UDP) ; un relais seulement en dernier recours.
+Le jeu par adresse reste possible sans le site. Un serveur qui calcule la course n'est pas prévu :
+le modèle de l'original (l'hôte calcule) suffit entre amis.
+
 ## Hors de ce plan
 
 - Plusieurs joueurs sur un même poste en réseau (écran partagé + réseau).
-- Serveur central, liste de parties sur Internet, traversée automatique des box (NAT).
+- Serveur qui calcule la course à la place de l'hôte.
 - Compatibilité avec le `FUN_WIN.EXE` d'origine (DirectPlay).
