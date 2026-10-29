@@ -256,6 +256,20 @@ int ft_input_read_joystick(int index, FtInputJoystickPosition *position);
  */
 void ft_input_queue_keyboard_event(int scancode, int is_pressed, unsigned int timestamp_ms);
 
+/**
+ * @brief Range du texte tapé reçu par la fenêtre (usage interne de ft_window).
+ * @param text Texte en UTF-8.
+ */
+void ft_input_queue_text(const char *text);
+
+/**
+ * @brief Prend le texte tapé depuis le dernier appel (saisie ouverte par ft_window_set_text_input).
+ * @param buffer Reçoit le texte en UTF-8, terminé par un zéro.
+ * @param capacity Taille de buffer.
+ * @return Nombre d'octets rendus, sans le zéro.
+ */
+int ft_input_read_text(char *buffer, int capacity);
+
 union SDL_Event;
 
 /**

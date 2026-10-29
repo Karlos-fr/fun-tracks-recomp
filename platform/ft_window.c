@@ -215,6 +215,19 @@ void ft_window_set_cursor_visible(int is_visible)
     }
 }
 
+/** @brief Ouvre ou ferme la saisie de texte (voir ft_window.h). */
+void ft_window_set_text_input(int is_enabled)
+{
+    if (s_window == NULL) {
+        return;
+    }
+    if (is_enabled) {
+        SDL_StartTextInput(s_window);
+    } else {
+        SDL_StopTextInput(s_window);
+    }
+}
+
 /**
  * @brief Traduit un événement SDL en événement de fenêtre du jeu.
  * @return 1 si l'événement concerne le jeu (event rempli), 0 sinon.
@@ -263,6 +276,9 @@ static int translate_event(const SDL_Event *source, FtWindowEvent *event)
             ft_input_queue_keyboard_event((int)source->key.scancode, 1,
                                           (unsigned int)(source->key.timestamp / SDL_NS_PER_MS));
         }
+        return 0;
+    case SDL_EVENT_TEXT_INPUT:
+        ft_input_queue_text(source->text.text);
         return 0;
     case SDL_EVENT_KEY_UP:
         ft_input_queue_keyboard_event((int)source->key.scancode, 0,

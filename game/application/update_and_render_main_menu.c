@@ -11,6 +11,7 @@
 #include "game/application/menu_demo.h"
 #include "game/application/menu_scroll.h"
 #include "game/players/players_menu.h"
+#include "game/application/network_lobby.h"
 #include "game/application/options_3dfx_menu.h"
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
@@ -730,7 +731,8 @@ void ft_app_update_and_render_main_menu(void)
         }
     }
 
-    if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION]) {
+    /* Recomp : le salon ouvert (network_lobby.h) précède la session : la page attend son choix. */
+    if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] && !ft_network_lobby_is_open()) {
         update_network_session_page();
     } else {
         g_menu_network_session.role = 2;
@@ -740,6 +742,7 @@ void ft_app_update_and_render_main_menu(void)
     if (g_menu_credits_time < 1080.0) {
         ft_players_menu_update();
         ft_options_3dfx_menu_update();
+        ft_network_lobby_update();
     }
 
     /* Coins de l'écran (pendant le fondu d'entrée, pas encore). */

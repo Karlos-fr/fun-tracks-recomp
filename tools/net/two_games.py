@@ -1,7 +1,9 @@
 """Deux exemplaires du jeu sur ce PC, un hôte et un invité (docs/NETWORK_PLAN.md).
 
-Chacun joue son scénario du harnais (moteur logiciel par défaut, ou 3D avec --3d) ; le scénario de
-l'hôte porte la commande « 0 host [nom] », celui de l'invité « 0 join 127.0.0.1 [nom] ». Les images
+Chacun joue son scénario du harnais (moteur logiciel par défaut, ou 3D avec --3d). Dans
+tools/net/scenarios : host_race et guest_race passent par les commandes « 0 host [nom] » et
+« 0 join 127.0.0.1 [nom] » ; lobby_host, lobby_guest_found (partie trouvée sur le réseau local) et
+lobby_guest_address (adresse composée à la manette) passent par le salon des menus. Les images
 du harnais vont dans <sortie>/host et <sortie>/guest. L'invité joue sur une copie temporaire du jeu,
 comme un second PC : le jeu garde ses réglages (fun_win.btz) dans son dossier, et les deux
 exemplaires ne doivent pas se les échanger. La commande « autopilot » ne convient qu'à l'hôte : chez

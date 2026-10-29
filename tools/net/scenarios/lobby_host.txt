@@ -1,0 +1,55 @@
+# Hôte par le salon (tools/net/two_games.py) : MULTI JOUEURS → JEU EN RÉSEAU, CRÉER UNE PARTIE, puis
+# départ donné quand l'invité est prêt ; la voiture est conduite par l'IA du jeu.
+0 autopilot
+0 language fr
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 press DOWN
+523 release DOWN
+560 press RETURN
+564 release RETURN
+600 press RETURN
+604 release RETURN
+660 press RETURN
+664 release RETURN
+760 press RETURN
+764 release RETURN
+860 press RETURN
+864 release RETURN
+1300 press RETURN
+1304 release RETURN
+1400 press RETURN
+1404 release RETURN
+700 image
+800 image
+900 image
+1000 image
+1100 image
+1200 image
+1300 image
+1400 image
+1500 image
+1600 image
+1700 image
+1800 image
+1900 image
+2000 image
+2100 image
+2200 image
+2300 image
+2400 image
+2500 image
+2600 image
+2700 image
+2800 image
+2900 image
+3000 image
+3003 end
+580 image
+620 image

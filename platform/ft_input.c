@@ -58,6 +58,8 @@ static int s_button_keys[SDL_GAMEPAD_BUTTON_COUNT];
 static int s_axis_keys[AXIS_KEY_COUNT];
 /** Source des touches qui remplace le clavier, ou NULL. */
 static FtInputKeySource s_key_source;
+/** Texte tapé pas encore lu (ft_input_read_text). */
+static char s_text[64];
 
 /** Une correspondance entre code de SDL (position de la touche) et code de DirectInput. */
 typedef struct FtInputKeyMapping {
@@ -170,6 +172,24 @@ void ft_input_queue_keyboard_event(int scancode, int is_pressed, unsigned int ti
         return;
     }
     queue_key_code(key_code_of((SDL_Scancode)scancode), is_pressed, timestamp_ms);
+}
+
+/** @brief Range du texte tapé (voir ft_input.h). */
+void ft_input_queue_text(const char *text)
+{
+    /* Une source installée (harnais) remplace le clavier ; trop de texte non lu est perdu. */
+    if (s_key_source == NULL) {
+        SDL_strlcat(s_text, text, sizeof(s_text));
+    }
+}
+
+/** @brief Prend le texte tapé depuis le dernier appel (voir ft_input.h). */
+int ft_input_read_text(char *buffer, int capacity)
+{
+    int length = (int)SDL_strlcpy(buffer, s_text, (size_t)capacity);
+
+    s_text[0] = '\0';
+    return length < capacity ? length : capacity - 1;
 }
 
 /* Range un changement de touche (code DirectInput) dans la file ; 0 est ignoré. */

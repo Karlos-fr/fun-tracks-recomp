@@ -20,6 +20,7 @@
 #include "game/application/menu_text_tables.h"
 #include "game/application/menu_object_records.h"
 #include "game/players/players_menu.h"
+#include "game/application/network_lobby.h"
 #include "game/application/options_3dfx_menu.h"
 
 /* Origine : 0x0047DC28 g_FtDisplayDimensions. */
@@ -106,11 +107,12 @@ uint8_t g_menu_default_assignable_keys[256] = {
  * unsigned first parameter. */
 /* Origine : 0x0047DF68 g_FtRendererDefaultTransitionCallbacks. */
 /* Recomp : sixième et septième rappels, les entrées JOUEURS (docs/MULTIPLAYER_PLAN.md) et 3DFX
- * (docs/3DFX_PLAN.md) de la page OPTIONS. */
+ * (docs/3DFX_PLAN.md) de la page OPTIONS ; le troisième, entrée JEU EN RÉSEAU, ouvre le salon
+ * (docs/NETWORK_PLAN.md), qui appelle ensuite ReinitializeRuntimeSubsystemsForModeChange. */
 FtMenuTransitionCallback g_menu_default_transition_callbacks[FT_MENU_TRANSITION_CALLBACK_COUNT] = {
     ft_sys_set_input_counter_and_rate_a_on_code6,
     ft_sys_set_input_counter_and_rate_b_on_code6,
-    ft_sys_reinitialize_runtime_subsystems_for_mode_change,
+    ft_network_lobby_callback,
     ft_sys_reset_input_defaults_preserving_selected_fields_on_code6,
     ft_sys_delete_bundled_ghost_files_on_code6,
     ft_players_menu_options_callback,

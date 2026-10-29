@@ -1,0 +1,57 @@
+# Invité par le salon : rejoint la partie trouvée sur le réseau local (troisième ligne sous
+# CRÉER UNE PARTIE), choisit sa voiture, puis accélère pendant la course.
+0 language fr
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 press DOWN
+523 release DOWN
+560 press RETURN
+564 release RETURN
+690 image
+690 press DOWN
+693 release DOWN
+700 image
+700 press DOWN
+703 release DOWN
+710 press DOWN
+713 release DOWN
+720 press RETURN
+724 release RETURN
+765 image
+790 image
+800 press RETURN
+800 image
+804 release RETURN
+880 press RETURN
+884 release RETURN
+900 image
+1000 press UP
+1000 image
+1100 image
+1200 image
+1300 image
+1400 image
+1500 image
+1600 image
+1700 image
+1800 image
+1900 image
+2000 image
+2100 image
+2200 image
+2300 image
+2400 release UP
+2400 image
+2500 image
+2600 image
+2700 image
+2800 image
+2900 image
+3000 image
+3003 end

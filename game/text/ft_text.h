@@ -321,6 +321,15 @@ typedef enum FtTextId {
     FT_TEXT_3DFX_24_BIT, /**< Valeur : couleurs 24 bits. */
     FT_TEXT_3DFX_16_BIT, /**< Valeur : couleurs 16 bits. */
     FT_TEXT_MENU_OPTIONS_3DFX, /**< Entrée 3DFX de la page OPTIONS. */
+    FT_TEXT_LOBBY_HELP, /**< Recomp (docs/NETWORK_PLAN.md) : aide du salon du jeu en réseau. */
+    FT_TEXT_LOBBY_EDIT_HELP, /**< Aide du salon pendant la saisie d'un nom ou d'une adresse. */
+    FT_TEXT_LOBBY_NAME, /**< Ligne NOM du salon : nom du joueur 1. */
+    FT_TEXT_LOBBY_CREATE, /**< Ligne CRÉER UNE PARTIE du salon. */
+    FT_TEXT_LOBBY_ADDRESS, /**< Ligne ADRESSE du salon : adresse de l'hôte à rejoindre. */
+    FT_TEXT_LOBBY_JOIN, /**< Ligne REJOINDRE CETTE ADRESSE du salon. */
+    FT_TEXT_LOBBY_FOUND, /**< Titre de la liste des parties trouvées sur le réseau local. */
+    FT_TEXT_LOBBY_SEARCHING, /**< Aucune partie trouvée pour l'instant. */
+    FT_TEXT_LOBBY_CONNECTING, /**< Connexion à une partie en cours. */
     FT_TEXT_COUNT
 } FtTextId;
 

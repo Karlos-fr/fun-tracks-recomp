@@ -65,6 +65,8 @@ static const FtSettingDefault s_defaults[] = {
     { "3dfx_rain", NULL, "original" },
     { "3dfx_shadows", NULL, "original" },
     { "3dfx_colors", NULL, "24bit" },
+    { "network_port", NULL, "17970" },
+    { "network_address", NULL, "" },
 };
 
 /**

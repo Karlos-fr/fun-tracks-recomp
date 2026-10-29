@@ -1,0 +1,152 @@
+# Invité par le salon : compose 127.0.0.1 à la manette (haut : lettre suivante, droite : lettre
+# nouvelle), REJOINDRE CETTE ADRESSE, choisit sa voiture, puis accélère pendant la course.
+0 language fr
+250 press RETURN
+252 release RETURN
+340 press RETURN
+342 release RETURN
+400 press DOWN
+402 release DOWN
+450 press RETURN
+452 release RETURN
+520 press DOWN
+522 release DOWN
+560 press RETURN
+562 release RETURN
+620 press DOWN
+622 release DOWN
+626 press RETURN
+628 release RETURN
+632 press UP
+634 release UP
+638 press UP
+640 release UP
+644 press RIGHT
+646 release RIGHT
+650 press UP
+652 release UP
+656 press UP
+658 release UP
+662 press RIGHT
+664 release RIGHT
+668 press UP
+670 release UP
+674 press UP
+676 release UP
+680 press UP
+682 release UP
+686 press UP
+688 release UP
+692 press UP
+694 release UP
+698 press UP
+700 release UP
+704 press UP
+706 release UP
+710 press RIGHT
+712 release RIGHT
+716 press UP
+718 release UP
+722 press UP
+724 release UP
+728 press UP
+730 release UP
+734 press UP
+736 release UP
+740 press UP
+742 release UP
+746 press UP
+748 release UP
+752 press UP
+754 release UP
+758 press UP
+760 release UP
+764 press UP
+766 release UP
+770 press UP
+772 release UP
+776 press RIGHT
+778 release RIGHT
+782 press RIGHT
+784 release RIGHT
+788 press UP
+790 release UP
+794 press UP
+796 release UP
+800 press UP
+802 release UP
+806 press UP
+808 release UP
+812 press UP
+814 release UP
+818 press UP
+820 release UP
+824 press UP
+826 release UP
+830 press UP
+832 release UP
+836 press UP
+838 release UP
+842 press UP
+844 release UP
+848 press RIGHT
+850 release RIGHT
+854 press RIGHT
+856 release RIGHT
+860 press UP
+862 release UP
+866 press UP
+868 release UP
+872 press UP
+874 release UP
+878 press UP
+880 release UP
+884 press UP
+886 release UP
+890 press UP
+892 release UP
+896 press UP
+898 release UP
+902 press UP
+904 release UP
+908 press UP
+910 release UP
+914 press UP
+916 release UP
+920 press RIGHT
+922 release RIGHT
+926 press UP
+928 release UP
+932 press RETURN
+932 image
+934 release RETURN
+942 press DOWN
+944 release DOWN
+948 image
+952 press RETURN
+954 release RETURN
+1072 press RETURN
+1074 release RETURN
+1152 press RETURN
+1154 release RETURN
+1200 press UP
+1252 image
+1352 image
+1452 image
+1552 image
+1652 image
+1752 image
+1852 image
+1952 image
+2052 image
+2152 image
+2252 image
+2352 image
+2400 release UP
+2452 image
+2552 image
+2652 image
+2752 image
+2852 image
+2952 image
+3003 end

@@ -79,7 +79,7 @@ static uint8_t s_held[256];
  */
 static const char *text(int id)
 {
-    return ft_text(id, g_settings_race.language);
+    return ft_text(id, g_menu_language_index);
 }
 
 /**

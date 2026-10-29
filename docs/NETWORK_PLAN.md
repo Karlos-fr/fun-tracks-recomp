@@ -58,6 +58,14 @@ ne sert qu'à l'hôte, car chez un invité les voitures de l'IA sont conduites p
 
 Fini quand : créer et rejoindre se fait sans ligne de commande, sur Windows et Android.
 
+**Fait (2026-10-29)** : `game/application/network_lobby.c` (NOM, CRÉER UNE PARTIE, ADRESSE, REJOINDRE
+CETTE ADRESSE, parties du réseau local), découverte par `ft_net_discovery_*` (question diffusée sur
+le port de la partie + 1, réponse de chaque hôte), saisie par `ft_window_set_text_input` et
+`ft_input_read_text` (clavier de l'écran sous Android) ou à la manette. Réglages `network_port` et
+`network_address` (docs/SETTINGS.md). Essais : `tools/net/two_games.py` avec les scénarios `lobby_*`,
+en 3D et avec le moteur logiciel (le panneau se resserre puis défile sur l'image de 200 lignes).
+Android : compilé, reste à essayer sur la console.
+
 ### Étape 3 — Réseau local fidèle
 
 - Course complète à 2, 3 et 6 postes sur le réseau local (PC et console Android) : les quatre modes

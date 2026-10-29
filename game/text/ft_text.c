@@ -2070,6 +2070,78 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "3DFX",
         "3DFX"
     },
+    [FT_TEXT_LOBBY_HELP] = {
+        "ENTER: CHOOSE - ESC: BACK",
+        "ENTER: WAEHLEN - ESC: ZURUECK",
+        "INVIO: SCEGLI - ESC: INDIETRO",
+        "INTRO: ELEGIR - ESC: VOLVER",
+        "ENTER: VALJ - ESC: TILLBAKA",
+        "ENTREE : CHOISIR - ECHAP : RETOUR"
+    },
+    [FT_TEXT_LOBBY_EDIT_HELP] = {
+        "TYPE, OR UP/DOWN AND RIGHT - ENTER: OK",
+        "TIPPEN, ODER HOCH/RUNTER UND RECHTS - ENTER: OK",
+        "SCRIVI, O SU/GIU E DESTRA - INVIO: OK",
+        "ESCRIBE, O ARRIBA/ABAJO Y DER. - INTRO: OK",
+        "SKRIV, ELLER UPP/NED OCH HOGER - ENTER: OK",
+        "TAPEZ, OU HAUT/BAS ET DROITE - ENTREE : OK"
+    },
+    [FT_TEXT_LOBBY_NAME] = {
+        "NAME",
+        "NAME",
+        "NOME",
+        "NOMBRE",
+        "NAMN",
+        "NOM"
+    },
+    [FT_TEXT_LOBBY_CREATE] = {
+        "CREATE A GAME",
+        "SPIEL ERSTELLEN",
+        "CREA UNA PARTITA",
+        "CREAR UNA PARTIDA",
+        "SKAPA ETT SPEL",
+        "CREER UNE PARTIE"
+    },
+    [FT_TEXT_LOBBY_ADDRESS] = {
+        "ADDRESS",
+        "ADRESSE",
+        "INDIRIZZO",
+        "DIRECCION",
+        "ADRESS",
+        "ADRESSE"
+    },
+    [FT_TEXT_LOBBY_JOIN] = {
+        "JOIN THIS ADDRESS",
+        "DIESER ADRESSE BEITRETEN",
+        "UNISCITI A QUESTO INDIRIZZO",
+        "UNIRSE A ESTA DIRECCION",
+        "ANSLUT TILL ADRESSEN",
+        "REJOINDRE CETTE ADRESSE"
+    },
+    [FT_TEXT_LOBBY_FOUND] = {
+        "LOCAL NETWORK GAMES",
+        "SPIELE IM LOKALEN NETZ",
+        "PARTITE IN RETE LOCALE",
+        "PARTIDAS EN RED LOCAL",
+        "SPEL I LOKALA NATET",
+        "PARTIES DU RESEAU LOCAL"
+    },
+    [FT_TEXT_LOBBY_SEARCHING] = {
+        "SEARCHING...",
+        "SUCHE...",
+        "RICERCA...",
+        "BUSCANDO...",
+        "SOKER...",
+        "RECHERCHE..."
+    },
+    [FT_TEXT_LOBBY_CONNECTING] = {
+        "CONNECTING...",
+        "VERBINDUNG...",
+        "CONNESSIONE...",
+        "CONECTANDO...",
+        "ANSLUTER...",
+        "CONNEXION..."
+    },
     [FT_TEXT_TRACK_RECORD] = {
         "TRACK RECORD",
         "STRECKENREKORD",

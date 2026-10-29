@@ -30,6 +30,7 @@ extern "C" {
 #include "game/renderer/apply_animated_menu_framebuffer_ripple.h"
 #include "game/audio/cd_audio.h"
 #include "game/application/menu_text_tables.h"
+#include "game/application/network_lobby.h"
 #include "game/application/canada_shadow_loading.h"
 #include "game/application/canada_texture_loading.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -574,7 +575,9 @@ finish:
             g_input_state_byte_table_base[FT_KEY_RETURN] = 1;
             ft_app_advance_script_player_frame();
             g_menu_pending_network_role_selection = 0;
-        } else {
+        } else if (!ft_network_lobby_is_open()) {
+            /* Recomp : le salon ouvert (network_lobby.h) remplace le dialogue de 1997, qui
+             * avait fait son choix avant cette page : elle l'attend. */
             g_input_state_byte_table_base[FT_KEY_ESCAPE] = 1;
         }
     }

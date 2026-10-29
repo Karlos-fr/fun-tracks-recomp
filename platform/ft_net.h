@@ -64,6 +64,36 @@ typedef enum FtNetRequestKind {
     FT_NET_REQUEST_JOIN      /**< Rejoindre la session d'un hôte. */
 } FtNetRequestKind;
 
+/** Version du protocole de la recomp : une partie ne trouve et n'accepte que la même. */
+#define FT_NET_PROTOCOL_VERSION 1
+
+/** Une partie trouvée sur le réseau local. */
+typedef struct FtNetFoundGame {
+    char address[FT_NET_ADDRESS_CAPACITY];  /**< Adresse de l'hôte. */
+    unsigned short port;                    /**< Port de la partie. */
+    char host_name[FT_NET_NAME_CAPACITY];   /**< Nom du joueur hôte. */
+    int player_count;                       /**< Joueurs connectés, hôte compris. */
+} FtNetFoundGame;
+
+/**
+ * @brief Commence à chercher les parties du réseau local (salon) : une question par seconde,
+ *        diffusée sur le port de la découverte (celui de la partie + 1), à laquelle chaque hôte
+ *        répond.
+ * @param port Port des parties cherchées, 0 pour FT_NET_DEFAULT_PORT.
+ */
+void ft_net_discovery_start(unsigned short port);
+
+/**
+ * @brief Avance la recherche et donne les parties qui répondent.
+ * @param games Reçoit les parties.
+ * @param capacity Places de games.
+ * @return Nombre de parties rendues.
+ */
+int ft_net_discovery_poll(FtNetFoundGame *games, int capacity);
+
+/** @brief Arrête la recherche et oublie les parties trouvées. */
+void ft_net_discovery_stop(void);
+
 /** Session à ouvrir au prochain choix du jeu (remplace le dialogue de DirectPlay). */
 typedef struct FtNetSessionRequest {
     FtNetRequestKind kind;                   /**< Genre. */
@@ -78,6 +108,12 @@ typedef struct FtNetSessionRequest {
  * @param request Demande, recopiée ; NULL l'efface.
  */
 void ft_net_set_session_request(const FtNetSessionRequest *request);
+
+/**
+ * @brief Dit si une session est demandée (ft_net_set_session_request) et pas encore ouverte.
+ * @return 1 si oui, 0 sinon.
+ */
+int ft_net_has_session_request(void);
 
 /**
  * @brief Fait tourner le réseau sans attendre : connexions, départs et messages arrivés (rangés

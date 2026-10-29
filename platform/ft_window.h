@@ -75,6 +75,13 @@ void ft_window_get_client_rect(long rectangle[4]);
 void ft_window_set_cursor_visible(int is_visible);
 
 /**
+ * @brief Ouvre ou ferme la saisie de texte (ft_input_read_text) : sous Android, le clavier de
+ *        l'écran se montre tant qu'elle est ouverte.
+ * @param is_enabled Non nul pour l'ouvrir.
+ */
+void ft_window_set_text_input(int is_enabled);
+
+/**
  * @brief Prend le prochain événement de fenêtre sans attendre.
  * @param event Reçoit l'événement.
  * @return 1 si un événement a été rendu, 0 si la file est vide.

@@ -34,6 +34,16 @@
 #define CONNECT_TIMEOUT_MS 4000
 /** Message système de DirectPlay que le jeu classe (platform/engine/directplay.h) : session perdue. */
 #define DPSYS_SESSIONLOST 49u
+/** Parties trouvées gardées au plus par la découverte. */
+#define MAX_FOUND_GAMES 8
+/** Question de la découverte : ces quatre octets, puis FT_NET_PROTOCOL_VERSION. */
+#define DISCOVERY_PROBE "FTNQ"
+/** Réponse : ces quatre octets, version, joueurs, port (2 octets), session (4), nom de l'hôte. */
+#define DISCOVERY_ANSWER "FTNR"
+#define DISCOVERY_ANSWER_SIZE (12 + FT_NET_NAME_CAPACITY)
+/** Intervalle des questions, et silence après lequel une partie est oubliée, en millisecondes. */
+#define DISCOVERY_PROBE_INTERVAL_MS 1000
+#define DISCOVERY_FORGET_MS 3500
 
 /** Genres de paquets ENet. */
 enum NetPacketKind {
@@ -69,6 +79,24 @@ static int s_queue_head;
 static int s_queue_count;
 /** Session demandée avant que le jeu ouvre le réseau (salon, harnais). */
 static FtNetSessionRequest s_request;
+
+/** Une partie trouvée par la découverte. */
+typedef struct FoundGame {
+    uint32_t session;   /**< Numéro tiré par l'hôte : la même partie, vue par deux chemins. */
+    uint64_t seen_ms;   /**< Dernière réponse. */
+    FtNetFoundGame game; /**< Ce qu'en voit le salon. */
+} FoundGame;
+
+/** Hôte : port de la session, numéro de la session, et socket des réponses à la découverte. */
+static uint16_t s_session_port;
+static uint32_t s_session_number;
+static ENetSocket s_responder = ENET_SOCKET_NULL;
+/** Salon : socket des questions, port cherché, dernière question, parties trouvées. */
+static ENetSocket s_finder = ENET_SOCKET_NULL;
+static uint16_t s_finder_port;
+static uint64_t s_last_probe_ms;
+static FoundGame s_found[MAX_FOUND_GAMES];
+static int s_found_count;
 
 /**
  * @brief Met des capacités à zéro : une liaison sans débit ni délai connus.
@@ -239,6 +267,8 @@ static void handle_packet(ENetPeer *peer, const ENetPacket *packet)
     }
 }
 
+static void answer_probes(void);
+
 /**
  * @brief Traite les événements ENet en attente.
  * @param timeout_ms Attente du premier événement, en millisecondes (0 : aucune).
@@ -249,6 +279,9 @@ static void pump(uint32_t timeout_ms)
 
     if (s_enet_host == NULL) {
         return;
+    }
+    if (s_responder != ENET_SOCKET_NULL) {
+        answer_probes();
     }
     while (enet_host_service(s_enet_host, &event, timeout_ms) > 0) {
         timeout_ms = 0;
@@ -293,6 +326,194 @@ static void pump(uint32_t timeout_ms)
     }
 }
 
+/**
+ * @brief Ferme une socket de la découverte, si elle est ouverte.
+ * @param socket Socket, remise à ENET_SOCKET_NULL.
+ */
+static void close_socket(ENetSocket *socket)
+{
+    if (*socket != ENET_SOCKET_NULL) {
+        enet_socket_destroy(*socket);
+        *socket = ENET_SOCKET_NULL;
+    }
+}
+
+/**
+ * @brief Ouvre une socket UDP sans attente pour la découverte.
+ * @param port Port d'écoute, 0 pour un port libre quelconque.
+ * @param is_broadcast Non nul : elle peut envoyer à tout le réseau local.
+ * @return La socket, ou ENET_SOCKET_NULL.
+ */
+static ENetSocket open_discovery_socket(uint16_t port, int is_broadcast)
+{
+    ENetSocket socket = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
+    ENetAddress address;
+
+    if (socket == ENET_SOCKET_NULL) {
+        return ENET_SOCKET_NULL;
+    }
+    address.host = ENET_HOST_ANY;
+    address.port = port;
+    enet_socket_set_option(socket, ENET_SOCKOPT_NONBLOCK, 1);
+    if (is_broadcast) {
+        enet_socket_set_option(socket, ENET_SOCKOPT_BROADCAST, 1);
+    }
+    if (enet_socket_bind(socket, &address) != 0) {
+        enet_socket_destroy(socket);
+        return ENET_SOCKET_NULL;
+    }
+    return socket;
+}
+
+/**
+ * @brief Hôte : écoute les questions de la découverte (un second hôte sur le même poste n'est
+ *        simplement pas trouvé : le port est déjà pris).
+ * @param port Port de la découverte.
+ */
+static void open_responder(uint16_t port)
+{
+    close_socket(&s_responder);
+    s_responder = open_discovery_socket(port, 0);
+}
+
+/** @brief Hôte : répond à chaque question de la découverte reçue (nom, joueurs, port). */
+static void answer_probes(void)
+{
+    unsigned char probe[16];
+    unsigned char answer[DISCOVERY_ANSWER_SIZE];
+    ENetAddress sender;
+    ENetBuffer buffer;
+    int player_count = 1;
+    int index;
+
+    for (index = 0; index < MAX_PEERS; ++index) {
+        player_count += s_peers[index].peer != NULL && s_peers[index].is_ready;
+    }
+    for (;;) {
+        buffer.data = probe;
+        buffer.dataLength = sizeof(probe);
+        if (enet_socket_receive(s_responder, &sender, &buffer, 1) <= 0) {
+            return;
+        }
+        if (SDL_memcmp(probe, DISCOVERY_PROBE, 4) != 0) {
+            continue;
+        }
+        SDL_zeroa(answer);
+        SDL_memcpy(answer, DISCOVERY_ANSWER, 4);
+        answer[4] = FT_NET_PROTOCOL_VERSION;
+        answer[5] = (unsigned char)player_count;
+        answer[6] = (unsigned char)(s_session_port & 0xFF);
+        answer[7] = (unsigned char)(s_session_port >> 8);
+        SDL_memcpy(answer + 8, &s_session_number, 4);
+        SDL_strlcpy((char *)answer + 12, s_local_name, FT_NET_NAME_CAPACITY);
+        buffer.data = answer;
+        buffer.dataLength = sizeof(answer);
+        enet_socket_send(s_responder, &sender, &buffer, 1);
+    }
+}
+
+/**
+ * @brief Envoie la question de la découverte à une adresse.
+ * @param host Adresse (ENET_HOST_BROADCAST : tout le réseau local).
+ */
+static void send_probe(enet_uint32 host)
+{
+    unsigned char probe[5];
+    ENetAddress address;
+    ENetBuffer buffer;
+
+    SDL_memcpy(probe, DISCOVERY_PROBE, 4);
+    probe[4] = FT_NET_PROTOCOL_VERSION;
+    address.host = host;
+    address.port = (uint16_t)(s_finder_port + 1);
+    buffer.data = probe;
+    buffer.dataLength = sizeof(probe);
+    enet_socket_send(s_finder, &address, &buffer, 1);
+}
+
+/** @brief Cherche les parties du réseau local (voir ft_net.h). */
+void ft_net_discovery_start(unsigned short port)
+{
+    ft_net_discovery_stop();
+    if (!ensure_initialized()) {
+        return;
+    }
+    s_finder_port = port != 0 ? port : FT_NET_DEFAULT_PORT;
+    s_finder = open_discovery_socket(0, 1);
+    s_last_probe_ms = 0;
+}
+
+/** @brief Arrête la recherche des parties (voir ft_net.h). */
+void ft_net_discovery_stop(void)
+{
+    close_socket(&s_finder);
+    s_found_count = 0;
+}
+
+/** @brief Parties trouvées sur le réseau local (voir ft_net.h). */
+int ft_net_discovery_poll(FtNetFoundGame *games, int capacity)
+{
+    unsigned char answer[DISCOVERY_ANSWER_SIZE];
+    uint64_t now = SDL_GetTicks();
+    ENetAddress sender;
+    ENetBuffer buffer;
+    int index;
+
+    if (s_finder == ENET_SOCKET_NULL) {
+        return 0;
+    }
+    if (s_last_probe_ms == 0 || now - s_last_probe_ms >= DISCOVERY_PROBE_INTERVAL_MS) {
+        s_last_probe_ms = now;
+        send_probe(ENET_HOST_BROADCAST);
+        /* Le même poste (deux exemplaires du jeu) : la diffusion n'y revient pas toujours. */
+        send_probe(ENET_HOST_TO_NET_32(0x7F000001u));
+    }
+    for (;;) {
+        FoundGame *found = NULL;
+        uint32_t session;
+
+        buffer.data = answer;
+        buffer.dataLength = sizeof(answer);
+        if (enet_socket_receive(s_finder, &sender, &buffer, 1) < (int)sizeof(answer)) {
+            break;
+        }
+        if (SDL_memcmp(answer, DISCOVERY_ANSWER, 4) != 0 || answer[4] != FT_NET_PROTOCOL_VERSION) {
+            continue;
+        }
+        /* Une partie déjà vue est rafraîchie ; une nouvelle prend une place libre. Sur le même
+         * poste, la réponse arrive par la diffusion et par 127.0.0.1 : la première adresse reste. */
+        SDL_memcpy(&session, answer + 8, 4);
+        for (index = 0; index < s_found_count && found == NULL; ++index) {
+            if (s_found[index].session == session) {
+                found = &s_found[index];
+            }
+        }
+        if (found == NULL && s_found_count < MAX_FOUND_GAMES) {
+            found = &s_found[s_found_count++];
+            found->session = session;
+            enet_address_get_host_ip(&sender, found->game.address, sizeof(found->game.address));
+        }
+        if (found != NULL) {
+            found->seen_ms = now;
+            found->game.port = (unsigned short)(answer[6] | answer[7] << 8);
+            found->game.player_count = answer[5];
+            copy_received_name(found->game.host_name, answer + 12, FT_NET_NAME_CAPACITY);
+        }
+    }
+    /* Une partie qui ne répond plus est oubliée. */
+    for (index = 0; index < s_found_count;) {
+        if (now - s_found[index].seen_ms > DISCOVERY_FORGET_MS) {
+            s_found[index] = s_found[--s_found_count];
+        } else {
+            ++index;
+        }
+    }
+    for (index = 0; index < s_found_count && index < capacity; ++index) {
+        games[index] = s_found[index].game;
+    }
+    return index;
+}
+
 /** @brief Ferme la liaison et vide l'état du réseau. */
 static void close_host(void)
 {
@@ -308,6 +529,7 @@ static void close_host(void)
         enet_host_destroy(s_enet_host);
         s_enet_host = NULL;
     }
+    close_socket(&s_responder);
     SDL_zeroa(s_peers);
     s_queue_head = 0;
     s_queue_count = 0;
@@ -332,6 +554,9 @@ static int open_host(uint16_t port)
     s_is_server = true;
     s_local_id = HOST_PLAYER_ID;
     s_next_guest_id = HOST_PLAYER_ID + 1;
+    s_session_port = port;
+    s_session_number = SDL_rand_bits();
+    open_responder((uint16_t)(port + 1));
     return 1;
 }
 
@@ -400,6 +625,12 @@ void ft_net_set_session_request(const FtNetSessionRequest *request)
     } else {
         SDL_zero(s_request);
     }
+}
+
+/** @brief Dit si une session est demandée (voir ft_net.h). */
+int ft_net_has_session_request(void)
+{
+    return s_request.kind != FT_NET_REQUEST_NONE;
 }
 
 /*
