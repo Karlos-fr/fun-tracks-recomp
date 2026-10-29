@@ -97,6 +97,8 @@
  * Compiler profile: MSVC 4.2 /O2 /G5
  */
 
+/** Recomp : hauteur du panneau du menu pause (100 dans le jeu), assez pour sa cinquième ligne. */
+#define FT_PAUSE_PANEL_HEIGHT 112
 #define FT_PAUSE_PERCENT_STRING_FORMAT "%s"
 #define FT_PAUSE_DECIMAL_INTEGER_FORMAT "%d"
 #define FT_PAUSE_TWO_DIGIT_PLACEHOLDER "00"
@@ -973,7 +975,9 @@ void ft_app_render_pause_menu_overlay(void)
     temporary = (uint32_t *)(uintptr_t)(FT_PAUSE_RACE_WORK_BUFFER + 153600u);
     ft_render_configure_software_render_target((uint8_t *)temporary, 320, 320, 480, 8);
     FT_PAUSE_ACTIVE_COLOR_LOOKUP = FT_PAUSE_COLOR_LOOKUP;
-    for (i = 0; i < 8000; ++i) {
+    /* Recomp : panneau de 320 × 112 (ligne OPTIONS en cinquième, pause_render_options.h) au lieu de
+     * 320 × 100. */
+    for (i = 0; i < 320 * FT_PAUSE_PANEL_HEIGHT / 4; ++i) {
         temporary[i] = 0;
     }
 
@@ -1103,9 +1107,9 @@ void ft_app_render_pause_menu_overlay(void)
         }
     }
 
-    ft_gfx_composite_indexed_rect_with_lookup((uint8_t *)temporary, 0, 0, 320, 100, g_frame_buffer,
+    ft_gfx_composite_indexed_rect_with_lookup((uint8_t *)temporary, 0, 0, 320, FT_PAUSE_PANEL_HEIGHT, g_frame_buffer,
                  (int32_t)g_frame_width / 2 - 160,
-                 (int32_t)g_frame_height / 2 - 50,
+                 (int32_t)g_frame_height / 2 - FT_PAUSE_PANEL_HEIGHT / 2,
                  FT_PAUSE_RENDERER_STATE, 320, (*(int32_t *)(unsigned char *)&g_frame_width));
     ft_render_configure_software_render_target(
         g_frame_buffer,

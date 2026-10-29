@@ -11,6 +11,7 @@
 
 #include "game/data/global_data_links.h"
 #include "game/application/process_main_menu_input_and_state.h"
+#include "render/ft_render.h"
 #include "render/software/graphics_dispatch.h"
 
 /** Largeur et hauteur de la grande image. */
@@ -92,16 +93,21 @@ static void resize(int is_tall)
 /** @brief Choisit la taille de l'image affichée (voir menu_canvas.h). */
 void ft_menu_canvas_set_tall(int is_tall)
 {
+    unsigned char palette[3 * 256];
+
     if ((is_tall != 0) == s_is_tall) {
         return;
     }
     resize(is_tall != 0);
     /* La page est redessinée dans l'image replacée ; l'affichage prend la nouvelle taille (surfaces
-     * recréées, palette gardée par le rendu). */
+     * recréées). Le rendu remet alors sa palette à zéro (noir et blanc) : celle des menus est gardée et
+     * remise, sinon le retour d'une course aux menus restait en noir et blanc. */
     g_menu_needs_redraw = 1;
     g_graphics_width = ft_menu_canvas_pitch();
     g_graphics_height = ft_menu_canvas_height();
+    ft_render_get_palette(palette);
     ft_render_reinitialize_graphics_backend();
+    ft_render_set_palette(palette);
 }
 
 /** @brief Revient à l'image du jeu sans recréer l'affichage (voir menu_canvas.h). */
