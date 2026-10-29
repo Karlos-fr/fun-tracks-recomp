@@ -237,17 +237,19 @@ int ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_c
  *        logiciel : en mode 3D, dans l'image du jeu, une fois le décor d'une vue tracé
  *        (l'interface de la course, posée sur la scène 3D).
  * @param pixels Premier pixel de l'image où le jeu copie le sprite : le début de l'image du monde,
- *        ou une de ses lignes (la bande du jeu dans l'image haute des menus, docs/MENU_PLAN.md).
+ *        ou un de ses pixels (la bande du jeu dans la grande image des menus, docs/MENU_PLAN.md).
  * @return Non nul si le sprite va au moteur GPU (ft_render_scene_add_sprite).
  */
 int ft_render_takes_interface_sprite(const unsigned char *pixels);
 
 /**
- * @brief Ligne de l'image du monde où commence l'image visée par un sprite d'interface.
+ * @brief Place dans l'image du monde du premier pixel de l'image visée par un sprite d'interface.
  * @param pixels Premier pixel de l'image visée.
- * @return Sa ligne dans l'image du monde, ou -1 si elle n'en est pas une ligne.
+ * @param column Reçoit sa colonne.
+ * @param row Reçoit sa ligne.
+ * @return Non nul s'il est dans l'image du monde.
  */
-int ft_render_interface_sprite_row(const unsigned char *pixels);
+int ft_render_interface_sprite_origin(const unsigned char *pixels, int *column, int *row);
 
 /**
  * @brief Attente du retour de balayage à chaque présentation, comme la bascule de DirectDraw (par

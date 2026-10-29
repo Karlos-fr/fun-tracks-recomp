@@ -187,7 +187,7 @@ void ft_menu_demo_start(void)
     leave_demo_world();
     /* Le chargement dessine les noms des voitures dans leur texture, puis vise l'image de la course :
      * les menus retrouvent leur cible de dessin. */
-    ft_render_configure_software_render_target(g_gfx_software_framebuffer, display->width, display->width,
+    ft_render_configure_software_render_target(g_gfx_software_framebuffer, ft_menu_canvas_pitch(), display->width,
                                                display->height + ft_menu_canvas_margin(), 8);
     s_is_running = 1;
 }
@@ -322,8 +322,12 @@ void ft_menu_demo_draw_background(uint8_t *framebuffer, int32_t width, int32_t h
     g_world_renderer_state->angles[1] = camera.yaw_tenth_degree;
     g_world_renderer_state->angles[2] = 0.0;
     g_world_renderer_state->roll = 0;
-    g_world_renderer_state->scaled_width = car_camera->projection_scale_x;
-    g_world_renderer_state->scaled_height = car_camera->projection_scale_y;
+    /* Grande image des menus en 3D (menu_canvas.h) : la vue de la démo prend toute la zone de l'écran,
+     * chaque pixel y est plus petit d'autant ; la projection suit, sinon tout serait écrasé. */
+    g_world_renderer_state->scaled_width =
+        (int32_t)((double)car_camera->projection_scale_x * (double)width / (double)FT_MENU_CANVAS_BAND_WIDTH);
+    g_world_renderer_state->scaled_height =
+        (int32_t)((double)car_camera->projection_scale_y * (double)height / (double)FT_MENU_CANVAS_BAND_HEIGHT);
     g_world_renderer_state->combined_dimension_scale = (int32_t)car_camera->depth_bias;
     g_world_renderer_state->half_width = width / 2;
     g_world_renderer_state->half_height = height / 2;

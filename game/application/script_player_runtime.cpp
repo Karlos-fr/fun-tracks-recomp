@@ -6,6 +6,7 @@
 /* Compilé en C++ pour les opérateurs new et delete (0x004695E0, 0x004695F0, appelés par les
  * routines d'origine) ; tous les noms gardent l'édition de liens C. */
 extern "C" {
+#include "game/application/menu_canvas.h"
 #include "platform/engine/memory_resource_management.h"
 #include "game/audio/sound_runtime.h"
 #include "render/software/graphics_dispatch.h"
@@ -1183,6 +1184,9 @@ static int32_t page_pixel_x(int16_t x)
     int32_t width = (int32_t)g_menu_display_width;
     int32_t center = ((int32_t)g_menu_view_scale * width) / 2;
 
+    /* Recomp (docs/MENU_PLAN.md) : les pages sont dessinées depuis le bord gauche de la grande image des
+     * menus (marge de gauche en 3D). */
+    center += ft_menu_canvas_margin_x();
     return g_menu_is_coordinate_scaling != 0 ? ((int32_t)x * width) / 3200 + center : (int32_t)x + center;
 }
 

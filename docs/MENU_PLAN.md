@@ -114,6 +114,26 @@ dans leur case, pas de boucle) ; 32 et 64 bits donnent les mêmes 863 images. `t
 réglages du joueur) : 10 % en 1280 × 720, deux fois plus lent en 2560 × 1440 ; REFLETS en prend la
 plus grosse part (sa passe sur l'image relit 25 fois l'image par pixel mouillé) : à alléger.
 
+## Suite — Image des menus élargie en 3D (2026-10-29)
+
+Vu par le joueur avec ses réglages : les lignes longues des options graphiques ne tenaient pas dans les
+320 pixels (mesuré avec les polices du jeu : plus long libellé et plus longue valeur alignés font de
+380 à 414 pixels selon la langue) ; ce qui dépassait à droite ressortait à gauche de la ligne suivante.
+Les voitures de la course de démo étaient écrasées (projection faite pour 200 lignes).
+
+- L'image des menus en 3D passe à 640 × 480, à la même échelle (`menu_canvas.c`) : la bande de 320 ×
+  200 du jeu au milieu, des marges de 160 colonnes et de 140 lignes. Les lignes des images ont la
+  longueur de l'image (`ft_menu_canvas_pitch`) ; le module suit les pointeurs du jeu sur ses deux
+  images et les replace au passage du logiciel à la 3D.
+- Les pages sont dessinées depuis le bord gauche de la grande image (`page_origin`, `page_x` ; placement
+  du lecteur de scripts décalé de la marge) : leurs lignes prennent les marges des deux côtés.
+- Options graphiques : deux colonnes alignées sur le plus long libellé et la plus longue valeur, centrées
+  (`ft_menu_align_value_column`) ; en logiciel, sans la place, les colonnes du jeu.
+- Course de démo : toute la grande image ; projection multipliée par la taille de l'image sur celle du
+  jeu, dans les deux sens.
+- Sprites d'interface posés dans la bande (logo) : décalés en colonnes et en lignes
+  (`ft_render_interface_sprite_origin`).
+
 ## Déjà fait dans la même série (pas encore commité)
 
 - Menu pause : ligne OPTIONS et sa page des améliorations du rendu (`pause_render_options.c`) ; le menu

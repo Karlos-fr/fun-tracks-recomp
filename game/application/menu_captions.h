@@ -97,13 +97,15 @@ extern FtMenuTextElement g_menu_display_options_demo_captions[12];
 extern FtMenuTextElement g_menu_render_option_captions[][FT_MENU_RENDER_OPTION_CAPTION_MAX];
 
 /**
- * @brief Recomp (docs/MENU_PLAN.md, étape 3) : place les valeurs de la page des options graphiques
- *        dans leur colonne d'origine, ou juste après leur libellé s'il est plus long (police des
- *        entrées choisies) : aucune valeur ne chevauche son libellé ni ne sort de l'écran.
+ * @brief Recomp (docs/MENU_PLAN.md, étape 3) : aligne les deux colonnes de la page des options
+ *        graphiques, libellés et valeurs, sur le plus long libellé et la plus longue valeur, centrées sur
+ *        l'écran ; elles prennent les marges de la grande image des menus en 3D. Sans la place (moteur
+ *        logiciel), les colonnes restent celles du jeu.
  * @param page Page des options graphiques (entrée choisie et entrée : deux premiers libellés de chaque
  *        ligne, puis les valeurs, puis les mêmes grisés pour les lignes qui peuvent l'être).
+ * @param margin_x Marge de chaque côté de l'écran des menus (menu_canvas.h).
  */
-void ft_menu_align_value_column(FtMenuObjectRecord *page);
+void ft_menu_align_value_column(FtMenuObjectRecord *page, int32_t margin_x);
 
 /**
  * @brief Texte d'une ligne d'amélioration du rendu (page OPTIONS du menu pause).

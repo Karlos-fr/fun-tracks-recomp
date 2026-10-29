@@ -180,13 +180,13 @@ int32_t ft_gfx_present_software_framebuffer(void)
     mode_index = FT_DISPLAY_MODE_INDEX;
     width = FT_DISPLAY_DIMENSIONS[mode_index].width;
     height = FT_DISPLAY_DIMENSIONS[mode_index].height;
-    /* Recomp (docs/MENU_PLAN.md) : l'image haute des menus en 3D, marges comprises. */
+    /* Recomp (docs/MENU_PLAN.md) : la grande image des menus en 3D, marges comprises. */
     (void)ft_render_copy_pixels_to_graphics_surface(
         ft_menu_canvas_top(FT_SOFTWARE_FRAMEBUFFER),
-        width,
+        ft_menu_canvas_pitch(),
         0,
         0,
-        width,
+        ft_menu_canvas_pitch(),
         height + 2 * (uint32_t)ft_menu_canvas_margin(),
         FT_GRAPHICS_SURFACE_STATE_ADDRESS,
         0,

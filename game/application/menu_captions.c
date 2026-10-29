@@ -12,6 +12,7 @@
 #include <stddef.h>
 
 #include "game/text/ft_text.h"
+#include "game/application/menu_canvas.h"
 #include "game/application/system_graphics_loading.h"
 #include "game/application/process_main_menu_input_and_state.h"
 #include "render/software/lft_font.h"
@@ -1144,33 +1145,76 @@ static int has_greyed_captions(int index)
            index == FT_MENU_DISPLAY_OPTIONS_DEMO || index >= FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION;
 }
 
-/** @brief Place les valeurs des options graphiques après leur libellé (voir menu_captions.h). */
-void ft_menu_align_value_column(FtMenuObjectRecord *page)
+/**
+ * @brief Largeur de la plus longue valeur d'une ligne (police des valeurs choisies).
+ * @param item Ligne.
+ * @return Largeur en pixels.
+ */
+static int32_t widest_value(const FtMenuItem *item)
 {
+    int32_t widest = 0;
+    int value;
+
+    for (value = 0; value < item->maximum - item->minimum + 1; ++value) {
+        const FtMenuTextElement *caption = &item->captions[2 + 2 * value];
+        int32_t width = caption->text != NULL ? ft_render_measure_lft_text_width(caption->text, g_app_system_font_handles[3]) : 0;
+
+        widest = width > widest ? width : widest;
+    }
+    return widest;
+}
+
+/** @brief Aligne les colonnes des options graphiques (voir menu_captions.h). */
+void ft_menu_align_value_column(FtMenuObjectRecord *page, int32_t margin_x)
+{
+    int32_t widest_label = 0;
+    int32_t widest_values = 0;
+    int32_t label_x;
+    int32_t value_x;
     int index;
 
     for (index = 0; index < page->item_count; ++index) {
+        const FtMenuItem *item = &page->items[index];
+        int32_t width;
+
+        if (item->value == NULL || item->captions[0].text == NULL) {
+            continue;
+        }
+        width = ft_render_measure_lft_text_width(item->captions[0].text, g_app_system_font_handles[1]);
+        widest_label = width > widest_label ? width : widest_label;
+        width = widest_value(item);
+        widest_values = width > widest_values ? width : widest_values;
+    }
+    /* Deux colonnes, centrées sur l'écran : 26 pixels entre les textes (fonds de 13 pixels de chaque
+     * côté). Sans la place (moteur logiciel, 320 pixels), chaque valeur garde sa colonne d'origine. */
+    if (widest_label + 26 + widest_values + 26 > FT_MENU_CANVAS_BAND_WIDTH + 2 * margin_x) {
+        return;
+    }
+    label_x = -(widest_label + 26 + widest_values) / 2 + 13;
+    value_x = label_x + widest_label + 26;
+    for (index = 0; index < page->item_count; ++index) {
         FtMenuItem *item = &page->items[index];
-        const FtMenuTextElement *label = &item->captions[0];
-        int16_t value_x;
         int values;
         int caption;
 
-        if (item->value == NULL || label->text == NULL) {
+        if (item->value == NULL) {
             continue;
         }
-        /* Fond du libellé (13 pixels de chaque côté) et celui de la valeur : 26 pixels entre les textes ;
-         * la colonne d'origine reste celle des libellés courts. */
-        value_x = (int16_t)(label->x + ft_render_measure_lft_text_width(label->text, g_app_system_font_handles[1]) + 26);
         values = item->maximum - item->minimum + 1;
-        for (caption = 2; caption < 2 + 2 * values; ++caption) {
-            FtMenuTextElement *value = &item->captions[caption];
-
-            value->x = value_x > value->x ? value_x : value->x;
-            value->image_x = value->x;
+        for (caption = 0; caption < 2; ++caption) {
+            item->captions[caption].x = (int16_t)label_x;
+            item->captions[caption].image_x = (int16_t)label_x;
             if (has_greyed_captions(index)) {
-                item->captions[2 + 2 * values + caption].x = value->x;
-                item->captions[2 + 2 * values + caption].image_x = value->x;
+                item->captions[2 + 2 * values + caption].x = (int16_t)label_x;
+                item->captions[2 + 2 * values + caption].image_x = (int16_t)label_x;
+            }
+        }
+        for (caption = 2; caption < 2 + 2 * values; ++caption) {
+            item->captions[caption].x = (int16_t)value_x;
+            item->captions[caption].image_x = (int16_t)value_x;
+            if (has_greyed_captions(index)) {
+                item->captions[2 + 2 * values + caption].x = (int16_t)value_x;
+                item->captions[2 + 2 * values + caption].image_x = (int16_t)value_x;
             }
         }
     }

@@ -113,7 +113,7 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
         g_menu_palette_resources.palette;
 
     /* Recomp (docs/MENU_PLAN.md) : image des menus à la taille haute, le jeu vise sa bande. */
-    g_gfx_software_framebuffer = ft_menu_canvas_allocate();
+    ft_menu_canvas_allocate(&g_gfx_software_framebuffer);
     g_game_main_render_state_address = ft_scene_initialize_world_memory_pools();
     g_game_skip_display_mode_prepass_once = 1;
     ft_gfx_configure_current_display_mode();
@@ -213,7 +213,6 @@ int32_t ft_gfx_update_frontend_sequence_frame(void)
 {
     const FtJoystickState *pad;
     int32_t pad_index;
-    int32_t tick_index;
     short axis_value;
     int32_t converted_value;
     int32_t palette_blend;
@@ -501,14 +500,9 @@ decoder_finished:
         } else {
             if (g_menu_is_ambient_sound_pending != 0) {
                 g_menu_is_ambient_sound_pending = 0;
-                {
-                    uint32_t *pixels = (uint32_t *)(uintptr_t)g_menu_back_buffer;
-                    for (tick_index = 16000; tick_index != 0; --tick_index) *pixels++ = 0;
-                }
-                {
-                    uint32_t *pixels = (uint32_t *)(uintptr_t)g_gfx_software_framebuffer;
-                    for (tick_index = 16000; tick_index != 0; --tick_index) *pixels++ = 0;
-                }
+                /* Recomp (docs/MENU_PLAN.md) : les deux images, marges comprises. */
+                ft_menu_canvas_clear(g_menu_back_buffer);
+                ft_menu_canvas_clear(g_gfx_software_framebuffer);
                 g_menu_voice_first_handle = ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
                 g_menu_voice_second_handle = ft_gfx_start_non_positional_sound(0, 3, 65000, 22050);
             }
@@ -648,9 +642,9 @@ int ft_gfx_shutdown_game_runtime_resources(void)
     operator delete((void *)g_game_active_palette_buffer_address);
     operator delete((void *)g_menu_white_palette);
     operator delete((void *)g_menu_blend_palette);
-    ft_menu_canvas_free(g_gfx_software_framebuffer);
+    ft_menu_canvas_free(&g_gfx_software_framebuffer);
     operator delete((void *)g_software_render_shared_workspace);
-    ft_menu_canvas_free(g_menu_back_buffer);
+    ft_menu_canvas_free(&g_menu_back_buffer);
     operator delete(g_menu_palette_resources.palette);
     operator delete((void *)g_menu_script_file);
     operator delete(g_render_sequence_record_table);

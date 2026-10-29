@@ -275,7 +275,7 @@ static void draw_arrow(uint8_t *framebuffer, int32_t width, int32_t height, int3
         for (column = 0; column < s_arrow_width; ++column) {
             uint8_t *pixel;
 
-            if (x + column < 0 || x + column >= width) {
+            if (x + column < 0 || x + column >= FT_MENU_CANVAS_BAND_WIDTH) {
                 continue;
             }
             /* Le fond du glyphe (texel 0, bleus de la bulle) est transparent. */
@@ -288,7 +288,7 @@ static void draw_arrow(uint8_t *framebuffer, int32_t width, int32_t height, int3
             drawn[row * s_arrow_width + column] = texel;
         }
     }
-    if (x >= 0 && y >= 0 && x + s_arrow_width <= width && y + s_arrow_height <= height) {
+    if (x >= 0 && y >= 0 && x + s_arrow_width <= FT_MENU_CANVAS_BAND_WIDTH && y + s_arrow_height <= height) {
         ft_render_mark_interface_pixels(&framebuffer[y * width + x], width, drawn, s_arrow_width, s_arrow_width,
                                         s_arrow_height);
     }
@@ -311,7 +311,7 @@ void ft_menu_scroll_draw_arrows(const FtMenuObjectRecord *page, uint8_t *framebu
     /* Centrées sur la colonne des entrées, chacune au milieu de sa case : la première de la place
      * (entrées cachées au-dessus), la dernière (entrées cachées au-dessous). La case commence 4 pixels
      * au-dessus du texte de sa ligne (rows_top). */
-    x = width / 2 - s_arrow_width / 2;
+    x = FT_MENU_CANVAS_BAND_WIDTH / 2 - s_arrow_width / 2;
     top = rows_top(page);
     centre = (FT_MENU_SCROLL_ROW_HEIGHT - s_arrow_height) / 2 + 2;
     if (first > 0) {

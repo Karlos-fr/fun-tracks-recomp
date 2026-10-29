@@ -1,14 +1,15 @@
 /**
  * @file menu_canvas.h
- * @brief Recomp (docs/MENU_PLAN.md) : image des menus plus haute en 3D.
+ * @brief Recomp (docs/MENU_PLAN.md) : image des menus plus grande en 3D.
  *
  * Origine : aucune ; ajout de la recomp. Le jeu dessine ses menus en 320 × 200. En 3D, l'image des
- * menus devient 320 × 480, à la même échelle à l'écran (toute la hauteur d'un jeu en 640 × 480) : la
- * bande de 200 lignes du jeu est au milieu, avec une marge de 140 lignes au-dessus et au-dessous. Les
- * images des menus sont allouées à la taille haute ; leurs pointeurs, ceux que le jeu connaît, visent
- * le début de la bande : tout ce que le jeu trace à des places fixes tombe au même endroit qu'avant.
- * Seules les listes d'entrées des pages (menu_scroll.h) descendent dans la marge du bas. Le moteur
- * logiciel garde 320 × 200 (marge nulle).
+ * menus devient 640 × 480, à la même échelle à l'écran (toute la zone 4:3 d'un jeu en 640 × 480) : la
+ * bande de 320 × 200 du jeu est au milieu, avec une marge de 160 colonnes à gauche et à droite et de
+ * 140 lignes en haut et en bas. Les images des menus sont allouées à la grande taille ; les pointeurs
+ * que le jeu connaît visent le début de leur bande, et ses lignes ont la longueur de l'image
+ * (ft_menu_canvas_pitch) : tout ce que le jeu trace à des places fixes tombe au même endroit qu'avant.
+ * Seules les pages (leurs listes, en bas ; les lignes longues des options graphiques, sur les côtés) et
+ * la course de démo en fond prennent les marges. Le moteur logiciel garde 320 × 200 (marges nulles).
  */
 #ifndef FUNTRACKS_MENU_CANVAS_H
 #define FUNTRACKS_MENU_CANVAS_H
@@ -19,30 +20,33 @@
 extern "C" {
 #endif
 
-/** Largeur des images des menus. */
-#define FT_MENU_CANVAS_WIDTH 320
+/** Largeur de la bande du jeu. */
+#define FT_MENU_CANVAS_BAND_WIDTH 320
 /** Hauteur de la bande du jeu. */
 #define FT_MENU_CANVAS_BAND_HEIGHT 200
-/** Marge au-dessus et au-dessous de la bande, en 3D. */
+/** Marges en 3D : à gauche et à droite, en haut et en bas. */
+#define FT_MENU_CANVAS_MARGIN_X 160
 #define FT_MENU_CANVAS_MARGIN 140
 
 /**
- * @brief Alloue une image des menus à la taille haute, effacée.
- * @return Le début de sa bande (pointeur à donner au jeu), ou NULL faute de mémoire.
+ * @brief Alloue une image des menus à la grande taille, effacée, et la confie à owner, qui reçoit le
+ *        début de sa bande ; owner suit ensuite les changements de taille (ft_menu_canvas_set_tall).
+ * @param owner Pointeur du jeu sur l'image (au plus deux images).
  */
-uint8_t *ft_menu_canvas_allocate(void);
+void ft_menu_canvas_allocate(uint8_t **owner);
 
 /**
  * @brief Libère une image allouée par ft_menu_canvas_allocate.
- * @param band Début de sa bande, ou NULL.
+ * @param owner Pointeur du jeu sur l'image ; remis à NULL.
  */
-void ft_menu_canvas_free(uint8_t *band);
+void ft_menu_canvas_free(uint8_t **owner);
 
 /**
- * @brief Choisit la taille de l'image affichée : haute dans les pages des menus avec un moteur 3D,
- *        celle du jeu sinon (logiciel, vidéo d'introduction, chargements). Un changement recrée les
- *        surfaces d'affichage à la nouvelle hauteur.
- * @param is_tall Non nul pour l'image haute.
+ * @brief Choisit la taille de l'image affichée : grande dans les pages des menus avec un moteur 3D,
+ *        celle du jeu sinon (logiciel, vidéo d'introduction, chargements). Un changement replace les
+ *        bandes des images (pointeurs du jeu mis à jour), les efface, demande de redessiner la page et
+ *        recrée les surfaces d'affichage à la nouvelle taille.
+ * @param is_tall Non nul pour la grande image.
  */
 void ft_menu_canvas_set_tall(int is_tall);
 
@@ -53,10 +57,22 @@ void ft_menu_canvas_set_tall(int is_tall);
 void ft_menu_canvas_reset(void);
 
 /**
- * @brief Marge en service au-dessus et au-dessous de la bande.
- * @return FT_MENU_CANVAS_MARGIN avec l'image haute, 0 sinon.
+ * @brief Marge en service en haut et en bas de la bande.
+ * @return FT_MENU_CANVAS_MARGIN avec la grande image, 0 sinon.
  */
 int32_t ft_menu_canvas_margin(void);
+
+/**
+ * @brief Marge en service à gauche et à droite de la bande.
+ * @return FT_MENU_CANVAS_MARGIN_X avec la grande image, 0 sinon.
+ */
+int32_t ft_menu_canvas_margin_x(void);
+
+/**
+ * @brief Octets d'une ligne des images des menus (largeur de l'image affichée).
+ * @return 640 avec la grande image, 320 sinon.
+ */
+int32_t ft_menu_canvas_pitch(void);
 
 /**
  * @brief Hauteur de l'image affichée.
@@ -65,15 +81,15 @@ int32_t ft_menu_canvas_margin(void);
 int32_t ft_menu_canvas_height(void);
 
 /**
- * @brief Efface une image des menus dans toute sa hauteur (bande et marges).
+ * @brief Efface une image des menus en entier (bande et marges).
  * @param band Début de sa bande.
  */
 void ft_menu_canvas_clear(uint8_t *band);
 
 /**
- * @brief Début de l'image affichée (marge du haut comprise).
+ * @brief Coin haut gauche de l'image affichée (marges comprises).
  * @param band Début de la bande.
- * @return Première ligne de l'image affichée.
+ * @return Premier pixel de l'image affichée.
  */
 uint8_t *ft_menu_canvas_top(uint8_t *band);
 
@@ -83,6 +99,13 @@ uint8_t *ft_menu_canvas_top(uint8_t *band);
  * @return Ligne dans l'image affichée.
  */
 int32_t ft_menu_canvas_image_y(int32_t band_y);
+
+/**
+ * @brief Recopie une image de 320 × 200 (lignes de 320 octets) dans la bande d'une image des menus.
+ * @param band Début de la bande.
+ * @param source Image du jeu.
+ */
+void ft_menu_canvas_copy_band(uint8_t *band, const uint8_t *source);
 
 #ifdef __cplusplus
 }

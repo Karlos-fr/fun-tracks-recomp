@@ -54,8 +54,8 @@ int32_t ft_menu_scroll_offset(const FtMenuObjectRecord *page);
 /**
  * @brief Dessine les flèches des lignes cachées (au-dessus, au-dessous) dans l'image du menu.
  * @param page Page affichée.
- * @param framebuffer Image du menu, une couleur de palette par octet.
- * @param width Largeur de l'image (pitch) en pixels.
+ * @param framebuffer Bande du jeu dans l'image du menu, une couleur de palette par octet.
+ * @param width Octets d'une ligne de l'image (menu_canvas.h).
  * @param height Hauteur de l'image en pixels.
  * @param lookup Table de couleurs des textes (table[texel × 256 + pixel à l'écran]).
  */

@@ -56,7 +56,7 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     g_software_render_shared_workspace =
         (uint8_t *)operator new(64321);
     /* Recomp (docs/MENU_PLAN.md) : image des pages à la taille haute, le jeu vise sa bande. */
-    g_menu_back_buffer = ft_menu_canvas_allocate();
+    ft_menu_canvas_allocate(&g_menu_back_buffer);
 
     for (index = 0; index < 768; ++index) {
         ((unsigned char *)g_game_active_palette_buffer_address)[index] = 0;

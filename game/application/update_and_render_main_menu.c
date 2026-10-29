@@ -114,7 +114,8 @@ static const char *menu_text(int index)
  * décor (les pixels nuls de l'image de fond ne sont pas copiés). */
 static void composite_menu_rect(int32_t left, int32_t top, int32_t right, int32_t bottom)
 {
-    int32_t width = g_display_dimensions[g_gfx_display_mode_index].width;
+    /* Recomp (docs/MENU_PLAN.md) : lignes de la longueur des images des menus. */
+    int32_t width = ft_menu_canvas_pitch();
 
     ft_gfx_composite_indexed_rect_with_lookup(g_menu_back_buffer, left, top, right, bottom, g_gfx_software_framebuffer,
                                               left, top, g_gfx_active_level_shadow_data, width, width);
@@ -166,7 +167,7 @@ static int update_display_options(void)
     changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_FORMAT], is_3d);
     changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_DEMO], is_3d);
     /* Colonne des valeurs après le libellé le plus long (docs/MENU_PLAN.md, étape 3). */
-    ft_menu_align_value_column(page);
+    ft_menu_align_value_column(page, ft_menu_canvas_margin_x());
     /* Améliorations du rendu (docs/GRAPHICS_PLAN.md) : appliquées dès qu'elles changent, grisées en
      * logiciel ou sans effet avec les autres réglages (mipmaps sans lissage...). */
     {
@@ -199,7 +200,7 @@ static void apply_menu_image_scale(void)
         resolution = 0;
     }
     ft_menu_canvas_set_tall(ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE);
-    ft_render_set_image_scale(320.0 / (double)k_widths[resolution],
+    ft_render_set_image_scale((double)ft_menu_canvas_pitch() / (double)k_widths[resolution],
                               (double)ft_menu_canvas_height() / (double)k_heights[resolution]);
 }
 
@@ -315,7 +316,7 @@ static void draw_network_status(const char *text)
 
     ft_gfx_reset_region_node_chain();
     ft_gfx_append_region_node(147 - width / 2, 9, width, -9, 0);
-    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, g_display_dimensions[g_gfx_display_mode_index].width);
+    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, ft_menu_canvas_pitch());
     ft_render_lft_text(text, g_app_system_font_handles[1], 160 - width / 2, 174);
 }
 
@@ -349,7 +350,7 @@ static void update_network_session_page(void)
         ft_sys_reset_menu_input_and_selection_state();
     }
     ft_menu_canvas_clear(g_menu_back_buffer);
-    ft_render_configure_software_render_target(g_menu_back_buffer, display->width, display->width,
+    ft_render_configure_software_render_target(g_menu_back_buffer, ft_menu_canvas_pitch(), display->width,
                                                display->height + ft_menu_canvas_margin(), 8);
     g_render_active_color_lookup_table = g_race_color_lookup_table;
     if (g_menu_network_session.role != 2 && g_settings_menu.game_mode == 2) {
@@ -364,7 +365,7 @@ static void update_network_session_page(void)
     ft_gfx_append_region_node(11, 1, label_width, -2, 0);
     ft_gfx_append_region_node(label_width + 38, 1, ft_render_measure_lft_text_width(track_name, g_app_system_font_handles[1]),
                               -2, 1);
-    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
+    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, ft_menu_canvas_pitch());
     ft_render_lft_text(menu_text(7), g_app_system_font_handles[1], 160 - title_width / 2, 10);
     ft_render_lft_text(menu_text(8), g_app_system_font_handles[0], 24, 29);
     ft_render_lft_text(track_name, g_app_system_font_handles[2], label_width + 51, 29);
@@ -396,7 +397,7 @@ static void update_network_session_page(void)
         }
     }
     name_font->horizontal_alignment = 0;
-    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
+    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, ft_menu_canvas_pitch());
 
     /* Échange : annonce de l'hôte (en attente de joueurs, ou prêt) ou de l'invité, puis étapes 1 et 2. */
     if (g_menu_network_session.sync_stage == 0) {
@@ -406,7 +407,7 @@ static void update_network_session_page(void)
             draw_network_status(menu_text(11));
         } else {
             ft_gfx_reset_region_node_chain();
-            ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
+            ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, ft_menu_canvas_pitch());
         }
         ft_app_exchange_direct_play_session(&g_menu_network_session, &g_settings_menu);
     }
@@ -424,7 +425,7 @@ static void update_network_session_page(void)
 
     g_render_active_color_lookup_table = g_gfx_active_level_shadow_data;
     display = &g_display_dimensions[g_gfx_display_mode_index];
-    ft_render_configure_software_render_target(g_gfx_software_framebuffer, display->width, display->width,
+    ft_render_configure_software_render_target(g_gfx_software_framebuffer, ft_menu_canvas_pitch(), display->width,
                                                display->height + ft_menu_canvas_margin(), 8);
 }
 
@@ -585,8 +586,7 @@ void ft_app_update_and_render_main_menu(void)
         } else if (ft_menu_demo_is_wanted()) {
             /* Recomp : en 3D, une vraie course en fond (docs/MENU_DEMO_PLAN.md). */
             ft_menu_demo_start();
-            ft_menu_demo_draw_background(ft_menu_canvas_top(g_gfx_software_framebuffer),
-                                         (int32_t)g_display_dimensions[g_gfx_display_mode_index].width,
+            ft_menu_demo_draw_background(ft_menu_canvas_top(g_gfx_software_framebuffer), ft_menu_canvas_pitch(),
                                          ft_menu_canvas_height());
         } else {
             ft_menu_demo_stop();
@@ -598,7 +598,7 @@ void ft_app_update_and_render_main_menu(void)
                 ft_app_advance_and_submit_software_render_frame();
             }
             ft_menu_canvas_clear(g_gfx_software_framebuffer);
-            memcpy(g_gfx_software_framebuffer, g_software_render_shared_workspace, 64000);
+            ft_menu_canvas_copy_band(g_gfx_software_framebuffer, g_software_render_shared_workspace);
         }
     }
 
@@ -644,10 +644,11 @@ void ft_app_update_and_render_main_menu(void)
         if (first_caption != 0 && !(g_menu_voice_timer != 0.0 && g_menu_voice_timer < 1306.8)) {
             int32_t top = first_caption->image_y + g_display_dimensions[g_gfx_display_mode_index].height / 2 - 4;
 
-            /* Recomp : les lignes affichées d'une page qui défile, et ses flèches (menu_scroll.h). */
-            composite_menu_rect(0, top, 319, ft_menu_scroll_visible_count(g_menu_snapshot_page) * 19 + top + 5);
-            ft_menu_scroll_draw_arrows(g_menu_snapshot_page, g_gfx_software_framebuffer,
-                                       (int32_t)g_display_dimensions[g_gfx_display_mode_index].width,
+            /* Recomp : les lignes affichées d'une page qui défile, et ses flèches (menu_scroll.h) ; en
+             * 3D, les lignes longues débordent dans les marges (docs/MENU_PLAN.md). */
+            composite_menu_rect(-ft_menu_canvas_margin_x(), top, 319 + ft_menu_canvas_margin_x(),
+                                ft_menu_scroll_visible_count(g_menu_snapshot_page) * 19 + top + 5);
+            ft_menu_scroll_draw_arrows(g_menu_snapshot_page, g_gfx_software_framebuffer, ft_menu_canvas_pitch(),
                                        (int32_t)g_display_dimensions[g_gfx_display_mode_index].height +
                                            ft_menu_canvas_margin(),
                                        g_race_color_lookup_table);

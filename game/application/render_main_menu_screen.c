@@ -104,6 +104,27 @@ static const char *menu_text(int index)
     return ft_text(FT_TEXT_MENU_FIRST + index, g_menu_language_index);
 }
 
+/**
+ * @brief Recomp (docs/MENU_PLAN.md) : début de l'image des pages vu par le dessin des pages, au bord
+ *        gauche de la grande image en 3D (les lignes longues des options graphiques débordent dans les
+ *        marges) ; les abscisses des pages y sont décalées de la marge (page_x).
+ * @return Premier pixel de la ligne du haut de la bande, marge de gauche comprise.
+ */
+static uint8_t *page_origin(void)
+{
+    return g_menu_back_buffer - ft_menu_canvas_margin_x();
+}
+
+/**
+ * @brief Abscisse d'une position de la bande du jeu dans l'image des pages (page_origin).
+ * @param x Abscisse dans la bande.
+ * @return Abscisse depuis page_origin.
+ */
+static int32_t page_x(int32_t x)
+{
+    return x + ft_menu_canvas_margin_x();
+}
+
 /* Ajoute la région de fond d'un texte de la largeur donnée, à la position (x, y) de l'écran. */
 static void append_text_region(int32_t x, int32_t y, int32_t width, int32_t is_selected)
 {
@@ -118,7 +139,7 @@ static void append_page_text_region(int32_t x, int32_t y, const char *text, int3
 {
     const FtDisplayDimensions *display = &g_display_dimensions[g_gfx_display_mode_index];
 
-    append_text_region(x + display->width / 2 - 13, y + display->height / 2,
+    append_text_region(page_x(x + display->width / 2 - 13), y + display->height / 2,
                        ft_render_measure_lft_text_width(text, FT_MENU_FONT(font_index)), is_selected);
 }
 
@@ -174,9 +195,9 @@ static void draw_centered_prompt(const char *text, int32_t font_index, int32_t r
     int32_t half_width = width / 2;
 
     ft_gfx_reset_region_node_chain();
-    ft_gfx_append_region_node(147 - half_width, region_row, width, region_offset, is_selected);
-    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, g_display_dimensions[g_gfx_display_mode_index].width);
-    ft_render_lft_text(text, FT_MENU_FONT(font_index), 160 - half_width, y);
+    ft_gfx_append_region_node(page_x(147 - half_width), region_row, width, region_offset, is_selected);
+    ft_gfx_render_region_node_chain_to_buffer(page_origin(), ft_menu_canvas_pitch());
+    ft_render_lft_text(text, FT_MENU_FONT(font_index), page_x(160 - half_width), y);
 }
 
 /* Lignes centrées d'une page de calibrage : textes first_text à first_text + row_count - 1 de la
@@ -189,12 +210,12 @@ static void draw_calibration_lines(int32_t first_text, int32_t row_count)
     ft_gfx_reset_region_node_chain();
     for (row = 0; row < row_count; ++row) {
         width = ft_render_measure_lft_text_width(menu_text(first_text + row), FT_MENU_FONT(3));
-        append_text_region(147 - width / 2, 70 + row * FT_MENU_REGION_ROW_HEIGHT, width, 1);
+        append_text_region(page_x(147 - width / 2), 70 + row * FT_MENU_REGION_ROW_HEIGHT, width, 1);
     }
-    ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, g_display_dimensions[g_gfx_display_mode_index].width);
+    ft_gfx_render_region_node_chain_to_buffer(page_origin(), ft_menu_canvas_pitch());
     for (row = 0; row < row_count; ++row) {
         width = ft_render_measure_lft_text_width(menu_text(first_text + row), FT_MENU_FONT(3));
-        ft_render_lft_text(menu_text(first_text + row), FT_MENU_FONT(3), 160 - width / 2,
+        ft_render_lft_text(menu_text(first_text + row), FT_MENU_FONT(3), page_x(160 - width / 2),
                            70 + row * FT_MENU_REGION_ROW_HEIGHT);
     }
 }
@@ -227,8 +248,10 @@ void ft_app_render_main_menu_screen(void)
     }
 
     display = &g_display_dimensions[g_gfx_display_mode_index];
-    /* Recomp (docs/MENU_PLAN.md) : les listes des pages descendent dans la marge du bas. */
-    ft_render_configure_software_render_target(g_menu_back_buffer, display->width, display->width,
+    /* Recomp (docs/MENU_PLAN.md) : les pages prennent les marges de la grande image (listes en bas,
+     * lignes longues sur les côtés), depuis son bord gauche (page_origin). */
+    ft_render_configure_software_render_target(page_origin(), ft_menu_canvas_pitch(),
+                                               display->width + 2 * ft_menu_canvas_margin_x(),
                                                display->height + ft_menu_canvas_margin(), 8);
     g_render_active_color_lookup_table = g_race_color_lookup_table;
     is_credits = g_menu_credits_time >= FT_MENU_CREDITS_START;
@@ -237,7 +260,7 @@ void ft_app_render_main_menu_screen(void)
     if (!is_credits) {
         append_page_regions();
         if (g_menu_is_key_conflict_shown == 0) {
-            ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
+            ft_gfx_render_region_node_chain_to_buffer(page_origin(), ft_menu_canvas_pitch());
             ft_app_submit_script_player_render_placements();
         }
     } else {
@@ -246,7 +269,7 @@ void ft_app_render_main_menu_screen(void)
                         4 * ((int32_t)(g_menu_credits_time - FT_MENU_CREDITS_START) / FT_MENU_CREDITS_PHASE_LENGTH);
         if (credits_phase[0] >= 0) {
             credits_title = menu_text(credits_phase[0]);
-            ft_gfx_append_region_node(11, 3, ft_render_measure_lft_text_width(credits_title, FT_MENU_FONT(1)), 5, 0);
+            ft_gfx_append_region_node(page_x(11), 3, ft_render_measure_lft_text_width(credits_title, FT_MENU_FONT(1)), 5, 0);
         }
         for (row = 0; row < FT_MENU_CREDITS_NAME_ROWS; ++row) {
             int16_t name_id = credits_phase[FT_MENU_CREDITS_NAME_ROWS - row];
@@ -254,23 +277,23 @@ void ft_app_render_main_menu_screen(void)
             if (name_id >= 0) {
                 credits_names[row] = g_menu_credits_names[name_id];
                 width = ft_render_measure_lft_text_width(credits_names[row], FT_MENU_FONT(3));
-                append_text_region(283 - width, 123 + row * FT_MENU_REGION_ROW_HEIGHT, width, 1);
+                append_text_region(page_x(283 - width), 123 + row * FT_MENU_REGION_ROW_HEIGHT, width, 1);
             }
         }
-        ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, display->width);
+        ft_gfx_render_region_node_chain_to_buffer(page_origin(), ft_menu_canvas_pitch());
 
         if (credits_phase[0] >= 0) {
-            ft_render_lft_text(credits_title, FT_MENU_FONT(1), 24, 74);
+            ft_render_lft_text(credits_title, FT_MENU_FONT(1), page_x(24), 74);
         }
         for (row = 0; row < FT_MENU_CREDITS_NAME_ROWS; ++row) {
             if (credits_phase[FT_MENU_CREDITS_NAME_ROWS - row] >= 0) {
                 width = ft_render_measure_lft_text_width(credits_names[row], FT_MENU_FONT(3));
-                ft_render_lft_text(credits_names[row], FT_MENU_FONT(3), 296 - width,
+                ft_render_lft_text(credits_names[row], FT_MENU_FONT(3), page_x(296 - width),
                                    123 + row * FT_MENU_REGION_ROW_HEIGHT);
             }
         }
         width = ft_render_measure_lft_text_width(menu_text(1), FT_MENU_FONT(6));
-        ft_render_lft_text(menu_text(1), FT_MENU_FONT(6), 160 - width / 2, 191);
+        ft_render_lft_text(menu_text(1), FT_MENU_FONT(6), page_x(160 - width / 2), 191);
     }
 
     if (!is_credits) {
@@ -296,7 +319,7 @@ void ft_app_render_main_menu_screen(void)
 
     g_render_active_color_lookup_table = g_gfx_active_level_shadow_data;
     display = &g_display_dimensions[g_gfx_display_mode_index];
-    ft_render_configure_software_render_target(g_gfx_software_framebuffer, display->width, display->width,
+    ft_render_configure_software_render_target(g_gfx_software_framebuffer, ft_menu_canvas_pitch(), display->width,
                                                display->height, 8);
 }
 
@@ -329,8 +352,7 @@ void ft_app_render_race_results(void)
     uint32_t display_mode;
 
     display_mode = g_gfx_display_mode_index;
-    ft_render_configure_software_render_target(g_menu_back_buffer,
-                                  (int)g_display_dimensions[display_mode][0],
+    ft_render_configure_software_render_target(g_menu_back_buffer, ft_menu_canvas_pitch(),
                                   (int)g_display_dimensions[display_mode][0],
                                   g_display_dimensions[(int32_t)display_mode][1], 8);
     g_render_active_color_lookup_table = g_race_color_lookup_table;
@@ -350,8 +372,7 @@ void ft_app_render_race_results(void)
             row_y = next_row_y;
         } while (row_y < 172);
 
-        ft_gfx_render_region_node_chain_to_buffer((unsigned char *)(g_menu_back_buffer),
-                                      g_display_dimensions[g_gfx_display_mode_index][0]);
+        ft_gfx_render_region_node_chain_to_buffer((unsigned char *)(g_menu_back_buffer), ft_menu_canvas_pitch());
         for (row_index = 0; row_index < 5; ++row_index) {
             row_y = 77 + row_index * 19;
             g_render_lft_font_slots[g_app_system_font_handles[2]].horizontal_alignment = 1;
@@ -376,8 +397,7 @@ void ft_app_render_race_results(void)
             row_y = next_row_y;
         } while (row_y < 172);
 
-        ft_gfx_render_region_node_chain_to_buffer((unsigned char *)(g_menu_back_buffer),
-                                      g_display_dimensions[g_gfx_display_mode_index][0]);
+        ft_gfx_render_region_node_chain_to_buffer((unsigned char *)(g_menu_back_buffer), ft_menu_canvas_pitch());
         for (row_index = 0; row_index < 5; ++row_index) {
             row_y = 77 + row_index * 19;
             g_render_lft_font_slots[g_app_system_font_handles[2]].horizontal_alignment = 1;
@@ -393,8 +413,7 @@ void ft_app_render_race_results(void)
 
     g_render_active_color_lookup_table = g_gfx_active_level_shadow_data;
     display_mode = g_gfx_display_mode_index;
-    ft_render_configure_software_render_target(g_gfx_software_framebuffer,
-                                  g_display_dimensions[display_mode][0],
+    ft_render_configure_software_render_target(g_gfx_software_framebuffer, ft_menu_canvas_pitch(),
                                   g_display_dimensions[display_mode][0],
                                   g_display_dimensions[(int32_t)display_mode][1], 8);
 }
@@ -498,8 +517,9 @@ void ft_app_render_menu_world_object_preview(
         (int32_t)((FtDisplayDimensions *)g_display_dimensions)[g_gfx_display_mode_index].width;
     display_height =
         (int32_t)((FtDisplayDimensions *)g_display_dimensions)[g_gfx_display_mode_index].height;
-    framebuffer_offset = display_width * y_offset;
-    framebuffer_offset -= (display_height * display_width) / 2;
+    /* Recomp (docs/MENU_PLAN.md) : lignes de la longueur des images des menus. */
+    framebuffer_offset = ft_menu_canvas_pitch() * y_offset;
+    framebuffer_offset -= (display_height * ft_menu_canvas_pitch()) / 2;
     framebuffer_offset -= display_width / 2;
     framebuffer_origin = g_gfx_software_framebuffer + framebuffer_offset;
     --display_height;
@@ -535,7 +555,7 @@ void ft_app_render_menu_world_object_preview(
      * y_offset - hauteur / 2) dans l'image (framebuffer_offset) ; la vue 3D l'est d'autant. En mode
      * 3D, la voiture est tracée par la carte graphique : la liste n'est pas tracée en logiciel et
      * l'image du fond est gardée pour le calque d'interface. */
-    ft_render_scene_set_image_offset((int)(x_offset - (display_width + 1) / 2),
+    ft_render_scene_set_image_offset((int)(x_offset - (display_width + 1) / 2 + ft_menu_canvas_margin_x()),
                                      (int)ft_menu_canvas_image_y(y_offset - (display_height + 1) / 2));
     ft_scene_render_current_world_scene();
     ft_render_scene_set_image_offset(0, 0);
@@ -544,8 +564,9 @@ void ft_app_render_menu_world_object_preview(
         int32_t top = y_offset - (display_height + 1) / 2;
 
         ft_raster_draw_command_list(FT_SOFTWARE_RENDER_STATE, 1);
-        ft_render_mark_world_image(ft_menu_canvas_top(g_gfx_software_framebuffer), display_width + 1, (int)left,
-                                   (int)ft_menu_canvas_image_y(top), (int)(left + display_width),
+        ft_render_mark_world_image(ft_menu_canvas_top(g_gfx_software_framebuffer), ft_menu_canvas_pitch(),
+                                   (int)(left + ft_menu_canvas_margin_x()), (int)ft_menu_canvas_image_y(top),
+                                   (int)(left + display_width + ft_menu_canvas_margin_x()),
                                    (int)ft_menu_canvas_image_y(top + display_height));
         return;
     }
