@@ -61,10 +61,18 @@ FtSimTrackContact *ft_sim_probe_track_contact(
     int32_t distance;
     int32_t ax, ay, az;
     int32_t bx, by, bz;
+    int32_t row = fixed_depth / FT_WORLD_GEOMETRY_ROW_DEPTH;
+    int32_t column = fixed_position / FT_WORLD_GEOMETRY_CELL_WIDTH;
 
-    cell = (const FtSpatialCell *)FT_WORLD_GEOMETRY_CELL_TABLE
-        + (fixed_depth / FT_WORLD_GEOMETRY_ROW_DEPTH) * FT_WORLD_GEOMETRY_ROW_CELL_COUNT
-        + fixed_position / FT_WORLD_GEOMETRY_CELL_WIDTH;
+    /* Correction de la recomp : un point hors de la grille du circuit n'a pas de surface. Une
+     * voiture distante, avancée par sa vitesse entre deux paquets du réseau, peut sortir de la
+     * carte ; le jeu de 1997 lisait alors une case hors du tableau. */
+    if (row < 0 || row >= g_world_geometry_collection_state.row_count || column < 0 ||
+        column >= FT_WORLD_GEOMETRY_ROW_CELL_COUNT) {
+        result->surface_code = -1;
+        return result;
+    }
+    cell = (const FtSpatialCell *)FT_WORLD_GEOMETRY_CELL_TABLE + row * FT_WORLD_GEOMETRY_ROW_CELL_COUNT + column;
 
     /* Recomp (étape 8.1) : les deux parcours de bornes (assembleur 0x004466A8 et 0x00446711)
      * sont en C (game/simulation/spatial_bounds.c), vérifiés contre l'original par tests/units. */

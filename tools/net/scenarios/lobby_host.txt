@@ -1,4 +1,4 @@
-# Hôte par le salon (tools/net/two_games.py) : MULTI JOUEURS → JEU EN RÉSEAU, CRÉER UNE PARTIE, puis
+# Hôte par le salon (tools/net/net_games.py) : MULTI JOUEURS → JEU EN RÉSEAU, CRÉER UNE PARTIE, puis
 # départ donné quand l'invité est prêt ; la voiture est conduite par l'IA du jeu.
 0 autopilot
 0 language fr

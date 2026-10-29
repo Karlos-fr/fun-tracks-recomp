@@ -1066,7 +1066,11 @@ int32_t ft_app_run_game_frame(void)
             }
             if (g_race_game_mode == 2 && g_race_start_countdown_time == -1.0 && g_race_is_ghost_car_enabled == 1 && g_ghost_recording_buffer_full == 0)
                 ft_sim_update_ghost_car_objects();
-            ft_gfx_present_frame();
+            /* Recomp : en réseau, la course continue en pause, et l'image a déjà été présentée
+             * avec le menu de pause, à la fin du tour précédent. Le jeu de 1997 la présentait de
+             * nouveau ici, sans effet en logiciel ; en 3D, la scène déjà montrée n'y serait plus. */
+            if (g_game_paused == 0)
+                ft_gfx_present_frame();
             g_race_simulation_step_accumulator += frame_delta;
             if (g_race_simulation_step_accumulator > 1.0) {
                 do {

@@ -1,0 +1,58 @@
+# Hôte : en course, pause, QUITTER, oui (événement 100) ; l'invité est prévenu et revient aux
+# menus. Avec guest_plain.txt.
+0 host HOTE
+0 autopilot
+0 language fr
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 press DOWN
+523 release DOWN
+560 press RETURN
+564 release RETURN
+660 press RETURN
+664 release RETURN
+760 press RETURN
+764 release RETURN
+860 press RETURN
+864 release RETURN
+1000 press RETURN
+1004 release RETURN
+1100 press RETURN
+1104 release RETURN
+2600 image
+2650 image
+2700 press ESCAPE
+2700 image
+2703 release ESCAPE
+2740 press DOWN
+2743 release DOWN
+2750 image
+2770 press DOWN
+2773 release DOWN
+2800 press RETURN
+2800 image
+2803 release RETURN
+2840 press O
+2843 release O
+2850 image
+2900 image
+2950 image
+3000 image
+3050 image
+3100 image
+3150 image
+3200 image
+3250 image
+3300 image
+3350 image
+3400 image
+3450 image
+3500 image
+3550 image
+3600 end

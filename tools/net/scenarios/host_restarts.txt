@@ -1,0 +1,211 @@
+# Hôte : en course, pause, RECOMMENCER, oui (événement 101) ; l'invité (guest_plain) relance
+# aussi. Avec guest_plain.txt.
+0 host HOTE
+0 autopilot
+0 language fr
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 press DOWN
+523 release DOWN
+560 press RETURN
+564 release RETURN
+660 press RETURN
+664 release RETURN
+760 press RETURN
+764 release RETURN
+860 press RETURN
+864 release RETURN
+1000 press RETURN
+1004 release RETURN
+1100 press RETURN
+1104 release RETURN
+2700 press ESCAPE
+2703 release ESCAPE
+2740 press DOWN
+2743 release DOWN
+2780 press RETURN
+2783 release RETURN
+2820 press O
+2823 release O
+2600 image
+2700 image
+2800 image
+2900 image
+3000 image
+3100 image
+3200 image
+3300 image
+3400 image
+3500 image
+3600 image
+3700 image
+3800 image
+3900 image
+4000 image
+4100 image
+4200 image
+4300 image
+4400 image
+4500 image
+4600 image
+4700 image
+4800 image
+4900 image
+5000 image
+5100 image
+5200 image
+5300 image
+5400 image
+5500 image
+5600 image
+5700 image
+5800 image
+5900 image
+6000 image
+6100 image
+6200 image
+6300 image
+6400 image
+6500 image
+6600 image
+6700 image
+6800 image
+6900 image
+7000 image
+7100 image
+7200 image
+7300 image
+7400 image
+7500 image
+7600 image
+7700 image
+7800 image
+7900 image
+8000 image
+8100 image
+8200 image
+8300 image
+8400 image
+8500 image
+8600 image
+8700 image
+8800 image
+8900 image
+9000 image
+9100 image
+9200 image
+9300 image
+9400 image
+9500 image
+9600 image
+9700 image
+9800 image
+9900 image
+10000 image
+10100 image
+10200 image
+10300 image
+10400 image
+10500 image
+10600 image
+10700 image
+10800 image
+10900 image
+11000 image
+11100 image
+11200 image
+11300 image
+11400 image
+11500 image
+11600 image
+11700 image
+11800 image
+11900 image
+12000 image
+12100 image
+12200 image
+12300 image
+12400 image
+12500 image
+12600 image
+12700 image
+12800 image
+12900 image
+13000 image
+13100 image
+13200 image
+13300 image
+13400 image
+13500 image
+13600 image
+13700 image
+13800 image
+13900 image
+14000 image
+14100 image
+14200 image
+14300 image
+14400 image
+14500 image
+14600 image
+14700 image
+14800 image
+14900 image
+15000 image
+15100 image
+15200 image
+15300 image
+15400 image
+15500 image
+15600 image
+15700 image
+15800 image
+15900 image
+16000 image
+16100 image
+16200 image
+16300 image
+16400 image
+16500 image
+16600 image
+16700 image
+16800 image
+16900 image
+17000 image
+17100 image
+17200 image
+17300 image
+17400 image
+17500 image
+17600 image
+17700 image
+17800 image
+17900 image
+18000 image
+18100 image
+18200 image
+18300 image
+18400 image
+18500 image
+18600 image
+18700 image
+18800 image
+18900 image
+19000 image
+19100 image
+19200 image
+19300 image
+19400 image
+19500 image
+19600 image
+19700 image
+19800 image
+19900 image
+20000 image
+20003 end

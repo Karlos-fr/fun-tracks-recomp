@@ -1,0 +1,52 @@
+# Hôte : MODE POURSUITE (deux fois bas sur la page des modes) ; les dernières voitures sont
+# éliminées (événement 3). Avec guest_idle.txt.
+0 host HOTE
+0 autopilot
+0 language fr
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 press DOWN
+523 release DOWN
+560 press RETURN
+564 release RETURN
+630 press DOWN
+632 release DOWN
+640 press DOWN
+642 release DOWN
+655 image
+660 press RETURN
+664 release RETURN
+760 press RETURN
+764 release RETURN
+860 press RETURN
+864 release RETURN
+1000 press RETURN
+1004 release RETURN
+1100 press RETURN
+1104 release RETURN
+2400 image
+2800 image
+3200 image
+3600 image
+4000 image
+4400 image
+4800 image
+5200 image
+5600 image
+6000 image
+6400 image
+6800 image
+7200 image
+7600 image
+8000 image
+8400 image
+8800 image
+9200 image
+9600 image
+9603 end

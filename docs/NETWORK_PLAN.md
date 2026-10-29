@@ -43,7 +43,7 @@ Windows et Android, avec le code de partie de l'original. Analyse de départ :
 Fini quand : deux exemplaires sur le même PC passent les quatre étapes de l'original et font une
 course ensemble, chacun voyant la voiture de l'autre.
 
-**Fait (2026-10-29).** `python tools/net/two_games.py --game <jeu> --host
+**Fait (2026-10-29).** `python tools/net/net_games.py --game <jeu> --host
 tools/net/scenarios/host_race.txt --guest tools/net/scenarios/guest_race.txt --output <dossier> --3d`
 : l'invité joue sur une copie du jeu (chaque poste a son `fun_win.btz`) ; la commande `autopilot`
 ne sert qu'à l'hôte, car chez un invité les voitures de l'IA sont conduites par l'hôte.
@@ -62,7 +62,7 @@ Fini quand : créer et rejoindre se fait sans ligne de commande, sur Windows et 
 CETTE ADRESSE, parties du réseau local), découverte par `ft_net_discovery_*` (question diffusée sur
 le port de la partie + 1, réponse de chaque hôte), saisie par `ft_window_set_text_input` et
 `ft_input_read_text` (clavier de l'écran sous Android) ou à la manette. Réglages `network_port` et
-`network_address` (docs/SETTINGS.md). Essais : `tools/net/two_games.py` avec les scénarios `lobby_*`,
+`network_address` (docs/SETTINGS.md). Essais : `tools/net/net_games.py` avec les scénarios `lobby_*`,
 en 3D et avec le moteur logiciel (le panneau se resserre puis défile sur l'image de 200 lignes).
 Android : compilé, reste à essayer sur la console.
 
@@ -74,6 +74,22 @@ Android : compilé, reste à essayer sur la console.
 - Pause en réseau comme l'original (la partie continue).
 
 Fini quand : ces cas passent entre deux PC et entre un PC et la console.
+
+**Fait sur un PC (2026-10-29)**, plusieurs exemplaires lancés par `tools/net/net_games.py` (`--guest`
+répété) : courses à 2, 3 et 6 postes ; course unique, temps limite (une voiture par joueur) et
+poursuite (éliminations, l'invité éliminé attend l'hôte) — le championnat est grisé en réseau,
+comme dans l'original ; arrivée et résultats ; relance par l'hôte (101) ; départ d'un invité (102)
+et de l'hôte (100) ; pause d'un invité pendant que la course continue. Scénarios dans
+`tools/net/scenarios`. Corrections apportées en chemin :
+- ENet tourne sur un fil à lui (comme DirectPlay) : un poste qui charge un circuit ou des menus
+  pendant plusieurs secondes ne perd plus sa liaison ;
+- l'hôte ferme sa partie aux nouveaux joueurs dès la fin de l'échange (un retardataire restait
+  bloqué), et la rouvre sur la page de session (`ft_net_set_session_open`) ;
+- en 3D, la pause en réseau ne clignote plus (l'image était présentée deux fois par tour) ;
+- deux lectures hors des tableaux, trouvées par AddressSanitizer : la sonde du sol d'une voiture
+  distante sortie de la grille du circuit, et le seuil lu pendant un éclair dans la case qui suit
+  le tableau des voitures (défaut d'origine).
+Reste à essayer entre deux PC et avec la console Android.
 
 ### Étape 4 — Jouer par Internet
 

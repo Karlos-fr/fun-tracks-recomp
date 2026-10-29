@@ -1,4 +1,4 @@
-# Invité d'une course en réseau à deux (tools/net/two_games.py) : rejoint 127.0.0.1, puis accélère
+# Invité d'une course en réseau à deux (tools/net/net_games.py) : rejoint 127.0.0.1, puis accélère
 # tout droit pendant la course.
 0 join 127.0.0.1 INVITE
 0 language fr

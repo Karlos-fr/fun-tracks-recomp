@@ -1,0 +1,32 @@
+# Invité qui ne bouge pas (éliminé en poursuite).
+0 join 127.0.0.1 INVITE
+0 language fr
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 press DOWN
+523 release DOWN
+560 press RETURN
+564 release RETURN
+660 press RETURN
+664 release RETURN
+760 press RETURN
+764 release RETURN
+1600 image
+2000 image
+2400 image
+2800 image
+3200 image
+3600 image
+4000 image
+4400 image
+4800 image
+5200 image
+5600 image
+6000 image
+6003 end

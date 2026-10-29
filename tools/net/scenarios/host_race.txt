@@ -1,4 +1,4 @@
-# Hôte d'une course en réseau à deux (tools/net/two_games.py) : MULTI JOUEURS → RÉSEAU, partie
+# Hôte d'une course en réseau à deux (tools/net/net_games.py) : MULTI JOUEURS → RÉSEAU, partie
 # créée, départ donné quand l'invité est là ; la voiture est conduite par l'IA du jeu.
 0 host HOTE
 0 autopilot

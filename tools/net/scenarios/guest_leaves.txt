@@ -1,0 +1,50 @@
+# Invité : en course, pause (la partie continue), QUITTER, oui (événement 102) ; l'hôte affiche
+# son départ. HAUT est relâché avant Échap : le menu de pause d'origine lit HAUT tenu et
+# enlèverait la pause. Avec host_plain.txt.
+0 join 127.0.0.1 INVITE
+0 language fr
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 press DOWN
+523 release DOWN
+560 press RETURN
+564 release RETURN
+660 press RETURN
+664 release RETURN
+760 press RETURN
+764 release RETURN
+1300 press UP
+1700 release UP
+1700 image
+1750 image
+1800 press ESCAPE
+1800 image
+1803 release ESCAPE
+1840 press DOWN
+1843 release DOWN
+1850 image
+1880 press RETURN
+1883 release RETURN
+1900 image
+1920 press O
+1923 release O
+1950 image
+2000 image
+2050 image
+2100 image
+2150 image
+2200 image
+2250 image
+2300 image
+2350 image
+2400 image
+2450 image
+2500 image
+2550 image
+2600 end

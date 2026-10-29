@@ -22,8 +22,8 @@
 
 /** Joueurs de la session au plus (l'hôte et ses invités). */
 #define MAX_PEERS 8
-/** Messages reçus gardés en attente au plus. */
-#define QUEUE_SIZE 256
+/** Messages reçus gardés en attente au plus (une course à 8 voitures en reçoit 8 par image). */
+#define QUEUE_SIZE 1024
 /** Plus grand message du jeu, en octets. */
 #define MAX_MESSAGE_BYTES 1024
 /** Identifiant de l'hôte. */
@@ -44,6 +44,8 @@
 /** Intervalle des questions, et silence après lequel une partie est oubliée, en millisecondes. */
 #define DISCOVERY_PROBE_INTERVAL_MS 1000
 #define DISCOVERY_FORGET_MS 3500
+/** Pause du fil du réseau entre deux passages, en millisecondes. */
+#define SERVICE_INTERVAL_MS 2
 
 /** Genres de paquets ENet. */
 enum NetPacketKind {
@@ -87,7 +89,9 @@ typedef struct FoundGame {
     FtNetFoundGame game; /**< Ce qu'en voit le salon. */
 } FoundGame;
 
-/** Hôte : port de la session, numéro de la session, et socket des réponses à la découverte. */
+/** Hôte : partie ouverte aux nouveaux joueurs, port et numéro de la session, socket des réponses à
+ *  la découverte. */
+static bool s_is_session_open;
 static uint16_t s_session_port;
 static uint32_t s_session_number;
 static ENetSocket s_responder = ENET_SOCKET_NULL;
@@ -97,6 +101,15 @@ static uint16_t s_finder_port;
 static uint64_t s_last_probe_ms;
 static FoundGame s_found[MAX_FOUND_GAMES];
 static int s_found_count;
+/**
+ * Fil du réseau : DirectPlay faisait vivre ses liaisons sur ses propres fils ; ici, un fil fait
+ * tourner ENet pendant que le jeu charge un circuit ou des menus (plusieurs secondes sans image),
+ * sans quoi l'autre bout croirait la liaison perdue. Le verrou protège ENet et la file des messages
+ * reçus : chaque fonction publique le prend, le fil aussi.
+ */
+static SDL_Thread *s_thread;
+static SDL_Mutex *s_lock;
+static SDL_AtomicInt s_is_thread_running;
 
 /**
  * @brief Met des capacités à zéro : une liaison sans débit ni délai connus.
@@ -119,9 +132,30 @@ static int ensure_initialized(void)
         if (enet_initialize() != 0) {
             return 0;
         }
+        s_lock = SDL_CreateMutex();
+        if (s_lock == NULL) {
+            enet_deinitialize();
+            return 0;
+        }
         s_is_initialized = 1;
     }
     return 1;
+}
+
+/** @brief Prend le verrou du réseau (rien avant le premier usage d'ENet). */
+static void lock(void)
+{
+    if (s_lock != NULL) {
+        SDL_LockMutex(s_lock);
+    }
+}
+
+/** @brief Rend le verrou du réseau. */
+static void unlock(void)
+{
+    if (s_lock != NULL) {
+        SDL_UnlockMutex(s_lock);
+    }
 }
 
 /**
@@ -292,7 +326,7 @@ static void pump(uint32_t timeout_ms)
 
                 for (index = 0; index < MAX_PEERS && s_peers[index].peer != NULL; ++index) {
                 }
-                if (index < MAX_PEERS) {
+                if (index < MAX_PEERS && s_is_session_open) {
                     SDL_zero(s_peers[index]);
                     s_peers[index].peer = event.peer;
                     s_peers[index].id = s_next_guest_id++;
@@ -323,6 +357,40 @@ static void pump(uint32_t timeout_ms)
         default:
             break;
         }
+    }
+}
+
+/**
+ * @brief Fil du réseau : fait tourner ENet jusqu'à son arrêt.
+ * @param data Inutilisé.
+ * @return 0.
+ */
+static int SDLCALL service_thread(void *data)
+{
+    (void)data;
+    while (SDL_GetAtomicInt(&s_is_thread_running)) {
+        lock();
+        pump(0);
+        unlock();
+        SDL_Delay(SERVICE_INTERVAL_MS);
+    }
+    return 0;
+}
+
+/** @brief Lance le fil du réseau (session ouverte). */
+static void start_service_thread(void)
+{
+    SDL_SetAtomicInt(&s_is_thread_running, 1);
+    s_thread = SDL_CreateThread(service_thread, "ft_net", NULL);
+}
+
+/** @brief Arrête le fil du réseau ; à appeler sans tenir le verrou, que le fil attend peut-être. */
+static void stop_service_thread(void)
+{
+    if (s_thread != NULL) {
+        SDL_SetAtomicInt(&s_is_thread_running, 0);
+        SDL_WaitThread(s_thread, NULL);
+        s_thread = NULL;
     }
 }
 
@@ -395,7 +463,8 @@ static void answer_probes(void)
         if (enet_socket_receive(s_responder, &sender, &buffer, 1) <= 0) {
             return;
         }
-        if (SDL_memcmp(probe, DISCOVERY_PROBE, 4) != 0) {
+        /* Une partie fermée (course lancée) ne se montre plus. */
+        if (SDL_memcmp(probe, DISCOVERY_PROBE, 4) != 0 || !s_is_session_open) {
             continue;
         }
         SDL_zeroa(answer);
@@ -438,16 +507,20 @@ void ft_net_discovery_start(unsigned short port)
     if (!ensure_initialized()) {
         return;
     }
+    lock();
     s_finder_port = port != 0 ? port : FT_NET_DEFAULT_PORT;
     s_finder = open_discovery_socket(0, 1);
     s_last_probe_ms = 0;
+    unlock();
 }
 
 /** @brief Arrête la recherche des parties (voir ft_net.h). */
 void ft_net_discovery_stop(void)
 {
+    lock();
     close_socket(&s_finder);
     s_found_count = 0;
+    unlock();
 }
 
 /** @brief Parties trouvées sur le réseau local (voir ft_net.h). */
@@ -459,7 +532,9 @@ int ft_net_discovery_poll(FtNetFoundGame *games, int capacity)
     ENetBuffer buffer;
     int index;
 
+    lock();
     if (s_finder == ENET_SOCKET_NULL) {
+        unlock();
         return 0;
     }
     if (s_last_probe_ms == 0 || now - s_last_probe_ms >= DISCOVERY_PROBE_INTERVAL_MS) {
@@ -511,10 +586,11 @@ int ft_net_discovery_poll(FtNetFoundGame *games, int capacity)
     for (index = 0; index < s_found_count && index < capacity; ++index) {
         games[index] = s_found[index].game;
     }
+    unlock();
     return index;
 }
 
-/** @brief Ferme la liaison et vide l'état du réseau. */
+/** @brief Ferme la liaison et vide l'état du réseau (verrou tenu, fil du réseau arrêté). */
 static void close_host(void)
 {
     int index;
@@ -554,6 +630,7 @@ static int open_host(uint16_t port)
     s_is_server = true;
     s_local_id = HOST_PLAYER_ID;
     s_next_guest_id = HOST_PLAYER_ID + 1;
+    s_is_session_open = true;
     s_session_port = port;
     s_session_number = SDL_rand_bits();
     open_responder((uint16_t)(port + 1));
@@ -614,7 +691,9 @@ static int open_guest(const char *host_name, uint16_t port)
 /** @brief Fait tourner le réseau sans attendre (voir ft_net.h). */
 void ft_net_service(void)
 {
+    lock();
     pump(0);
+    unlock();
 }
 
 /** @brief Pose la session à ouvrir au prochain choix du jeu (voir ft_net.h). */
@@ -625,6 +704,14 @@ void ft_net_set_session_request(const FtNetSessionRequest *request)
     } else {
         SDL_zero(s_request);
     }
+}
+
+/** @brief Ouvre ou ferme la partie aux nouveaux joueurs (voir ft_net.h). */
+void ft_net_set_session_open(int is_open)
+{
+    lock();
+    s_is_session_open = is_open != 0;
+    unlock();
 }
 
 /** @brief Dit si une session est demandée (voir ft_net.h). */
@@ -660,27 +747,31 @@ FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_i
                                          FtNetPlayerId *local_player_id)
 {
     FtNetSessionRequest request;
+    FtNetSessionChoice choice = FT_NET_CHOICE_NONE;
     uint16_t port;
 
     (void)application_id;
     request = s_request;
     SDL_zero(s_request);
-    close_host();
+    ft_net_close_session(0);
     if (request.kind == FT_NET_REQUEST_NONE || !ensure_initialized()) {
         return FT_NET_CHOICE_NONE;
     }
     port = request.port != 0 ? request.port : FT_NET_DEFAULT_PORT;
     SDL_strlcpy(s_local_name, request.player_name[0] != '\0' ? request.player_name : "PLAYER",
                 sizeof(s_local_name));
+    lock();
     if (request.kind == FT_NET_REQUEST_HOST && open_host(port)) {
-        *local_player_id = s_local_id;
-        return FT_NET_CHOICE_HOST;
+        choice = FT_NET_CHOICE_HOST;
+    } else if (request.kind == FT_NET_REQUEST_JOIN && open_guest(request.address, port)) {
+        choice = FT_NET_CHOICE_JOIN;
     }
-    if (request.kind == FT_NET_REQUEST_JOIN && open_guest(request.address, port)) {
+    if (choice != FT_NET_CHOICE_NONE) {
         *local_player_id = s_local_id;
-        return FT_NET_CHOICE_JOIN;
+        start_service_thread();
     }
-    return FT_NET_CHOICE_NONE;
+    unlock();
+    return choice;
 }
 
 /*
@@ -691,7 +782,10 @@ FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_i
 void ft_net_close_session(FtNetPlayerId local_player_id)
 {
     (void)local_player_id;
+    stop_service_thread();
+    lock();
     close_host();
+    unlock();
 }
 
 /*
@@ -703,6 +797,7 @@ FtNetResult ft_net_enumerate_players(FtNetPlayerFn callback, void *context)
 {
     int index;
 
+    lock();
     pump(0);
     for (index = 0; index < MAX_PEERS; ++index) {
         if (s_peers[index].peer != NULL && s_peers[index].is_ready &&
@@ -710,6 +805,7 @@ FtNetResult ft_net_enumerate_players(FtNetPlayerFn callback, void *context)
             break;
         }
     }
+    unlock();
     return FT_NET_OK;
 }
 
@@ -718,8 +814,10 @@ FtNetResult ft_net_get_session_caps(FtNetCaps *caps)
 {
     clear_caps(caps);
     if (caps != NULL) {
+        lock();
         caps->is_host = s_is_server && s_enet_host != NULL;
         caps->max_buffer_size = MAX_MESSAGE_BYTES;
+        unlock();
     }
     return FT_NET_OK;
 }
@@ -727,30 +825,49 @@ FtNetResult ft_net_get_session_caps(FtNetCaps *caps)
 /* En 1997 (0x00459FB0) : GetPlayerCaps du joueur sur une DPCAPS de 40 octets. */
 FtNetResult ft_net_get_player_caps(FtNetPlayerId player_id, FtNetCaps *caps)
 {
-    NetPeer *entry = find_player(player_id);
+    NetPeer *entry;
 
     clear_caps(caps);
-    if (entry == NULL) {
-        return FT_NET_ERROR_INVALID_PLAYER;
-    }
-    if (caps != NULL) {
+    lock();
+    entry = find_player(player_id);
+    if (entry != NULL && caps != NULL) {
         caps->is_host = player_id == HOST_PLAYER_ID;
         caps->max_buffer_size = MAX_MESSAGE_BYTES;
         caps->latency_ms = entry->peer->roundTripTime / 2;
         caps->timeout_ms = entry->peer->timeoutMaximum;
     }
-    return FT_NET_OK;
+    unlock();
+    return entry != NULL ? FT_NET_OK : FT_NET_ERROR_INVALID_PLAYER;
 }
+
+static FtNetResult send_locked(FtNetPlayerId destination_player_id, const void *message, size_t message_size);
 
 /* En 1997 (0x0045A270 SendDirectPlayMessage) : Send du joueur local, drapeaux 8. */
 FtNetResult ft_net_send(FtNetPlayerId source_player_id, FtNetPlayerId destination_player_id,
                         const void *message, size_t message_size)
 {
+    FtNetResult result;
+
+    (void)source_player_id;
+    lock();
+    result = send_locked(destination_player_id, message, message_size);
+    unlock();
+    return result;
+}
+
+/**
+ * @brief Envoie un message du jeu (ft_net_send), verrou tenu.
+ * @param destination_player_id Destinataire, ou FT_NET_ALL_PLAYERS.
+ * @param message Message ; son premier mot est son type.
+ * @param message_size Taille.
+ * @return FT_NET_OK, ou une erreur.
+ */
+static FtNetResult send_locked(FtNetPlayerId destination_player_id, const void *message, size_t message_size)
+{
     int32_t message_type = 0;
     bool is_reliable;
     int index;
 
-    (void)source_player_id;
     if (s_enet_host == NULL) {
         return FT_NET_ERROR_NO_SESSION;
     }
@@ -790,22 +907,27 @@ FtNetResult ft_net_receive(FtNetPlayerId *source_player_id, FtNetPlayerId *desti
                            bool is_any_message, void *message, size_t *message_size)
 {
     NetMessage *first;
+    FtNetResult result = FT_NET_OK;
 
     (void)is_any_message;
+    lock();
     pump(0);
     if (s_queue_count == 0) {
-        return FT_NET_ERROR_NO_MESSAGES;
+        result = FT_NET_ERROR_NO_MESSAGES;
+    } else {
+        first = &s_queue[s_queue_head];
+        if (first->size > *message_size) {
+            *message_size = first->size;
+            result = FT_NET_ERROR_BUFFER_TOO_SMALL;
+        } else {
+            SDL_memcpy(message, first->data, first->size);
+            *message_size = first->size;
+            *source_player_id = first->source;
+            *destination_player_id = s_local_id;
+            s_queue_head = (s_queue_head + 1) % QUEUE_SIZE;
+            --s_queue_count;
+        }
     }
-    first = &s_queue[s_queue_head];
-    if (first->size > *message_size) {
-        *message_size = first->size;
-        return FT_NET_ERROR_BUFFER_TOO_SMALL;
-    }
-    SDL_memcpy(message, first->data, first->size);
-    *message_size = first->size;
-    *source_player_id = first->source;
-    *destination_player_id = s_local_id;
-    s_queue_head = (s_queue_head + 1) % QUEUE_SIZE;
-    --s_queue_count;
-    return FT_NET_OK;
+    unlock();
+    return result;
 }

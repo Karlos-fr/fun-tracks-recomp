@@ -110,6 +110,15 @@ typedef struct FtNetSessionRequest {
 void ft_net_set_session_request(const FtNetSessionRequest *request);
 
 /**
+ * @brief Hôte : ouvre ou ferme la partie aux nouveaux joueurs. Fermée, elle ne répond plus à la
+ *        découverte et refuse les connexions, comme une session DirectPlay marquée
+ *        DPSESSION_JOINDISABLED (le jeu de 1997 ne le faisait pas : un joueur arrivé après le
+ *        départ restait en attente). Une partie créée est ouverte.
+ * @param is_open Non nul pour l'ouvrir.
+ */
+void ft_net_set_session_open(int is_open);
+
+/**
  * @brief Dit si une session est demandée (ft_net_set_session_request) et pas encore ouverte.
  * @return 1 si oui, 0 sinon.
  */

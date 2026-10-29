@@ -18,6 +18,7 @@
 #include "game/application/multiplayer_notifications.h"
 #include "game/simulation/session_selection_state.h"
 #include "platform/engine/directplay_state_initialization.h"
+#include "platform/ft_net.h"
 
 /* Origine : 0x0040CDD0 ResetSessionSelectionState. */
 /* Remet à zéro les marques « prêt » des joueurs et les compteurs de l'échange.
@@ -62,6 +63,8 @@ int32_t ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSet
         }
 
         g_net_session_poll_tick_count[0] = 0;
+        /* Recomp : la page de session accueille les nouveaux joueurs (voir l'étape 2). */
+        ft_net_set_session_open(1);
         ft_net_refresh_direct_play_player_list();
         active_flag_count = 0;
         for (player_index = 0; player_index < g_net_active_direct_play_player_count; player_index++) {
@@ -181,6 +184,9 @@ void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSet
             ft_net_send_direct_play_message(i, &g_net_stage2_message,
                 FT_NET_TYPE_ONLY_MESSAGE_SIZE);
         }
+        /* Recomp : les joueurs sont fixés ; un retardataire est refusé au lieu d'attendre une
+         * course déjà partie (ft_net_set_session_open). */
+        ft_net_set_session_open(0);
         session->sync_stage = 2;
     }
 

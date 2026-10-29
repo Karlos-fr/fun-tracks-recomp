@@ -12,6 +12,7 @@
 #include "game/application/update_frame_and_race_timers.h"
 #include "game/application/world_asset_loading.h"
 #include "game/simulation/active_car_auxiliary_position.h"
+#include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x00427D70 UpdateCarPairAverages. */
 /** Range les moyennes des essieux (+0x640 et +0x648) dans l'état de la voiture. */
@@ -98,7 +99,11 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
     candidate_count = 0;
     special_found = 0;
 
-    if (FT_SIM_ACTIVE_CAR->is_on_upper_level) threshold = 900;
+    /* Correction de la recomp : pendant un éclair, cette routine est appelée pour chaque voiture
+     * sans que l'index de la voiture active soit fixé ; resté au nombre de voitures après la boucle
+     * des voitures, il désigne la case qui suit le tableau, que le jeu de 1997 lisait. Rien n'est
+     * lu hors du tableau : le seuil reste alors celui du niveau bas. */
+    if (g_app_active_race_participant_index < g_sim_active_car_count && FT_SIM_ACTIVE_CAR->is_on_upper_level) threshold = 900;
     else threshold = 600;
     /* Le compteur est remis à zéro avant le test, comme dans une boucle for. */
     record_index = 0;
