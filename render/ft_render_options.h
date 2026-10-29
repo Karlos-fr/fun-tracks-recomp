@@ -36,6 +36,8 @@ typedef enum FtRenderOption {
     /* Sous-menu 3DFX (docs/3DFX_PLAN.md) : les différences de l'édition 3dfx de 1997. */
     FT_RENDER_OPTION_3DFX_EFFECTS, /**< Effets : 0 du jeu, 1 3dfx (atlas TFX, fumée et étincelles en vraies couleurs). */
     FT_RENDER_OPTION_3DFX_SCENERY, /**< Décor : 0 du jeu, 1 3dfx (cases redessinées des circuits : nuages, feuillage, eau, grilles). */
+    FT_RENDER_OPTION_3DFX_RAIN,  /**< Pluie du circuit : 0 du jeu, 1 3dfx (traits du bleu au blanc, additifs). */
+    FT_RENDER_OPTION_3DFX_SHADOWS, /**< Ombres du jeu : 0 du jeu, 1 3dfx (triangles sombres à moitié transparents). */
     FT_RENDER_OPTION_COUNT       /**< Nombre de réglages. */
 } FtRenderOption;
 

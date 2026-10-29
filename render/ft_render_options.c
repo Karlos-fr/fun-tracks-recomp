@@ -42,6 +42,8 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "fps_counter", { "no", "yes" }, 2 },
     { "3dfx_effects", { "original", "3dfx" }, 2 },
     { "3dfx_scenery", { "original", "3dfx" }, 2 },
+    { "3dfx_rain", { "original", "3dfx" }, 2 },
+    { "3dfx_shadows", { "original", "3dfx" }, 2 },
 };
 
 /** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */

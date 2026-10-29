@@ -62,6 +62,8 @@ static const FtSettingDefault s_defaults[] = {
     { "fps_counter", "compteur_fps", "no" },
     { "3dfx_effects", NULL, "original" },
     { "3dfx_scenery", NULL, "original" },
+    { "3dfx_rain", NULL, "original" },
+    { "3dfx_shadows", NULL, "original" },
 };
 
 /**

@@ -72,7 +72,9 @@ enum SceneBlendKind {
     SCENE_BLEND_ADD = 6,         /* 3dfx (docs/3DFX_PLAN.md) : écran + couleur du texel. */
     SCENE_BLEND_DARKEN = 7,      /* 3dfx : écran × (1 - intensité du texel). */
     SCENE_BLEND_CUTOUT = 8,      /* 3dfx, face 18 : texture opaque, couleur 0 découpée (faces opaques). */
-    SCENE_BLEND_HALF = 9         /* 3dfx, face 19 : texture à moitié transparente, couleur 0 découpée. */
+    SCENE_BLEND_HALF = 9,        /* 3dfx, face 19 : texture à moitié transparente, couleur 0 découpée. */
+    SCENE_BLEND_RAIN = 10,       /* 3dfx, face 13 : goutte, trait d'un pixel du bleu au blanc, additif. */
+    SCENE_BLEND_SHADE = 11       /* 3dfx, face 20 : ombre, triangle de la couleur de sa ligne, alpha 127. */
 };
 
 /** Sommet d'un maillage converti : position dans l'objet, texel, page et sorte de mélange. */
@@ -127,7 +129,8 @@ typedef struct MeshEntry {
     uint32_t opaque_count;   /* Sommets des faces opaques (en tête). */
     uint32_t blended_count;  /* Sommets des faces translucides et des ombres (à la suite). */
     uint32_t content_hash;   /* Empreinte du maillage à sa conversion. */
-    int faces_3dfx;          /* Faces 18 et 19 converties comme le 3dfx (réglage DÉCOR, docs/3DFX_PLAN.md). */
+    int faces_3dfx;          /* Faces converties comme le 3dfx (docs/3DFX_PLAN.md) : bit 0 décor (18, 19),
+                                bit 1 pluie (13), bit 2 ombres (20). */
     int page_count;          /* Pages de son jeu de textures lues par ses faces. */
     int has_water;           /* Porte des faces d'eau : le jeu fait glisser leur texture, à relire. */
     unsigned int water_generation; /* Déclaration des faces d'eau connue à sa conversion. */
@@ -323,6 +326,17 @@ static const char *const s_shader_vertex_source[] = {
     "    var corner = input.corner;\n"
     "    if (kind == 4u || kind == 5u) {\n"
     "        corner = corner * w;\n"
+    "    }\n"
+    /* Goutte du 3dfx : écart d'un demi-pixel perpendiculaire au trait vers l'autre bout (other0). */
+    "    if (kind == 10u) {\n"
+    "        let o = object.offset.xyz + object.c0.xyz * input.other0.x + object.c1.xyz * input.other0.y\n"
+    "            + object.c2.xyz * input.other0.z;\n"
+    "        let ow = max(vertex_depth(view, object, input.other0), view.misc.x);\n"
+    "        let here = vec2f(view.projection.y * x / w / view.misc.z, view.projection.w * y / w / view.misc.w);\n"
+    "        let there = vec2f(view.projection.y * dot(view.r0.xyz, o) / ow / view.misc.z,\n"
+    "                          view.projection.w * dot(view.r1.xyz, o) / ow / view.misc.w);\n"
+    "        let along = select(vec2f(0.0, 1.0), normalize(there - here), distance(there, here) > 0.0001);\n"
+    "        corner = vec2f(-along.y, -along.x) * input.corner.x * w;\n"
     "    }\n"
     /* Le jeu trie les faces des objets mobiles (voitures, trains : étiquette 100 et plus) comme
      * plus proches qu'elles ne sont (avance c0.w, en unités) : elles passent devant le sol qu'elles
@@ -773,6 +787,13 @@ static const char *const s_shader_fragment_source[] = {
     "    let kind = (input.page >> 16u) & 0xffu;\n"
     "    var row: u32;\n"
     /* Mélanges 3dfx : additif (alpha nul : écran + couleur) ; assombrissant (noir d'alpha l'intensité). */
+    "    if (kind == 10u) {\n"
+    "        return vec4f(mix(vec3f(0.0, 0.0, 1.0), vec3f(1.0), input.texel.y) * (128.0 / 255.0), 0.0);\n"
+    "    }\n"
+    "    if (kind == 11u) {\n"
+    "        let shade = palette_color(input.view, input.page & 255u);\n"
+    "        return vec4f(shade.rgb * (127.0 / 255.0), 127.0 / 255.0);\n"
+    "    }\n"
     "    if (kind == 9u) {\n"
     "        if (texel_index(input) == 0u) { discard; }\n"
     "        var half = palette_color(input.view, texel_index(input));\n"
@@ -780,6 +801,8 @@ static const char *const s_shader_fragment_source[] = {
     "        return vec4f(half.rgb * 0.5, 0.5);\n"
     "    }\n"
     "    if (kind == 6u || kind == 7u) {\n"
+    /* Découpe sur la couleur 0, comme les sprites du 3dfx (commandes 26 et 27). */
+    "        if (texel_index(input) == 0u) { discard; }\n"
     "        var texel = palette_color(input.view, texel_index(input));\n"
     "        if (is_smooth(input)) { texel = smooth_palette(input); }\n"
     "        if (kind == 6u) { return vec4f(texel.rgb, 0.0); }\n"
@@ -1713,6 +1736,55 @@ static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t 
     }
 }
 
+/** Réglages 3DFX qui changent la conversion des faces (MeshEntry.faces_3dfx). */
+#define FACES_3DFX_SCENERY 1
+#define FACES_3DFX_RAIN 2
+#define FACES_3DFX_SHADOWS 4
+
+/**
+ * @brief Réglages 3DFX en service qui changent la conversion des faces d'un maillage.
+ * @return Bits FACES_3DFX_*.
+ */
+static int faces_3dfx_mask(void)
+{
+    return (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY) != 0 ? FACES_3DFX_SCENERY : 0) |
+           (ft_render_option_effective(FT_RENDER_OPTION_3DFX_RAIN) != 0 ? FACES_3DFX_RAIN : 0) |
+           (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SHADOWS) != 0 ? FACES_3DFX_SHADOWS : 0);
+}
+
+/**
+ * @brief Goutte de pluie du 3dfx : bande d'un pixel de large entre deux sommets, en deux triangles.
+ *        Chaque sommet porte la position de son bout (position) et celle de l'autre (other0) : le
+ *        traitement des sommets l'écarte d'un demi-pixel perpendiculairement au trait à l'écran ;
+ *        texel.y vaut 0 en haut (bleu) et 1 en bas (blanc).
+ * @param out Six sommets écrits.
+ * @param top Sommet du haut de la goutte.
+ * @param bottom Sommet du bas.
+ */
+static void add_rain_streak(SceneVertex *out, const int32_t *top, const int32_t *bottom)
+{
+    static const int ends[6] = { 0, 0, 1, 0, 1, 1 };
+    static const float sides[6] = { -0.5f, 0.5f, -0.5f, 0.5f, 0.5f, -0.5f };
+    int index;
+
+    for (index = 0; index < 6; ++index) {
+        const int32_t *self = ends[index] ? bottom : top;
+        const int32_t *other = ends[index] ? top : bottom;
+
+        SDL_zerop(&out[index]);
+        out[index].position[0] = (float)self[0];
+        out[index].position[1] = (float)self[1];
+        out[index].position[2] = (float)self[2];
+        out[index].others[0][0] = (float)other[0];
+        out[index].others[0][1] = (float)other[1];
+        out[index].others[0][2] = (float)other[2];
+        out[index].texel[1] = (float)ends[index];
+        out[index].page = (uint32_t)SCENE_BLEND_RAIN << 16;
+        out[index].corner[0] = sides[index];
+        out[index].corner[1] = 0.0f;
+    }
+}
+
 /**
  * @brief Taille d'un maillage : en-tête, sommets, faces jusqu'à l'arrêt de la liste.
  * @param mesh Premier mot du maillage (nombre de sommets).
@@ -1904,8 +1976,8 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     int32_t face_index;
     int has_water = 0;
     int is_glowing = ft_render_scene_is_glowing_mesh(mesh);
-    /* Réglage DÉCOR 3DFX : faces 18 et 19 tracées comme la commande du même code de fun_3dfx.exe. */
-    int faces_3dfx = ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY);
+    /* Réglages 3DFX : faces tracées comme la commande du même code de fun_3dfx.exe. */
+    int faces_3dfx = faces_3dfx_mask();
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
 
     if (slot >= MAX_MESHES || mesh[0] < 0 || face_count < 0) {
@@ -1954,9 +2026,16 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 continue;
             }
         }
-        if (code == 20) {
-            /* Ombre : trois sommets et une ligne de la table de surimpression. */
+        if (code == 13 && (faces_3dfx & FACES_3DFX_RAIN) != 0) {
+            /* Goutte de la pluie du circuit (3dfx, commande 13) : trait entre les deux sommets de la
+             * face, du bleu au blanc, d'un pixel de large ; le jeu logiciel ne la trace pas en 3D. */
+            add_rain_streak(&blended[blended_count], vertices + face[1] * 3, vertices + face[2] * 3);
+            blended_count += 6;
+        } else if (code == 20) {
+            /* Ombre : trois sommets et une ligne de la table de surimpression ; 3dfx (commande 20) :
+             * triangle de la couleur de cette ligne, à moitié transparent. */
             int corner;
+            uint32_t shadow_kind = (faces_3dfx & FACES_3DFX_SHADOWS) != 0 ? SCENE_BLEND_SHADE : SCENE_BLEND_SHADOW;
 
             for (corner = 0; corner < 3; ++corner) {
                 const int32_t *vertex = vertices + face[1 + corner] * 3;
@@ -1967,7 +2046,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 out->position[2] = (float)vertex[2];
                 out->texel[0] = 0.0f;
                 out->texel[1] = 0.0f;
-                out->page = ((uint32_t)SCENE_BLEND_SHADOW << 16) | ((uint32_t)face[4] & 0xffu);
+                out->page = (shadow_kind << 16) | ((uint32_t)face[4] & 0xffu);
                 out->corner[0] = 0.0f;
                 out->corner[1] = 0.0f;
             }
@@ -2198,7 +2277,7 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
 
             if (s_meshes[index].content_hash == hash && s_meshes[index].texture_set == texture_set &&
                 s_meshes[index].water_generation == ft_render_scene_water_generation() &&
-                s_meshes[index].faces_3dfx == ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY)) {
+                s_meshes[index].faces_3dfx == faces_3dfx_mask()) {
                 check_static_mesh(&s_meshes[index], is_dynamic || is_water_mesh);
                 return index;
             }
