@@ -324,7 +324,8 @@ FtMenuItem g_menu_options_items[FT_MENU_OPTIONS_ITEM_COUNT] = {
     { 0, 0, 0, g_menu_options_player2_options_captions, 0, 0, 0, 1 },
     { 0, 0, 0, g_menu_options_restore_settings_captions, 0, 0, 0, 1 },
     { 0, 0, 0, g_menu_options_reset_ghost_car_captions, 0, 0, 0, 1 },
-    { 0, 0, 0, g_menu_options_players_captions, FT_MENU_ACTION_PLAYERS_SETTINGS, 0, 0, 1 }
+    { 0, 0, 0, g_menu_options_players_captions, FT_MENU_ACTION_PLAYERS_SETTINGS, 0, 0, 1 },
+    { 0, 0, 0, g_menu_options_3dfx_captions, FT_MENU_ACTION_3DFX_SETTINGS, 0, 0, 1 }
 };
 
 /* Origine : 0x00481578 g_FtInitialMenuObject0Items. */
@@ -386,7 +387,7 @@ FtMenuObjectRecord g_menu_multiplayer = { ft_app_update_and_render_main_menu, ft
 /* Origine : 0x00481820 g_FtInitialMenuObject16. */
 FtMenuObjectRecord g_menu_best_times = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 2, g_menu_best_times_items, 0 };
 /* Origine : 0x00481838 g_FtInitialMenuObject1. */
-FtMenuObjectRecord g_menu_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, FT_MENU_OPTIONS_ITEM_COUNT - 1, g_menu_options_items, 0 };
+FtMenuObjectRecord g_menu_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, FT_MENU_OPTIONS_GAME_ITEM_COUNT, g_menu_options_items, 0 };
 /* Origine : 0x00481850 g_FtInitialMenuObject0. */
 FtMenuObjectRecord g_menu_main = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_main_items, 0 };
 /* Origine : 0x00481868 g_FtDefaultMenuObject. */

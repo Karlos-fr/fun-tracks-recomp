@@ -1958,6 +1958,118 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "REDAN ANVAND AV",
         "DEJA PRISE PAR"
     },
+    [FT_TEXT_3DFX_TITLE] = {
+        "3DFX EDITION",
+        "3DFX-VERSION",
+        "VERSIONE 3DFX",
+        "VERSION 3DFX",
+        "3DFX-VERSION",
+        "VERSION 3DFX"
+    },
+    [FT_TEXT_3DFX_HELP] = {
+        "LEFT/RIGHT: CHANGE - ESC: BACK",
+        "LINKS/RECHTS: AENDERN - ESC: ZURUECK",
+        "SINISTRA/DESTRA: CAMBIA - ESC: INDIETRO",
+        "IZQ./DER.: CAMBIAR - ESC: VOLVER",
+        "VANSTER/HOGER: ANDRA - ESC: TILLBAKA",
+        "GAUCHE/DROITE : CHANGER - ECHAP : RETOUR"
+    },
+    [FT_TEXT_3DFX_PRESET] = {
+        "PRESET",
+        "VORGABE",
+        "PREIMPOSTAZIONE",
+        "PREAJUSTE",
+        "FORVAL",
+        "PREREGLAGE"
+    },
+    [FT_TEXT_3DFX_EFFECTS] = {
+        "EFFECTS",
+        "EFFEKTE",
+        "EFFETTI",
+        "EFECTOS",
+        "EFFEKTER",
+        "EFFETS"
+    },
+    [FT_TEXT_3DFX_SCENERY] = {
+        "SCENERY",
+        "KULISSE",
+        "SCENARIO",
+        "DECORADO",
+        "LANDSKAP",
+        "DECOR"
+    },
+    [FT_TEXT_3DFX_RAIN] = {
+        "RAIN",
+        "REGEN",
+        "PIOGGIA",
+        "LLUVIA",
+        "REGN",
+        "PLUIE"
+    },
+    [FT_TEXT_3DFX_SHADOWS] = {
+        "SHADOWS",
+        "SCHATTEN",
+        "OMBRE",
+        "SOMBRAS",
+        "SKUGGOR",
+        "OMBRES"
+    },
+    [FT_TEXT_3DFX_COLORS] = {
+        "COLOURS",
+        "FARBEN",
+        "COLORI",
+        "COLORES",
+        "FARGER",
+        "COULEURS"
+    },
+    [FT_TEXT_3DFX_ORIGINAL] = {
+        "ORIGINAL",
+        "ORIGINAL",
+        "ORIGINALE",
+        "ORIGINAL",
+        "ORIGINAL",
+        "ORIGINAL"
+    },
+    [FT_TEXT_3DFX_3DFX] = {
+        "3DFX",
+        "3DFX",
+        "3DFX",
+        "3DFX",
+        "3DFX",
+        "3DFX"
+    },
+    [FT_TEXT_3DFX_CUSTOM] = {
+        "CUSTOM",
+        "EIGENE",
+        "PERSONALIZZATO",
+        "PERSONALIZADO",
+        "EGET",
+        "PERSONNALISE"
+    },
+    [FT_TEXT_3DFX_24_BIT] = {
+        "24 BIT",
+        "24 BIT",
+        "24 BIT",
+        "24 BITS",
+        "24 BITAR",
+        "24 BITS"
+    },
+    [FT_TEXT_3DFX_16_BIT] = {
+        "16 BIT",
+        "16 BIT",
+        "16 BIT",
+        "16 BITS",
+        "16 BITAR",
+        "16 BITS"
+    },
+    [FT_TEXT_MENU_OPTIONS_3DFX] = {
+        "3DFX",
+        "3DFX",
+        "3DFX",
+        "3DFX",
+        "3DFX",
+        "3DFX"
+    },
     [FT_TEXT_TRACK_RECORD] = {
         "TRACK RECORD",
         "STRECKENREKORD",

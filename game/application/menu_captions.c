@@ -814,6 +814,14 @@ static const FtMenuCaption s_options_players_captions[2] = {
     { FT_TEXT_PLAYERS_TITLE, 97, 16, 16, 128, 97, 0, { -109, -139, -141, -136, -109, -148 }, { -93, -123, -125, -120, -93, -132 } }
 };
 
+/* Recomp (docs/3DFX_PLAN.md) : entrée 3DFX de la page OPTIONS, sous JOUEURS ; elle ouvre le sous-menu
+ * des différences de la version 3dfx (options_3dfx_menu.h). */
+FtMenuTextElement g_menu_options_3dfx_captions[2];
+static const FtMenuCaption s_options_3dfx_captions[2] = {
+    { FT_TEXT_MENU_OPTIONS_3DFX, 116, 16, 16, 128, 116, 1, { -109, -139, -141, -136, -109, -148 }, { -93, -123, -125, -120, -93, -132 } },
+    { FT_TEXT_MENU_OPTIONS_3DFX, 116, 16, 16, 128, 116, 0, { -109, -139, -141, -136, -109, -148 }, { -93, -123, -125, -120, -93, -132 } }
+};
+
 /* Origine : 0x00481458 g_FtMenuTextElements_00481458. */
 FtMenuTextElement g_menu_main_single_player_captions[2];
 static const FtMenuCaption s_main_single_player_captions[2] = {
@@ -924,6 +932,7 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_options_restore_settings_captions, s_options_restore_settings_captions, 2 },
     { g_menu_options_reset_ghost_car_captions, s_options_reset_ghost_car_captions, 2 },
     { g_menu_options_players_captions, s_options_players_captions, 2 },
+    { g_menu_options_3dfx_captions, s_options_3dfx_captions, 2 },
     { g_menu_main_single_player_captions, s_main_single_player_captions, 2 },
     { g_menu_main_multi_player_captions, s_main_multi_player_captions, 4 },
     { g_menu_main_options_captions, s_main_options_captions, 2 },

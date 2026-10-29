@@ -11,6 +11,7 @@
 #include "game/application/menu_demo.h"
 #include "game/application/menu_scroll.h"
 #include "game/players/players_menu.h"
+#include "game/application/options_3dfx_menu.h"
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
 #include "platform/ft_input.h"
@@ -186,15 +187,15 @@ static int update_display_options(void)
 }
 
 /**
- * @brief Recomp (docs/MULTIPLAYER_PLAN.md) : entrée JOUEURS de la page OPTIONS, en 3D seulement (le
- *        moteur logiciel garde les deux joueurs et la page d'origine, à 7 entrées).
+ * @brief Recomp : entrées JOUEURS (docs/MULTIPLAYER_PLAN.md) et 3DFX (docs/3DFX_PLAN.md) de la page
+ *        OPTIONS, en 3D seulement (le moteur logiciel garde la page d'origine, à 7 entrées).
  * @return Non nul si la page a changé.
  */
 static int update_options_page(void)
 {
     FtMenuObjectRecord *page = g_menu_pages[FT_MENU_PAGE_OPTIONS];
     int32_t count = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE ? FT_MENU_OPTIONS_ITEM_COUNT :
-                                                                             FT_MENU_OPTIONS_ITEM_COUNT - 1;
+                                                                             FT_MENU_OPTIONS_GAME_ITEM_COUNT;
 
     if (page->item_count == count) {
         return 0;
@@ -738,6 +739,7 @@ void ft_app_update_and_render_main_menu(void)
     /* Recomp (docs/MULTIPLAYER_PLAN.md, étape 5) : panneaux des joueurs (rejoindre, voitures, réglages). */
     if (g_menu_credits_time < 1080.0) {
         ft_players_menu_update();
+        ft_options_3dfx_menu_update();
     }
 
     /* Coins de l'écran (pendant le fondu d'entrée, pas encore). */
@@ -835,7 +837,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 #include "game/base_types.h"
 
-extern void (__cdecl *g_menu_default_transition_callbacks[6])(int32_t unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[7])(int32_t unused, unsigned char code);
 
 #define g_display_dimensions ((uint32_t (*)[2])&g_display_dimensions)
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)

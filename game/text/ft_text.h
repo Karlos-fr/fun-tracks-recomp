@@ -307,6 +307,20 @@ typedef enum FtTextId {
     FT_TEXT_PLAYERS_AUTO_ACCELERATE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Ligne de l'accélération automatique. */
     FT_TEXT_PLAYERS_PRESS_CONTROL, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Saisie d'une commande. */
     FT_TEXT_PLAYERS_TAKEN, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Commande déjà prise par un autre joueur (suivi de son numéro). */
+    FT_TEXT_3DFX_TITLE, /**< Recomp (docs/3DFX_PLAN.md) : titre du sous-menu 3DFX. */
+    FT_TEXT_3DFX_HELP, /**< Aide du sous-menu 3DFX. */
+    FT_TEXT_3DFX_PRESET, /**< Ligne PRÉRÉGLAGE du sous-menu 3DFX. */
+    FT_TEXT_3DFX_EFFECTS, /**< Ligne EFFETS du sous-menu 3DFX. */
+    FT_TEXT_3DFX_SCENERY, /**< Ligne DÉCOR du sous-menu 3DFX. */
+    FT_TEXT_3DFX_RAIN, /**< Ligne PLUIE du sous-menu 3DFX. */
+    FT_TEXT_3DFX_SHADOWS, /**< Ligne OMBRES du sous-menu 3DFX. */
+    FT_TEXT_3DFX_COLORS, /**< Ligne COULEURS du sous-menu 3DFX. */
+    FT_TEXT_3DFX_ORIGINAL, /**< Valeur : celle du jeu. */
+    FT_TEXT_3DFX_3DFX, /**< Valeur : celle de la version 3dfx. */
+    FT_TEXT_3DFX_CUSTOM, /**< Valeur du préréglage : lignes mélangées. */
+    FT_TEXT_3DFX_24_BIT, /**< Valeur : couleurs 24 bits. */
+    FT_TEXT_3DFX_16_BIT, /**< Valeur : couleurs 16 bits. */
+    FT_TEXT_MENU_OPTIONS_3DFX, /**< Entrée 3DFX de la page OPTIONS. */
     FT_TEXT_COUNT
 } FtTextId;
 
