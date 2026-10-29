@@ -60,6 +60,8 @@ static const FtSettingDefault s_defaults[] = {
     { "relief", NULL, "no" },
     { "time_of_day", "moment", "original" },
     { "fps_counter", "compteur_fps", "no" },
+    { "3dfx_effects", NULL, "original" },
+    { "3dfx_scenery", NULL, "original" },
 };
 
 /**

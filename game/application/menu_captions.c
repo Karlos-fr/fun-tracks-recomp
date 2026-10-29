@@ -939,7 +939,7 @@ typedef struct FtMenuRenderOptionLine {
 } FtMenuRenderOptionLine;
 
 /** Lignes des améliorations du rendu, dans l'ordre de FtRenderOption. */
-static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_COUNT] = {
+static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_GRAPHICS_COUNT] = {
     { FT_TEXT_MENU_FILTERING, { FT_TEXT_MENU_FILTERING_SHARP, FT_TEXT_MENU_FILTERING_SMOOTH }, 2 },
     { FT_TEXT_MENU_MIPMAPS, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_ANISOTROPY,
@@ -962,7 +962,7 @@ static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_COUNT
     { FT_TEXT_MENU_FPS_COUNTER, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
 };
 
-FtMenuTextElement g_menu_render_option_captions[FT_RENDER_OPTION_COUNT][FT_MENU_RENDER_OPTION_CAPTION_MAX];
+FtMenuTextElement g_menu_render_option_captions[FT_RENDER_OPTION_GRAPHICS_COUNT][FT_MENU_RENDER_OPTION_CAPTION_MAX];
 
 /** @brief Texte d'une ligne d'amélioration du rendu (voir menu_captions.h). */
 int ft_menu_render_option_text(int option, int value)
@@ -1052,7 +1052,7 @@ static void apply_render_option_language(int language)
 {
     int option;
 
-    for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+    for (option = 0; option < FT_RENDER_OPTION_GRAPHICS_COUNT; ++option) {
         const FtMenuRenderOptionLine *line = &s_render_option_lines[option];
         FtMenuTextElement *captions = g_menu_render_option_captions[option];
         int half = 2 + 2 * line->value_count;

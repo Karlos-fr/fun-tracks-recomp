@@ -68,7 +68,11 @@ enum SceneBlendKind {
     SCENE_BLEND_SHADOW = 2,      /* Table de surimpression, ligne donnée (page = ligne). */
     SCENE_BLEND_FLAT = 3,        /* Couleur de palette donnée (page = couleur), opaque. */
     SCENE_BLEND_POINT = 4,       /* Comme SCENE_BLEND_SHADOW ; coin en pixels, taille fixe. */
-    SCENE_BLEND_COLOR = 5        /* Table de couleurs, ligne du texel ; coin en pixels, taille fixe. */
+    SCENE_BLEND_COLOR = 5,       /* Table de couleurs, ligne du texel ; coin en pixels, taille fixe. */
+    SCENE_BLEND_ADD = 6,         /* 3dfx (docs/3DFX_PLAN.md) : écran + couleur du texel. */
+    SCENE_BLEND_DARKEN = 7,      /* 3dfx : écran × (1 - intensité du texel). */
+    SCENE_BLEND_CUTOUT = 8,      /* 3dfx, face 18 : texture opaque, couleur 0 découpée (faces opaques). */
+    SCENE_BLEND_HALF = 9         /* 3dfx, face 19 : texture à moitié transparente, couleur 0 découpée. */
 };
 
 /** Sommet d'un maillage converti : position dans l'objet, texel, page et sorte de mélange. */
@@ -123,6 +127,7 @@ typedef struct MeshEntry {
     uint32_t opaque_count;   /* Sommets des faces opaques (en tête). */
     uint32_t blended_count;  /* Sommets des faces translucides et des ombres (à la suite). */
     uint32_t content_hash;   /* Empreinte du maillage à sa conversion. */
+    int faces_3dfx;          /* Faces 18 et 19 converties comme le 3dfx (réglage DÉCOR, docs/3DFX_PLAN.md). */
     int page_count;          /* Pages de son jeu de textures lues par ses faces. */
     int has_water;           /* Porte des faces d'eau : le jeu fait glisser leur texture, à relire. */
     unsigned int water_generation; /* Déclaration des faces d'eau connue à sa conversion. */
@@ -734,6 +739,10 @@ static const char *const s_shader_fragment_source[] = {
     "    if (is_back_face(input, front_facing)) {\n"
     "        discard;\n"
     "    }\n"
+    /* Face 18 du 3dfx : la couleur 0 est découpée. */
+    "    if (((input.page >> 16u) & 0xffu) == 8u && texel_index(input) == 0u) {\n"
+    "        discard;\n"
+    "    }\n"
     "    if ((input.cull & 8u) != 0u) {\n"
     "        return sample_colors(input, ddx, ddy);\n"
     "    }\n"
@@ -763,6 +772,19 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    let kind = (input.page >> 16u) & 0xffu;\n"
     "    var row: u32;\n"
+    /* Mélanges 3dfx : additif (alpha nul : écran + couleur) ; assombrissant (noir d'alpha l'intensité). */
+    "    if (kind == 9u) {\n"
+    "        if (texel_index(input) == 0u) { discard; }\n"
+    "        var half = palette_color(input.view, texel_index(input));\n"
+    "        if (is_smooth(input)) { half = smooth_palette(input); }\n"
+    "        return vec4f(half.rgb * 0.5, 0.5);\n"
+    "    }\n"
+    "    if (kind == 6u || kind == 7u) {\n"
+    "        var texel = palette_color(input.view, texel_index(input));\n"
+    "        if (is_smooth(input)) { texel = smooth_palette(input); }\n"
+    "        if (kind == 6u) { return vec4f(texel.rgb, 0.0); }\n"
+    "        return vec4f(0.0, 0.0, 0.0, dot(texel.rgb, vec3f(0.299, 0.587, 0.114)));\n"
+    "    }\n"
     "    if (kind == 3u) {\n"
     "        let color = palette[input.view * 256u + (input.page & 255u)];\n"
     "        return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
@@ -1882,6 +1904,8 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     int32_t face_index;
     int has_water = 0;
     int is_glowing = ft_render_scene_is_glowing_mesh(mesh);
+    /* Réglage DÉCOR 3DFX : faces 18 et 19 tracées comme la commande du même code de fun_3dfx.exe. */
+    int faces_3dfx = ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY);
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
 
     if (slot >= MAX_MESHES || mesh[0] < 0 || face_count < 0) {
@@ -1961,8 +1985,12 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 if ((int)page + 1 > s_texture_sets[set_index].needed_page_count) {
                     s_texture_sets[set_index].needed_page_count = (int)page + 1;
                 }
-                add_sprite(&blended[blended_count], vertices, face, page, SCENE_BLEND_OVERLAY,
-                           (double)face[7], (double)face[8]);
+                /* Sprite d'un atlas d'effets déclaré par le jeu : mélange de l'édition 3dfx. */
+                int blend = ft_render_scene_sprite_blend(texture_set + (uint32_t)face[6]);
+                uint32_t kind = blend == FT_RENDER_SPRITE_BLEND_ADD ? SCENE_BLEND_ADD :
+                                blend == FT_RENDER_SPRITE_BLEND_DARKEN ? SCENE_BLEND_DARKEN : SCENE_BLEND_OVERLAY;
+
+                add_sprite(&blended[blended_count], vertices, face, page, kind, (double)face[7], (double)face[8]);
                 blended_count += 6;
             }
         } else if (code == 8 && set_index >= 0) {
@@ -2036,6 +2064,14 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 if (code == 17 || code == 21) {
                     add_textured_face(&opaque[opaque_count], vertices, face, page);
                     opaque_count += 3;
+                } else if (faces_3dfx && code == 18) {
+                    /* 3dfx : découpe sur la couleur 0, sans table de mélange (commande 18 de fun_3dfx.exe). */
+                    add_textured_face(&opaque[opaque_count], vertices, face, ((uint32_t)SCENE_BLEND_CUTOUT << 16) | page);
+                    opaque_count += 3;
+                } else if (faces_3dfx && code == 19) {
+                    /* 3dfx : alpha constant 0x7F et découpe sur la couleur 0 (commande 19). */
+                    add_textured_face(&blended[blended_count], vertices, face, ((uint32_t)SCENE_BLEND_HALF << 16) | page);
+                    blended_count += 3;
                 } else {
                     uint32_t kind = (code == 18 || code == 22) ? SCENE_BLEND_TRANSLUCENT : SCENE_BLEND_OVERLAY;
 
@@ -2064,6 +2100,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     entry = &s_meshes[slot];
     release_buffer(&entry->vertices);
     entry->content_hash = content_hash;
+    entry->faces_3dfx = faces_3dfx;
     entry->mesh = mesh;
     entry->resource = resource;
     entry->check_hash = 0u;
@@ -2160,7 +2197,8 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
             uint32_t hash = is_water_mesh ? hash_mesh(object->mesh) : content_hash;
 
             if (s_meshes[index].content_hash == hash && s_meshes[index].texture_set == texture_set &&
-                s_meshes[index].water_generation == ft_render_scene_water_generation()) {
+                s_meshes[index].water_generation == ft_render_scene_water_generation() &&
+                s_meshes[index].faces_3dfx == ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY)) {
                 check_static_mesh(&s_meshes[index], is_dynamic || is_water_mesh);
                 return index;
             }

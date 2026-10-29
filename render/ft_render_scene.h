@@ -14,6 +14,8 @@
 #ifndef FT_RENDER_SCENE_H
 #define FT_RENDER_SCENE_H
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -271,6 +273,34 @@ void ft_render_scene_set_glowing_mesh(const void *mesh, int is_glowing);
  * @return 1 s'il est lumineux, 0 sinon.
  */
 int ft_render_scene_is_glowing_mesh(const void *mesh);
+
+/** Mélange 3dfx des sprites d'un atlas d'effets (docs/3DFX_PLAN.md ; codes de faces 26 et 27 du 3dfx). */
+typedef enum FtRenderSpriteBlend {
+    FT_RENDER_SPRITE_BLEND_GAME = 0, /**< Celui du jeu (table de surimpression). */
+    FT_RENDER_SPRITE_BLEND_ADD,      /**< Additif : écran + couleur du texel (fumée, étincelles, éclats). */
+    FT_RENDER_SPRITE_BLEND_DARKEN    /**< Assombrissant : écran × (1 - intensité du texel) (fumée sombre). */
+} FtRenderSpriteBlend;
+
+/** Plus grand nombre d'atlas d'effets déclarés (ft_render_scene_set_sprite_atlas). */
+#define FT_RENDER_SCENE_MAX_SPRITE_ATLASES 8
+
+/**
+ * @brief Déclare le mélange des sprites qui lisent leur image dans un atlas d'effets du jeu
+ *        (docs/3DFX_PLAN.md) : le jeu le pose au chargement d'une course, et la déclaration reste
+ *        jusqu'à ce qu'il la change. Un mélange FT_RENDER_SPRITE_BLEND_GAME la retire.
+ * @param slot Rang de l'atlas, de 0 à FT_RENDER_SCENE_MAX_SPRITE_ATLASES - 1.
+ * @param pixels Premier octet de l'atlas.
+ * @param bytes Taille de l'atlas.
+ * @param blend Un FtRenderSpriteBlend.
+ */
+void ft_render_scene_set_sprite_atlas(int slot, const void *pixels, size_t bytes, int blend);
+
+/**
+ * @brief Mélange d'un sprite d'après l'adresse de son image (ft_render_scene_set_sprite_atlas).
+ * @param pixels Adresse de l'image du sprite.
+ * @return Un FtRenderSpriteBlend ; FT_RENDER_SPRITE_BLEND_GAME hors des atlas déclarés.
+ */
+int ft_render_scene_sprite_blend(const void *pixels);
 
 /** Plus grand nombre de plots lumineux déclarés pour une image. */
 #define FT_RENDER_SCENE_MAX_BEACONS 64

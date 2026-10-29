@@ -3,6 +3,7 @@
 
 set(FT_LEGACY_GAME_SOURCES
     game/renderer/menu_pills.c
+    game/renderer/tfx_atlases.c
     game/renderer/region_rendering.c
     game/application/level_mesh_processing.c
     game/renderer/palette.c

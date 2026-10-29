@@ -19,6 +19,7 @@
 #include "game/application/race_session.h"
 #include "game/application/track_asset_names.h"
 #include "game/renderer/renderer_byte_lookup.h"
+#include "game/renderer/tfx_atlases.h"
 #include "game/simulation/animated_object.h"
 #include "game/simulation/update_car_track_interaction.h"
 
@@ -383,6 +384,8 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_LEVEL_BASE, workspace.level_texture_size);
     ft_fs_close(texture_file);
+    /* Recomp (docs/3DFX_PLAN.md) : cases redessinées de l'édition 3dfx, avec le réglage DÉCOR. */
+    ft_tfx_apply_track_supplement(workspace.texture_path, FT_TEXTURE_LEVEL_BASE, workspace.level_texture_size);
 
     sprintf(workspace.texture_path, FT_CARS_TEXTURE_JOINED_FORMAT, FT_CAR_TEXTURE_DIRECTORY);
     texture_file = ft_fs_open_read(workspace.texture_path);
@@ -464,6 +467,8 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_DIVSPR_BASE, workspace.divspr_texture_size);
     ft_fs_close(texture_file);
+    /* Recomp (docs/3DFX_PLAN.md) : atlas d'effets de l'édition 3dfx, avec le réglage EFFETS. */
+    ft_tfx_apply_effect_atlases(FT_GENERAL_TEXTURE_DIRECTORY, g_race_level_texture_addresses);
 }
 
 

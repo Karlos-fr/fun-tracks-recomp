@@ -491,6 +491,37 @@ int ft_render_scene_is_glowing_mesh(const void *mesh)
     return 0;
 }
 
+/** Atlas d'effets et leur mélange 3dfx (ft_render_scene_set_sprite_atlas). */
+static const uint8_t *s_sprite_atlases[FT_RENDER_SCENE_MAX_SPRITE_ATLASES];
+static size_t s_sprite_atlas_bytes[FT_RENDER_SCENE_MAX_SPRITE_ATLASES];
+static int s_sprite_atlas_blends[FT_RENDER_SCENE_MAX_SPRITE_ATLASES];
+
+/** @brief Déclare le mélange des sprites d'un atlas d'effets (voir ft_render_scene.h). */
+void ft_render_scene_set_sprite_atlas(int slot, const void *pixels, size_t bytes, int blend)
+{
+    if (slot < 0 || slot >= FT_RENDER_SCENE_MAX_SPRITE_ATLASES) {
+        return;
+    }
+    s_sprite_atlases[slot] = blend != FT_RENDER_SPRITE_BLEND_GAME ? (const uint8_t *)pixels : NULL;
+    s_sprite_atlas_bytes[slot] = bytes;
+    s_sprite_atlas_blends[slot] = blend;
+}
+
+/** @brief Mélange d'un sprite d'après l'adresse de son image (voir ft_render_scene.h). */
+int ft_render_scene_sprite_blend(const void *pixels)
+{
+    const uint8_t *address = (const uint8_t *)pixels;
+    int slot;
+
+    for (slot = 0; slot < FT_RENDER_SCENE_MAX_SPRITE_ATLASES; ++slot) {
+        if (s_sprite_atlases[slot] != NULL && address >= s_sprite_atlases[slot] &&
+            address < s_sprite_atlases[slot] + s_sprite_atlas_bytes[slot]) {
+            return s_sprite_atlas_blends[slot];
+        }
+    }
+    return FT_RENDER_SPRITE_BLEND_GAME;
+}
+
 /** Plots lumineux déclarés pour l'image (ft_render_scene_add_beacon) : lampe et force de l'éclat. */
 static int s_beacons[FT_RENDER_SCENE_MAX_BEACONS][3];
 static float s_beacon_flashes[FT_RENDER_SCENE_MAX_BEACONS];

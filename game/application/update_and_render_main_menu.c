@@ -174,7 +174,7 @@ static int update_display_options(void)
     {
         int option;
 
-        for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+        for (option = 0; option < FT_RENDER_OPTION_GRAPHICS_COUNT; ++option) {
             if (g_menu_render_option_choices[option] != ft_render_option_get(option)) {
                 ft_render_option_set(option, g_menu_render_option_choices[option]);
             }

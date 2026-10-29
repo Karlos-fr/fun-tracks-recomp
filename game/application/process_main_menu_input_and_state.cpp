@@ -205,7 +205,7 @@ int32_t g_menu_demo_choice;
 
 /** Choix des lignes des améliorations du rendu (docs/GRAPHICS_PLAN.md), une par FtRenderOption ;
  *  appliqués par ft_app_update_and_render_main_menu. */
-int32_t g_menu_render_option_choices[FT_RENDER_OPTION_COUNT];
+int32_t g_menu_render_option_choices[FT_RENDER_OPTION_GRAPHICS_COUNT];
 
 /* Origine : 0x0047F900 g_FtInitialMenuObject9Items. Recomp : suivies des lignes des améliorations du
  * rendu, remplies à l'ouverture des menus. */
@@ -944,7 +944,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     {
         int option;
 
-        for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+        for (option = 0; option < FT_RENDER_OPTION_GRAPHICS_COUNT; ++option) {
             FtMenuItem *item = &g_menu_display_options_items[FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + option];
 
             item->value = &g_menu_render_option_choices[option];

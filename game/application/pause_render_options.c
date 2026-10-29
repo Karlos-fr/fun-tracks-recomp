@@ -69,7 +69,7 @@ void ft_pause_render_options_press(int key)
         s_selection = s_selection > 0 ? s_selection - 1 : 0;
         break;
     case FT_KEY_DOWN:
-        s_selection = s_selection < FT_RENDER_OPTION_COUNT - 1 ? s_selection + 1 : s_selection;
+        s_selection = s_selection < FT_RENDER_OPTION_GRAPHICS_COUNT - 1 ? s_selection + 1 : s_selection;
         break;
     case FT_KEY_LEFT:
     case FT_KEY_RIGHT:
@@ -109,7 +109,7 @@ void ft_pause_render_options_draw(uint8_t *image, int pitch, int x, int y)
     int row;
 
     /* Colonne des valeurs après l'entrée la plus longue, pour toutes les lignes. */
-    for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
+    for (option = 0; option < FT_RENDER_OPTION_GRAPHICS_COUNT; ++option) {
         int width = ft_menu_pill_text_width(ft_text(ft_menu_render_option_text(option, -1), language),
                                             FT_MENU_PILL_FONT_CHOSEN);
 
@@ -119,7 +119,7 @@ void ft_pause_render_options_draw(uint8_t *image, int pitch, int x, int y)
     ft_menu_pills_begin(&s_pills, s_panel, s_surface, FT_PAUSE_RENDER_OPTIONS_PANEL_WIDTH,
                         FT_PAUSE_RENDER_OPTIONS_PANEL_HEIGHT);
     /* La ligne choisie en clair, les lignes sans effet grisées. */
-    for (row = 0; row < VISIBLE_LINES && s_first + row < FT_RENDER_OPTION_COUNT; ++row) {
+    for (row = 0; row < VISIBLE_LINES && s_first + row < FT_RENDER_OPTION_GRAPHICS_COUNT; ++row) {
         int is_available;
         int is_chosen;
 

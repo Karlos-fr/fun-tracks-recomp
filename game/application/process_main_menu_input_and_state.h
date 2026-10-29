@@ -89,9 +89,9 @@ extern int32_t g_menu_demo_choice;
  *  montre FT_MENU_OPTIONS_ITEM_COUNT - 1 avec le moteur logiciel). */
 #define FT_MENU_OPTIONS_ITEM_COUNT 8
 /** Lignes de la page des options graphiques : les neuf du jeu et de la recomp, puis les améliorations. */
-#define FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT (FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + FT_RENDER_OPTION_COUNT)
+#define FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT (FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + FT_RENDER_OPTION_GRAPHICS_COUNT)
 /** Choix des lignes des améliorations du rendu, une par FtRenderOption (ajout de la recomp). */
-extern int32_t g_menu_render_option_choices[FT_RENDER_OPTION_COUNT];
+extern int32_t g_menu_render_option_choices[FT_RENDER_OPTION_GRAPHICS_COUNT];
 /** Pages du menu, dans l'ordre de FtMenuPage. */
 extern FtMenuObjectRecord *g_menu_default_pages[FT_MENU_PAGE_COUNT];
 /** 1 quand la page de menu doit être redessinée. */
