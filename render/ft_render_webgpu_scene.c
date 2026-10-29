@@ -71,8 +71,7 @@ enum SceneBlendKind {
     SCENE_BLEND_COLOR = 5,       /* Table de couleurs, ligne du texel ; coin en pixels, taille fixe. */
     SCENE_BLEND_ADD = 6,         /* 3dfx (docs/3DFX_PLAN.md) : écran + couleur du texel. */
     SCENE_BLEND_DARKEN = 7,      /* 3dfx : écran × (1 - intensité du texel). */
-    SCENE_BLEND_CUTOUT = 8,      /* 3dfx, face 18 : texture opaque, couleur 0 découpée (faces opaques). */
-    SCENE_BLEND_HALF = 9,        /* 3dfx, face 19 : texture à moitié transparente, couleur 0 découpée. */
+    SCENE_BLEND_CUTOUT = 8,      /* 3dfx, face 19 : texture opaque, couleur 0 découpée (faces opaques). */
     SCENE_BLEND_RAIN = 10,       /* 3dfx, face 13 : goutte, trait d'un pixel du bleu au blanc, additif. */
     SCENE_BLEND_SHADE = 11       /* 3dfx, face 20 : ombre, triangle de la couleur de sa ligne, alpha 127. */
 };
@@ -753,7 +752,7 @@ static const char *const s_shader_fragment_source[] = {
     "    if (is_back_face(input, front_facing)) {\n"
     "        discard;\n"
     "    }\n"
-    /* Face 18 du 3dfx : la couleur 0 est découpée. */
+    /* Face 19 du 3dfx : la couleur 0 est découpée. */
     "    if (((input.page >> 16u) & 0xffu) == 8u && texel_index(input) == 0u) {\n"
     "        discard;\n"
     "    }\n"
@@ -793,12 +792,6 @@ static const char *const s_shader_fragment_source[] = {
     "    if (kind == 11u) {\n"
     "        let shade = palette_color(input.view, input.page & 255u);\n"
     "        return vec4f(shade.rgb * (127.0 / 255.0), 127.0 / 255.0);\n"
-    "    }\n"
-    "    if (kind == 9u) {\n"
-    "        if (texel_index(input) == 0u) { discard; }\n"
-    "        var half = palette_color(input.view, texel_index(input));\n"
-    "        if (is_smooth(input)) { half = smooth_palette(input); }\n"
-    "        return vec4f(half.rgb * 0.5, 0.5);\n"
     "    }\n"
     "    if (kind == 6u || kind == 7u) {\n"
     /* Découpe sur la couleur 0, comme les sprites du 3dfx (commandes 26 et 27). */
@@ -2143,14 +2136,13 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 if (code == 17 || code == 21) {
                     add_textured_face(&opaque[opaque_count], vertices, face, page);
                     opaque_count += 3;
-                } else if (faces_3dfx && code == 18) {
-                    /* 3dfx : découpe sur la couleur 0, sans table de mélange (commande 18 de fun_3dfx.exe). */
+                } else if ((faces_3dfx & FACES_3DFX_SCENERY) != 0 && code == 19) {
+                    /* 3dfx : les cases redessinées des circuits (mer de Snake Island, feuillage de Lost
+                     * Ruins) sont des faces 19 ; leur texture est peinte pour être posée opaque, couleur 0
+                     * découpée (comparée à l'original en course ; la table de mélange du jeu les
+                     * brunissait). Les faces 18 (lueurs des lampadaires) gardent le mélange du jeu. */
                     add_textured_face(&opaque[opaque_count], vertices, face, ((uint32_t)SCENE_BLEND_CUTOUT << 16) | page);
                     opaque_count += 3;
-                } else if (faces_3dfx && code == 19) {
-                    /* 3dfx : alpha constant 0x7F et découpe sur la couleur 0 (commande 19). */
-                    add_textured_face(&blended[blended_count], vertices, face, ((uint32_t)SCENE_BLEND_HALF << 16) | page);
-                    blended_count += 3;
                 } else {
                     uint32_t kind = (code == 18 || code == 22) ? SCENE_BLEND_TRANSLUCENT : SCENE_BLEND_OVERLAY;
 
