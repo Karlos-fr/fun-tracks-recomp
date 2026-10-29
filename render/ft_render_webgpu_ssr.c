@@ -130,14 +130,45 @@ static const char s_shader_source[] =
 /*
  * Mélange : l'image, avec le reflet par-dessus (image × (1 - force) + reflet), le reflet étant calculé à
  * mi-résolution. Sur l'asphalte (alpha de l'image de 0,6 à 1), il est flouté en hauteur (onze lectures
- * sur 1 % de la hauteur de l'image de part et d'autre) : les copies des rayons en éventail se fondent en traînées lisses ; flaques et
- * eau : reflet net. La vue de contrôle passe telle quelle.
+ * sur 1 % de la hauteur de l'image de part et d'autre) : les copies des rayons en éventail se fondent en
+ * traînées lisses ; flaques et eau : reflet net, troublé par les ronds de pluie (IMPACTS DE PLUIE, bit 4
+ * de shadow_info.w) : leur pente, recalculée comme dans le tracé 3D (`rain_ripple`, même bruit fixe
+ * dans le monde, même horloge), décale la lecture du reflet. La vue de contrôle passe telle quelle.
  */
 /** Shader WGSL du mélange (moins de 4 095 caractères). */
 static const char s_blend_source[] =
+    "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
+    "  sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
+    "  lights: vec4f, sky: vec4f, camera: vec4f };\n"
     "@group(0) @binding(0) var scene: texture_2d<f32>;\n"
     "@group(0) @binding(1) var reflection: texture_2d<f32>;\n"
     "@group(0) @binding(2) var<uniform> settings: vec4f;\n"
+    "@group(0) @binding(3) var positions: texture_2d<f32>;\n"
+    "@group(0) @binding(4) var<storage, read> views: array<View>;\n"
+    "fn hash(c: vec2f) -> f32 {\n"
+    "  var h = bitcast<u32>(i32(c.x)) * 0x8da6b343u ^ bitcast<u32>(i32(c.y)) * 0xd8163841u;\n"
+    "  h = (h ^ (h >> 15u)) * 0x2c1b3c6du;\n"
+    "  h = (h ^ (h >> 12u)) * 0x297a2d39u;\n"
+    "  return f32((h ^ (h >> 15u)) & 0xffffu) / 65535.0;\n"
+    "}\n"
+    "fn ripple(ground: vec2f, time: f32) -> vec2f {\n"
+    "  var slope = vec2f(0.0);\n"
+    "  for (var layer = 0; layer < 3; layer++) {\n"
+    "    let p = ground / 40.0 + vec2f(f32(layer) * 0.33, f32(layer) * 0.61);\n"
+    "    let cell = floor(p);\n"
+    "    let cycle = time * 1.25 + hash(cell + vec2f(f32(layer) * 101.0, 7.0));\n"
+    "    let seed = cell + vec2f(floor(cycle) * 17.0, f32(layer) * 53.0);\n"
+    "    let center = cell + 0.4 + 0.2 * vec2f(hash(seed), hash(seed + vec2f(31.0, 0.0)));\n"
+    "    let size = 0.35 + 0.65 * hash(seed + vec2f(0.0, 47.0));\n"
+    "    let age = fract(cycle);\n"
+    "    let delta = (p - center) * 40.0;\n"
+    "    let d = max(length(delta), 0.001);\n"
+    "    let behind = 1.0 + 14.0 * size * pow(age, 0.6) - d;\n"
+    "    let train = smoothstep(-0.8, 0.0, behind) * (1.0 - smoothstep(2.0, 7.0, behind));\n"
+    "    slope += delta / d * train * sin(behind * 2.5) * size * (1.0 - age) * (1.0 - age);\n"
+    "  }\n"
+    "  return slope;\n"
+    "}\n"
     "@vertex fn vertex_cover(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {\n"
     "  let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
     "  return vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
@@ -150,7 +181,15 @@ static const char s_blend_source[] =
     "    return vec4f(textureLoad(reflection, p / 2, 0).rgb, 1.0);\n"
     "  }\n"
     "  let half = vec2i(textureDimensions(reflection));\n"
-    "  let h = min(p / 2, half - vec2i(1));\n"
+    "  var h = min(p / 2, half - vec2i(1));\n"
+    "  let here = textureLoad(positions, p, 0);\n"
+    "  if (base.a < 0.6 && here.w > 0.5) {\n"
+    "    let view = views[u32(here.w) - 1u];\n"
+    "    if ((u32(view.shadow_info.w) & 4u) != 0u) {\n"
+    "      let s = ripple(here.xz + view.camera.xz, view.camera.w);\n"
+    "      h = clamp(h + vec2i(s * f32(half.y) * 0.02), vec2i(0), half - vec2i(1));\n"
+    "    }\n"
+    "  }\n"
     "  var r = textureLoad(reflection, h, 0);\n"
     "  if (base.a >= 0.6) {\n"
     "    let spread = f32(half.y) * 0.002;\n"
@@ -262,10 +301,19 @@ int ft_render_webgpu_ssr_create(WGPUDevice device, WGPUQueue queue, WGPUTextureF
     if (module == NULL) {
         return 0;
     }
-    entries[1].texture.sampleType = WGPUTextureSampleType_UnfilterableFloat;
-    entries[2] = entries[4];
-    entries[2].binding = 2;
-    layout_descriptor.entryCount = 3;
+    /* Positions et vues (ronds de pluie) après l'image, le reflet et les réglages. */
+    {
+        WGPUBindGroupLayoutEntry positions_entry = entries[1];
+        WGPUBindGroupLayoutEntry views_entry = entries[2];
+
+        entries[2] = entries[4];
+        entries[2].binding = 2;
+        entries[3] = positions_entry;
+        entries[3].binding = 3;
+        entries[4] = views_entry;
+        entries[4].binding = 4;
+    }
+    layout_descriptor.entryCount = 5;
     s_blend_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
     pipeline_layout_descriptor.bindGroupLayouts = &s_blend_layout;
     pipeline_layout = wgpuDeviceCreatePipelineLayout(s_device, &pipeline_layout_descriptor);
@@ -422,12 +470,20 @@ int ft_render_webgpu_ssr_draw(WGPUCommandEncoder encoder, WGPUTextureView scene_
     }
     draw_pass(encoder, s_pipeline, group, reflection);
     wgpuBindGroupRelease(group);
-    /* Mélange du reflet à l'image. */
-    entries[1].textureView = reflection;
-    entries[2] = entries[4];
+    /* Mélange du reflet à l'image : l'image, le reflet, les réglages, les positions, les vues. */
+    entries[3].binding = 3;
+    entries[3].textureView = positions;
+    entries[3].buffer = NULL;
+    entries[3].size = 0;
+    entries[4].binding = 4;
+    entries[4].buffer = ft_render_webgpu_scene_views();
+    entries[4].size = WGPU_WHOLE_SIZE;
     entries[2].binding = 2;
+    entries[2].buffer = s_settings;
+    entries[2].size = 4 * sizeof(float);
+    entries[1].textureView = reflection;
     group_descriptor.layout = s_blend_layout;
-    group_descriptor.entryCount = 3;
+    group_descriptor.entryCount = 5;
     group = wgpuDeviceCreateBindGroup(s_device, &group_descriptor);
     if (group == NULL) {
         return 0;

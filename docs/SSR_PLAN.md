@@ -44,8 +44,8 @@ des positions ; `create_pipeline_set`), la cible des positions n'étant écrite 
 `fragment_opaque_positions` (faces opaques) et seulement avec REFLETS sur COMPLETS : les autres réglages
 ne paient rien. Cible `rgba16float` effacée à la première vue, gardée ensuite ; résolue avec la couleur
 en MSAA. Fenêtres des vues dans un tampon à part (`ft_render_webgpu_scene_viewports`). Vue de contrôle :
-`FT_RENDER_SSR_VIEW=1` (distance en niveaux de gris), juste de nuit et de jour sur Snake Island ; l'écran
-partagé n'a pas été essayé.
+`FT_RENDER_SSR_VIEW=1` (distance en niveaux de gris), juste de nuit et de jour sur Snake Island. L'écran
+partagé (deux vues) n'est pas essayé : écarté par le joueur (2026-10-29).
 
 ## Étape 2 — Passe des reflets
 
@@ -84,8 +84,9 @@ ou l'arrière, 0,1 radian de l'un à l'autre, angles fixes : pas de grain) ; le 
 (`rgba16float`, couleur × force), puis une passe de mélange le floute en hauteur (onze lectures sur 1 % de
 la hauteur) : traînées lisses ; flaques et eau, un rayon et pas de flou. Calcul à mi-résolution, agrandi
 au mélange. Coût (Snake Island, réglages du joueur, course entière) : 1280 × 720, 46,5 s contre 44,8 s
-avec OUI ; 2560 × 1440, 77,9 s contre 59,7 s (111 s à pleine résolution). Les ronds de pluie ne troublent
-pas encore le reflet (leur pente n'est pas transmise à la passe) : à faire si le joueur le demande.
+avec OUI ; 2560 × 1440, 77,9 s contre 59,7 s (111 s à pleine résolution). Ronds de pluie : la passe de
+mélange recalcule leur pente comme le tracé 3D (même bruit fixe dans le monde, même horloge de la vue) et
+décale la lecture du reflet dans les flaques et sur l'eau (2 % de la hauteur de l'image au plus).
 
 ## Étape 4 — Ligne REFLETS
 
