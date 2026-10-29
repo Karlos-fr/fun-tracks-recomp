@@ -37,8 +37,6 @@
 #define FRAME_MARGIN 0.8
 /** Amortissement de la caméra d'un groupe, par image. */
 #define CAMERA_SMOOTHING 0.2
-/** Glissement des fenêtres vers leur place, par image (environ un tiers de seconde). */
-#define RECT_SMOOTHING 0.35
 /** Dixièmes de degré par radian. */
 #define TENTH_PER_RADIAN 572.957795130822
 
@@ -52,10 +50,6 @@ static int32_t s_link_frames[FT_RACE_VIEW_MAX][FT_RACE_VIEW_MAX];
 /** Caméra amortie de la vue de groupe de chaque joueur de référence, et si elle est connue. */
 static FtRaceViewCamera s_smoothed[FT_RACE_VIEW_MAX];
 static uint8_t s_has_smoothed[FT_RACE_VIEW_MAX];
-/** Fenêtre affichée à l'image précédente de la vue de chaque joueur, et si elle est connue : les
- *  fenêtres glissent vers leur place quand les vues se partagent ou se rejoignent. */
-static double s_shown_rects[FT_RACE_VIEW_MAX][4];
-static uint8_t s_has_shown_rect[FT_RACE_VIEW_MAX];
 
 /** Fenêtres de chaque disposition (gauche, haut, largeur, hauteur), pour 1 à 6 vues. */
 static const double k_layouts[FT_RACE_VIEW_MAX][FT_RACE_VIEW_MAX][4] = {
@@ -75,7 +69,6 @@ void ft_race_view_director_reset(void)
     memset(s_linked, 0, sizeof(s_linked));
     memset(s_link_frames, 0, sizeof(s_link_frames));
     memset(s_has_smoothed, 0, sizeof(s_has_smoothed));
-    memset(s_has_shown_rect, 0, sizeof(s_has_shown_rect));
     s_view_count = 0;
     ++s_generation;
 }
@@ -496,40 +489,6 @@ static int32_t nearest_racer(int32_t count, int32_t car)
     return best;
 }
 
-/**
- * @brief Transitions : chaque vue part de la fenêtre où sa voiture de référence était affichée et
- *        glisse vers sa place (une vue qui se partage s'ouvre depuis sa fenêtre, des vues qui se
- *        rejoignent se referment l'une sur l'autre) ; les fenêtres affichées sont notées pour chaque
- *        joueur.
- */
-static void slide_rects(void)
-{
-    int32_t view_index;
-    int32_t index;
-
-    for (view_index = 0; view_index < s_view_count; ++view_index) {
-        FtRaceView *view = &s_views[view_index];
-        int32_t car = view->primary_car;
-
-        if (s_has_shown_rect[car]) {
-            for (index = 0; index < 4; ++index) {
-                double shown = s_shown_rects[car][index] + (view->rect[index] - s_shown_rects[car][index]) * RECT_SMOOTHING;
-
-                /* Arrivée exacte quand l'écart devient invisible. */
-                view->rect[index] = fabs(shown - view->rect[index]) < 0.002 ? view->rect[index] : shown;
-            }
-        }
-    }
-    for (view_index = 0; view_index < s_view_count; ++view_index) {
-        const FtRaceView *view = &s_views[view_index];
-
-        for (index = 0; index < view->car_count; ++index) {
-            memcpy(s_shown_rects[view->cars[index]], view->rect, sizeof(view->rect));
-            s_has_shown_rect[view->cars[index]] = 1;
-        }
-    }
-}
-
 /** @brief Avance le réalisateur d'une image (voir race_view_director.h). */
 void ft_race_view_director_update(int32_t frame_width, int32_t frame_height)
 {
@@ -618,7 +577,9 @@ void ft_race_view_director_update(int32_t frame_width, int32_t frame_height)
             s_has_smoothed[s_views[view_index].primary_car] = 0;
         }
     }
-    slide_rects();
+    /* Pas de glissement des fenêtres : chaque image garde une disposition entière, qui pave l'écran
+     * (des fenêtres qui glissent chacune de leur côté laissaient des trous noirs et se chevauchaient).
+     * La caméra de groupe, amortie, adoucit le passage. */
 }
 
 /** @brief Vues de l'image en cours (voir race_view_director.h). */

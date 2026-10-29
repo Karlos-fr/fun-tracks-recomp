@@ -316,6 +316,8 @@ Fait :
 - repères « J1 » à « J6 » (absents de l'original, utiles dans une vue commune) : discrets et à
   l'échelle de la perspective, plus petits au loin ;
 - mesure : `FT_RENDER_STATS=<fichier>` écrit le temps moyen par image selon le nombre de vues.
+- transitions : la disposition change d'un coup (plus de fenêtres qui glissent : elles laissaient des
+  trous noirs et se chevauchaient) ; la caméra de groupe, amortie, adoucit le passage.
 
 Mesures (Windows, 32 bits, Vulkan, 1280 × 720, course à six sur Snake Island, images par seconde) :
 
