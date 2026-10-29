@@ -6,6 +6,7 @@
 #include "game/io/le_reader.h"
 #include "game/application/race_loading.h"
 #include "game/application/car_lamps.h"
+#include "game/players/local_players.h"
 #include "game/application/race_load_profile.h"
 #include "tests/harness/ft_harness.h"
 #include "game/text/ft_language.h"
@@ -948,6 +949,8 @@ void ft_app_load_selected_track_configuration(void)
             ++participant;
         } while (participant < g_sim_active_car_count);
     }
+    /* Recomp (docs/MULTIPLAYER_PLAN.md) : les joueurs du poste conduisent les premiers participants. */
+    ft_local_players_assign_race_cars(g_race_is_two_players + 1);
 
     non_computer_count = 0;
     remaining_participants = g_sim_active_car_count;

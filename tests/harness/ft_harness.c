@@ -16,6 +16,7 @@
 #define FT_HARNESS_TICK_MILLISECONDS 28
 #define FT_HARNESS_KEY_EVENT_COUNT_MAX 4096
 #define FT_HARNESS_IMAGE_TICK_COUNT_MAX 1024
+#define FT_HARNESS_PAD_EVENT_COUNT_MAX 4096
 #define FT_HARNESS_PATH_LENGTH_MAX 1024
 #define FT_HARNESS_PALETTE_SIZE 768
 #define FT_HARNESS_FRAME_WIDTH_MAX 2048
@@ -64,6 +65,16 @@ static char s_output_directory[FT_HARNESS_PATH_LENGTH_MAX];
 static FtHarnessKeyEvent s_key_events[FT_HARNESS_KEY_EVENT_COUNT_MAX];
 static size_t s_key_event_count;
 static size_t s_next_key_event;
+/** Commande de manette simulée du scénario (« pad »). */
+typedef struct FtHarnessPadEvent {
+    long tick;        /**< Tick où elle s'applique. */
+    int gamepad;      /**< Rang de la manette simulée. */
+    char control[24]; /**< Commande (« button:A », « axis:LEFTX- »). */
+    float value;      /**< Valeur, de 0 à 1. */
+} FtHarnessPadEvent;
+static FtHarnessPadEvent s_pad_events[FT_HARNESS_PAD_EVENT_COUNT_MAX];
+static size_t s_pad_event_count;
+static size_t s_next_pad_event;
 static long s_image_ticks[FT_HARNESS_IMAGE_TICK_COUNT_MAX];
 static size_t s_image_tick_count;
 static size_t s_next_image_tick;
@@ -136,6 +147,25 @@ static void add_key_event(long tick, uint8_t key_code, bool is_pressed)
     ++s_key_event_count;
 }
 
+/* Insère une commande de manette en gardant l'ordre des ticks (ordre du fichier à tick égal). */
+static void add_pad_event(long tick, int gamepad, const char *control, float value)
+{
+    size_t position = s_pad_event_count;
+
+    if (s_pad_event_count == FT_HARNESS_PAD_EVENT_COUNT_MAX) {
+        fail("trop de commandes de manette dans le scénario", "");
+    }
+    while (position > 0 && s_pad_events[position - 1].tick > tick) {
+        s_pad_events[position] = s_pad_events[position - 1];
+        --position;
+    }
+    s_pad_events[position].tick = tick;
+    s_pad_events[position].gamepad = gamepad;
+    snprintf(s_pad_events[position].control, sizeof(s_pad_events[position].control), "%s", control);
+    s_pad_events[position].value = value;
+    ++s_pad_event_count;
+}
+
 static int compare_ticks(const void *left, const void *right)
 {
     long a = *(const long *)left;
@@ -173,6 +203,16 @@ static void load_scenario(const char *path)
                 fail("touche inconnue :", key_name);
             }
             add_key_event(tick, key_code, strcmp(command, "press") == 0);
+        } else if (word_count == 4 && strcmp(command, "pad") == 0) {
+            /* « pad <manette> <commande>=<valeur> » : manette simulée (recomp). */
+            char *equal = strchr(value, '=');
+            int gamepad = atoi(key_name);
+
+            if (equal == NULL || gamepad < 0 || gamepad > 7) {
+                fail("commande de manette illisible :", line);
+            }
+            *equal = '\0';
+            add_pad_event(tick, gamepad, value, (float)atof(equal + 1));
         } else if (word_count == 2 && strcmp(command, "image") == 0) {
             if (s_image_tick_count == FT_HARNESS_IMAGE_TICK_COUNT_MAX) {
                 fail("trop d'images dans le scénario", "");
@@ -313,6 +353,20 @@ long ft_harness_read_clock_ms(void)
 long ft_harness_peek_clock_ms(void)
 {
     return s_tick < 0 ? 0 : s_tick * FT_HARNESS_TICK_MILLISECONDS;
+}
+
+bool ft_harness_pop_pad_event(int *gamepad, char *control, size_t control_size, float *value)
+{
+    const FtHarnessPadEvent *event;
+
+    if (s_next_pad_event == s_pad_event_count || s_pad_events[s_next_pad_event].tick > s_tick) {
+        return false;
+    }
+    event = &s_pad_events[s_next_pad_event++];
+    *gamepad = event->gamepad;
+    snprintf(control, control_size, "%s", event->control);
+    *value = event->value;
+    return true;
 }
 
 bool ft_harness_pop_key_event(int *key_code, bool *is_pressed, unsigned int *timestamp_ms,

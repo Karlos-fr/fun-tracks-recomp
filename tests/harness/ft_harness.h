@@ -12,6 +12,7 @@
 #define FT_HARNESS_H
 
 #include <stdbool.h>
+#include <stddef.h>
 
 /* L'interface n'emploie pas <stdint.h> : le code importé définit ses propres int32_t (en long),
  * incompatibles avec ceux de la CRT pour un compilateur strict (clang). */
@@ -106,6 +107,18 @@ long ft_harness_peek_clock_ms(void);
  * @param sequence Numéro d'ordre de l'événement, à partir de 1.
  * @return false quand aucune touche n'est due.
  */
+/**
+ * @brief Prochaine commande de manette simulée due au tick courant (commande « pad » du scénario,
+ *        recomp seulement).
+ * @param gamepad Reçoit le rang de la manette simulée (0 à 7).
+ * @param control Reçoit la commande, au format de ft_input_control_format (« button:A »,
+ *        « axis:LEFTX- »).
+ * @param control_size Taille de control.
+ * @param value Reçoit sa valeur, de 0 à 1.
+ * @return false quand aucune commande de manette n'est due.
+ */
+bool ft_harness_pop_pad_event(int *gamepad, char *control, size_t control_size, float *value);
+
 bool ft_harness_pop_key_event(int *key_code, bool *is_pressed, unsigned int *timestamp_ms,
                               unsigned int *sequence);
 

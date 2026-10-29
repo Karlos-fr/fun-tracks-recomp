@@ -11,7 +11,7 @@
 #include "platform/ft_fs.h"
 
 /** Nombre maximal de réglages gardés. */
-#define FT_SETTINGS_MAX_COUNT 32
+#define FT_SETTINGS_MAX_COUNT 256
 /** Longueur maximale d'un nom ou d'une valeur. */
 #define FT_SETTINGS_TEXT_CAPACITY 64
 

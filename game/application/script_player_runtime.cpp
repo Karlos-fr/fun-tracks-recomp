@@ -1001,13 +1001,6 @@ void ft_app_snapshot_renderer_state(void)
     g_menu_snapshot_entry_index = g_menu_active_entry_index;
     g_menu_snapshot_selection_index = g_menu_previous_entry_index;
     g_menu_snapshot_player_mode = g_menu_player_mode;
-    /* Recomp (étape 10) : page des touches en attente d'une touche (mode 3) : les boutons de la
-     * manette y donnent leur propre code. */
-    if (g_menu_player_mode == 3 &&
-        (g_menu_active_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_KEYS] ||
-         g_menu_active_page == g_menu_pages[FT_MENU_PAGE_PLAYER2_KEYS])) {
-        ft_input_set_gamepad_capture();
-    }
 }
 
 

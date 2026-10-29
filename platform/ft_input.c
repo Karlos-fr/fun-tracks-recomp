@@ -51,10 +51,6 @@ static SDL_Gamepad *s_gamepads[FT_INPUT_GAMEPAD_MAX];
 static FtInputGamepadKeys s_gamepad_keys;
 static Uint64 s_gamepad_keys_time_ms;
 static bool s_has_gamepad_keys;
-/** Touches réglées par le joueur, copiées de FtInputGamepadKeys::bound_keys. */
-static unsigned char s_bound_keys[16];
-/** Instant du dernier ft_input_set_gamepad_capture() (0 : jamais). */
-static Uint64 s_capture_time_ms;
 /** Touche envoyée par chaque bouton enfoncé (0 : aucune), relâchée avec lui. */
 static int s_button_keys[SDL_GAMEPAD_BUTTON_COUNT];
 /** Touche tenue par chaque direction ou gâchette (0 : aucune). */
@@ -205,35 +201,10 @@ static FtInputGamepadKeys current_gamepad_keys(void)
     return keys;
 }
 
-/* Vrai si la page des touches attend une touche. */
-static bool is_capturing(void)
-{
-    return s_capture_time_ms != 0 && SDL_GetTicks() - s_capture_time_ms < FT_INPUT_GAMEPAD_KEYS_LIFETIME_MS;
-}
-
-/* Code propre d'un bouton, ou celui de sa touche dans l'état courant : le code propre pendant
- * la saisie d'une touche, ou s'il fait partie des touches réglées par le joueur. */
-static int resolve_key(int pad_code, int key_code)
-{
-    int index;
-
-    if (is_capturing()) {
-        return pad_code;
-    }
-    if (s_has_gamepad_keys && SDL_GetTicks() - s_gamepad_keys_time_ms < FT_INPUT_GAMEPAD_KEYS_LIFETIME_MS) {
-        for (index = 0; index < s_gamepad_keys.bound_key_count; ++index) {
-            if (s_bound_keys[index] == pad_code) {
-                return pad_code;
-            }
-        }
-    }
-    return key_code;
-}
-
-/* Touche d'une direction : celle donnée par le jeu, sinon la flèche. */
+/* Touche d'une direction : celle donnée par le jeu, sinon la flèche ; aucune en conduite. */
 static int direction_key(int key_code, int arrow)
 {
-    return key_code != 0 ? key_code : arrow;
+    return key_code == FT_INPUT_GAMEPAD_NO_KEY ? 0 : key_code != 0 ? key_code : arrow;
 }
 
 /* Touche d'un bouton dans l'état courant (0 : aucune). */
@@ -243,29 +214,29 @@ static int key_of_button(int button)
 
     switch (button) {
     case SDL_GAMEPAD_BUTTON_SOUTH:
-        return resolve_key(FT_KEY_PAD_A, keys.a);
+        return keys.a;
     case SDL_GAMEPAD_BUTTON_EAST:
-        return resolve_key(FT_KEY_PAD_B, keys.b);
+        return keys.b;
     case SDL_GAMEPAD_BUTTON_WEST:
-        return resolve_key(FT_KEY_PAD_X, keys.x);
+        return keys.x;
     case SDL_GAMEPAD_BUTTON_NORTH:
-        return resolve_key(FT_KEY_PAD_Y, keys.y);
+        return keys.y;
     case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
-        return resolve_key(FT_KEY_PAD_LB, keys.left_shoulder);
+        return keys.left_shoulder;
     case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:
-        return resolve_key(FT_KEY_PAD_RB, keys.right_shoulder);
+        return keys.right_shoulder;
     case SDL_GAMEPAD_BUTTON_START:
-        return is_capturing() ? 0 : keys.start;
+        return keys.start;
     case SDL_GAMEPAD_BUTTON_BACK:
-        return is_capturing() ? 0 : keys.select;
+        return keys.select;
     case SDL_GAMEPAD_BUTTON_DPAD_UP:
-        return resolve_key(FT_KEY_PAD_UP, direction_key(keys.up, FT_KEY_UP));
+        return direction_key(keys.up, FT_KEY_UP);
     case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
-        return resolve_key(FT_KEY_PAD_DOWN, direction_key(keys.down, FT_KEY_DOWN));
+        return direction_key(keys.down, FT_KEY_DOWN);
     case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
-        return resolve_key(FT_KEY_PAD_LEFT, direction_key(keys.left, FT_KEY_LEFT));
+        return direction_key(keys.left, FT_KEY_LEFT);
     case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
-        return resolve_key(FT_KEY_PAD_RIGHT, direction_key(keys.right, FT_KEY_RIGHT));
+        return direction_key(keys.right, FT_KEY_RIGHT);
     default:
         return 0;
     }
@@ -363,23 +334,21 @@ void ft_input_handle_gamepad_event(const SDL_Event *event)
         switch (event->gaxis.axis) {
         case SDL_GAMEPAD_AXIS_LEFTX:
             handle_stick_axis(event->gaxis.value,
-                              FT_INPUT_AXIS_LEFT, resolve_key(FT_KEY_PAD_LEFT, direction_key(keys.left, FT_KEY_LEFT)),
-                              FT_INPUT_AXIS_RIGHT, resolve_key(FT_KEY_PAD_RIGHT, direction_key(keys.right, FT_KEY_RIGHT)),
+                              FT_INPUT_AXIS_LEFT, direction_key(keys.left, FT_KEY_LEFT),
+                              FT_INPUT_AXIS_RIGHT, direction_key(keys.right, FT_KEY_RIGHT),
                               timestamp_ms);
             break;
         case SDL_GAMEPAD_AXIS_LEFTY:
             handle_stick_axis(event->gaxis.value,
-                              FT_INPUT_AXIS_UP, resolve_key(FT_KEY_PAD_UP, direction_key(keys.up, FT_KEY_UP)),
-                              FT_INPUT_AXIS_DOWN, resolve_key(FT_KEY_PAD_DOWN, direction_key(keys.down, FT_KEY_DOWN)),
+                              FT_INPUT_AXIS_UP, direction_key(keys.up, FT_KEY_UP),
+                              FT_INPUT_AXIS_DOWN, direction_key(keys.down, FT_KEY_DOWN),
                               timestamp_ms);
             break;
         case SDL_GAMEPAD_AXIS_LEFT_TRIGGER:
-            handle_trigger_axis(event->gaxis.value, FT_INPUT_AXIS_LEFT_TRIGGER,
-                                resolve_key(FT_KEY_PAD_LT, keys.left_trigger), timestamp_ms);
+            handle_trigger_axis(event->gaxis.value, FT_INPUT_AXIS_LEFT_TRIGGER, keys.left_trigger, timestamp_ms);
             break;
         case SDL_GAMEPAD_AXIS_RIGHT_TRIGGER:
-            handle_trigger_axis(event->gaxis.value, FT_INPUT_AXIS_RIGHT_TRIGGER,
-                                resolve_key(FT_KEY_PAD_RT, keys.right_trigger), timestamp_ms);
+            handle_trigger_axis(event->gaxis.value, FT_INPUT_AXIS_RIGHT_TRIGGER, keys.right_trigger, timestamp_ms);
             break;
         default:
             break;
@@ -398,29 +367,9 @@ void ft_input_handle_gamepad_event(const SDL_Event *event)
  */
 void ft_input_set_gamepad_keys(const FtInputGamepadKeys *keys)
 {
-    int count = keys->bound_keys != NULL ? keys->bound_key_count : 0;
-
-    if (count > (int)sizeof(s_bound_keys)) {
-        count = (int)sizeof(s_bound_keys);
-    }
-    if (count > 0) {
-        SDL_memcpy(s_bound_keys, keys->bound_keys, (size_t)count);
-    }
     s_gamepad_keys = *keys;
-    s_gamepad_keys.bound_keys = s_bound_keys;
-    s_gamepad_keys.bound_key_count = count;
     s_gamepad_keys_time_ms = SDL_GetTicks();
     s_has_gamepad_keys = true;
-}
-
-/**
- * @brief Page des touches en attente d'une touche : chaque bouton donne son propre code
- *        (FT_KEY_PAD_*), que le jeu enregistre comme une touche.
- * @note À redonner à chaque image, comme ft_input_set_gamepad_keys().
- */
-void ft_input_set_gamepad_capture(void)
-{
-    s_capture_time_ms = SDL_GetTicks();
 }
 
 /** Source des touches qui remplace le clavier, ou NULL. */

@@ -225,6 +225,7 @@ set(FT_LEGACY_ENGINE_SOURCES
     game/application/menu_scroll.c
     game/application/pause_render_options.c
     game/application/car_lamps.c
+    game/players/local_players.c
     game/application/menu_canvas.c
 )
 

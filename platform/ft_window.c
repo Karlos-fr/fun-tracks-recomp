@@ -10,6 +10,7 @@
 #include "platform/ft_window_icon.h"
 
 #include "platform/ft_input.h"
+#include "platform/input/ft_input_devices.h"
 
 #include <SDL3/SDL.h>
 /* Le jeu garde son point d'entrée : SDL_main.h sans remplacement de main. */
@@ -251,7 +252,8 @@ static int translate_event(const SDL_Event *source, FtWindowEvent *event)
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
     case SDL_EVENT_GAMEPAD_BUTTON_UP:
     case SDL_EVENT_GAMEPAD_AXIS_MOTION:
-        /* Manettes : leurs boutons deviennent des touches du jeu (ft_input). */
+        /* Manettes : inventaire des appareils de jeu (branchements), et touches des menus (ft_input). */
+        ft_input_devices_handle_event(source);
         ft_input_handle_gamepad_event(source);
         return 0;
     case SDL_EVENT_KEY_DOWN:

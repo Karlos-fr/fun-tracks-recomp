@@ -20,6 +20,8 @@
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu.h"
 
+#include "platform/input/ft_input_devices.h"
+
 #include <SDL3/SDL.h>
 
 /**
@@ -29,6 +31,26 @@
 static int is_capture_frame(void)
 {
     return ft_harness_is_image_frame();
+}
+
+/**
+ * @brief Source des manettes simulées : les commandes « pad » du scénario dues à ce tick.
+ * @param gamepad Reçoit le rang de la manette simulée.
+ * @param control Reçoit la commande.
+ * @param value Reçoit sa valeur.
+ * @return 1 si une commande est due, 0 sinon.
+ */
+static int pop_pad_event(int *gamepad, FtInputControl *control, float *value)
+{
+    char name[24];
+
+    while (ft_harness_pop_pad_event(gamepad, name, sizeof(name), value)) {
+        if (ft_input_control_parse(name, control)) {
+            return 1;
+        }
+        SDL_Log("harnais : commande de manette inconnue %s", name);
+    }
+    return 0;
 }
 
 /** @brief Branche le harnais, si un scénario est donné (voir ft_harness.h). */
@@ -41,6 +63,9 @@ void ft_harness_install(void)
     }
     ft_time_set_clock(ft_harness_read_clock_ms);
     ft_input_set_key_source(ft_harness_pop_key_event);
+    /* Manettes simulées à la place des vraies (commandes « pad »). */
+    ft_input_devices_use_simulation();
+    ft_input_devices_set_simulation_source(pop_pad_event);
     ft_audio_set_virtual_output(ft_harness_peek_clock_ms);
     ft_music_set_drive_empty();
     ft_platform_set_frame_observers(ft_harness_capture_frame, ft_harness_record_palette);

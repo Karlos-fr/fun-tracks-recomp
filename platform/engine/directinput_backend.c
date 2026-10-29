@@ -7,6 +7,7 @@
 #include "game/data/absolute_symbols.h"
 #include "platform/engine/directinput_backend.h"
 #include "platform/ft_input.h"
+#include "platform/input/ft_input_devices.h"
 #include "game/application/application_main_window.h"
 
 #include <string.h>
@@ -52,6 +53,16 @@ uint8_t *g_keyboard_text_ring_cursor;
 /* Origine : 0x0050DE14 g_FtKeyboardEventHookByOffset50DE14. */
 FtKeyboardEventHook g_keyboard_event_hook;
 
+/**
+ * @brief Recomp : état d'une touche pour les appareils de jeu (ft_input_devices).
+ * @param key_code Code de la touche (DIK).
+ * @return 1 si elle est enfoncée, 0 sinon.
+ */
+static int read_keyboard_key_state(int key_code)
+{
+    return key_code > 0 && key_code < 256 && g_keyboard_key_states[key_code] == 1;
+}
+
 /* Origine : 0x00455BF0 InitializeDirectInput. */
 /* Recomp (étape 5) : le clavier vient de ft_input (SDL3) ; l'état du jeu est remis à zéro comme
  * en 1997. La variante à minuterie multimédia (0x00455D90), jamais appelée, est retirée. */
@@ -61,6 +72,10 @@ int32_t ft_platform_initialize_direct_input(uint32_t repeat_delay, uint32_t repe
 
     if (!ft_input_initialize())
         return 0;
+    /* Recomp (docs/MULTIPLAYER_PLAN.md) : les appareils de jeu lisent le clavier dans l'état du jeu,
+     * qui suit aussi les touches du harnais. */
+    ft_input_devices_set_key_reader(read_keyboard_key_state);
+    ft_input_devices_initialize();
     g_keyboard_direct_input_acquired = 1;
     g_keyboard_text_ring_cursor = g_keyboard_text_ring;
     memset(g_keyboard_text_ring, 0xff, 64);
@@ -147,6 +162,8 @@ void ft_platform_poll_direct_input_events(void)
     }
 
     g_direct_input_last_poll_milliseconds = g_application_clock_milliseconds;
+    /* Recomp (docs/MULTIPLAYER_PLAN.md) : état de chaque appareil de jeu, après celui du clavier. */
+    ft_input_devices_update();
 }
 
 /* Origine : 0x004561A0 GetKeyboardKeyState. */

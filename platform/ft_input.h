@@ -137,8 +137,9 @@ enum FtKeyCode {
     FT_KEY_LWIN = 219,
     FT_KEY_RWIN = 220,
     FT_KEY_APPS = 221,
-    /* Boutons de la manette (recomp, codes libres de DirectInput) : réglables comme des
-     * touches dans la page des touches du jeu. */
+    /* Anciens boutons de manette (recomp, codes libres de DirectInput) : des réglages enregistrés
+     * avant le 2026-10-29 peuvent encore les porter comme touches ; ils ne conduisent plus (les
+     * manettes passent par game/players, docs/MULTIPLAYER_PLAN.md). */
     FT_KEY_PAD_A = 240,
     FT_KEY_PAD_B = 241,
     FT_KEY_PAD_X = 242,
@@ -153,9 +154,12 @@ enum FtKeyCode {
     FT_KEY_PAD_RIGHT = 251
 };
 
+/** Direction de manette sans touche (FtInputGamepadKeys::up, down, left, right). */
+#define FT_INPUT_GAMEPAD_NO_KEY (-1)
+
 /**
- * Touches données aux boutons de la manette (codes FtKeyCode, 0 : aucune). Directions à 0 : les
- * flèches.
+ * Touches des menus données aux boutons de la manette (codes FtKeyCode, 0 : aucune). Directions à 0 :
+ * les flèches ; à FT_INPUT_GAMEPAD_NO_KEY : aucune touche (en conduite).
  */
 typedef struct FtInputGamepadKeys {
     int a;             /**< Bouton A (en bas). */
@@ -168,10 +172,6 @@ typedef struct FtInputGamepadKeys {
     int down;          /**< Croix et stick gauche vers le bas. */
     int left;          /**< Croix et stick gauche vers la gauche. */
     int right;         /**< Croix et stick gauche vers la droite. */
-    /** Touches réglées par le joueur : un bouton dont le code FT_KEY_PAD_* y figure donne ce code
-     *  à la place de la touche ci-dessus (NULL : aucune). */
-    const unsigned char *bound_keys;
-    int bound_key_count; /**< Nombre de bound_keys. */
     int start;         /**< Bouton Start (menu). */
     int select;        /**< Bouton Select (vue). */
     int left_trigger;  /**< Gâchette gauche. */
@@ -256,7 +256,7 @@ union SDL_Event;
 
 /**
  * @brief Traite un événement de manette de SDL (usage interne de ft_window) : branchement, bouton
- *        ou axe, changé en touches du jeu.
+ *        ou axe, changé en touches des menus (la conduite lit les manettes par ft_input_devices).
  * @param event Événement de SDL.
  * @note Les manettes ne donnent pas de touches avec le réglage « manette_clavier = 0 ».
  */
@@ -269,13 +269,6 @@ void ft_input_handle_gamepad_event(const union SDL_Event *event);
  *       menus reviennent (A : Entrée, B : Échap, Start : Entrée).
  */
 void ft_input_set_gamepad_keys(const FtInputGamepadKeys *keys);
-
-/**
- * @brief Page des touches en attente d'une touche : chaque bouton donne son propre code
- *        (FT_KEY_PAD_*), que le jeu enregistre comme une touche.
- * @note À redonner à chaque image, comme ft_input_set_gamepad_keys().
- */
-void ft_input_set_gamepad_capture(void);
 
 #ifdef __cplusplus
 }

@@ -13,6 +13,8 @@
 #include "render/ft_render.h"
 #include "game/application/process_race_frame_input_and_state.h"
 #include "game/application/race_participant.h"
+#include "game/players/local_players.h"
+#include "game/simulation/race_participant_vehicles.h"
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
 #include "game/math/game_math.h"
@@ -36,11 +38,9 @@
 #include "game/ui/pause_menu_overlay.h"
 #define FT_FRAME_BUFFER_BYTES ((unsigned char *)(uintptr_t)g_frame_buffer)
 
-/* Recomp (étape 10) : touches données aux boutons de la manette pendant la course.
- * En conduite, avec les touches réglées pour le joueur 1 : croix et stick gauche dirigent, A et
- * gâchette droite accélèrent, B et gâchette gauche freinent, X donne le turbo, LB et RB changent de
- * rapport, Y montre le rétroviseur ; Start met en pause (Échap). Un bouton choisi dans la page
- * des touches (FT_KEY_PAD_*) fait l'action choisie.
+/* Recomp (étape 10) : touches données aux boutons de la manette pendant la course, pour les menus
+ * seulement. En conduite, aucune : chaque manette conduit la voiture de son joueur par ses actions
+ * (docs/MULTIPLAYER_PLAN.md, game/players/local_players) ; Start met en pause (Échap).
  * En pause et sur l'écran des résultats : A valide, B revient. Question oui/non : A répond oui
  * (touche de la langue), B répond non. */
 static void set_race_gamepad_keys(void)
@@ -57,23 +57,12 @@ static void set_race_gamepad_keys(void)
         keys.b = FT_KEY_ESCAPE;
         keys.start = FT_KEY_ESCAPE;
     } else {
-        const unsigned char *bindings = FT_SIM_PARTICIPANT(0)->key_bindings;
-
-        keys.left = bindings[FT_RACE_KEY_LEFT];
-        keys.right = bindings[FT_RACE_KEY_RIGHT];
-        keys.up = bindings[FT_RACE_KEY_ACCELERATE];
-        keys.down = bindings[FT_RACE_KEY_BRAKE];
-        keys.a = bindings[FT_RACE_KEY_ACCELERATE];
-        keys.right_trigger = bindings[FT_RACE_KEY_ACCELERATE];
-        keys.b = bindings[FT_RACE_KEY_BRAKE];
-        keys.left_trigger = bindings[FT_RACE_KEY_BRAKE];
-        keys.x = bindings[FT_RACE_KEY_TURBO];
-        keys.right_shoulder = bindings[FT_RACE_KEY_GEAR_UP];
-        keys.left_shoulder = bindings[FT_RACE_KEY_GEAR_DOWN];
-        keys.y = bindings[FT_RACE_KEY_REAR_VIEW];
+        /* Conduite : les directions ne donnent plus les flèches des menus. */
+        keys.up = FT_INPUT_GAMEPAD_NO_KEY;
+        keys.down = FT_INPUT_GAMEPAD_NO_KEY;
+        keys.left = FT_INPUT_GAMEPAD_NO_KEY;
+        keys.right = FT_INPUT_GAMEPAD_NO_KEY;
         keys.start = FT_KEY_ESCAPE;
-        keys.bound_keys = bindings;
-        keys.bound_key_count = FT_RACE_KEY_COUNT;
     }
     ft_input_set_gamepad_keys(&keys);
 }
@@ -580,6 +569,45 @@ void ft_app_process_race_frame_input_and_state(void)
         ((unsigned char *)(uintptr_t)g_car_state_base + \
          g_app_active_race_participant_index * (int32_t)sizeof(FtSimCar)))
 
+/**
+ * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étape 2) : action de conduite du participant actif tenue.
+ *        Sa touche du clavier compte quand son joueur conduit au clavier (touches du participant, comme
+ *        en 1997, inversées en miroir), et la manette de son joueur, quel que soit son appareil.
+ * @param key Action (FtRaceKey).
+ * @return 1 si tenue, 0 sinon (comme ft_platform_get_keyboard_key_state).
+ */
+static uint32_t race_key_state(int key)
+{
+    int player = ft_local_player_of_car(g_app_active_race_participant_index);
+    int action = key;
+
+    if ((player < 0 || ft_local_player_reads_keyboard(player)) &&
+        ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[key]) == 1) {
+        return 1;
+    }
+    if (player < 0) {
+        return 0;
+    }
+    /* Miroir : la manette tourne comme le clavier, gauche et droite échangées. */
+    if (g_sim_opponent_configuration_index >= 3 && (key == FT_RACE_KEY_LEFT || key == FT_RACE_KEY_RIGHT)) {
+        action = key == FT_RACE_KEY_LEFT ? FT_RACE_KEY_RIGHT : FT_RACE_KEY_LEFT;
+    }
+    return ft_local_player_gamepad_action_value(player, (FtPlayerAction)action) > 0.5f ? 1u : 0u;
+}
+
+/**
+ * @brief Recomp : jeton d'une touche de rapport, pour ne compter qu'un appui : son code de touche, ou
+ *        celui de l'action pour un joueur sans touche (manette seule).
+ * @param key Action (FT_RACE_KEY_GEAR_UP ou FT_RACE_KEY_GEAR_DOWN).
+ * @return Jeton non nul.
+ */
+static int32_t race_key_token(int key)
+{
+    int32_t code = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[key];
+
+    return code != 0 ? code : 0x100 + key;
+}
+
 /* Origine : 0x00421BC0 ProcessActiveCarKeyboardControls. */
 /** Lit les touches de conduite de la voiture du joueur. */
 void ft_app_process_active_car_keyboard_controls(void)
@@ -596,15 +624,15 @@ void ft_app_process_active_car_keyboard_controls(void)
     left_value = 0;
 
     if (FT_ACTIVE_PARTICIPANT21BC0->input_device == 0) {
-        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_ACCELERATE]) == 1) {
+        if (race_key_state(FT_RACE_KEY_ACCELERATE) == 1) {
             left_value = 100;
         }
 
-        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_BRAKE]) == 1) {
+        if (race_key_state(FT_RACE_KEY_BRAKE) == 1) {
             right_value = 100;
         }
 
-        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_LEFT]) == 1) {
+        if (race_key_state(FT_RACE_KEY_LEFT) == 1) {
             FT_ACTIVE_PARTICIPANT21BC0->last_steering_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_LEFT];
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->track_segment;
@@ -617,7 +645,7 @@ void ft_app_process_active_car_keyboard_controls(void)
             FT_ACTIVE_CAR21BC0->keyboard_steering = -100;
         }
 
-        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT]) == 1) {
+        if (race_key_state(FT_RACE_KEY_RIGHT) == 1) {
             FT_ACTIVE_PARTICIPANT21BC0->last_steering_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT];
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->track_segment;
@@ -630,8 +658,8 @@ void ft_app_process_active_car_keyboard_controls(void)
             FT_ACTIVE_CAR21BC0->keyboard_steering = 100;
         }
 
-        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_LEFT]) == 0 &&
-                ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT]) == 0) {
+        if (race_key_state(FT_RACE_KEY_LEFT) == 0 &&
+                race_key_state(FT_RACE_KEY_RIGHT) == 0) {
             centering_value = &FT_ACTIVE_CAR21BC0->keyboard_steering_hold;
             field_as_double = (double)*centering_value;
             *centering_value = (int32_t)(field_as_double - ft_math_classify_sign(field_as_double));
@@ -646,7 +674,7 @@ void ft_app_process_active_car_keyboard_controls(void)
             FT_ACTIVE_CAR21BC0->keyboard_steering = -FT_ACTIVE_CAR21BC0->keyboard_steering;
         }
 
-        if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_TURBO]) == 1 &&
+        if (race_key_state(FT_RACE_KEY_TURBO) == 1 &&
                 FT_ACTIVE_CAR21BC0->is_recovering_fall == 0 && FT_ACTIVE_CAR21BC0->is_recovering_drowned == 0 && FT_ACTIVE_CAR21BC0->is_recovering_crash == 0) {
             FT_ACTIVE_CAR21BC0->turbo_request = 1;
         } else {
@@ -661,10 +689,10 @@ void ft_app_process_active_car_keyboard_controls(void)
         }
 
         if (FT_ACTIVE_CAR21BC0->is_second_button_held == 0 &&
-                ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_REAR_VIEW]) == 1) {
+                race_key_state(FT_RACE_KEY_REAR_VIEW) == 1) {
             FT_ACTIVE_CAR21BC0->is_second_button_held = 1;
         } else if (FT_ACTIVE_CAR21BC0->is_second_button_held == 1 &&
-                ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_REAR_VIEW]) == 0) {
+                race_key_state(FT_RACE_KEY_REAR_VIEW) == 0) {
             FT_ACTIVE_CAR21BC0->is_second_button_held = 0;
         }
 
@@ -672,26 +700,26 @@ void ft_app_process_active_car_keyboard_controls(void)
                                        FT_ACTIVE_CAR21BC0->keyboard_steering, FT_ACTIVE_CAR21BC0->turbo_request);
     }
 
-    if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_UP]) == 1) {
-        if (FT_ACTIVE_PARTICIPANT21BC0->last_gear_key != FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_UP] && FT_ACTIVE_PARTICIPANT21BC0->gearbox == 0) {
-            FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_UP];
+    if (race_key_state(FT_RACE_KEY_GEAR_UP) == 1) {
+        if (FT_ACTIVE_PARTICIPANT21BC0->last_gear_key != race_key_token(FT_RACE_KEY_GEAR_UP) && FT_ACTIVE_PARTICIPANT21BC0->gearbox == 0) {
+            FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = race_key_token(FT_RACE_KEY_GEAR_UP);
             if (FT_ACTIVE_CAR21BC0->gear < 2) {
                 FT_ACTIVE_CAR21BC0->gear++;
             }
         }
     }
 
-    if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_DOWN]) == 1) {
-        if (FT_ACTIVE_PARTICIPANT21BC0->last_gear_key != FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_DOWN] && FT_ACTIVE_PARTICIPANT21BC0->gearbox == 0) {
-            FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_DOWN];
+    if (race_key_state(FT_RACE_KEY_GEAR_DOWN) == 1) {
+        if (FT_ACTIVE_PARTICIPANT21BC0->last_gear_key != race_key_token(FT_RACE_KEY_GEAR_DOWN) && FT_ACTIVE_PARTICIPANT21BC0->gearbox == 0) {
+            FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = race_key_token(FT_RACE_KEY_GEAR_DOWN);
             if (FT_ACTIVE_CAR21BC0->gear > 0) {
                 FT_ACTIVE_CAR21BC0->gear--;
             }
         }
     }
 
-    if (ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_DOWN]) == 0 &&
-            ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_GEAR_UP]) == 0) {
+    if (race_key_state(FT_RACE_KEY_GEAR_DOWN) == 0 &&
+            race_key_state(FT_RACE_KEY_GEAR_UP) == 0) {
         FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = 0;
     }
 
