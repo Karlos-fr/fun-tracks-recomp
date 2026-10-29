@@ -8,6 +8,8 @@ restent hors du dépôt (build/).
 Programme : une étape par ligne, « attente_en_secondes action [argument] » ; « # » commente.
   touche NOM           appui court (RETURN, ESCAPE, UP, DOWN, LEFT, RIGHT, P, SPACE…)
   tenir NOM SECONDES   touche tenue
+  enfoncer NOM         touche enfoncée jusqu'à « relacher NOM » (captures possibles entre les deux)
+  relacher NOM         touche relâchée
   image NOM            capture de l'écran dans NOM.png
   fin                  arrêt du jeu
 """
@@ -124,6 +126,10 @@ def run(game: pathlib.Path, program: list[str], output: pathlib.Path, pristine: 
             elif action == "tenir":
                 send_key(step[2], True)
                 time.sleep(float(step[3]))
+                send_key(step[2], False)
+            elif action == "enfoncer":
+                send_key(step[2], True)
+            elif action == "relacher":
                 send_key(step[2], False)
             elif action == "image":
                 ImageGrab.grab(all_screens=True).save(output / f"{step[2]}.png")
