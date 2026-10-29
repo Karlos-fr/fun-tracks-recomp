@@ -2150,6 +2150,46 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "PING %d MS - FORLUST %d %%",
         "PING %d MS - PERTES %d %%"
     },
+    [FT_TEXT_NET_NOT_FOUND] = {
+        "GAME NOT FOUND",
+        "KEIN SPIEL GEFUNDEN",
+        "PARTITA NON TROVATA",
+        "PARTIDA NO HALLADA",
+        "SPELET HITTADES EJ",
+        "PARTIE INTROUVABLE"
+    },
+    [FT_TEXT_NET_CLOSED] = {
+        "GAME STARTED OR FULL",
+        "SPIEL LAEUFT/VOLL",
+        "PARTITA GIA IN CORSO",
+        "PARTIDA EN CURSO",
+        "SPELET HAR BORJAT",
+        "PARTIE COMMENCEE"
+    },
+    [FT_TEXT_NET_VERSION] = {
+        "OTHER VERSION",
+        "ANDERE VERSION",
+        "ALTRA VERSIONE",
+        "OTRA VERSION",
+        "ANNAN VERSION",
+        "AUTRE VERSION"
+    },
+    [FT_TEXT_NET_PORT_BUSY] = {
+        "PORT IN USE",
+        "PORT BELEGT",
+        "PORTA IN USO",
+        "PUERTO EN USO",
+        "PORTEN UPPTAGEN",
+        "PORT DEJA PRIS"
+    },
+    [FT_TEXT_NET_HOST_LEFT] = {
+        "HOST HAS LEFT",
+        "HOST IST WEG",
+        "L'HOST E USCITO",
+        "EL ANFITRION SE FUE",
+        "VARDEN HAR GATT",
+        "L'HOTE EST PARTI"
+    },
     [FT_TEXT_TRACK_RECORD] = {
         "TRACK RECORD",
         "STRECKENREKORD",

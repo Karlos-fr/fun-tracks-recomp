@@ -94,6 +94,22 @@ int ft_net_discovery_poll(FtNetFoundGame *games, int capacity);
 /** @brief Arrête la recherche et oublie les parties trouvées. */
 void ft_net_discovery_stop(void);
 
+/** Raison de l'échec du dernier choix de session (ft_net_last_failure). */
+typedef enum FtNetFailure {
+    FT_NET_FAILURE_NONE = 0,  /**< Pas d'échec. */
+    FT_NET_FAILURE_NOT_FOUND, /**< Aucun hôte n'a répondu : adresse, port, ou box qui ne le laisse pas passer. */
+    FT_NET_FAILURE_CLOSED,    /**< L'hôte refuse : course lancée, ou partie pleine. */
+    FT_NET_FAILURE_VERSION,   /**< L'hôte a une autre version de la recomp. */
+    FT_NET_FAILURE_PORT_BUSY  /**< Créer : le port est déjà pris sur ce poste. */
+} FtNetFailure;
+
+/**
+ * @brief Raison de l'échec du dernier choix de session (ft_net_choose_session), pour les messages
+ *        du salon.
+ * @return FT_NET_FAILURE_NONE si la session s'est ouverte, ou si rien n'était demandé.
+ */
+FtNetFailure ft_net_last_failure(void);
+
 /** Session à ouvrir au prochain choix du jeu (remplace le dialogue de DirectPlay). */
 typedef struct FtNetSessionRequest {
     FtNetRequestKind kind;                   /**< Genre. */

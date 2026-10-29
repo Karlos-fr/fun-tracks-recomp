@@ -67,9 +67,22 @@
 /** Pause du fil du réseau entre deux passages, en millisecondes. */
 #define SERVICE_INTERVAL_MS 2
 
+/** Silence après lequel une liaison est perdue, en millisecondes (au moins, au plus) : un poste
+ *  disparu (jeu fermé, réseau coupé) est remarqué en quelques secondes. */
+#define LINK_TIMEOUT_MIN_MS 3000u
+#define LINK_TIMEOUT_MAX_MS 8000u
+
+/** Version de la recomp ; un invité d'une autre version est refusé. */
+#ifndef FT_VERSION_STRING
+#define FT_VERSION_STRING "?"
+#endif
+/** Raisons d'un refus de l'hôte, données à la déconnexion. */
+#define REFUSAL_CLOSED 1u
+#define REFUSAL_VERSION 2u
+
 /** Genres de paquets ENet. */
 enum NetPacketKind {
-    PACKET_HELLO = 1,   /**< Invité vers hôte : son nom. */
+    PACKET_HELLO = 1,   /**< Invité vers hôte : son nom, puis la version de la recomp (HelloPacket). */
     PACKET_WELCOME = 2, /**< Hôte vers invité : identifiant donné, puis nom de l'hôte. */
     PACKET_GAME = 3     /**< Message du jeu. */
 };
@@ -101,6 +114,15 @@ static int s_queue_head;
 static int s_queue_count;
 /** Session demandée avant que le jeu ouvre le réseau (salon, harnais). */
 static FtNetSessionRequest s_request;
+/** Raison de l'échec du dernier choix de session. */
+static FtNetFailure s_last_failure;
+
+/** Bonjour d'un invité. */
+typedef struct HelloPacket {
+    char name[FT_NET_NAME_CAPACITY]; /**< Nom du joueur. */
+    char version[16];                /**< Version de la recomp (FT_VERSION_STRING). */
+    unsigned char protocol;          /**< FT_NET_PROTOCOL_VERSION. */
+} HelloPacket;
 
 /**
  * Début d'un message 5 du jeu (FtNetCarSyncPacket de game/application/multiplayer_sync.h) : ce que
@@ -369,9 +391,19 @@ static void handle_packet(ENetPeer *peer, const ENetPacket *packet)
     }
     switch (packet->data[0]) {
     case PACKET_HELLO:
-        /* Hôte : l'invité se présente ; il reçoit son identifiant et le nom de l'hôte. */
+        /* Hôte : l'invité se présente ; il reçoit son identifiant et le nom de l'hôte, ou un refus
+         * s'il n'a pas la même version. */
         if (s_is_server && !entry->is_ready) {
-            copy_received_name(entry->name, packet->data + 1, packet->dataLength - 1);
+            HelloPacket hello;
+
+            SDL_zero(hello);
+            SDL_memcpy(&hello, packet->data + 1, SDL_min(packet->dataLength - 1, sizeof(hello)));
+            hello.version[sizeof(hello.version) - 1] = '\0';
+            if (hello.protocol != FT_NET_PROTOCOL_VERSION || SDL_strcmp(hello.version, FT_VERSION_STRING) != 0) {
+                enet_peer_disconnect(peer, REFUSAL_VERSION);
+                break;
+            }
+            copy_received_name(entry->name, (const unsigned char *)hello.name, sizeof(hello.name));
             entry->is_ready = true;
             SDL_memcpy(welcome, &entry->id, 4);
             SDL_memset(welcome + 4, 0, FT_NET_NAME_CAPACITY);
@@ -515,10 +547,11 @@ static void pump(uint32_t timeout_ms)
                 }
                 if (index < MAX_PEERS && s_is_session_open) {
                     SDL_zero(s_peers[index]);
+                    enet_peer_timeout(event.peer, 0, LINK_TIMEOUT_MIN_MS, LINK_TIMEOUT_MAX_MS);
                     s_peers[index].peer = event.peer;
                     s_peers[index].id = s_next_guest_id++;
                 } else {
-                    enet_peer_disconnect(event.peer, 0);
+                    enet_peer_disconnect(event.peer, REFUSAL_CLOSED);
                 }
             }
             break;
@@ -837,7 +870,9 @@ static int open_guest(const char *host_name, uint16_t port)
     ENetAddress address;
     ENetPeer *peer;
     uint64_t start;
+    HelloPacket hello;
 
+    s_last_failure = FT_NET_FAILURE_NOT_FOUND;
     if (enet_address_set_host(&address, host_name) != 0) {
         return 0;
     }
@@ -854,6 +889,7 @@ static int open_guest(const char *host_name, uint16_t port)
         return 0;
     }
     SDL_zero(s_peers[0]);
+    enet_peer_timeout(peer, 0, LINK_TIMEOUT_MIN_MS, LINK_TIMEOUT_MAX_MS);
     s_peers[0].peer = peer;
     start = SDL_GetTicks();
     /* Connexion, puis bonjour et bienvenue. */
@@ -863,14 +899,21 @@ static int open_guest(const char *host_name, uint16_t port)
         send_due_packets();
         if (enet_host_service(s_enet_host, &event, 10) > 0) {
             if (event.type == ENET_EVENT_TYPE_CONNECT) {
-                send_packet(peer, PACKET_HELLO, s_local_name, FT_NET_NAME_CAPACITY, true);
+                SDL_zero(hello);
+                SDL_strlcpy(hello.name, s_local_name, sizeof(hello.name));
+                SDL_strlcpy(hello.version, FT_VERSION_STRING, sizeof(hello.version));
+                hello.protocol = FT_NET_PROTOCOL_VERSION;
+                send_packet(peer, PACKET_HELLO, &hello, sizeof(hello), true);
             } else if (event.type == ENET_EVENT_TYPE_RECEIVE) {
                 handle_packet(event.peer, event.packet);
                 enet_packet_destroy(event.packet);
                 if (s_peers[0].is_ready) {
+                    s_last_failure = FT_NET_FAILURE_NONE;
                     return 1;
                 }
             } else if (event.type == ENET_EVENT_TYPE_DISCONNECT) {
+                /* Refus de l'hôte, avec sa raison. */
+                s_last_failure = event.data == REFUSAL_VERSION ? FT_NET_FAILURE_VERSION : FT_NET_FAILURE_CLOSED;
                 break;
             }
         }
@@ -936,6 +979,12 @@ int ft_net_get_link_quality(int *round_trip_ms, int *loss_percent)
     return is_linked;
 }
 
+/** @brief Raison de l'échec du dernier choix de session (voir ft_net.h). */
+FtNetFailure ft_net_last_failure(void)
+{
+    return s_last_failure;
+}
+
 /** @brief Dit si une session est demandée (voir ft_net.h). */
 int ft_net_has_session_request(void)
 {
@@ -975,6 +1024,7 @@ FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_i
     (void)application_id;
     request = s_request;
     SDL_zero(s_request);
+    s_last_failure = FT_NET_FAILURE_NONE;
     ft_net_close_session(0);
     if (request.kind == FT_NET_REQUEST_NONE || !ensure_initialized()) {
         return FT_NET_CHOICE_NONE;
@@ -983,8 +1033,12 @@ FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_i
     SDL_strlcpy(s_local_name, request.player_name[0] != '\0' ? request.player_name : "PLAYER",
                 sizeof(s_local_name));
     lock();
-    if (request.kind == FT_NET_REQUEST_HOST && open_host(port)) {
-        choice = FT_NET_CHOICE_HOST;
+    if (request.kind == FT_NET_REQUEST_HOST) {
+        if (open_host(port)) {
+            choice = FT_NET_CHOICE_HOST;
+        } else {
+            s_last_failure = FT_NET_FAILURE_PORT_BUSY;
+        }
     } else if (request.kind == FT_NET_REQUEST_JOIN && open_guest(request.address, port)) {
         choice = FT_NET_CHOICE_JOIN;
     }

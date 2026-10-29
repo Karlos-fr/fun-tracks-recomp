@@ -19,6 +19,7 @@
 #include "game/simulation/session_selection_state.h"
 #include "platform/engine/directplay_state_initialization.h"
 #include "platform/ft_net.h"
+#include "game/application/game_lifecycle_graphics.h"
 
 /* Origine : 0x0040CDD0 ResetSessionSelectionState. */
 /* Remet à zéro les marques « prêt » des joueurs et les compteurs de l'échange.
@@ -490,6 +491,12 @@ void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session,
             }
             player_index = g_net_session_host_player_index;
             message_size = FT_NET_MESSAGE_READ_SIZE;
+        }
+        /* Recomp : l'hôte disparu sans prévenir (liaison perdue) compte comme un hôte qui quitte la
+         * partie (événement 100) : message, puis retour au menu. En 1997, la course continuait
+         * avec des voitures figées. */
+        if (g_net_is_session_active == 0 && g_app_pending_multiplayer_event_code == 0) {
+            g_app_pending_multiplayer_event_code = FT_MULTIPLAYER_EVENT_HOST_QUIT;
         }
     }
 }

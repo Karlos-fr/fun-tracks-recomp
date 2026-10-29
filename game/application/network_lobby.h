@@ -36,6 +36,12 @@ int ft_network_lobby_is_open(void);
  */
 void __cdecl ft_network_lobby_callback(int32_t argument, unsigned char code);
 
+/**
+ * @brief Ferme la session et rouvre le salon avec un message (l'hôte est parti pendant l'attente).
+ * @param text_id Message (FT_TEXT_*).
+ */
+void ft_network_lobby_show_error(int text_id);
+
 /** @brief Avance et dessine le salon ouvert sur l'image des menus (après la page). */
 void ft_network_lobby_update(void);
 

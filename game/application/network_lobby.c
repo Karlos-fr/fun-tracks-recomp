@@ -26,6 +26,7 @@
 #include "game/settings/game_settings.h"
 #include "game/text/ft_text.h"
 #include "platform/engine/directplay.h"
+#include "platform/engine/directplay_session_shutdown.h"
 #include "platform/ft_input.h"
 #include "platform/ft_net.h"
 #include "platform/ft_settings.h"
@@ -87,8 +88,13 @@ static int s_game_count;
 /** Session choisie, ouverte à l'image suivante (après l'image « connexion... »). */
 static FtNetSessionRequest s_request;
 static int s_is_connecting;
+/** Message d'échec montré à la place de l'aide (FT_TEXT_*), -1 : aucun ; effacé à la touche suivante. */
+static int s_error = -1;
 /** Touches des menus tenues à l'image précédente : un appui ne compte qu'une fois. */
 static uint8_t s_held[256];
+
+static void open_lobby(int error);
+static int failure_text(FtNetFailure failure);
 
 /**
  * @brief Texte d'un identifiant dans la langue des menus.
@@ -277,6 +283,62 @@ static void leave_to_session(const FtNetSessionRequest *request)
     /* La page suivante (session, ou retour au menu) prend les touches tout de suite. */
     ft_app_set_menu_input_lock_time(0);
     ft_sys_reinitialize_runtime_subsystems_for_mode_change(0, 6);
+    /* Échec : le salon revient avec sa raison, au lieu du retour au menu (Échap posé par la routine
+     * d'origine, effacé). */
+    if (request != NULL && g_net_session_mode != FT_NET_MODE_HOST && g_net_session_mode != FT_NET_MODE_JOINED) {
+        g_input_state_byte_table_base[FT_KEY_ESCAPE] = 0;
+        open_lobby(failure_text(ft_net_last_failure()));
+    }
+}
+
+/**
+ * @brief Ouvre le salon sur CRÉER UNE PARTIE et lance la recherche des parties.
+ * @param error Message d'échec à montrer (FT_TEXT_*), ou -1.
+ */
+static void open_lobby(int error)
+{
+    int key;
+
+    s_is_open = 1;
+    s_line = LINE_CREATE;
+    s_editing = -1;
+    s_is_connecting = 0;
+    s_game_count = 0;
+    s_error = error;
+    snprintf(s_address, sizeof(s_address), "%s", ft_settings_get("network_address", ""));
+    ft_net_discovery_start(session_port());
+    /* Les touches tenues à l'ouverture ne comptent pas dans le salon. */
+    for (key = 0; key < 256; ++key) {
+        s_held[key] = g_input_state_byte_table_base[key] != 0;
+    }
+}
+
+/**
+ * @brief Message du salon pour la raison d'un échec de session.
+ * @param failure Raison (FtNetFailure).
+ * @return Identifiant du texte.
+ */
+static int failure_text(FtNetFailure failure)
+{
+    switch (failure) {
+    case FT_NET_FAILURE_CLOSED:
+        return FT_TEXT_NET_CLOSED;
+    case FT_NET_FAILURE_VERSION:
+        return FT_TEXT_NET_VERSION;
+    case FT_NET_FAILURE_PORT_BUSY:
+        return FT_TEXT_NET_PORT_BUSY;
+    case FT_NET_FAILURE_NOT_FOUND:
+    case FT_NET_FAILURE_NONE:
+    default:
+        return FT_TEXT_NET_NOT_FOUND;
+    }
+}
+
+/** @brief Rouvre le salon avec un message (voir network_lobby.h). */
+void ft_network_lobby_show_error(int text_id)
+{
+    ft_net_shutdown_direct_play_session();
+    open_lobby(text_id);
 }
 
 /** @brief Dit si le salon est ouvert (voir network_lobby.h). */
@@ -288,24 +350,12 @@ int ft_network_lobby_is_open(void)
 /** @brief Rappel de l'entrée JEU EN RÉSEAU (voir network_lobby.h). */
 void __cdecl ft_network_lobby_callback(int32_t argument, unsigned char code)
 {
-    int key;
-
     if (code != 6 || ft_net_has_session_request()) {
         ft_sys_reinitialize_runtime_subsystems_for_mode_change(argument, code);
         return;
     }
     ft_net_shutdown_direct_play_session();
-    s_is_open = 1;
-    s_line = LINE_CREATE;
-    s_editing = -1;
-    s_is_connecting = 0;
-    s_game_count = 0;
-    snprintf(s_address, sizeof(s_address), "%s", ft_settings_get("network_address", ""));
-    ft_net_discovery_start(session_port());
-    /* La touche qui a ouvert le salon est tenue : elle ne compte pas dans le salon. */
-    for (key = 0; key < 256; ++key) {
-        s_held[key] = g_input_state_byte_table_base[key] != 0;
-    }
+    open_lobby(-1);
 }
 
 /** @brief Touches pendant la saisie d'une entrée. */
@@ -359,6 +409,9 @@ static int handle_keys(void)
     down = pressed(FT_KEY_DOWN);
     confirm = pressed(FT_KEY_RETURN);
     back = pressed(FT_KEY_ESCAPE);
+    if (up || down || confirm || back) {
+        s_error = -1;
+    }
     if (back) {
         leave_to_session(NULL);
         return 1;
@@ -586,8 +639,13 @@ static void add_pills(int width, int max_rows)
                               FT_MENU_PILL_ALIGN_CENTER);
             break;
         case ROW_HELP:
-            ft_menu_pills_add(&s_pills, text(s_editing >= 0 ? FT_TEXT_LOBBY_EDIT_HELP : FT_TEXT_LOBBY_HELP),
-                              FT_MENU_PILL_FONT_NORMAL, width / 2, row, FT_MENU_PILL_ALIGN_CENTER);
+            if (s_error >= 0) {
+                ft_menu_pills_add(&s_pills, text(s_error), FT_MENU_PILL_FONT_VALUE_CHOSEN, width / 2, row,
+                                  FT_MENU_PILL_ALIGN_CENTER);
+            } else {
+                ft_menu_pills_add(&s_pills, text(s_editing >= 0 ? FT_TEXT_LOBBY_EDIT_HELP : FT_TEXT_LOBBY_HELP),
+                                  FT_MENU_PILL_FONT_NORMAL, width / 2, row, FT_MENU_PILL_ALIGN_CENTER);
+            }
             break;
         case ROW_HEADING:
             ft_menu_pills_add(&s_pills, text(s_game_count > 0 ? FT_TEXT_LOBBY_FOUND : FT_TEXT_LOBBY_SEARCHING),

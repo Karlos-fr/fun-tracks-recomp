@@ -739,7 +739,12 @@ void ft_app_update_and_render_main_menu(void)
         }
     }
 
-    /* Recomp : le salon ouvert (network_lobby.h) précède la session : la page attend son choix. */
+    /* Recomp : le salon ouvert (network_lobby.h) précède la session : la page attend son choix. Un
+     * invité dont l'hôte disparaît y revient, avec un message (la page de 1997 attendait sans fin). */
+    if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] && !ft_network_lobby_is_open() &&
+        g_net_session_mode == FT_NET_MODE_JOINED && g_net_is_session_active == 0) {
+        ft_network_lobby_show_error(FT_TEXT_NET_HOST_LEFT);
+    }
     if (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] && !ft_network_lobby_is_open()) {
         update_network_session_page();
     } else {

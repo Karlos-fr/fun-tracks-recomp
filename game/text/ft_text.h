@@ -331,6 +331,11 @@ typedef enum FtTextId {
     FT_TEXT_LOBBY_SEARCHING, /**< Aucune partie trouvée pour l'instant. */
     FT_TEXT_LOBBY_CONNECTING, /**< Connexion à une partie en cours. */
     FT_TEXT_NETWORK_LINK, /**< Recomp : qualité de la liaison sur la page de session (aller-retour en ms, pertes en %). */
+    FT_TEXT_NET_NOT_FOUND, /**< Salon : aucun hôte n'a répondu. */
+    FT_TEXT_NET_CLOSED, /**< Salon : l'hôte refuse (course lancée ou partie pleine). */
+    FT_TEXT_NET_VERSION, /**< Salon : l'hôte a une autre version de la recomp. */
+    FT_TEXT_NET_PORT_BUSY, /**< Salon : le port de la partie est déjà pris sur ce poste. */
+    FT_TEXT_NET_HOST_LEFT, /**< Salon : l'hôte est parti pendant l'attente de la course. */
     FT_TEXT_COUNT
 } FtTextId;
 

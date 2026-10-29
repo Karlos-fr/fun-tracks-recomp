@@ -23,7 +23,7 @@ Le jeu importé du decomp est `build/windows-x86/Release/fun_tracks_recomp.exe` 
 ### Réglages de la recomp
 
 Au premier lancement, `fun_tracks_recomp.ini` est créé dans le dossier des données du jeu avec les
-26 réglages et leurs valeurs par défaut. Les clés et les valeurs sont en anglais
+28 réglages et leurs valeurs par défaut. Les clés et les valeurs sont en anglais
 (`engine=software`, `weather=rain`, `mipmaps=yes`…), sans espaces autour de `=`. Un fichier existant conserve
 ses choix et ses commentaires ; ses anciennes clés et valeurs sont traduites à la lecture.
 Les valeurs manquantes gardent leur défaut sans compléter le fichier existant.
@@ -40,6 +40,32 @@ et ses commandes (OPTIONS → JOUEURS, Select sur l'écran « rejoindre », lign
 celui qui met en pause pilote le menu de pause avec son appareil. Le moteur logiciel garde le jeu à
 deux de 1997. Plan et choix : [docs/MULTIPLAYER_PLAN.md](docs/MULTIPLAYER_PLAN.md) ; clés des
 joueurs : [docs/SETTINGS.md](docs/SETTINGS.md).
+
+### Jeu en réseau
+
+De 2 à 6 postes (PC ou console Android), un joueur par poste. MULTI JOUEURS → JEU EN RÉSEAU ouvre le
+salon : NOM (celui du joueur 1, montré aux autres), CRÉER UNE PARTIE, ou rejoindre une partie. Les
+parties du réseau local apparaissent seules dans la liste ; par Internet, saisir l'adresse de l'hôte
+(IP ou nom) dans ADRESSE, puis REJOINDRE CETTE ADRESSE. Le nom et l'adresse se tapent au clavier
+(clavier de l'écran sous Android) ou à la manette : haut et bas changent la dernière lettre, droite
+en ajoute une, gauche l'efface. La suite est celle du jeu de 1997 : l'hôte choisit le mode
+(course unique, temps limite ou poursuite), le circuit, et donne le départ.
+
+- **Port** : UDP 17970 pour la partie, 17971 pour la recherche sur le réseau local (réglage
+  `network_port`). Pour jouer par Internet, l'hôte ouvre ou redirige le port UDP 17970 de sa box
+  vers son PC ; les invités n'ont rien à ouvrir.
+- **Version** : tous les postes doivent avoir la même version de la recomp ; sinon l'hôte refuse
+  l'invité (AUTRE VERSION).
+- **Messages du salon** : PARTIE INTROUVABLE (adresse, port ou box), PARTIE COMMENCÉE (l'hôte a déjà
+  lancé la course, ou la partie est pleine), PORT DÉJÀ PRIS (un autre jeu écoute déjà ce port),
+  L'HÔTE EST PARTI. En course, un hôte qui disparaît est remarqué en quelques secondes.
+- **Par Internet** : les voitures des autres sont lissées à l'affichage, et leur état part 30 fois
+  par seconde si la liaison est lente. L'aller-retour et les pertes s'affichent sur la page de la
+  partie.
+
+Plan, choix et essais (plusieurs exemplaires sur un PC : `tools/net/net_games.py`) :
+[docs/NETWORK_PLAN.md](docs/NETWORK_PLAN.md) ; ce que faisait l'original :
+[docs/NETWORK_ANALYSIS.md](docs/NETWORK_ANALYSIS.md).
 
 ### Android (consoles portables à manette)
 

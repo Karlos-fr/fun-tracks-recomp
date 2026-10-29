@@ -129,6 +129,15 @@ Fini quand : à 150 ms de latence simulée, les voitures distantes avancent sans
 - Messages clairs : partie introuvable, version différente, hôte parti, port fermé.
 - `docs/SETTINGS.md` (port, nom du joueur), README (jouer en réseau, ouvrir le port), CHANGELOG.
 
+**Fait (2026-10-29).** Le transport donne la raison d'un échec (`ft_net_last_failure`) ; le salon
+revient alors avec un message à la place de l'aide : PARTIE INTROUVABLE (aucune réponse : adresse,
+port ou box), PARTIE COMMENCÉE (refus de l'hôte : course lancée ou partie pleine), AUTRE VERSION
+(l'invité donne sa version au bonjour ; une autre est refusée), PORT DÉJÀ PRIS (créer). L'HÔTE EST
+PARTI ramène au salon un invité qui attendait sur la page de session ; en course, un hôte disparu
+sans prévenir compte comme un hôte qui quitte (message d'origine, retour au menu). Une liaison
+muette est perdue en 3 à 8 secondes. Le nom du joueur est celui du joueur 1 des menus (pas de
+réglage à part) ; port et dernière adresse : `docs/SETTINGS.md`. README : « Jeu en réseau ».
+
 ## Hors de ce plan
 
 - Plusieurs joueurs sur un même poste en réseau (écran partagé + réseau).
