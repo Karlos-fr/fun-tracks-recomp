@@ -25,6 +25,7 @@
 #include "game/settings/game_settings.h"
 #include "render/software/software_render_parameters.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "game/application/game_lifecycle_graphics.h"
@@ -32,6 +33,7 @@
 #include "game/application/race_session_loading.h"
 #include "game/application/render_race_hud_status.h"
 #include "game/application/system_graphics_loading.h"
+#include "render/software/lft_font.h"
 #include "game/application/track_asset_names.h"
 #include "game/application/update_script_player_object_transforms.h"
 #include "game/application/world_asset_loading.h"
@@ -496,6 +498,111 @@ static void restore_original_views(void)
 }
 
 /**
+ * @brief Projette un point du monde dans la vue en cours (caméra et fenêtre posées dans
+ *        g_world_renderer_state), comme le tracé 3D.
+ * @param point Point du monde.
+ * @param screen_x Reçoit sa colonne dans l'image du jeu.
+ * @param screen_y Reçoit sa ligne.
+ * @return 1 s'il est devant la caméra, 0 sinon.
+ */
+static int project_view_point(const double point[3], int32_t *screen_x, int32_t *screen_y)
+{
+    double pitch = -g_world_renderer_state->angles[0] * 0.0017453292519943333;
+    double yaw = -g_world_renderer_state->angles[1] * 0.0017453292519943333;
+    double cp = cos(pitch), sp = sin(pitch), cy = cos(yaw), sy = sin(yaw);
+    double rel[3];
+    double x;
+    double y;
+    double z;
+
+    rel[0] = point[0] - g_world_renderer_state->position[0];
+    rel[1] = point[1] - g_world_renderer_state->position[1];
+    rel[2] = point[2] - g_world_renderer_state->position[2];
+    x = cy * rel[0] + sy * rel[2];
+    y = sp * sy * rel[0] + cp * rel[1] - sp * cy * rel[2];
+    z = -sy * cp * rel[0] + sp * rel[1] + cy * cp * rel[2] + g_world_renderer_state->combined_dimension_scale;
+    if (z <= 10.0) {
+        return 0;
+    }
+    *screen_x = g_world_renderer_state->half_width - (int32_t)(g_world_renderer_state->scaled_width * x / z);
+    *screen_y = g_world_renderer_state->half_height - (int32_t)(g_world_renderer_state->scaled_height * y / z);
+    return 1;
+}
+
+/**
+ * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étape 4) : repère au-dessus de la voiture de chaque joueur
+ *        du poste visible dans la vue (« J1 » à « J6 »), pour se retrouver dans une vue commune.
+ * @param left Colonne de gauche de la vue.
+ * @param top Ligne du haut.
+ * @param right Colonne de droite (exclue).
+ * @param bottom Ligne du bas (exclue).
+ */
+static void draw_player_markers(int32_t left, int32_t top, int32_t right, int32_t bottom)
+{
+    int32_t font = g_app_system_font_handles[g_race_display_mode_code];
+    int32_t car;
+
+    for (car = 0; car < ft_race_human_count(); ++car) {
+        const FtSimCar *state = (const FtSimCar *)FT_FRAME_CAR(car);
+        double point[3];
+        int32_t x;
+        int32_t y;
+        char text[8];
+
+        /* Au-dessus du toit : la hauteur du monde croît vers le haut. */
+        point[0] = state->position_x;
+        point[1] = state->position_y + 70.0;
+        point[2] = state->position_z;
+        if (!project_view_point(point, &x, &y) || x < left + 8 || x >= right - 8 || y < top + 8 || y >= bottom - 16) {
+            continue;
+        }
+        sprintf(text, "J%d", (int)car + 1);
+        /* Texte de l'interface (accroche du centre), au-dessus de la scène 3D. */
+        ft_render_set_interface_anchor(FT_RENDER_ANCHOR_CENTER);
+        g_render_lft_font_slots[font].horizontal_alignment = 1;
+        ft_render_lft_text(text, font, x, y);
+        g_render_lft_font_slots[font].horizontal_alignment = 0;
+        ft_render_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
+    }
+}
+
+/**
+ * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étape 4) : dans une vue de groupe, les compteurs des autres
+ *        joueurs (sa voiture de référence a l'interface complète) : numéro, place, tour, vitesse, une
+ *        ligne chacun en bas au milieu de la vue.
+ * @param view Vue du réalisateur.
+ * @param left Colonne de gauche de la vue.
+ * @param right Colonne de droite (exclue).
+ * @param bottom Ligne du bas (exclue).
+ */
+static void draw_group_counters(const FtRaceView *view, int32_t left, int32_t right, int32_t bottom)
+{
+    int32_t font = g_app_system_font_handles[g_race_display_mode_code];
+    /* Une ligne de texte : 8 pixels pour une image de 200 lignes. */
+    int32_t line_height = 8 * (FT_FRAME_HEIGHT / 200 > 0 ? FT_FRAME_HEIGHT / 200 : 1);
+    int32_t line = 0;
+    int32_t index;
+
+    for (index = view->car_count - 1; index >= 0; --index) {
+        int32_t car = view->cars[index];
+        const FtSimCar *state = (const FtSimCar *)FT_FRAME_CAR(car);
+        int32_t lap = state->laps_completed + 1 < 3 ? state->laps_completed + 1 : 3;
+        char text[48];
+
+        if (car == view->primary_car) {
+            continue;
+        }
+        sprintf(text, "J%d  %d  %d/3  %d", (int)car + 1, (int)state->race_position, (int)lap, (int)state->speed_kmh);
+        ft_render_set_interface_anchor(FT_RENDER_ANCHOR_CENTER);
+        g_render_lft_font_slots[font].horizontal_alignment = 1;
+        ft_render_lft_text(text, font, (left + right) / 2, bottom - line_height * (line + 2));
+        g_render_lft_font_slots[font].horizontal_alignment = 0;
+        ft_render_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
+        ++line;
+    }
+}
+
+/**
  * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étape 4) : trace les vues du réalisateur : pour chacune, sa
  *        caméra (poursuite du jeu pour une voiture seule, caméra de groupe sinon), sa fenêtre et sa
  *        focale (selon sa hauteur, sans déformation), le décor du circuit, puis l'interface de sa
@@ -599,6 +706,10 @@ static void render_directed_views(void)
         ft_scene_render_current_world_scene();
         draw_world_commands();
         mark_world_image();
+        /* Textes ajoutés : tracés dans la fenêtre de la vue (le jeu les rogne à sa fenêtre de tracé). */
+        ft_render_set_software_viewport(left, top, right, bottom);
+        draw_player_markers(left, top, right, bottom);
+        draw_group_counters(view, left, right, bottom);
         ft_app_render_race_hud_status(car, (void *)(intptr_t)view_index);
     }
     g_world_renderer_state->half_width = saved_half_width;
