@@ -233,6 +233,7 @@ set(FT_LEGACY_ENGINE_SOURCES
     game/players/players_menu.c
     game/application/network_lobby.c
     game/application/options_3dfx_menu.c
+    game/application/remote_car_smoothing.c
     game/application/menu_canvas.c
 )
 

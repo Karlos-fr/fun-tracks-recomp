@@ -17,6 +17,7 @@
 #include "render/ft_render_scene.h"
 #include "platform/ft_input.h"
 #include "platform/ft_math.h"
+#include "platform/ft_net.h"
 #include "game/renderer/display_menu_runtime.h"
 #include "game/application/menu_object_records.h"
 #include "game/application/multiplayer_sync.h"
@@ -368,6 +369,8 @@ static void update_network_session_page(void)
     int32_t player_count = 0;
     int32_t participant;
     int32_t position;
+    int round_trip_ms;
+    int loss_percent;
 
     g_menu_network_session.role = g_net_session_mode;
     if (++g_menu_page_entry_frame_count == 1) {
@@ -419,6 +422,11 @@ static void update_network_session_page(void)
             sprintf(formatted_name, "%s", g_settings_menu.participant_names[participant]);
             ft_render_lft_text(formatted_name, g_app_system_font_handles[7], x, y + 127);
         }
+    }
+    /* Recomp (docs/NETWORK_PLAN.md, étape 4) : qualité de la liaison, sous le circuit. */
+    if (g_menu_network_session.role != 2 && ft_net_get_link_quality(&round_trip_ms, &loss_percent)) {
+        sprintf(formatted_name, ft_text(FT_TEXT_NETWORK_LINK, g_menu_language_index), round_trip_ms, loss_percent);
+        ft_render_lft_text(formatted_name, g_app_system_font_handles[7], 160, 46);
     }
     name_font->horizontal_alignment = 0;
     ft_gfx_render_region_node_chain_to_buffer(g_menu_back_buffer, ft_menu_canvas_pitch());

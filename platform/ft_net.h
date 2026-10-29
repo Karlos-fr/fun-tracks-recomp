@@ -119,6 +119,24 @@ void ft_net_set_session_request(const FtNetSessionRequest *request);
 void ft_net_set_session_open(int is_open);
 
 /**
+ * @brief Simulateur de liaison, pour les essais d'une partie par Internet sur un seul PC : chaque
+ *        paquet envoyé attend delay_ms avant de partir, et un paquet sans garantie se perd une fois
+ *        sur cent fois loss_percent. Réglé des deux côtés, l'aller-retour gagne deux fois le retard.
+ * @param delay_ms Retard en millisecondes, 0 pour aucun.
+ * @param loss_percent Pertes en pour cent, 0 pour aucune.
+ */
+void ft_net_set_link_simulation(int delay_ms, int loss_percent);
+
+/**
+ * @brief Qualité de la liaison la plus faible de la session (pour l'hôte, celle du plus lent de ses
+ *        invités), mesurée par ENet : temps d'un aller-retour et part des paquets perdus.
+ * @param round_trip_ms Reçoit l'aller-retour en millisecondes.
+ * @param loss_percent Reçoit les pertes en pour cent.
+ * @return 1 si un autre joueur est relié, 0 sinon.
+ */
+int ft_net_get_link_quality(int *round_trip_ms, int *loss_percent);
+
+/**
  * @brief Dit si une session est demandée (ft_net_set_session_request) et pas encore ouverte.
  * @return 1 si oui, 0 sinon.
  */

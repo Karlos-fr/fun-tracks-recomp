@@ -13,6 +13,8 @@ Un scénario est un fichier texte, une commande par ligne, repérée par son num
     0 language en         langue imposée au jeu (recomp seulement ; « fr » par défaut)
     0 host HOTE           partie en réseau créée, nom du joueur facultatif (recomp seulement)
     0 join 127.0.0.1 BOB  partie en réseau rejointe, nom facultatif (recomp seulement)
+    0 net_delay 150       retard ajouté à chaque paquet envoyé, en ms (recomp seulement)
+    0 net_loss 2          paquets sans garantie perdus, en pour cent (recomp seulement)
 
 Le module C (ft_harness.c) lit le même format ; les deux tables de touches doivent rester égales.
 """
@@ -135,7 +137,8 @@ def load_scenario(path: pathlib.Path) -> Scenario:
             is_autopilot = True
         elif command == "unlock" and len(words) == 2:
             pass  # lu par le harnais intégré de la recomp
-        elif (command == "host" and len(words) in (2, 3)) or (command == "join" and len(words) in (3, 4)):
+        elif ((command == "host" and len(words) in (2, 3)) or (command == "join" and len(words) in (3, 4))
+              or (command in ("net_delay", "net_loss") and len(words) == 3)):
             pass  # lu par le harnais intégré de la recomp
         elif command == "language" and len(words) == 3:
             language = words[2]

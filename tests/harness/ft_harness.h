@@ -111,6 +111,14 @@ typedef enum FtHarnessNetSession {
 FtHarnessNetSession ft_harness_net_session(const char **address, const char **name);
 
 /**
+ * @brief Simulateur de liaison demandé par le scénario (commandes « net_delay <ms> » et
+ *        « net_loss <%> », recomp seulement), pour essayer une partie par Internet sur un PC.
+ * @param delay_ms Reçoit le retard en millisecondes (0 : aucun).
+ * @param loss_percent Reçoit les pertes en pour cent (0 : aucune).
+ */
+void ft_harness_net_link(int *delay_ms, int *loss_percent);
+
+/**
  * @brief Remplace l'horloge du jeu : chaque appel avance d'un tick.
  * @return Temps en millisecondes, tick × FT_HARNESS_TICK_MILLISECONDS.
  * @note Au tick de fin du scénario, écrit la trace et termine le processus.

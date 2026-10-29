@@ -330,6 +330,7 @@ typedef enum FtTextId {
     FT_TEXT_LOBBY_FOUND, /**< Titre de la liste des parties trouvées sur le réseau local. */
     FT_TEXT_LOBBY_SEARCHING, /**< Aucune partie trouvée pour l'instant. */
     FT_TEXT_LOBBY_CONNECTING, /**< Connexion à une partie en cours. */
+    FT_TEXT_NETWORK_LINK, /**< Recomp : qualité de la liaison sur la page de session (aller-retour en ms, pertes en %). */
     FT_TEXT_COUNT
 } FtTextId;
 

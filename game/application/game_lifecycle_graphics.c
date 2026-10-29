@@ -10,6 +10,7 @@
  */
 #include "render/ft_render_resources.h"
 #include "game/application/timed_messages.h"
+#include "game/application/remote_car_smoothing.h"
 #include "game/application/game_lifecycle_graphics.h"
 #include "game/players/race_humans.h"
 #include "game/application/menu_demo.h"
@@ -900,6 +901,37 @@ static FtMenuNetworkSession race_network_session_view(void)
     return session;
 }
 
+/**
+ * @brief Écran d'attente d'une course en réseau : image noire et « attente des autres joueurs »,
+ *        présentée hors pause (étapes 2 et 3 de la synchronisation).
+ */
+static void present_waiting_screen(void)
+{
+    char text[100];
+    int32_t row;
+    int32_t column;
+
+    row = 0;
+    if (((int32_t)g_frame_height) > row) {
+        do {
+            column = 0;
+            if (((int32_t)g_frame_width) > column) {
+                do {
+                    FT_BYTE_PTR(g_frame_buffer)[((int32_t)g_frame_width)*row+column] = 0;
+                    ++column;
+                } while (((int32_t)g_frame_width) > column);
+            }
+            ++row;
+        } while (row < ((int32_t)g_frame_height));
+    }
+    sprintf(text, "%s", ft_text(FT_TEXT_WAITING_FOR_PLAYERS, g_settings_race.language));
+    FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 1;
+    ft_render_lft_text(text,g_app_system_font_handles[7],(int32_t)((double)((int32_t)g_frame_width)*0.5),(int32_t)((double)((int32_t)g_frame_height)*0.45));
+    FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 0;
+    if (g_game_paused == 0)
+        ft_gfx_present_frame();
+}
+
 /* Origine : 0x004171F0 RunGameFrame. */
 /** Une image du jeu : écran du CD, menus, chargement de la course, puis course (temps,
  *  voitures, monde, entrées, rendu et son). Rend 0. */
@@ -911,8 +943,6 @@ int32_t ft_app_run_game_frame(void)
     FtSimCar *car_cursor;
     FtAnimatedObjectTransform *name_object;
     double frame_delta;
-    char text[100];
-    int32_t row, column;
 
     if (g_game_lifecycle_state == 2)
         ft_app_update_insert_cd_loading_screen();
@@ -1044,7 +1074,10 @@ int32_t ft_app_run_game_frame(void)
                     if (((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].position_y > 1800.0)
                         ft_sim_update_car_mesh_state();
                     if (((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].is_recovering_fall == 0 && ((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].is_recovering_crash == 0) {
+                        /* Recomp : une voiture distante est montrée lissée (remote_car_smoothing.h). */
+                        ft_remote_smoothing_begin_car(g_app_active_race_participant_index);
                         ft_sim_update_car_and_wheel_objects(g_app_active_race_participant_index);
+                        ft_remote_smoothing_end_car(g_app_active_race_participant_index);
                     } else {
                         ((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index].speed_kmh = 0.0;
                         if (FT_SIM_ACTIVE_PARTICIPANT->driver_kind == 2 && g_app_active_race_participant_index != 0) {
@@ -1121,25 +1154,7 @@ int32_t ft_app_run_game_frame(void)
                 ft_audio_play_cd_audio_track(g_race_cd_track_number);
         }
         if (g_race_session_stage == 2) {
-            row = 0;
-            if (((int32_t)g_frame_height) > row) {
-                do {
-                    column = 0;
-                    if (((int32_t)g_frame_width) > column) {
-                        do {
-                            FT_BYTE_PTR(g_frame_buffer)[((int32_t)g_frame_width)*row+column] = 0;
-                            ++column;
-                        } while (((int32_t)g_frame_width) > column);
-                    }
-                    ++row;
-                } while (row < ((int32_t)g_frame_height));
-            }
-            sprintf(text, "%s", ft_text(FT_TEXT_WAITING_FOR_PLAYERS, g_settings_race.language));
-            FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 1;
-            ft_render_lft_text(text,g_app_system_font_handles[7],(int32_t)((double)((int32_t)g_frame_width)*0.5),(int32_t)((double)((int32_t)g_frame_height)*0.45));
-            FT_FONT_ALIGNMENT(g_app_system_font_handles[7]) = 0;
-            if (g_game_paused == 0)
-                ft_gfx_present_frame();
+            present_waiting_screen();
             race_session = race_network_session_view();
             ft_app_process_multiplayer_sync_stage3(&race_session);
             g_race_session_stage = race_session.sync_stage;
@@ -1152,12 +1167,16 @@ int32_t ft_app_run_game_frame(void)
             }
         }
         if (g_race_session_stage == 3) {
+            /* Recomp : l'attente du départ montre aussi l'écran d'attente. Sur Internet, elle dure un
+             * aller-retour, que le jeu de 1997 passait à tourner à vide, sans image. */
+            present_waiting_screen();
             race_session = race_network_session_view();
             ft_app_process_multiplayer_sync_stage4(&race_session);
             g_race_session_stage = race_session.sync_stage;
             if (g_race_session_stage == 4) {
                 ft_app_compute_frame_delta();
                 ft_app_reset_race_timing_state();
+                ft_remote_smoothing_reset();
                 g_race_start_countdown_time = 0.0;
             }
         }

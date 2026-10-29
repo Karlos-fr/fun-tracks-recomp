@@ -38,6 +38,8 @@ Format :
 0 unlock              recomp seulement : circuits et voitures bonus ouverts (Cape Thor, Tokyo Bullet)
 0 host HOTE           recomp seulement : MULTI JOUEURS → RÉSEAU crée une partie (nom facultatif)
 0 join 127.0.0.1 BOB  recomp seulement : MULTI JOUEURS → RÉSEAU rejoint cette adresse (nom facultatif)
+0 net_delay 150       recomp seulement : chaque paquet envoyé attend 150 ms (essai d'Internet)
+0 net_loss 2          recomp seulement : 2 % des paquets sans garantie sont perdus
 ```
 
 ## Trace

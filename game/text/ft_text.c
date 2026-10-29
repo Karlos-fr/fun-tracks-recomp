@@ -2142,6 +2142,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "ANSLUTER...",
         "CONNEXION..."
     },
+    [FT_TEXT_NETWORK_LINK] = {
+        "PING %d MS - LOSS %d %%",
+        "PING %d MS - VERLUST %d %%",
+        "PING %d MS - PERDITA %d %%",
+        "PING %d MS - PERDIDA %d %%",
+        "PING %d MS - FORLUST %d %%",
+        "PING %d MS - PERTES %d %%"
+    },
     [FT_TEXT_TRACK_RECORD] = {
         "TRACK RECORD",
         "STRECKENREKORD",

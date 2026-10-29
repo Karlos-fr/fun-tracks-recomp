@@ -66,6 +66,9 @@ static int s_option_count;
 /** Commandes « host » et « join » du scénario : session réseau à ouvrir (FtHarnessNetSession), adresse
  *  de l'hôte et nom du joueur. */
 static FtHarnessNetSession s_net_session;
+/** Commandes « net_delay » et « net_loss » : simulateur de liaison (retard en ms, pertes en %). */
+static int s_net_delay_ms;
+static int s_net_loss_percent;
 static char s_net_address[128];
 static char s_net_name[32];
 static char s_output_directory[FT_HARNESS_PATH_LENGTH_MAX];
@@ -234,6 +237,10 @@ static void load_scenario(const char *path)
             s_net_session = FT_HARNESS_NET_JOIN;
             snprintf(s_net_address, sizeof(s_net_address), "%s", key_name);
             snprintf(s_net_name, sizeof(s_net_name), "%s", word_count == 4 ? value : "");
+        } else if (word_count == 3 && strcmp(command, "net_delay") == 0) {
+            s_net_delay_ms = atoi(key_name);
+        } else if (word_count == 3 && strcmp(command, "net_loss") == 0) {
+            s_net_loss_percent = atoi(key_name);
         } else if (word_count == 2 && strcmp(command, "unlock") == 0) {
             s_is_unlocked = true;
         } else if (word_count == 3 && strcmp(command, "players") == 0) {
@@ -372,6 +379,17 @@ FtHarnessNetSession ft_harness_net_session(const char **address, const char **na
     *address = s_net_address;
     *name = s_net_name;
     return ft_harness_is_active() ? s_net_session : FT_HARNESS_NET_NONE;
+}
+
+/**
+ * @brief Simulateur de liaison demandé par le scénario (commandes « net_delay » et « net_loss »).
+ * @param delay_ms Reçoit le retard en millisecondes (0 : aucun).
+ * @param loss_percent Reçoit les pertes en pour cent (0 : aucune).
+ */
+void ft_harness_net_link(int *delay_ms, int *loss_percent)
+{
+    *delay_ms = ft_harness_is_active() ? s_net_delay_ms : 0;
+    *loss_percent = ft_harness_is_active() ? s_net_loss_percent : 0;
 }
 
 long ft_harness_read_clock_ms(void)

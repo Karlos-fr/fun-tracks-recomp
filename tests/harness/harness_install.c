@@ -62,6 +62,8 @@ void ft_harness_install(void)
     FtHarnessNetSession net_session;
     const char *net_address;
     const char *net_name;
+    int net_delay_ms;
+    int net_loss_percent;
 
     if (!ft_harness_is_active()) {
         return;
@@ -86,6 +88,9 @@ void ft_harness_install(void)
         SDL_strlcpy(request.player_name, net_name, sizeof(request.player_name));
         ft_net_set_session_request(&request);
     }
+    /* Liaison simulée (commandes « net_delay » et « net_loss »). */
+    ft_harness_net_link(&net_delay_ms, &net_loss_percent);
+    ft_net_set_link_simulation(net_delay_ms, net_loss_percent);
     ft_audio_set_virtual_output(ft_harness_peek_clock_ms);
     ft_music_set_drive_empty();
     ft_platform_set_frame_observers(ft_harness_capture_frame, ft_harness_record_palette);

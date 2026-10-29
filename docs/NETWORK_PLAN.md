@@ -104,6 +104,26 @@ Reste à essayer entre deux PC et avec la console Android.
 
 Fini quand : à 150 ms de latence simulée, les voitures distantes avancent sans saut visible.
 
+**Fait (2026-10-29).** Ce qui a été fait, et en quoi cela s'écarte des idées de départ :
+- **Lissage** (`game/application/remote_car_smoothing.c`) : plutôt qu'un affichage en retard, un
+  décalage d'affichage par voiture distante, qui absorbe chaque correction d'un paquet puis
+  s'efface en une dizaine d'images ; un replacement (plus de 400 unités) est montré tel quel. La
+  simulation n'est pas touchée : la position décalée ne sert qu'à placer les objets de la voiture.
+- **Débit** (`platform/ft_net.c`) : sur une liaison lente (aller-retour de plus de 80 ms ou plus de
+  2 % de pertes), l'état de chaque voiture part 30 fois par seconde, le plus récent seulement. Au
+  lieu de flottants 32 bits, les paquets sont compressés par ENet (codeur d'intervalle) : les
+  valeurs restent exactes. Un état qui porte un événement de partie part avec garantie.
+- **Mesure** : aller-retour et pertes de la liaison la plus faible sous le circuit, sur la page de
+  session (`ft_net_get_link_quality`).
+- **Essais** : commandes `net_delay` et `net_loss` du harnais (simulateur dans `ft_net.c`),
+  scénarios `host_internet` et `guest_internet`, mesure par `tools/net/remote_motion.py` (position
+  simulée dans la trace, position affichée dans `motion.txt` avec `FT_NET_MOTION_LOG=1`). Voiture
+  de l'hôte vue chez l'invité, images irrégulières (pas d'image s'écartant de plus de 100 % des pas
+  voisins) : voiture locale 1 ; réseau local 85 simulées, 3 affichées ; 150 ms et 2 % de pertes
+  205 simulées et 4 sauts, 1 affichée et aucun saut ; 200 ms, 253 simulées, 3 affichées.
+- En chemin : l'attente du départ (étape 3 de la synchronisation) montre l'écran d'attente au lieu
+  de tourner à vide pendant un aller-retour.
+
 ### Étape 5 — Finitions et documentation
 
 - Messages clairs : partie introuvable, version différente, hôte parti, port fermé.

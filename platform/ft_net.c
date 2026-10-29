@@ -11,8 +11,16 @@
  * invité ne voit que l'hôte (il ne parle qu'à lui). Les joueurs ont des identifiants : 1 pour
  * l'hôte, 2 et suivants pour les invités, donnés par l'hôte. Chaque paquet ENet commence par un
  * octet de genre : bonjour (nom du joueur), bienvenue (identifiant donné et nom de l'hôte), ou
- * message du jeu. L'état des voitures (message 5 du jeu, à chaque image) part sans garantie sur le
- * canal 1 ; tout le reste, fiable et dans l'ordre, sur le canal 0.
+ * message du jeu. Les paquets sont compressés (codeur d'intervalle d'ENet).
+ *
+ * L'état des voitures (message 5 du jeu, une voiture par message, à chaque image) part sur le
+ * canal 1, sans garantie ; tout le reste, fiable et dans l'ordre, sur le canal 0. Pour Internet
+ * (docs/NETWORK_PLAN.md, étape 4) :
+ * - un message 5 qui porte un événement de partie (élimination, relance, départ) part avec
+ *   garantie, toujours sur le canal 1 : il garde sa place parmi les autres états ;
+ * - sur une liaison lente (aller-retour long ou pertes), l'état de chaque voiture part 30 fois par
+ *   seconde au lieu de 60 : seul le plus récent de chaque voiture attend son tour ;
+ * - un simulateur de liaison (retard et pertes, ft_net_set_link_simulation) sert aux essais.
  */
 #include "platform/ft_net.h"
 
@@ -30,6 +38,18 @@
 #define HOST_PLAYER_ID 1u
 /** Message du jeu envoyé sans garantie (état des voitures, FT_NET_MESSAGE_CAR_SYNC). */
 #define UNRELIABLE_MESSAGE_TYPE 5
+/** Canaux ENet : messages ordonnés et garantis, états des voitures. */
+#define CHANNEL_ORDERED 0
+#define CHANNEL_CARS 1
+/** Voitures d'une course au plus (index d'un message 5). */
+#define MAX_CARS 8
+/** Liaison lente : aller-retour (ms) ou pertes (sur ENET_PEER_PACKET_LOSS_SCALE) au-delà. */
+#define SLOW_LINK_ROUND_TRIP_MS 80u
+#define SLOW_LINK_PACKET_LOSS (ENET_PEER_PACKET_LOSS_SCALE / 50u)
+/** Intervalle d'envoi de l'état d'une voiture sur une liaison lente (30 par seconde), en ms. */
+#define SLOW_LINK_INTERVAL_MS 33
+/** Paquets retenus au plus par le simulateur de liaison. */
+#define MAX_DELAYED_PACKETS 4096
 /** Délai d'une connexion à l'hôte, en millisecondes. */
 #define CONNECT_TIMEOUT_MS 4000
 /** Message système de DirectPlay que le jeu classe (platform/engine/directplay.h) : session perdue. */
@@ -81,6 +101,35 @@ static int s_queue_head;
 static int s_queue_count;
 /** Session demandée avant que le jeu ouvre le réseau (salon, harnais). */
 static FtNetSessionRequest s_request;
+
+/**
+ * Début d'un message 5 du jeu (FtNetCarSyncPacket de game/application/multiplayer_sync.h) : ce que
+ * le transport en lit pour choisir son envoi.
+ */
+typedef struct CarSyncHead {
+    int32_t message_type;       /**< UNRELIABLE_MESSAGE_TYPE. */
+    int16_t entry_index;        /**< Voiture. */
+    int16_t network_event;      /**< Événement de la voiture ; 0 : rien. */
+    int16_t pending_event_code; /**< Événement de la partie ; 0 : rien. */
+} CarSyncHead;
+
+/** Un paquet retenu par le simulateur de liaison. */
+typedef struct DelayedPacket {
+    ENetPeer *peer;     /**< Destinataire. */
+    ENetPacket *packet; /**< Paquet. */
+    enet_uint8 channel; /**< Canal. */
+    uint64_t due_ms;    /**< Instant de l'envoi. */
+} DelayedPacket;
+
+/** Simulateur de liaison : retard ajouté à chaque paquet envoyé (ms), pertes (pour cent). */
+static int s_link_delay_ms;
+static int s_link_loss_percent;
+static DelayedPacket s_delayed[MAX_DELAYED_PACKETS];
+static int s_delayed_head;
+static int s_delayed_count;
+/** Liaison lente : dernier état de chaque voiture en attente, par joueur, et dernier envoi. */
+static ENetPacket *s_waiting_cars[MAX_PEERS][MAX_CARS];
+static uint64_t s_last_cars_send_ms;
 
 /** Une partie trouvée par la découverte. */
 typedef struct FoundGame {
@@ -217,7 +266,66 @@ static NetPeer *find_player(FtNetPlayerId id)
 }
 
 /**
- * @brief Envoie un paquet d'un genre donné à une liaison.
+ * @brief Fabrique un paquet : l'octet de genre, puis les octets donnés.
+ * @param kind Genre (NetPacketKind).
+ * @param data Octets qui suivent le genre.
+ * @param size Leur taille.
+ * @param is_reliable Vrai pour un envoi garanti.
+ * @return Le paquet, ou NULL.
+ */
+static ENetPacket *make_packet(unsigned char kind, const void *data, size_t size, bool is_reliable)
+{
+    ENetPacket *packet = enet_packet_create(NULL, size + 1, is_reliable ? ENET_PACKET_FLAG_RELIABLE : 0);
+
+    if (packet != NULL) {
+        packet->data[0] = kind;
+        if (size > 0) {
+            memcpy(packet->data + 1, data, size);
+        }
+    }
+    return packet;
+}
+
+/**
+ * @brief Remet un paquet à ENet, ou au simulateur de liaison s'il est réglé (un paquet sans garantie
+ *        peut s'y perdre ; tous attendent le retard donné).
+ * @param peer Destinataire.
+ * @param channel Canal.
+ * @param packet Paquet, confié.
+ * @return 1 si le paquet est parti (ou retenu), 0 sinon.
+ */
+static int deliver(ENetPeer *peer, enet_uint8 channel, ENetPacket *packet)
+{
+    if ((packet->flags & ENET_PACKET_FLAG_RELIABLE) == 0 && s_link_loss_percent > 0 &&
+        (int)SDL_rand(100) < s_link_loss_percent) {
+        enet_packet_destroy(packet);
+        return 1;
+    }
+    if (s_link_delay_ms > 0) {
+        DelayedPacket *delayed;
+
+        if (s_delayed_count == MAX_DELAYED_PACKETS) {
+            enet_packet_destroy(packet);
+            return 0;
+        }
+        delayed = &s_delayed[(s_delayed_head + s_delayed_count) % MAX_DELAYED_PACKETS];
+        delayed->peer = peer;
+        delayed->packet = packet;
+        delayed->channel = channel;
+        delayed->due_ms = SDL_GetTicks() + (uint64_t)s_link_delay_ms;
+        ++s_delayed_count;
+        return 1;
+    }
+    if (enet_peer_send(peer, channel, packet) != 0) {
+        enet_packet_destroy(packet);
+        return 0;
+    }
+    return 1;
+}
+
+/**
+ * @brief Envoie un paquet d'un genre donné à une liaison, sur le canal des messages ordonnés ou
+ *        sur celui des voitures.
  * @param peer Liaison.
  * @param kind Genre (NetPacketKind).
  * @param data Octets qui suivent le genre.
@@ -227,20 +335,9 @@ static NetPeer *find_player(FtNetPlayerId id)
  */
 static int send_packet(ENetPeer *peer, unsigned char kind, const void *data, size_t size, bool is_reliable)
 {
-    ENetPacket *packet = enet_packet_create(NULL, size + 1, is_reliable ? ENET_PACKET_FLAG_RELIABLE : 0);
+    ENetPacket *packet = make_packet(kind, data, size, is_reliable);
 
-    if (packet == NULL) {
-        return 0;
-    }
-    packet->data[0] = kind;
-    if (size > 0) {
-        memcpy(packet->data + 1, data, size);
-    }
-    if (enet_peer_send(peer, is_reliable ? 0 : 1, packet) != 0) {
-        enet_packet_destroy(packet);
-        return 0;
-    }
-    return 1;
+    return packet != NULL && deliver(peer, is_reliable ? CHANNEL_ORDERED : CHANNEL_CARS, packet);
 }
 
 /**
@@ -302,6 +399,94 @@ static void handle_packet(ENetPeer *peer, const ENetPacket *packet)
 }
 
 static void answer_probes(void);
+static NetPeer *find_peer(const ENetPeer *peer);
+
+/**
+ * @brief Aller-retour d'une liaison : celui mesuré par ENet, plus le retard du simulateur à l'aller
+ *        et au retour (ENet le mesure avec ses propres accusés, qui ne passent pas par le
+ *        simulateur ; l'autre poste est supposé réglé de même).
+ * @param peer Liaison.
+ * @return Aller-retour en millisecondes.
+ */
+static enet_uint32 round_trip_of(const ENetPeer *peer)
+{
+    return peer->roundTripTime + 2u * (enet_uint32)s_link_delay_ms;
+}
+
+/** @brief Simulateur de liaison : remet à ENet les paquets dont le retard est écoulé. */
+static void send_due_packets(void)
+{
+    uint64_t now = SDL_GetTicks();
+
+    while (s_delayed_count > 0 && s_delayed[s_delayed_head].due_ms <= now) {
+        DelayedPacket *delayed = &s_delayed[s_delayed_head];
+
+        /* Un joueur parti entre-temps ne reçoit plus rien. */
+        if (find_peer(delayed->peer) == NULL || enet_peer_send(delayed->peer, delayed->channel, delayed->packet) != 0) {
+            enet_packet_destroy(delayed->packet);
+        }
+        s_delayed_head = (s_delayed_head + 1) % MAX_DELAYED_PACKETS;
+        --s_delayed_count;
+    }
+}
+
+/**
+ * @brief Liaison lente : envoie l'état en attente d'une voiture, s'il y en a un.
+ * @param slot Place du joueur dans s_peers.
+ * @param car Voiture.
+ */
+static void send_waiting_car(int slot, int car)
+{
+    ENetPacket *packet = s_waiting_cars[slot][car];
+
+    if (packet != NULL) {
+        s_waiting_cars[slot][car] = NULL;
+        if (s_peers[slot].peer != NULL) {
+            deliver(s_peers[slot].peer, CHANNEL_CARS, packet);
+        } else {
+            enet_packet_destroy(packet);
+        }
+    }
+}
+
+/** @brief Liaison lente : envoie 30 fois par seconde le dernier état de chaque voiture. */
+static void send_waiting_cars(void)
+{
+    uint64_t now = SDL_GetTicks();
+    int slot;
+    int car;
+
+    if (now - s_last_cars_send_ms < SLOW_LINK_INTERVAL_MS) {
+        return;
+    }
+    s_last_cars_send_ms = now;
+    for (slot = 0; slot < MAX_PEERS; ++slot) {
+        for (car = 0; car < MAX_CARS; ++car) {
+            send_waiting_car(slot, car);
+        }
+    }
+}
+
+/** @brief Oublie les paquets retenus et en attente (session fermée). */
+static void discard_waiting_packets(void)
+{
+    int slot;
+    int car;
+
+    while (s_delayed_count > 0) {
+        enet_packet_destroy(s_delayed[s_delayed_head].packet);
+        s_delayed_head = (s_delayed_head + 1) % MAX_DELAYED_PACKETS;
+        --s_delayed_count;
+    }
+    for (slot = 0; slot < MAX_PEERS; ++slot) {
+        for (car = 0; car < MAX_CARS; ++car) {
+            if (s_waiting_cars[slot][car] != NULL) {
+                enet_packet_destroy(s_waiting_cars[slot][car]);
+                s_waiting_cars[slot][car] = NULL;
+            }
+        }
+    }
+}
 
 /**
  * @brief Traite les événements ENet en attente.
@@ -317,6 +502,8 @@ static void pump(uint32_t timeout_ms)
     if (s_responder != ENET_SOCKET_NULL) {
         answer_probes();
     }
+    send_waiting_cars();
+    send_due_packets();
     while (enet_host_service(s_enet_host, &event, timeout_ms) > 0) {
         timeout_ms = 0;
         switch (event.type) {
@@ -595,6 +782,7 @@ static void close_host(void)
 {
     int index;
 
+    discard_waiting_packets();
     if (s_enet_host != NULL) {
         for (index = 0; index < MAX_PEERS; ++index) {
             if (s_peers[index].peer != NULL) {
@@ -627,6 +815,7 @@ static int open_host(uint16_t port)
     if (s_enet_host == NULL) {
         return 0;
     }
+    enet_host_compress_with_range_coder(s_enet_host);
     s_is_server = true;
     s_local_id = HOST_PLAYER_ID;
     s_next_guest_id = HOST_PLAYER_ID + 1;
@@ -657,6 +846,7 @@ static int open_guest(const char *host_name, uint16_t port)
     if (s_enet_host == NULL) {
         return 0;
     }
+    enet_host_compress_with_range_coder(s_enet_host);
     s_is_server = false;
     peer = enet_host_connect(s_enet_host, &address, 2, 0);
     if (peer == NULL) {
@@ -670,7 +860,8 @@ static int open_guest(const char *host_name, uint16_t port)
     while (SDL_GetTicks() - start < CONNECT_TIMEOUT_MS) {
         ENetEvent event;
 
-        if (enet_host_service(s_enet_host, &event, 50) > 0) {
+        send_due_packets();
+        if (enet_host_service(s_enet_host, &event, 10) > 0) {
             if (event.type == ENET_EVENT_TYPE_CONNECT) {
                 send_packet(peer, PACKET_HELLO, s_local_name, FT_NET_NAME_CAPACITY, true);
             } else if (event.type == ENET_EVENT_TYPE_RECEIVE) {
@@ -712,6 +903,37 @@ void ft_net_set_session_open(int is_open)
     lock();
     s_is_session_open = is_open != 0;
     unlock();
+}
+
+/** @brief Règle le simulateur de liaison (voir ft_net.h). */
+void ft_net_set_link_simulation(int delay_ms, int loss_percent)
+{
+    lock();
+    s_link_delay_ms = delay_ms > 0 ? delay_ms : 0;
+    s_link_loss_percent = loss_percent > 0 ? SDL_min(loss_percent, 100) : 0;
+    unlock();
+}
+
+/** @brief Qualité de la liaison la plus faible (voir ft_net.h). */
+int ft_net_get_link_quality(int *round_trip_ms, int *loss_percent)
+{
+    int index;
+    int is_linked = 0;
+
+    *round_trip_ms = 0;
+    *loss_percent = 0;
+    lock();
+    for (index = 0; index < MAX_PEERS; ++index) {
+        const ENetPeer *peer = s_peers[index].peer;
+
+        if (peer != NULL && s_peers[index].is_ready) {
+            is_linked = 1;
+            *round_trip_ms = SDL_max(*round_trip_ms, (int)round_trip_of(peer));
+            *loss_percent = SDL_max(*loss_percent, (int)(peer->packetLoss * 100u / ENET_PEER_PACKET_LOSS_SCALE));
+        }
+    }
+    unlock();
+    return is_linked;
 }
 
 /** @brief Dit si une session est demandée (voir ft_net.h). */
@@ -842,6 +1064,49 @@ FtNetResult ft_net_get_player_caps(FtNetPlayerId player_id, FtNetCaps *caps)
 
 static FtNetResult send_locked(FtNetPlayerId destination_player_id, const void *message, size_t message_size);
 
+/**
+ * @brief Envoie un message du jeu à un joueur, selon son genre : fiable et ordonné ; état d'une
+ *        voiture sans garantie (garanti s'il porte un événement de partie), retenu jusqu'au
+ *        prochain envoi à 30 par seconde sur une liaison lente, sauf s'il porte un événement.
+ * @param slot Place du joueur dans s_peers.
+ * @param message_type Type du message (son premier mot).
+ * @param message Message.
+ * @param message_size Taille.
+ * @return 1 si le message est parti (ou attend son tour), 0 sinon.
+ */
+static int send_game_message(int slot, int32_t message_type, const void *message, size_t message_size)
+{
+    ENetPeer *peer = s_peers[slot].peer;
+    CarSyncHead head;
+    ENetPacket *packet;
+    bool has_event;
+
+    if (message_type != UNRELIABLE_MESSAGE_TYPE || message_size < sizeof(head)) {
+        return send_packet(peer, PACKET_GAME, message, message_size, true);
+    }
+    SDL_memcpy(&head, message, sizeof(head));
+    has_event = head.pending_event_code != 0;
+    packet = make_packet(PACKET_GAME, message, message_size, has_event);
+    if (packet == NULL) {
+        return 0;
+    }
+    if (head.entry_index >= 0 && head.entry_index < MAX_CARS) {
+        bool is_slow = round_trip_of(peer) > SLOW_LINK_ROUND_TRIP_MS || peer->packetLoss > SLOW_LINK_PACKET_LOSS;
+
+        /* Un état qui attend son tour est remplacé par le plus récent, ou part avant un événement
+         * ou une voiture qui en porte (son changement d'aspect) : l'ordre est gardé. */
+        if (is_slow && !has_event && head.network_event == 0) {
+            if (s_waiting_cars[slot][head.entry_index] != NULL) {
+                enet_packet_destroy(s_waiting_cars[slot][head.entry_index]);
+            }
+            s_waiting_cars[slot][head.entry_index] = packet;
+            return 1;
+        }
+        send_waiting_car(slot, head.entry_index);
+    }
+    return deliver(peer, CHANNEL_CARS, packet);
+}
+
 /* En 1997 (0x0045A270 SendDirectPlayMessage) : Send du joueur local, drapeaux 8. */
 FtNetResult ft_net_send(FtNetPlayerId source_player_id, FtNetPlayerId destination_player_id,
                         const void *message, size_t message_size)
@@ -865,8 +1130,8 @@ FtNetResult ft_net_send(FtNetPlayerId source_player_id, FtNetPlayerId destinatio
 static FtNetResult send_locked(FtNetPlayerId destination_player_id, const void *message, size_t message_size)
 {
     int32_t message_type = 0;
-    bool is_reliable;
     int index;
+    int result = 1;
 
     if (s_enet_host == NULL) {
         return FT_NET_ERROR_NO_SESSION;
@@ -877,11 +1142,10 @@ static FtNetResult send_locked(FtNetPlayerId destination_player_id, const void *
     if (message_size >= sizeof(message_type)) {
         SDL_memcpy(&message_type, message, sizeof(message_type));
     }
-    is_reliable = message_type != UNRELIABLE_MESSAGE_TYPE;
     if (destination_player_id == FT_NET_ALL_PLAYERS) {
         for (index = 0; index < MAX_PEERS; ++index) {
             if (s_peers[index].peer != NULL && s_peers[index].is_ready) {
-                send_packet(s_peers[index].peer, PACKET_GAME, message, message_size, is_reliable);
+                send_game_message(index, message_type, message, message_size);
             }
         }
     } else {
@@ -890,12 +1154,10 @@ static FtNetResult send_locked(FtNetPlayerId destination_player_id, const void *
         if (entry == NULL) {
             return FT_NET_ERROR_INVALID_PLAYER;
         }
-        if (!send_packet(entry->peer, PACKET_GAME, message, message_size, is_reliable)) {
-            return FT_NET_ERROR_GENERIC;
-        }
+        result = send_game_message((int)(entry - s_peers), message_type, message, message_size);
     }
     enet_host_flush(s_enet_host);
-    return FT_NET_OK;
+    return result ? FT_NET_OK : FT_NET_ERROR_GENERIC;
 }
 
 /*
