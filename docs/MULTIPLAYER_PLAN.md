@@ -299,8 +299,36 @@ Fini quand :
 ### Étape 6 — Budget de rendu et finitions
 
 - Budget par vue (ombres, lampes, effets), mesures à 6 vues.
-- Couleurs des joueurs, repères, son.
+- Repères, son.
 - `docs/SETTINGS.md`, README, CHANGELOG.
+
+Fait :
+- ombres : la carte a deux couches de 2048 ; jusqu'à deux vues ombrées, une couche chacune, au-delà
+  une tuile de 1024 par vue (huit tuiles) : toutes les vues ont leur ombre, sans mémoire de plus
+  (avant, les vues 3 à 6 n'en avaient pas) ;
+- les vues de course, qui ne se recouvrent jamais, sont tracées en une seule passe : l'image est
+  chargée, rangée et ramenée de ses échantillons (MSAA) une fois, quel que soit le nombre de vues ;
+- ce qui reste fait par vue l'est par nature : objets vus et projetés par chaque caméra, ombre
+  autour de chaque caméra (deux vues séparées sont loin l'une de l'autre). Maillages, textures et
+  matières sont communs ;
+- sources de lumière : une table par vue (128 au plus), son : un auditeur par joueur (étape 3) ;
+- couleurs des joueurs : écartées (choix de l'utilisateur, fidélité à l'original) ;
+- repères « J1 » à « J6 » (absents de l'original, utiles dans une vue commune) : discrets et à
+  l'échelle de la perspective, plus petits au loin ;
+- mesure : `FT_RENDER_STATS=<fichier>` écrit le temps moyen par image selon le nombre de vues.
+
+Mesures (Windows, 32 bits, Vulkan, 1280 × 720, course à six sur Snake Island, images par seconde) :
+
+| Vues | Réglages par défaut | Tous les effets | Tous les effets + MSAA ×4 |
+|---|---|---|---|
+| 1 | 119 | 97 | – |
+| 2 | 102 | 83 | 75 |
+| 3 | 98 | 82 | 77 |
+| 4 | 87 | 71 | 64 |
+| 6 | 77 | 61 | 55 (49 avec une passe par vue) |
+
+« Tous les effets » : éclairage dynamique, ombres détaillées, reflets complets, nuit, pluie, impacts
+de pluie, relief. Chaque vue de plus coûte environ 1 ms.
 
 ## Ce qui ne change pas
 

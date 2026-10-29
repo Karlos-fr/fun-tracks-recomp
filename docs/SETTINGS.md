@@ -33,6 +33,29 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `time_of_day` | `moment` | `original` | `original`, `day`, `dusk`, `night` |
 | `fps_counter` | `compteur_fps` | `no` | `no`, `yes` |
 
+## Joueurs du poste
+
+Jeu à plusieurs sur le même écran, en 3D (docs/MULTIPLAYER_PLAN.md) : jusqu'à six joueurs, deux au
+plus au clavier (ses moitiés gauche et droite), les autres à la manette. Chaque joueur `N` (1 à 6) a
+ses clés `playerN_*`, écrites quand il change ses réglages (OPTIONS → JOUEURS, écran « rejoindre »,
+ligne JOUEURS du menu pause) ou choisit sa voiture. Une clé absente prend sa valeur par défaut.
+
+| Clé | Défaut | Valeurs |
+|---|---|---|
+| `playerN_device` | J1 `keyboard_right`, J2 `keyboard_left`, J3 à J6 la première à la quatrième manette | `keyboard_left`, `keyboard_right`, ou `gamepad:<GUID>:<rang>` (modèle de la manette et rang parmi celles du même modèle : débranchée puis rebranchée, elle retrouve son joueur) |
+| `playerN_<action>` | commande par défaut de l'appareil | `key:<code>` (touche, code DirectInput), `button:<nom>` (`A`, `B`, `X`, `Y`, `BACK`, `START`, `LB`, `RB`, `UP`, `DOWN`, `LEFT`, `RIGHT`…), `axis:<axe><sens>` (`LEFTX-`, `LEFTY+`, `LT+`, `RT+`…), ou `none` |
+| `playerN_<action>_2` | seconde commande par défaut | une seconde commande pour la même action, mêmes valeurs |
+| `playerN_name` | vide | nom du joueur |
+| `playerN_car` | `0` | rang de la dernière voiture choisie dans la liste des menus |
+| `playerN_gearbox` | `automatic` | `automatic`, `manual` |
+| `playerN_auto_accelerate` | `no` | `no`, `yes` |
+
+Les actions (`<action>`) sont `left`, `right`, `accelerate`, `brake`, `gear_up`, `gear_down`,
+`turbo`, `rear_view` et `pause`. Exemple : `player3_accelerate=axis:RT+`. Les touches du clavier des
+joueurs 1 et 2 restent celles des pages des touches du jeu, et leur boîte, leur accélération
+automatique et leur voiture sont recopiées dans `fun_win.btz` au format d'origine : le jeu à deux
+en moteur logiciel reste celui de 1997.
+
 Les options graphiques gardent leurs dépendances (par exemple les ombres demandent l'éclairage
 dynamique, les textures HD demandent un pack présent et les mipmaps).
 

@@ -29,6 +29,18 @@ ses choix et ses commentaires ; ses anciennes clés et valeurs sont traduites à
 Les valeurs manquantes gardent leur défaut sans compléter le fichier existant.
 Liste des clés, valeurs et anciens noms : [docs/SETTINGS.md](docs/SETTINGS.md).
 
+### Jeu à plusieurs sur le même écran
+
+Avec un moteur 3D, jusqu'à six joueurs : deux au plus au clavier (ses moitiés gauche et droite), les
+autres à la manette. MULTI JOUEURS → ÉCRAN DIVISÉ : chaque manette rejoint ou quitte avec Y, la
+moitié gauche du clavier avec une de ses touches ; puis tous choisissent leur voiture en même temps,
+chacun dans son cadre. Les vues se partagent et se regroupent selon la course : les joueurs proches
+partagent une vue, ceux qui s'écartent ont la leur (de 1 à 6 vues). Chaque joueur règle son appareil
+et ses commandes (OPTIONS → JOUEURS, Select sur l'écran « rejoindre », ligne JOUEURS du menu pause) ;
+celui qui met en pause pilote le menu de pause avec son appareil. Le moteur logiciel garde le jeu à
+deux de 1997. Plan et choix : [docs/MULTIPLAYER_PLAN.md](docs/MULTIPLAYER_PLAN.md) ; clés des
+joueurs : [docs/SETTINGS.md](docs/SETTINGS.md).
+
 ### Android (consoles portables à manette)
 
 Prérequis : Android Studio (SDK, NDK 30 et CMake 4.1 installés par son gestionnaire de SDK), Python, et
@@ -43,14 +55,14 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 Le paquet (ARM 64 bits, Android 10 au minimum) ne contient pas les données du jeu : copier le dossier
 d'une installation de Fun Tracks dans `Android/data/com.karlos.funtracks/files/` de l'appareil
-(adb ou câble USB). Les boutons de la manette sont changés en touches du jeu ; la page des touches du
-jeu accepte aussi les boutons (« PAD A »...). La partie Java de SDL est reprise de son archive à la
+(adb ou câble USB). Dans les menus, les boutons de la manette sont changés en touches du jeu ; en
+course, chaque manette conduit la voiture de son joueur par ses propres commandes, et la page des
+touches du jeu accepte aussi les boutons (« PAD A »...). La partie Java de SDL est reprise de son archive à la
 construction.
 
 Vérification complète avant un commit : `powershell -File tools\check.ps1`.
 Détecteurs d'erreurs (AddressSanitizer, UndefinedBehaviorSanitizer) sur les scénarios du harnais : `powershell -File tools\check_sanitizers.ps1 -GameDir <dossier du jeu>` (LLVM installé pour clang-cl).
-Banc d'essai du rendu 3D (captures comparées à des références, enchaînements de courses) : `powershell -File tools
-ender_check.ps1 -GameDir <dossier du jeu>` (`-Update` pour reprendre les références, `-Stress N` pour N enchaînements).
+Banc d'essai du rendu 3D (captures comparées à des références, enchaînements de courses) : `powershell -File tools\render_check.ps1 -GameDir <dossier du jeu>` (`-Update` pour reprendre les références, `-Stress N` pour N enchaînements).
 Packs de textures HD (lignes TEXTURES des options graphiques) : `python tools\upscale_textures.py --game <dossier du jeu>` écrit `textures_hd\x2` et `textures_hd\x4` dans le dossier du jeu ; `tools\dump_textures.py` extrait les pages d'origine pour en retoucher (docs/GRAPHICS_PLAN.md).
 Architecture de la couche recomp (le jeu déclare, le rendu exécute) : [docs/RECOMP_LAYER_PLAN.md](docs/RECOMP_LAYER_PLAN.md).
 Conventions de code : [CONVENTIONS.md](CONVENTIONS.md).

@@ -505,9 +505,10 @@ static void restore_original_views(void)
  * @param point Point du monde.
  * @param screen_x Reçoit sa colonne dans l'image du jeu.
  * @param screen_y Reçoit sa ligne.
+ * @param depth Reçoit sa profondeur devant la caméra, en unités du monde.
  * @return 1 s'il est devant la caméra, 0 sinon.
  */
-static int project_view_point(const double point[3], int32_t *screen_x, int32_t *screen_y)
+static int project_view_point(const double point[3], int32_t *screen_x, int32_t *screen_y, double *depth)
 {
     double pitch = -g_world_renderer_state->angles[0] * 0.0017453292519943333;
     double yaw = -g_world_renderer_state->angles[1] * 0.0017453292519943333;
@@ -528,12 +529,112 @@ static int project_view_point(const double point[3], int32_t *screen_x, int32_t 
     }
     *screen_x = g_world_renderer_state->half_width - (int32_t)(g_world_renderer_state->scaled_width * x / z);
     *screen_y = g_world_renderer_state->half_height - (int32_t)(g_world_renderer_state->scaled_height * y / z);
+    *depth = z;
     return 1;
 }
 
+/** Image d'un repère de joueur (« J1 ») à sa taille d'origine, et la même agrandie ou réduite. */
+#define MARKER_MAX_WIDTH 64
+#define MARKER_MAX_HEIGHT 32
+/** Hauteur d'un repère dans le monde, en unités (une voiture en fait une soixantaine de long). */
+#define MARKER_WORLD_HEIGHT 40.0
+/** Bornes de l'échelle d'un repère : lisible au loin, discret de près. */
+#define MARKER_MIN_SCALE 0.55
+#define MARKER_MAX_SCALE 0.8
+
 /**
- * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étape 4) : repère au-dessus de la voiture de chaque joueur
- *        du poste visible dans la vue (« J1 » à « J6 »), pour se retrouver dans une vue commune.
+ * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étape 6) : pose un repère de joueur à l'échelle de la
+ *        perspective : son texte, écrit à sa taille dans une petite image, y est recopié réduit
+ *        (point le plus proche), rogné à la vue, et marqué comme interface pour rester opaque sur la
+ *        scène 3D.
+ * @param text Texte du repère.
+ * @param font Police.
+ * @param x Colonne du milieu du bas du repère.
+ * @param y Ligne du bas du repère.
+ * @param scale Échelle (MARKER_MIN_SCALE à MARKER_MAX_SCALE).
+ * @param left Colonne de gauche de la vue.
+ * @param top Ligne du haut de la vue.
+ * @param right Colonne de droite de la vue (exclue).
+ * @param bottom Ligne du bas de la vue (exclue).
+ */
+static void draw_scaled_marker(const char *text, int32_t font, int32_t x, int32_t y, double scale, int32_t left,
+                               int32_t top, int32_t right, int32_t bottom)
+{
+    static uint8_t s_source[MARKER_MAX_WIDTH * MARKER_MAX_HEIGHT];
+    static uint8_t s_scaled[MARKER_MAX_WIDTH * MARKER_MAX_HEIGHT];
+    int32_t width = ft_render_measure_lft_text_width(text, font) + 2;
+    int32_t height = 8 * (FT_FRAME_HEIGHT / 200 > 0 ? FT_FRAME_HEIGHT / 200 : 1) + 2;
+    int32_t scaled_width;
+    int32_t scaled_height;
+    int32_t x0;
+    int32_t y0;
+    int32_t column;
+    int32_t row;
+
+    if (width > MARKER_MAX_WIDTH) {
+        width = MARKER_MAX_WIDTH;
+    }
+    if (height > MARKER_MAX_HEIGHT) {
+        height = MARKER_MAX_HEIGHT;
+    }
+    scaled_width = (int32_t)(width * scale + 0.5);
+    scaled_height = (int32_t)(height * scale + 0.5);
+    if (scaled_width <= 0 || scaled_height <= 0) {
+        return;
+    }
+    /* Le texte à sa taille, puis l'image du jeu reprend sa place de cible. */
+    memset(s_source, 0, sizeof(s_source));
+    ft_render_configure_software_render_target(s_source, MARKER_MAX_WIDTH, MARKER_MAX_WIDTH, MARKER_MAX_HEIGHT, 8);
+    ft_render_lft_text(text, font, 1, 1);
+    ft_render_configure_software_render_target(FT_FRAME_PIXEL_BUFFER, FT_FRAME_WIDTH, FT_FRAME_WIDTH, FT_FRAME_HEIGHT, 8);
+    ft_render_set_software_viewport(left, top, right, bottom);
+
+    /* Réduction au point le plus proche, rognée à la vue. */
+    x0 = x - scaled_width / 2;
+    y0 = y - scaled_height;
+    memset(s_scaled, 0, sizeof(s_scaled));
+    for (row = 0; row < scaled_height; ++row) {
+        const uint8_t *source_row = s_source + (int32_t)(row / scale) * MARKER_MAX_WIDTH;
+
+        for (column = 0; column < scaled_width; ++column) {
+            s_scaled[row * MARKER_MAX_WIDTH + column] = source_row[(int32_t)(column / scale)];
+        }
+    }
+    for (row = 0; row < scaled_height; ++row) {
+        if (y0 + row < top || y0 + row >= bottom) {
+            memset(s_scaled + row * MARKER_MAX_WIDTH, 0, (size_t)scaled_width);
+            continue;
+        }
+        for (column = 0; column < scaled_width; ++column) {
+            if (x0 + column < left || x0 + column >= right) {
+                s_scaled[row * MARKER_MAX_WIDTH + column] = 0;
+            } else if (s_scaled[row * MARKER_MAX_WIDTH + column] != 0) {
+                FT_FRAME_PIXEL_BUFFER[(y0 + row) * FT_FRAME_WIDTH + x0 + column] =
+                    s_scaled[row * MARKER_MAX_WIDTH + column];
+            }
+        }
+    }
+    /* Opaque au-dessus de la scène 3D, accroché au milieu de la vue comme le reste de son interface. */
+    {
+        int32_t first_row = y0 < top ? top - y0 : 0;
+        int32_t first_column = x0 < left ? left - x0 : 0;
+        int32_t rows = (y0 + scaled_height > bottom ? bottom - y0 : scaled_height) - first_row;
+        int32_t columns = (x0 + scaled_width > right ? right - x0 : scaled_width) - first_column;
+
+        if (rows > 0 && columns > 0) {
+            ft_render_set_interface_anchor(FT_RENDER_ANCHOR_CENTER);
+            ft_render_mark_interface_pixels(FT_FRAME_PIXEL_BUFFER + (y0 + first_row) * FT_FRAME_WIDTH + x0 + first_column,
+                                            FT_FRAME_WIDTH, s_scaled + first_row * MARKER_MAX_WIDTH + first_column,
+                                            MARKER_MAX_WIDTH, columns, rows);
+            ft_render_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
+        }
+    }
+}
+
+/**
+ * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étapes 4 et 6) : repère au-dessus de la voiture de chaque
+ *        joueur du poste visible dans la vue (« J1 » à « J6 »), pour se retrouver dans une vue commune ;
+ *        discret, et à l'échelle de la perspective (plus petit au loin), comme posé dans la scène.
  * @param left Colonne de gauche de la vue.
  * @param top Ligne du haut.
  * @param right Colonne de droite (exclue).
@@ -547,24 +648,25 @@ static void draw_player_markers(int32_t left, int32_t top, int32_t right, int32_
     for (car = 0; car < ft_race_human_count(); ++car) {
         const FtSimCar *state = (const FtSimCar *)FT_FRAME_CAR(car);
         double point[3];
+        double depth;
+        double scale;
         int32_t x;
         int32_t y;
         char text[8];
 
         /* Au-dessus du toit : la hauteur du monde croît vers le haut. */
         point[0] = state->position_x;
-        point[1] = state->position_y + 70.0;
+        point[1] = state->position_y + 50.0;
         point[2] = state->position_z;
-        if (!project_view_point(point, &x, &y) || x < left + 8 || x >= right - 8 || y < top + 8 || y >= bottom - 16) {
+        if (!project_view_point(point, &x, &y, &depth) || x < left || x >= right || y < top || y >= bottom) {
             continue;
         }
         sprintf(text, "J%d", (int)car + 1);
-        /* Texte de l'interface (accroche du centre), au-dessus de la scène 3D. */
-        ft_render_set_interface_anchor(FT_RENDER_ANCHOR_CENTER);
-        g_render_lft_font_slots[font].horizontal_alignment = 1;
-        ft_render_lft_text(text, font, x, y);
-        g_render_lft_font_slots[font].horizontal_alignment = 0;
-        ft_render_set_interface_anchor(FT_RENDER_ANCHOR_NONE);
+        /* Hauteur à l'écran d'un repère de MARKER_WORLD_HEIGHT à cette profondeur, bornée. */
+        scale = g_world_renderer_state->scaled_height * MARKER_WORLD_HEIGHT / depth /
+                (8.0 * (FT_FRAME_HEIGHT / 200 > 0 ? FT_FRAME_HEIGHT / 200 : 1));
+        scale = scale < MARKER_MIN_SCALE ? MARKER_MIN_SCALE : scale > MARKER_MAX_SCALE ? MARKER_MAX_SCALE : scale;
+        draw_scaled_marker(text, font, x, y, scale, left, top, right, bottom);
     }
 }
 
