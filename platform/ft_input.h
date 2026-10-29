@@ -217,7 +217,8 @@ void ft_input_release_keyboard(void);
  * @brief Prend les changements de touches arrivés depuis le dernier appel.
  * @param events Reçoit au plus capacity événements, du plus ancien au plus récent.
  * @param capacity Place disponible dans events.
- * @return Nombre d'événements rendus ; avec le harnais, les touches de son scénario dues à ce pas.
+ * @return Nombre d'événements rendus ; avec le harnais, les touches de son scénario dues à ce pas,
+ *         puis celles des manettes (simulées).
  */
 int ft_input_read_key_events(FtInputKeyEvent *events, int capacity);
 

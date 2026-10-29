@@ -1,0 +1,56 @@
+# Pause à la manette seule (docs/MULTIPLAYER_PLAN.md, étape 5) : course à trois, J3 met en pause avec
+# Start ; la croix de J2 ne fait rien ; J3 descend sur JOUEURS et ouvre ses réglages avec A.
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+400 press DOWN
+403 release DOWN
+450 press RETURN
+454 release RETURN
+520 pad 0 button:Y=1
+524 pad 0 button:Y=0
+550 pad 1 button:Y=1
+554 pad 1 button:Y=0
+640 press RETURN
+644 release RETURN
+720 press RETURN
+724 release RETURN
+820 pad 0 button:RIGHT=1
+824 pad 0 button:RIGHT=0
+840 pad 1 button:RIGHT=1
+844 pad 1 button:RIGHT=0
+860 pad 1 button:RIGHT=1
+864 pad 1 button:RIGHT=0
+920 press RETURN
+924 release RETURN
+940 pad 0 button:A=1
+944 pad 0 button:A=0
+980 pad 1 button:A=1
+984 pad 1 button:A=0
+1120 press RETURN
+1124 release RETURN
+1600 pad 1 button:START=1
+1603 pad 1 button:START=0
+1620 pad 0 button:DOWN=1
+1623 pad 0 button:DOWN=0
+1632 pad 0 button:DOWN=1
+1635 pad 0 button:DOWN=0
+1644 pad 0 button:DOWN=1
+1647 pad 0 button:DOWN=0
+1656 image
+1666 pad 1 button:DOWN=1
+1669 pad 1 button:DOWN=0
+1678 pad 1 button:DOWN=1
+1681 pad 1 button:DOWN=0
+1690 pad 1 button:DOWN=1
+1693 pad 1 button:DOWN=0
+1702 pad 1 button:DOWN=1
+1705 pad 1 button:DOWN=0
+1714 pad 1 button:DOWN=1
+1717 pad 1 button:DOWN=0
+1726 image
+1736 pad 1 button:A=1
+1739 pad 1 button:A=0
+1766 image
+1769 end

@@ -19,6 +19,8 @@ SDL_COMPILE_TIME_ASSERT(axis_right_trigger, (int)FT_INPUT_AXIS_RIGHT_TRIGGER - (
 
 /** Nombre de commandes suivies par appareil : touches (256), boutons, puis deux sens par axe. */
 #define CONTROL_SLOTS (256 + SDL_GAMEPAD_BUTTON_COUNT + 2 * SDL_GAMEPAD_AXIS_COUNT)
+/** Premier numéro SDL des manettes simulées (les vrais numéros sont petits). */
+#define SIMULATED_INSTANCE_BASE 0x7F000000u
 /** Course au-delà de laquelle un axe est tenu (sur 1). */
 #define AXIS_HELD 0.5f
 
@@ -182,7 +184,8 @@ int ft_input_device_of_gamepad_instance(uint32_t instance)
     int index;
 
     for (index = FT_INPUT_DEVICE_FIRST_GAMEPAD; index < FT_INPUT_DEVICE_MAX; ++index) {
-        if (s_devices[index].gamepad != NULL && s_devices[index].instance == (SDL_JoystickID)instance) {
+        if ((s_devices[index].gamepad != NULL || s_devices[index].is_simulated) &&
+            s_devices[index].instance == (SDL_JoystickID)instance) {
             return index;
         }
     }
@@ -544,6 +547,8 @@ void ft_input_devices_use_simulation(void)
         SDL_zerop(device);
         device->kind = FT_INPUT_DEVICE_KIND_GAMEPAD;
         device->is_simulated = 1;
+        /* Numéro hors de ceux que SDL donne : les événements simulés désignent leur manette. */
+        device->instance = (SDL_JoystickID)(SIMULATED_INSTANCE_BASE + index);
         SDL_snprintf(device->identity, sizeof(device->identity), "gamepad:simulated:%d",
                      index - FT_INPUT_DEVICE_FIRST_GAMEPAD);
         SDL_snprintf(device->name, sizeof(device->name), "Simulated gamepad %d",
@@ -557,14 +562,46 @@ void ft_input_devices_set_simulation_source(FtInputSimulationSource source)
     s_simulation_source = source;
 }
 
+/**
+ * @brief Donne aux touches des menus (ft_input) le changement d'une commande d'une manette simulée,
+ *        par l'événement qu'une vraie manette aurait produit : les manettes simulées pilotent les
+ *        menus et la pause comme les vraies.
+ * @param device Manette simulée.
+ * @param control Bouton ou sens d'axe changé.
+ * @param value Sa nouvelle valeur, de 0 à 1.
+ */
+static void emit_simulated_event(const Device *device, FtInputControl control, float value)
+{
+    SDL_Event event;
+
+    SDL_zero(event);
+    event.common.timestamp = SDL_GetTicksNS();
+    if (control.kind == FT_INPUT_CONTROL_BUTTON) {
+        event.type = value >= 0.5f ? SDL_EVENT_GAMEPAD_BUTTON_DOWN : SDL_EVENT_GAMEPAD_BUTTON_UP;
+        event.gbutton.which = device->instance;
+        event.gbutton.button = control.code;
+        event.gbutton.down = value >= 0.5f;
+    } else {
+        event.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+        event.gaxis.which = device->instance;
+        event.gaxis.axis = control.code;
+        event.gaxis.value = (Sint16)((control.kind == FT_INPUT_CONTROL_AXIS_NEGATIVE ? -value : value) * 32767.0f);
+    }
+    ft_input_handle_gamepad_event(&event);
+}
+
 /** @brief Change une commande d'une manette simulée (voir ft_input_devices.h). */
 void ft_input_devices_simulate(int gamepad, FtInputControl control, float value)
 {
     int index = FT_INPUT_DEVICE_FIRST_GAMEPAD + gamepad;
     int slot = control_slot(control);
+    float clamped = SDL_clamp(value, 0.0f, 1.0f);
 
     if (!s_is_simulation || index < FT_INPUT_DEVICE_FIRST_GAMEPAD || index >= FT_INPUT_DEVICE_MAX || slot < 256) {
         return;
     }
-    s_devices[index].simulated[slot] = SDL_clamp(value, 0.0f, 1.0f);
+    if (s_devices[index].simulated[slot] != clamped) {
+        s_devices[index].simulated[slot] = clamped;
+        emit_simulated_event(&s_devices[index], control, clamped);
+    }
 }

@@ -56,6 +56,8 @@ static bool s_has_gamepad_keys;
 static int s_button_keys[SDL_GAMEPAD_BUTTON_COUNT];
 /** Touche tenue par chaque direction ou gâchette (0 : aucune). */
 static int s_axis_keys[AXIS_KEY_COUNT];
+/** Source des touches qui remplace le clavier, ou NULL. */
+static FtInputKeySource s_key_source;
 
 /** Une correspondance entre code de SDL (position de la touche) et code de DirectInput. */
 typedef struct FtInputKeyMapping {
@@ -163,6 +165,10 @@ void ft_input_release_keyboard(void)
  */
 void ft_input_queue_keyboard_event(int scancode, int is_pressed, unsigned int timestamp_ms)
 {
+    /* Une source installée (harnais) remplace le clavier. */
+    if (s_key_source != NULL) {
+        return;
+    }
     queue_key_code(key_code_of((SDL_Scancode)scancode), is_pressed, timestamp_ms);
 }
 
@@ -333,7 +339,9 @@ void ft_input_handle_gamepad_event(const SDL_Event *event)
         }
         return;
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-        if (!is_listened_gamepad(event->gbutton.which)) {
+        /* Une manette hors de l'inventaire (vraie manette sous le harnais, qui les simule) se tait. */
+        if (!is_listened_gamepad(event->gbutton.which) ||
+            ft_input_device_of_gamepad_instance((uint32_t)event->gbutton.which) < 0) {
             return;
         }
         if (event->gbutton.button < SDL_GAMEPAD_BUTTON_COUNT && s_button_keys[event->gbutton.button] == 0) {
@@ -350,7 +358,9 @@ void ft_input_handle_gamepad_event(const SDL_Event *event)
     case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         keys = current_gamepad_keys();
         /* Une manette non écoutée vaut un axe au repos : ce qu'elle tenait est relâché. */
-        value = is_listened_gamepad(event->gaxis.which) ? event->gaxis.value : 0;
+        value = is_listened_gamepad(event->gaxis.which) &&
+                        ft_input_device_of_gamepad_instance((uint32_t)event->gaxis.which) >= 0 ?
+                    event->gaxis.value : 0;
         switch (event->gaxis.axis) {
         case SDL_GAMEPAD_AXIS_LEFTX:
             handle_stick_axis(value,
@@ -392,8 +402,6 @@ void ft_input_set_gamepad_keys(const FtInputGamepadKeys *keys)
     s_has_gamepad_keys = true;
 }
 
-/** Source des touches qui remplace le clavier, ou NULL. */
-static FtInputKeySource s_key_source;
 
 /** @brief Remplace le clavier (voir ft_input.h). */
 void ft_input_set_key_source(FtInputKeySource source)
@@ -413,14 +421,14 @@ int ft_input_read_key_events(FtInputKeyEvent *events, int capacity)
     bool is_pressed;
 
     if (s_key_source != NULL) {
-        /* Source remplacée (harnais : les touches du scénario dues à ce pas). */
+        /* Clavier remplacé (harnais : les touches du scénario dues à ce pas) ; les touches des
+         * manettes suivent, par la file. */
         while (count < capacity &&
                s_key_source(&events[count].key_code, &is_pressed, &events[count].timestamp_ms,
                             &events[count].sequence)) {
             events[count].is_pressed = is_pressed;
             ++count;
         }
-        return count;
     }
     while (count < capacity && s_key_queue_count > 0) {
         events[count] = s_key_queue[s_key_queue_head];
