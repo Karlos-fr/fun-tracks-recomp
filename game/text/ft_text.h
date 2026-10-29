@@ -267,6 +267,7 @@ typedef enum FtTextId {
     FT_TEXT_MENU_SHADOWS_SIMPLE, /**< Ombres : voitures seules. */
     FT_TEXT_MENU_SHADOWS_DETAILED, /**< Ombres : voitures et décor. */
     FT_TEXT_MENU_REFLECTIONS, /**< Ligne REFLETS des options graphiques. */
+    FT_TEXT_MENU_REFLECTIONS_FULL, /**< Valeur COMPLETS de la ligne REFLETS (reflets en espace écran). */
     FT_TEXT_MENU_SMOOTH_INTERFACE, /**< Ligne LISSAGE INTERFACE des options graphiques. */
     FT_TEXT_MENU_FPS_COUNTER, /**< Ligne COMPTEUR FPS des options graphiques. */
     FT_TEXT_MENU_RIPPLES, /**< Ligne IMPACTS DE PLUIE des options graphiques. */

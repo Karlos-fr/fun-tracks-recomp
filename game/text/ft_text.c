@@ -2014,6 +2014,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "MJUKT GRANSSNITT",
         "LISSAGE INTERFACE"
     },
+    [FT_TEXT_MENU_REFLECTIONS_FULL] = {
+        "FULL",
+        "VOLL",
+        "COMPLETI",
+        "COMPLETOS",
+        "FULLA",
+        "COMPLETS"
+    },
     [FT_TEXT_MENU_RIPPLES] = {
         "RAIN RIPPLES",
         "REGENRINGE",

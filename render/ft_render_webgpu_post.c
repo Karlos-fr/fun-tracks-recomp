@@ -5,6 +5,7 @@
  * Origine : aucune ; ajout de la recomp (docs/GRAPHICS_PLAN.md, étapes 3 et 9).
  */
 #include "render/ft_render_webgpu_post.h"
+#include "render/ft_render_webgpu_ssr.h"
 
 #include <SDL3/SDL.h>
 
@@ -343,6 +344,8 @@ int ft_render_webgpu_post_create(WGPUDevice device, WGPUQueue queue, WGPUTexture
     buffer_descriptor.size = 4 * sizeof(float);
     buffer_descriptor.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
     s_settings = wgpuDeviceCreateBuffer(s_device, &buffer_descriptor);
+    /* Reflets en espace écran (docs/SSR_PLAN.md) : sans eux, REFLETS sur COMPLETS garde les traînées. */
+    ft_render_webgpu_ssr_create(s_device, s_queue, s_format);
     return s_copy_pipeline != NULL && s_fxaa_pipeline != NULL && s_sharpen_pipeline != NULL &&
            s_reflect_pipeline != NULL &&
            s_multisampled_copy_pipeline != NULL && s_sampler != NULL && s_settings != NULL;
@@ -363,6 +366,7 @@ static void release_pipeline(WGPURenderPipeline *pipeline)
 /** @brief Libère les passes sur l'image de la scène (voir ft_render_webgpu_post.h). */
 void ft_render_webgpu_post_destroy(void)
 {
+    ft_render_webgpu_ssr_destroy();
     release_texture(&s_scene);
     release_texture(&s_between);
     release_texture(&s_reflected);
@@ -453,7 +457,11 @@ void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView sur
     wgpuQueueWriteBuffer(s_queue, s_settings, 0, settings, sizeof(settings));
     /* Reflets du décor sur le sol mouillé et l'eau, d'abord : ils lisent le marquage de la scène (alpha). */
     if (is_reflecting && s_reflect_pipeline != NULL && ensure_texture(&s_reflected, s_scene.width, s_scene.height, 1) != NULL) {
-        draw_pass(encoder, s_reflect_pipeline, source, s_reflected.view);
+        /* COMPLETS : reflets en espace écran (docs/SSR_PLAN.md) ; OUI, ou sans cible des positions :
+         * traînées des lumières. */
+        if (is_reflecting < 2 || !ft_render_webgpu_ssr_draw(encoder, s_scene.view, s_reflected.view, s_scene.width, s_scene.height)) {
+            draw_pass(encoder, s_reflect_pipeline, source, s_reflected.view);
+        }
         source = &s_reflected;
     }
     if (sharpness <= 0.0f) {

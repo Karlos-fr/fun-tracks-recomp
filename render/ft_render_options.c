@@ -35,7 +35,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "meteo_camera", { "non", "oui" }, 2 },
     { "eclairage", { "origine", "dynamique" }, 2 },
     { "ombres", { "origine", "simples", "detaillees" }, 3 },
-    { "reflets", { "non", "oui" }, 2 },
+    { "reflets", { "non", "oui", "complets" }, 3 },
     { "impacts_pluie", { "non", "oui" }, 2 },
     { "relief", { "non", "oui" }, 2 },
     { "moment", { "origine", "jour", "crepuscule", "nuit" }, 4 },

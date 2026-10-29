@@ -749,10 +749,10 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
     wgpuRenderPassEncoderRelease(pass);
     draw_layer(encoder, view, image_pipeline(0), s_bind_group, &area);
     ft_render_webgpu_scene_prepare(s_image_width, s_image_height, &area, &area, palette);
-    ft_render_webgpu_scene_draw(encoder, view, NULL, 1);
+    ft_render_webgpu_scene_draw(encoder, view, NULL, 1, 0);
     draw_layer(encoder, view, image_pipeline(1), s_overlay_bind_group, &area);
     ft_render_webgpu_sprites_draw(encoder, view, s_image_width, s_image_height, &area, palette, s_image_width);
-    ft_render_webgpu_scene_draw(encoder, view, NULL, 0);
+    ft_render_webgpu_scene_draw(encoder, view, NULL, 0, 0);
     source.texture = texture;
     destination.buffer = buffer;
     destination.layout.bytesPerRow = (uint32_t)s_image_width * 4u;
@@ -1047,7 +1047,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     sharpness = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_SHARPNESS) : 0;
     antialiasing = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_ANTIALIASING) : 0;
     /* Reflets du décor sur l'eau et le sol mouillé (docs/MATERIALS_PLAN.md, étape 3). */
-    is_reflecting = is_scene_drawn && ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0;
+    is_reflecting = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) : 0;
     if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE || is_reflecting ||
         (is_scene_drawn && ft_render_webgpu_lens_is_enabled())) {
         WGPUTextureView target = ft_render_webgpu_post_target(s_surface_width, s_surface_height);
@@ -1079,9 +1079,9 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
             multisampled_view = ft_render_webgpu_post_multisampled(encoder);
         }
         if (multisampled_view != NULL) {
-            ft_render_webgpu_scene_draw(encoder, multisampled_view, scene_view, 1);
+            ft_render_webgpu_scene_draw(encoder, multisampled_view, scene_view, 1, is_reflecting >= 2);
         } else {
-            ft_render_webgpu_scene_draw(encoder, scene_view, NULL, 1);
+            ft_render_webgpu_scene_draw(encoder, scene_view, NULL, 1, is_reflecting >= 2 && scene_view != view);
         }
         if (scene_view != view) {
             /* Netteté : faible 0,5, moyenne 1. */
@@ -1099,7 +1099,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
         draw_layer(encoder, view, image_pipeline(1), s_overlay_bind_group, &interface_area);
         ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &image_area, palette,
                                       interface_area.width > image_area.width ? overlay_width : s_image_width);
-        ft_render_webgpu_scene_draw(encoder, view, NULL, 0);
+        ft_render_webgpu_scene_draw(encoder, view, NULL, 0, 0);
     }
     /* Effet : toute la zone 4:3, ou toute la largeur pour un calque plus large que 4:3. */
     if (effect != NULL) {

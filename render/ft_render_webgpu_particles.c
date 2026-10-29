@@ -149,7 +149,7 @@ static const char s_shader_source[] =
 static WGPUDevice s_device;
 static WGPUQueue s_queue;
 /** Pipeline des particules, pour une cible à un échantillon par pixel [0] ou à quatre [1] (MSAA). */
-static WGPURenderPipeline s_pipelines[2];
+static WGPURenderPipeline s_pipelines[4];
 static WGPUBuffer s_vertices;
 /** Particules de l'image, vue après vue, puis les halos, vue après vue. */
 static WeatherVertex s_frame_vertices[FT_WEBGPU_PARTICLES_MAX_VIEWS * MAX_PARTICLES * VERTICES_PER_PARTICLE +
@@ -199,6 +199,7 @@ int ft_render_webgpu_particles_create(WGPUDevice device, WGPUQueue queue, WGPUBi
                                           WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
+    WGPUColorTargetState targets[2];
     WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
     WGPUFragmentState fragment = WGPU_FRAGMENT_STATE_INIT;
     WGPUDepthStencilState depth = WGPU_DEPTH_STENCIL_STATE_INIT;
@@ -270,12 +271,26 @@ int ft_render_webgpu_particles_create(WGPUDevice device, WGPUQueue queue, WGPUBi
     s_pipelines[0] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     pipeline_descriptor.multisample.count = FT_RENDER_WEBGPU_POST_SAMPLES;
     s_pipelines[1] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    /* Mêmes pipelines avec la cible des positions du tracé 3D en deuxième cible, gardée telle quelle
+     * (docs/SSR_PLAN.md : la pluie ne se reflète pas). */
+    targets[0] = target;
+    targets[1] = target;
+    targets[1].format = WGPUTextureFormat_RGBA16Float;
+    targets[1].blend = NULL;
+    targets[1].writeMask = WGPUColorWriteMask_None;
+    fragment.targetCount = 2;
+    fragment.targets = targets;
+    pipeline_descriptor.multisample.count = 1;
+    s_pipelines[2] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    pipeline_descriptor.multisample.count = FT_RENDER_WEBGPU_POST_SAMPLES;
+    s_pipelines[3] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
     buffer_descriptor.size = sizeof(s_frame_vertices);
     buffer_descriptor.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
     s_vertices = wgpuDeviceCreateBuffer(s_device, &buffer_descriptor);
-    return s_pipelines[0] != NULL && s_pipelines[1] != NULL && s_vertices != NULL;
+    return s_pipelines[0] != NULL && s_pipelines[1] != NULL && s_pipelines[2] != NULL && s_pipelines[3] != NULL &&
+           s_vertices != NULL;
 }
 
 /** @brief Libère le tracé des particules (voir ft_render_webgpu_particles.h). */
@@ -283,7 +298,7 @@ void ft_render_webgpu_particles_destroy(void)
 {
     int index;
 
-    for (index = 0; index < 2; ++index) {
+    for (index = 0; index < 4; ++index) {
         if (s_pipelines[index] != NULL) {
             wgpuRenderPipelineRelease(s_pipelines[index]);
             s_pipelines[index] = NULL;
@@ -513,9 +528,9 @@ void ft_render_webgpu_particles_tint(int view_index, float tint[4])
 
 /** @brief Trace les particules d'une vue (voir ft_render_webgpu_particles.h). */
 void ft_render_webgpu_particles_draw(WGPURenderPassEncoder pass, WGPUBindGroup frame_group, int view_index,
-                                     int is_multisampled)
+                                     int variant)
 {
-    WGPURenderPipeline pipeline = s_pipelines[is_multisampled != 0];
+    WGPURenderPipeline pipeline = variant >= 0 && variant < 4 ? s_pipelines[variant] : NULL;
 
     if (pipeline == NULL || view_index < 0 || view_index >= FT_WEBGPU_PARTICLES_MAX_VIEWS ||
         s_view_count[view_index] + s_halo_count[view_index] == 0) {

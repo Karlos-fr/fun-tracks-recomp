@@ -121,6 +121,9 @@ croissants, du centième au tiers de la hauteur, avec un léger tremblé horizon
 très clair et sec : phares, feux, lampadaires, poteaux éclairés. On obtient les longues traînées verticales
 d'une route de nuit sous la pluie. La passe ne tourne que s'il pleut avec REFLETS ; le HUD n'est pas touché.
 
+Reflets en espace écran (2026-10-29) : REFLETS sur COMPLETS remplace ces traînées par de vrais reflets
+du décor, suivis dans l'image avec la position de chaque pixel (docs/SSR_PLAN.md).
+
 Suite (2026-10-29) :
 
 - Route sans facettes : sur le sol mouillé et à plat, le reflet (soleil, ciel, phares) et la lumière des

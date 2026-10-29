@@ -87,9 +87,32 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
  * @param resolve_view Image où ramener la texture à quatre échantillons après chaque vue, ou NULL
  *        pour un tracé direct.
  * @param is_race_layer Non nul pour les vues de course, nul pour les autres.
+ * @param has_positions Non nul pour écrire aussi la cible des positions (reflets en espace écran,
+ *        docs/SSR_PLAN.md ; vues de course, REFLETS sur COMPLETS).
  */
 void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
-                                 WGPUTextureView resolve_view, int is_race_layer);
+                                 WGPUTextureView resolve_view, int is_race_layer, int has_positions);
+
+/**
+ * @brief Cible des positions de l'image (docs/SSR_PLAN.md) : position de chaque pixel de la scène par
+ *        rapport à la caméra (xyz) et rang de sa vue plus un (w ; 0 hors de la scène), à la taille de
+ *        la surface, au format rgba16float.
+ * @return Sa vue, ou NULL tant que REFLETS n'est pas sur COMPLETS.
+ */
+WGPUTextureView ft_render_webgpu_scene_positions(void);
+
+/**
+ * @brief Tampon des vues de l'image (struct View des shaders du tracé 3D).
+ * @return Le tampon.
+ */
+WGPUBuffer ft_render_webgpu_scene_views(void);
+
+/**
+ * @brief Fenêtre de tracé de chaque vue sur la surface (gauche, haut, largeur, hauteur), une vec4f par
+ *        vue.
+ * @return Le tampon.
+ */
+WGPUBuffer ft_render_webgpu_scene_viewports(void);
 
 #ifdef __cplusplus
 }

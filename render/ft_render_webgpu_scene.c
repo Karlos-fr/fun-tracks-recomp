@@ -186,12 +186,21 @@ static const int s_face_code_dwords[FACE_CODE_COUNT] = {
 
 static WGPUDevice s_device;
 static WGPUQueue s_queue;
-/** Pipelines du tracé des vues, chacun en deux variantes : cible à un échantillon par pixel [0] ou à
- *  quatre [1] (anticrénelage MSAA, ft_render_webgpu_post.h). Faces opaques, faces mélangées. */
-static WGPURenderPipeline s_opaque_pipelines[2];
-static WGPURenderPipeline s_blended_pipelines[2];
+/** Pipelines du tracé des vues, chacun en quatre variantes (PipelineVariant) : cible à un échantillon
+ *  par pixel ou à quatre (anticrénelage MSAA, ft_render_webgpu_post.h), avec ou sans la cible des
+ *  positions (reflets en espace écran, docs/SSR_PLAN.md). Faces opaques, faces mélangées. */
+static WGPURenderPipeline s_opaque_pipelines[4];
+static WGPURenderPipeline s_blended_pipelines[4];
 /** Remplissage du fond d'une vue de course élargie (sa couleur unie, prolongée sur les côtés). */
-static WGPURenderPipeline s_fill_pipelines[2];
+static WGPURenderPipeline s_fill_pipelines[4];
+/** Cible des positions (docs/SSR_PLAN.md, étape 1) : position de chaque pixel par rapport à la caméra
+ *  (xyz) et rang de sa vue plus un (w ; 0 : pas de scène), à un échantillon [0] et à quatre [1]. */
+static WGPUTexture s_position_textures[2];
+static WGPUTextureView s_position_views[2];
+static int s_position_widths[2];
+static int s_position_heights[2];
+/** Fenêtre de tracé de chaque vue sur la surface (gauche, haut, largeur, hauteur), pour les reflets. */
+static WGPUBuffer s_viewport_buffer;
 static WGPUBindGroupLayout s_frame_layout;
 static WGPUBindGroupLayout s_pages_layout;
 /** Échantillonneur des pages en couleurs vraies (mipmaps, anisotrope), dans le groupe 0. */
@@ -576,6 +585,9 @@ static const char *const s_shader_fragment_source[] = {
     ,
     "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
+    "    return opaque_shade(input, front_facing);\n"
+    "}\n"
+    "fn opaque_shade(input: VertexOutput, front_facing: bool) -> vec4f {\n"
     "    let wx = dpdx(input.world);\n"
     "    let wy = dpdy(input.world);\n"
     "    let tx = dpdx(input.texel);\n"
@@ -585,6 +597,17 @@ static const char *const s_shader_fragment_source[] = {
     "        return material_view(select(input.page >> 24u, 5u, is_water(input)), color, u32(views[input.view].lights.w));\n"
     "    }\n"
     "    return weather_tint(input, apply_light(input, color, wx, wy, tx, ty));\n"
+    "}\n"
+    ,
+    /* Reflets en espace écran (docs/SSR_PLAN.md) : la couleur, plus la position du pixel par rapport à
+     * la caméra et le rang de sa vue plus un. */
+    "struct OpaqueOutput { @location(0) color: vec4f, @location(1) position: vec4f };\n"
+    "@fragment fn fragment_opaque_positions(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
+    "    -> OpaqueOutput {\n"
+    "    var output: OpaqueOutput;\n"
+    "    output.color = opaque_shade(input, front_facing);\n"
+    "    output.position = vec4f(input.world, f32(input.view + 1u));\n"
+    "    return output;\n"
     "}\n"
     ,
     /* Relief (docs/MATERIALS_PLAN.md, étape 4) : la clarté de la page en couleurs vraies (lissée, au
@@ -821,18 +844,39 @@ static char *join_shader_source(void)
 }
 
 /**
- * @brief Crée un pipeline du tracé des vues dans ses deux variantes, à un échantillon par pixel et à
- *        quatre (MSAA).
- * @param descriptor Description du pipeline à un échantillon.
- * @param pipelines Reçoit les deux variantes ([0] un échantillon, [1] quatre).
+ * @brief Crée un pipeline du tracé des vues dans ses quatre variantes : un échantillon par pixel ou
+ *        quatre (MSAA), puis les mêmes avec la cible des positions en deuxième cible.
+ * @param descriptor Description du pipeline à un échantillon, sans la cible des positions.
+ * @param positions_entry Point d'entrée du fragment qui écrit aussi la position, ou NULL : la cible
+ *        des positions est alors gardée telle quelle (faces mélangées, fond, particules).
+ * @param pipelines Reçoit les quatre variantes (index : MSAA + 2 × positions).
  */
-static void create_pipeline_pair(const WGPURenderPipelineDescriptor *descriptor, WGPURenderPipeline pipelines[2])
+static void create_pipeline_set(const WGPURenderPipelineDescriptor *descriptor, const char *positions_entry,
+                                 WGPURenderPipeline pipelines[4])
 {
-    WGPURenderPipelineDescriptor multisampled = *descriptor;
+    WGPURenderPipelineDescriptor variant = *descriptor;
+    WGPUFragmentState fragment = *descriptor->fragment;
+    WGPUColorTargetState targets[2];
+    int index;
 
-    pipelines[0] = wgpuDeviceCreateRenderPipeline(s_device, descriptor);
-    multisampled.multisample.count = FT_RENDER_WEBGPU_POST_SAMPLES;
-    pipelines[1] = wgpuDeviceCreateRenderPipeline(s_device, &multisampled);
+    targets[0] = descriptor->fragment->targets[0];
+    targets[1] = targets[0];
+    targets[1].format = WGPUTextureFormat_RGBA16Float;
+    targets[1].blend = NULL;
+    targets[1].writeMask = positions_entry != NULL ? WGPUColorWriteMask_All : WGPUColorWriteMask_None;
+    for (index = 0; index < 4; ++index) {
+        variant.multisample.count = (index & 1) != 0 ? FT_RENDER_WEBGPU_POST_SAMPLES : 1;
+        variant.fragment = descriptor->fragment;
+        if ((index & 2) != 0) {
+            fragment.targetCount = 2;
+            fragment.targets = targets;
+            if (positions_entry != NULL) {
+                fragment.entryPoint = string_view(positions_entry);
+            }
+            variant.fragment = &fragment;
+        }
+        pipelines[index] = wgpuDeviceCreateRenderPipeline(s_device, &variant);
+    }
 }
 
 /**
@@ -975,7 +1019,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     pipeline_descriptor.primitive.cullMode = WGPUCullMode_None;
     pipeline_descriptor.depthStencil = &depth;
     pipeline_descriptor.fragment = &fragment;
-    create_pipeline_pair(&pipeline_descriptor, s_opaque_pipelines);
+    create_pipeline_set(&pipeline_descriptor, "fragment_opaque_positions", s_opaque_pipelines);
 
     /* Faces mélangées : couleur + (1 - a) × écran, sans écrire la profondeur ; légèrement
      * avancées pour ne pas se battre avec le sol (ombres posées dessus). */
@@ -990,7 +1034,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     depth.depthWriteEnabled = WGPUOptionalBool_False;
     depth.depthCompare = WGPUCompareFunction_GreaterEqual;
     depth.depthBiasSlopeScale = 1.0f;
-    create_pipeline_pair(&pipeline_descriptor, s_blended_pipelines);
+    create_pipeline_set(&pipeline_descriptor, NULL, s_blended_pipelines);
     wgpuPipelineLayoutRelease(pipeline_layout);
 
     /* Fond des vues élargies : seulement les tampons de l'image (groupe 0), sans profondeur ni
@@ -1006,7 +1050,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     pipeline_descriptor.vertex.entryPoint = string_view("vertex_fill");
     pipeline_descriptor.vertex.bufferCount = 0;
     pipeline_descriptor.vertex.buffers = NULL;
-    create_pipeline_pair(&pipeline_descriptor, s_fill_pipelines);
+    create_pipeline_set(&pipeline_descriptor, NULL, s_fill_pipelines);
     /* Carte d'ombre : profondeur seule, vue du soleil (la plus petite l'emporte), sans pixels ; son
      * groupe 0 n'a que les vues et les objets. */
     wgpuPipelineLayoutRelease(pipeline_layout);
@@ -1026,7 +1070,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     s_shadow_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
-    for (index = 0; index < 2; ++index) {
+    for (index = 0; index < 4; ++index) {
         if (s_opaque_pipelines[index] == NULL || s_blended_pipelines[index] == NULL ||
             s_fill_pipelines[index] == NULL) {
             return 0;
@@ -1287,6 +1331,7 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
         return 0;
     }
     s_view_buffer = create_buffer(sizeof(GpuView) * FT_RENDER_SCENE_MAX_VIEWS, WGPUBufferUsage_Storage);
+    s_viewport_buffer = create_buffer(4 * sizeof(float) * FT_RENDER_SCENE_MAX_VIEWS, WGPUBufferUsage_Storage);
     s_object_buffer = create_buffer(sizeof(s_frame_objects), WGPUBufferUsage_Storage);
     s_palette_buffer = create_buffer(sizeof(s_view_palettes), WGPUBufferUsage_Storage);
     s_material_buffer = create_buffer(sizeof(s_materials), WGPUBufferUsage_Storage);
@@ -1388,10 +1433,23 @@ void ft_render_webgpu_scene_destroy(void)
         }
         s_depth_widths[index] = 0;
         s_depth_heights[index] = 0;
+        if (s_position_views[index] != NULL) {
+            wgpuTextureViewRelease(s_position_views[index]);
+            s_position_views[index] = NULL;
+        }
+        if (s_position_textures[index] != NULL) {
+            wgpuTextureRelease(s_position_textures[index]);
+            s_position_textures[index] = NULL;
+        }
+        s_position_widths[index] = 0;
+        s_position_heights[index] = 0;
+    }
+    for (index = 0; index < 4; ++index) {
         release_pipeline(&s_opaque_pipelines[index]);
         release_pipeline(&s_fill_pipelines[index]);
         release_pipeline(&s_blended_pipelines[index]);
     }
+    release_buffer(&s_viewport_buffer);
     if (s_frame_group != NULL) {
         wgpuBindGroupRelease(s_frame_group);
         s_frame_group = NULL;
@@ -2454,6 +2512,57 @@ static void ensure_depth_texture(int variant, int width, int height)
 }
 
 /**
+ * @brief Cible des positions à la taille de la surface (docs/SSR_PLAN.md, étape 1), créée au besoin.
+ * @param variant 0 pour un échantillon par pixel, 1 pour quatre (MSAA).
+ * @param width Largeur de la surface en pixels.
+ * @param height Hauteur de la surface en pixels.
+ */
+static void ensure_position_texture(int variant, int width, int height)
+{
+    WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
+
+    if (s_position_textures[variant] != NULL && width == s_position_widths[variant] &&
+        height == s_position_heights[variant]) {
+        return;
+    }
+    if (s_position_views[variant] != NULL) {
+        wgpuTextureViewRelease(s_position_views[variant]);
+    }
+    if (s_position_textures[variant] != NULL) {
+        wgpuTextureRelease(s_position_textures[variant]);
+    }
+    descriptor.usage = WGPUTextureUsage_RenderAttachment | (variant == 0 ? WGPUTextureUsage_TextureBinding : 0);
+    descriptor.dimension = WGPUTextureDimension_2D;
+    descriptor.size.width = (uint32_t)width;
+    descriptor.size.height = (uint32_t)height;
+    descriptor.size.depthOrArrayLayers = 1;
+    descriptor.format = WGPUTextureFormat_RGBA16Float;
+    descriptor.sampleCount = variant != 0 ? FT_RENDER_WEBGPU_POST_SAMPLES : 1;
+    s_position_textures[variant] = wgpuDeviceCreateTexture(s_device, &descriptor);
+    s_position_views[variant] = wgpuTextureCreateView(s_position_textures[variant], NULL);
+    s_position_widths[variant] = width;
+    s_position_heights[variant] = height;
+}
+
+/** @brief Cible des positions de l'image (voir ft_render_webgpu_scene.h). */
+WGPUTextureView ft_render_webgpu_scene_positions(void)
+{
+    return s_position_views[0];
+}
+
+/** @brief Tampon des vues de l'image (voir ft_render_webgpu_scene.h). */
+WGPUBuffer ft_render_webgpu_scene_views(void)
+{
+    return s_view_buffer;
+}
+
+/** @brief Fenêtres des vues sur la surface (voir ft_render_webgpu_scene.h). */
+WGPUBuffer ft_render_webgpu_scene_viewports(void)
+{
+    return s_viewport_buffer;
+}
+
+/**
  * @brief Rectangle de la vue sur la surface, en pixels (gauche, haut, largeur, hauteur). Dans
  * l'image 4:3, celui de son rectangle dans l'image du jeu. Une vue de course en écran large garde
  * sa hauteur et prend, dans la largeur offerte (wide_x, wide_width), la même part que dans
@@ -3125,6 +3234,14 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     wgpuQueueWriteBuffer(s_queue, s_palette_buffer, 0, s_view_palettes,
                          sizeof(s_view_palettes[0]) * (size_t)view_count);
     ensure_depth_texture(0, surface_width, surface_height);
+    if (ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) >= 2) {
+        ensure_position_texture(0, surface_width, surface_height);
+        if (ft_render_option_effective(FT_RENDER_OPTION_ANTIALIASING) == FT_RENDER_ANTIALIASING_MSAA) {
+            ensure_position_texture(1, surface_width, surface_height);
+        }
+    }
+    wgpuQueueWriteBuffer(s_queue, s_viewport_buffer, 0, s_frame.viewports,
+                         sizeof(s_frame.viewports[0]) * (size_t)s_frame.view_count);
     if (ft_render_option_effective(FT_RENDER_OPTION_ANTIALIASING) == FT_RENDER_ANTIALIASING_MSAA) {
         ensure_depth_texture(1, surface_width, surface_height);
     }
@@ -3192,20 +3309,24 @@ static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView 
  * @param resolve_view Image où ramener la texture à quatre échantillons après chaque vue, ou NULL
  *        pour un tracé direct.
  * @param is_race_layer Non nul pour les vues de course, nul pour les autres.
+ * @param has_positions Non nul pour écrire aussi la cible des positions (docs/SSR_PLAN.md).
  */
 void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
-                                 WGPUTextureView resolve_view, int is_race_layer)
+                                 WGPUTextureView resolve_view, int is_race_layer, int has_positions)
 {
     const FtRenderSceneView *views;
     int view_count;
     int view_index;
     int index;
     int pass_index;
-    WGPURenderPassColorAttachment color = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassColorAttachment colors[2] = { WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT,
+                                                WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT };
+    WGPURenderPassColorAttachment *color = &colors[0];
     WGPURenderPassDepthStencilAttachment depth = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
     WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
     WGPURenderPassEncoder pass;
-    int variant = resolve_view != NULL;
+    int msaa = resolve_view != NULL;
+    int variant;
 
     views = ft_render_scene_get_views(&view_count);
     if (view_count > s_frame.view_count) {
@@ -3230,16 +3351,26 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
             }
         }
     }
-    color.view = color_view;
-    color.resolveTarget = variant ? resolve_view : NULL;
-    color.loadOp = WGPULoadOp_Load;
-    color.storeOp = WGPUStoreOp_Store;
-    depth.view = s_depth_views[variant];
+    color->view = color_view;
+    color->resolveTarget = msaa ? resolve_view : NULL;
+    color->loadOp = WGPULoadOp_Load;
+    color->storeOp = WGPUStoreOp_Store;
+    /* Cible des positions (reflets en espace écran) : effacée à la première vue, gardée ensuite. */
+    has_positions = has_positions && is_race_layer && s_position_views[0] != NULL &&
+                    (!msaa || s_position_views[1] != NULL);
+    variant = msaa + (has_positions ? 2 : 0);
+    if (has_positions) {
+        colors[1].view = s_position_views[msaa];
+        colors[1].resolveTarget = msaa ? s_position_views[0] : NULL;
+        colors[1].loadOp = WGPULoadOp_Clear;
+        colors[1].storeOp = WGPUStoreOp_Store;
+    }
+    depth.view = s_depth_views[msaa];
     depth.depthLoadOp = WGPULoadOp_Clear;
     depth.depthStoreOp = WGPUStoreOp_Discard;
     depth.depthClearValue = 0.0f;
-    pass_descriptor.colorAttachmentCount = 1;
-    pass_descriptor.colorAttachments = &color;
+    pass_descriptor.colorAttachmentCount = has_positions ? 2 : 1;
+    pass_descriptor.colorAttachments = colors;
     pass_descriptor.depthStencilAttachment = &depth;
     /* Une passe par vue, chacune avec sa profondeur remise à zéro : des vues qui se recouvrent (la
      * course de démo des menus et les voitures de l'aperçu par-dessus) ne se cachent pas. */
@@ -3290,5 +3421,6 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
         ft_render_webgpu_particles_draw(pass, s_frame_group, view_index, variant);
         wgpuRenderPassEncoderEnd(pass);
         wgpuRenderPassEncoderRelease(pass);
+        colors[1].loadOp = WGPULoadOp_Load;
     }
 }
