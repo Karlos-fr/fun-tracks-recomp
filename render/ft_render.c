@@ -852,6 +852,8 @@ static const unsigned char k_fps_digits[10][5] = {
     { 7, 5, 5, 5, 7 }, { 2, 6, 2, 2, 7 }, { 7, 1, 7, 4, 7 }, { 7, 1, 7, 1, 7 }, { 5, 5, 7, 1, 1 },
     { 7, 4, 7, 1, 7 }, { 7, 4, 7, 5, 7 }, { 7, 1, 1, 1, 1 }, { 7, 5, 7, 5, 7 }, { 7, 5, 7, 1, 7 },
 };
+/** Retrait du compteur d'images par seconde depuis le coin de l'image : hors des coins arrondis. */
+#define FPS_MARGIN 12
 /** Images par seconde affichées, et décompte en cours (mis à jour deux fois par seconde). */
 static int s_fps_shown;
 static int s_fps_frames;
@@ -884,7 +886,7 @@ static void draw_fps_counter(uint32_t *overlay, int overlay_width)
     }
     length = SDL_snprintf(digits, sizeof(digits), "%d", SDL_min(s_fps_shown, 9999));
     for (index = 0; index < length; ++index) {
-        int left = s_width - 3 - (length - index) * 4;
+        int left = s_width - FPS_MARGIN - (length - index) * 4;
         int row;
         int column;
 
@@ -893,7 +895,7 @@ static void draw_fps_counter(uint32_t *overlay, int overlay_width)
                 int is_lit = row >= 0 && row < 5 && column >= 0 && column < 3 &&
                              (k_fps_digits[digits[index] - '0'][row] >> (2 - column)) & 1;
                 int x = left + column;
-                int y = 2 + row;
+                int y = FPS_MARGIN + row;
                 uint32_t color = is_lit ? 0xFFD0D0D0u : 0xFF202020u;
 
                 if (x < 0 || x >= s_width || y < 0 || y >= s_height) {
