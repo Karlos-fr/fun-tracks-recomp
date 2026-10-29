@@ -2136,9 +2136,9 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 if (code == 17 || code == 21) {
                     add_textured_face(&opaque[opaque_count], vertices, face, page);
                     opaque_count += 3;
-                } else if ((faces_3dfx & FACES_3DFX_SCENERY) != 0 && code == 19) {
+                } else if ((faces_3dfx & FACES_3DFX_SCENERY) != 0 && (code == 19 || code == 23)) {
                     /* 3dfx : les cases redessinées des circuits (mer de Snake Island, feuillage de Lost
-                     * Ruins) sont des faces 19 ; leur texture est peinte pour être posée opaque, couleur 0
+                     * Ruins) sont des faces 19 (23 : la même, coordonnées de texture sur 14 bits) ; leur texture est peinte pour être posée opaque, couleur 0
                      * découpée (comparée à l'original en course ; la table de mélange du jeu les
                      * brunissait). Les faces 18 (lueurs des lampadaires) gardent le mélange du jeu. */
                     add_textured_face(&opaque[opaque_count], vertices, face, ((uint32_t)SCENE_BLEND_CUTOUT << 16) | page);
