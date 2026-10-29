@@ -1,0 +1,242 @@
+{
+  "exe_sha256": "dd1897c5f62c9cce90f6895b2610d37dc4bff5134f02de4cbf046e6cf3123643",
+  "resource_name_strings": [
+    {
+      "address": "00470514",
+      "text": "general\\DIVSPR.TFX"
+    },
+    {
+      "address": "00470546",
+      "text": "general\\LIGHT.TFX"
+    },
+    {
+      "address": "00470578",
+      "text": "general\\SMOKE.TFX"
+    },
+    {
+      "address": "004705AA",
+      "text": "general\\SMOKE.TFX"
+    },
+    {
+      "address": "004705DC",
+      "text": "general\\BOOM.TFX"
+    },
+    {
+      "address": "0047060E",
+      "text": "general\\EXSMOKE.TFX"
+    },
+    {
+      "address": "00483EF4",
+      "text": "levels\\canada\\canada.tfx"
+    },
+    {
+      "address": "0048A4E0",
+      "text": "LEVELS\\%s%s.TFX"
+    }
+  ],
+  "common_loader_slots": [
+    {
+      "slot": 0,
+      "address": "004704B0",
+      "path": "baltazar\\data\\textures\\CANADA.TEX"
+    },
+    {
+      "slot": 1,
+      "address": "004704E2",
+      "path": "cars\\CARS.TEX"
+    },
+    {
+      "slot": 2,
+      "address": "00470514",
+      "path": "general\\DIVSPR.TFX"
+    },
+    {
+      "slot": 3,
+      "address": "00470546",
+      "path": "general\\LIGHT.TFX"
+    },
+    {
+      "slot": 4,
+      "address": "00470578",
+      "path": "general\\SMOKE.TFX"
+    },
+    {
+      "slot": 5,
+      "address": "004705AA",
+      "path": "general\\SMOKE.TFX"
+    },
+    {
+      "slot": 6,
+      "address": "004705DC",
+      "path": "general\\BOOM.TFX"
+    },
+    {
+      "slot": 7,
+      "address": "0047060E",
+      "path": "general\\EXSMOKE.TFX"
+    }
+  ],
+  "assets": [
+    {
+      "file": "GENERAL/Boom.tfx",
+      "bytes": 65536,
+      "sha256": "99f45dedb663d5e4fa5762a3fb66879709f8361ff10f4902a19fdcc9c50b8322",
+      "kind": "common_effect_atlas",
+      "referenced_in_common_loader": true,
+      "tex_file": "GENERAL/BOOM.TEX",
+      "tex_bytes": 65536,
+      "unique_indices": 30,
+      "same_offset_different_bytes": 14760,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "GENERAL/Darksmok.tfx",
+      "bytes": 65536,
+      "sha256": "256c0f591339772a82a341bc0f8df7f343a2986ca2d0d08cc5956ca9f833068b",
+      "kind": "common_effect_atlas",
+      "referenced_in_common_loader": false,
+      "tex_file": "GENERAL/DARKSMOK.TEX",
+      "tex_bytes": 32768,
+      "unique_indices": 7,
+      "same_offset_different_bytes": 11476,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "GENERAL/Divspr.tfx",
+      "bytes": 65536,
+      "sha256": "4279066f59ebaf59882c561689c995180c5407acdc03a1f5e9cdea84e1fccfe8",
+      "kind": "common_effect_atlas",
+      "referenced_in_common_loader": true,
+      "tex_file": "GENERAL/DIVSPR.TEX",
+      "tex_bytes": 65536,
+      "unique_indices": 30,
+      "same_offset_different_bytes": 8909,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "GENERAL/Exsmoke.tfx",
+      "bytes": 65536,
+      "sha256": "df7ac588c4f1ba9739faa42740afb7acff0525b413ba0d35ba5e8d46ed43a330",
+      "kind": "common_effect_atlas",
+      "referenced_in_common_loader": true,
+      "tex_file": "GENERAL/EXSMOKE.TEX",
+      "tex_bytes": 65536,
+      "unique_indices": 33,
+      "same_offset_different_bytes": 21332,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "GENERAL/Light.tfx",
+      "bytes": 65536,
+      "sha256": "378c0217971e17491f6dbd948f040f750f6ef9195d6f24997a752d12bfb1daa8",
+      "kind": "common_effect_atlas",
+      "referenced_in_common_loader": true,
+      "tex_file": "GENERAL/LIGHT.TEX",
+      "tex_bytes": 65536,
+      "unique_indices": 24,
+      "same_offset_different_bytes": 35759,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "GENERAL/Smoke.tfx",
+      "bytes": 65536,
+      "sha256": "a310664d674c1060bd7991d4b047f13b2fb3e5e63265692f49daa0466f4a1a90",
+      "kind": "common_effect_atlas",
+      "referenced_in_common_loader": true,
+      "tex_file": "GENERAL/SMOKE.TEX",
+      "tex_bytes": 65536,
+      "unique_indices": 18,
+      "same_offset_different_bytes": 19912,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "LEVELS/Austria/AUSTRIA.TFX",
+      "bytes": 32768,
+      "sha256": "64af08678877664a4eee22485b5979c1f9f287c27acf1bc9f886dd56cec820ad",
+      "kind": "track_supplement",
+      "referenced_in_common_loader": false,
+      "tex_file": "LEVELS/Austria/AUSTRIA.TEX",
+      "tex_bytes": 1048768,
+      "unique_indices": 54,
+      "same_offset_different_bytes": null,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "LEVELS/Brazil/BRAZIL.TFX",
+      "bytes": 98304,
+      "sha256": "5776330335b5eb1333328a192c3c49b2cb3dc668fb3f40494885f5e74386fa67",
+      "kind": "track_supplement",
+      "referenced_in_common_loader": false,
+      "tex_file": "LEVELS/Brazil/Brazil.tex",
+      "tex_bytes": 1048576,
+      "unique_indices": 78,
+      "same_offset_different_bytes": null,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "LEVELS/Canada/CANADA.TFX",
+      "bytes": 16384,
+      "sha256": "599cd997222f941de3e719f772b0ef053dc351531df5a1b9ab523cee612e8815",
+      "kind": "track_supplement",
+      "referenced_in_common_loader": false,
+      "tex_file": "LEVELS/Canada/CANADA.TEX",
+      "tex_bytes": 1048576,
+      "unique_indices": 22,
+      "same_offset_different_bytes": null,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "LEVELS/Carib/CARIB.TFX",
+      "bytes": 81920,
+      "sha256": "09b54cac378170a10672514c03cc9fa31ff1bcf0fa03bb4aca97cc559ed4806c",
+      "kind": "track_supplement",
+      "referenced_in_common_loader": false,
+      "tex_file": "LEVELS/Carib/CARIB.TEX",
+      "tex_bytes": 1048704,
+      "unique_indices": 40,
+      "same_offset_different_bytes": null,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "LEVELS/Iceland/ICELAND.TFX",
+      "bytes": 32768,
+      "sha256": "6a4d357dc3404d185c655fb31f87c8f99e231420629878918323f90e0e4c873b",
+      "kind": "track_supplement",
+      "referenced_in_common_loader": false,
+      "tex_file": "LEVELS/Iceland/Iceland.tex",
+      "tex_bytes": 1065088,
+      "unique_indices": 77,
+      "same_offset_different_bytes": null,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "LEVELS/Japan/JAPAN.TFX",
+      "bytes": 16384,
+      "sha256": "75d17a1ad8611df8ce4eccb1493a9136bd090c56abb0be5ec830e249e1a5041e",
+      "kind": "track_supplement",
+      "referenced_in_common_loader": false,
+      "tex_file": "LEVELS/Japan/JAPAN.TEX",
+      "tex_bytes": 1032192,
+      "unique_indices": 42,
+      "same_offset_different_bytes": null,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    },
+    {
+      "file": "LEVELS/USA/USA.TFX",
+      "bytes": 65536,
+      "sha256": "778028862048304efadbcf45e7ed14db842ea2ff3ba8ee225ee69e378fff6186",
+      "kind": "track_supplement",
+      "referenced_in_common_loader": false,
+      "tex_file": "LEVELS/USA/USA.TEX",
+      "tex_bytes": 1048576,
+      "unique_indices": 112,
+      "same_offset_different_bytes": null,
+      "comparison_limit": "Les positions et la palette des sprites doivent être recoupées avec leur chargeur."
+    }
+  ],
+  "limits": [
+    "Statistiques sur les octets bruts : elles ne prouvent pas seules un changement de dessin.",
+    "Les TFX de circuit ne sont pas comparés octet à octet aux grands atlas TEX.",
+    "Les images de travail utilisent la palette du Canada, pas toutes les palettes de course."
+  ]
+}

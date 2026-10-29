@@ -1,0 +1,111 @@
+# Plan : les différences de la version 3dfx
+
+But : offrir, en 3D, chaque différence de rendu de l'édition 3dfx de 1997 (`fun_3dfx.exe`), une par
+une, dans un sous-menu « 3DFX », et le vérifier par comparaison avec l'original 3dfx qui tourne.
+
+Sources : les relevés de Codex, dans `docs/analysis/3dfx/` : la
+[première reprise pluie et lumière](analysis/3dfx/GLIDE_RENDER_ANALYSIS.md), la
+[passe complète du pipeline](analysis/3dfx/GLIDE_RENDER_FULL_AUDIT.md) et leurs preuves (JSON, CSV),
+régénérées par les outils de `tools/analysis/` (voir la passe complète). C'est une lecture statique de l'exe : rien n'y a encore été vu à l'écran.
+
+## Vérifié de mon côté (2026-10-29)
+
+- `fun_3dfx.exe` de notre dossier de jeu a l'empreinte étudiée par Codex
+  (`dd1897c5…3123643`, 642 560 octets) : ses adresses valent pour nous.
+- Les 13 fichiers `.TFX` sont présents : 6 dans `GENERAL` (`Boom`, `Darksmok`, `Divspr`, `Exsmoke`,
+  `Light`, `Smoke`, 64 Ko chacun) et un par circuit dans `LEVELS` (16 à 96 Ko).
+- Rendus avec la palette du Canada (outil de Codex, sorties hors du dépôt), les atlas confirment ses
+  constats :
+  - les TFX communs sont dessinés pour un vrai mélange de couleurs : halos en dégradé jaune-blanc,
+    étoiles et disques bleus lumineux, fumée grise douce, explosions incandescentes ; les TEX du jeu
+    logiciel sont tramés pour ses tables de palette ;
+  - **DIVSPR n'a pas la même disposition** : les flèches jaunes du TEX n'y sont pas, un disque blanc
+    et une tuile brune apparaissent. Chaque case doit être reliée à son effet par le code 3dfx, pas
+    par sa position ;
+  - les TFX des circuits sont des compléments : nuages (tous sauf Carib, Japan, USA), feuillage et
+    bannières (Brazil), eau et escalier (Carib), grilles et grillages (Austria, Carib, Iceland, Japan,
+    USA), drapeaux à damier (Iceland, USA).
+- Le `glide2x.dll` du dossier est le pilote officiel 3dfx (Glide 2.61, Voodoo3) : sans carte Voodoo,
+  l'original 3dfx ne tourne qu'avec un émulateur Glide moderne.
+
+## Ce qu'on peut intégrer
+
+« Prouvé » : relevé dans le code par Codex, avec adresse. « À établir » : il manque un lien avant de
+coder. Chaque ligne devient une option du sous-menu 3DFX (voir plus bas).
+
+| # | Différence | État | Ce que fait la recomp |
+|---|---|---|---|
+| 1 | **Atlas d'effets TFX** : fumée, fumée sombre (la case 5 charge aussi `SMOKE.TFX`), explosions, fin d'explosion, halos et éclats | Prouvé (table de chargement `0x004704B0`, chargeur `0x00409CE0`) | Charger les TFX à la place des TEX pour ces effets, en vraies couleurs |
+| 2 | **Mélanges en vraies couleurs** des sprites et triangles : transparence, additif, assombrissement | Prouvé (routines `0x00451630`, `0x00451960`, `0x00451EC0` ; commandes 7, 19, 24, 26, 27, 28, 29, 119, 124) | Remplacer, pour ces commandes, la table de mélange de palette par l'opération du GPU |
+| 3 | **Étoiles, disques et petits sprites** de DIVSPR (turbo, repères…) | Prouvé pour l'atlas ; **à établir** : quelle case sert à quel effet | Table case → effet tirée du code 3dfx, puis même voie que 1 et 2 |
+| 4 | **Pluie** : segments du bleu au blanc, alpha 128, additifs | Prouvé (commande 13, `0x00451780`) ; largeur et densité à mesurer | Tracé des gouttes de la météo d'origine en lignes additives dégradées |
+| 5 | **Ombres** en triangles semi-transparents (alpha 127, couleurs remappées) au lieu de l'assombrissement par table | Prouvé (commande 20, `0x00450F12–0x00450F81`) | Ombres d'origine (pas nos shadow maps) en mélange alpha |
+| 6 | **Compléments des circuits** : nuages, feuillage, eau, grilles, drapeaux | Fichiers prouvés ; **à établir** : quelles faces les utilisent, et comment (pages ajoutées ? remplacement de régions ?) | Pages ajoutées aux jeux de textures du circuit, avec leur mode |
+| 7 | **Matériau par région** : grille de 4×4 cases de 64×64 par page, mode (découpe, additif) et alpha | Prouvé (table `0x0048BE40`, 16 pages) ; **à établir** : à quelles pages elle s'applique | Mode par région dans nos pages de texture |
+| 8 | **Découpe chromatique** sur la première couleur de la palette (commandes 18, 118) | Prouvé (`0x00452291`) | Déjà proche (couleur 0 transparente) ; vérifier les bords avec le filtrage |
+| 9 | **Filtrage bilinéaire sans mipmaps** | Prouvé (`0x00450CCB`, `0x00450C80`) | Existe déjà : FILTRAGE lissé, MIPMAPS non. Le préréglage 3DFX les choisit |
+| 10 | **Couleurs 16 bits** (RGB565 tramé du Voodoo) | Prouvé pour les tables RGB565 ; rendu à mesurer | Option d'apparence : réduction à 16 bits avec tramage, en fin d'image |
+
+## Ce qu'on ne reprend pas, et pourquoi
+
+- **Pas de tampon de profondeur et faces arrière non éliminées** : le 3dfx dessine dans l'ordre du jeu.
+  Notre 3D reprojette la scène avec une profondeur : changer cela casserait nos vues, nos ombres et
+  nos reflets, pour un gain visuel nul ou négatif.
+- **Triangles affines (117/118/119/124) à côté des triangles en perspective** : le défaut des
+  textures qui ondulent n'apporte rien ; la perspective partout reste.
+- **Quantification des sommets à 1/16 de pixel, rythme de présentation** : invisibles ou sans intérêt.
+- **Éclairage dynamique, brouillard, anticrénelage global** : non démontrés dans le 3dfx. Nos options
+  modernes restent ce qu'elles sont, à part du sous-menu 3DFX.
+
+## Sous-menu 3DFX
+
+Une entrée « 3DFX » en fin des options graphiques ouvre une page en capsules, construite sur le
+module `menu_pills` et le panneau des réglages des joueurs (à rendre générique : une page de
+réglages avec ses lignes, ses valeurs et sa navigation). Grisée avec le moteur logiciel.
+
+| Ligne | Valeurs | Différences |
+|---|---|---|
+| PRÉRÉGLAGE | ORIGINAL / 3DFX | Toutes les lignes ci-dessous d'un coup, plus FILTRAGE lissé et MIPMAPS non (9) |
+| EFFETS | ORIGINAL / 3DFX | 1, 2 et 3 |
+| PLUIE | ORIGINAL / 3DFX | 4 |
+| OMBRES DU JEU | ORIGINAL / 3DFX | 5 |
+| DÉCOR | ORIGINAL / 3DFX | 6 et 7 |
+| COULEURS | 24 BITS / 16 BITS | 10 |
+
+Clés du fichier de réglages : `3dfx_effects`, `3dfx_rain`, `3dfx_shadows`, `3dfx_scenery`,
+`3dfx_colors` (valeurs `original` / `3dfx`, et `24bit` / `16bit`), documentées dans `SETTINGS.md`.
+Le moteur logiciel et le harnais restent strictement ceux de 1997.
+
+## Comparer avec l'original 3dfx
+
+1. **Faire tourner l'original** : une copie séparée du dossier du jeu (l'original n'est jamais
+   modifié), avec un émulateur Glide 2 moderne (nGlide ou dgVoodoo2) à la place du pilote Voodoo.
+   Son téléchargement demande ton accord.
+2. **Mêmes scènes des deux côtés** : l'original 3dfx ne suit pas le harnais. On compare donc des
+   scènes figées :
+   - la grille de départ de chaque circuit, puis la pause (image arrêtée) ;
+   - les menus, l'aperçu des voitures, les résultats ;
+   - des gros plans d'effets à l'arrêt : fumée, explosion (mode poursuite), turbo, pluie d'origine.
+3. **Outil** : un script qui lance l'original, envoie les touches d'un parcours de menus fixé, et
+   capture la fenêtre ; côté recomp, le même parcours par un scénario du banc de rendu, avec le
+   préréglage 3DFX. Les deux images côte à côte, plus un agrandissement de la zone de l'effet.
+4. **Critère** : même dessin, mêmes couleurs et même mélange à l'œil, effet par effet. Une
+   différence voulue (perspective, profondeur) est notée comme telle.
+
+## Étapes
+
+1. **Faire tourner l'original 3dfx** (émulateur, copie du dossier) et capturer les scènes de
+   référence. Fini quand : les 7 grilles de départ, une fumée, une explosion, la pluie, en images.
+2. **Établir les liens manquants** dans le code 3dfx, pour 3, 6 et 7 : cases de DIVSPR et de LIGHT
+   par effet ; faces qui utilisent les TFX des circuits ; pages couvertes par la table des
+   matériaux. Fini quand : une table par point, avec adresses, dans `docs/analysis/3dfx/`.
+3. **Ressources** : charger les TFX (communs et circuits) dans le rendu 3D, avec leurs modes.
+4. **Effets et mélanges** (1, 2, 3), puis la comparaison avec les captures de l'étape 1.
+5. **Pluie** (4) et **ombres du jeu** (5), comparées.
+6. **Décor des circuits** (6, 7), comparé circuit par circuit.
+7. **Couleurs 16 bits** (10).
+8. **Sous-menu 3DFX** et clés du fichier de réglages ; textes dans les six langues.
+9. Documentation : `SETTINGS.md`, README, CHANGELOG.
+
+Les étapes 3 à 7 commencent chacune par un essai avec la ligne à ORIGINAL : rien ne change par
+rapport à aujourd'hui (banc de rendu et harnais identiques).
