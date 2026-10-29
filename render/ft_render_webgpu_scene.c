@@ -30,6 +30,7 @@
 #include "render/ft_render_webgpu_scene.h"
 #include "platform/ft_math.h"
 
+#include "render/ft_render.h"
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_colors.h"
 #include "render/ft_render_webgpu_lens.h"
@@ -166,8 +167,9 @@ typedef struct GpuLight {
 /** Images par seconde supposées pour l'horloge des ronds de pluie (comme les particules). */
 #define RIPPLE_FRAMES_PER_SECOND 60u
 /** Période de l'horloge des ronds de pluie, en secondes : un nombre entier de leurs cycles (1,25 par
- *  seconde), pour qu'ils ne sautent pas quand elle repart de zéro. */
-#define RIPPLE_CLOCK_PERIOD 100u
+ *  seconde), pour qu'ils ne sautent pas quand elle repart de zéro ; dix heures, pour que leurs tirages
+ *  ne reviennent pas pendant une partie (le flottant du shader garde la précision voulue). */
+#define RIPPLE_CLOCK_PERIOD 36000u
 
 /** Objet pour le shader : position relative à la caméra (w : vue), colonnes de sa rotation. */
 typedef struct GpuObject {
@@ -650,7 +652,7 @@ static const char *const s_shader_fragment_source[] = {
     "        let cell = floor(p);\n"
     "        let cycle = time * 1.25 + noise_hash(cell + vec2f(f32(layer) * 101.0, 7.0));\n"
     "        let seed = cell + vec2f(floor(cycle) * 17.0, f32(layer) * 53.0);\n"
-    "        let center = cell + 0.4 + 0.2 * vec2f(noise_hash(seed), noise_hash(seed + vec2f(31.0, 0.0)));\n"
+    "        let center = cell + 0.1 + 0.8 * vec2f(noise_hash(seed), noise_hash(seed + vec2f(31.0, 0.0)));\n"
     "        let size = 0.35 + 0.65 * noise_hash(seed + vec2f(0.0, 47.0));\n"
     "        let age = fract(cycle);\n"
     "        let delta = (p - center) * 40.0;\n"
@@ -3188,6 +3190,10 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
 
     ft_render_scene_apply_car_viewer();
     views = ft_render_scene_get_views(&view_count);
+    /* Horloge partant d'un point tiré au hasard au lancement (ft_render_random_seed). */
+    if (s_clock == 0) {
+        s_clock = ft_render_random_seed() % (RIPPLE_CLOCK_PERIOD * RIPPLE_FRAMES_PER_SECOND);
+    }
     ++s_clock;
     s_frame.view_count = s_opaque_pipelines[0] != NULL ? view_count : 0;
     if (s_frame.view_count == 0) {

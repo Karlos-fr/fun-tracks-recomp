@@ -520,6 +520,21 @@ void ft_render_set_image_scale(double scale_x, double scale_y)
     s_image_scale_y = scale_y > 0.0 && scale_y < 1.0 ? scale_y : 1.0;
 }
 
+/** @brief Graine du hasard des effets ajoutés (voir ft_render.h). */
+uint32_t ft_render_random_seed(void)
+{
+    static uint32_t s_seed;
+    static int s_has_seed;
+
+    if (!s_has_seed) {
+        Uint64 counter = SDL_GetPerformanceCounter();
+
+        s_has_seed = 1;
+        s_seed = SDL_getenv("FT_HARNESS_SCRIPT") != NULL ? 0x2545f491u : (uint32_t)(counter ^ (counter >> 32));
+    }
+    return s_seed;
+}
+
 /** @brief Taille de l'image du jeu à l'écran pour l'image en cours (voir ft_render.h). */
 void ft_render_get_image_scale(double *scale_x, double *scale_y)
 {

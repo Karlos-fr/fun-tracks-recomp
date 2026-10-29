@@ -5,6 +5,7 @@
  * Origine : aucune ; ajout de la recomp (docs/GRAPHICS_PLAN.md, étapes 6 et 8).
  */
 #include "render/ft_render_webgpu_particles.h"
+#include "render/ft_render.h"
 #include "render/ft_render_webgpu_post.h"
 
 #include <SDL3/SDL.h>
@@ -435,6 +436,9 @@ static float storm_flash(void)
     uint32_t age;
 
     if (s_frame >= s_next_flash) {
+        if (s_flash_start == 0) {
+            s_random ^= ft_render_random_seed();
+        }
         s_flash_start = s_frame;
         s_random = s_random * 1664525u + 1013904223u;
         /* Le suivant entre 5 et 15 secondes plus tard. */
@@ -489,20 +493,22 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
             break;
         }
         for (particle = 0; particle < count; ++particle) {
-            uint32_t seed = (uint32_t)particle * 3u;
-            double x = hash_unit(seed) * BOX_WIDTH;
-            double y = hash_unit(seed + 1u) * BOX_HEIGHT;
-            double z = hash_unit(seed + 2u) * BOX_WIDTH;
+            uint32_t seed = (uint32_t)particle * 3u + ft_render_random_seed();
+            double y = hash_unit(seed + 1u) * BOX_HEIGHT - time * (weather == WEATHER_SNOW ? 150.0 : 1100.0);
+            /* Chaque traversée de la boîte (la particule sort par le bas et revient par le haut) tire
+             * une nouvelle place : ni la pluie ni la neige ne refont la même chute. */
+            double fall = SDL_floor((y - camera_positions[view][1]) / BOX_HEIGHT);
+            uint32_t pass_seed = seed ^ ((uint32_t)(int64_t)fall * 0x9e3779b9u);
+            double x = hash_unit(pass_seed) * BOX_WIDTH;
+            double z = hash_unit(pass_seed + 2u) * BOX_WIDTH;
             float start[3];
             float end[3];
 
             if (weather == WEATHER_SNOW) {
                 /* Flocons : chute lente, balancement de côté. */
-                y -= time * 150.0;
                 x += sin(time * 1.3 + (double)particle) * 40.0;
             } else {
                 /* Gouttes : chute rapide, un peu penchées. */
-                y -= time * 1100.0;
                 x -= time * 120.0;
             }
             /* Boîte qui suit la caméra : les particules restent posées dans le monde. */
@@ -516,8 +522,8 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
                 end[1] -= 6.0f;
                 add_particle(&s_frame_vertices[vertex_total], start, end, 2.0f, k_snow, (uint32_t)view, 0.0f);
             } else {
-                float strength = 0.5f + 0.5f * (float)hash_unit(seed + 100003u);
-                float stretch = 0.6f + 0.7f * (float)hash_unit(seed + 200003u);
+                float strength = 0.5f + 0.5f * (float)hash_unit(pass_seed + 100003u);
+                float stretch = 0.6f + 0.7f * (float)hash_unit(pass_seed + 200003u);
                 float rain[4] = { 0.30f * strength, 0.32f * strength, 0.36f * strength, 0.42f * strength };
 
                 end[0] += 7.0f * stretch;

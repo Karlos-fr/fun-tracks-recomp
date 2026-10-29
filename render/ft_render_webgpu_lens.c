@@ -6,6 +6,7 @@
  */
 #include "render/ft_render_webgpu_lens.h"
 
+#include "render/ft_render.h"
 #include "render/ft_render_options.h"
 
 #include <SDL3/SDL.h>
@@ -166,6 +167,12 @@ static WGPUStringView string_view(const char *text)
  */
 static float random_unit(void)
 {
+    static int s_is_seeded;
+
+    if (!s_is_seeded) {
+        s_is_seeded = 1;
+        s_random ^= ft_render_random_seed();
+    }
     s_random = s_random * 1664525u + 1013904223u;
     return (float)(s_random >> 8) / 16777216.0f;
 }

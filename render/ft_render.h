@@ -19,6 +19,8 @@
 #ifndef FT_RENDER_H
 #define FT_RENDER_H
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -98,6 +100,15 @@ void ft_render_set_image_scale(double scale_x, double scale_y);
  * @param scale_y Reçoit la part de la hauteur.
  */
 void ft_render_get_image_scale(double *scale_x, double *scale_y);
+
+/**
+ * @brief Graine du hasard des effets ajoutés par le rendu 3D (pluie, neige, gouttes sur la caméra,
+ *        ronds de pluie, éclairs) : différente à chaque lancement, pour qu'ils ne se répètent pas
+ *        d'une partie à l'autre ; fixe quand un scénario rejoue (FT_HARNESS_SCRIPT), pour que le banc
+ *        d'essai du rendu reste reproductible.
+ * @return La graine, la même pendant toute la partie.
+ */
+uint32_t ft_render_random_seed(void);
 
 /**
  * @brief Largeur de l'image élargie où l'interface de course est recomposée en écran large (l'image
