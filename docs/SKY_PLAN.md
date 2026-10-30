@@ -98,7 +98,9 @@ gardé dans le fichier de réglages.
 **Fait (2026-10-30).** `game/application/options_atmosphere_menu.c`, entrée ATMOSPHÈRE de la page
 OPTIONS (3D) ; les réglages de l'atmosphère suivent ceux des options graphiques dans
 `FtRenderOption` (`FT_RENDER_OPTION_FIRST_ATMOSPHERE`), sauvés par `ft_render_option_set` comme les
-autres. Les lignes quittent aussi le menu des options du rendu de la pause.
+autres. Les lignes quittent aussi le menu des options du rendu de la pause. Essayé dans le jeu (sans
+le harnais, qui n'écrit pas les réglages) : CIEL passé à OUI écrit `sky=yes`, et la page le montre
+encore après relance.
 
 ### Étape 5 — Éclaboussures dans les flaques
 
@@ -116,7 +118,9 @@ gerbe d'eau crédible, qui naît dans la flaque et retombe, sans coût excessif 
 déplacement, contour des flaques recalculé sur le processeur comme dans le shader, gerbe par roue
 (nappe de côté et traînée relevée, gouttes qui retombent et rebondissent une fois) et voile de
 bruine qui grossit derrière les roues ; tracé par les particules (gouttes en traits éclairés comme la
-pluie, bruine en disques flous, forme 5). Au plus 1 600 éclaboussures en vol.
+pluie, bruine en disques flous, forme 5). Au plus 1 600 éclaboussures en vol. Console Odin 2, en
+course sur Snake Island sous la pluie (accélérateur tenu par `sendevent` sur la manette) : gerbes et
+voile derrière les voitures qui traversent les flaques, 35 images par seconde comme sans elles.
 
 ## Hors de ce plan
 
