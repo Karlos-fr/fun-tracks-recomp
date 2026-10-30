@@ -232,8 +232,8 @@ set(FT_LEGACY_ENGINE_SOURCES
     game/views/race_view_director.c
     game/players/players_menu.c
     game/application/network_lobby.c
-    game/application/options_3dfx_menu.c
-    game/application/options_atmosphere_menu.c
+    game/application/settings_menu.c
+    game/application/settings_pages.c
     game/application/remote_car_smoothing.c
     game/application/menu_canvas.c
 )

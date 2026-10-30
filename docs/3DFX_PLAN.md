@@ -124,8 +124,8 @@ rapport à aujourd'hui (banc de rendu et harnais identiques).
   au chargement d'une course) ; dans le rendu 3D, sprites additifs et assombrissants (découpe sur la
   couleur 0), faces 19 et 23 opaques découpées, gouttes de la pluie du circuit (face 13), ombres du
   jeu à moitié transparentes, passe 16 bits tramée. Réglages `3dfx_*`, en 3D seulement.
-- Étape 8 : entrée 3DFX de la page OPTIONS (sous JOUEURS), page `game/application/options_3dfx_menu`
-  en capsules (`menu_pills`) : PRÉRÉGLAGE, EFFETS, DÉCOR, PLUIE, OMBRES, COULEURS ; six langues.
+- Étape 8 : entrée 3DFX de la page OPTIONS (sous JOUEURS), page en capsules
+  (aujourd'hui sous-page des réglages communs, `game/application/settings_pages.c`) (`menu_pills`) : PRÉRÉGLAGE, EFFETS, DÉCOR, PLUIE, OMBRES, COULEURS ; six langues.
 - Comparaison : grilles de départ des sept circuits avec le préréglage 3DFX, côte à côte avec
   l'original 3dfx (`build/3dfx/grids`) : mer de Snake Island, feuillage et banderole de Lost Ruins,
   cônes des lampadaires de Tokyo, nuages et grilles conformes. Fumée (nuages blancs additifs) et

@@ -438,8 +438,6 @@ static void update_join(void)
                               shown >= 0 ? FONT_VALUE_CHOSEN : FONT_VALUE, left + label_width + FT_MENU_PILL_GAP, row,
                               FT_MENU_PILL_ALIGN_LEFT);
         }
-        ft_menu_pills_add(&s_pills, text(FT_TEXT_PLAYERS_JOIN_HELP), FONT_NORMAL, PANEL_WIDTH / 2, FT_LOCAL_PLAYER_MAX + 1,
-                          FT_MENU_PILL_ALIGN_CENTER);
         panel_end(160 - PANEL_WIDTH / 2, 104, FT_MENU_PILL_ROWS_HEIGHT(FT_LOCAL_PLAYER_MAX + 2));
     }
 }
@@ -570,10 +568,6 @@ static void update_car_choice(void)
         }
         panel_end(left, top, frame_height);
     }
-    panel_begin(FT_MENU_PILL_ROWS_HEIGHT(1));
-    ft_menu_pills_add(&s_pills, text(FT_TEXT_PLAYERS_CARS_HELP), FONT_NORMAL, PANEL_WIDTH / 2, 0,
-                      FT_MENU_PILL_ALIGN_CENTER);
-    panel_end(160 - PANEL_WIDTH / 2, 58 + 130, FT_MENU_PILL_ROWS_HEIGHT(1));
 
     if (all_ready) {
         /* Tous prêts : les voitures des joueurs 1 et 2 vont aux pages d'origine, celles de tous aux
@@ -887,9 +881,9 @@ void ft_players_menu_update_settings(unsigned char *image, int pitch, int x, int
         --s_taken_frames;
         snprintf(buffer, sizeof(buffer), "%s J%d", text(FT_TEXT_PLAYERS_TAKEN), s_taken_by + 1);
         ft_menu_pills_add(&s_pills, buffer, FONT_VALUE_CHOSEN, PANEL_WIDTH / 2, 1, FT_MENU_PILL_ALIGN_CENTER);
-    } else {
-        ft_menu_pills_add(&s_pills, text(s_is_capturing ? FT_TEXT_PLAYERS_PRESS_CONTROL : FT_TEXT_PLAYERS_SETTINGS_HELP),
-                          s_is_capturing ? FONT_VALUE_CHOSEN : FONT_NORMAL, PANEL_WIDTH / 2, 1, FT_MENU_PILL_ALIGN_CENTER);
+    } else if (s_is_capturing) {
+        ft_menu_pills_add(&s_pills, text(FT_TEXT_PLAYERS_PRESS_CONTROL), FONT_VALUE_CHOSEN, PANEL_WIDTH / 2, 1,
+                          FT_MENU_PILL_ALIGN_CENTER);
     }
     for (line = s_settings_first; line < LINE_COUNT && line < s_settings_first + visible; ++line) {
         int row = 3 + line - s_settings_first;

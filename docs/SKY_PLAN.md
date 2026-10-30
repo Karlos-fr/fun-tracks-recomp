@@ -95,10 +95,10 @@ sans pluie, flaques et ciel (le plafond vient des reflets en espace écran, pas 
 Fini quand : le ciel s'active depuis le sous-menu, au clavier et à la manette, et le réglage est
 gardé dans le fichier de réglages.
 
-**Fait (2026-10-30).** `game/application/options_atmosphere_menu.c`, entrée ATMOSPHÈRE de la page
-OPTIONS (3D) ; les réglages de l'atmosphère suivent ceux des options graphiques dans
+**Fait (2026-10-30).** Entrée ATMOSPHÈRE de la page OPTIONS (3D), sous-page des réglages communs aux
+menus et à la pause (`game/application/settings_pages.c`) ; les réglages de l'atmosphère suivent ceux des options graphiques dans
 `FtRenderOption` (`FT_RENDER_OPTION_FIRST_ATMOSPHERE`), sauvés par `ft_render_option_set` comme les
-autres. Les lignes quittent aussi le menu des options du rendu de la pause. Essayé dans le jeu (sans
+autres. Essayé dans le jeu (sans
 le harnais, qui n'écrit pas les réglages) : CIEL passé à OUI écrit `sky=yes`, et la page le montre
 encore après relance.
 

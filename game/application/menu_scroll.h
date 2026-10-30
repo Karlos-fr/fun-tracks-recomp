@@ -62,6 +62,20 @@ int32_t ft_menu_scroll_offset(const FtMenuObjectRecord *page);
 void ft_menu_scroll_draw_arrows(const FtMenuObjectRecord *page, uint8_t *framebuffer, int32_t width,
                                 int32_t height, const uint8_t *lookup);
 
+/**
+ * @brief Pose la flèche des menus dans une image à part (pages de réglages, settings_pages.h), dans
+ *        ses propres couleurs, et marque ses pixels.
+ * @param pixels Image, une couleur de palette par octet.
+ * @param mask Reçoit 1 sous chaque pixel posé (même taille que l'image).
+ * @param pitch Octets d'une ligne de l'image.
+ * @param height Hauteur de l'image en pixels.
+ * @param center_x Colonne du milieu de la flèche.
+ * @param center_y Ligne du milieu de la flèche.
+ * @param is_down Non nul pour la flèche vers le bas.
+ */
+void ft_menu_scroll_draw_arrow_at(uint8_t *pixels, uint8_t *mask, int32_t pitch, int32_t height, int32_t center_x,
+                                  int32_t center_y, int is_down);
+
 #ifdef __cplusplus
 }
 #endif

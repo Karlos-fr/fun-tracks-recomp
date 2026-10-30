@@ -12,8 +12,7 @@
 #include "game/application/menu_scroll.h"
 #include "game/players/players_menu.h"
 #include "game/application/network_lobby.h"
-#include "game/application/options_atmosphere_menu.h"
-#include "game/application/options_3dfx_menu.h"
+#include "game/application/settings_menu.h"
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
 #include "platform/ft_input.h"
@@ -686,10 +685,13 @@ void ft_app_update_and_render_main_menu(void)
              * 3D, les lignes longues débordent dans les marges (docs/MENU_PLAN.md). */
             composite_menu_rect(-ft_menu_canvas_margin_x(), top, 319 + ft_menu_canvas_margin_x(),
                                 ft_menu_scroll_visible_count(g_menu_snapshot_page) * 19 + top + 5);
-            ft_menu_scroll_draw_arrows(g_menu_snapshot_page, g_gfx_software_framebuffer, ft_menu_canvas_pitch(),
-                                       (int32_t)g_display_dimensions[g_gfx_display_mode_index].height +
-                                           ft_menu_canvas_margin(),
-                                       g_race_color_lookup_table);
+            /* Recomp : pas sous une page de réglages ouverte (settings_menu.h), qui a ses flèches. */
+            if (!ft_settings_menu_is_open()) {
+                ft_menu_scroll_draw_arrows(g_menu_snapshot_page, g_gfx_software_framebuffer, ft_menu_canvas_pitch(),
+                                           (int32_t)g_display_dimensions[g_gfx_display_mode_index].height +
+                                               ft_menu_canvas_margin(),
+                                           g_race_color_lookup_table);
+            }
         }
     }
 
@@ -756,8 +758,7 @@ void ft_app_update_and_render_main_menu(void)
     /* Recomp (docs/MULTIPLAYER_PLAN.md, étape 5) : panneaux des joueurs (rejoindre, voitures, réglages). */
     if (g_menu_credits_time < 1080.0) {
         ft_players_menu_update();
-        ft_options_3dfx_menu_update();
-        ft_options_atmosphere_menu_update();
+        ft_settings_menu_update();
         ft_network_lobby_update();
     }
 

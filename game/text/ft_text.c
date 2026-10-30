@@ -1742,14 +1742,6 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "SPELARE",
         "JOUEURS"
     },
-    [FT_TEXT_PLAYERS_JOIN_HELP] = {
-        "Y: JOIN OR LEAVE - SELECT: SETTINGS",
-        "Y: BEITRETEN/VERLASSEN - SELECT: EINSTELLUNGEN",
-        "Y: ENTRA/ESCI - SELECT: IMPOSTAZIONI",
-        "Y: UNIRSE/SALIR - SELECT: AJUSTES",
-        "Y: GA MED/LAMNA - SELECT: INSTALLNINGAR",
-        "Y : REJOINDRE/QUITTER - SELECT : REGLAGES"
-    },
     [FT_TEXT_PLAYERS_FREE] = {
         "PRESS Y",
         "Y DRUECKEN",
@@ -1790,14 +1782,6 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "VALJ DIN BIL",
         "CHOISISSEZ VOTRE VOITURE"
     },
-    [FT_TEXT_PLAYERS_CARS_HELP] = {
-        "LEFT/RIGHT: CAR - A: READY - B: CANCEL",
-        "LINKS/RECHTS: AUTO - A: BEREIT - B: ZURUECK",
-        "SINISTRA/DESTRA: AUTO - A: PRONTO - B: ANNULLA",
-        "IZQ./DER.: COCHE - A: LISTO - B: CANCELAR",
-        "VANSTER/HOGER: BIL - A: REDO - B: AVBRYT",
-        "GAUCHE/DROITE : VOITURE - A : PRET - B : ANNULER"
-    },
     [FT_TEXT_PLAYERS_READY] = {
         "READY",
         "BEREIT",
@@ -1813,14 +1797,6 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "AJUSTES DEL JUGADOR",
         "SPELARINSTALLNINGAR",
         "REGLAGES DU JOUEUR"
-    },
-    [FT_TEXT_PLAYERS_SETTINGS_HELP] = {
-        "UP/DOWN: LINE - A: CHANGE - B: DONE",
-        "HOCH/RUNTER: ZEILE - A: AENDERN - B: FERTIG",
-        "SU/GIU: RIGA - A: CAMBIA - B: FINE",
-        "ARRIBA/ABAJO: LINEA - A: CAMBIAR - B: LISTO",
-        "UPP/NER: RAD - A: ANDRA - B: KLAR",
-        "HAUT/BAS : LIGNE - A : CHANGER - B : FINI"
     },
     [FT_TEXT_PLAYERS_DEVICE] = {
         "DEVICE",
@@ -1982,14 +1958,6 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "VADER OCH HIMMEL",
         "METEO ET CIEL"
     },
-    [FT_TEXT_3DFX_HELP] = {
-        "LEFT/RIGHT: CHANGE - ESC: BACK",
-        "LINKS/RECHTS: AENDERN - ESC: ZURUECK",
-        "SINISTRA/DESTRA: CAMBIA - ESC: INDIETRO",
-        "IZQ./DER.: CAMBIAR - ESC: VOLVER",
-        "VANSTER/HOGER: ANDRA - ESC: TILLBAKA",
-        "GAUCHE/DROITE : CHANGER - ECHAP : RETOUR"
-    },
     [FT_TEXT_3DFX_PRESET] = {
         "PRESET",
         "VORGABE",
@@ -2085,22 +2053,6 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "3DFX",
         "3DFX",
         "3DFX"
-    },
-    [FT_TEXT_LOBBY_HELP] = {
-        "ENTER: CHOOSE - ESC: BACK",
-        "ENTER: WAEHLEN - ESC: ZURUECK",
-        "INVIO: SCEGLI - ESC: INDIETRO",
-        "INTRO: ELEGIR - ESC: VOLVER",
-        "ENTER: VALJ - ESC: TILLBAKA",
-        "ENTREE : CHOISIR - ECHAP : RETOUR"
-    },
-    [FT_TEXT_LOBBY_EDIT_HELP] = {
-        "TYPE, OR UP/DOWN AND RIGHT - ENTER: OK",
-        "TIPPEN, ODER HOCH/RUNTER UND RECHTS - ENTER: OK",
-        "SCRIVI, O SU/GIU E DESTRA - INVIO: OK",
-        "ESCRIBE, O ARRIBA/ABAJO Y DER. - INTRO: OK",
-        "SKRIV, ELLER UPP/NED OCH HOGER - ENTER: OK",
-        "TAPEZ, OU HAUT/BAS ET DROITE - ENTREE : OK"
     },
     [FT_TEXT_LOBBY_NAME] = {
         "NAME",

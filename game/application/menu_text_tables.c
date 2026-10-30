@@ -21,8 +21,7 @@
 #include "game/application/menu_object_records.h"
 #include "game/players/players_menu.h"
 #include "game/application/network_lobby.h"
-#include "game/application/options_atmosphere_menu.h"
-#include "game/application/options_3dfx_menu.h"
+#include "game/application/settings_menu.h"
 
 /* Origine : 0x0047DC28 g_FtDisplayDimensions. */
 FtDisplayDimensions g_display_dimensions[3] = { { 320, 200 }, { 640, 480 }, { 800, 600 } };
@@ -117,8 +116,8 @@ FtMenuTransitionCallback g_menu_default_transition_callbacks[FT_MENU_TRANSITION_
     ft_sys_reset_input_defaults_preserving_selected_fields_on_code6,
     ft_sys_delete_bundled_ghost_files_on_code6,
     ft_players_menu_options_callback,
-    ft_options_3dfx_menu_callback,
-    ft_options_atmosphere_menu_callback
+    ft_settings_menu_3dfx_callback,
+    ft_settings_menu_atmosphere_callback
 };
 
 /* Cheat codes, read by ft_app_process_keyboard_cheat_codes (0x00409ED0). */

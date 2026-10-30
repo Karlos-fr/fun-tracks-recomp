@@ -815,7 +815,7 @@ static const FtMenuCaption s_options_players_captions[2] = {
 };
 
 /* Recomp (docs/3DFX_PLAN.md) : entrée 3DFX de la page OPTIONS, sous JOUEURS ; elle ouvre le sous-menu
- * des différences de la version 3dfx (options_3dfx_menu.h). */
+ * des différences de la version 3dfx (settings_menu.h). */
 FtMenuTextElement g_menu_options_3dfx_captions[2];
 static const FtMenuCaption s_options_3dfx_captions[2] = {
     { FT_TEXT_MENU_OPTIONS_3DFX, 116, 16, 16, 128, 116, 1, { -109, -139, -141, -136, -109, -148 }, { -93, -123, -125, -120, -93, -132 } },
@@ -823,7 +823,7 @@ static const FtMenuCaption s_options_3dfx_captions[2] = {
 };
 
 /* Recomp (docs/SKY_PLAN.md, étape 4) : entrée ATMOSPHÈRE de la page OPTIONS, sous 3DFX ; elle ouvre le
- * sous-menu de la météo, du moment et du ciel (options_atmosphere_menu.h). */
+ * sous-menu de la météo, du moment et du ciel (settings_menu.h). */
 FtMenuTextElement g_menu_options_atmosphere_captions[2];
 static const FtMenuCaption s_options_atmosphere_captions[2] = {
     { FT_TEXT_MENU_OPTIONS_ATMOSPHERE, 135, 16, 16, 128, 135, 1, { -109, -139, -141, -136, -109, -148 }, { -93, -123, -125, -120, -93, -132 } },

@@ -57,7 +57,7 @@ typedef enum LobbyLine {
 typedef enum RowKind {
     ROW_TITLE,      /**< Titre, au milieu. */
     ROW_CONNECTING, /**< « Connexion... ». */
-    ROW_HELP,       /**< Aide, au milieu. */
+    ROW_ERROR,      /**< Message d'échec, au milieu. */
     ROW_BLANK,      /**< Ligne vide. */
     ROW_HEADING,    /**< Titre de la liste des parties. */
     ROW_ENTRY       /**< Une entrée. */
@@ -66,8 +66,7 @@ typedef enum RowKind {
 /** Une rangée du panneau. */
 typedef struct LobbyRow {
     RowKind kind; /**< Genre. */
-    int line;     /**< Entrée (ROW_ENTRY) ; partie de l'aide (ROW_HELP : 0 entière, 1 et 2 coupée) ;
-                       -1 sinon. */
+    int line;     /**< Entrée (ROW_ENTRY), -1 sinon. */
 } LobbyRow;
 
 /** Lettres de la saisie à la manette (et seules acceptées au clavier) : nom et adresse. */
@@ -561,67 +560,21 @@ static void add_row(LobbyRow *rows, int *count, RowKind kind, int line)
 }
 
 /**
- * @brief Aide du salon, ou message d'échec à sa place.
- * @return Le texte.
- */
-static const char *help_text(void)
-{
-    if (s_error >= 0) {
-        return text(s_error);
-    }
-    return text(s_editing >= 0 ? FT_TEXT_LOBBY_EDIT_HELP : FT_TEXT_LOBBY_HELP);
-}
-
-/**
- * @brief Police de l'aide, ou du message d'échec à sa place.
- * @return La police (FtMenuPillFont).
- */
-static int help_font(void)
-{
-    return s_error >= 0 ? FT_MENU_PILL_FONT_VALUE_CHOSEN : FT_MENU_PILL_FONT_NORMAL;
-}
-
-/**
- * @brief Partie de l'aide : entière, ou coupée en deux à son tiret (« ENTREE : CHOISIR - ECHAP :
- *        RETOUR ») quand elle déborde du panneau (image 4:3 de 320 pixels).
- * @param part 0 : entière ; 1 : avant le tiret ; 2 : après.
- * @param shown Reçoit le texte.
- * @param size Taille de shown.
- */
-static void help_part(int part, char *shown, size_t size)
-{
-    const char *help = help_text();
-    const char *dash = strstr(help, " - ");
-
-    if (part == 0 || dash == NULL) {
-        snprintf(shown, size, "%s", part == 2 ? "" : help);
-    } else if (part == 1) {
-        snprintf(shown, size, "%.*s", (int)(dash - help), help);
-    } else {
-        snprintf(shown, size, "%s", dash + 3);
-    }
-}
-
-/**
- * @brief Rangées du salon, dans l'ordre : titre, aide, entrées, liste des parties. L'aide trop large
- *        pour le panneau prend deux lignes. Quand la place manque (image des menus de 200 lignes du
- *        moteur logiciel), les lignes vides, puis l'aide, sont retirées.
+ * @brief Rangées du salon, dans l'ordre : titre, message d'échec (s'il y en a un), entrées, liste des
+ *        parties. Quand la place manque (image des menus de 200 lignes du moteur logiciel), les lignes
+ *        vides sont retirées.
  * @param rows Reçoit les rangées (PANEL_ROWS places).
  * @param max_rows Rangées qui tiennent sur la page.
- * @param width Largeur du panneau.
  * @return Nombre de rangées.
  */
-static int build_rows(LobbyRow *rows, int max_rows, int width)
+static int build_rows(LobbyRow *rows, int max_rows)
 {
-    int is_help_split = ft_menu_pill_text_width(help_text(), help_font()) + 2 * FT_MENU_PILL_MARGIN > width &&
-                        strstr(help_text(), " - ") != NULL;
     int count = 0;
     int pass;
     int index;
 
-    for (pass = 0; pass < 3; ++pass) {
+    for (pass = 0; pass < 2; ++pass) {
         int has_blanks = pass == 0;
-        int has_help = pass < 2;
 
         count = 0;
         add_row(rows, &count, ROW_TITLE, -1);
@@ -629,11 +582,8 @@ static int build_rows(LobbyRow *rows, int max_rows, int width)
             add_row(rows, &count, ROW_CONNECTING, -1);
             return count;
         }
-        if (has_help && is_help_split) {
-            add_row(rows, &count, ROW_HELP, 1);
-            add_row(rows, &count, ROW_HELP, 2);
-        } else if (has_help) {
-            add_row(rows, &count, ROW_HELP, 0);
+        if (s_error >= 0) {
+            add_row(rows, &count, ROW_ERROR, -1);
         }
         if (has_blanks) {
             add_row(rows, &count, ROW_BLANK, -1);
@@ -664,7 +614,7 @@ static int build_rows(LobbyRow *rows, int max_rows, int width)
 static void add_pills(int width, int max_rows)
 {
     LobbyRow rows[PANEL_ROWS];
-    int count = build_rows(rows, max_rows, width);
+    int count = build_rows(rows, max_rows);
     int first = 1;
     int chosen = 1;
     int row;
@@ -688,13 +638,10 @@ static void add_pills(int width, int max_rows)
             ft_menu_pills_add(&s_pills, text(FT_TEXT_LOBBY_CONNECTING), FT_MENU_PILL_FONT_VALUE, width / 2, row + 1,
                               FT_MENU_PILL_ALIGN_CENTER);
             break;
-        case ROW_HELP: {
-            char shown[128];
-
-            help_part(rows[index].line, shown, sizeof(shown));
-            ft_menu_pills_add(&s_pills, shown, help_font(), width / 2, row, FT_MENU_PILL_ALIGN_CENTER);
+        case ROW_ERROR:
+            ft_menu_pills_add(&s_pills, text(s_error), FT_MENU_PILL_FONT_VALUE_CHOSEN, width / 2, row,
+                              FT_MENU_PILL_ALIGN_CENTER);
             break;
-        }
         case ROW_HEADING:
             ft_menu_pills_add(&s_pills, text(s_game_count > 0 ? FT_TEXT_LOBBY_FOUND : FT_TEXT_LOBBY_SEARCHING),
                               FT_MENU_PILL_FONT_NORMAL, width / 2, row, FT_MENU_PILL_ALIGN_CENTER);

@@ -294,6 +294,38 @@ static void draw_arrow(uint8_t *framebuffer, int32_t width, int32_t height, int3
     }
 }
 
+/** @brief Pose la flèche des menus dans une image à part (voir menu_scroll.h). */
+void ft_menu_scroll_draw_arrow_at(uint8_t *pixels, uint8_t *mask, int32_t pitch, int32_t height, int32_t center_x,
+                                  int32_t center_y, int is_down)
+{
+    int32_t x;
+    int32_t y;
+    int32_t row;
+    int32_t column;
+
+    if (!load_arrow()) {
+        return;
+    }
+    x = center_x - s_arrow_width / 2;
+    y = center_y - s_arrow_height / 2;
+    for (row = 0; row < s_arrow_height; ++row) {
+        int32_t source_row = is_down ? s_arrow_height - 1 - row : row;
+
+        if (y + row < 0 || y + row >= height) {
+            continue;
+        }
+        for (column = 0; column < s_arrow_width; ++column) {
+            int32_t source = source_row * s_arrow_width + column;
+
+            if (x + column < 0 || x + column >= pitch || s_arrow_pixels[source] == 0 || s_arrow_is_background[source]) {
+                continue;
+            }
+            pixels[(y + row) * pitch + x + column] = s_arrow_pixels[source];
+            mask[(y + row) * pitch + x + column] = 1;
+        }
+    }
+}
+
 /** @brief Dessine les flèches des lignes cachées dans l'image du menu. */
 void ft_menu_scroll_draw_arrows(const FtMenuObjectRecord *page, uint8_t *framebuffer, int32_t width,
                                 int32_t height, const uint8_t *lookup)

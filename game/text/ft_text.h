@@ -281,16 +281,13 @@ typedef enum FtTextId {
     FT_TEXT_LAP_RECORD, /**< Message : record du tour. */
     FT_TEXT_TRACK_RECORD, /**< Message : record du circuit. */
     FT_TEXT_PLAYERS_TITLE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Titre du panneau des joueurs. */
-    FT_TEXT_PLAYERS_JOIN_HELP, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Aide du panneau « rejoindre ». */
     FT_TEXT_PLAYERS_FREE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Place libre du panneau « rejoindre ». */
     FT_TEXT_PLAYERS_KEYBOARD_LEFT, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Appareil : moitié gauche du clavier. */
     FT_TEXT_PLAYERS_KEYBOARD_RIGHT, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Appareil : moitié droite du clavier. */
     FT_TEXT_PLAYERS_UNPLUGGED, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Appareil débranché. */
     FT_TEXT_PLAYERS_CHOOSE_CAR, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Titre du choix des voitures. */
-    FT_TEXT_PLAYERS_CARS_HELP, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Aide du choix des voitures. */
     FT_TEXT_PLAYERS_READY, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Joueur prêt. */
     FT_TEXT_PLAYERS_SETTINGS, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Titre des réglages d'un joueur. */
-    FT_TEXT_PLAYERS_SETTINGS_HELP, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Aide des réglages d'un joueur. */
     FT_TEXT_PLAYERS_DEVICE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Ligne de l'appareil. */
     FT_TEXT_PLAYERS_ACTION_LEFT, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : gauche. */
     FT_TEXT_PLAYERS_ACTION_RIGHT, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : droite. */
@@ -309,7 +306,6 @@ typedef enum FtTextId {
     FT_TEXT_PLAYERS_PRESS_CONTROL, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Saisie d'une commande. */
     FT_TEXT_PLAYERS_TAKEN, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Commande déjà prise par un autre joueur (suivi de son numéro). */
     FT_TEXT_3DFX_TITLE, /**< Recomp (docs/3DFX_PLAN.md) : titre du sous-menu 3DFX. */
-    FT_TEXT_3DFX_HELP, /**< Aide du sous-menu 3DFX. */
     FT_TEXT_MENU_OPTIONS_ATMOSPHERE, /**< Recomp (docs/SKY_PLAN.md) : entrée ATMOSPHÈRE de la page OPTIONS. */
     FT_TEXT_ATMOSPHERE_TITLE, /**< Titre du sous-menu ATMOSPHÈRE. */
     FT_TEXT_3DFX_PRESET, /**< Ligne PRÉRÉGLAGE du sous-menu 3DFX. */
@@ -324,8 +320,6 @@ typedef enum FtTextId {
     FT_TEXT_3DFX_24_BIT, /**< Valeur : couleurs 24 bits. */
     FT_TEXT_3DFX_16_BIT, /**< Valeur : couleurs 16 bits. */
     FT_TEXT_MENU_OPTIONS_3DFX, /**< Entrée 3DFX de la page OPTIONS. */
-    FT_TEXT_LOBBY_HELP, /**< Recomp (docs/NETWORK_PLAN.md) : aide du salon du jeu en réseau. */
-    FT_TEXT_LOBBY_EDIT_HELP, /**< Aide du salon pendant la saisie d'un nom ou d'une adresse. */
     FT_TEXT_LOBBY_NAME, /**< Ligne NOM du salon : nom du joueur 1. */
     FT_TEXT_LOBBY_CREATE, /**< Ligne CRÉER UNE PARTIE du salon. */
     FT_TEXT_LOBBY_ADDRESS, /**< Ligne ADRESSE du salon : adresse de l'hôte à rejoindre. */
