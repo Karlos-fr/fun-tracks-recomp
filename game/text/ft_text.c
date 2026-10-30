@@ -2471,6 +2471,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "RELIEF",
         "RELIEF"
     },
+    [FT_TEXT_MENU_ROUND_WHEELS] = {
+        "ROUND WHEELS",
+        "RUNDE RÄDER",
+        "RUOTE TONDE",
+        "RUEDAS REDONDAS",
+        "RUNDA HJUL",
+        "ROUES RONDES"
+    },
     [FT_TEXT_MENU_TIME_OF_DAY] = {
         "TIME OF DAY",
         "TAGESZEIT",

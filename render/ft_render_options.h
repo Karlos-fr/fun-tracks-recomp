@@ -28,6 +28,8 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_SHADOWS,    /**< Ombres (avec l'éclairage dynamique) : 0 d'origine, 1 voitures, 2 voitures et décor. */
     FT_RENDER_OPTION_REFLECTIONS, /**< Reflets selon la matière, sol mouillé sous la pluie (avec l'éclairage dynamique) : 0 non, 1 oui (traînées des lumières), 2 complets (reflets en espace écran, docs/SSR_PLAN.md). */
     FT_RENDER_OPTION_RELIEF,     /**< Relief de la route et du sol (avec l'éclairage dynamique) : 0 non, 1 oui. */
+    FT_RENDER_OPTION_ROUND_WHEELS, /**< Roues des voitures : 0 d'origine (prismes à cinq pans), 1 rondes, qui
+                                        tournent en roulant. */
     FT_RENDER_OPTION_FPS_COUNTER, /**< Compteur d'images par seconde dans un coin de l'écran : 0 non, 1 oui. */
     /* Sous-menu ATMOSPHÈRE (docs/SKY_PLAN.md, étape 4) : météo, moment et ciel. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */

@@ -58,6 +58,7 @@ static const FtSettingDefault s_defaults[] = {
     { "reflections", "reflets", "no" },
     { "rain_ripples", "impacts_pluie", "no" },
     { "relief", NULL, "no" },
+    { "round_wheels", "roues_rondes", "no" },
     { "time_of_day", "moment", "original" },
     { "sky", "ciel", "original" },
     { "fps_counter", "compteur_fps", "no" },

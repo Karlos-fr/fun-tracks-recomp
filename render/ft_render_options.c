@@ -35,6 +35,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "shadows", { "original", "simple", "detailed" }, 3 },
     { "reflections", { "no", "yes", "full" }, 3 },
     { "relief", { "no", "yes" }, 2 },
+    { "round_wheels", { "no", "yes" }, 2 },
     { "fps_counter", { "no", "yes" }, 2 },
     { "weather", { "original", "rain", "storm", "snow" }, 4 },
     { "weather_camera", { "no", "yes" }, 2 },

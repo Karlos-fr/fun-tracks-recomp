@@ -30,6 +30,7 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `reflections` | `reflets` | `no` | `no`, `yes`, `full` |
 | `rain_ripples` | `impacts_pluie` | `no` | `no`, `yes` |
 | `relief` | identique | `no` | `no`, `yes` |
+| `round_wheels` | `roues_rondes` | `no` | `no`, `yes` : roues des voitures rondes, qui tournent selon la vitesse et le sens de marche (moteur 3D) |
 | `time_of_day` | `moment` | `original` | `original`, `day`, `dusk`, `night` |
 | `sky` | `ciel` | `original` | `original`, `yes` : ciel derrière le décor, reflété par l'eau (avec l'éclairage dynamique, [plan](SKY_PLAN.md)) ; `weather`, `weather_camera`, `rain_ripples`, `time_of_day` et `sky` se règlent dans OPTIONS → ATMOSPHÈRE |
 | `fps_counter` | `compteur_fps` | `no` | `no`, `yes` |

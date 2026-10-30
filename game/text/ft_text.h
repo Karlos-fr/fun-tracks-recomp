@@ -273,6 +273,7 @@ typedef enum FtTextId {
     FT_TEXT_MENU_RIPPLES, /**< Ligne IMPACTS DE PLUIE des options graphiques. */
     FT_TEXT_MENU_SKY,     /**< Ligne CIEL des options graphiques (docs/SKY_PLAN.md). */
     FT_TEXT_MENU_RELIEF, /**< Ligne RELIEF des options graphiques. */
+    FT_TEXT_MENU_ROUND_WHEELS, /**< Ligne ROUES RONDES des options graphiques. */
     FT_TEXT_MENU_TIME_OF_DAY, /**< Ligne MOMENT des options graphiques. */
     FT_TEXT_MENU_DAY, /**< Moment : jour. */
     FT_TEXT_MENU_DUSK, /**< Moment : crépuscule. */

@@ -2552,6 +2552,525 @@ static void dump_preview_views(const FtRenderSceneView *views, int view_count)
     SDL_CloseIO(file);
 }
 
+/** Roues rondes (FT_RENDER_OPTION_ROUND_WHEELS) : segments du pourtour. */
+#define ROUND_WHEEL_SEGMENTS 20
+/** Roues suivies pour leur rotation. */
+#define MAX_WHEEL_SPINS 128
+/** Plus grande rotation d'une roue en une image, en radians : au-delà, à grande vitesse, l'œil verrait
+ *  la jante tourner à l'envers (effet stroboscopique). */
+#define MAX_WHEEL_STEP 0.6f
+
+/** Rotation d'une roue (étiquette 210), retrouvée par son maillage : chaque roue a le sien. */
+typedef struct WheelSpin {
+    const int *mesh;   /* NULL : place libre. */
+    int position[3];   /* Position de l'objet à la dernière image. */
+    float angle;       /* Angle de la roue autour de son axe, en radians. */
+    uint32_t clock;    /* Image (s_clock) de la dernière mise à jour. */
+} WheelSpin;
+
+static WheelSpin s_wheel_spins[MAX_WHEEL_SPINS];
+
+/**
+ * @brief Angle d'une roue, avancé une fois par image d'après le déplacement de son objet : la distance
+ *        parcourue le long de l'axe avant de la voiture (x du maillage, sens de marche compris), divisée
+ *        par le rayon de la roue (demi-hauteur du maillage).
+ * @param object Objet de la roue.
+ * @return L'angle, en radians.
+ */
+static float wheel_spin(const FtRenderObject *object)
+{
+    const int32_t *mesh = (const int32_t *)object->mesh;
+    WheelSpin *spin = NULL;
+    int index;
+    int32_t low = 0;
+    int32_t high = 0;
+    double heading = object->angles[1] * (3.14159265358979323846 / 1800.0);
+    double dx;
+    double dz;
+    float radius;
+    float step;
+
+    for (index = 0; index < MAX_WHEEL_SPINS; ++index) {
+        if (s_wheel_spins[index].mesh == object->mesh) {
+            spin = &s_wheel_spins[index];
+            break;
+        }
+        if (spin == NULL || s_wheel_spins[index].mesh == NULL ||
+            (spin->mesh != NULL && s_wheel_spins[index].clock < spin->clock)) {
+            spin = &s_wheel_spins[index];
+        }
+    }
+    if (spin->mesh != object->mesh) {
+        spin->mesh = object->mesh;
+        SDL_memcpy(spin->position, object->position, sizeof(spin->position));
+        spin->angle = 0.0f;
+        spin->clock = s_clock;
+    }
+    if (spin->clock == s_clock) {
+        return spin->angle;
+    }
+    for (index = 0; index < mesh[0]; ++index) {
+        low = index == 0 ? mesh[3] : SDL_min(low, mesh[3 + index * 3]);
+        high = index == 0 ? mesh[3] : SDL_max(high, mesh[3 + index * 3]);
+    }
+    radius = SDL_max((float)(high - low) * 0.5f, 4.0f);
+    dx = (double)(object->position[0] - spin->position[0]);
+    dz = (double)(object->position[2] - spin->position[2]);
+    /* Une voiture replacée (saut) ne fait pas tourner ses roues. */
+    if (SDL_fabs(dx) + SDL_fabs(dz) < 300.0) {
+        /* x du maillage dans le monde : (cos cap, sin cap) ; en avançant, le haut de la roue va vers
+         * l'avant, l'angle (compté de l'avant vers le haut) diminue. */
+        step = -(float)(dx * SDL_cos(heading) + dz * SDL_sin(heading)) / radius;
+        step = SDL_clamp(step, -MAX_WHEEL_STEP, MAX_WHEEL_STEP);
+        spin->angle = SDL_fmodf(spin->angle + step, 6.2831853f);
+    }
+    SDL_memcpy(spin->position, object->position, sizeof(spin->position));
+    spin->clock = s_clock;
+    return spin->angle;
+}
+
+/**
+ * @brief Produit vectoriel.
+ * @param a Premier vecteur.
+ * @param b Second vecteur.
+ * @param out Reçoit a × b.
+ */
+static void cross3(const float a[3], const float b[3], float out[3])
+{
+    out[0] = a[1] * b[2] - a[2] * b[1];
+    out[1] = a[2] * b[0] - a[0] * b[2];
+    out[2] = a[0] * b[1] - a[1] * b[0];
+}
+
+/**
+ * @brief Produit scalaire.
+ * @param a Premier vecteur.
+ * @param b Second vecteur.
+ * @return a · b.
+ */
+static float dot3(const float a[3], const float b[3])
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+/**
+ * @brief Normale (non unitaire) d'un triangle de sommets convertis.
+ * @param triangle Les trois sommets.
+ * @param out Reçoit la normale.
+ */
+static void triangle_normal(const SceneVertex *triangle, float out[3])
+{
+    float a[3];
+    float b[3];
+    int axis;
+
+    for (axis = 0; axis < 3; ++axis) {
+        a[axis] = triangle[1].position[axis] - triangle[0].position[axis];
+        b[axis] = triangle[2].position[axis] - triangle[0].position[axis];
+    }
+    cross3(a, b, out);
+}
+
+/**
+ * @brief Dit si un sommet du maillage est un moyeu : tous les triangles qui le portent sont dans le même
+ *        plan (l'éventail d'un flanc), au moins trois.
+ * @param vertices Triangles opaques convertis.
+ * @param count Nombre de sommets.
+ * @param point Position examinée.
+ * @return Nombre de triangles de l'éventail, 0 si ce n'est pas un moyeu.
+ */
+static int hub_fan_size(const SceneVertex *vertices, uint32_t count, const float point[3])
+{
+    float first[3] = { 0.0f, 0.0f, 0.0f };
+    int fan = 0;
+    uint32_t index;
+
+    for (index = 0; index + 2 < count; index += 3) {
+        int corner;
+        int has_point = 0;
+
+        for (corner = 0; corner < 3; ++corner) {
+            has_point |= SDL_memcmp(vertices[index + (uint32_t)corner].position, point, sizeof(float) * 3) == 0;
+        }
+        if (has_point) {
+            float normal[3];
+            float length;
+
+            triangle_normal(vertices + index, normal);
+            length = SDL_sqrtf(dot3(normal, normal));
+            if (length <= 0.0f) {
+                continue;
+            }
+            normal[0] /= length;
+            normal[1] /= length;
+            normal[2] /= length;
+            if (fan == 0) {
+                SDL_memcpy(first, normal, sizeof(first));
+            } else if (SDL_fabsf(dot3(first, normal)) < 0.98f) {
+                return 0;
+            }
+            ++fan;
+        }
+    }
+    return fan >= 3 ? fan : 0;
+}
+
+/** Ce que la roue ronde reprend de la roue d'origine. */
+typedef struct WheelShape {
+    float center[3];     /* Milieu de l'axe. */
+    float axle[3];       /* Axe, unitaire, du premier moyeu vers le second. */
+    float half_width;    /* Demi-largeur de la roue. */
+    float radius;        /* Rayon moyen des sommets du pourtour. */
+    float forward[3];    /* Direction de roulement (avant de la voiture), unitaire, perpendiculaire à l'axe. */
+    float up[3];         /* Haut de la roue, unitaire, perpendiculaire à l'axe et à forward. */
+    const SceneVertex *hub_vertex[2]; /* Sommet de chaque moyeu (texture et page du flanc). */
+    float side_map[2][2][2]; /* Flancs : texel = moyeu + map × (avant, haut), en unités du maillage. */
+    const SceneVertex *tread_vertex;  /* Un sommet de la bande de roulement (page). */
+    float tread_low[2];  /* Rectangle de texture de la bande (texels). */
+    float tread_high[2];
+    int across_axis;     /* Axe de texture (0 u, 1 v) qui traverse la bande, d'un flanc à l'autre. */
+    float outward_sign;  /* Signe de normale · (centre du triangle - centre) des triangles d'origine. */
+} WheelShape;
+
+/**
+ * @brief Relève la forme d'une roue d'origine : deux moyeux (éventails des flancs), le pourtour autour,
+ *        la texture des flancs (jante) et celle de la bande de roulement.
+ * @param vertices Triangles opaques convertis de la roue.
+ * @param count Nombre de sommets.
+ * @param shape Reçoit la forme.
+ * @return Non nul si la roue a bien deux moyeux et une bande.
+ */
+static int measure_wheel(const SceneVertex *vertices, uint32_t count, WheelShape *shape)
+{
+    const SceneVertex *hubs[2] = { NULL, NULL };
+    float sum[2][2][2] = { { { 0 } } };
+    float spread[2][2][2] = { { { 0 } } };
+    float across[2] = { 0.0f, 0.0f };
+    float radius_sum = 0.0f;
+    float length;
+    float down[3] = { 0.0f, -1.0f, 0.0f };
+    float ahead[3] = { 1.0f, 0.0f, 0.0f };
+    int radius_count = 0;
+    int tread_count = 0;
+    int hub_count = 0;
+    uint32_t index;
+    int axis;
+    int side;
+
+    for (index = 0; index < count && hub_count < 2; ++index) {
+        if ((hubs[0] == NULL || SDL_memcmp(hubs[0]->position, vertices[index].position, sizeof(float) * 3) != 0) &&
+            hub_fan_size(vertices, count, vertices[index].position) > 0) {
+            hubs[hub_count++] = &vertices[index];
+        }
+    }
+    if (hub_count < 2) {
+        return 0;
+    }
+    for (axis = 0; axis < 3; ++axis) {
+        shape->axle[axis] = hubs[1]->position[axis] - hubs[0]->position[axis];
+        shape->center[axis] = (hubs[0]->position[axis] + hubs[1]->position[axis]) * 0.5f;
+    }
+    length = SDL_sqrtf(dot3(shape->axle, shape->axle));
+    if (length <= 0.0f) {
+        return 0;
+    }
+    for (axis = 0; axis < 3; ++axis) {
+        shape->axle[axis] /= length;
+    }
+    shape->half_width = length * 0.5f;
+    /* Avant : x du maillage, rendu perpendiculaire à l'axe (roue braquée) ; haut : y du maillage vers le
+     * bas, d'où -y. Roue couchée (voiture écrasée, axe vertical) : un avant quelconque. */
+    for (axis = 0; axis < 3; ++axis) {
+        shape->forward[axis] = ahead[axis] - shape->axle[axis] * shape->axle[0];
+    }
+    if (dot3(shape->forward, shape->forward) < 0.01f) {
+        shape->forward[0] = 0.0f;
+        shape->forward[1] = 0.0f;
+        shape->forward[2] = 1.0f;
+        for (axis = 0; axis < 3; ++axis) {
+            shape->forward[axis] -= shape->axle[axis] * shape->axle[2];
+        }
+    }
+    length = SDL_sqrtf(dot3(shape->forward, shape->forward));
+    for (axis = 0; axis < 3; ++axis) {
+        shape->forward[axis] /= length;
+    }
+    cross3(shape->axle, shape->forward, shape->up);
+    if (dot3(shape->up, down) < 0.0f) {
+        for (axis = 0; axis < 3; ++axis) {
+            shape->up[axis] = -shape->up[axis];
+        }
+    }
+    shape->hub_vertex[0] = hubs[0];
+    shape->hub_vertex[1] = hubs[1];
+    shape->tread_vertex = NULL;
+    shape->outward_sign = 1.0f;
+    for (index = 0; index + 2 < count; index += 3) {
+        const SceneVertex *triangle = vertices + index;
+        int hub = -1;
+        int corner;
+
+        for (side = 0; side < 2; ++side) {
+            for (corner = 0; corner < 3; ++corner) {
+                if (SDL_memcmp(triangle[corner].position, hubs[side]->position, sizeof(float) * 3) == 0) {
+                    hub = side;
+                }
+            }
+        }
+        for (corner = 0; corner < 3; ++corner) {
+            float offset[3];
+            float along;
+
+            for (axis = 0; axis < 3; ++axis) {
+                offset[axis] = triangle[corner].position[axis] - shape->center[axis];
+            }
+            along = dot3(offset, shape->axle);
+            for (axis = 0; axis < 3; ++axis) {
+                offset[axis] -= shape->axle[axis] * along;
+            }
+            if (dot3(offset, offset) > 1.0f) {
+                radius_sum += SDL_sqrtf(dot3(offset, offset));
+                ++radius_count;
+            }
+            if (hub >= 0 && SDL_memcmp(triangle[corner].position, hubs[hub]->position, sizeof(float) * 3) != 0) {
+                /* Flanc : relation linéaire entre la position autour du moyeu et la texture (moindres
+                 * carrés), qui garde le sens et l'échelle de la jante peinte. */
+                float local[2];
+                float texel[2];
+                int row;
+                int column;
+
+                for (axis = 0; axis < 3; ++axis) {
+                    offset[axis] = triangle[corner].position[axis] - hubs[hub]->position[axis];
+                }
+                local[0] = dot3(offset, shape->forward);
+                local[1] = dot3(offset, shape->up);
+                texel[0] = triangle[corner].texel[0] - hubs[hub]->texel[0];
+                texel[1] = triangle[corner].texel[1] - hubs[hub]->texel[1];
+                for (row = 0; row < 2; ++row) {
+                    for (column = 0; column < 2; ++column) {
+                        sum[hub][row][column] += texel[row] * local[column];
+                        spread[hub][row][column] += local[row] * local[column];
+                    }
+                }
+            }
+        }
+        if (hub < 0) {
+            /* Bande de roulement : rectangle de texture, et l'axe de texture qui suit la largeur. */
+            for (corner = 0; corner < 3; ++corner) {
+                const SceneVertex *a = &triangle[corner];
+                const SceneVertex *b = &triangle[(corner + 1) % 3];
+                float offset[3];
+                float width;
+
+                for (axis = 0; axis < 3; ++axis) {
+                    offset[axis] = b->position[axis] - a->position[axis];
+                }
+                width = SDL_fabsf(dot3(offset, shape->axle));
+                across[0] += SDL_fabsf(b->texel[0] - a->texel[0]) * width;
+                across[1] += SDL_fabsf(b->texel[1] - a->texel[1]) * width;
+                for (axis = 0; axis < 2; ++axis) {
+                    shape->tread_low[axis] = tread_count == 0 && corner == 0 ? a->texel[axis] :
+                                             SDL_min(shape->tread_low[axis], a->texel[axis]);
+                    shape->tread_high[axis] = tread_count == 0 && corner == 0 ? a->texel[axis] :
+                                              SDL_max(shape->tread_high[axis], a->texel[axis]);
+                }
+            }
+            shape->tread_vertex = triangle;
+            ++tread_count;
+        } else {
+            float normal[3];
+            float outward[3];
+
+            triangle_normal(triangle, normal);
+            for (axis = 0; axis < 3; ++axis) {
+                outward[axis] = (triangle[0].position[axis] + triangle[1].position[axis] + triangle[2].position[axis]) / 3.0f -
+                                shape->center[axis];
+            }
+            shape->outward_sign = dot3(normal, outward) < 0.0f ? -1.0f : 1.0f;
+        }
+    }
+    if (tread_count == 0 || radius_count == 0) {
+        return 0;
+    }
+    shape->radius = radius_sum / (float)radius_count;
+    shape->across_axis = across[1] > across[0] ? 1 : 0;
+    for (side = 0; side < 2; ++side) {
+        /* map = sum × spread⁻¹ (matrices 2 × 2). */
+        float determinant = spread[side][0][0] * spread[side][1][1] - spread[side][0][1] * spread[side][1][0];
+        int row;
+
+        if (SDL_fabsf(determinant) < 1e-6f) {
+            return 0;
+        }
+        for (row = 0; row < 2; ++row) {
+            shape->side_map[side][row][0] = (sum[side][row][0] * spread[side][1][1] - sum[side][row][1] * spread[side][1][0]) / determinant;
+            shape->side_map[side][row][1] = (sum[side][row][1] * spread[side][0][0] - sum[side][row][0] * spread[side][0][1]) / determinant;
+        }
+    }
+    return 1;
+}
+
+/**
+ * @brief Pose un sommet de la roue ronde.
+ * @param out Sommet.
+ * @param position Position.
+ * @param texel Coordonnées de texture.
+ * @param model Sommet d'origine dont il reprend la page (et la matière).
+ * @param bounds Rectangle de texture de la face.
+ */
+static void set_wheel_vertex(SceneVertex *out, const float position[3], const float texel[2], const SceneVertex *model,
+                             const float bounds[4])
+{
+    SDL_zerop(out);
+    SDL_memcpy(out->position, position, sizeof(out->position));
+    SDL_memcpy(out->texel, texel, sizeof(out->texel));
+    SDL_memcpy(out->bounds, bounds, sizeof(out->bounds));
+    out->page = model->page;
+}
+
+/**
+ * @brief Ferme un triangle de la roue ronde : sommets liés, et tourné comme ceux d'origine (même sens de
+ *        la normale par rapport au centre de la roue).
+ * @param triangle Les trois sommets.
+ * @param shape Forme de la roue.
+ */
+static void close_wheel_triangle(SceneVertex *triangle, const WheelShape *shape)
+{
+    float normal[3];
+    float outward[3];
+    int axis;
+
+    triangle_normal(triangle, normal);
+    for (axis = 0; axis < 3; ++axis) {
+        outward[axis] = (triangle[0].position[axis] + triangle[1].position[axis] + triangle[2].position[axis]) / 3.0f -
+                        shape->center[axis];
+    }
+    if (dot3(normal, outward) * shape->outward_sign < 0.0f) {
+        SceneVertex swap = triangle[1];
+
+        triangle[1] = triangle[2];
+        triangle[2] = swap;
+    }
+    link_triangle(triangle);
+}
+
+/**
+ * @brief Remplace une roue d'origine (prisme à cinq pans) par une roue ronde de même taille, à la même
+ *        place : deux flancs en disque (la jante peinte, réduite au cercle inscrit dans le pentagone) et
+ *        une bande de roulement, tournés de l'angle donné autour de l'axe. Une roue que la mesure ne
+ *        reconnaît pas reste telle quelle.
+ * @param vertices Triangles opaques convertis ; remplacés en cas de succès.
+ * @param count Nombre de sommets, mis à jour.
+ * @param angle Rotation de la roue, en radians (wheel_spin).
+ */
+static void build_round_wheel(SceneVertex **vertices, uint32_t *count, float angle)
+{
+    WheelShape shape;
+    SceneVertex *result;
+    float rim[ROUND_WHEEL_SEGMENTS + 1][2][3];
+    float side_bounds[2][4];
+    float tread_bounds[4];
+    uint32_t written = 0;
+    int segment;
+    int side;
+    int axis;
+
+    if (!measure_wheel(*vertices, *count, &shape)) {
+        return;
+    }
+    result = (SceneVertex *)SDL_malloc(sizeof(SceneVertex) * ROUND_WHEEL_SEGMENTS * 12);
+    if (result == NULL) {
+        return;
+    }
+    for (side = 0; side < 2; ++side) {
+        /* Rectangle de la jante sur la texture : le cercle inscrit (cinq pans : cos 36°). */
+        float reach_u = (SDL_fabsf(shape.side_map[side][0][0]) + SDL_fabsf(shape.side_map[side][0][1])) * shape.radius;
+        float reach_v = (SDL_fabsf(shape.side_map[side][1][0]) + SDL_fabsf(shape.side_map[side][1][1])) * shape.radius;
+
+        side_bounds[side][0] = shape.hub_vertex[side]->texel[0] - reach_u;
+        side_bounds[side][1] = shape.hub_vertex[side]->texel[1] - reach_v;
+        side_bounds[side][2] = shape.hub_vertex[side]->texel[0] + reach_u;
+        side_bounds[side][3] = shape.hub_vertex[side]->texel[1] + reach_v;
+    }
+    tread_bounds[0] = shape.tread_low[0];
+    tread_bounds[1] = shape.tread_low[1];
+    tread_bounds[2] = shape.tread_high[0];
+    tread_bounds[3] = shape.tread_high[1];
+    for (segment = 0; segment <= ROUND_WHEEL_SEGMENTS; ++segment) {
+        float theta = 6.2831853f * (float)segment / (float)ROUND_WHEEL_SEGMENTS + angle;
+
+        for (side = 0; side < 2; ++side) {
+            float along = side == 0 ? -shape.half_width : shape.half_width;
+
+            for (axis = 0; axis < 3; ++axis) {
+                rim[segment][side][axis] = shape.center[axis] + shape.axle[axis] * along +
+                    (shape.forward[axis] * SDL_cosf(theta) + shape.up[axis] * SDL_sinf(theta)) * shape.radius;
+            }
+        }
+    }
+    for (segment = 0; segment < ROUND_WHEEL_SEGMENTS; ++segment) {
+        /* Angle sur la texture, sans la rotation : la jante tourne avec la roue. */
+        float theta[2];
+        int end;
+
+        theta[0] = 6.2831853f * (float)segment / (float)ROUND_WHEEL_SEGMENTS;
+        theta[1] = 6.2831853f * (float)(segment + 1) / (float)ROUND_WHEEL_SEGMENTS;
+        for (side = 0; side < 2; ++side) {
+            const SceneVertex *hub = shape.hub_vertex[side];
+            float hub_position[3];
+            float texel[2];
+
+            for (axis = 0; axis < 3; ++axis) {
+                hub_position[axis] = shape.center[axis] + shape.axle[axis] * (side == 0 ? -shape.half_width : shape.half_width);
+            }
+            set_wheel_vertex(&result[written], hub_position, hub->texel, hub, side_bounds[side]);
+            for (end = 0; end < 2; ++end) {
+                float local[2] = { SDL_cosf(theta[end]) * shape.radius * 0.809f, SDL_sinf(theta[end]) * shape.radius * 0.809f };
+
+                texel[0] = hub->texel[0] + shape.side_map[side][0][0] * local[0] + shape.side_map[side][0][1] * local[1];
+                texel[1] = hub->texel[1] + shape.side_map[side][1][0] * local[0] + shape.side_map[side][1][1] * local[1];
+                set_wheel_vertex(&result[written + 1 + (uint32_t)end], rim[segment + end][side], texel, hub, side_bounds[side]);
+            }
+            close_wheel_triangle(&result[written], &shape);
+            written += 3;
+        }
+        /* Bande de roulement : la texture d'origine fait une fois le tour de la roue. */
+        {
+            float texel[2][2][2];
+            int corner;
+
+            for (end = 0; end < 2; ++end) {
+                for (side = 0; side < 2; ++side) {
+                    int around = 1 - shape.across_axis;
+                    float fraction = (float)(segment + end) / (float)ROUND_WHEEL_SEGMENTS;
+
+                    texel[end][side][around] = shape.tread_low[around] + (shape.tread_high[around] - shape.tread_low[around]) * fraction;
+                    texel[end][side][shape.across_axis] = side == 0 ? shape.tread_low[shape.across_axis] :
+                                                                     shape.tread_high[shape.across_axis];
+                }
+            }
+            for (corner = 0; corner < 2; ++corner) {
+                static const int quad[2][3][2] = { { { 0, 0 }, { 1, 0 }, { 1, 1 } }, { { 0, 0 }, { 1, 1 }, { 0, 1 } } };
+                int vertex;
+
+                for (vertex = 0; vertex < 3; ++vertex) {
+                    int at_end = quad[corner][vertex][0];
+                    int at_side = quad[corner][vertex][1];
+
+                    set_wheel_vertex(&result[written + (uint32_t)vertex], rim[segment + at_end][at_side],
+                                     texel[at_end][at_side], shape.tread_vertex, tread_bounds);
+                }
+                close_wheel_triangle(&result[written], &shape);
+                written += 3;
+            }
+        }
+    }
+    SDL_free(*vertices);
+    *vertices = result;
+    *count = written;
+}
+
 /**
  * @brief Matière d'une face (docs/MATERIALS_PLAN.md, étape 0).
  * @param object_tag Étiquette de l'objet (voitures : 100 et plus).
@@ -2592,11 +3111,15 @@ static uint32_t face_material(int object_tag, uint32_t genre)
  * @param object_tag Étiquette de l'objet (voitures : 100 et plus), pour la matière de ses faces.
  * @param is_level_object Objet sans tangage ni roulis : eau horizontale dans le monde.
  * @param puddle_seed Variation par placement pour la démonstration, zéro sinon.
+ * @param wheel_angle Roue à tracer ronde (FT_RENDER_OPTION_ROUND_WHEELS) : son angle en radians ; NULL
+ *        pour garder le maillage d'origine.
  * @return slot, ou -1 si la conversion échoue (place, mémoire).
  */
 static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slot, uint32_t content_hash,
-                        int resource, const FtRenderSceneView *view, int object_tag, int is_level_object, uint32_t puddle_seed)
+                        int resource, const FtRenderSceneView *view, int object_tag, int is_level_object, uint32_t puddle_seed,
+                        const float *wheel_angle)
 {
+    uint64_t size;
     MeshEntry *entry;
     const int32_t *vertices = mesh + 2;
     const int32_t *face = mesh + 2 + mesh[0] * 3;
@@ -2813,8 +3336,15 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     if (s_puddle_demo != FT_PUDDLE_DEMO_OFF && s_puddle_demo != FT_PUDDLE_DEMO_VOLUME && object_tag < 100 && is_level_object) {
         build_puddle_demo_mesh(&opaque, &opaque_count, puddle_seed);
     }
+    if (wheel_angle != NULL && opaque_count > 0) {
+        build_round_wheel(&opaque, &opaque_count, *wheel_angle);
+    }
     entry = &s_meshes[slot];
-    release_buffer(&entry->vertices);
+    /* Même taille (roue qui tourne, roue braquée) : le tampon est gardé et réécrit. */
+    size = (uint64_t)(opaque_count + blended_count) * sizeof(SceneVertex);
+    if (entry->vertices != NULL && (size == 0 || wgpuBufferGetSize(entry->vertices) != size)) {
+        release_buffer(&entry->vertices);
+    }
     entry->content_hash = content_hash;
     entry->faces_3dfx = faces_3dfx;
     entry->mesh = mesh;
@@ -2827,11 +3357,12 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     entry->water_generation = ft_render_scene_water_generation();
     entry->opaque_count = opaque_count;
     entry->blended_count = blended_count;
-    entry->vertices = NULL;
     if (opaque_count + blended_count > 0) {
-        descriptor.size = (uint64_t)(opaque_count + blended_count) * sizeof(SceneVertex);
-        descriptor.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
-        entry->vertices = wgpuDeviceCreateBuffer(s_device, &descriptor);
+        if (entry->vertices == NULL) {
+            descriptor.size = size;
+            descriptor.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
+            entry->vertices = wgpuDeviceCreateBuffer(s_device, &descriptor);
+        }
         if (opaque_count > 0) {
             wgpuQueueWriteBuffer(s_queue, entry->vertices, 0, opaque, opaque_count * sizeof(SceneVertex));
         }
@@ -2895,6 +3426,9 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
     int index;
     int slot = -1;
     uint32_t puddle_seed = 0;
+    float wheel_angle = 0.0f;
+    /* Roue ronde : son angle change à chaque image où elle roule, et la fait reconvertir. */
+    int is_round_wheel = object->tag == 210 && ft_render_option_get(FT_RENDER_OPTION_ROUND_WHEELS) != 0;
     if (s_puddle_demo != FT_PUDDLE_DEMO_OFF && object->tag < 100) {
         puddle_seed = (uint32_t)object->position[0] * 0x8da6b343u ^
                       (uint32_t)object->position[2] * 0xd8163841u ^ (uint32_t)object->position[1];
@@ -2907,15 +3441,19 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
         return -1; /* Maillage hors des zones déclarées, ou qui en déborde : pas lu. */
     }
     texture_set = object->texture_set != NULL ? find_texture_set(object->texture_set) : -1;
-    if (is_dynamic) {
+    if (is_dynamic || is_round_wheel) {
         content_hash = hash_mesh(object->mesh);
+    }
+    if (is_round_wheel) {
+        wheel_angle = wheel_spin(object);
+        content_hash = (content_hash ^ 0x5bd1e995u) + (uint32_t)(wheel_angle * 4096.0f) * 0x9e3779b1u;
     }
     for (index = 0; index < s_mesh_count; ++index) {
         if (s_meshes[index].mesh == object->mesh && s_meshes[index].puddle_seed == puddle_seed) {
             /* Eau (docs/MATERIALS_PLAN.md) : le jeu fait glisser sa texture d'une image à l'autre ; son
              * maillage est relu comme un maillage dynamique. Une nouvelle déclaration de l'eau le fait
              * reconvertir. */
-            int is_water_mesh = !is_dynamic && s_meshes[index].has_water;
+            int is_water_mesh = !is_dynamic && !is_round_wheel && s_meshes[index].has_water;
             uint32_t hash = is_water_mesh ? hash_mesh(object->mesh) : content_hash;
 
             if (s_meshes[index].content_hash == hash && s_meshes[index].texture_set == texture_set &&
@@ -2925,7 +3463,8 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
                 return index;
             }
             return convert_mesh(object->mesh, object->texture_set, index, hash, resource, view, object->tag,
-                                object->angles[0] == 0 && object->angles[2] == 0, puddle_seed);
+                                object->angles[0] == 0 && object->angles[2] == 0, puddle_seed,
+                                is_round_wheel ? &wheel_angle : NULL);
         }
         if (s_meshes[index].mesh == NULL && slot < 0) {
             slot = index;
@@ -2938,7 +3477,8 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
         s_meshes[slot].vertices = NULL;
     }
     return convert_mesh(object->mesh, object->texture_set, slot, content_hash, resource, view, object->tag,
-                                object->angles[0] == 0 && object->angles[2] == 0, puddle_seed);
+                                object->angles[0] == 0 && object->angles[2] == 0, puddle_seed,
+                                is_round_wheel ? &wheel_angle : NULL);
 }
 
 /**
