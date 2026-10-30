@@ -2142,13 +2142,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "ANSLUTER...",
         "CONNEXION..."
     },
+    /* Les polices du jeu n'ont pas de signe % : les pertes sont comptées sur 100. */
     [FT_TEXT_NETWORK_LINK] = {
-        "PING %d MS - LOSS %d %%",
-        "PING %d MS - VERLUST %d %%",
-        "PING %d MS - PERDITA %d %%",
-        "PING %d MS - PERDIDA %d %%",
-        "PING %d MS - FORLUST %d %%",
-        "PING %d MS - PERTES %d %%"
+        "PING %d MS - LOSS %d/100",
+        "PING %d MS - VERLUST %d/100",
+        "PING %d MS - PERDITA %d/100",
+        "PING %d MS - PERDIDA %d/100",
+        "PING %d MS - FORLUST %d/100",
+        "PING %d MS - PERTES %d/100"
     },
     [FT_TEXT_NET_NOT_FOUND] = {
         "GAME NOT FOUND",

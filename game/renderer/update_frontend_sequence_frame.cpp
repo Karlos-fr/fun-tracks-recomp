@@ -31,6 +31,8 @@ extern "C" {
 #include "game/audio/cd_audio.h"
 #include "game/application/menu_text_tables.h"
 #include "game/application/network_lobby.h"
+#include "platform/engine/directplay.h"
+#include "platform/engine/directplay_session_shutdown.h"
 #include "game/application/canada_shadow_loading.h"
 #include "game/application/canada_texture_loading.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -358,9 +360,14 @@ decoder_finished:
                 }
             }
 
+            /* Recomp : ni dans le salon (network_lobby.h), ni pendant une session ouverte. Le jeu
+             * de 1997 n'épargnait que la page de session ; les crédits cachaient alors le salon et
+             * les choix de la partie, et le joueur croyait la partie fermée. */
             if (g_menu_voice_timer == 0.0 &&
                 g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page &&
-                g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] != g_menu_snapshot_page) {
+                g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] != g_menu_snapshot_page &&
+                !ft_network_lobby_is_open() && g_net_session_mode != FT_NET_MODE_HOST &&
+                g_net_session_mode != FT_NET_MODE_JOINED) {
                 g_menu_credits_time = g_menu_credits_time + g_menu_frame_time_step;
                 if (g_menu_credits_time >= 3780.0) {
                     g_menu_credits_time = 1080.0;

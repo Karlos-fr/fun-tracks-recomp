@@ -240,6 +240,41 @@ static int choose_surface_format(void)
     return 1;
 }
 
+#ifdef SDL_PLATFORM_ANDROID
+/** Fenêtre native d'où vient la surface : Android la détruit quand le jeu passe en arrière-plan,
+ *  et en donne une autre au retour. */
+static void *s_surface_native_window;
+
+/**
+ * @brief Refait la surface si Android a changé de fenêtre native (retour au premier plan) : la
+ *        surface de l'ancienne est perdue, et la reconfigurer arrête le programme.
+ * @return 1 si une surface valable est prête, 0 si le jeu n'a pas de fenêtre (arrière-plan).
+ */
+static int follow_native_window(void)
+{
+    void *native_window = SDL_GetPointerProperty(SDL_GetWindowProperties(s_window),
+                                                 SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, NULL);
+
+    if (native_window == NULL) {
+        return 0;
+    }
+    if (s_surface_native_window == NULL) {
+        s_surface_native_window = native_window;
+    }
+    if (native_window == s_surface_native_window && s_surface != NULL) {
+        return 1;
+    }
+    if (s_surface != NULL) {
+        wgpuSurfaceRelease(s_surface);
+    }
+    s_surface = create_window_surface(s_window);
+    s_surface_native_window = native_window;
+    s_surface_width = 0;
+    s_surface_height = 0;
+    return s_surface != NULL;
+}
+#endif
+
 /** @brief Configure la surface à la taille de la fenêtre en pixels, si elle a changé. */
 static int configure_surface(void)
 {
@@ -247,6 +282,11 @@ static int configure_surface(void)
     int width = 0;
     int height = 0;
 
+#ifdef SDL_PLATFORM_ANDROID
+    if (!follow_native_window()) {
+        return 0;
+    }
+#endif
     SDL_GetWindowSizeInPixels(s_window, &width, &height);
     if (width <= 0 || height <= 0) {
         return 0;

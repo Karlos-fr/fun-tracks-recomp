@@ -943,6 +943,8 @@ int32_t ft_app_run_game_frame(void)
     FtSimCar *car_cursor;
     FtAnimatedObjectTransform *name_object;
     double frame_delta;
+    /* Recomp : non nul quand l'image de course a été dessinée dans ce tour (voir la pause). */
+    int is_race_frame_drawn = 0;
 
     if (g_game_lifecycle_state == 2)
         ft_app_update_insert_cd_loading_screen();
@@ -1140,6 +1142,7 @@ int32_t ft_app_run_game_frame(void)
             }
             g_race_animated_object_clock = (double)(g_application_clock_milliseconds-g_race_clock_baseline_milliseconds)*0.036;
             ft_app_render_race_frame(frame_delta);
+            is_race_frame_drawn = 1;
         } else {
             if (g_race_is_results_retry_taken == 0 && g_race_pause_restart_ticks == 0) {
                 ft_app_process_race_frame_input_and_state();
@@ -1195,6 +1198,13 @@ int32_t ft_app_run_game_frame(void)
                 }
             } else {
                 if (g_dynamic_world_object_distance_gate_flag != 1) {
+                    /* Recomp : en réseau, la course continue sous la pause, mais n'est redessinée
+                     * qu'aux tours où une unité de temps du jeu (1/36 s) est passée. Aux autres, le
+                     * jeu de 1997 présentait de nouveau l'image restée dans la surface du moteur
+                     * logiciel ; en 3D, la scène est à redonner à chaque image, sans quoi une image
+                     * sur deux était noire sous le menu (écran à plus de 36 images par seconde). */
+                    if (!is_race_frame_drawn)
+                        ft_app_render_race_frame(0.0);
                     if (g_ui_confirmation_prompt_mode == 0) ft_app_render_pause_menu_overlay();
                     ft_gfx_present_frame();
                 }
