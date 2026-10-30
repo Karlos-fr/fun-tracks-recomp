@@ -130,14 +130,15 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
             client_width = width;
             client_height = height;
         }
-        /* Zone cliente de la taille demandée, en haut à gauche de la zone de travail. */
-        s_window = SDL_CreateWindow(title, client_width, client_height, SDL_WINDOW_HIDDEN);
+        /* Zone cliente de la taille demandée, centrée sur l'écran. SDL place la zone cliente, pas le
+         * cadre : collée en haut à gauche de la zone de travail (comme en 1997), la barre de titre
+         * sortait de l'écran (ni déplacement, ni réduction, ni agrandissement). Redimensionnable :
+         * l'image suit la taille de la fenêtre. */
+        s_window = SDL_CreateWindow(title, client_width, client_height, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
         if (s_window == NULL) {
             return 0;
         }
-        if (SDL_GetDisplayUsableBounds(display, &bounds)) {
-            SDL_SetWindowPosition(s_window, bounds.x, bounds.y);
-        }
+        SDL_SetWindowPosition(s_window, SDL_WINDOWPOS_CENTERED_DISPLAY(display), SDL_WINDOWPOS_CENTERED_DISPLAY(display));
     }
     ft_window_icon_apply(s_window);
 #ifdef _WIN32
