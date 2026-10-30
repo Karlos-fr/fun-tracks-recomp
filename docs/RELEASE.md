@@ -45,7 +45,7 @@ Puis, dans un dossier de travail :
   ```
 
   Avec eux, `dxcompiler.dll` et `dxil.dll` (DirectXShaderCompiler de Microsoft, x64, redistribuables :
-  SDK Windows `bin\<version>d`, ou les versions publiées du projet) : Direct3D 12 compile alors ses
+  SDK Windows `bin\<version>\x64`, ou les versions publiées du projet) : Direct3D 12 compile alors ses
   shaders avec DXC (lancement d'environ 4 s au lieu de 11 s avec FXC).
   Zip : `Compress-Archive -Path FunTracks.exe,fun_tracks_recomp.ini,dxcompiler.dll,dxil.dll -DestinationPath FunTracks-X.Y.Z-alpha-windows-x64.zip`.
 - `FunTracks-X.Y.Z-alpha-android-arm64.apk` : copie de
