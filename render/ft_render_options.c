@@ -31,15 +31,16 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "antialiasing", { "no", "fxaa", "msaa4" }, 3 },
     { "smooth_interface", { "no", "yes" }, 2 },
     { "textures", { "original", "hd2", "hd4" }, 3 },
-    { "weather", { "original", "rain", "storm", "snow" }, 4 },
-    { "weather_camera", { "no", "yes" }, 2 },
     { "lighting", { "original", "dynamic" }, 2 },
     { "shadows", { "original", "simple", "detailed" }, 3 },
     { "reflections", { "no", "yes", "full" }, 3 },
-    { "rain_ripples", { "no", "yes" }, 2 },
     { "relief", { "no", "yes" }, 2 },
-    { "time_of_day", { "original", "day", "dusk", "night" }, 4 },
     { "fps_counter", { "no", "yes" }, 2 },
+    { "weather", { "original", "rain", "storm", "snow" }, 4 },
+    { "weather_camera", { "no", "yes" }, 2 },
+    { "rain_ripples", { "no", "yes" }, 2 },
+    { "time_of_day", { "original", "day", "dusk", "night" }, 4 },
+    { "sky", { "original", "yes" }, 2 },
     { "3dfx_effects", { "original", "3dfx" }, 2 },
     { "3dfx_scenery", { "original", "3dfx" }, 2 },
     { "3dfx_rain", { "original", "3dfx" }, 2 },
@@ -125,6 +126,7 @@ int ft_render_option_is_available(int option)
     case FT_RENDER_OPTION_REFLECTIONS:
     case FT_RENDER_OPTION_RELIEF:
     case FT_RENDER_OPTION_TIME_OF_DAY:
+    case FT_RENDER_OPTION_SKY:
         return ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0;
     case FT_RENDER_OPTION_RIPPLES:
         return ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0 &&

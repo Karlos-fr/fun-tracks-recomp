@@ -271,6 +271,7 @@ typedef enum FtTextId {
     FT_TEXT_MENU_SMOOTH_INTERFACE, /**< Ligne LISSAGE INTERFACE des options graphiques. */
     FT_TEXT_MENU_FPS_COUNTER, /**< Ligne COMPTEUR FPS des options graphiques. */
     FT_TEXT_MENU_RIPPLES, /**< Ligne IMPACTS DE PLUIE des options graphiques. */
+    FT_TEXT_MENU_SKY,     /**< Ligne CIEL des options graphiques (docs/SKY_PLAN.md). */
     FT_TEXT_MENU_RELIEF, /**< Ligne RELIEF des options graphiques. */
     FT_TEXT_MENU_TIME_OF_DAY, /**< Ligne MOMENT des options graphiques. */
     FT_TEXT_MENU_DAY, /**< Moment : jour. */
@@ -309,6 +310,8 @@ typedef enum FtTextId {
     FT_TEXT_PLAYERS_TAKEN, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Commande déjà prise par un autre joueur (suivi de son numéro). */
     FT_TEXT_3DFX_TITLE, /**< Recomp (docs/3DFX_PLAN.md) : titre du sous-menu 3DFX. */
     FT_TEXT_3DFX_HELP, /**< Aide du sous-menu 3DFX. */
+    FT_TEXT_MENU_OPTIONS_ATMOSPHERE, /**< Recomp (docs/SKY_PLAN.md) : entrée ATMOSPHÈRE de la page OPTIONS. */
+    FT_TEXT_ATMOSPHERE_TITLE, /**< Titre du sous-menu ATMOSPHÈRE. */
     FT_TEXT_3DFX_PRESET, /**< Ligne PRÉRÉGLAGE du sous-menu 3DFX. */
     FT_TEXT_3DFX_EFFECTS, /**< Ligne EFFETS du sous-menu 3DFX. */
     FT_TEXT_3DFX_SCENERY, /**< Ligne DÉCOR du sous-menu 3DFX. */

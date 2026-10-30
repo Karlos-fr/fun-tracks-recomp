@@ -59,6 +59,7 @@ static const FtSettingDefault s_defaults[] = {
     { "rain_ripples", "impacts_pluie", "no" },
     { "relief", NULL, "no" },
     { "time_of_day", "moment", "original" },
+    { "sky", "ciel", "original" },
     { "fps_counter", "compteur_fps", "no" },
     { "3dfx_effects", NULL, "original" },
     { "3dfx_scenery", NULL, "original" },

@@ -203,6 +203,8 @@ extern FtMenuTextElement g_menu_options_reset_ghost_car_captions[2];
 extern FtMenuTextElement g_menu_options_players_captions[2];
 /** Recomp : entrée 3DFX de la page OPTIONS (docs/3DFX_PLAN.md). */
 extern FtMenuTextElement g_menu_options_3dfx_captions[2];
+/** Recomp (docs/SKY_PLAN.md) : entrée ATMOSPHÈRE de la page OPTIONS. */
+extern FtMenuTextElement g_menu_options_atmosphere_captions[2];
 /** Libellés « main single player captions ». */
 extern FtMenuTextElement g_menu_main_single_player_captions[2];
 /** Libellés « main multi player captions ». */

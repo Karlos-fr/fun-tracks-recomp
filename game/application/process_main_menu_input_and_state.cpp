@@ -325,7 +325,8 @@ FtMenuItem g_menu_options_items[FT_MENU_OPTIONS_ITEM_COUNT] = {
     { 0, 0, 0, g_menu_options_restore_settings_captions, 0, 0, 0, 1 },
     { 0, 0, 0, g_menu_options_reset_ghost_car_captions, 0, 0, 0, 1 },
     { 0, 0, 0, g_menu_options_players_captions, FT_MENU_ACTION_PLAYERS_SETTINGS, 0, 0, 1 },
-    { 0, 0, 0, g_menu_options_3dfx_captions, FT_MENU_ACTION_3DFX_SETTINGS, 0, 0, 1 }
+    { 0, 0, 0, g_menu_options_3dfx_captions, FT_MENU_ACTION_3DFX_SETTINGS, 0, 0, 1 },
+    { 0, 0, 0, g_menu_options_atmosphere_captions, FT_MENU_ACTION_ATMOSPHERE_SETTINGS, 0, 0, 1 }
 };
 
 /* Origine : 0x00481578 g_FtInitialMenuObject0Items. */

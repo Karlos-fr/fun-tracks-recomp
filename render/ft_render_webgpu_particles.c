@@ -6,6 +6,7 @@
  */
 #include "render/ft_render_webgpu_particles.h"
 #include "render/ft_render.h"
+#include "render/ft_render_splashes.h"
 #include "render/ft_render_webgpu_post.h"
 
 #include <SDL3/SDL.h>
@@ -20,8 +21,8 @@ enum WeatherKind {
     WEATHER_SNOW = 3
 };
 
-/** Plus grand nombre de particules d'une vue. */
-#define MAX_PARTICLES 2000
+/** Plus grand nombre de particules d'une vue : météo, puis éclaboussures (ft_render_splashes.h). */
+#define MAX_PARTICLES (2000 + FT_RENDER_SPLASH_MAX)
 /** Sommets d'une particule : deux triangles. */
 #define VERTICES_PER_PARTICLE 6
 /** Plus grand nombre de halos d'une image. */
@@ -48,7 +49,8 @@ typedef struct WeatherVertex {
     float color[4];   /* Couleur prémultipliée par son alpha. */
     uint32_t view;    /* Rang de la vue. */
     float shape;      /* 0 : bande pleine (flocon) ; 1 : disque doux (halo) ; 2 : goutte de pluie (éclairée
-                         par la scène, effilée, floue de près). */
+                         par la scène, effilée, floue de près) ; 3 et 4 : feu dessiné ; 5 : bruine
+                         d'une éclaboussure (disque flou éclairé, width : rayon en unités du monde). */
     float ahead;      /* Avance de profondeur, en unités : celle de l'objet qui émet le halo (une voiture
                          est tracée plus près qu'elle n'est, ses halos aussi, sinon elle les cache). */
 } WeatherVertex;
@@ -70,7 +72,7 @@ typedef struct WeatherVertex {
 static const char *const s_shader_source[] = {
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
-    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f };\n"
+    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "struct Light { position: vec4f, color: vec4f, direction: vec4f };\n"
     "@group(0) @binding(7) var<storage, read> lights: array<Light>;\n"
@@ -103,6 +105,7 @@ static const char *const s_shader_source[] = {
     "    }\n"
     "    return sum;\n"
     "}\n"
+    ,
     "@vertex fn vertex_weather(input: WeatherInput) -> WeatherOutput {\n"
     "    let view = views[input.view];\n"
     "    var output: WeatherOutput;\n"
@@ -115,7 +118,7 @@ static const char *const s_shader_source[] = {
     "        return output;\n"
     "    }\n"
     "    let a = project(view, input.start);\n"
-    "    if (input.shape > 2.5) {\n"
+    "    if (input.shape > 2.5 && input.shape < 4.5) {\n"
     "        output.position = vec4f(a.xy, view.misc.y / max(a.z - input.ahead, view.misc.y), 1.0);\n"
     "        output.color = input.color;\n"
     "        output.local = input.corner;\n"
@@ -141,6 +144,10 @@ static const char *const s_shader_source[] = {
     "            color = vec4f(color.rgb * 0.85, color.a * 0.85);\n"
     "        }\n"
     "    }\n"
+    "    if (input.shape > 4.5) {\n"
+    "        width = 2.0 * view.projection.y * input.width / (point.z * view.misc.z);\n"
+    "        color = vec4f(color.rgb * drop_light(view, input.start), color.a);\n"
+    "    }\n"
     "    let side = normalize(vec2f(-along.y, along.x)) * pixel * width * 0.5 * input.corner.x;\n"
     "    let end_extra = normalize(along) * pixel * width * 0.5 * (input.corner.y * 2.0 - 1.0);\n"
     "    output.position = vec4f(point.xy + side + end_extra, view.misc.y / max(point.z - input.ahead, view.misc.y), 1.0);\n"
@@ -155,6 +162,10 @@ static const char *const s_shader_source[] = {
      * rectangle aux bords droits), puis une lueur courte qui s'efface jusqu'au bord. Halo, comme sur une photo de nuit : un cœur
      * très vif et petit, puis une lueur large qui s'efface jusqu'au bord du disque. */
     "@fragment fn fragment_weather(input: WeatherOutput) -> @location(0) vec4f {\n"
+    "    if (input.shape > 4.5) {\n"
+    "        let r = length(input.local);\n"
+    "        return input.color * exp(-2.5 * r * r) * max(1.0 - r * r, 0.0);\n"
+    "    }\n"
     "    if (input.shape > 2.5) {\n"
     "        let q = abs(input.local);\n"
     "        let r = select(length(input.local), max(q.x, q.y), input.shape > 3.5);\n"
@@ -451,6 +462,47 @@ static float storm_flash(void)
     return age < 2 ? 1.0f : age < 4 ? 0.3f : age < 6 ? 0.8f : 0.2f;
 }
 
+/**
+ * @brief Éclaboussures en vol d'une vue (docs/SKY_PLAN.md, étape 5) : les gouttes en traits le long de
+ *        leur vitesse, éclairés comme la pluie ; la bruine en disques flous.
+ * @param out Reçoit les sommets.
+ * @param camera Position de la caméra de la vue.
+ * @param view Rang de la vue.
+ * @return Nombre de sommets ajoutés.
+ */
+static uint32_t add_splashes(WeatherVertex *out, const double camera[3], uint32_t view)
+{
+    int count;
+    const FtRenderSplash *splashes = ft_render_splashes_get(&count);
+    uint32_t written = 0;
+    int index;
+
+    for (index = 0; index < count; ++index) {
+        const FtRenderSplash *splash = &splashes[index];
+        float start[3];
+        float end[3];
+        int axis;
+
+        for (axis = 0; axis < 3; ++axis) {
+            start[axis] = (float)(splash->position[axis] - camera[axis]);
+            end[axis] = start[axis] - (float)splash->velocity[axis] * (splash->kind == FT_RENDER_SPLASH_DROP ? 0.8f : 0.0f);
+        }
+        if (splash->kind == FT_RENDER_SPLASH_DROP) {
+            float a = splash->opacity;
+            float water[4] = { 0.62f * a, 0.66f * a, 0.70f * a, 0.75f * a };
+
+            add_particle(&out[written], end, start, splash->size, water, view, 2.0f);
+        } else {
+            float a = splash->opacity;
+            float mist[4] = { 0.75f * a, 0.78f * a, 0.82f * a, a };
+
+            add_particle(&out[written], start, start, splash->size, mist, view, 5.0f);
+        }
+        written += VERTICES_PER_PARTICLE;
+    }
+    return written;
+}
+
 /** @brief Commence les particules d'une image : la météo (voir ft_render_webgpu_particles.h). */
 void ft_render_webgpu_particles_prepare(int weather, const double (*camera_positions)[3], const int *is_race_views,
                                         int view_count)
@@ -484,7 +536,7 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
             tint[0] = 0.58f + 1.6f * flash;
             tint[1] = 0.60f + 1.6f * flash;
             tint[2] = 0.70f + 1.5f * flash;
-            count = MAX_PARTICLES;
+            count = 2000;
             break;
         default:
             tint[0] = tint[1] = tint[2] = 0.92f;
@@ -532,6 +584,7 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
             }
             vertex_total += VERTICES_PER_PARTICLE;
         }
+        vertex_total += add_splashes(&s_frame_vertices[vertex_total], camera_positions[view], (uint32_t)view);
         s_view_count[view] = vertex_total - s_view_first[view];
     }
     s_vertex_total = vertex_total;

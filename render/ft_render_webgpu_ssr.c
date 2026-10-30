@@ -29,7 +29,7 @@
 static const char s_shader_source[] =
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "  sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
-    "  lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f };\n"
+    "  lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f };\n"
     "@group(0) @binding(0) var scene: texture_2d<f32>;\n"
     "@group(0) @binding(1) var positions: texture_2d<f32>;\n"
     "@group(0) @binding(2) var<storage, read> views: array<View>;\n"
@@ -89,7 +89,7 @@ static const char s_shader_source[] =
     "  }\n"
     "  let s = screen(view, vp, origin + dir * hi);\n"
     "  let edge = min(min(s.x - vp.x, vp.x + vp.z - s.x), min(s.y - vp.y, vp.y + vp.w - s.y));\n"
-    "  let fade = smoothstep(0.0, 0.08 * vp.w, edge) * (1.0 - smoothstep(0.7, 1.0, hi / t));\n"
+    "  let fade = smoothstep(0.0, 0.08 * vp.w, edge) * (1.0 - smoothstep(1800.0, 3000.0, hi));\n"
     "  return vec4f(textureLoad(scene, clamp(vec2i(s.xy), vec2i(0), size - vec2i(1)), 0).rgb * fade, fade);\n"
     "}\n"
     "@fragment fn fragment_ssr(@builtin(position) position: vec4f) -> @location(0) vec4f {\n"
@@ -139,7 +139,7 @@ static const char s_shader_source[] =
 static const char s_blend_source[] =
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "  sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
-    "  lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f };\n"
+    "  lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f };\n"
     "@group(0) @binding(0) var scene: texture_2d<f32>;\n"
     "@group(0) @binding(1) var reflection: texture_2d<f32>;\n"
     "@group(0) @binding(2) var<uniform> settings: vec4f;\n"

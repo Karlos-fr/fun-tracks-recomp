@@ -822,6 +822,14 @@ static const FtMenuCaption s_options_3dfx_captions[2] = {
     { FT_TEXT_MENU_OPTIONS_3DFX, 116, 16, 16, 128, 116, 0, { -109, -139, -141, -136, -109, -148 }, { -93, -123, -125, -120, -93, -132 } }
 };
 
+/* Recomp (docs/SKY_PLAN.md, étape 4) : entrée ATMOSPHÈRE de la page OPTIONS, sous 3DFX ; elle ouvre le
+ * sous-menu de la météo, du moment et du ciel (options_atmosphere_menu.h). */
+FtMenuTextElement g_menu_options_atmosphere_captions[2];
+static const FtMenuCaption s_options_atmosphere_captions[2] = {
+    { FT_TEXT_MENU_OPTIONS_ATMOSPHERE, 135, 16, 16, 128, 135, 1, { -109, -139, -141, -136, -109, -148 }, { -93, -123, -125, -120, -93, -132 } },
+    { FT_TEXT_MENU_OPTIONS_ATMOSPHERE, 135, 16, 16, 128, 135, 0, { -109, -139, -141, -136, -109, -148 }, { -93, -123, -125, -120, -93, -132 } }
+};
+
 /* Origine : 0x00481458 g_FtMenuTextElements_00481458. */
 FtMenuTextElement g_menu_main_single_player_captions[2];
 static const FtMenuCaption s_main_single_player_captions[2] = {
@@ -933,6 +941,7 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_options_reset_ghost_car_captions, s_options_reset_ghost_car_captions, 2 },
     { g_menu_options_players_captions, s_options_players_captions, 2 },
     { g_menu_options_3dfx_captions, s_options_3dfx_captions, 2 },
+    { g_menu_options_atmosphere_captions, s_options_atmosphere_captions, 2 },
     { g_menu_main_single_player_captions, s_main_single_player_captions, 2 },
     { g_menu_main_multi_player_captions, s_main_multi_player_captions, 4 },
     { g_menu_main_options_captions, s_main_options_captions, 2 },
@@ -947,8 +956,9 @@ typedef struct FtMenuRenderOptionLine {
     int value_count;                                                  /**< Nombre de valeurs. */
 } FtMenuRenderOptionLine;
 
-/** Lignes des améliorations du rendu, dans l'ordre de FtRenderOption. */
-static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_GRAPHICS_COUNT] = {
+/** Lignes des améliorations du rendu (options graphiques et sous-menu ATMOSPHÈRE), dans l'ordre de
+ *  FtRenderOption. */
+static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_FIRST_3DFX] = {
     { FT_TEXT_MENU_FILTERING, { FT_TEXT_MENU_FILTERING_SHARP, FT_TEXT_MENU_FILTERING_SMOOTH }, 2 },
     { FT_TEXT_MENU_MIPMAPS, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_ANISOTROPY,
@@ -957,18 +967,19 @@ static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_GRAPH
     { FT_TEXT_MENU_ANTIALIASING, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_FXAA, FT_TEXT_MENU_MSAA_4 }, 3 },
     { FT_TEXT_MENU_SMOOTH_INTERFACE, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_TEXTURES, { FT_TEXT_MENU_TEXTURES_ORIGINAL, FT_TEXT_MENU_TEXTURES_HD2, FT_TEXT_MENU_TEXTURES_HD4 }, 3 },
-    { FT_TEXT_MENU_WEATHER,
-      { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_WEATHER_RAIN, FT_TEXT_MENU_WEATHER_STORM, FT_TEXT_MENU_WEATHER_SNOW }, 4 },
-    { FT_TEXT_MENU_WEATHER_ON_CAMERA, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_LIGHTING, { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_LIGHTING_DYNAMIC }, 2 },
     { FT_TEXT_MENU_SHADOWS,
       { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_SHADOWS_SIMPLE, FT_TEXT_MENU_SHADOWS_DETAILED }, 3 },
     { FT_TEXT_MENU_REFLECTIONS, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON, FT_TEXT_MENU_REFLECTIONS_FULL }, 3 },
-    { FT_TEXT_MENU_RIPPLES, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_RELIEF, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
+    { FT_TEXT_MENU_FPS_COUNTER, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
+    { FT_TEXT_MENU_WEATHER,
+      { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_WEATHER_RAIN, FT_TEXT_MENU_WEATHER_STORM, FT_TEXT_MENU_WEATHER_SNOW }, 4 },
+    { FT_TEXT_MENU_WEATHER_ON_CAMERA, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
+    { FT_TEXT_MENU_RIPPLES, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_TIME_OF_DAY,
       { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_DAY, FT_TEXT_MENU_DUSK, FT_TEXT_MENU_NIGHT }, 4 },
-    { FT_TEXT_MENU_FPS_COUNTER, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
+    { FT_TEXT_MENU_SKY, { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_ON }, 2 },
 };
 
 FtMenuTextElement g_menu_render_option_captions[FT_RENDER_OPTION_GRAPHICS_COUNT][FT_MENU_RENDER_OPTION_CAPTION_MAX];

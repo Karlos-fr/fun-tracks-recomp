@@ -12,6 +12,7 @@
 #include "game/application/menu_scroll.h"
 #include "game/players/players_menu.h"
 #include "game/application/network_lobby.h"
+#include "game/application/options_atmosphere_menu.h"
 #include "game/application/options_3dfx_menu.h"
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
@@ -189,7 +190,8 @@ static int update_display_options(void)
 }
 
 /**
- * @brief Recomp : entrées JOUEURS (docs/MULTIPLAYER_PLAN.md) et 3DFX (docs/3DFX_PLAN.md) de la page
+ * @brief Recomp : entrées JOUEURS (docs/MULTIPLAYER_PLAN.md), 3DFX (docs/3DFX_PLAN.md) et ATMOSPHÈRE
+ *        (docs/SKY_PLAN.md) de la page
  *        OPTIONS, en 3D seulement (le moteur logiciel garde la page d'origine, à 7 entrées).
  * @return Non nul si la page a changé.
  */
@@ -755,6 +757,7 @@ void ft_app_update_and_render_main_menu(void)
     if (g_menu_credits_time < 1080.0) {
         ft_players_menu_update();
         ft_options_3dfx_menu_update();
+        ft_options_atmosphere_menu_update();
         ft_network_lobby_update();
     }
 
@@ -853,7 +856,7 @@ int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
 
 #include "game/base_types.h"
 
-extern void (__cdecl *g_menu_default_transition_callbacks[7])(int32_t unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[FT_MENU_TRANSITION_CALLBACK_COUNT])(int32_t unused, unsigned char code);
 
 #define g_display_dimensions ((uint32_t (*)[2])&g_display_dimensions)
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)

@@ -35,11 +35,13 @@ extern uint8_t g_menu_default_key_commands[256];
 /** Actions des entrées de menu (quitter, départ, réglages par défaut,
  *  effacer les fantômes...). */
 /** Rappels des entrées des menus : les cinq du jeu, puis les entrées JOUEURS et 3DFX de la page OPTIONS (recomp). */
-#define FT_MENU_TRANSITION_CALLBACK_COUNT 7
+#define FT_MENU_TRANSITION_CALLBACK_COUNT 8
 /** Action (FtMenuItem.action) de l'entrée JOUEURS de la page OPTIONS : son rappel, sixième. */
 #define FT_MENU_ACTION_PLAYERS_SETTINGS 6
 /** Action de l'entrée 3DFX de la page OPTIONS : son rappel, septième (docs/3DFX_PLAN.md). */
 #define FT_MENU_ACTION_3DFX_SETTINGS 7
+/** Action de l'entrée ATMOSPHÈRE de la page OPTIONS : son rappel, huitième (docs/SKY_PLAN.md). */
+#define FT_MENU_ACTION_ATMOSPHERE_SETTINGS 8
 /** Rappels des entrées des menus (FtMenuItem.action n : rappel n - 1). */
 extern FtMenuTransitionCallback g_menu_default_transition_callbacks[FT_MENU_TRANSITION_CALLBACK_COUNT];
 /** Vidéos de la séquence d'accueil (baltazar/data/ign1.cdp à ign6.cdp). */

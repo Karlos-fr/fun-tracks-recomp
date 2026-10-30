@@ -6,6 +6,7 @@
 #include "game/application/menu_canvas.h"
 #include "game/players/players_menu.h"
 #include "game/application/network_lobby.h"
+#include "game/application/options_atmosphere_menu.h"
 #include "game/application/options_3dfx_menu.h"
 #include "game/application/render_main_menu_screen.h"
 #include "game/text/ft_text.h"
@@ -264,7 +265,8 @@ void ft_app_render_main_menu_screen(void)
         append_page_regions();
         /* Recomp : les réglages d'un joueur ouverts remplacent la page (players_menu.h). */
         if (g_menu_is_key_conflict_shown == 0 && !ft_players_menu_is_settings_open() &&
-            !ft_options_3dfx_menu_is_open() && !ft_network_lobby_is_open()) {
+            !ft_options_3dfx_menu_is_open() && !ft_options_atmosphere_menu_is_open() &&
+            !ft_network_lobby_is_open()) {
             ft_gfx_render_region_node_chain_to_buffer(page_origin(), ft_menu_canvas_pitch());
             ft_app_submit_script_player_render_placements();
         }
@@ -330,7 +332,7 @@ void ft_app_render_main_menu_screen(void)
 
 #include "game/base_types.h"
 
-extern void (__cdecl *g_menu_default_transition_callbacks[7])(int32_t unused, unsigned char code);
+extern void (__cdecl *g_menu_default_transition_callbacks[FT_MENU_TRANSITION_CALLBACK_COUNT])(int32_t unused, unsigned char code);
 
 
 #define g_display_dimensions ((uint32_t (*)[2])&g_display_dimensions)

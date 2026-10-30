@@ -1,7 +1,7 @@
 # Réglages de la recomp
 
 `fun_tracks_recomp.ini` se trouve à la racine des données du jeu, y compris sous Android.
-Le premier accès aux réglages le crée s'il est absent, avec les 28 options ci-dessous. Les valeurs
+Le premier accès aux réglages le crée s'il est absent, avec les 29 options ci-dessous. Les valeurs
 par défaut reproduisent les choix initiaux de la recomp : rendu logiciel, langue du système,
 démonstration des menus active et améliorations graphiques désactivées.
 
@@ -31,6 +31,7 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `rain_ripples` | `impacts_pluie` | `no` | `no`, `yes` |
 | `relief` | identique | `no` | `no`, `yes` |
 | `time_of_day` | `moment` | `original` | `original`, `day`, `dusk`, `night` |
+| `sky` | `ciel` | `original` | `original`, `yes` : ciel derrière le décor, reflété par l'eau (avec l'éclairage dynamique, [plan](SKY_PLAN.md)) ; `weather`, `weather_camera`, `rain_ripples`, `time_of_day` et `sky` se règlent dans OPTIONS → ATMOSPHÈRE |
 | `fps_counter` | `compteur_fps` | `no` | `no`, `yes` |
 | `3dfx_effects` | identique | `original` | `original`, `3dfx` : atlas d'effets de l'édition 3dfx (`.TFX`), fumée et étincelles en vraies couleurs ([plan](3DFX_PLAN.md)) |
 | `3dfx_scenery` | identique | `original` | `original`, `3dfx` : cases redessinées des circuits (`.TFX`), faces translucides tracées comme le 3dfx |

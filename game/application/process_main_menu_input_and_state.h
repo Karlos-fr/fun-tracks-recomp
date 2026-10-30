@@ -85,10 +85,10 @@ extern int32_t g_menu_demo_choice;
 #define FT_MENU_DISPLAY_OPTIONS_DEMO 8
 /** Rang de la première ligne des améliorations du rendu dans la page des options graphiques. */
 #define FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION 9
-/** Entrées de la page OPTIONS : les 7 du jeu, puis JOUEURS et 3DFX (recomp, en 3D seulement : la page
- *  en montre 7 avec le moteur logiciel). */
+/** Entrées de la page OPTIONS : les 7 du jeu, puis JOUEURS, 3DFX et ATMOSPHÈRE (recomp, en 3D
+ *  seulement : la page en montre 7 avec le moteur logiciel). */
 #define FT_MENU_OPTIONS_GAME_ITEM_COUNT 7
-#define FT_MENU_OPTIONS_ITEM_COUNT 9
+#define FT_MENU_OPTIONS_ITEM_COUNT 10
 /** Lignes de la page des options graphiques : les neuf du jeu et de la recomp, puis les améliorations. */
 #define FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT (FT_MENU_DISPLAY_OPTIONS_FIRST_RENDER_OPTION + FT_RENDER_OPTION_GRAPHICS_COUNT)
 /** Choix des lignes des améliorations du rendu, une par FtRenderOption (ajout de la recomp). */

@@ -30,6 +30,29 @@ static const SunSetting k_suns[7] = {
     { 180.0f, 45.0f, { 0.70f, 0.76f, 0.92f }, 0.70f }, /* 6 Tokyo Bullet (Japon) : nuit, lune. */
 };
 
+/**
+ * @brief Couleurs du ciel clair (docs/SKY_PLAN.md) : bleu de jour, horizon chaud au soleil bas, nuit
+ *        bleu-noir étoilée ; l'horizon prend la teinte de la lumière du circuit.
+ * @param sun Soleil, dont la couleur est déjà réglée ; reçoit zénith, horizon et étoiles.
+ * @param kind 0 jour, 1 soleil bas (crépuscule ou circuit au soleil bas), 2 nuit.
+ */
+static void set_sky_colors(FtRenderSun *sun, int kind)
+{
+    static const float k_zenith[3][3] = { { 0.22f, 0.42f, 0.78f }, { 0.20f, 0.24f, 0.45f }, { 0.010f, 0.015f, 0.040f } };
+    static const float k_horizon[3][3] = { { 0.70f, 0.80f, 0.92f }, { 1.00f, 0.62f, 0.38f }, { 0.040f, 0.050f, 0.100f } };
+    float brightest = sun->color[0] > sun->color[1] ? sun->color[0] : sun->color[1];
+    int channel;
+
+    brightest = brightest > sun->color[2] ? brightest : sun->color[2];
+    for (channel = 0; channel < 3; ++channel) {
+        float tint = kind == 0 && brightest > 0.0f ? 0.8f + 0.2f * sun->color[channel] / brightest : 1.0f;
+
+        sun->zenith[channel] = k_zenith[kind][channel];
+        sun->horizon[channel] = k_horizon[kind][channel] * tint;
+    }
+    sun->stars = kind == 2 ? 1.0f : 0.0f;
+}
+
 /** @brief Soleil du circuit en cours (voir ft_render_lights.h). */
 void ft_render_lights_sun(FtRenderSun *sun)
 {
@@ -84,6 +107,7 @@ void ft_render_lights_sun(FtRenderSun *sun)
         break;
     }
     elevation = elevation_degrees * 3.14159265358979 / 180.0;
+    set_sky_colors(sun, moment == 3 || (moment == 0 && track == 6) ? 2 : moment == 2 || elevation_degrees < 25.0 ? 1 : 0);
 
     sun->direction[0] = (float)(cos(elevation) * sin(azimuth));
     sun->direction[1] = (float)sin(elevation);

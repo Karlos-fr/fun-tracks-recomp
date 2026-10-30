@@ -34,6 +34,7 @@
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_colors.h"
 #include "render/ft_render_webgpu_lens.h"
+#include "render/ft_render_splashes.h"
 #include "render/ft_render_webgpu_particles.h"
 #include "render/ft_render_webgpu_post.h"
 #include "render/ft_render_lights.h"
@@ -87,6 +88,7 @@ typedef struct SceneVertex {
                            un triangle d'après la somme de ses trois profondeurs) ; sinon nulles. */
     float bounds[4];    /* Rectangle de texture de la face ou du sprite, en texels (u et v mini, u et
                            v maxi) : le filtrage lissé ne lit pas au-delà ; nul sans texture. */
+    float puddle_depth; /* Démo : profondeur verticale entre eau et fond, en unités du jeu. */
 } SceneVertex;
 
 /** Matières des faces (docs/MATERIALS_PLAN.md, étape 0), dans les bits 24 à 31 de leur champ page.
@@ -98,6 +100,7 @@ enum SceneMaterial {
     MATERIAL_CAR = 3,    /* Carrosserie (étiquettes 100 et plus). */
     MATERIAL_TYRE = 4,   /* Roues (étiquette 210). */
     MATERIAL_WATER = 5,  /* Eau : faces dont le jeu fait glisser la texture (ft_render_scene_set_water_faces). */
+    MATERIAL_PUDDLE = 7, /* Démo : surface horizontale séparée du fond creusé. */
     MATERIAL_GLOW = 6    /* Sprites lumineux (étoiles du turbo, ft_render_scene_set_glowing_mesh). */
 };
 
@@ -124,6 +127,7 @@ typedef struct MeshEntry {
     int resource;            /* Zone déclarée qui le porte (ft_render_resources). */
     uint32_t check_hash;     /* Contrôle des zones statiques (FT_RENDER_RESOURCE_CHECK) : 0 inconnu, 1 changé. */
     int texture_set;
+    uint32_t puddle_seed; /* Démo : variation par placement, même quand plusieurs objets partagent le MSH. */
     WGPUBuffer vertices;
     uint32_t opaque_count;   /* Sommets des faces opaques (en tête). */
     uint32_t blended_count;  /* Sommets des faces translucides et des ombres (à la suite). */
@@ -152,7 +156,8 @@ typedef struct GpuView {
                             d'un point par rapport à la caméra : axe (xyz) et décalage (w). */
     float shadow_info[4];    /* Ombres actives (x), couche de la carte (y), biais de profondeur (z) ;
                                 docs/MATERIALS_PLAN.md (w) : bit 1 reflets, bit 2 relief, bit 4
-                                impacts de pluie. */
+                                impacts de pluie, bit 8 flaques au contour fixe (docs/SKY_PLAN.md,
+                                étape 3), bit 16 vue de contrôle de la profondeur des cuvettes. */
     float lights[4];         /* Sources de lumière de la vue (étape 8) : première (x) et nombre (y) dans
                                 s_lights. */
     float sky[4];            /* Multiplicateur du fond et des faces translucides (rgb ; nuit : sombre) ;
@@ -162,6 +167,9 @@ typedef struct GpuView {
     float shadow_tile[4];    /* Tuile de la vue dans sa couche de la carte d'ombre : coin (xy) et côté (z)
                                 en fraction de la couche ; demi-texel de la tuile (w), en fraction de
                                 la tuile, pour ne pas lire la tuile voisine. */
+    float sky_zenith[4];     /* Ciel (docs/SKY_PLAN.md) : couleur au zénith (rgb) ; a : 0 sans ciel, sinon
+                                1 plus la part d'étoiles. */
+    float sky_horizon[4];    /* Couleur à l'horizon (rgb) ; a : couverture nuageuse, de 0 à 1. */
 } GpuView;
 
 /** Source de lumière pour le shader (étape 8) : phare (cône), feu arrière ou lampadaire. */
@@ -195,6 +203,14 @@ typedef struct GpuObject {
 static const int s_face_code_dwords[FACE_CODE_COUNT] = {
     0, 3, 3, 0, 0, 0, 0, 9, 9, 0, 0, 4, 4, 6, 0, 5, 5, 11, 11, 11, 5, 11, 11, 11
 };
+
+/** Modes de démonstration, lus une fois : aucun coût géométrique sans activation. */
+enum FtPuddleDemoMode {
+    FT_PUDDLE_DEMO_OFF, FT_PUDDLE_DEMO_VOLUME, FT_PUDDLE_DEMO_EMPTY, FT_PUDDLE_DEMO_DEPTH
+};
+static enum FtPuddleDemoMode s_puddle_demo;
+/** Fraction remplie de chaque cuvette, bornée sous son déversoir. */
+static float s_puddle_fill = 0.90f;
 
 static WGPUDevice s_device;
 static WGPUQueue s_queue;
@@ -281,7 +297,7 @@ static const char *const s_shader_vertex_source[] = {
     "const FRONT_FACING: bool = true;\n"
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
-    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f };\n"
+    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
@@ -298,11 +314,11 @@ static const char *const s_shader_vertex_source[] = {
     "@group(1) @binding(3) var<uniform> animated_pages: array<vec4u, 2>;\n"
     "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32,\n"
     "    @location(3) corner: vec2f, @location(4) other0: vec3f, @location(5) other1: vec3f,\n"
-    "    @location(6) bounds: vec4f };\n"
+    "    @location(6) bounds: vec4f, @location(7) puddle_depth: f32 };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
     "    @location(1) @interpolate(flat) page: u32, @location(2) @interpolate(flat) cull: u32,\n"
     "    @location(3) @interpolate(flat) view: u32, @location(4) @interpolate(flat) bounds: vec4f,\n"
-    "    @location(5) @interpolate(flat) tint: vec4f, @location(6) world: vec3f };\n"
+    "    @location(5) @interpolate(flat) tint: vec4f, @location(6) world: vec3f, @location(7) puddle_depth: f32 };\n"
     ,
     /* Profondeur d'un sommet avant la borne du jeu (Z + depth_bias). */
     "fn vertex_depth(view: View, object: Object, position: vec3f) -> f32 {\n"
@@ -347,6 +363,7 @@ static const char *const s_shader_vertex_source[] = {
     "                            view.projection.z * w + view.projection.w * y\n"
     "                                - corner.y * view.misc.w,\n"
     "                            view.misc.y * w / max(w - ahead, view.misc.y), w);\n"
+    "    output.puddle_depth = input.puddle_depth;\n"
     "    output.texel = input.texel;\n"
     "    output.bounds = input.bounds;\n"
     "    output.tint = view.tint;\n"
@@ -544,6 +561,16 @@ static const char *const s_shader_fragment_source[] = {
     "        shadow = sun_shadow(view, input.world);\n"
     "    }\n"
     "    let direct = max(dot(face_normal, view.sun.xyz), 0.0) * shadow;\n"
+    /* Flaques en volume : le miroir là où le contour le dit, sur le sol plat et mouillé ; autour, une
+     * frange d'asphalte trempé, plus sombre. */
+    "    var soaked = 1.0;\n"
+    "    if ((u32(view.shadow_info.w) & 9u) == 9u && (material == 1u || material == 2u) && view.sky.w > 0.5) {\n"
+    "        let cover = puddle_cover(input, view, face_normal, wx);\n"
+    "        if (cover.x > 0.01) {\n"
+    "            return puddle_water(input, view, color.rgb, cover.x, wx);\n"
+    "        }\n"
+    "        soaked = cover.y;\n"
+    "    }\n"
     "    let puddle = puddle_amount(input, view, face_normal);\n"
     "    var gloss = surface_gloss(input, view);\n"
     "    gloss = mix(gloss, vec3f(1.6, 240.0, 0.4), puddle);\n"
@@ -558,7 +585,7 @@ static const char *const s_shader_fragment_source[] = {
     "    if ((u32(view.shadow_info.w) & 1u) != 0u && is_water(input)) {\n"
     "        flat_water = smoothstep(0.6, 0.85, abs(face_normal.y));\n"
     "    }\n"
-    "    let level = max(flat_wet, flat_water);\n"
+    "    let level = max(flat_wet * mix(0.15, 1.0, puddle), flat_water);\n"
     "    var mirror = normalize(mix(normal, vec3f(0.0, sign(face_normal.y), 0.0), level));\n"
     /* Impacts de pluie (ligne à part, bit 4), sur le sol mouillé et l'eau : ils inclinent le miroir. Effacés
      * au loin, où leurs crêtes fines tiendraient dans moins de deux pixels (scintillement). */
@@ -578,7 +605,7 @@ static const char *const s_shader_fragment_source[] = {
     "    let points = point_lights(view, input.world, mirror, gloss, gloss.y * select(1.0, 0.35, is_ground), &shine);\n"
     "    let light = (vec3f(view.sun_color.a) + direct * view.sun_color.rgb) * gloss.z +\n"
     "                points * mix(1.0, gloss.z, 0.6) * (1.0 - 0.7 * flat_water);\n"
-    "    var lit = color.rgb * mix(vec3f(gloss.z), light, view.sun.w);\n"
+    "    var lit = color.rgb * mix(vec3f(gloss.z), light, view.sun.w) * soaked;\n"
     /* Relief : ombrage à part, rapport de la lumière du soleil sur la normale inclinée à celle sur la
      * face plate ; les creux foncent et les bosses s'éclairent, quel que soit l'ombrage peint. */
     "    if (has_relief) {\n"
@@ -595,8 +622,13 @@ static const char *const s_shader_fragment_source[] = {
     "        lit += shine * gloss.x * fresnel;\n"
     /* Sol mouillé : il renvoie la lumière du ciel (ambiante et soleil), d'autant plus qu'il est vu
      * de loin ; la nuit, ce reflet est sombre. */
-    "        let sky_light = (vec3f(view.sun_color.a) * 1.4 + view.sun_color.rgb * 0.5) * view.sky.rgb;\n"
-    "        lit = mix(lit, sky_light, fresnel * (view.sky.w * 0.25 + puddle * 0.6 + flat_water * 0.3 + crest * 0.15) * step(0.5, gloss.x));\n"
+    "        var sky_light = (vec3f(view.sun_color.a) * 1.4 + view.sun_color.rgb * 0.5) * view.sky.rgb;\n"
+    "        var body = 0.0;\n"
+    "        if (view.sky_zenith.a >= 1.0) {\n"
+    "            sky_light = sky_color(view, reflect(-eye, mirror));\n"
+    "            body = select(0.0, 0.18, material == 3u);\n"
+    "        }\n"
+    "        lit = mix(lit, sky_light, fresnel * (view.sky.w * 0.08 + puddle * 0.35 + flat_water * 0.3 + crest * 0.15 + body) * step(0.5, gloss.x));\n"
     "    }\n"
     /* Marquage dans l'alpha pour la passe des reflets du décor (ft_render_webgpu_post.c) : 1 sec ; de 1 à
      * 0,5 sol mouillé et à plat (route, bas-côtés), sous 0,5 eau ; l'écart à 1 ou à 0,5 donne la force du
@@ -605,9 +637,92 @@ static const char *const s_shader_fragment_source[] = {
     "    if (flat_water > 0.0) {\n"
     "        mark = 0.5 - 0.4 * flat_water * (1.0 - 0.5 * crest);\n"
     "    } else if (view.sky.w >= 0.5) {\n"
-    "        mark = 1.0 - 0.5 * flat_wet * mix(0.6, 1.0, puddle) * (1.0 - 0.5 * crest);\n"
+    "        mark = 1.0 - 0.5 * flat_wet * mix(0.25, 1.0, puddle);\n"
     "    }\n"
     "    return vec4f(lit, mark);\n"
+    "}\n"
+    ,
+    /* Flaques (Driveclub pour référence) : un miroir. Ciel couvert (clair à l'horizon) et décor (reflets
+     * en espace écran, qui remplacent ce ciel là où ils touchent), assez fort même vu d'en haut ; fond
+     * d'asphalte sombre ; ronds de pluie et petit clapot ; reflets nets des lampes et du soleil. water :
+     * part d'eau du pixel (bord adouci). Rend la couleur et le marquage des reflets (sous 0,5 : eau). */
+    "fn puddle_water(input: VertexOutput, view: View, albedo: vec3f, water: f32, wx: vec3f) -> vec4f {\n"
+    "    let ground = input.world.xz + view.camera.xz;\n"
+    "    let eye = normalize(input.world);\n"
+    "    var normal = vec3f(0.0, 1.0, 0.0);\n"
+    "    let near = 1.0 - smoothstep(0.4, 0.9, length(wx));\n"
+    "    if ((u32(view.shadow_info.w) & 4u) != 0u) {\n"
+    "        let ripple = rain_ripple(ground, view.camera.w) * near;\n"
+    "        normal = normalize(normal + vec3f(ripple.x, 0.0, ripple.y) * 0.18);\n"
+    "    }\n"
+    "    let chop = vec2f(value_noise(ground / 9.0 + view.camera.w * 0.6), value_noise(ground / 9.0 + vec2f(5.0, 3.0) - view.camera.w * 0.5)) - 0.5;\n"
+    "    normal = normalize(normal + vec3f(chop.x, 0.0, chop.y) * 0.03 * near);\n"
+    "    var ignored = vec3f(0.0);\n"
+    "    let lamps = point_lights(view, input.world, vec3f(0.0, 1.0, 0.0), vec3f(0.0), 1.0, &ignored);\n"
+    "    let sunlight = max(view.sun.y, 0.0) * sun_shadow(view, input.world);\n"
+    "    let floor_light = vec3f(view.sun_color.a) + view.sun_color.rgb * sunlight + lamps * 0.5;\n"
+    "    let floor_color = albedo * floor_light * mix(0.42, 0.22, water);\n"
+    "    let r = reflect(eye, normal);\n"
+    "    let zenith = (vec3f(view.sun_color.a) * 1.2 + view.sun_color.rgb * 0.35) * view.sky.rgb;\n"
+    "    let sky_point = r.xz / (r.y + 0.25) * 2.2 + view.camera.xz / 900.0 + vec2f(view.camera.w * 0.02, 0.0);\n"
+    "    let clouds = value_noise(sky_point) * 0.6 + value_noise(sky_point * 2.3 + vec2f(3.0, 1.0)) * 0.4;\n"
+    "    let sky_top = mix(zenith * vec3f(0.38, 0.43, 0.52), zenith * vec3f(1.05, 1.08, 1.12), smoothstep(0.35, 0.8, clouds));\n"
+    "    var env = mix(zenith * vec3f(0.95, 1.0, 1.08), sky_top, smoothstep(0.0, 0.7, r.y));\n"
+    "    if (view.sky_zenith.a >= 1.0) {\n"
+    "        env = sky_color(view, r);\n"
+    "    }\n"
+    "    let cosine = clamp(dot(normal, -eye), 0.0, 1.0);\n"
+    "    let mirror = water * mix(0.45, 0.97, pow(1.0 - cosine, 3.0));\n"
+    "    var shine = vec3f(0.0);\n"
+    "    let unused = point_lights(view, input.world, normal, vec3f(1.0), 900.0, &shine);\n"
+    "    shine += view.sun_color.rgb * sunlight * pow(max(dot(r, view.sun.xyz), 0.0), 600.0) * 4.0;\n"
+    "    return vec4f(mix(floor_color, env, mirror) + shine * water * 3.0, 0.5 - 0.49 * water);\n"
+    "}\n"
+    /* Contour des flaques : bruit fixe dans le monde, déformé (bords irréguliers), en taches de
+     * quelques longueurs de voiture. */
+    /* Hachage des cases du contour : x puis y mélangés l'un après l'autre. Celui de noise_hash (x et y
+     * multipliés puis combinés) laisse des alignements, qui coupaient les flaques en ligne droite. */
+    "fn shape_hash(cell: vec2f) -> f32 {\n"
+    "    var h = bitcast<u32>(i32(cell.x)) * 0x8da6b343u;\n"
+    "    h = (h ^ (h >> 16u)) * 0x7feb352du;\n"
+    "    h = h ^ (bitcast<u32>(i32(cell.y)) * 0xd8163841u);\n"
+    "    h = (h ^ (h >> 15u)) * 0x846ca68bu;\n"
+    "    return f32((h ^ (h >> 16u)) & 0xffffu) / 65535.0;\n"
+    "}\n"
+    "fn shape_noise(point: vec2f) -> f32 {\n"
+    "    let cell = floor(point);\n"
+    "    let t = fract(point);\n"
+    "    let s = t * t * (3.0 - 2.0 * t);\n"
+    "    return mix(mix(shape_hash(cell), shape_hash(cell + vec2f(1.0, 0.0)), s.x),\n"
+    "               mix(shape_hash(cell + vec2f(0.0, 1.0)), shape_hash(cell + vec2f(1.0, 1.0)), s.x), s.y);\n"
+    "}\n"
+    "fn puddle_shape(view: View, world: vec3f) -> f32 {\n"
+    "    let ground = world.xz + view.camera.xz;\n"
+    "    let q = ground / 130.0 + vec2f(shape_noise(ground / 260.0), shape_noise(ground / 260.0 + vec2f(9.0, 4.0))) * 1.3;\n"
+    "    return shape_noise(q) * 0.72 + shape_noise(q * 2.7) * 0.22 + shape_noise(q * 9.0) * 0.06;\n"
+    "}\n"
+    ,
+    /* Part d'eau du pixel (x) et assombrissement de la frange trempée autour (y) : contour fixe dans le
+     * monde, sur le sol à plat (la route admet de légères pentes, les bas-côtés non) ; bord adouci
+     * selon la taille du pixel au sol. */
+    "fn puddle_cover(input: VertexOutput, view: View, face_normal: vec3f, wx: vec3f) -> vec2f {\n"
+    "    let road = (input.page >> 24u) == 1u;\n"
+    "    let level_ground = smoothstep(select(0.93, 0.55, road), select(0.97, 0.7, road), abs(face_normal.y));\n"
+    "    let shape = puddle_shape(view, input.world);\n"
+    "    let edge = 0.012 + length(wx) * 0.0015;\n"
+    "    return vec2f(smoothstep(0.61 - edge, 0.61 + edge, shape) * level_ground,\n"
+    "                 1.0 - 0.4 * smoothstep(0.5, 0.6, shape) * level_ground);\n"
+    "}\n"
+    "fn demo_puddle_shade(input: VertexOutput, front_facing: bool, wx: vec3f, wy: vec3f, tx: vec2f, ty: vec2f, depth_gradient: vec2f) -> vec4f {\n"
+    "    let view = views[input.view];\n"
+    "    let depth = max(input.puddle_depth, 0.0);\n"
+    "    if ((u32(view.shadow_info.w) & 16u) != 0u) {\n"
+    "        return vec4f(mix(vec3f(0.02, 0.15, 0.8), vec3f(1.0, 0.7, 0.05), clamp(depth / 30.0, 0.0, 1.0)), 1.0);\n"
+    "    }\n"
+    "    var bottom = input;\n"
+    "    bottom.page = (input.page & 0xffffffu) | (1u << 24u);\n"
+    "    let albedo = opaque_color(bottom, front_facing, tx, ty).rgb;\n"
+    "    return puddle_water(input, view, albedo, smoothstep(0.0, 0.6, depth), wx);\n"
     "}\n"
     ,
     "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
@@ -619,6 +734,10 @@ static const char *const s_shader_fragment_source[] = {
     "    let wy = dpdy(input.world);\n"
     "    let tx = dpdx(input.texel);\n"
     "    let ty = dpdy(input.texel);\n"
+    "    let depth_gradient = vec2f(dpdx(input.puddle_depth), dpdy(input.puddle_depth));\n"
+    "    if ((input.page >> 24u) == 7u) {\n"
+    "        return weather_tint(input, demo_puddle_shade(input, front_facing, wx, wy, tx, ty, depth_gradient));\n"
+    "    }\n"
     "    let color = opaque_color(input, front_facing, tx, ty);\n"
     "    if (views[input.view].lights.z > 0.5) {\n"
     "        return material_view(select(input.page >> 24u, 5u, is_water(input)), color, u32(views[input.view].lights.w));\n"
@@ -711,6 +830,10 @@ static const char *const s_shader_fragment_source[] = {
     "    if ((u32(view.shadow_info.w) & 1u) == 0u || view.sky.w < 0.5 || (material != 1u && material != 2u)) {\n"
     "        return 0.0;\n"
     "    }\n"
+    /* Flaques en volume : contour et eau à part (puddle_shape, puddle_water). */
+    "    if ((u32(view.shadow_info.w) & 8u) != 0u) {\n"
+    "        return 0.0;\n"
+    "    }\n"
     "    let ground = (input.world.xz + view.camera.xz) / 260.0;\n"
     "    let n = value_noise(ground) * 0.65 + value_noise(ground * 2.7 + vec2f(17.0, 5.0)) * 0.35;\n"
     "    return smoothstep(0.55, 0.63, n) * view.sky.w * smoothstep(0.85, 0.95, abs(normal.y));\n"
@@ -734,7 +857,7 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "}\n"
     "fn is_water(input: VertexOutput) -> bool {\n"
-    "    if ((input.page >> 24u) == 5u) {\n"
+    "    if ((input.page >> 24u) == 5u || (input.page >> 24u) == 7u) {\n"
     "        return true;\n"
     "    }\n"
     "    let page = input.page & 0xffffu;\n"
@@ -820,20 +943,57 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    return materials[input.view * 768u + row];\n"
     "}\n"
+    ,
+    /* Ciel (docs/SKY_PLAN.md) dans une direction du monde (y vers le haut) : dégradé de l'horizon au
+     * zénith, brume plus sombre sous l'horizon, soleil (disque et halo) caché sous les nuages ; nuages
+     * fixes dans le ciel, couches de bruit projetées sur un plafond, d'autant plus denses que la
+     * couverture est forte, éclairés du côté du soleil ; étoiles de nuit par ciel clair. */
+    "fn sky_color(view: View, direction: vec3f) -> vec3f {\n"
+    "    let up = direction.y;\n"
+    "    let zenith = view.sky_zenith.rgb;\n"
+    "    let horizon = view.sky_horizon.rgb;\n"
+    "    let cover = view.sky_horizon.a;\n"
+    "    var color = mix(horizon, zenith, pow(clamp(up, 0.0, 1.0), 0.55));\n"
+    "    color = mix(color, horizon * 0.55, smoothstep(0.0, 0.25, -up));\n"
+    "    let toward = max(dot(direction, view.sun.xyz), 0.0);\n"
+    "    let sun_visible = (1.0 - cover) * smoothstep(-0.05, 0.05, view.sun.y) * (1.0 - step(1.5, view.sky_zenith.a));\n"
+    "    color += view.sun_color.rgb * sun_visible * (pow(toward, 8.0) * 0.18 + pow(toward, 90.0) * 0.5 + smoothstep(0.9993, 0.9997, toward) * 2.5);\n"
+    "    if (up > 0.0) {\n"
+    "        let plane = direction.xz / (up + 0.12) * 1.6;\n"
+    "        let n = value_noise(plane) * 0.5 + value_noise(plane * 2.1 + vec2f(5.0, 2.0)) * 0.3 + value_noise(plane * 5.3 + vec2f(1.0, 9.0)) * 0.2;\n"
+    "        let density = smoothstep(1.0 - cover - 0.1, 1.0 - cover + 0.3, n) * smoothstep(0.0, 0.12, up);\n"
+    "        let lit = 0.75 + 0.35 * pow(toward, 3.0) * (1.0 - cover);\n"
+    "        let cloud = mix(horizon, vec3f(dot(horizon, vec3f(0.33))), 0.5) * lit * mix(1.15, 0.8, cover * n);\n"
+    "        color = mix(color, cloud, density);\n"
+    "        let star = step(0.997, noise_hash(floor(plane * 60.0))) * (view.sky_zenith.a - 1.0) * (1.0 - density);\n"
+    "        color += vec3f(star * smoothstep(0.1, 0.4, up));\n"
+    "    }\n"
+    "    return color * view.sky.rgb;\n"
+    "}\n"
     /* Fond d'une vue élargie : un triangle qui couvre la fenêtre de la vue, de la couleur de son
-     * fond dans la palette (les vues ne sont lues qu'au traitement des sommets). */
+     * fond dans la palette (les vues ne sont lues qu'au traitement des sommets) ; avec le ciel
+     * (docs/SKY_PLAN.md), le ciel dans la direction de chaque pixel. */
     "struct FillOutput { @builtin(position) position: vec4f, @location(0) @interpolate(flat) color: u32,\n"
-    "    @location(1) @interpolate(flat) tint: vec4f };\n"
+    "    @location(1) @interpolate(flat) tint: vec4f, @location(2) ndc: vec2f, @location(3) @interpolate(flat) view: u32 };\n"
     "@vertex fn vertex_fill(@builtin(vertex_index) index: u32, @builtin(instance_index) view_index: u32)\n"
     "    -> FillOutput {\n"
     "    let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
     "    var output: FillOutput;\n"
     "    output.position = vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
+    "    output.ndc = corner * 2.0 - 1.0;\n"
+    "    output.view = view_index;\n"
     "    output.color = view_index * 256u + (u32(views[view_index].fill.x) & 255u);\n"
     "    output.tint = vec4f(views[view_index].tint.rgb * views[view_index].sky.rgb, views[view_index].tint.a);\n"
     "    return output;\n"
     "}\n"
     "@fragment fn fragment_fill(input: FillOutput) -> @location(0) vec4f {\n"
+    "    let view = views[input.view];\n"
+    "    if (view.sky_zenith.a >= 1.0) {\n"
+    "        let along = vec2f((input.ndc.x - view.projection.x) / view.projection.y,\n"
+    "                          (input.ndc.y - view.projection.z) / view.projection.w);\n"
+    "        let direction = normalize(view.r0.xyz * along.x + view.r1.xyz * along.y + view.r2.xyz);\n"
+    "        return vec4f(sky_color(view, direction) * view.tint.rgb + vec3f(view.tint.a), 1.0);\n"
+    "    }\n"
     "    let color = palette[input.color];\n"
     "    let rgb = vec3f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u)) / 255.0;\n"
     "    return vec4f(rgb * input.tint.rgb + vec3f(input.tint.a), 1.0);\n"
@@ -948,10 +1108,10 @@ static int create_pipelines(WGPUTextureFormat color_format)
     WGPUBindGroupLayout layouts[2];
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
-    WGPUVertexAttribute attributes[7] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+    WGPUVertexAttribute attributes[8] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
     WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
@@ -1043,6 +1203,9 @@ static int create_pipelines(WGPUTextureFormat color_format)
     attributes[6].format = WGPUVertexFormat_Float32x4;
     attributes[6].offset = 56;
     attributes[6].shaderLocation = 6;
+    attributes[7].format = WGPUVertexFormat_Float32;
+    attributes[7].offset = offsetof(SceneVertex, puddle_depth);
+    attributes[7].shaderLocation = 7;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SceneVertex);
     vertex_layout.attributeCount = SDL_arraysize(attributes);
@@ -1246,6 +1409,31 @@ static void release_shadow_resources(void)
 }
 
 /**
+ * @brief Ciel d'une vue (docs/SKY_PLAN.md) : couleurs du circuit au moment choisi ; sous la pluie et
+ *        l'orage, couvert gris et sombre, sous la neige couvert clair ; nuages épars sinon.
+ * @param sun Soleil du circuit.
+ * @param out Vue, dont sky_zenith et sky_horizon sont remplis.
+ */
+static void set_view_sky(const FtRenderSun *sun, GpuView *out)
+{
+    int weather = ft_render_option_get(FT_RENDER_OPTION_WEATHER);
+    float grey = weather == 3 ? 0.78f : weather == 2 ? 0.34f : 0.5f;
+    float overcast = weather != 0 ? 1.0f : 0.0f;
+    float light = sun->stars > 0.0f ? 0.06f : 0.35f + 0.65f * sun->ambient;
+    int channel;
+
+    for (channel = 0; channel < 3; ++channel) {
+        float zenith = sun->zenith[channel] + (grey * light * 0.85f - sun->zenith[channel]) * overcast;
+        float horizon = sun->horizon[channel] + (grey * light * 1.25f - sun->horizon[channel]) * overcast;
+
+        out->sky_zenith[channel] = zenith;
+        out->sky_horizon[channel] = horizon;
+    }
+    out->sky_zenith[3] = 1.0f + sun->stars * (1.0f - overcast);
+    out->sky_horizon[3] = weather != 0 ? (weather == 2 ? 0.95f : 0.85f) : 0.35f;
+}
+
+/**
  * @brief Soleil et carte d'ombre d'une vue (étape 7) : direction et couleur du soleil du circuit, axes
  *        de la projection orthogonale vue du soleil, centrée sur la caméra et calée sur les texels
  *        de la carte (l'ombre ne scintille pas quand la caméra avance).
@@ -1269,6 +1457,9 @@ static void build_light(const FtRenderSceneView *view, const ShadowTile *tile, G
         return;
     }
     ft_render_lights_sun(&sun);
+    if (ft_render_option_effective(FT_RENDER_OPTION_SKY) != 0) {
+        set_view_sky(&sun, out);
+    }
     out->sky[0] = sun.sky[0];
     out->sky[1] = sun.sky[1];
     out->sky[2] = sun.sky[2];
@@ -1287,6 +1478,9 @@ static void build_light(const FtRenderSceneView *view, const ShadowTile *tile, G
 
         out->shadow_info[3] = 1.0f;
         out->sky[3] = weather == 1 || weather == 2 ? 1.0f : weather == 3 ? 0.3f : 0.0f;
+        /* Flaques (docs/SKY_PLAN.md, étape 3) : miroirs au contour fixe sur le sol mouillé, à la place
+         * des taches de puddle_amount. */
+        out->shadow_info[3] += 8.0f;
     }
     if (ft_render_option_effective(FT_RENDER_OPTION_RELIEF) != 0) {
         out->shadow_info[3] += 2.0f;
@@ -1412,6 +1606,17 @@ static int create_frame_group(int anisotropy)
  */
 int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextureFormat color_format)
 {
+    const char *puddle_mode = SDL_getenv("FT_RENDER_PUDDLE_DEMO");
+    const char *puddle_fill = SDL_getenv("FT_RENDER_PUDDLE_FILL");
+
+    s_puddle_demo = FT_PUDDLE_DEMO_OFF;
+    if (puddle_mode != NULL) {
+        if (SDL_strcmp(puddle_mode, "volume") == 0) s_puddle_demo = FT_PUDDLE_DEMO_VOLUME;
+        if (SDL_strcmp(puddle_mode, "empty") == 0) s_puddle_demo = FT_PUDDLE_DEMO_EMPTY;
+        if (SDL_strcmp(puddle_mode, "depth") == 0) s_puddle_demo = FT_PUDDLE_DEMO_DEPTH;
+    }
+    s_puddle_fill = puddle_fill != NULL ? SDL_clamp((float)SDL_atof(puddle_fill), 0.0f, 1.0f) : 0.90f;
+
     s_device = device;
     s_queue = queue;
     SDL_zeroa(s_has_materials);
@@ -1641,6 +1846,316 @@ static void link_triangle(SceneVertex *triangle)
         SDL_memcpy(triangle[corner].others[0], triangle[(corner + 1) % 3].position, sizeof(float) * 3);
         SDL_memcpy(triangle[corner].others[1], triangle[(corner + 2) % 3].position, sizeof(float) * 3);
     }
+}
+
+/** Une cuvette par morceau de chaussée, huit triangles d'origine au plus subdivisés. */
+enum FtPuddleDemoBudget { FT_PUDDLE_GRID = 20, FT_PUDDLE_FACE_LIMIT = 8,
+       FT_PUDDLE_MAX_VERTICES = FT_PUDDLE_GRID * FT_PUDDLE_GRID * 9 };
+
+/** Cuvette partagée : repère du maillage (+Y vers le bas), niveau horizontal de l'eau. */
+typedef struct FtPuddleBasin {
+    float center[3];
+    float radius;
+    float depth;
+    float water_y;
+    float phase;
+} FtPuddleBasin;
+
+/**
+ * @brief Interpole un sommet de route en conservant sa matière et son rectangle de texture.
+ * @param first Premier sommet.
+ * @param second Second sommet.
+ * @param fraction Fraction du segment.
+ * @return Sommet interpolé ; les autres sommets du triangle sont reliés après assemblage.
+ */
+static SceneVertex interpolate_puddle_vertex(const SceneVertex *first, const SceneVertex *second,
+                                             float fraction)
+{
+    SceneVertex result = *first;
+    int axis;
+    for (axis = 0; axis < 3; ++axis) {
+        result.position[axis] += (second->position[axis] - first->position[axis]) * fraction;
+    }
+    for (axis = 0; axis < 2; ++axis) {
+        result.texel[axis] += (second->texel[axis] - first->texel[axis]) * fraction;
+    }
+    result.puddle_depth += (second->puddle_depth - first->puddle_depth) * fraction;
+    return result;
+}
+
+/**
+ * @brief Ajoute le fond puis découpe son triangle humide au niveau horizontal de l'eau.
+ * @param output Destination, avec place pour neuf sommets.
+ * @param triangle Triangle du fond, remplacant une partie de la face initiale.
+ * @param water_y Niveau constant de cette cuvette (+Y vers le bas).
+ * @param has_water Non nul dans la cuvette ; le raccord extérieur ne porte jamais d'eau.
+ * @return Nombre de sommets écrits (fond et eau).
+ */
+static uint32_t add_puddle_triangle(SceneVertex *output, const SceneVertex *triangle, float water_y, int has_water)
+{
+    SceneVertex clipped[4];
+    int count = 0;
+    int corner;
+    uint32_t written = 3;
+    SDL_memcpy(output, triangle, sizeof(SceneVertex) * 3);
+    link_triangle(output);
+    if (!has_water || s_puddle_demo == FT_PUDDLE_DEMO_EMPTY || s_puddle_fill <= 0.0f) return written;
+    for (corner = 0; corner < 3; ++corner) {
+        const SceneVertex *first = &triangle[corner];
+        const SceneVertex *second = &triangle[(corner + 1) % 3];
+        float first_depth = first->position[1] - water_y;
+        float second_depth = second->position[1] - water_y;
+        if (first_depth > 0.0f) clipped[count++] = *first;
+        if ((first_depth > 0.0f) != (second_depth > 0.0f)) {
+            clipped[count++] = interpolate_puddle_vertex(first, second, first_depth / (first_depth - second_depth));
+        }
+    }
+    for (corner = 0; corner < count; ++corner) {
+        clipped[corner].puddle_depth = SDL_max(0.0f, clipped[corner].position[1] - water_y);
+        clipped[corner].position[1] = water_y;
+        clipped[corner].page = (clipped[corner].page & 0xffffffu) | ((uint32_t)MATERIAL_PUDDLE << 24);
+    }
+    for (corner = 1; corner + 1 < count; ++corner) {
+        output[written] = clipped[0];
+        output[written + 1] = clipped[corner];
+        output[written + 2] = clipped[corner + 1];
+        link_triangle(output + written);
+        written += 3;
+    }
+    return written;
+}
+
+/**
+ * @brief Mesure la pente d'un triangle texturé de chaussée.
+ * @param triangle Trois sommets convertis.
+ * @return Pente, ou une grande valeur pour une face non admissible.
+ */
+static float puddle_road_slope(const SceneVertex *triangle)
+{
+    float ax = triangle[1].position[0] - triangle[0].position[0];
+    float az = triangle[1].position[2] - triangle[0].position[2];
+    float bx = triangle[2].position[0] - triangle[0].position[0];
+    float bz = triangle[2].position[2] - triangle[0].position[2];
+    float area = ax * bz - az * bx;
+    float ay = triangle[1].position[1] - triangle[0].position[1];
+    float by = triangle[2].position[1] - triangle[0].position[1];
+    float sx, sz;
+    if ((triangle[0].page >> 24) != MATERIAL_ROAD ||
+        ((triangle[0].page >> 16) & 255u) != 0u || fabsf(area) < 1.0f) return 1e9f;
+    sx = (ay * bz - by * az) / area;
+    sz = (ax * by - bx * ay) / area;
+    return sqrtf(sx * sx + sz * sz);
+}
+
+/**
+ * @brief Hauteur de la route sous le centre candidat, par coordonnées barycentriques XZ.
+ * @param triangle Triangle original de chaussée.
+ * @param x Abscisse du candidat.
+ * @param z Ordonnée du candidat.
+ * @param height Reçoit le Y interpolé si le point appartient au triangle.
+ * @return Non nul si le candidat appartient au triangle.
+ */
+static int puddle_road_height(const SceneVertex *triangle, float x, float z, float *height)
+{
+    float ax = triangle[1].position[0] - triangle[0].position[0];
+    float az = triangle[1].position[2] - triangle[0].position[2];
+    float bx = triangle[2].position[0] - triangle[0].position[0];
+    float bz = triangle[2].position[2] - triangle[0].position[2];
+    float dx = x - triangle[0].position[0], dz = z - triangle[0].position[2];
+    float area = ax * bz - az * bx;
+    float u = (dx * bz - dz * bx) / area;
+    float v = (ax * dz - az * dx) / area;
+    if (u < 0.0f || v < 0.0f || u + v > 1.0f) return 0;
+    *height = triangle[0].position[1] + u * (triangle[1].position[1] - triangle[0].position[1]) +
+              v * (triangle[2].position[1] - triangle[0].position[1]);
+    return 1;
+}
+
+/**
+ * @brief Distance XZ d'un candidat à un segment du bord de la chaussée.
+ * @param center Candidat dans le repère du maillage.
+ * @param first Premier sommet du segment.
+ * @param second Second sommet du segment.
+ * @return Distance en unités du jeu.
+ */
+static float puddle_edge_distance(const float *center, const float *first, const float *second)
+{
+    float dx = second[0] - first[0], dz = second[2] - first[2];
+    float fraction = SDL_clamp(((center[0] - first[0]) * dx + (center[2] - first[2]) * dz) /
+                              SDL_max(dx * dx + dz * dz, 0.001f), 0.0f, 1.0f);
+    float x = center[0] - first[0] - fraction * dx;
+    float z = center[2] - first[2] - fraction * dz;
+    return sqrtf(x * x + z * z);
+}
+
+/**
+ * @brief Reconnaît un sommet partagé sans dépendre des coupures d'UV du maillage.
+ * @param first Première position.
+ * @param second Seconde position.
+ * @return Non nul pour la même position locale.
+ */
+static int same_puddle_position(const float *first, const float *second)
+{
+    return first[0] == second[0] && first[1] == second[1] && first[2] == second[2];
+}
+
+/**
+ * @brief Dépression douce et irrégulière partagée par toutes les faces d'une cuvette.
+ * @param basin Cuvette du morceau de chaussée.
+ * @param position Position locale à évaluer.
+ * @return Déplacement positif vers le bas, exactement nul à l'extérieur.
+ */
+static float puddle_depression(const FtPuddleBasin *basin, const float *position)
+{
+    float dx = position[0] - basin->center[0], dz = position[2] - basin->center[2];
+    float angle = atan2f(dz, dx);
+    float border = basin->radius * (1.0f + 0.22f * sinf(angle * 2.0f + basin->phase) +
+                    0.13f * sinf(angle * 3.0f - basin->phase) + 0.07f * cosf(angle * 5.0f + basin->phase));
+    float bowl = SDL_max(0.0f, 1.0f - (dx * dx + dz * dz) / (border * border));
+    return basin->depth * bowl * bowl;
+}
+
+/**
+ * @brief Construit un sommet de la grille triangulaire, avec le relief partagé du fond.
+ * @param triangle Triangle original.
+ * @param basin Cuvette commune aux triangles voisins.
+ * @param u Première coordonnée barycentrique entière.
+ * @param v Seconde coordonnée barycentrique entière.
+ * @return Sommet texturé du fond ; puddle_depth porte temporairement sa dépression.
+ */
+static SceneVertex make_puddle_grid_vertex(const SceneVertex *triangle, const FtPuddleBasin *basin, int u, int v)
+{
+    SceneVertex result = triangle[0];
+    float first = (float)u / FT_PUDDLE_GRID, second = (float)v / FT_PUDDLE_GRID;
+    int axis;
+    for (axis = 0; axis < 3; ++axis) {
+        result.position[axis] += first * (triangle[1].position[axis] - triangle[0].position[axis]) +
+                                 second * (triangle[2].position[axis] - triangle[0].position[axis]);
+    }
+    for (axis = 0; axis < 2; ++axis) {
+        result.texel[axis] += first * (triangle[1].texel[axis] - triangle[0].texel[axis]) +
+                              second * (triangle[2].texel[axis] - triangle[0].texel[axis]);
+    }
+    result.puddle_depth = puddle_depression(basin, result.position);
+    result.position[1] += result.puddle_depth;
+    return result;
+}
+
+/**
+ * @brief Remplace un triangle par une grille creusée et son eau, sans inonder les raccords secs.
+ * @param output Destination, FT_PUDDLE_MAX_VERTICES places libres.
+ * @param source Triangle original.
+ * @param basin Cuvette commune.
+ * @return Nombre de sommets écrits.
+ */
+static uint32_t build_puddle_basin(SceneVertex *output, const SceneVertex *source, const FtPuddleBasin *basin)
+{
+    uint32_t written = 0;
+    int u, v;
+    for (u = 0; u < FT_PUDDLE_GRID; ++u) {
+        for (v = 0; v + u < FT_PUDDLE_GRID; ++v) {
+            SceneVertex triangle[3];
+            int part;
+            triangle[0] = make_puddle_grid_vertex(source, basin, u, v);
+            triangle[1] = make_puddle_grid_vertex(source, basin, u + 1, v);
+            triangle[2] = make_puddle_grid_vertex(source, basin, u, v + 1);
+            for (part = 0; part < (u + v + 1 < FT_PUDDLE_GRID ? 2 : 1); ++part) {
+                if (part == 1) {
+                    triangle[0] = triangle[1];
+                    triangle[1] = make_puddle_grid_vertex(source, basin, u + 1, v + 1);
+                }
+                written += add_puddle_triangle(output + written, triangle, basin->water_y,
+                    triangle[0].puddle_depth > 0.0f || triangle[1].puddle_depth > 0.0f || triangle[2].puddle_depth > 0.0f);
+            }
+        }
+    }
+    return written;
+}
+
+/**
+ * @brief Creuse une cuvette continue dans un morceau de route, bornée par ses bords extérieurs.
+ * @param vertices Tableau des triangles opaques ; remplacé uniquement en cas de succès.
+ * @param count Nombre de sommets, mis à jour.
+ * @param placement_seed Variation déterministe par placement, même si le MSH est réutilisé.
+ */
+static void build_puddle_demo_mesh(SceneVertex **vertices, uint32_t *count, uint32_t placement_seed)
+{
+    uint32_t road[FT_PUDDLE_FACE_LIMIT];
+    int road_count = 0, index, corner;
+    float low[3] = { 1e9f, 1e9f, 1e9f }, high[3] = { -1e9f, -1e9f, -1e9f };
+    float radius = 1e9f, height, max_slope = 0.0f;
+    uint32_t read_index, written = 0;
+    SceneVertex *result;
+    FtPuddleBasin basin;
+    uint32_t seed = (placement_seed ^ (placement_seed >> 15)) * 0x2c1b3c6du;
+    if ((seed & 7u) < 2u) return;
+    for (read_index = 0; read_index + 2 < *count; read_index += 3) {
+        float slope = puddle_road_slope(*vertices + read_index);
+        if (slope < 0.06f) {
+            max_slope = SDL_max(max_slope, slope);
+            if (road_count == FT_PUDDLE_FACE_LIMIT) return;
+            road[road_count++] = read_index;
+            for (corner = 0; corner < 3; ++corner) {
+                int axis;
+                for (axis = 0; axis < 3; ++axis) {
+                    float coordinate = (*vertices)[read_index + (uint32_t)corner].position[axis];
+                    low[axis] = SDL_min(low[axis], coordinate);
+                    high[axis] = SDL_max(high[axis], coordinate);
+                }
+            }
+        }
+    }
+    if (road_count == 0) return;
+    basin.center[0] = low[0] + (high[0] - low[0]) * (0.35f + 0.3f * (float)(seed & 255u) / 255.0f);
+    basin.center[2] = low[2] + (high[2] - low[2]) * (0.35f + 0.3f * (float)((seed >> 8) & 255u) / 255.0f);
+    basin.center[1] = 1e9f;
+    for (index = 0; index < road_count; ++index) {
+        if (puddle_road_height(*vertices + road[index], basin.center[0], basin.center[2], &height)) {
+            basin.center[1] = SDL_min(basin.center[1], height);
+        }
+    }
+    if (basin.center[1] == 1e9f) return;
+    for (index = 0; index < road_count; ++index) {
+        for (corner = 0; corner < 3; ++corner) {
+            const float *first = (*vertices)[road[index] + (uint32_t)corner].position;
+            const float *second = (*vertices)[road[index] + (uint32_t)((corner + 1) % 3)].position;
+            int other, shared = 0;
+            for (other = 0; other < road_count && !shared; ++other) {
+                int other_corner;
+                if (other == index) continue;
+                for (other_corner = 0; other_corner < 3; ++other_corner) {
+                    const float *a = (*vertices)[road[other] + (uint32_t)other_corner].position;
+                    const float *b = (*vertices)[road[other] + (uint32_t)((other_corner + 1) % 3)].position;
+                    if ((same_puddle_position(first, a) && same_puddle_position(second, b)) ||
+                        (same_puddle_position(first, b) && same_puddle_position(second, a))) shared = 1;
+                }
+            }
+            if (!shared) radius = SDL_min(radius, puddle_edge_distance(basin.center, first, second));
+        }
+    }
+    basin.radius = SDL_min(radius * 0.69f, 280.0f);
+    if (basin.radius < 18.0f) return;
+    basin.depth = basin.radius * 0.012f;
+    basin.phase = (float)((seed >> 16) & 65535u) * 0.0001f;
+    /* Borne conservatrice du déversoir : pente maximale des faces, rayon maximal, marge de berge. */
+    basin.water_y = basin.center[1] + basin.depth * (1.0f - s_puddle_fill) +
+                    (basin.radius * max_slope * 1.42f + basin.depth * 0.04f) * s_puddle_fill;
+    result = (SceneVertex *)SDL_malloc(((size_t)*count + (size_t)road_count * FT_PUDDLE_MAX_VERTICES) * sizeof(SceneVertex));
+    if (result == NULL) return;
+    for (read_index = 0; read_index + 2 < *count; read_index += 3) {
+        int selected = 0;
+        for (index = 0; index < road_count; ++index) selected |= road[index] == read_index;
+        if (selected) {
+            written += build_puddle_basin(result + written, *vertices + read_index, &basin);
+        } else {
+            SDL_memcpy(result + written, *vertices + read_index, sizeof(SceneVertex) * 3);
+            written += 3;
+        }
+    }
+    if (SDL_getenv("FT_RENDER_PUDDLE_LOG") != NULL) SDL_Log("puddle demo: radius %.1f, %u -> %u vertices", basin.radius, *count, written);
+    SDL_free(*vertices);
+    *vertices = result;
+    *count = written;
 }
 
 /**
@@ -1937,6 +2452,12 @@ static uint32_t face_material(int object_tag, uint32_t genre)
     }
     /* Genre lu par la collision du jeu : 0 la route ; 79 ce qui ne se touche pas (palmiers, poteaux,
      * eau) ; le reste, bas-côtés, falaises et murs. */
+    /* La collision reconnaît aussi les genres 1..39, hors terminaisons 5, 6, 7.
+     * Démo seulement : garder le classement historique strictement identique sinon. */
+    if (s_puddle_demo != FT_PUDDLE_DEMO_OFF && genre < 40u && genre % 10u != 5u &&
+        genre % 10u != 6u && genre % 10u != 7u) {
+        return MATERIAL_ROAD;
+    }
     return genre == 0u ? MATERIAL_ROAD : genre == 79u ? MATERIAL_DECOR : MATERIAL_GROUND;
 }
 
@@ -1950,10 +2471,12 @@ static uint32_t face_material(int object_tag, uint32_t genre)
  * @param resource Numéro de la zone qui contient le maillage (ft_render_resources.h).
  * @param view Vue où l'objet est tracé (tailles des sprites de taille fixe).
  * @param object_tag Étiquette de l'objet (voitures : 100 et plus), pour la matière de ses faces.
+ * @param is_level_object Objet sans tangage ni roulis : eau horizontale dans le monde.
+ * @param puddle_seed Variation par placement pour la démonstration, zéro sinon.
  * @return slot, ou -1 si la conversion échoue (place, mémoire).
  */
 static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slot, uint32_t content_hash,
-                        int resource, const FtRenderSceneView *view, int object_tag)
+                        int resource, const FtRenderSceneView *view, int object_tag, int is_level_object, uint32_t puddle_seed)
 {
     MeshEntry *entry;
     const int32_t *vertices = mesh + 2;
@@ -2168,6 +2691,9 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
         }
         face += s_face_code_dwords[code];
     }
+    if (s_puddle_demo != FT_PUDDLE_DEMO_OFF && s_puddle_demo != FT_PUDDLE_DEMO_VOLUME && object_tag < 100 && is_level_object) {
+        build_puddle_demo_mesh(&opaque, &opaque_count, puddle_seed);
+    }
     entry = &s_meshes[slot];
     release_buffer(&entry->vertices);
     entry->content_hash = content_hash;
@@ -2176,6 +2702,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     entry->resource = resource;
     entry->check_hash = 0u;
     entry->texture_set = set_index;
+    entry->puddle_seed = puddle_seed;
     entry->page_count = mesh_page_count;
     entry->has_water = has_water;
     entry->water_generation = ft_render_scene_water_generation();
@@ -2248,6 +2775,11 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
     int texture_set;
     int index;
     int slot = -1;
+    uint32_t puddle_seed = 0;
+    if (s_puddle_demo != FT_PUDDLE_DEMO_OFF && object->tag < 100) {
+        puddle_seed = (uint32_t)object->position[0] * 0x8da6b343u ^
+                      (uint32_t)object->position[2] * 0xd8163841u ^ (uint32_t)object->position[1];
+    }
 
     if (resource < 0 ||
         mesh_extent((const int32_t *)object->mesh, ft_render_resource_size(resource) - offset) == 0) {
@@ -2260,7 +2792,7 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
         content_hash = hash_mesh(object->mesh);
     }
     for (index = 0; index < s_mesh_count; ++index) {
-        if (s_meshes[index].mesh == object->mesh) {
+        if (s_meshes[index].mesh == object->mesh && s_meshes[index].puddle_seed == puddle_seed) {
             /* Eau (docs/MATERIALS_PLAN.md) : le jeu fait glisser sa texture d'une image à l'autre ; son
              * maillage est relu comme un maillage dynamique. Une nouvelle déclaration de l'eau le fait
              * reconvertir. */
@@ -2273,7 +2805,8 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
                 check_static_mesh(&s_meshes[index], is_dynamic || is_water_mesh);
                 return index;
             }
-            return convert_mesh(object->mesh, object->texture_set, index, hash, resource, view, object->tag);
+            return convert_mesh(object->mesh, object->texture_set, index, hash, resource, view, object->tag,
+                                object->angles[0] == 0 && object->angles[2] == 0, puddle_seed);
         }
         if (s_meshes[index].mesh == NULL && slot < 0) {
             slot = index;
@@ -2285,7 +2818,8 @@ static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view
     if (slot < MAX_MESHES) {
         s_meshes[slot].vertices = NULL;
     }
-    return convert_mesh(object->mesh, object->texture_set, slot, content_hash, resource, view, object->tag);
+    return convert_mesh(object->mesh, object->texture_set, slot, content_hash, resource, view, object->tag,
+                                object->angles[0] == 0 && object->angles[2] == 0, puddle_seed);
 }
 
 /**
@@ -3368,6 +3902,11 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             SDL_memcpy(camera_positions[view_index], views[view_index].camera.position, sizeof(camera_positions[0]));
             is_race_views[view_index] = views[view_index].is_race_view;
         }
+        /* Éclaboussures (docs/SKY_PLAN.md, étape 5) : là où les flaques sont tracées (bit 8, avec
+         * les reflets, sous la pluie et l'orage ajoutés). */
+        ft_render_splashes_update(ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0 &&
+                                  (ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 1 ||
+                                   ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 2));
         ft_render_webgpu_particles_prepare(ft_render_option_get(FT_RENDER_OPTION_WEATHER),
                                          (const double (*)[3])camera_positions, is_race_views, weather_views);
     }
@@ -3401,6 +3940,11 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
         s_frame.is_filled[view_index] =
             (area->wide_width > area->width ? view->is_race_view : view->tables.palette != NULL) &&
             view->background >= 0;
+        /* Ciel (docs/SKY_PLAN.md) : il remplace le fond de toute vue de course. */
+        if (view->is_race_view && ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0 &&
+            ft_render_option_effective(FT_RENDER_OPTION_SKY) != 0) {
+            s_frame.is_filled[view_index] = 1;
+        }
         build_view(view, view_area, rect, viewport, &gpu_views[view_index]);
         ft_render_webgpu_particles_tint(view_index, gpu_views[view_index].tint);
         /* Ombres : une tuile de la carte pour chaque vue de course (shadow_tile). */
@@ -3409,6 +3953,10 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             s_frame.shadow_tiles[view_index] = shadow_tile(shadow_rank++, shadow_count);
         }
         build_light(view, &s_frame.shadow_tiles[view_index], &gpu_views[view_index]);
+        if (s_puddle_demo != FT_PUDDLE_DEMO_OFF) {
+            gpu_views[view_index].shadow_info[3] = (float)((unsigned int)gpu_views[view_index].shadow_info[3] |
+                (s_puddle_demo == FT_PUDDLE_DEMO_DEPTH ? 16u : 0u));
+        }
         view_palette(view, palette, s_view_palettes[view_index]);
         s_frame.first_object[view_index] = object_total;
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {

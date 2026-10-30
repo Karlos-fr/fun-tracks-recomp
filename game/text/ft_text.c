@@ -1966,6 +1966,22 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "3DFX-VERSION",
         "VERSION 3DFX"
     },
+    [FT_TEXT_MENU_OPTIONS_ATMOSPHERE] = {
+        "ATMOSPHERE",
+        "ATMOSPHAERE",
+        "ATMOSFERA",
+        "ATMOSFERA",
+        "ATMOSFAR",
+        "ATMOSPHERE"
+    },
+    [FT_TEXT_ATMOSPHERE_TITLE] = {
+        "WEATHER AND SKY",
+        "WETTER UND HIMMEL",
+        "METEO E CIELO",
+        "TIEMPO Y CIELO",
+        "VADER OCH HIMMEL",
+        "METEO ET CIEL"
+    },
     [FT_TEXT_3DFX_HELP] = {
         "LEFT/RIGHT: CHANGE - ESC: BACK",
         "LINKS/RECHTS: AENDERN - ESC: ZURUECK",
@@ -2478,6 +2494,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "COMPLETOS",
         "FULLA",
         "COMPLETS"
+    },
+    [FT_TEXT_MENU_SKY] = {
+        "SKY",
+        "HIMMEL",
+        "CIELO",
+        "CIELO",
+        "HIMMEL",
+        "CIEL"
     },
     [FT_TEXT_MENU_RIPPLES] = {
         "RAIN RIPPLES",

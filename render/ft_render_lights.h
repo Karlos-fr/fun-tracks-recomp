@@ -23,6 +23,9 @@ typedef struct FtRenderSun {
     float strength;     /**< Poids de l'éclairage dynamique face à l'éclairage peint (1 : lui seul). */
     float sky[3];       /**< Multiplicateur du ciel, du fond et des faces translucides (nuit : sombre). */
     int lights_on;      /**< Sources de lumière allumées : 0 aucune, 1 voitures, 2 voitures et lampadaires. */
+    float zenith[3];    /**< Couleur du ciel au zénith, par temps clair (docs/SKY_PLAN.md). */
+    float horizon[3];   /**< Couleur du ciel à l'horizon, par temps clair. */
+    float stars;        /**< Étoiles : 0 aucune (jour), 1 nuit noire. */
 } FtRenderSun;
 
 /**
