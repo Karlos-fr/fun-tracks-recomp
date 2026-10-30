@@ -42,8 +42,8 @@ void ft_window_shutdown(void);
  * @brief Crée la fenêtre du jeu, encore cachée (ft_window_show() la montre).
  * @param title Titre de la fenêtre.
  * @param is_fullscreen Non nul : fenêtre sans bord couvrant l'écran, qui garde sa résolution
- *        (ft_render agrandit l'image) ; nul : fenêtre décorée dont la zone cliente fait client_width × client_height,
- *        placée en haut à gauche de la zone de travail, comme en 1997.
+ *        (ft_render agrandit l'image) ; nul : fenêtre décorée et redimensionnable dont la zone cliente
+ *        fait client_width × client_height, centrée sur l'écran.
  * @param client_width Largeur de la zone cliente en mode fenêtré (640 dans le jeu).
  * @param client_height Hauteur de la zone cliente en mode fenêtré (480 dans le jeu).
  * @return 1 en cas de succès, 0 sinon.
@@ -55,6 +55,17 @@ void ft_window_show(void);
 
 /** @brief Détruit la fenêtre (sans effet s'il n'y en a pas). */
 void ft_window_destroy(void);
+
+/**
+ * @brief Passe la fenêtre existante en plein écran ou en fenêtre (Alt+Entrée), sans la refaire : le
+ *        moteur de rendu garde tout et suit la nouvelle taille.
+ * @param is_fullscreen Non nul : sans bord, sur tout l'écran ; nul : décorée, de la zone cliente
+ *        donnée, centrée.
+ * @param client_width Largeur de la zone cliente en mode fenêtré.
+ * @param client_height Hauteur de la zone cliente en mode fenêtré.
+ * @return 1 si la fenêtre a changé de mode, 0 s'il n'y a pas de fenêtre.
+ */
+int ft_window_set_fullscreen(int is_fullscreen, int client_width, int client_height);
 
 /**
  * @brief Fenêtre de SDL, pour les moteurs de rendu bâtis sur SDL (ft_render).

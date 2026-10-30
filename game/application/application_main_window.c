@@ -136,6 +136,15 @@ static void recreate_display(int toggle_fullscreen)
     if (g_application_subsystems_initialized != 1) {
         return;
     }
+    /* Recomp : Alt+Entrée change seulement le mode de la fenêtre ; refaire tout le moteur 3D
+     * (périphérique, shaders, textures) prenait plusieurs secondes. */
+    if (toggle_fullscreen &&
+        ft_window_set_fullscreen(g_app_fullscreen_graphics_mode_enabled == 0, FT_RENDER_DISPLAY_WIDTH,
+                                 FT_RENDER_DISPLAY_HEIGHT)) {
+        g_app_fullscreen_graphics_mode_enabled = g_app_fullscreen_graphics_mode_enabled == 0;
+        ft_window_set_cursor_visible(g_app_fullscreen_graphics_mode_enabled == 0);
+        return;
+    }
     ft_render_get_palette(palette);
     g_graphics_mode_switch_in_progress = 1;
     ft_platform_release_direct_input();

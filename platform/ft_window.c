@@ -168,6 +168,34 @@ void ft_window_destroy(void)
     }
 }
 
+/** @brief Passe la fenêtre en plein écran ou en fenêtre (voir ft_window.h). */
+int ft_window_set_fullscreen(int is_fullscreen, int client_width, int client_height)
+{
+    SDL_DisplayID display = SDL_GetDisplayForWindow(s_window);
+    SDL_Rect bounds;
+
+    if (s_window == NULL) {
+        return 0;
+    }
+    s_is_fullscreen = is_fullscreen;
+    if (is_fullscreen) {
+        /* Comme à la création : sans bord, sur tout l'écran, qui garde sa résolution. */
+        SDL_SetWindowResizable(s_window, false);
+        SDL_SetWindowBordered(s_window, false);
+        if (SDL_GetDisplayBounds(display, &bounds)) {
+            SDL_SetWindowSize(s_window, bounds.w, bounds.h);
+            SDL_SetWindowPosition(s_window, bounds.x, bounds.y);
+        }
+    } else {
+        SDL_SetWindowBordered(s_window, true);
+        SDL_SetWindowResizable(s_window, true);
+        SDL_SetWindowSize(s_window, client_width, client_height);
+        SDL_SetWindowPosition(s_window, SDL_WINDOWPOS_CENTERED_DISPLAY(display), SDL_WINDOWPOS_CENTERED_DISPLAY(display));
+    }
+    SDL_SyncWindow(s_window);
+    return 1;
+}
+
 struct SDL_Window *ft_window_sdl_window(void)
 {
     return s_window;
