@@ -89,7 +89,7 @@ construction.
 Vérification complète avant un commit : `powershell -File tools\check.ps1`.
 Détecteurs d'erreurs (AddressSanitizer, UndefinedBehaviorSanitizer) sur les scénarios du harnais : `powershell -File tools\check_sanitizers.ps1 -GameDir <dossier du jeu>` (LLVM installé pour clang-cl).
 Banc d'essai du rendu 3D (captures comparées à des références, enchaînements de courses) : `powershell -File tools\render_check.ps1 -GameDir <dossier du jeu>` (`-Update` pour reprendre les références, `-Stress N` pour N enchaînements).
-Packs de textures HD (lignes TEXTURES des options graphiques) : `python tools\upscale_textures.py --game <dossier du jeu>` écrit `textures_hd\x2` et `textures_hd\x4` dans le dossier du jeu ; `tools\dump_textures.py` extrait les pages d'origine pour en retoucher (docs/GRAPHICS_PLAN.md).
+Packs de textures HD (lignes TEXTURES des options graphiques) : le jeu les fabrique lui-même au premier lancement, en arrière-plan (une dizaine de secondes), dans `textures_hd\x2` et `textures_hd\x4` du dossier du jeu ; `python tools\upscale_textures.py --game <dossier du jeu>` fait la même chose ; `tools\dump_textures.py` extrait les pages d'origine pour en retoucher (docs/GRAPHICS_PLAN.md).
 Architecture de la couche recomp (le jeu déclare, le rendu exécute) : [docs/RECOMP_LAYER_PLAN.md](docs/RECOMP_LAYER_PLAN.md).
 Conventions de code : [CONVENTIONS.md](CONVENTIONS.md).
 ### Version 3dfx

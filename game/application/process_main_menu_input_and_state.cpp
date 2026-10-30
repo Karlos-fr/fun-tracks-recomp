@@ -934,8 +934,17 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
      * que de voitures bonus gagnées (page des options de course). */
     for (page_index = 0; page_index < FT_MENU_PAGE_COUNT; ++page_index) {
         g_menu_pages[page_index]->selected_item = g_settings_menu.menu_option_values[page_index];
+        /* Recomp : une page de la recomp a pu perdre des lignes depuis la sauvegarde (options
+         * graphiques passées dans ATMOSPHÈRE) ; une ligne qui n'existe plus revient à la première. */
+        if (g_menu_pages[page_index]->selected_item < 0 ||
+            g_menu_pages[page_index]->selected_item >= g_menu_pages[page_index]->item_count) {
+            g_menu_pages[page_index]->selected_item = 0;
+        }
     }
     g_menu_pages[FT_MENU_PAGE_MAIN]->selected_item = 0;
+    /* Recomp : la page OPTIONS s'ouvre aussi sur sa première entrée au lancement (la sauvegarde la
+     * rouvrait sur la dernière entrée de la partie d'avant). */
+    g_menu_pages[FT_MENU_PAGE_OPTIONS]->selected_item = 0;
     g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]->items[0].maximum = g_settings_menu.unlocked_bonus_car_count;
     g_menu_language_index = ft_language_current();
     ft_menu_apply_language(g_menu_language_index);

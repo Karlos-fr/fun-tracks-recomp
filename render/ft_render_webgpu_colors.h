@@ -37,6 +37,10 @@ typedef struct FtWebgpuColorPages {
     uint32_t page_hashes[FT_WEBGPU_COLOR_MAX_PAGES];  /**< Empreinte de chaque page convertie
                                                            (ft_render_texture_pack_hash). */
     uint8_t is_dirty[FT_WEBGPU_COLOR_MAX_PAGES];      /**< Non nul : page à reconvertir. */
+    uint32_t pack_hashes[FT_WEBGPU_COLOR_MAX_PAGES];  /**< Empreinte de la page dont l'image du pack remplit
+                                                           la page HD (elle ne dépend pas de la palette). */
+    uint8_t has_pack_image[FT_WEBGPU_COLOR_MAX_PAGES]; /**< Non nul : la page HD tient l'image du pack de
+                                                            pack_hashes. */
     uint32_t palette_hash;                            /**< Empreinte de la palette des pages converties. */
     int palette_view;                                 /**< Vue dont la palette convertit les pages. */
 } FtWebgpuColorPages;

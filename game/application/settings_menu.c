@@ -22,6 +22,10 @@
 #include "platform/ft_input.h"
 #include "render/ft_render.h"
 
+/** Verrou des touches des menus tant qu'une page est ouverte, en millisecondes : plus long qu'une image
+ *  lente (rechargement des textures), où les menus font plusieurs pas de 27 ms d'un coup ; sinon le menu
+ *  d'origine lisait la touche tenue sur sa ligne choisie (MOTEUR). */
+#define INPUT_LOCK_MS 1000
 /** Panneau : largeur, rangées au plus, et ligne de son coin sous le titre des menus. */
 #define PANEL_WIDTH 600
 #define PANEL_MAX_ROWS 24
@@ -146,7 +150,7 @@ void ft_settings_menu_update(void)
         open_page(FT_SETTINGS_PAGE_DISPLAY, 1);
     }
     /* La page prend les touches des menus et remplace la page à l'écran. */
-    ft_app_set_menu_input_lock_time(54);
+    ft_app_set_menu_input_lock_time(INPUT_LOCK_MS);
     if (handle_keys()) {
         g_menu_needs_redraw = 1;
         if (s_is_display_page) {
@@ -156,6 +160,7 @@ void ft_settings_menu_update(void)
             ft_app_set_menu_input_lock_time(0);
         } else {
             s_is_waiting_release = 1;
+            ft_app_set_menu_input_lock_time(54);
         }
         return;
     }

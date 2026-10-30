@@ -9,6 +9,10 @@
  * garde son image d'origine. Les fichiers .TEX du jeu ne sont jamais modifiés ; l'outil
  * tools/dump_textures.py en extrait les pages, nommées par la même empreinte.
  *
+ * Le jeu fabrique lui-même les deux packs au premier lancement (ft_render_texture_pack_build_start) :
+ * toutes les pages agrandies par Scale2x, comme tools/upscale_textures.py. Une image déjà présente
+ * (retouchée à la main) est gardée.
+ *
  * Origine : aucune ; ajout de la recomp.
  */
 #ifndef FT_RENDER_TEXTURE_PACK_H
@@ -46,6 +50,13 @@ int ft_render_texture_pack_is_present(int scale);
  *         taille).
  */
 uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale);
+
+/**
+ * @brief Lance en arrière-plan la fabrication des packs ×2 et ×4 (pages du jeu agrandies par Scale2x,
+ *        PNG indexés dans textures_hd), s'ils ne sont pas déjà complets ; pas sous le harnais. Les
+ *        packs sont tenus pour absents jusqu'à la fin, puis la ligne TEXTURES devient disponible.
+ */
+void ft_render_texture_pack_build_start(void);
 
 /**
  * @brief Libère une image rendue par ft_render_texture_pack_load.

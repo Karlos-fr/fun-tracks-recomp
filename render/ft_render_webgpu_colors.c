@@ -457,10 +457,11 @@ static void reduce_levels(WGPUCommandEncoder encoder, WGPUTexture texture, int p
 /**
  * @brief Remplit le niveau 0 d'une page HD : l'image du pack, ou la page en couleurs vraies agrandie.
  * @param encoder Encodeur de commandes.
- * @param pages Pages en couleurs vraies, dont la page de rang page vient d'être convertie.
+ * @param pages Pages en couleurs vraies, dont la page de rang page vient d'être convertie ; note si la
+ *        page HD tient l'image du pack.
  * @param page Rang de la page.
  */
-static void fill_hd_page(WGPUCommandEncoder encoder, const FtWebgpuColorPages *pages, int page)
+static void fill_hd_page(WGPUCommandEncoder encoder, FtWebgpuColorPages *pages, int page)
 {
     uint32_t size = (uint32_t)(PAGE_SIZE * pages->hd_scale);
     uint8_t *pixels = ft_render_texture_pack_load(pages->page_hashes[page], pages->hd_scale);
@@ -479,7 +480,10 @@ static void fill_hd_page(WGPUCommandEncoder encoder, const FtWebgpuColorPages *p
         extent.depthOrArrayLayers = 1;
         wgpuQueueWriteTexture(s_queue, &destination, pixels, (size_t)size * size * 4u, &layout, &extent);
         ft_render_texture_pack_free(pixels);
+        pages->pack_hashes[page] = pages->page_hashes[page];
+        pages->has_pack_image[page] = 1;
     } else {
+        pages->has_pack_image[page] = 0;
         WGPUTextureView source = level_view(pages->texture, page, 0);
         WGPUTextureView target = level_view(pages->hd_texture, page, 0);
 
@@ -517,7 +521,10 @@ void ft_render_webgpu_colors_refresh(WGPUCommandEncoder encoder, WGPUBindGroup f
         wgpuRenderPassEncoderRelease(pass);
         wgpuTextureViewRelease(target);
         reduce_levels(encoder, pages->texture, page, LEVEL_COUNT);
-        if (pages->hd_texture != NULL) {
+        /* L'image du pack ne dépend pas de la palette : une page dont seule la palette a changé (course
+         * de démo des menus, éclairs) la garde, sans relire ni décoder le fichier à chaque image. */
+        if (pages->hd_texture != NULL &&
+            !(pages->has_pack_image[page] && pages->pack_hashes[page] == pages->page_hashes[page])) {
             fill_hd_page(encoder, pages, page);
             reduce_levels(encoder, pages->hd_texture, page, level_count(pages->hd_scale));
         }

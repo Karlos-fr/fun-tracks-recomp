@@ -8,6 +8,7 @@
 #include <SDL3/SDL_main.h>
 
 #include "platform/engine/directinput_backend.h"
+#include "render/ft_render_texture_pack.h"
 #include "tests/harness/crash_report.h"
 #include "tests/harness/ft_harness.h"
 #include "platform/ft_time.h"
@@ -58,6 +59,8 @@ int main(int argc, char *argv[])
     if (!ft_app_initialize_application_subsystems()) {
         return 0;
     }
+    /* Recomp : packs de textures HD fabriqués au premier lancement, en arrière-plan. */
+    ft_render_texture_pack_build_start();
 
     /* Recomp : le jeu de 1997 attendait, figé, que sa fenêtre redevienne active ; la recomp
      * continue de tourner fenêtre inactive (deuxième écran), comme les jeux d'aujourd'hui. */
