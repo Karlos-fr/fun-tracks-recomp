@@ -89,7 +89,13 @@ et de l'hôte (100) ; pause d'un invité pendant que la course continue. Scénar
 - deux lectures hors des tableaux, trouvées par AddressSanitizer : la sonde du sol d'une voiture
   distante sortie de la grille du circuit, et le seuil lu pendant un éclair dans la case qui suit
   le tableau des voitures (défaut d'origine).
-Reste à essayer entre deux PC et avec la console Android.
+**Entre un PC et la console Android (2026-10-30)**, sur le Wi-Fi de la maison : la console trouve
+seule la partie du PC dans le salon et la rejoint ; choix des deux postes, page de session (ping
+14 à 25 ms), course à six (deux joueurs et l'IA), chacun voyant la voiture de l'autre ; pause de la
+console pendant que la course continue sur le PC ; relance par l'hôte (101) ; départ de la console
+(102) et de l'hôte (100). Corrigés en chemin : une image sur deux noire sous la pause en réseau sur
+la console (images plus fréquentes que l'unité de temps du jeu), l'arrêt au retour du jeu au premier
+plan sous Android, les crédits qui cachaient le salon. Reste à essayer entre deux PC.
 
 ### Étape 4 — Jouer par Internet
 
