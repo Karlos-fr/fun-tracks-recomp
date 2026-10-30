@@ -72,7 +72,8 @@ typedef struct WeatherVertex {
 static const char *const s_shader_source[] = {
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
-    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f };\n"
+    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f,\n"
+    "    wakes: array<vec4f, 48> };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "struct Light { position: vec4f, color: vec4f, direction: vec4f };\n"
     "@group(0) @binding(7) var<storage, read> lights: array<Light>;\n"
@@ -146,7 +147,7 @@ static const char *const s_shader_source[] = {
     "    }\n"
     "    if (input.shape > 4.5) {\n"
     "        width = 2.0 * view.projection.y * input.width / (point.z * view.misc.z);\n"
-    "        color = vec4f(color.rgb * drop_light(view, input.start), color.a);\n"
+    "        color = vec4f(color.rgb * min(drop_light(view, input.start), vec3f(1.1)), color.a);\n"
     "    }\n"
     "    let side = normalize(vec2f(-along.y, along.x)) * pixel * width * 0.5 * input.corner.x;\n"
     "    let end_extra = normalize(along) * pixel * width * 0.5 * (input.corner.y * 2.0 - 1.0);\n"
@@ -485,16 +486,17 @@ static uint32_t add_splashes(WeatherVertex *out, const double camera[3], uint32_
 
         for (axis = 0; axis < 3; ++axis) {
             start[axis] = (float)(splash->position[axis] - camera[axis]);
-            end[axis] = start[axis] - (float)splash->velocity[axis] * (splash->kind == FT_RENDER_SPLASH_DROP ? 0.8f : 0.0f);
+            end[axis] = start[axis] - (float)splash->velocity[axis] * (splash->kind == FT_RENDER_SPLASH_DROP ? 0.3f : 0.0f);
         }
         if (splash->kind == FT_RENDER_SPLASH_DROP) {
             float a = splash->opacity;
-            float water[4] = { 0.62f * a, 0.66f * a, 0.70f * a, 0.75f * a };
+            /* Translucide et gris bleuté : une goutte ne brille que dans une lumière vive. */
+            float water[4] = { 0.4f * a, 0.43f * a, 0.47f * a, 0.55f * a };
 
             add_particle(&out[written], end, start, splash->size, water, view, 2.0f);
         } else {
             float a = splash->opacity;
-            float mist[4] = { 0.75f * a, 0.78f * a, 0.82f * a, a };
+            float mist[4] = { 0.72f * a, 0.76f * a, 0.8f * a, a };
 
             add_particle(&out[written], start, start, splash->size, mist, view, 5.0f);
         }

@@ -139,6 +139,9 @@ typedef struct MeshEntry {
     unsigned int water_generation; /* Déclaration des faces d'eau connue à sa conversion. */
 } MeshEntry;
 
+/** Rides tracées par vue (taille écrite en dur dans les shaders : 48). */
+#define VIEW_WAKES 48
+
 /** Vue pour le shader : lignes de la rotation, projection, profondeur, fond. */
 typedef struct GpuView {
     float rows[3][4];
@@ -170,6 +173,9 @@ typedef struct GpuView {
     float sky_zenith[4];     /* Ciel (docs/SKY_PLAN.md) : couleur au zénith (rgb) ; a : 0 sans ciel, sinon
                                 1 plus la part d'étoiles. */
     float sky_horizon[4];    /* Couleur à l'horizon (rgb) ; a : couverture nuageuse, de 0 à 1. */
+    float wakes[VIEW_WAKES][4]; /* Rides des roues dans les flaques (ft_render_splashes.h), les plus
+                                proches de la caméra : point de passage par rapport à elle (x, z), âge
+                                en secondes, force (0 : aucune). */
 } GpuView;
 
 /** Source de lumière pour le shader (étape 8) : phare (cône), feu arrière ou lampadaire. */
@@ -316,7 +322,8 @@ static const char *const s_shader_vertex_source[] = {
     "const FRONT_FACING: bool = true;\n"
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
-    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f };\n"
+    "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f,\n"
+    "    wakes: array<vec4f, 48> };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
@@ -661,10 +668,13 @@ static const char *const s_shader_fragment_source[] = {
     "    return vec4f(lit, mark);\n"
     "}\n"
     ,
-    /* Flaques (Driveclub pour référence) : un miroir. Ciel couvert (clair à l'horizon) et décor (reflets
-     * en espace écran, qui remplacent ce ciel là où ils touchent), assez fort même vu d'en haut ; fond
-     * d'asphalte sombre ; ronds de pluie et petit clapot ; reflets nets des lampes et du soleil. water :
-     * part d'eau du pixel (bord adouci). Rend la couleur et le marquage des reflets (sous 0,5 : eau). */
+    /* Flaques (Driveclub pour référence) : de l'eau claire sur l'asphalte. Elle renvoie le ciel (et le
+     * décor : reflets en espace écran, qui remplacent ce ciel là où ils touchent) d'autant plus qu'elle
+     * est vue à ras (Fresnel) ; vue d'en haut, on voit à travers l'asphalte trempé. Les phares et les
+     * lampadaires éclairent ce fond et font briller la surface (reflet net et halo). Ronds de pluie, petit
+     * clapot et rides des roues (wake_slope) agitent la surface. water : part d'eau du pixel (bord
+     * adouci). Rend la couleur et le marquage des reflets (sous 0,5 : eau ; plus près de 0,5 quand
+     * l'eau est vue d'en haut ou agitée, ce qui affaiblit le reflet du décor). */
     "fn puddle_water(input: VertexOutput, view: View, albedo: vec3f, water: f32, wx: vec3f) -> vec4f {\n"
     "    let ground = input.world.xz + view.camera.xz;\n"
     "    let eye = normalize(input.world);\n"
@@ -676,11 +686,13 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    let chop = vec2f(value_noise(ground / 9.0 + view.camera.w * 0.6), value_noise(ground / 9.0 + vec2f(5.0, 3.0) - view.camera.w * 0.5)) - 0.5;\n"
     "    normal = normalize(normal + vec3f(chop.x, 0.0, chop.y) * 0.03 * near);\n"
-    "    var ignored = vec3f(0.0);\n"
-    "    let lamps = point_lights(view, input.world, vec3f(0.0, 1.0, 0.0), vec3f(0.0), 1.0, &ignored);\n"
+    "    let wake = wake_slope(view, input.world.xz, ground) * mix(0.35, 1.0, near);\n"
+    "    normal = normalize(normal + vec3f(wake.x, 0.0, wake.y) * 0.6);\n"
+    "    var glow = vec3f(0.0);\n"
+    "    let lamps = point_lights(view, input.world, normal, vec3f(1.0), 40.0, &glow);\n"
     "    let sunlight = max(view.sun.y, 0.0) * sun_shadow(view, input.world);\n"
-    "    let floor_light = vec3f(view.sun_color.a) + view.sun_color.rgb * sunlight + lamps * 0.5;\n"
-    "    let floor_color = albedo * floor_light * mix(0.42, 0.22, water);\n"
+    "    let floor_light = vec3f(view.sun_color.a) + view.sun_color.rgb * sunlight + lamps * 1.1;\n"
+    "    let floor_color = albedo * floor_light * mix(0.42, 0.34, water);\n"
     "    let r = reflect(eye, normal);\n"
     "    let zenith = (vec3f(view.sun_color.a) * 1.2 + view.sun_color.rgb * 0.35) * view.sky.rgb;\n"
     "    let sky_point = r.xz / (r.y + 0.25) * 2.2 + view.camera.xz / 900.0 + vec2f(view.camera.w * 0.02, 0.0);\n"
@@ -690,12 +702,47 @@ static const char *const s_shader_fragment_source[] = {
     "    if (view.sky_zenith.a >= 1.0) {\n"
     "        env = sky_color(view, r);\n"
     "    }\n"
-    "    let cosine = clamp(dot(normal, -eye), 0.0, 1.0);\n"
-    "    let mirror = water * mix(0.45, 0.97, pow(1.0 - cosine, 3.0));\n"
+    "    let fresnel = pow(1.0 - clamp(dot(normal, -eye), 0.0, 1.0), 4.0);\n"
+    "    let mirror = water * mix(0.2, 0.95, fresnel);\n"
     "    var shine = vec3f(0.0);\n"
     "    let unused = point_lights(view, input.world, normal, vec3f(1.0), 900.0, &shine);\n"
     "    shine += view.sun_color.rgb * sunlight * pow(max(dot(r, view.sun.xyz), 0.0), 600.0) * 4.0;\n"
-    "    return vec4f(mix(floor_color, env, mirror) + shine * water * 3.0, 0.5 - 0.49 * water);\n"
+    "    var color = mix(floor_color, env, mirror) + (shine * 3.0 + glow * 0.35) * water;\n"
+    /* Rides vues d'en haut, où l'eau reflète peu : les pentes tournées vers la caméra renvoient plus de
+     * ciel (claires), les autres moins (sombres) ; l'eau brassée blanchit un peu. */
+    "    let facing = dot(wake.xy, -normalize(eye.xz + vec2f(1e-4, 0.0)));\n"
+    "    color *= 1.0 + clamp(facing, -1.0, 1.0) * 0.45 * water;\n"
+    "    color = mix(color, floor_light * vec3f(0.55, 0.58, 0.6) + env * 0.3, min(wake.z * 0.25, 0.35) * water);\n"
+    "    return vec4f(color, 0.5 - 0.49 * water * mix(0.15, 1.0, fresnel) * (1.0 - 0.6 * min(wake.z, 1.0)));\n"
+    "}\n"
+    ,
+    /* Rides des roues (ft_render_splashes.c, GpuView.wakes) : depuis chaque point de passage, un train
+     * de crêtes espacées d'environ 1,2 m qui s'élargit (environ 3 m/s) et s'amortit avec le temps et la distance ; tout près et
+     * juste après le passage, l'eau est brassée (bruit). at : pixel par rapport à la caméra ; ground :
+     * le même dans le monde. Rend la pente de la surface (xy) et son agitation (z). */
+    "fn wake_slope(view: View, at: vec2f, ground: vec2f) -> vec3f {\n"
+    "    var slope = vec2f(0.0);\n"
+    "    var stir = 0.0;\n"
+    "    for (var index = 0u; index < 48u; index = index + 1u) {\n"
+    "        let wake = view.wakes[index];\n"
+    "        if (wake.w <= 0.0) {\n"
+    "            continue;\n"
+    "        }\n"
+    "        let delta = at - wake.xy;\n"
+    "        let d = max(length(delta), 0.001);\n"
+    "        let radius = 4.0 + wake.z * 30.0;\n"
+    "        let behind = radius - d;\n"
+    "        if (behind < -3.0) {\n"
+    "            continue;\n"
+    "        }\n"
+    "        let fade = wake.w * exp(-wake.z * 1.1) / (1.0 + d * 0.015);\n"
+    "        let train = smoothstep(-3.0, 0.0, behind) * (1.0 - smoothstep(6.0, 6.0 + radius * 0.7, behind));\n"
+    "        slope += delta / d * train * sin(behind * 0.55) * fade;\n"
+    "        let churn = fade * exp(-wake.z * 4.0) * (1.0 - smoothstep(4.0, 14.0, d));\n"
+    "        slope += (vec2f(value_noise(ground / 4.0 + f32(index) * 7.3 + wake.z * 2.0), value_noise(ground / 4.0 + vec2f(4.1, 9.7) - wake.z * 2.0)) - 0.5) * churn * 2.0;\n"
+    "        stir += train * fade + churn;\n"
+    "    }\n"
+    "    return vec3f(slope, stir);\n"
     "}\n"
     /* Contour des flaques : bruit fixe dans le monde, déformé (bords irréguliers), en taches de
      * quelques longueurs de voiture. */
@@ -3381,6 +3428,40 @@ static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea 
     out->camera[2] = (float)view->camera.position[2];
     out->camera[3] = (float)(s_clock % (uint32_t)(RIPPLE_CLOCK_PERIOD * RIPPLE_FRAMES_PER_SECOND)) /
                      (float)RIPPLE_FRAMES_PER_SECOND;
+    {
+        /* Les rides les plus proches de la caméra : chaque place garde la plus proche, la plus lointaine
+         * des places prises cède la sienne. */
+        int wake_count;
+        const FtRenderWake *wakes = ft_render_splashes_wakes(&wake_count);
+        float distances[VIEW_WAKES];
+        int used = 0;
+        int index;
+
+        for (index = 0; index < wake_count; ++index) {
+            float x = (float)(wakes[index].position[0] - view->camera.position[0]);
+            float z = (float)(wakes[index].position[1] - view->camera.position[2]);
+            float distance = x * x + z * z;
+            int slot = used;
+            int other;
+
+            if (used == VIEW_WAKES) {
+                slot = 0;
+                for (other = 1; other < VIEW_WAKES; ++other) {
+                    slot = distances[other] > distances[slot] ? other : slot;
+                }
+                if (distances[slot] <= distance) {
+                    continue;
+                }
+            } else {
+                ++used;
+            }
+            distances[slot] = distance;
+            out->wakes[slot][0] = x;
+            out->wakes[slot][1] = z;
+            out->wakes[slot][2] = wakes[index].age;
+            out->wakes[slot][3] = wakes[index].strength;
+        }
+    }
     /* Vue en fausses couleurs des matières (docs/MATERIALS_PLAN.md, étape 0), pour vérifier leur table. */
     out->lights[2] = SDL_getenv("FT_RENDER_MATERIAL_VIEW") != NULL ? 1.0f : 0.0f;
     /* Une valeur en chiffres n'allume que cette matière ; sinon (« tout »), une couleur par matière. */
