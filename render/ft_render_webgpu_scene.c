@@ -217,6 +217,25 @@ static WGPUQueue s_queue;
 /** Pipelines du tracé des vues, chacun en quatre variantes (PipelineVariant) : cible à un échantillon
  *  par pixel ou à quatre (anticrénelage MSAA, ft_render_webgpu_post.h), avec ou sans la cible des
  *  positions (reflets en espace écran, docs/SSR_PLAN.md). Faces opaques, faces mélangées. */
+/** Recette d'un jeu de pipelines : sa description gardée (et ce qu'elle désigne), pour compiler chaque
+ *  variante à son premier usage (pipeline_variant). Compiler les quatre variantes de chaque jeu au
+ *  lancement prenait plusieurs secondes sous Direct3D 12 ; une image n'en sert qu'une. */
+typedef struct PipelineRecipe {
+    WGPURenderPipelineDescriptor descriptor; /**< Description à un échantillon, sans cible des positions. */
+    WGPUFragmentState fragment;              /**< Fragment de la description. */
+    WGPUColorTargetState target;             /**< Cible de couleur du fragment. */
+    WGPUBlendState blend;                    /**< Mélange de la cible, si has_blend. */
+    int has_blend;                           /**< Non nul si la cible mélange. */
+    WGPUDepthStencilState depth;             /**< Profondeur de la description. */
+    const char *positions_entry;             /**< Fragment qui écrit aussi la position, ou NULL. */
+    WGPURenderPipeline *pipelines;           /**< Variantes (index : MSAA + 2 × positions), NULL : pas encore faite. */
+} PipelineRecipe;
+
+/** Recettes des faces opaques, des faces mélangées et du fond des vues. */
+static PipelineRecipe s_recipes[3];
+/** Format des sommets de la scène, gardé pour les recettes. */
+static WGPUVertexAttribute s_vertex_attributes[8];
+static WGPUVertexBufferLayout s_vertex_layout;
 static WGPURenderPipeline s_opaque_pipelines[4];
 static WGPURenderPipeline s_blended_pipelines[4];
 /** Remplissage du fond d'une vue de course élargie (sa couleur unie, prolongée sur les côtés). */
@@ -1056,34 +1075,88 @@ static char *join_shader_source(void)
  * @param descriptor Description du pipeline à un échantillon, sans la cible des positions.
  * @param positions_entry Point d'entrée du fragment qui écrit aussi la position, ou NULL : la cible
  *        des positions est alors gardée telle quelle (faces mélangées, fond, particules).
- * @param pipelines Reçoit les quatre variantes (index : MSAA + 2 × positions).
+ * @param pipelines Les quatre variantes (index : MSAA + 2 × positions), compilées à leur premier usage.
+ * @param recipe Reçoit la recette du jeu.
  */
 static void create_pipeline_set(const WGPURenderPipelineDescriptor *descriptor, const char *positions_entry,
-                                 WGPURenderPipeline pipelines[4])
+                                 WGPURenderPipeline pipelines[4], PipelineRecipe *recipe)
 {
-    WGPURenderPipelineDescriptor variant = *descriptor;
-    WGPUFragmentState fragment = *descriptor->fragment;
-    WGPUColorTargetState targets[2];
-    int index;
+    recipe->descriptor = *descriptor;
+    recipe->fragment = *descriptor->fragment;
+    recipe->target = descriptor->fragment->targets[0];
+    recipe->has_blend = recipe->target.blend != NULL;
+    if (recipe->has_blend) {
+        recipe->blend = *recipe->target.blend;
+        recipe->target.blend = &recipe->blend;
+    }
+    recipe->fragment.targets = &recipe->target;
+    recipe->descriptor.fragment = &recipe->fragment;
+    recipe->depth = *descriptor->depthStencil;
+    recipe->descriptor.depthStencil = &recipe->depth;
+    if (recipe->descriptor.vertex.bufferCount > 0) {
+        recipe->descriptor.vertex.buffers = &s_vertex_layout;
+    }
+    wgpuPipelineLayoutAddRef(recipe->descriptor.layout);
+    wgpuShaderModuleAddRef(recipe->descriptor.vertex.module);
+    recipe->positions_entry = positions_entry;
+    recipe->pipelines = pipelines;
+}
 
-    targets[0] = descriptor->fragment->targets[0];
+/**
+ * @brief Variante d'un jeu de pipelines, compilée à son premier usage : à quatre échantillons par
+ *        pixel (MSAA) si demandé, avec la cible des positions en deuxième cible si demandé.
+ * @param recipe Recette du jeu.
+ * @param index Variante (MSAA + 2 × positions).
+ * @return Le pipeline, ou NULL s'il ne se compile pas.
+ */
+static WGPURenderPipeline pipeline_variant(PipelineRecipe *recipe, int index)
+{
+    WGPURenderPipelineDescriptor variant;
+    WGPUFragmentState fragment;
+    WGPUColorTargetState targets[2];
+
+    if (recipe->pipelines == NULL || recipe->pipelines[index] != NULL) {
+        return recipe->pipelines != NULL ? recipe->pipelines[index] : NULL;
+    }
+    variant = recipe->descriptor;
+    fragment = recipe->fragment;
+    targets[0] = recipe->target;
     targets[1] = targets[0];
     targets[1].format = WGPUTextureFormat_RGBA16Float;
     targets[1].blend = NULL;
-    targets[1].writeMask = positions_entry != NULL ? WGPUColorWriteMask_All : WGPUColorWriteMask_None;
-    for (index = 0; index < 4; ++index) {
-        variant.multisample.count = (index & 1) != 0 ? FT_RENDER_WEBGPU_POST_SAMPLES : 1;
-        variant.fragment = descriptor->fragment;
-        if ((index & 2) != 0) {
-            fragment.targetCount = 2;
-            fragment.targets = targets;
-            if (positions_entry != NULL) {
-                fragment.entryPoint = string_view(positions_entry);
-            }
-            variant.fragment = &fragment;
+    targets[1].writeMask = recipe->positions_entry != NULL ? WGPUColorWriteMask_All : WGPUColorWriteMask_None;
+    variant.multisample.count = (index & 1) != 0 ? FT_RENDER_WEBGPU_POST_SAMPLES : 1;
+    if ((index & 2) != 0) {
+        fragment.targetCount = 2;
+        fragment.targets = targets;
+        if (recipe->positions_entry != NULL) {
+            fragment.entryPoint = string_view(recipe->positions_entry);
         }
-        pipelines[index] = wgpuDeviceCreateRenderPipeline(s_device, &variant);
     }
+    variant.fragment = &fragment;
+    recipe->pipelines[index] = wgpuDeviceCreateRenderPipeline(s_device, &variant);
+    return recipe->pipelines[index];
+}
+
+/**
+ * @brief Libère une recette et les variantes compilées.
+ * @param recipe Recette.
+ */
+static void release_recipe(PipelineRecipe *recipe)
+{
+    int index;
+
+    if (recipe->pipelines != NULL) {
+        for (index = 0; index < 4; ++index) {
+            if (recipe->pipelines[index] != NULL) {
+                wgpuRenderPipelineRelease(recipe->pipelines[index]);
+                recipe->pipelines[index] = NULL;
+            }
+        }
+        wgpuPipelineLayoutRelease(recipe->descriptor.layout);
+        wgpuShaderModuleRelease(recipe->descriptor.vertex.module);
+    }
+    SDL_zerop(recipe);
 }
 
 /**
@@ -1108,10 +1181,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     WGPUBindGroupLayout layouts[2];
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
-    WGPUVertexAttribute attributes[8] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
+    WGPUVertexAttribute *attributes = s_vertex_attributes;
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
     WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
@@ -1182,6 +1252,11 @@ static int create_pipelines(WGPUTextureFormat color_format)
     pipeline_layout_descriptor.bindGroupLayouts = layouts;
     pipeline_layout = wgpuDeviceCreatePipelineLayout(s_device, &pipeline_layout_descriptor);
 
+    for (index = 0; index < (int)SDL_arraysize(s_vertex_attributes); ++index) {
+        WGPUVertexAttribute blank = WGPU_VERTEX_ATTRIBUTE_INIT;
+
+        s_vertex_attributes[index] = blank;
+    }
     attributes[0].format = WGPUVertexFormat_Float32x3;
     attributes[0].offset = 0;
     attributes[0].shaderLocation = 0;
@@ -1208,8 +1283,9 @@ static int create_pipelines(WGPUTextureFormat color_format)
     attributes[7].shaderLocation = 7;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SceneVertex);
-    vertex_layout.attributeCount = SDL_arraysize(attributes);
+    vertex_layout.attributeCount = SDL_arraysize(s_vertex_attributes);
     vertex_layout.attributes = attributes;
+    s_vertex_layout = vertex_layout;
 
     target.format = color_format;
     fragment.module = module;
@@ -1229,7 +1305,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     pipeline_descriptor.primitive.cullMode = WGPUCullMode_None;
     pipeline_descriptor.depthStencil = &depth;
     pipeline_descriptor.fragment = &fragment;
-    create_pipeline_set(&pipeline_descriptor, "fragment_opaque_positions", s_opaque_pipelines);
+    create_pipeline_set(&pipeline_descriptor, "fragment_opaque_positions", s_opaque_pipelines, &s_recipes[0]);
 
     /* Faces mélangées : couleur + (1 - a) × écran, sans écrire la profondeur ; légèrement
      * avancées pour ne pas se battre avec le sol (ombres posées dessus). */
@@ -1244,7 +1320,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     depth.depthWriteEnabled = WGPUOptionalBool_False;
     depth.depthCompare = WGPUCompareFunction_GreaterEqual;
     depth.depthBiasSlopeScale = 1.0f;
-    create_pipeline_set(&pipeline_descriptor, NULL, s_blended_pipelines);
+    create_pipeline_set(&pipeline_descriptor, NULL, s_blended_pipelines, &s_recipes[1]);
     wgpuPipelineLayoutRelease(pipeline_layout);
 
     /* Fond des vues élargies : seulement les tampons de l'image (groupe 0), sans profondeur ni
@@ -1260,7 +1336,7 @@ static int create_pipelines(WGPUTextureFormat color_format)
     pipeline_descriptor.vertex.entryPoint = string_view("vertex_fill");
     pipeline_descriptor.vertex.bufferCount = 0;
     pipeline_descriptor.vertex.buffers = NULL;
-    create_pipeline_set(&pipeline_descriptor, NULL, s_fill_pipelines);
+    create_pipeline_set(&pipeline_descriptor, NULL, s_fill_pipelines, &s_recipes[2]);
     /* Carte d'ombre : profondeur seule, vue du soleil (la plus petite l'emporte), sans pixels ; son
      * groupe 0 n'a que les vues et les objets. */
     wgpuPipelineLayoutRelease(pipeline_layout);
@@ -1280,11 +1356,9 @@ static int create_pipelines(WGPUTextureFormat color_format)
     s_shadow_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
-    for (index = 0; index < 4; ++index) {
-        if (s_opaque_pipelines[index] == NULL || s_blended_pipelines[index] == NULL ||
-            s_fill_pipelines[index] == NULL) {
-            return 0;
-        }
+    /* La variante la plus simple tout de suite : elle vérifie que le shader se compile. */
+    if (pipeline_variant(&s_recipes[0], 0) == NULL) {
+        return 0;
     }
     return s_shadow_pipeline != NULL;
 }
@@ -1737,10 +1811,8 @@ void ft_render_webgpu_scene_destroy(void)
         s_position_widths[index] = 0;
         s_position_heights[index] = 0;
     }
-    for (index = 0; index < 4; ++index) {
-        release_pipeline(&s_opaque_pipelines[index]);
-        release_pipeline(&s_fill_pipelines[index]);
-        release_pipeline(&s_blended_pipelines[index]);
+    for (index = 0; index < (int)SDL_arraysize(s_recipes); ++index) {
+        release_recipe(&s_recipes[index]);
     }
     release_buffer(&s_viewport_buffer);
     if (s_frame_group != NULL) {
@@ -4152,13 +4224,12 @@ static void draw_view(WGPURenderPassEncoder pass, const FtRenderSceneView *view,
     wgpuRenderPassEncoderSetViewport(pass, viewport[0], viewport[1], viewport[2], viewport[3], 0.0f, 1.0f);
     wgpuRenderPassEncoderSetScissorRect(pass, scissor[0], scissor[1], scissor[2], scissor[3]);
     if (s_frame.is_filled[view_index]) {
-        wgpuRenderPassEncoderSetPipeline(pass, s_fill_pipelines[variant]);
+        wgpuRenderPassEncoderSetPipeline(pass, pipeline_variant(&s_recipes[2], variant));
         wgpuRenderPassEncoderDraw(pass, 3, 1, 0, (uint32_t)view_index);
     }
     /* Faces opaques, puis faces mélangées (translucides, ombres). */
     for (pass_index = 0; pass_index < 2; ++pass_index) {
-        wgpuRenderPassEncoderSetPipeline(pass, pass_index == 0 ? s_opaque_pipelines[variant] :
-                                                                 s_blended_pipelines[variant]);
+        wgpuRenderPassEncoderSetPipeline(pass, pipeline_variant(&s_recipes[pass_index], variant));
         for (index = first_object; index < first_object + view->object_count && index < MAX_FRAME_OBJECTS; ++index) {
             int mesh_index = s_frame.mesh_of_object[index];
 

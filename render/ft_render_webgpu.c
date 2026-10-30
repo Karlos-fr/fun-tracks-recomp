@@ -492,6 +492,24 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     case FT_RENDER_ENGINE_METAL: extras.backends = WGPUInstanceBackend_Metal; break;
     default: extras.backends = WGPUInstanceBackend_Vulkan; break;
     }
+    /* Shaders de Direct3D 12 compilés par DXC quand dxcompiler.dll est à côté de l'exe : FXC, le
+     * compilateur par défaut, mettait une dizaine de secondes sur ceux de la scène au lancement. */
+    {
+        static char dxc_path[1024];
+        const char *base = SDL_GetBasePath();
+
+        dxc_path[0] = '\0';
+        if (base != NULL) {
+            SDL_snprintf(dxc_path, sizeof(dxc_path), "%sdxcompiler.dll", base);
+        }
+        if (dxc_path[0] != '\0' && SDL_GetPathInfo(dxc_path, NULL)) {
+            extras.dx12ShaderCompiler = WGPUDx12Compiler_Dxc;
+            extras.dxcPath.data = dxc_path;
+            extras.dxcPath.length = SDL_strlen(dxc_path);
+        } else {
+            extras.dx12ShaderCompiler = WGPUDx12Compiler_Fxc;
+        }
+    }
     instance_descriptor.nextInChain = &extras.chain;
     wgpuSetLogCallback(on_log, NULL);
     wgpuSetLogLevel(SDL_getenv("FT_WGPU_LOG") != NULL ? WGPULogLevel_Debug : WGPULogLevel_Warn);
