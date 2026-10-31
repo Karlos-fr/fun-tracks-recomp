@@ -1818,18 +1818,6 @@ void ft_render_webgpu_scene_forget_resource(int resource)
     SDL_memset(s_has_materials, 0, sizeof(s_has_materials));
 }
 
-/**
- * @brief Libère un pipeline du tracé 3D.
- * @param pipeline Pipeline à libérer (remis à NULL).
- */
-static void release_pipeline(WGPURenderPipeline *pipeline)
-{
-    if (*pipeline != NULL) {
-        wgpuRenderPipelineRelease(*pipeline);
-        *pipeline = NULL;
-    }
-}
-
 /** @brief Libère maillages, textures et pipelines du tracé 3D. */
 void ft_render_webgpu_scene_destroy(void)
 {
