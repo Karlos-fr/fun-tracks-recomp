@@ -29,6 +29,7 @@ extern "C" {
 #include "game/renderer/configure_current_display_mode.h"
 #include "game/audio/sound_runtime.h"
 #include "platform/engine/file_utility.h"
+#include "platform/ft_fs.h"
 #include "render/software/lft_font.h"
 #include "render/software/graphics_dispatch.h"
 #include "game/application/menu_text_tables.h"
@@ -1195,10 +1196,15 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                     ft_gfx_present_software_framebuffer();
                 }
 
-                /* Les six animations CDP d'introduction, lues en entier. */
+                /* Les six animations CDP d'introduction, lues en entier. Recomp : noms d'Ignition
+                 * (Steam, GOG) quand ceux de Fun Tracks manquent ; sans eux, la troisième vidéo
+                 * était lue dans un tampon vide et le jeu plantait (issue 1). */
                 for (i = 0; i < 6; ++i) {
                     const char *path = g_menu_intro_video_files[i];
                     void *allocation;
+                    if (!ft_fs_exists(path)) {
+                        path = g_menu_intro_video_files_ignition[i];
+                    }
                     file_size = ft_file_get_file_size_by_path(path);
                     allocation = operator new((unsigned int)file_size);
                     g_menu_intro_videos[i] = (uint8_t *)allocation;

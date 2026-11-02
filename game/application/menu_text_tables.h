@@ -46,6 +46,9 @@ extern uint8_t g_menu_default_key_commands[256];
 extern FtMenuTransitionCallback g_menu_default_transition_callbacks[FT_MENU_TRANSITION_CALLBACK_COUNT];
 /** Vidéos de la séquence d'accueil (baltazar/data/ign1.cdp à ign6.cdp). */
 extern const char *g_menu_intro_video_files[6];
+/** Recomp : mêmes vidéos sous les noms d'Ignition (version anglaise, vendue sur Steam et GOG), prises
+ *  quand celles de Fun Tracks manquent. */
+extern const char *g_menu_intro_video_files_ignition[6];
 /** 1 tant que le son d'ambiance des menus reste à lancer. */
 extern int32_t g_menu_is_ambient_sound_pending;
 /** 1 jusqu'à la première entrée dans les menus (la séquence d'accueil

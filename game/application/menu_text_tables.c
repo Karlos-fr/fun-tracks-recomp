@@ -42,6 +42,17 @@ const char *g_menu_intro_video_files[6] = {
     "baltazar\\data\\fun3_3.cdp"
 };
 
+/* Recomp : Ignition, la version anglaise du jeu (CD de Steam et GOG), nomme ign3_0 à ign3_3 les
+ * quatre parties de l'intro que Fun Tracks nomme fun3_0 à fun3_3 (issue 1). */
+const char *g_menu_intro_video_files_ignition[6] = {
+    "baltazar\\data\\ign1.cdp",
+    "baltazar\\data\\ign2.cdp",
+    "baltazar\\data\\ign3_0.cdp",
+    "baltazar\\data\\ign3_1.cdp",
+    "baltazar\\data\\ign3_2.cdp",
+    "baltazar\\data\\ign3_3.cdp"
+};
+
 /* Origine : 0x0047DC60 g_FtObservedAbsoluteData_0047DC60. */
 int32_t g_menu_is_first_frontend_entry = 1;
 
