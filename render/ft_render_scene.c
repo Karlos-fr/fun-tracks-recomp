@@ -130,10 +130,10 @@ int ft_render_scene_is_race_frame(void)
 /** Circuit chargé (ft_render_scene_set_track), ou -1. */
 static int s_track = -1;
 
-/** @brief Circuit chargé, déclaré par le jeu (voir ft_render_scene.h). */
 /** Phares basculés par les joueurs (ft_render_scene_toggle_car_headlights), par voiture. */
 static unsigned char s_car_headlights_flipped[FT_RENDER_SCENE_MAX_CARS];
 
+/** @brief Circuit chargé, déclaré par le jeu ; les phares reviennent à l'heure (voir ft_render_scene.h). */
 void ft_render_scene_set_track(int track_index)
 {
     s_track = track_index;

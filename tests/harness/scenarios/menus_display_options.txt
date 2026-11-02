@@ -1,5 +1,5 @@
-# Options graphiques (lignes MOTEUR, en premier, FORMAT, DEMO EN FOND et améliorations du rendu
-# ajoutées par la recomp) : la page, trop haute pour l'écran de 200 lignes, défile, ses flèches dans
+# Options graphiques (lignes MOTEUR, en premier, FORMAT, DEMO EN FOND, MISES A JOUR et améliorations
+# du rendu ajoutées par la recomp) : la page, trop haute pour l'écran de 200 lignes, défile, ses flèches dans
 # leur propre case ; les lignes 3D sont grisées avec le moteur logiciel (celui du harnais) et jamais
 # choisies ; la page ne boucle pas (docs/MENU_PLAN.md). Aucun réglage n'est changé.
 250 press RETURN

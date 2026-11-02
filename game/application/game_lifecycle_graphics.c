@@ -1442,6 +1442,10 @@ int ft_app_initialize_game_core(void)
     return 1;
 }
 
+/** Libellé de la barre de préparation du moteur 3D : une ligne de capsules des menus, 320 de large. */
+#define PREPARING_LABEL_WIDTH 320
+#define PREPARING_LABEL_HEIGHT FT_MENU_PILL_ROWS_HEIGHT(1)
+
 /**
  * @brief Recomp (docs/FAST_START_PLAN.md, étape 4) : pendant la préparation du moteur 3D, écrit le
  *        libellé de sa barre (PREPARATION 3D, dans la langue du joueur) comme une valeur des menus :
@@ -1452,10 +1456,9 @@ int ft_app_initialize_game_core(void)
  */
 static void make_preparing_3d_label(void)
 {
-    enum { LABEL_WIDTH = 320, LABEL_HEIGHT = FT_MENU_PILL_ROWS_HEIGHT(1) };
-    static uint8_t s_pixels[LABEL_WIDTH * LABEL_HEIGHT];
-    static uint8_t s_surface[LABEL_WIDTH * LABEL_HEIGHT];
-    static uint32_t s_colors[LABEL_WIDTH * LABEL_HEIGHT];
+    static uint8_t s_pixels[PREPARING_LABEL_WIDTH * PREPARING_LABEL_HEIGHT];
+    static uint8_t s_surface[PREPARING_LABEL_WIDTH * PREPARING_LABEL_HEIGHT];
+    static uint32_t s_colors[PREPARING_LABEL_WIDTH * PREPARING_LABEL_HEIGHT];
     static FtMenuPills s_pills;
     const uint8_t *palette = g_app_system_color_data + 8;
     uint8_t *target = g_software_renderer_buffer;
@@ -1468,18 +1471,18 @@ static void make_preparing_3d_label(void)
     if (ft_render_pending_3d_progress() < 0 || g_app_system_font_handles[FT_MENU_PILL_FONT_VALUE_CHOSEN] < 0) {
         return;
     }
-    ft_menu_pills_begin(&s_pills, s_pixels, s_surface, LABEL_WIDTH, LABEL_HEIGHT);
+    ft_menu_pills_begin(&s_pills, s_pixels, s_surface, PREPARING_LABEL_WIDTH, PREPARING_LABEL_HEIGHT);
     ft_menu_pills_add(&s_pills, ft_text(FT_TEXT_PREPARING_3D, ft_language_current()), FT_MENU_PILL_FONT_VALUE_CHOSEN,
-                      LABEL_WIDTH / 2, 0, FT_MENU_PILL_ALIGN_CENTER);
+                      PREPARING_LABEL_WIDTH / 2, 0, FT_MENU_PILL_ALIGN_CENTER);
     ft_menu_pills_draw(&s_pills);
     ft_render_configure_software_render_target(target, pitch, width, height, bits);
-    for (index = 0; index < LABEL_WIDTH * LABEL_HEIGHT; ++index) {
+    for (index = 0; index < PREPARING_LABEL_WIDTH * PREPARING_LABEL_HEIGHT; ++index) {
         const uint8_t *rgb = palette + 3 * s_pixels[index];
 
         s_colors[index] = s_surface[index] == 0 ? 0u :
                           0xff000000u | ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | (uint32_t)rgb[2];
     }
-    ft_render_set_progress_label(s_colors, LABEL_WIDTH, LABEL_HEIGHT);
+    ft_render_set_progress_label(s_colors, PREPARING_LABEL_WIDTH, PREPARING_LABEL_HEIGHT);
 }
 
 /* Origine : 0x004180D0 LoadSystemGraphicsAndFonts. */

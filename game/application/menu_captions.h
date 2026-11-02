@@ -89,6 +89,7 @@ extern FtMenuTextElement g_menu_display_options_engine_captions[FT_MENU_ENGINE_C
 extern FtMenuTextElement g_menu_display_options_format_captions[12];
 /** Recomp : ligne DEMO EN FOND des options graphiques (libellés actifs, puis grisés). */
 extern FtMenuTextElement g_menu_display_options_demo_captions[12];
+/** Recomp : ligne MISES A JOUR des options graphiques (vérification au lancement, active avec les deux moteurs). */
 extern FtMenuTextElement g_menu_display_options_updates_captions[6];
 /** Plus grand nombre de libellés d'une ligne d'amélioration du rendu : l'entrée et huit valeurs, actifs
  *  puis grisés. */

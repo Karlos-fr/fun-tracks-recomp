@@ -61,6 +61,7 @@ void ft_render_sdl_set_widget(const uint32_t *pixels, int width, int height)
     SDL_UpdateTexture(s_widget, NULL, pixels, width * (int)sizeof(uint32_t));
 }
 
+/** @brief Libère l'image posée par-dessus, la texture de l'image et le moteur de rendu de SDL. */
 static void destroy_engine(void)
 {
     ft_render_sdl_set_widget(NULL, 0, 0);
