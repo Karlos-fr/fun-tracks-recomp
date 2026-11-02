@@ -16,7 +16,8 @@
 extern const unsigned char g_ft_icon_data[];
 /** Taille du fichier .ico. */
 extern const unsigned int g_ft_icon_size;
-#endif
+
+/* Lecture de l'icône : seulement quand elle est fournie (sinon ces fonctions ne servent pas). */
 
 /* Entier petit-boutiste de 16 bits. */
 static unsigned int read_u16(const unsigned char *bytes)
@@ -104,6 +105,7 @@ static SDL_Surface *decode_icon_image(const unsigned char *image, unsigned int s
     }
     return surface;
 }
+#endif /* FT_HAS_ICON */
 
 /**
  * @brief Donne à la fenêtre l'icône du jeu, sa plus grande image (sans effet sans FT_ICON_FILE).

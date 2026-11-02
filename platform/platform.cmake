@@ -75,6 +75,9 @@ if(MSVC)
 else()
     target_compile_options(enet PRIVATE -w)
 endif()
+# ENet sous Unix appelle getaddrinfo et ses voisins (POSIX), que la glibc cache en C11 strict :
+# C11 avec les extensions (gnu11), pour ENet seulement.
+set_property(TARGET enet PROPERTY C_EXTENSIONS ON)
 
 add_library(ft_platform STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_audio.c

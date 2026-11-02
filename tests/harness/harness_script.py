@@ -54,25 +54,33 @@ SAVE_FILES = ("fun_win.btz", "Default.fil")
 @contextlib.contextmanager
 def game_lock():
     """Une seule partie à la fois sur le poste (le jeu ne tourne pas en deux exemplaires et les
-    parties partagent les fichiers de sauvegarde). Les autres attendent leur tour."""
-    import msvcrt
+    parties partagent les fichiers de sauvegarde). Les autres attendent leur tour. Verrou de
+    msvcrt sous Windows, de fcntl ailleurs (Linux, docs/LINUX_HANDHELD_PLAN.md)."""
     import os
     import tempfile
     import time
     path = os.path.join(tempfile.gettempdir(), "fun_tracks_harness.lock")
     handle = open(path, "a+b")
-    while True:
-        try:
-            handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-            break
-        except OSError:
-            time.sleep(1)
+    if os.name == "nt":
+        import msvcrt
+        while True:
+            try:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                time.sleep(1)
+    else:
+        import fcntl
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
     try:
         yield
     finally:
-        handle.seek(0)
-        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        if os.name == "nt":
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
         handle.close()
 
 

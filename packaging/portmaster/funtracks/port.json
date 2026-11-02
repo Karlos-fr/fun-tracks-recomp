@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "name": "funtracks.zip",
+  "items": [
+    "Fun Tracks.sh",
+    "funtracks"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Fun Tracks",
+    "porter": [
+      "Karlos-fr"
+    ],
+    "desc": "Fun Tracks (1997), the arcade racing game with small cars, rebuilt from the original Windows game: same-screen multiplayer, network game, gamepad controls, six languages, original 2D renderer or optional 3D renderer.",
+    "desc_md": null,
+    "inst": "Requires the files of the original PC game (Fun Tracks, 1997). Copy the content of your Fun Tracks install folder (FUN_WIN.EXE, LEVELS, CARS...) into ports/funtracks/gamedata/.",
+    "inst_md": null,
+    "genres": [
+      "racing"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": true,
+    "runtime": [],
+    "store": [],
+    "availability": "paid",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": ""
+  }
+}

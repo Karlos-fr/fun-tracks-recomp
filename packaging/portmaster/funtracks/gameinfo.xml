@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<gameList>
+  <game>
+    <path>./Fun Tracks.sh</path>
+    <name>Fun Tracks</name>
+    <desc>Fun Tracks (1997), the arcade racing game with small cars, rebuilt from the original Windows game: same-screen multiplayer, network game, gamepad controls, original 2D renderer or optional 3D renderer.</desc>
+    <releasedate>19970101T000000</releasedate>
+    <developer>Fun Tracks recomp (Karlos-fr)</developer>
+    <publisher>Fun Tracks recomp</publisher>
+    <genre>Racing</genre>
+    <image>./funtracks/screenshot.png</image>
+  </game>
+</gameList>

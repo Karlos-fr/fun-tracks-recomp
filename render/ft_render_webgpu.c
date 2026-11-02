@@ -181,7 +181,8 @@ static void on_log(WGPULogLevel level, WGPUStringView message, void *userdata)
     SDL_Log("wgpu (%d) : %.*s", (int)level, (int)message.length, message.data);
 }
 
-/** @brief Surface WebGPU de la fenêtre SDL (Windows : HWND et HINSTANCE ; Android : fenêtre native). */
+/** @brief Surface WebGPU de la fenêtre SDL (Windows : HWND et HINSTANCE ; Android : fenêtre native ;
+ *         Linux : Wayland ou X11). */
 static WGPUSurface create_window_surface(SDL_Window *window)
 {
     WGPUSurfaceDescriptor descriptor = WGPU_SURFACE_DESCRIPTOR_INIT;
@@ -203,6 +204,37 @@ static WGPUSurface create_window_surface(SDL_Window *window)
     }
     descriptor.nextInChain = &source.chain;
     return wgpuInstanceCreateSurface(s_instance, &descriptor);
+#elif defined(SDL_PLATFORM_LINUX)
+    /* Linux (docs/LINUX_HANDHELD_PLAN.md) : fenêtre Wayland ou X11 selon le pilote de SDL. Sans
+     * serveur d'affichage (KMSDRM des consoles portables), wgpu n'a pas de surface : NULL, et le jeu
+     * se replie sur le moteur logiciel. */
+    SDL_PropertiesID properties = SDL_GetWindowProperties(window);
+    const char *driver = SDL_GetCurrentVideoDriver();
+
+    if (driver != NULL && SDL_strcmp(driver, "wayland") == 0) {
+        WGPUSurfaceSourceWaylandSurface source = WGPU_SURFACE_SOURCE_WAYLAND_SURFACE_INIT;
+
+        source.display = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, NULL);
+        source.surface = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, NULL);
+        if (source.display == NULL || source.surface == NULL) {
+            return NULL;
+        }
+        descriptor.nextInChain = &source.chain;
+        return wgpuInstanceCreateSurface(s_instance, &descriptor);
+    }
+    if (driver != NULL && SDL_strcmp(driver, "x11") == 0) {
+        WGPUSurfaceSourceXlibWindow source = WGPU_SURFACE_SOURCE_XLIB_WINDOW_INIT;
+
+        source.display = SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_X11_DISPLAY_POINTER, NULL);
+        source.window = (uint64_t)SDL_GetNumberProperty(properties, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+        if (source.display == NULL || source.window == 0) {
+            return NULL;
+        }
+        descriptor.nextInChain = &source.chain;
+        return wgpuInstanceCreateSurface(s_instance, &descriptor);
+    }
+    SDL_Log("ft_render_webgpu : pas de surface 3D avec le pilote vidéo %s", driver != NULL ? driver : "?");
+    return NULL;
 #else
     (void)window;
     (void)descriptor;
@@ -535,6 +567,20 @@ static int build_engine(SDL_Window *window, int is_vsync_enabled)
     }
     times[step++] = SDL_GetTicksNS();
     SDL_SetAtomicInt(&s_prepare_progress, 15);
+#if defined(SDL_PLATFORM_LINUX) && !defined(SDL_PLATFORM_ANDROID)
+    /* Linux (consoles portables sans Vulkan, docs/LINUX_HANDHELD_PLAN.md) : sans aucune carte du
+     * dorsal, wgpu-native arrête le programme en créant la surface au lieu de rendre une erreur ;
+     * on regarde d'abord s'il y a une carte, et le jeu se replie sinon sur le moteur logiciel. */
+    {
+        WGPUInstanceEnumerateAdapterOptions enumerate_options = { NULL, extras.backends };
+
+        if (wgpuInstanceEnumerateAdapters(s_instance, &enumerate_options, NULL) == 0) {
+            SDL_Log("WebGPU : aucune carte Vulkan");
+            release_engine();
+            return 0;
+        }
+    }
+#endif
     s_surface = create_window_surface(window);
     if (s_surface == NULL) {
         release_engine();
