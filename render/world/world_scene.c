@@ -339,11 +339,11 @@ void **ft_scene_render_current_world_scene(void)
         region_count = g_world_memory_pool_descriptor_count / 2;
         if (region_count > 0) {
             for (rounds = g_scene_memory_sample_frame < 10 ? 40 : 2; rounds > 0; --rounds) {
-                const FtWorldMemoryRegionDescriptor *region = &g_world_memory_region_descriptors[rand() % region_count];
+                const FtWorldMemoryRegionDescriptor *region = &g_world_memory_region_descriptors[ft_rand() % region_count];
 
-                g_scene_random_memory_sample_accumulator += region->base[(rand() << 10) % region->size];
-                g_scene_random_memory_sample_accumulator += region->base[(rand() << 10) % region->size];
-                g_scene_random_memory_sample_accumulator += region->base[(rand() << 10) % region->size];
+                g_scene_random_memory_sample_accumulator += region->base[(ft_rand() << 10) % region->size];
+                g_scene_random_memory_sample_accumulator += region->base[(ft_rand() << 10) % region->size];
+                g_scene_random_memory_sample_accumulator += region->base[(ft_rand() << 10) % region->size];
             }
         }
         g_scene_memory_sample_frame++;

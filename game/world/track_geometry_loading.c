@@ -278,7 +278,7 @@ int32_t ft_track_load_opponent_track_data(void)
     }
 
     converted_seed = (int32_t)g_car_state_base->position_x;
-    srand((short)converted_seed);
+    ft_srand((unsigned int)(short)converted_seed);
 
     g_track_road_node_pool = (FtTrackRoadNode *)calloc(1500, sizeof(FtTrackRoadNode));
     g_track_marker_pool = (unsigned char *)calloc(50, 1);

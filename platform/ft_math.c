@@ -538,3 +538,21 @@ double ft_tan(double x)
     n = reduce_half_pi(x, y);
     return kernel_tan(y[0], y[1], 1 - ((n & 1) << 1)); /* 1 : n pair, −1 : n impair */
 }
+
+/** État du générateur de ft_rand ; 1 au lancement, comme la bibliothèque C de Microsoft. */
+static uint32_t s_random_state = 1;
+
+/** @brief Nombre au hasard entre 0 et 32767 (voir ft_math.h).
+ *  @return Le tirage suivant de la suite de rand de Microsoft. */
+int ft_rand(void)
+{
+    s_random_state = s_random_state * 214013u + 2531011u;
+    return (int)((s_random_state >> 16) & 0x7fffu);
+}
+
+/** @brief Nouveau germe des tirages (voir ft_math.h).
+ *  @param seed Germe, comme celui de srand. */
+void ft_srand(unsigned int seed)
+{
+    s_random_state = seed;
+}

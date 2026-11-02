@@ -346,7 +346,7 @@ direction_selected:
                 (selected_direction + g_app_selected_track_index * 4) * 3 + 10];
             FT_TRACK_WORK[input_index].is_side_forced = next_side;
             FT_TRACK_WORK[input_index].fork_random =
-                rand() * (1.0 / 32768.0);
+                ft_rand() * (1.0 / 32768.0);
             table_index = *(short *)(void *)(((uint8_t *)&g_track_geometry_table_by_track[0]) + g_app_selected_track_index * 2);
 
             next_step = g_track_interaction_configuration[

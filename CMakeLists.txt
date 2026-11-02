@@ -12,6 +12,12 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+# gcc et clang (Android, Linux) : pas de multiplication-addition fusionnée, que l'ARM sait faire et
+# qui arrondit autrement ; les calculs (ft_math, physique) restent les mêmes qu'en SSE2 sous Windows.
+if(NOT MSVC)
+    add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-ffp-contract=off>)
+endif()
+
 option(FT_CORE_ONLY "Ne construire que le cœur du jeu (sans plateforme ni rendu)" OFF)
 option(FT_FORBID_PLATFORM_HEADERS
        "Faire échouer toute inclusion d'un en-tête Windows ou DirectX dans game/" OFF)

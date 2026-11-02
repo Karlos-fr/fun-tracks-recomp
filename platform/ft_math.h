@@ -9,6 +9,10 @@
  * jeu calcule ainsi la même chose en 32 et en 64 bits.
  *
  * Algorithmes : fdlibm (Sun Microsystems, 1993), précision d'environ une unité du dernier bit.
+ *
+ * Hasard : ft_rand et ft_srand reprennent le générateur de rand de la bibliothèque C de Microsoft
+ * (LIBC.LIB, avec laquelle le jeu de 1997 était lié). Celles de Linux et d'Android en ont un autre :
+ * avec elles, les tirages, donc les courses, changeaient d'une plate-forme à l'autre.
  */
 #ifndef FT_MATH_H
 #define FT_MATH_H
@@ -29,6 +33,11 @@ double ft_atan2(double y, double x);
 double ft_asin(double x);
 /** Tangente de x (radians). */
 double ft_tan(double x);
+
+/** Nombre au hasard entre 0 et 32767, suite de rand de Microsoft (germe 1 au lancement). */
+int ft_rand(void);
+/** Nouveau germe des tirages de ft_rand (srand de Microsoft). */
+void ft_srand(unsigned int seed);
 
 #ifdef __cplusplus
 }

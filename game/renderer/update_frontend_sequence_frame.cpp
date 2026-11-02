@@ -20,6 +20,7 @@ extern "C" {
 #include "game/application/menu_canada_resources.h"
 #include "game/text/ft_text.h"
 #include "platform/ft_input.h"
+#include "platform/ft_math.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/settings/game_settings.h"
 #include "render/software/software_render_parameters.h"
@@ -460,7 +461,7 @@ decoder_finished:
                         if (g_audio_cd_state.is_media_present == 1) {
                             ft_audio_read_cd_audio_disc_track_information();
                             if (g_settings_menu.cd_track == -1) {
-                                random_track = rand();
+                                random_track = ft_rand();
                                 ft_audio_play_cd_audio_track((random_track * g_audio_cd_state.track_count) / 32768 + 1);
                             } else if (g_settings_menu.cd_track == 0) {
                                 ft_audio_play_cd_audio_track(7);
@@ -533,7 +534,7 @@ decoder_finished:
         if (g_audio_cd_state.is_media_present == 1) {
             ft_audio_read_cd_audio_disc_track_information();
             if (g_settings_menu.cd_track == -1) {
-                random_track = rand();
+                random_track = ft_rand();
                 ft_audio_play_cd_audio_track((random_track * g_audio_cd_state.track_count) / 32768 + 1);
             } else if (g_settings_menu.cd_track == 0) {
                 ft_audio_play_cd_audio_track(7);

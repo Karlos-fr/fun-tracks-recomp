@@ -9,6 +9,7 @@
 #include "game/math/game_math.h"
 
 #include "platform/engine/application_diagnostics.h"
+#include "platform/ft_math.h"
 
 /* Pente imposée au départ du premier morceau de courbe (bizarrerie d'origine, voir game_math.h). */
 #define FT_MATH_CUBIC_START_SLOPE 1.2f
@@ -103,7 +104,7 @@ float ft_math_draw_random_unit(void)
 {
     float result;
 
-    result = (float)((rand() & FT_MATH_RANDOM_BITS_MASK) * FT_MATH_RANDOM_SCALE);
+    result = (float)((ft_rand() & FT_MATH_RANDOM_BITS_MASK) * FT_MATH_RANDOM_SCALE);
     if (result < 0.0f || result > 1.0) {
         ft_diag_debug_log("FLUM SLUMP!!\n");
     }
