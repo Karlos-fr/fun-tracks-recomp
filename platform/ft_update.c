@@ -35,11 +35,9 @@
 #define NOTES_CAPACITY (32 * 1024)
 
 static SDL_AtomicInt s_state;
-/** Version proposée, ses notes et l'adresse de son zip, écrites par le fil de vérification avant
- *  FT_UPDATE_AVAILABLE. */
+/** Version proposée et ses notes, écrites par le fil de vérification avant FT_UPDATE_AVAILABLE. */
 static char s_version[64];
 static char s_notes[NOTES_CAPACITY];
-static char s_zip_url[1024];
 
 /** @brief Dit si la plateforme sait se mettre à jour (voir ft_update.h). */
 int ft_update_is_supported(void)
@@ -68,6 +66,11 @@ const char *ft_update_notes(void)
 {
     return ft_update_state() >= FT_UPDATE_AVAILABLE ? s_notes : "";
 }
+
+#ifdef _WIN32
+
+/** Adresse du zip de la version proposée, écrite avec elle par le fil de vérification. */
+static char s_zip_url[1024];
 
 /**
  * @brief Compare deux numéros de version `X.Y.Z` (un `v` devant et une suite comme `-alpha` ignorés).
@@ -178,8 +181,6 @@ static const char *json_string(const char *from, const char *key, char *out, siz
     out[used] = '\0';
     return *at == '"' ? at + 1 : at;
 }
-
-#ifdef _WIN32
 
 /**
  * @brief Lit une adresse HTTPS en entier (redirections suivies : les fichiers joints de GitHub sont
