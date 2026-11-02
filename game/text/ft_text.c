@@ -2239,6 +2239,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "FORBEREDER 3D",
         "PREPARATION 3D"
     },
+    [FT_TEXT_MENU_CONTROLLER] = {
+        "CONTROLLER",
+        "GAMEPAD",
+        "CONTROLLER",
+        "MANDO",
+        "HANDKONTROLL",
+        "MANETTE"
+    },
     [FT_TEXT_MENU_DEMO] = {
         "LIVE DEMO",
         "LIVE DEMO",

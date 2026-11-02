@@ -169,6 +169,18 @@ void ft_local_players_assign_race_cars(int count);
  */
 void ft_local_players_import_game_keys(void);
 
+/**
+ * @brief Recomp (issue 11) : ligne COMMANDES des options des joueurs 1 et 2 (g_settings_menu.
+ *        player_controls : 0 clavier, 1 manette) et appareil du joueur (page JOUEURS) tenus d'accord.
+ *        Les modes joystick de 1997 (1 à 3, dans un ancien fichier) deviennent la manette.
+ * @param is_opening 1 à l'ouverture des menus : l'appareil du joueur donne la ligne, sauf un ancien
+ *        mode joystick qui choisit une manette ; 0 ensuite : un nouveau choix de la ligne change
+ *        l'appareil (moitié du clavier du joueur, ou première manette branchée et libre ; sans
+ *        manette, la ligne revient au clavier).
+ * @return 1 si une ligne a changé (à redessiner), 0 sinon.
+ */
+int ft_local_players_sync_game_controls(int is_opening);
+
 #ifdef __cplusplus
 }
 #endif

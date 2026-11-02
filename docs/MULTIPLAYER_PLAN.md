@@ -42,7 +42,8 @@ Pas de bidouille : une architecture propre, quitte à réécrire tout ce que le 
 - `platform/ft_input.c` remplace DirectInput ;
 - clavier et manettes SDL envoient tous leurs touches dans une seule file ;
 - les manettes reprennent les touches du joueur 1 : toutes les manettes conduisent le joueur 1 ;
-- 2 joysticks au plus côté jeu d'origine ;
+- 2 joysticks au plus côté jeu d'origine (retirés depuis : la ligne COMMANDES dit CLAVIER ou MANETTE,
+  docs/SETTINGS.md) ;
 - Android n'a pas de code de commandes à lui : il passe par les manettes de SDL, comme Windows.
 
 **Le banc d'essai :** le harnais compare les parties à 1 et 2 joueurs du moteur logiciel à l'image près

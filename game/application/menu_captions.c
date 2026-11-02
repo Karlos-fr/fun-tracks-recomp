@@ -512,18 +512,16 @@ static const FtMenuCaption s_player1_options_gearbox_captions[6] = {
 };
 
 /* Origine : 0x004802D0 g_FtMenuTextElements_004802D0. */
-FtMenuTextElement g_menu_player1_options_controls_captions[10];
-static const FtMenuCaption s_player1_options_controls_captions[10] = {
+/* Recomp (issue 11) : CLAVIER ou MANETTE ; les modes joystick, pédales et manette de jeu de 1997
+ * (disposition fixe des boutons) laissent la place à la manette moderne de la page JOUEURS. */
+FtMenuTextElement g_menu_player1_options_controls_captions[6];
+static const FtMenuCaption s_player1_options_controls_captions[6] = {
     { FT_TEXT_MENU_CONTROLS, 2, 16, 16, 128, 2, 1, { -137, -143, -150, -138, -144, -146 }, { -121, -127, -134, -122, -128, -130 } },
     { FT_TEXT_MENU_CONTROLS, 2, 16, 16, 128, 2, 0, { -137, -143, -150, -138, -144, -146 }, { -121, -127, -134, -122, -128, -130 } },
     { FT_TEXT_MENU_KEYBOARD, 2, 16, 16, 128, 2, 3, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } },
     { FT_TEXT_MENU_KEYBOARD, 2, 16, 16, 128, 2, 2, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_JOYSTICK, 2, 16, 16, 128, 2, 3, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_JOYSTICK, 2, 16, 16, 128, 2, 2, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_PEDALS, 2, 16, 16, 128, 2, 3, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_PEDALS, 2, 16, 16, 128, 2, 2, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_JOYPAD, 2, 16, 16, 128, 2, 3, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_JOYPAD, 2, 16, 16, 128, 2, 2, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } }
+    { FT_TEXT_MENU_CONTROLLER, 2, 16, 16, 128, 2, 3, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } },
+    { FT_TEXT_MENU_CONTROLLER, 2, 16, 16, 128, 2, 2, { -137, -143, -150, -138, -144, -146 }, { 14, 20, 4, 25, 18, 31 } }
 };
 
 /* Origine : 0x004803C0 g_FtMenuTextElements_004803C0. */
@@ -577,18 +575,16 @@ static const FtMenuCaption s_player2_options_gearbox_captions[6] = {
 };
 
 /* Origine : 0x00480680 g_FtMenuTextElements_00480680. */
-FtMenuTextElement g_menu_player2_options_controls_captions[10];
-static const FtMenuCaption s_player2_options_controls_captions[10] = {
+/* Recomp (issue 11) : CLAVIER ou MANETTE ; les modes joystick, pédales et manette de jeu de 1997
+ * (disposition fixe des boutons) laissent la place à la manette moderne de la page JOUEURS. */
+FtMenuTextElement g_menu_player2_options_controls_captions[6];
+static const FtMenuCaption s_player2_options_controls_captions[6] = {
     { FT_TEXT_MENU_CONTROLS, 2, 16, 16, 128, 2, 1, { -137, -143, -150, -138, -144, -146 }, { -121, -127, -134, -122, -128, -130 } },
     { FT_TEXT_MENU_CONTROLS, 2, 16, 16, 128, 2, 0, { -137, -143, -150, -138, -144, -146 }, { -121, -127, -134, -122, -128, -130 } },
     { FT_TEXT_MENU_KEYBOARD, 2, 16, 16, 128, 2, 3, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } },
     { FT_TEXT_MENU_KEYBOARD, 2, 16, 16, 128, 2, 2, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_JOYSTICK, 2, 16, 16, 128, 2, 3, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_JOYSTICK, 2, 16, 16, 128, 2, 2, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_PEDALS, 2, 16, 16, 128, 2, 3, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_PEDALS, 2, 16, 16, 128, 2, 2, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_JOYPAD, 2, 16, 16, 128, 2, 3, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } },
-    { FT_TEXT_MENU_JOYPAD, 2, 16, 16, 128, 2, 2, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } }
+    { FT_TEXT_MENU_CONTROLLER, 2, 16, 16, 128, 2, 3, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } },
+    { FT_TEXT_MENU_CONTROLLER, 2, 16, 16, 128, 2, 2, { -2, 4, -12, 9, 2, 15 }, { 14, 20, 4, 25, 18, 31 } }
 };
 
 /* Origine : 0x00480770 g_FtMenuTextElements_00480770. */
@@ -917,14 +913,14 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_sound_options_cd_track_captions, s_sound_options_cd_track_captions, 56 },
     { g_menu_player1_options_name_captions, s_player1_options_name_captions, 2 },
     { g_menu_player1_options_gearbox_captions, s_player1_options_gearbox_captions, 6 },
-    { g_menu_player1_options_controls_captions, s_player1_options_controls_captions, 10 },
+    { g_menu_player1_options_controls_captions, s_player1_options_controls_captions, 6 },
     { g_menu_player1_options_auto_accelerate_captions, s_player1_options_auto_accelerate_captions, 6 },
     { g_menu_player1_options_keyboard_configuration_captions, s_player1_options_keyboard_configuration_captions, 2 },
     { g_menu_player1_options_joystick_calibration_captions, s_player1_options_joystick_calibration_captions, 2 },
     { g_menu_player1_options_pedals_calibration_captions, s_player1_options_pedals_calibration_captions, 2 },
     { g_menu_player2_options_name_captions, s_player2_options_name_captions, 2 },
     { g_menu_player2_options_gearbox_captions, s_player2_options_gearbox_captions, 6 },
-    { g_menu_player2_options_controls_captions, s_player2_options_controls_captions, 10 },
+    { g_menu_player2_options_controls_captions, s_player2_options_controls_captions, 6 },
     { g_menu_player2_options_auto_accelerate_captions, s_player2_options_auto_accelerate_captions, 6 },
     { g_menu_player2_options_keyboard_configuration_captions, s_player2_options_keyboard_configuration_captions, 2 },
     { g_menu_player2_options_joystick_calibration_captions, s_player2_options_joystick_calibration_captions, 2 },

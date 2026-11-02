@@ -79,7 +79,8 @@ typedef struct FtSettings {
     int32_t has_skid_marks;        /**< +0x113, traces de pneus. */
     int32_t has_smoke;             /**< +0x117, fumée. */
     int32_t unused_after_smoke[2]; /**< +0x11B, jamais lus (2 et 2). */
-    int32_t player_controls[2];    /**< +0x123, 0 clavier, 1 manette, 2 pédales, 3 manette de jeu. */
+    int32_t player_controls[2];    /**< +0x123, 1997 : 0 clavier, 1 manette, 2 pédales, 3 manette de jeu ;
+                                     recomp : 0 clavier, 1 manette (ft_local_players_sync_game_controls). */
     int32_t player_auto_accelerate[2]; /**< +0x12B, accélération automatique. */
     int32_t participant_order[FT_SETTINGS_PARTICIPANT_COUNT_MAX]; /**< +0x133, ordre des participants (0 à 7 au départ). */
     int32_t participant_count;     /**< +0x153, voitures en course (6, ou 1 ou 2 en temps limite). */

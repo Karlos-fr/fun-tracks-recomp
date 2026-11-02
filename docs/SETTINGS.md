@@ -72,6 +72,14 @@ ligne JOUEURS du menu pause) ou choisit sa voiture. Une clé absente prend sa va
 | `playerN_gearbox` | `automatic` | `automatic`, `manual` |
 | `playerN_auto_accelerate` | `no` | `no`, `yes` |
 
+Ligne COMMANDES des options des joueurs 1 et 2 (issue 11) : CLAVIER ou MANETTE, le même réglage
+que l'appareil `playerN_device` (la changer change l'appareil : moitié du clavier du joueur, ou
+première manette branchée et libre). Les modes joystick, pédalier et manette de jeu de 1997, à
+disposition fixe des boutons, sont retirés avec leurs pages de calibrage : en course, le clavier et la
+manette passent toujours par les commandes des joueurs, la manette avec direction, accélérateur et
+frein progressifs (stick et gâchettes, zone morte de 15 %). Un ancien `fun_win.btz` en mode joystick
+passe en MANETTE.
+
 Les actions (`<action>`) sont `left`, `right`, `accelerate`, `brake`, `gear_up`, `gear_down`,
 `turbo`, `rear_view`, `pause` et `headlights` (phares : un appui les allume ou les éteint ; au départ,
 allumés la nuit et éteints le jour ; par défaut L, X pour le joueur 2, croix haut à la manette).

@@ -356,6 +356,7 @@ typedef enum FtTextId {
     FT_TEXT_UPDATE_DOWNLOADING, /**< Recomp : Mise à jour : téléchargement en cours. */
     FT_TEXT_UPDATE_FAILED, /**< Recomp : Mise à jour : téléchargement manqué. */
     FT_TEXT_PREPARING_3D, /**< Recomp (docs/FAST_START_PLAN.md) : libellé de la barre de préparation du moteur 3D. */
+    FT_TEXT_MENU_CONTROLLER, /**< Recomp (issue 11) : valeur MANETTE de la ligne COMMANDES des joueurs 1 et 2. */
     FT_TEXT_COUNT
 } FtTextId;
 

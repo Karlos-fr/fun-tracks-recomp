@@ -134,7 +134,7 @@ extern FtMenuTextElement g_menu_player1_options_name_captions[2];
 /** Libellés « player1 options gearbox captions ». */
 extern FtMenuTextElement g_menu_player1_options_gearbox_captions[6];
 /** Libellés « player1 options controls captions ». */
-extern FtMenuTextElement g_menu_player1_options_controls_captions[10];
+extern FtMenuTextElement g_menu_player1_options_controls_captions[6];
 /** Libellés « player1 options auto accelerate captions ». */
 extern FtMenuTextElement g_menu_player1_options_auto_accelerate_captions[6];
 /** Libellés « player1 options keyboard configuration captions ». */
@@ -148,7 +148,7 @@ extern FtMenuTextElement g_menu_player2_options_name_captions[2];
 /** Libellés « player2 options gearbox captions ». */
 extern FtMenuTextElement g_menu_player2_options_gearbox_captions[6];
 /** Libellés « player2 options controls captions ». */
-extern FtMenuTextElement g_menu_player2_options_controls_captions[10];
+extern FtMenuTextElement g_menu_player2_options_controls_captions[6];
 /** Libellés « player2 options auto accelerate captions ». */
 extern FtMenuTextElement g_menu_player2_options_auto_accelerate_captions[6];
 /** Libellés « player2 options keyboard configuration captions ». */

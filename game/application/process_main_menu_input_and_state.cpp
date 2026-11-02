@@ -49,6 +49,7 @@ extern "C" {
 #include "game/application/menu_captions.h"
 #include "render/ft_render.h"
 #include "game/application/menu_demo.h"
+#include "game/players/local_players.h"
 #include "game/application/menu_network_session.h"
 #include "game/renderer/cdp_types.h"
 
@@ -245,7 +246,7 @@ FtMenuValueField g_menu_player1_options_name_value_field =
 FtMenuItem g_menu_player1_options_items[7] = {
     { 0, 0, 0, g_menu_player1_options_name_captions, 0, 0, &g_menu_player1_options_name_value_field, 1 },
     { (int32_t *)&g_settings_menu.participant_gearboxes[0], 0, 1, g_menu_player1_options_gearbox_captions, 0, 0, 0, 1 },
-    { (int32_t *)&g_settings_menu.player_controls[0], 0, 3, g_menu_player1_options_controls_captions, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[0], 0, 1, g_menu_player1_options_controls_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.player_auto_accelerate[0], 0, 1, g_menu_player1_options_auto_accelerate_captions, 0, 0, 0, 1 },
     { 0, 0, 0, g_menu_player1_options_keyboard_configuration_captions, 0, 0, 0, 1 },
     { 0, 0, 0, g_menu_player1_options_joystick_calibration_captions, 0, 0, 0, 1 },
@@ -260,7 +261,7 @@ FtMenuValueField g_menu_player2_options_name_value_field =
 FtMenuItem g_menu_player2_options_items[7] = {
     { 0, 0, 0, g_menu_player2_options_name_captions, 0, 0, &g_menu_player2_options_name_value_field, 1 },
     { (int32_t *)&g_settings_menu.player2_gearbox, 0, 1, g_menu_player2_options_gearbox_captions, 0, 0, 0, 1 },
-    { (int32_t *)&g_settings_menu.player_controls[1], 0, 3, g_menu_player2_options_controls_captions, 0, 0, 0, 1 },
+    { (int32_t *)&g_settings_menu.player_controls[1], 0, 1, g_menu_player2_options_controls_captions, 0, 0, 0, 1 },
     { (int32_t *)&g_settings_menu.player_auto_accelerate[1], 0, 1, g_menu_player2_options_auto_accelerate_captions, 0, 0, 0, 1 },
     { 0, 0, 0, g_menu_player2_options_keyboard_configuration_captions, 0, 0, 0, 1 },
     { 0, 0, 0, g_menu_player2_options_joystick_calibration_captions, 0, 0, 0, 1 },
@@ -373,10 +374,12 @@ FtMenuObjectRecord g_menu_race_options = { ft_app_update_and_render_main_menu, f
 FtMenuObjectRecord g_menu_display_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT, g_menu_display_options_items, 0 };
 /* Origine : 0x00481730 g_FtInitialMenuObject10. */
 FtMenuObjectRecord g_menu_sound_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 3, g_menu_sound_options_items, 1 };
-/* Origine : 0x00481748 g_FtInitialMenuObject11. */
-FtMenuObjectRecord g_menu_player1_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_player1_options_items, 0 };
-/* Origine : 0x00481760 g_FtInitialMenuObject12. */
-FtMenuObjectRecord g_menu_player2_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 7, g_menu_player2_options_items, 0 };
+/* Origine : 0x00481748 g_FtInitialMenuObject11. Recomp (issue 11) : cinq lignes, sans le
+ * calibrage du joystick et du pédalier de 1997 (SDL calibre les manettes). */
+FtMenuObjectRecord g_menu_player1_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_player1_options_items, 0 };
+/* Origine : 0x00481760 g_FtInitialMenuObject12. Recomp (issue 11) : cinq lignes, sans le
+ * calibrage du joystick et du pédalier de 1997 (SDL calibre les manettes). */
+FtMenuObjectRecord g_menu_player2_options = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 5, g_menu_player2_options_items, 0 };
 /* Origine : 0x00481778 g_FtInitialMenuObject8. */
 FtMenuObjectRecord g_menu_network_session_page = { ft_app_update_and_render_main_menu, ft_app_process_main_menu_input_and_state, g_menu_key_commands, 1, g_menu_network_session_items, 0 };
 /* Origine : 0x00481790 g_FtInitialMenuObject6. */
@@ -959,6 +962,8 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     g_menu_format_choice = ft_render_get_wide_format() ? 0 : 1;
     g_menu_demo_choice = ft_menu_demo_is_enabled() ? 1 : 0;
     g_menu_update_choice = ft_update_notice_is_check_enabled();
+    /* Recomp (issue 11) : ligne COMMANDES des joueurs 1 et 2 d'accord avec leur appareil. */
+    ft_local_players_sync_game_controls(1);
     {
         int option;
 
@@ -1113,24 +1118,8 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
         }
     }
 
-    /* Paired state toggles. */
-    if (g_menu_pages[FT_MENU_PAGE_PLAYER1_OPTIONS] == g_menu_snapshot_page && g_menu_snapshot_entry_index == 2 &&
-        (g_settings_menu.player_controls[1] == 1 || g_settings_menu.player_controls[1] == 2)) {
-        if (g_settings_menu.player_controls[0] == 0 && cmd == 3) {
-            g_settings_menu.player_controls[0] = 2;
-        } else if (g_settings_menu.player_controls[0] == 3 && cmd == -3) {
-            g_settings_menu.player_controls[0] = 1;
-        }
-    }
-
-    if (g_menu_pages[FT_MENU_PAGE_PLAYER2_OPTIONS] == g_menu_snapshot_page && g_menu_snapshot_entry_index == 2 &&
-        (g_settings_menu.player_controls[0] == 1 || g_settings_menu.player_controls[0] == 2)) {
-        if (g_settings_menu.player_controls[1] == 0 && cmd == 3) {
-            g_settings_menu.player_controls[1] = 2;
-        } else if (g_settings_menu.player_controls[1] == 3 && cmd == -3) {
-            g_settings_menu.player_controls[1] = 1;
-        }
-    }
+    /* Recomp (issue 11) : plus d'exclusion entre les joysticks des deux joueurs (modes de 1997
+     * retirés) ; deux joueurs ne prennent jamais la même manette (ft_local_players_sync_game_controls). */
 
     /* Resource-selection/menu page. */
     if (g_menu_pages[FT_MENU_PAGE_LANGUAGE] == g_menu_snapshot_page) {

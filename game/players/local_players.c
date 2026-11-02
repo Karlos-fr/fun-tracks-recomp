@@ -318,6 +318,77 @@ void ft_local_players_set_device(int player, int device)
     ft_local_players_default_controls(device, entry->controls);
 }
 
+/**
+ * @brief Première manette branchée qu'aucun autre joueur du poste n'utilise.
+ * @param player Joueur qui la cherche.
+ * @return L'appareil, ou -1 sans manette libre.
+ */
+static int free_gamepad(int player)
+{
+    int device;
+    int other;
+
+    for (device = FT_INPUT_DEVICE_FIRST_GAMEPAD; device < FT_INPUT_DEVICE_MAX; ++device) {
+        int is_free = ft_input_device_is_connected(device);
+
+        for (other = 0; other < FT_LOCAL_PLAYER_MAX && is_free; ++other) {
+            if (other != player && other < MAX_OF(s_player_count, 2) && s_players[other].device == device) {
+                is_free = 0;
+            }
+        }
+        if (is_free) {
+            return device;
+        }
+    }
+    return -1;
+}
+
+/** @brief Ligne COMMANDES et appareil des joueurs 1 et 2 d'accord (voir local_players.h). */
+int ft_local_players_sync_game_controls(int is_opening)
+{
+    int changed = 0;
+    int player;
+
+    ft_local_players_load();
+    for (player = 0; player < 2; ++player) {
+        int32_t *line = &g_settings_menu.player_controls[player];
+        int is_gamepad = ft_input_device_kind(s_players[player].device) == FT_INPUT_DEVICE_KIND_GAMEPAD;
+        int wants_gamepad = *line != 0;
+
+        if (*line > 1) {
+            *line = 1;
+            changed = 1;
+        }
+        if (wants_gamepad == is_gamepad) {
+            continue;
+        }
+        if (is_opening && is_gamepad) {
+            *line = 1;
+            changed = 1;
+            continue;
+        }
+        if (wants_gamepad) {
+            int device = free_gamepad(player);
+
+            if (device < 0) {
+                *line = 0;
+                changed = 1;
+                continue;
+            }
+            ft_local_players_set_device(player, device);
+        } else {
+            /* Joueur 1 sur la moitié droite du clavier, joueur 2 sur la gauche, avec leurs touches
+             * des pages du jeu. */
+            ft_local_players_set_device(player, player == 0 ? FT_INPUT_DEVICE_KEYBOARD_RIGHT
+                                                            : FT_INPUT_DEVICE_KEYBOARD_LEFT);
+            ft_local_players_import_game_keys();
+        }
+        ft_local_players_save(player);
+        changed = 1;
+    }
+    return changed;
+}
+
 /** @brief Nombre de joueurs de la prochaine course (voir local_players.h). */
 int ft_local_players_count(void)
 {

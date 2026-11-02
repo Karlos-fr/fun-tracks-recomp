@@ -20,6 +20,7 @@
 #include "game/data/global_data_links.h"
 #include "game/settings/game_settings.h"
 #include "game/math/game_math.h"
+#include "platform/ft_math.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -661,6 +662,58 @@ static uint32_t race_key_state(int key)
     return ft_local_player_gamepad_action_value(player, (FtPlayerAction)action) > 0.5f ? 1u : 0u;
 }
 
+/** Recomp (issue 11) : zone morte des sticks et gâchettes de la manette, qui ne reviennent jamais
+ *  tout à fait à zéro ; la course progressive commence après. */
+#define FT_RACE_PAD_DEADZONE 0.15f
+
+/**
+ * @brief Recomp (issue 11) : part d'une action de conduite du participant actif, de 0 à 100 : 100 pour
+ *        sa touche du clavier (comme race_key_state), la course du stick ou de la gâchette de sa
+ *        manette sinon, après la zone morte (un bouton donne 100).
+ * @param key Action (FtRaceKey).
+ * @return De 0 à 100.
+ */
+static int32_t race_key_amount(int key)
+{
+    int player = ft_local_player_of_car(g_app_active_race_participant_index);
+    int action = key;
+    float value;
+
+    if ((player < 0 || ft_local_player_reads_keyboard(player)) &&
+        ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[key]) == 1) {
+        return 100;
+    }
+    if (player < 0) {
+        return 0;
+    }
+    if (g_sim_opponent_configuration_index >= 3 && (key == FT_RACE_KEY_LEFT || key == FT_RACE_KEY_RIGHT)) {
+        action = key == FT_RACE_KEY_LEFT ? FT_RACE_KEY_RIGHT : FT_RACE_KEY_LEFT;
+    }
+    value = ft_local_player_gamepad_action_value(player, (FtPlayerAction)action);
+    if (value <= FT_RACE_PAD_DEADZONE) {
+        return 0;
+    }
+    if (value >= 1.0f) {
+        return 100;
+    }
+    return (int32_t)((value - FT_RACE_PAD_DEADZONE) / (1.0f - FT_RACE_PAD_DEADZONE) * 100.0f + 0.5f);
+}
+
+/**
+ * @brief Recomp (issue 11) : braquage du clavier ou de la manette, d'une part de direction : 100 pour
+ *        une touche ou un stick à fond ; un stick à moitié braque doucement, selon la courbe du
+ *        joystick de 1997 (ft_sim_update_active_car_input_and_audio), précise autour du centre.
+ * @param amount Part de 0 à 100 (race_key_amount).
+ * @return Braquage de 0 à 100.
+ */
+static int32_t race_steering_of_amount(int32_t amount)
+{
+    if (amount >= 100) {
+        return 100;
+    }
+    return (int32_t)(100.0 - ft_cos((double)amount * 0.01 * 1.5707963267949) * 100.0);
+}
+
 /**
  * @brief Recomp : jeton d'une touche de rapport, pour ne compter qu'un appui : son code de touche, ou
  *        celui de l'action pour un joueur sans touche (manette seule).
@@ -684,21 +737,22 @@ void ft_app_process_active_car_keyboard_controls(void)
     int32_t left_value;
     int32_t heading_index;
     double field_as_double;
+    int32_t steer_left;
+    int32_t steer_right;
 
     /* Les bases et l index sont recharges apres appels et ecritures. */
     right_value = 0;
     left_value = 0;
 
     if (FT_ACTIVE_PARTICIPANT21BC0->input_device == 0) {
-        if (race_key_state(FT_RACE_KEY_ACCELERATE) == 1) {
-            left_value = 100;
-        }
+        /* Recomp (issue 11) : accélérateur, frein et direction progressifs à la manette (gâchettes,
+         * stick) ; une touche ou un bouton donne 100, comme en 1997. */
+        left_value = race_key_amount(FT_RACE_KEY_ACCELERATE);
+        right_value = race_key_amount(FT_RACE_KEY_BRAKE);
+        steer_left = race_key_amount(FT_RACE_KEY_LEFT);
+        steer_right = race_key_amount(FT_RACE_KEY_RIGHT);
 
-        if (race_key_state(FT_RACE_KEY_BRAKE) == 1) {
-            right_value = 100;
-        }
-
-        if (race_key_state(FT_RACE_KEY_LEFT) == 1) {
+        if (steer_left > 0) {
             FT_ACTIVE_PARTICIPANT21BC0->last_steering_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_LEFT];
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->track_segment;
@@ -708,10 +762,10 @@ void ft_app_process_active_car_keyboard_controls(void)
                 car->keyboard_steering_target_rad = g_race_track_segments[abs(heading_index)].reverse_heading_rad - 1.5707963267949;
             }
             FT_ACTIVE_CAR21BC0->keyboard_steering_hold = 50;
-            FT_ACTIVE_CAR21BC0->keyboard_steering = -100;
+            FT_ACTIVE_CAR21BC0->keyboard_steering = -race_steering_of_amount(steer_left);
         }
 
-        if (race_key_state(FT_RACE_KEY_RIGHT) == 1) {
+        if (steer_right > 0) {
             FT_ACTIVE_PARTICIPANT21BC0->last_steering_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT];
             car = FT_ACTIVE_CAR21BC0;
             heading_index = car->track_segment;
@@ -721,11 +775,10 @@ void ft_app_process_active_car_keyboard_controls(void)
                 car->keyboard_steering_target_rad = g_race_track_segments[abs(heading_index)].reverse_heading_rad - 1.5707963267949;
             }
             FT_ACTIVE_CAR21BC0->keyboard_steering_hold = -50;
-            FT_ACTIVE_CAR21BC0->keyboard_steering = 100;
+            FT_ACTIVE_CAR21BC0->keyboard_steering = race_steering_of_amount(steer_right);
         }
 
-        if (race_key_state(FT_RACE_KEY_LEFT) == 0 &&
-                race_key_state(FT_RACE_KEY_RIGHT) == 0) {
+        if (steer_left == 0 && steer_right == 0) {
             centering_value = &FT_ACTIVE_CAR21BC0->keyboard_steering_hold;
             field_as_double = (double)*centering_value;
             *centering_value = (int32_t)(field_as_double - ft_math_classify_sign(field_as_double));

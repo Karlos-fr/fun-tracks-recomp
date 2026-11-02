@@ -11,6 +11,7 @@
 #include "game/application/menu_demo.h"
 #include "game/application/menu_scroll.h"
 #include "game/players/players_menu.h"
+#include "game/players/local_players.h"
 #include "game/application/network_lobby.h"
 #include "game/application/settings_menu.h"
 #include "game/application/update_notice.h"
@@ -505,6 +506,13 @@ void ft_app_update_and_render_main_menu(void)
         g_menu_needs_redraw = 1;
     }
     if (update_display_options() && g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_DISPLAY_OPTIONS]) {
+        ft_app_rebuild_active_page_entry_resources();
+        g_menu_needs_redraw = 1;
+    }
+    /* Recomp (issue 11) : un nouveau choix de la ligne COMMANDES change l'appareil du joueur. */
+    if (ft_local_players_sync_game_controls(0) &&
+        (g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_OPTIONS] ||
+         g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER2_OPTIONS])) {
         ft_app_rebuild_active_page_entry_resources();
         g_menu_needs_redraw = 1;
     }

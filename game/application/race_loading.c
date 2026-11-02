@@ -941,9 +941,10 @@ void ft_app_load_selected_track_configuration(void)
                 FT_PARTICIPANT(record_offset)->key_bindings[5] = display_code[5];
                 FT_PARTICIPANT(record_offset)->key_bindings[6] = display_code[6];
                 FT_PARTICIPANT(record_offset)->key_bindings[7] = display_code[7];
-                FT_PARTICIPANT(record_offset)->input_device =
-                    FT_CONFIG_WORD(((int32_t *)&g_settings_race.player_controls[0]),
-                                   source_offset);
+                /* Recomp (issue 11) : plus de joystick de 1997 à disposition fixe ; clavier et
+                 * manette passent par les commandes des joueurs (page JOUEURS, process_race_frame_
+                 * input_and_state.c), avec direction et pédales progressives à la manette. */
+                FT_PARTICIPANT(record_offset)->input_device = 0;
                 FT_PARTICIPANT(record_offset)->auto_accelerate =
                     FT_CONFIG_WORD(
                         ((int32_t *)&g_settings_race.player_auto_accelerate[0]),
