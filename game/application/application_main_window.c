@@ -60,8 +60,12 @@ int main(int argc, char *argv[])
     if (!ft_app_initialize_application_subsystems()) {
         return 0;
     }
-    /* Recomp : packs de textures HD fabriqués au premier lancement, en arrière-plan. */
-    ft_render_texture_pack_build_start();
+    /* Recomp : packs de textures HD fabriqués au premier lancement, en arrière-plan, avec le moteur
+     * 3D seulement : en logiciel (consoles portables sous Linux), ils occuperaient le processeur et
+     * la carte mémoire pour rien ; ft_app_change_render_engine les lance au passage en 3D. */
+    if (ft_render_get_engine() != FT_RENDER_ENGINE_SOFTWARE) {
+        ft_render_texture_pack_build_start();
+    }
 
     /* Recomp : le jeu de 1997 attendait, figé, que sa fenêtre redevienne active ; la recomp
      * continue de tourner fenêtre inactive (deuxième écran), comme les jeux d'aujourd'hui. */
@@ -175,6 +179,8 @@ void ft_app_change_render_engine(int kind)
     }
     if (kind != FT_RENDER_ENGINE_SOFTWARE) {
         s_last_3d_engine = kind;
+        /* Packs de textures HD : ils ne servent qu'en 3D, fabriqués au premier passage en 3D. */
+        ft_render_texture_pack_build_start();
     }
     ft_render_set_engine(kind);
     recreate_display(0);
