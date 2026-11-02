@@ -30,8 +30,40 @@ static void release_texture(void)
 }
 
 /** @brief Libère la texture puis le moteur de rendu. */
+/** Image posée par-dessus l'image du jeu (ft_render_sdl_set_widget), et sa taille. */
+static SDL_Texture *s_widget;
+static int s_widget_width;
+static int s_widget_height;
+
+/** @brief Pose une image par-dessus celle du jeu (voir ft_render_sdl.h). */
+void ft_render_sdl_set_widget(const uint32_t *pixels, int width, int height)
+{
+    if (pixels == NULL || s_renderer == NULL || width <= 0 || height <= 0) {
+        if (s_widget != NULL) {
+            SDL_DestroyTexture(s_widget);
+            s_widget = NULL;
+        }
+        return;
+    }
+    if (s_widget == NULL || width != s_widget_width || height != s_widget_height) {
+        if (s_widget != NULL) {
+            SDL_DestroyTexture(s_widget);
+        }
+        s_widget = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
+        if (s_widget == NULL) {
+            return;
+        }
+        SDL_SetTextureBlendMode(s_widget, SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(s_widget, SDL_SCALEMODE_NEAREST);
+        s_widget_width = width;
+        s_widget_height = height;
+    }
+    SDL_UpdateTexture(s_widget, NULL, pixels, width * (int)sizeof(uint32_t));
+}
+
 static void destroy_engine(void)
 {
+    ft_render_sdl_set_widget(NULL, 0, 0);
     release_texture();
     if (s_renderer != NULL) {
         SDL_DestroyRenderer(s_renderer);
@@ -110,6 +142,14 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     destination.x = ((float)FT_RENDER_DISPLAY_WIDTH - destination.w) / 2.0f;
     destination.y = ((float)FT_RENDER_DISPLAY_HEIGHT - destination.h) / 2.0f;
     SDL_RenderTexture(s_renderer, s_texture, NULL, &destination);
+    /* Image posée par-dessus : centrée, en bas de l'affichage. */
+    if (s_widget != NULL) {
+        destination.w = (float)s_widget_width;
+        destination.h = (float)s_widget_height;
+        destination.x = ((float)FT_RENDER_DISPLAY_WIDTH - destination.w) / 2.0f;
+        destination.y = (float)FT_RENDER_DISPLAY_HEIGHT - destination.h - 24.0f;
+        SDL_RenderTexture(s_renderer, s_widget, NULL, &destination);
+    }
     SDL_RenderPresent(s_renderer);
 }
 

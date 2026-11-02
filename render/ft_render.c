@@ -34,6 +34,14 @@ static int s_engine_kind = -1;
 static int s_active_engine_kind = FT_RENDER_ENGINE_SOFTWARE;
 /** Non nul : la présentation attend le retour de balayage (sauf harnais, qui avance à son rythme). */
 static int s_waits_for_vblank = 1;
+/** Lancement rapide (docs/FAST_START_PLAN.md) : moteur 3D préparé sur un autre fil pendant que le
+ *  moteur logiciel montre l'image (FtRenderEngineKind, -1 : aucun), et premier rendu déjà créé. */
+static int s_pending_3d_kind = -1;
+static int s_has_launched;
+/** Barre et libellé composés pour le moteur logiciel (ft_render_sdl_set_widget). */
+static uint32_t *s_progress_widget;
+static int s_progress_widget_width;
+static int s_progress_widget_height;
 /** Format de l'image 3D : 1 écran large, 0 4:3, -1 réglage pas encore lu. */
 static int s_wide_format = -1;
 
@@ -276,8 +284,27 @@ void ft_render_set_wide_format(int is_wide)
 }
 
 /**
- * @brief Moteur à créer : FT_RENDER_ENGINE (webgpu ; FT_RENDER_3D=1 y active la scène 3D), sinon
- * le moteur demandé (ft_render_get_engine) : WebGPU avec la scène 3D, ou SDL pour le logiciel.
+ * @brief Dorsal 3D imposé par FT_RENDER_BACKEND (direct3d, vulkan, metal), s'il est offert par la
+ *        plateforme ; sinon le premier dorsal 3D de la plateforme.
+ * @return Un FtRenderEngineKind 3D.
+ */
+static int forced_backend(void)
+{
+    const char *name = SDL_getenv("FT_RENDER_BACKEND");
+    int kind;
+
+    for (kind = 1; name != NULL && kind < (int)SDL_arraysize(s_engine_setting_values); ++kind) {
+        if (SDL_strcasecmp(name, s_engine_setting_values[kind]) == 0 && is_engine_offered(kind)) {
+            return kind;
+        }
+    }
+    return ft_render_engine_at(1);
+}
+
+/**
+ * @brief Moteur à créer : FT_RENDER_ENGINE (webgpu ; FT_RENDER_3D=1 y active la scène 3D,
+ * FT_RENDER_BACKEND choisit le dorsal), sinon le moteur demandé (ft_render_get_engine) : WebGPU avec
+ * la scène 3D, ou SDL pour le logiciel.
  */
 static const FtRenderEngine *select_engine(void)
 {
@@ -287,7 +314,7 @@ static const FtRenderEngine *select_engine(void)
     s_is_scene_3d = SDL_getenv("FT_RENDER_3D") != NULL;
     if (name != NULL) {
         if (SDL_strcasecmp(name, g_render_engine_webgpu.name) == 0) {
-            ft_render_webgpu_set_backend(ft_render_engine_at(1));
+            ft_render_webgpu_set_backend(forced_backend());
             return &g_render_engine_webgpu;
         }
         return &g_render_engine_sdl;
@@ -320,10 +347,24 @@ int ft_render_create(int width, int height)
         return 0;
     }
     engine = select_engine();
+    /* Lancement rapide (docs/FAST_START_PLAN.md, Windows) : au premier rendu, le moteur 3D choisi se
+     * prépare sur un autre fil ; le moteur logiciel montre le logo et l'intro en attendant, puis
+     * ft_render_present passe en 3D (finish_pending_3d). Pas sous le harnais ni avec
+     * FT_RENDER_ENGINE : leurs images doivent être les mêmes d'un essai à l'autre. */
+#ifdef _WIN32
+    if (!s_has_launched && engine == &g_render_engine_webgpu && s_is_scene_3d &&
+        SDL_getenv("FT_RENDER_ENGINE") == NULL && SDL_getenv("FT_HARNESS_SCRIPT") == NULL &&
+        ft_render_webgpu_begin_prepare(window, s_waits_for_vblank)) {
+        s_pending_3d_kind = ft_render_get_engine();
+        engine = &g_render_engine_sdl;
+        s_is_scene_3d = 0;
+    }
+#endif
+    s_has_launched = 1;
     /* Moteur en service : le dorsal de la scène 3D, ou le logiciel (aussi l'image d'origine par
      * WebGPU, FT_RENDER_ENGINE=webgpu sans FT_RENDER_3D). */
     if (engine == &g_render_engine_webgpu && s_is_scene_3d) {
-        s_active_engine_kind = SDL_getenv("FT_RENDER_ENGINE") != NULL ? ft_render_engine_at(1) : ft_render_get_engine();
+        s_active_engine_kind = SDL_getenv("FT_RENDER_ENGINE") != NULL ? forced_backend() : ft_render_get_engine();
     } else {
         s_active_engine_kind = FT_RENDER_ENGINE_SOFTWARE;
     }
@@ -357,6 +398,16 @@ int ft_render_create(int width, int height)
 /** @brief Libère le rendu (avant ft_window_destroy ; sans effet s'il n'existe pas). */
 void ft_render_destroy(void)
 {
+    /* Moteur 3D en préparation : la préparation est attendue, puis libérée. */
+    if (s_pending_3d_kind >= 0) {
+        s_pending_3d_kind = -1;
+        g_render_engine_webgpu.destroy();
+    }
+    ft_render_set_progress_label(NULL, 0, 0);
+    SDL_free(s_progress_widget);
+    s_progress_widget = NULL;
+    s_progress_widget_width = 0;
+    s_progress_widget_height = 0;
     release_image();
     if (s_engine != NULL) {
         s_engine->destroy();
@@ -979,6 +1030,169 @@ static void draw_fps_counter(uint32_t *overlay, int overlay_width)
 }
 
 /**
+ * @brief Lancement rapide (docs/FAST_START_PLAN.md) : la préparation du moteur 3D finie, le moteur
+ *        logiciel rend la fenêtre (gardée, sans clignotement) et le moteur 3D la prend, l'image du
+ *        jeu et sa palette gardées. Préparation manquée : le jeu reste en logiciel, choisi désormais,
+ *        comme le repli de ft_render_create.
+ */
+static void finish_pending_3d(void)
+{
+    SDL_Window *window = ft_window_sdl_window();
+    int kind = s_pending_3d_kind;
+    FtRenderWebgpuPrepare state;
+
+    if (kind < 0) {
+        return;
+    }
+    state = ft_render_webgpu_prepare_state(NULL);
+    if (state == FT_RENDER_WEBGPU_PREPARE_RUNNING) {
+        return;
+    }
+    s_pending_3d_kind = -1;
+    if (state == FT_RENDER_WEBGPU_PREPARE_READY && window != NULL) {
+        s_engine->destroy();
+        if (g_render_engine_webgpu.create(window, s_waits_for_vblank) &&
+            g_render_engine_webgpu.set_image_size(s_width, s_height)) {
+            s_engine = &g_render_engine_webgpu;
+            s_is_scene_3d = 1;
+            s_active_engine_kind = kind;
+            return;
+        }
+        g_render_engine_webgpu.destroy();
+        if (!g_render_engine_sdl.create(window, s_waits_for_vblank) ||
+            !g_render_engine_sdl.set_image_size(s_width, s_height)) {
+            s_engine = NULL;
+        }
+    } else {
+        g_render_engine_webgpu.destroy();
+    }
+    SDL_Log("ft_render : moteur %s indisponible, repli sur le moteur logiciel", s_engine_setting_values[kind]);
+    ft_render_set_engine(FT_RENDER_ENGINE_SOFTWARE);
+}
+
+/**
+ * @brief Mélange deux couleurs 0xRRGGBB.
+ * @param a Première couleur.
+ * @param b Seconde couleur.
+ * @param t Part de la seconde, de 0 à 1.
+ * @return La couleur, opaque.
+ */
+static uint32_t mix_color(uint32_t a, uint32_t b, float t)
+{
+    uint32_t color = 0xff000000u;
+    int shift;
+
+    for (shift = 0; shift <= 16; shift += 8) {
+        float x = (float)((a >> shift) & 255u) * (1.0f - t) + (float)((b >> shift) & 255u) * t;
+
+        color |= (uint32_t)(x + 0.5f) << shift;
+    }
+    return color;
+}
+
+/** Libellé de la barre de préparation (ft_render_set_progress_label), ou NULL. */
+static uint32_t *s_progress_label;
+static int s_progress_label_width;
+static int s_progress_label_height;
+
+/** @brief Libellé de la barre de préparation (voir ft_render.h). */
+void ft_render_set_progress_label(const uint32_t *pixels, int width, int height)
+{
+    SDL_free(s_progress_label);
+    s_progress_label = NULL;
+    if (pixels == NULL || width <= 0 || height <= 0) {
+        return;
+    }
+    s_progress_label = (uint32_t *)SDL_malloc((size_t)width * (size_t)height * sizeof(uint32_t));
+    if (s_progress_label != NULL) {
+        SDL_memcpy(s_progress_label, pixels, (size_t)width * (size_t)height * sizeof(uint32_t));
+        s_progress_label_width = width;
+        s_progress_label_height = height;
+    }
+}
+
+/** Barre de préparation : taille dans l'affichage 4:3 de 640 × 480, et écart sous le libellé. */
+#define PROGRESS_BAR_WIDTH 240
+#define PROGRESS_BAR_HEIGHT 12
+#define PROGRESS_GAP 4
+
+/**
+ * @brief Lancement rapide (docs/FAST_START_PLAN.md, étape 4) : compose la barre de progression de la
+ *        préparation du moteur 3D et son libellé, à la taille de l'affichage 4:3 de 640 × 480, et les
+ *        donne au moteur logiciel, qui les pose par-dessus l'image du jeu (l'intro est en 320 × 200 :
+ *        posés dans l'image, ils étaient agrandis deux fois et pixélisés). La barre est une capsule
+ *        comme celles des menus : contour sombre, piste bleue, remplissage jaune éclairé par le haut,
+ *        bords arrondis et adoucis.
+ * @param percent Avancement, de 0 à 100.
+ */
+static void draw_progress_widget(int percent)
+{
+    int label_height = s_progress_label != NULL ? s_progress_label_height : 0;
+    int width = SDL_max(s_progress_label != NULL ? s_progress_label_width : 0, PROGRESS_BAR_WIDTH);
+    int height = label_height + PROGRESS_GAP + PROGRESS_BAR_HEIGHT;
+    int bar_left = (width - PROGRESS_BAR_WIDTH) / 2;
+    int bar_top = label_height + PROGRESS_GAP;
+    float radius = (float)PROGRESS_BAR_HEIGHT * 0.5f;
+    float filled = (float)(PROGRESS_BAR_WIDTH - 4) * (float)SDL_clamp(percent, 0, 100) / 100.0f;
+    int x;
+    int y;
+
+    if (width != s_progress_widget_width || height != s_progress_widget_height) {
+        SDL_free(s_progress_widget);
+        s_progress_widget = (uint32_t *)SDL_malloc((size_t)width * (size_t)height * sizeof(uint32_t));
+        s_progress_widget_width = s_progress_widget != NULL ? width : 0;
+        s_progress_widget_height = s_progress_widget != NULL ? height : 0;
+    }
+    if (s_progress_widget == NULL) {
+        return;
+    }
+    SDL_memset(s_progress_widget, 0, (size_t)width * (size_t)height * sizeof(uint32_t));
+    for (y = 0; y < label_height; ++y) {
+        SDL_memcpy(s_progress_widget + (size_t)y * (size_t)width + (size_t)((width - s_progress_label_width) / 2),
+                   s_progress_label + (size_t)y * (size_t)s_progress_label_width,
+                   (size_t)s_progress_label_width * sizeof(uint32_t));
+    }
+    for (y = 0; y < PROGRESS_BAR_HEIGHT; ++y) {
+        float v = ((float)y + 0.5f) / (float)PROGRESS_BAR_HEIGHT;
+
+        for (x = 0; x < PROGRESS_BAR_WIDTH; ++x) {
+            /* Distance au bord de la capsule (négative dedans), pour l'arrondi et le contour. */
+            float cx = SDL_clamp((float)x + 0.5f, radius, (float)PROGRESS_BAR_WIDTH - radius);
+            float dx = (float)x + 0.5f - cx;
+            float dy = (float)y + 0.5f - radius;
+            float edge = SDL_sqrtf(dx * dx + dy * dy) - radius;
+            uint32_t color;
+
+            if (edge > 0.5f) {
+                continue;
+            }
+            if (edge > -1.5f) {
+                color = 0x080820u;
+            } else if ((float)x - 2.0f < filled) {
+                color = mix_color(0xfff4a0u, 0xe8a800u, v);
+            } else {
+                color = mix_color(0x1838c0u, 0x081868u, v);
+            }
+            s_progress_widget[(size_t)(bar_top + y) * (size_t)width + (size_t)(bar_left + x)] =
+                (color & 0xffffffu) | ((uint32_t)(SDL_clamp(0.5f - edge, 0.0f, 1.0f) * 255.0f + 0.5f) << 24);
+        }
+    }
+    ft_render_sdl_set_widget(s_progress_widget, width, height);
+}
+
+/** @brief Avancement de la préparation du moteur 3D (voir ft_render.h). */
+int ft_render_pending_3d_progress(void)
+{
+    int percent = 0;
+
+    if (s_pending_3d_kind < 0) {
+        return -1;
+    }
+    ft_render_webgpu_prepare_state(&percent);
+    return percent;
+}
+
+/**
  * @brief Affiche l'image du jeu avec la palette courante.
  * @note Attend le retour de balayage de l'écran, comme la bascule de DirectDraw, sauf sous le
  * harnais de comparaison, qui avance à son propre rythme.
@@ -988,6 +1202,7 @@ void ft_render_present(void)
     size_t index;
     size_t count;
 
+    finish_pending_3d();
     if (s_engine == NULL || s_image == NULL) {
         return;
     }
@@ -995,6 +1210,10 @@ void ft_render_present(void)
     count = (size_t)s_width * (size_t)s_height;
     for (index = 0; index < count; ++index) {
         s_color_image[index] = s_palette[s_image[index]];
+    }
+    /* Lancement rapide : la barre de la préparation du moteur 3D, tant qu'elle tourne. */
+    if (s_pending_3d_kind >= 0 && s_engine == &g_render_engine_sdl) {
+        draw_progress_widget(ft_render_pending_3d_progress());
     }
     {
         const uint32_t *overlay = NULL;

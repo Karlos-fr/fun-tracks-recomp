@@ -280,6 +280,23 @@ void ft_render_clear_image(void);
 int ft_render_is_scene_3d(void);
 
 /**
+ * @brief Lancement rapide (docs/FAST_START_PLAN.md) : avancement de la préparation du moteur 3D, qui
+ *        tourne sur un autre fil pendant que le moteur logiciel montre l'image.
+ * @return De 0 à 100 pendant la préparation, -1 sans préparation en cours.
+ */
+int ft_render_pending_3d_progress(void);
+
+/**
+ * @brief Libellé posé au-dessus de la barre de préparation du moteur 3D (écrit par le jeu avec ses
+ *        polices, dans sa langue) ; copié.
+ * @param pixels Image en couleurs vraies (0xAARRGGBB ; alpha nul : transparent), ligne après ligne, à
+ *        l'échelle d'une image de 320 pixels de large.
+ * @param width Largeur en pixels.
+ * @param height Hauteur en pixels.
+ */
+void ft_render_set_progress_label(const uint32_t *pixels, int width, int height);
+
+/**
  * @brief Affiche l'image du jeu avec la palette courante.
  * @note Attend le retour de balayage de l'écran, comme la bascule de DirectDraw, sauf sous le
  * harnais de comparaison, qui avance à son propre rythme.

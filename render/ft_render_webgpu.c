@@ -411,7 +411,7 @@ static void release_image_texture(void)
 }
 
 /** @brief Libère tous les objets WebGPU, dans l'ordre inverse de leur création. */
-static void destroy_engine(void)
+static void release_engine(void)
 {
     ft_render_webgpu_lens_destroy();
     ft_render_webgpu_post_destroy();
@@ -470,8 +470,19 @@ static void destroy_engine(void)
     s_window = NULL;
 }
 
-/** @brief Instance (Direct3D 12 sous Windows), surface, carte, périphérique et pipeline. */
-static int create_engine(SDL_Window *window, int is_vsync_enabled)
+/** Préparation du moteur (docs/FAST_START_PLAN.md) : avancement de 0 à 100, à chaque partie de
+ *  build_engine, selon les temps mesurés (carte et shaders de la scène pèsent le plus). */
+static SDL_AtomicInt s_prepare_progress;
+
+/**
+ * @brief Construit le moteur : instance (Direct3D 12 ou Vulkan), surface de la fenêtre (configurée
+ *        seulement à la première image), carte, périphérique, pipelines et shaders. N'appelle que
+ *        WebGPU et des lectures de SDL : peut tourner sur un autre fil que celui de la fenêtre.
+ * @param window Fenêtre du jeu.
+ * @param is_vsync_enabled Non nul : présentation calée sur le balayage.
+ * @return 1 en cas de succès, 0 sinon (tout est alors libéré).
+ */
+static int build_engine(SDL_Window *window, int is_vsync_enabled)
 {
     /* Statique : wgpu-native exige l'alignement sur 8 octets, que la pile 32 bits ne garantit pas. */
     static WGPUInstanceExtras extras;
@@ -481,6 +492,10 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     WGPUDeviceDescriptor device_descriptor = WGPU_DEVICE_DESCRIPTOR_INIT;
     WGPURequestDeviceCallbackInfo device_callback = WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT;
 
+    Uint64 times[10];
+    int step = 0;
+
+    times[step++] = SDL_GetTicksNS();
     s_window = window;
     s_present_mode = is_vsync_enabled ? WGPUPresentMode_Fifo : WGPUPresentMode_Immediate;
     SDL_zero(extras);
@@ -518,9 +533,11 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     if (s_instance == NULL) {
         return 0;
     }
+    times[step++] = SDL_GetTicksNS();
+    SDL_SetAtomicInt(&s_prepare_progress, 15);
     s_surface = create_window_surface(window);
     if (s_surface == NULL) {
-        destroy_engine();
+        release_engine();
         return 0;
     }
 
@@ -533,10 +550,11 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     adapter_callback.mode = WGPUCallbackMode_AllowSpontaneous;
     adapter_callback.callback = on_adapter;
     adapter_callback.userdata1 = &s_adapter;
+    times[step++] = SDL_GetTicksNS();
     wgpuInstanceRequestAdapter(s_instance, &adapter_options, adapter_callback);
     wgpuInstanceProcessEvents(s_instance);
     if (s_adapter == NULL) {
-        destroy_engine();
+        release_engine();
         return 0;
     }
     {
@@ -552,22 +570,137 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     device_callback.mode = WGPUCallbackMode_AllowSpontaneous;
     device_callback.callback = on_device;
     device_callback.userdata1 = &s_device;
+    times[step++] = SDL_GetTicksNS();
+    SDL_SetAtomicInt(&s_prepare_progress, 35);
     wgpuAdapterRequestDevice(s_adapter, &device_descriptor, device_callback);
     wgpuInstanceProcessEvents(s_instance);
     if (s_device == NULL) {
-        destroy_engine();
+        release_engine();
         return 0;
     }
     s_queue = wgpuDeviceGetQueue(s_device);
-    if (!choose_surface_format() || !create_pipeline() ||
-        !ft_render_webgpu_scene_create(s_device, s_queue, s_surface_format) ||
-        !ft_render_webgpu_sprites_create(s_device, s_queue, s_surface_format) ||
-        !ft_render_webgpu_post_create(s_device, s_queue, s_surface_format) ||
+    times[step++] = SDL_GetTicksNS();
+    SDL_SetAtomicInt(&s_prepare_progress, 40);
+    if (!choose_surface_format() || !create_pipeline()) {
+        release_engine();
+        return 0;
+    }
+    times[step++] = SDL_GetTicksNS();
+    SDL_SetAtomicInt(&s_prepare_progress, 43);
+    if (!ft_render_webgpu_scene_create(s_device, s_queue, s_surface_format)) {
+        release_engine();
+        return 0;
+    }
+    times[step++] = SDL_GetTicksNS();
+    SDL_SetAtomicInt(&s_prepare_progress, 85);
+    if (!ft_render_webgpu_sprites_create(s_device, s_queue, s_surface_format)) {
+        release_engine();
+        return 0;
+    }
+    times[step++] = SDL_GetTicksNS();
+    SDL_SetAtomicInt(&s_prepare_progress, 87);
+    if (!ft_render_webgpu_post_create(s_device, s_queue, s_surface_format) ||
         !ft_render_webgpu_lens_create(s_device, s_queue, s_surface_format)) {
-        destroy_engine();
+        release_engine();
+        return 0;
+    }
+    times[step++] = SDL_GetTicksNS();
+    SDL_SetAtomicInt(&s_prepare_progress, 100);
+    SDL_Log("Moteur 3D prêt (ms) : instance %.0f, surface %.0f, carte %.0f, périphérique %.0f, image %.0f, "
+            "scène %.0f, sprites %.0f, effets %.0f, total %.0f",
+            (times[1] - times[0]) / 1e6, (times[2] - times[1]) / 1e6, (times[3] - times[2]) / 1e6,
+            (times[4] - times[3]) / 1e6, (times[5] - times[4]) / 1e6, (times[6] - times[5]) / 1e6,
+            (times[7] - times[6]) / 1e6, (times[8] - times[7]) / 1e6, (times[8] - times[0]) / 1e6);
+    return 1;
+}
+
+/** Préparation sur un autre fil (ft_render_webgpu_begin_prepare) : fil, fenêtre, présentation, et
+ *  étape (FtRenderWebgpuPrepare). */
+static SDL_Thread *s_prepare_thread;
+static SDL_Window *s_prepare_window;
+static int s_prepare_vsync;
+static SDL_AtomicInt s_prepare_state;
+
+/**
+ * @brief Fil de préparation : construit le moteur.
+ * @param data Inutilisé.
+ * @return 0.
+ */
+static int SDLCALL prepare_thread(void *data)
+{
+    (void)data;
+    SDL_SetAtomicInt(&s_prepare_state, build_engine(s_prepare_window, s_prepare_vsync) ? FT_RENDER_WEBGPU_PREPARE_READY
+                                                                                          : FT_RENDER_WEBGPU_PREPARE_FAILED);
+    return 0;
+}
+
+/** @brief Attend la fin du fil de préparation, s'il tourne encore. */
+static void wait_prepare_thread(void)
+{
+    if (s_prepare_thread != NULL) {
+        SDL_WaitThread(s_prepare_thread, NULL);
+        s_prepare_thread = NULL;
+    }
+}
+
+/** @brief Commence la préparation du moteur sur un autre fil (voir ft_render_webgpu.h). */
+int ft_render_webgpu_begin_prepare(SDL_Window *window, int is_vsync_enabled)
+{
+    if (s_prepare_thread != NULL || s_device != NULL) {
+        return 0;
+    }
+    s_prepare_window = window;
+    s_prepare_vsync = is_vsync_enabled;
+    SDL_SetAtomicInt(&s_prepare_progress, 0);
+    SDL_SetAtomicInt(&s_prepare_state, FT_RENDER_WEBGPU_PREPARE_RUNNING);
+    s_prepare_thread = SDL_CreateThread(prepare_thread, "ft_render_prepare", NULL);
+    if (s_prepare_thread == NULL) {
+        SDL_SetAtomicInt(&s_prepare_state, FT_RENDER_WEBGPU_PREPARE_NONE);
         return 0;
     }
     return 1;
+}
+
+/** @brief Étape de la préparation (voir ft_render_webgpu.h). */
+FtRenderWebgpuPrepare ft_render_webgpu_prepare_state(int *percent)
+{
+    if (percent != NULL) {
+        *percent = SDL_GetAtomicInt(&s_prepare_progress);
+    }
+    return (FtRenderWebgpuPrepare)SDL_GetAtomicInt(&s_prepare_state);
+}
+
+/**
+ * @brief Crée le moteur ; s'il a été préparé pour cette fenêtre, la préparation est reprise (attendue
+ *        si elle tourne encore) au lieu de tout refaire.
+ * @param window Fenêtre du jeu.
+ * @param is_vsync_enabled Non nul : présentation calée sur le balayage.
+ * @return 1 en cas de succès, 0 sinon.
+ */
+static int create_engine(SDL_Window *window, int is_vsync_enabled)
+{
+    FtRenderWebgpuPrepare state = (FtRenderWebgpuPrepare)SDL_GetAtomicInt(&s_prepare_state);
+
+    if (state == FT_RENDER_WEBGPU_PREPARE_RUNNING || state == FT_RENDER_WEBGPU_PREPARE_READY ||
+        state == FT_RENDER_WEBGPU_PREPARE_FAILED) {
+        wait_prepare_thread();
+        state = (FtRenderWebgpuPrepare)SDL_GetAtomicInt(&s_prepare_state);
+        SDL_SetAtomicInt(&s_prepare_state, FT_RENDER_WEBGPU_PREPARE_NONE);
+        if (state == FT_RENDER_WEBGPU_PREPARE_READY && s_window == window) {
+            s_present_mode = is_vsync_enabled ? WGPUPresentMode_Fifo : WGPUPresentMode_Immediate;
+            return 1;
+        }
+        release_engine();
+    }
+    return build_engine(window, is_vsync_enabled);
+}
+
+/** @brief Libère le moteur, après la préparation qui tournerait encore. */
+static void destroy_engine(void)
+{
+    wait_prepare_thread();
+    SDL_SetAtomicInt(&s_prepare_state, FT_RENDER_WEBGPU_PREPARE_NONE);
+    release_engine();
 }
 
 /** Source des captures d'écran (harnais) : dit si l'image en cours est à capturer ; NULL : aucune. */

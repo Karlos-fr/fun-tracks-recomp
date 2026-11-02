@@ -2231,6 +2231,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "NEDLADDNINGEN MISSLYCKADES",
         "ECHEC DU TELECHARGEMENT"
     },
+    [FT_TEXT_PREPARING_3D] = {
+        "PREPARING 3D",
+        "3D WIRD VORBEREITET",
+        "PREPARAZIONE 3D",
+        "PREPARANDO 3D",
+        "FORBEREDER 3D",
+        "PREPARATION 3D"
+    },
     [FT_TEXT_MENU_DEMO] = {
         "LIVE DEMO",
         "LIVE DEMO",

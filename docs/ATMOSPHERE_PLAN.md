@@ -169,3 +169,41 @@ les rayons ne se voient qu'en caméra basse face au soleil.
 complets quand l'occlusion ou les rayons sont demandés) : normale des voisins, douze voisins en
 spirale dans 25 unités du monde ; appliquée à toute la couleur (pas seulement à l'ambiance), à
 mi-résolution, adoucie au mélange.
+
+### Étape 8 — Reflets sur les carrosseries
+
+- Les voitures renvoient le soleil, la lune et leur environnement (ciel, sol), comme une peinture
+  vernie.
+
+**Fait (2026-11-02).** `car_coat` (`render/ft_render_webgpu_scene.c`), avec REFLETS : ciel au-dessus
+de l'horizon (`sky_color` quand le ciel est affiché, nuages et lune compris ; sinon un dégradé de la
+lumière du ciel), sol sombre en dessous, d'où la ligne d'horizon sur la carrosserie ; un dixième de
+face, presque un miroir de biais (Fresnel) ; disque du soleil ou de la lune, net, et éclat large
+autour (les faces plates des voitures du jeu le prennent même un peu de travers). Remplace l'ancien
+reflet du ciel (18 %, ciel affiché seulement).
+Peinture métallisée : reflets teintés par la peinture, paillettes qui scintillent dans l'éclat du
+soleil. Vitres, reconnues à leurs texels sombres et bleutés (le jeu ne les marque pas à part ; une
+peinture noire reste de la peinture) : fond plus sombre, reflet d'un quart de face, plus net, sans
+teinte ni paillettes.
+
+### Étape 9 — L'eau des circuits
+
+- Mer, lacs et rivières à plat se comportent comme les flaques : ciel reflété, vagues, éclat du
+  soleil, reflets du décor.
+
+**Fait (2026-11-02).** Avec REFLETS, l'eau à plat passe par `puddle_water` en eau libre (`open` à 1) :
+texture d'eau entière (ses détails sombres et clairs restent), éclat du soleil plus fin sur les vagues, reflet de 6 % vue de
+dessus, presque un miroir à ras, clapot plus fort et houle lente (bruit de 70 unités) ; surface lisse, d'où des facettes
+effacées. La mer de Snake Island est du décor (genre 79) à texture fixe, que le jeu ne marque pas comme
+de l'eau : une face de décor à plat aux texels bleus ou cyan (bleu et vert nettement au-dessus du
+rouge) est prise pour de l'eau ; l'écume blanche reste posée dessus. Scénario de capture sur l'île :
+JOUEUR SEUL, COURSE SIMPLE, troisième circuit (`tests/render/snake_island.txt` arrive au Canada depuis
+que les menus ont changé).
+
+Allégé ensuite sans changer l'image (captures identiques au pixel près) : l'eau est reconnue au début
+de `apply_light` (relief, flaques et reflets du sol ne sont plus calculés pour elle) et son ombre
+n'est lue qu'une fois ; ciel de secours seulement sans le vrai ciel ; lumières parcourues une fois
+(`water_lights`) ; rides des roues limitées aux places prises (nombre dans `ambient_sky.w`) ; ciel
+reflété par le sol calculé seulement quand son poids n'est pas nul (sol sec : jamais). Snake Island,
+1600 × 900, MSAA 4 (GTX 1050, harnais) : REFLETS 19,9 → 18,2 ms par image, REFLETS COMPLETS
+21,4 → 20,4 ms ; sans reflets, 15,3 ms.

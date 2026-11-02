@@ -174,7 +174,7 @@ typedef struct GpuView {
                                 1 plus la part d'étoiles. */
     float sky_horizon[4];    /* Couleur à l'horizon (rgb) ; a : couverture nuageuse, de 0 à 1. */
     float ambient_sky[4];    /* Lumière ambiante venue du ciel, sur les faces tournées vers le haut (rgb ;
-                                docs/ATMOSPHERE_PLAN.md, étape 1). */
+                                docs/ATMOSPHERE_PLAN.md, étape 1) ; w : nombre de rides des roues (wakes). */
     float ambient_ground[4]; /* Lumière ambiante renvoyée par le sol, sur les faces tournées vers le bas (rgb) ;
                                 w : terminateur de la lune (sa phase, sky_color). */
     float effects[4];        /* Réglages en curseur (docs/ATMOSPHERE_PLAN.md) : force du relief (x, de 0 à 1),
@@ -550,6 +550,39 @@ static const char *const s_shader_fragment_source[] = {
     /* Rendu film (docs/ATMOSPHERE_PLAN.md, étape 3) : courbe ACES (approximation de Narkowicz, 2015)
      * sur la lumière avant qu'elle ne soit bornée à 1 : les zones très claires (soleil sur l'eau, phares)
      * se tassent au lieu de brûler, les ombres s'ouvrent ; couleurs un peu plus saturées. */
+    /* Vernis des carrosseries (avec REFLETS) : la voiture renvoie son environnement, le ciel au-dessus de
+     * l'horizon (le vrai ciel, avec ses nuages et la lune, quand il est affiché) et le sol en dessous,
+     * d'où la ligne d'horizon des carrosseries, plus le disque du soleil ou de la lune, net, et un éclat
+     * large autour (les faces plates des voitures du jeu le prennent même un peu de travers).
+     * Peinture métallisée : reflets teintés par la peinture, un dixième de face, presque un miroir de
+     * biais (Fresnel), paillettes qui scintillent dans l'éclat du soleil. Vitres (texels sombres et
+     * bleutés : le jeu ne les marque pas à part ; une peinture noire reste de la peinture) : fond plus
+     * sombre, reflet plus fort (un quart de face) et net, sans teinte ni paillettes. */
+    "fn car_coat(view: View, lit: vec3f, albedo: vec3f, normal: vec3f, eye: vec3f, shadow: f32, world: vec3f) -> vec3f {\n"
+    "    let r = reflect(-eye, normal);\n"
+    "    var sky = (vec3f(view.sun_color.a) * 1.4 + view.sun_color.rgb * 0.5) * view.sky.rgb;\n"
+    "    if (view.sky_zenith.a >= 1.0) {\n"
+    "        sky = sky_color(view, r);\n"
+    "    } else {\n"
+    "        sky = mix(sky * 1.15, sky * 0.7, clamp(r.y, 0.0, 1.0));\n"
+    "    }\n"
+    "    let ground = (view.ambient_ground.rgb + view.ambient_sky.rgb * 0.3) * 0.35;\n"
+    "    let env = mix(ground, sky, smoothstep(-0.04, 0.04, r.y));\n"
+    "    let facing = 1.0 - clamp(dot(normal, eye), 0.0, 1.0);\n"
+    "    let glint = max(dot(r, view.sun.xyz), 0.0);\n"
+    "    let sun_light = view.sun_color.rgb * shadow * view.sun.w;\n"
+    "    let luminance = dot(albedo, vec3f(0.2126, 0.7152, 0.0722));\n"
+    "    let glass = step(albedo.r * 1.15, albedo.b) * step(albedo.g * 1.02, albedo.b) * (1.0 - smoothstep(0.25, 0.45, luminance));\n"
+    "    let tint = mix(vec3f(1.0), albedo / max(max(albedo.r, max(albedo.g, albedo.b)), 0.05), 0.55);\n"
+    "    let spot = world + view.camera.xyz;\n"
+    "    let flake = step(0.9, noise_hash(vec2f(floor(spot.x * 3.0) + floor(spot.y * 3.0) * 57.0, floor(spot.z * 3.0))));\n"
+    "    let paint = mix(lit, env * tint, 0.1 + 0.8 * pow(facing, 4.0)) +\n"
+    "                sun_light * tint * (pow(glint, 900.0) * 6.0 + pow(glint, 40.0) * 0.6 + pow(glint, 8.0) * 0.08) +\n"
+    "                sun_light * flake * pow(glint, 6.0) * 0.5;\n"
+    "    let window = mix(lit * 0.6, env, 0.25 + 0.7 * pow(facing, 3.0)) +\n"
+    "                 sun_light * (pow(glint, 1500.0) * 8.0 + pow(glint, 80.0) * 0.4);\n"
+    "    return mix(paint, window, glass);\n"
+    "}\n"
     "fn film(view: View, c: vec3f) -> vec3f {\n"
     "    if (view.grade.x < 0.5) {\n"
     "        return c;\n"
@@ -656,6 +689,35 @@ static const char *const s_shader_fragment_source[] = {
     "    return sum;\n"
     "}\n"
     ,
+    /* Lumières sur l'eau, en un seul parcours : celles de point_lights, avec la lueur (finesse 40) et le
+     * reflet net (finesse 900) de la surface. */
+    "fn water_lights(view: View, world: vec3f, normal: vec3f, glow: ptr<function, vec3f>, shine: ptr<function, vec3f>) -> vec3f {\n"
+    "    var sum = vec3f(0.0);\n"
+    "    let first = u32(view.lights.x);\n"
+    "    let count = u32(view.lights.y);\n"
+    "    for (var index = 0u; index < count; index = index + 1u) {\n"
+    "        let light = lights[first + index];\n"
+    "        let offset = light.position.xyz - world;\n"
+    "        let distance = length(offset);\n"
+    "        if (distance >= light.position.w) {\n"
+    "            continue;\n"
+    "        }\n"
+    "        let toward = offset / max(distance, 0.001);\n"
+    "        var falloff = 1.0 - distance / light.position.w;\n"
+    "        falloff = falloff * falloff;\n"
+    "        if (light.color.w > 0.5) {\n"
+    "            let c = dot(-toward, light.direction.xyz);\n"
+    "            falloff *= smoothstep(light.direction.w, light.direction.w + 0.12, c) *\n"
+    "                       (0.6 + 0.4 * smoothstep(light.direction.w + 0.1, 1.0, c));\n"
+    "        }\n"
+    "        sum = sum + light.color.rgb * falloff * (0.25 + 0.75 * max(dot(normal, toward), 0.0));\n"
+    "        let half_way = max(dot(normal, normalize(toward - normalize(world))), 0.0);\n"
+    "        *glow += light.color.rgb * falloff * pow(half_way, 40.0);\n"
+    "        *shine += light.color.rgb * falloff * pow(half_way, 900.0);\n"
+    "    }\n"
+    "    return sum;\n"
+    "}\n"
+    ,
     "fn apply_light(input: VertexOutput, color: vec4f, wx: vec3f, wy: vec3f, tx: vec2f, ty: vec2f) -> vec4f {\n"
     "    let view = views[input.view];\n"
     "    if (view.sun.w <= 0.0) {\n"
@@ -667,6 +729,30 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    let face_normal = normal;\n"
     "    let material = input.page >> 24u;\n"
+    /* Eau (rivières, mer ; faces animées par le jeu ou pages qui changent) : un miroir à plat, avec ou
+     * sans pluie. */
+    "    var flat_water = 0.0;\n"
+    "    if ((u32(view.shadow_info.w) & 1u) != 0u && is_water(input)) {\n"
+    "        flat_water = smoothstep(0.6, 0.85, abs(face_normal.y));\n"
+    "    }\n"
+    /* Mer et lacs du décor (Snake Island : genre 79, texture fixe, que le jeu ne distingue pas du reste
+     * du décor) : faces de décor à plat dont le texel est bleu ou cyan (bleu et vert nettement au-dessus
+     * du rouge) ; l'écume blanche reste posée dessus. */
+    "    var open = flat_water;\n"
+    "    if ((u32(view.shadow_info.w) & 1u) != 0u && material == 0u) {\n"
+    "        let tint = color.rgb;\n"
+    "        open = max(open, smoothstep(0.08, 0.2, tint.b - tint.r) * smoothstep(0.0, 0.06, tint.g - tint.r) *\n"
+    "                         smoothstep(0.6, 0.8, abs(face_normal.y)));\n"
+    "    }\n"
+    /* Avant le reste : relief, flaques et reflets du sol ne la concernent pas. */
+    "    if (open > 0.01) {\n"
+    "        var water_shadow = 1.0;\n"
+    "        if (view.shadow_info.x > 0.5) {\n"
+    "            water_shadow = sun_shadow(view, input.world);\n"
+    "        }\n"
+    "        let open_water = puddle_water(input, view, color.rgb, open, wx, 1.0, water_shadow);\n"
+    "        return vec4f(film(view, open_water.rgb), open_water.a);\n"
+    "    }\n"
     /* Force du relief (curseur, docs/ATMOSPHERE_PLAN.md) : 0,4 le relief d'origine de la route et du
      * sol ; strong, la part au-delà, le marque plus et l'étend au décor. */
     "    let relief = view.effects.x;\n"
@@ -695,7 +781,7 @@ static const char *const s_shader_fragment_source[] = {
     "    if ((u32(view.shadow_info.w) & 9u) == 9u && (material == 1u || material == 2u) && view.sky.w > 0.5) {\n"
     "        let cover = puddle_cover(input, view, face_normal, wx);\n"
     "        if (cover.x > 0.01) {\n"
-    "            let water = puddle_water(input, view, color.rgb, cover.x, wx);\n"
+    "            let water = puddle_water(input, view, color.rgb, cover.x, wx, 0.0, shadow);\n"
     "            return vec4f(film(view, water.rgb), water.a);\n"
     "        }\n"
     "        soaked = cover.y;\n"
@@ -707,12 +793,6 @@ static const char *const s_shader_fragment_source[] = {
     "    var flat_wet = 0.0;\n"
     "    if ((u32(view.shadow_info.w) & 1u) != 0u && is_ground) {\n"
     "        flat_wet = view.sky.w * smoothstep(0.6, 0.85, abs(face_normal.y));\n"
-    "    }\n"
-    /* Eau (rivières, mer ; faces animées par le jeu ou pages qui changent) : un miroir à plat, avec ou
-     * sans pluie. */
-    "    var flat_water = 0.0;\n"
-    "    if ((u32(view.shadow_info.w) & 1u) != 0u && is_water(input)) {\n"
-    "        flat_water = smoothstep(0.6, 0.85, abs(face_normal.y));\n"
     "    }\n"
     "    let level = max(flat_wet * mix(0.15, 1.0, puddle), flat_water);\n"
     "    var mirror = normalize(mix(normal, vec3f(0.0, sign(face_normal.y), 0.0), level));\n"
@@ -758,14 +838,18 @@ static const char *const s_shader_fragment_source[] = {
     "        let fresnel = mix(0.35, 1.0, pow(1.0 - max(dot(mirror, eye), 0.0), 5.0));\n"
     "        lit += shine * gloss.x * fresnel;\n"
     /* Sol mouillé : il renvoie la lumière du ciel (ambiante et soleil), d'autant plus qu'il est vu
-     * de loin ; la nuit, ce reflet est sombre. */
-    "        var sky_light = (vec3f(view.sun_color.a) * 1.4 + view.sun_color.rgb * 0.5) * view.sky.rgb;\n"
-    "        var body = 0.0;\n"
-    "        if (view.sky_zenith.a >= 1.0) {\n"
-    "            sky_light = sky_color(view, reflect(-eye, mirror));\n"
-    "            body = select(0.0, 0.18, material == 3u);\n"
+     * de loin ; la nuit, ce reflet est sombre. Sol sec : poids nul, le ciel n'est pas calculé. */
+    "        let sky_weight = fresnel * (view.sky.w * 0.08 + puddle * 0.35 + flat_water * 0.3 + crest * 0.15) * step(0.5, gloss.x);\n"
+    "        if (sky_weight > 0.0) {\n"
+    "            var sky_light = (vec3f(view.sun_color.a) * 1.4 + view.sun_color.rgb * 0.5) * view.sky.rgb;\n"
+    "            if (view.sky_zenith.a >= 1.0) {\n"
+    "                sky_light = sky_color(view, reflect(-eye, mirror));\n"
+    "            }\n"
+    "            lit = mix(lit, sky_light, sky_weight);\n"
     "        }\n"
-    "        lit = mix(lit, sky_light, fresnel * (view.sky.w * 0.08 + puddle * 0.35 + flat_water * 0.3 + crest * 0.15 + body) * step(0.5, gloss.x));\n"
+    "        if (material == 3u) {\n"
+    "            lit = car_coat(view, lit, color.rgb, mirror, eye, shadow, input.world);\n"
+    "        }\n"
     "    }\n"
     /* Marquage dans l'alpha pour la passe des reflets du décor (ft_render_webgpu_post.c) : 1 sec ; de 1 à
      * 0,5 sol mouillé et à plat (route, bas-côtés), sous 0,5 eau ; l'écart à 1 ou à 0,5 donne la force du
@@ -786,7 +870,7 @@ static const char *const s_shader_fragment_source[] = {
      * clapot et rides des roues (wake_slope) agitent la surface. water : part d'eau du pixel (bord
      * adouci). Rend la couleur et le marquage des reflets (sous 0,5 : eau ; plus près de 0,5 quand
      * l'eau est vue d'en haut ou agitée, ce qui affaiblit le reflet du décor). */
-    "fn puddle_water(input: VertexOutput, view: View, albedo: vec3f, water: f32, wx: vec3f) -> vec4f {\n"
+    "fn puddle_water(input: VertexOutput, view: View, albedo: vec3f, water: f32, wx: vec3f, open: f32, shadow: f32) -> vec4f {\n"
     "    let ground = input.world.xz + view.camera.xz;\n"
     "    let eye = normalize(input.world);\n"
     "    var normal = vec3f(0.0, 1.0, 0.0);\n"
@@ -796,35 +880,40 @@ static const char *const s_shader_fragment_source[] = {
     "        normal = normalize(normal + vec3f(ripple.x, 0.0, ripple.y) * 0.18);\n"
     "    }\n"
     "    let chop = vec2f(value_noise(ground / 9.0 + view.camera.w * 0.6), value_noise(ground / 9.0 + vec2f(5.0, 3.0) - view.camera.w * 0.5)) - 0.5;\n"
-    "    normal = normalize(normal + vec3f(chop.x, 0.0, chop.y) * 0.03 * near);\n"
+    "    normal = normalize(normal + vec3f(chop.x, 0.0, chop.y) * mix(0.03, 0.1, open) * near);\n"
+    "    let swell = vec2f(value_noise(ground / 70.0 + view.camera.w * 0.12), value_noise(ground / 70.0 + vec2f(11.0, 7.0) - view.camera.w * 0.1)) - 0.5;\n"
+    "    normal = normalize(normal + vec3f(swell.x, 0.0, swell.y) * 0.12 * open);\n"
     "    let wake = wake_slope(view, input.world.xz, ground) * mix(0.35, 1.0, near);\n"
     "    normal = normalize(normal + vec3f(wake.x, 0.0, wake.y) * 0.6);\n"
     "    var glow = vec3f(0.0);\n"
-    "    let lamps = point_lights(view, input.world, normal, vec3f(1.0), 40.0, &glow);\n"
-    "    let sunlight = max(view.sun.y, 0.0) * sun_shadow(view, input.world);\n"
+    "    var lamp_shine = vec3f(0.0);\n"
+    "    let lamps = water_lights(view, input.world, normal, &glow, &lamp_shine);\n"
+    "    let sunlight = max(view.sun.y, 0.0) * shadow;\n"
     "    let floor_light = vec3f(view.sun_color.a) + view.sun_color.rgb * sunlight + lamps * 1.1;\n"
-    "    let floor_color = albedo * floor_light * mix(0.42, 0.34, water);\n"
+    "    let floor_color = albedo * floor_light * mix(mix(0.42, 0.34, water), 1.0, open);\n"
     "    let r = reflect(eye, normal);\n"
     "    let zenith = (vec3f(view.sun_color.a) * 1.2 + view.sun_color.rgb * 0.35) * view.sky.rgb;\n"
-    "    let sky_point = r.xz / (r.y + 0.25) * 2.2 + view.camera.xz / 900.0 + vec2f(view.camera.w * 0.02, 0.0);\n"
-    "    let clouds = value_noise(sky_point) * 0.6 + value_noise(sky_point * 2.3 + vec2f(3.0, 1.0)) * 0.4;\n"
-    "    let sky_top = mix(zenith * vec3f(0.38, 0.43, 0.52), zenith * vec3f(1.05, 1.08, 1.12), smoothstep(0.35, 0.8, clouds));\n"
-    "    var env = mix(zenith * vec3f(0.95, 1.0, 1.08), sky_top, smoothstep(0.0, 0.7, r.y));\n"
-    "    if (view.sky_zenith.a >= 1.0) {\n"
+    "    var env = vec3f(0.0);\n"
+    "    if (view.sky_zenith.a < 1.0) {\n"
+    "        let sky_point = r.xz / (r.y + 0.25) * 2.2 + view.camera.xz / 900.0 + vec2f(view.camera.w * 0.02, 0.0);\n"
+    "        let clouds = value_noise(sky_point) * 0.6 + value_noise(sky_point * 2.3 + vec2f(3.0, 1.0)) * 0.4;\n"
+    "        let sky_top = mix(zenith * vec3f(0.38, 0.43, 0.52), zenith * vec3f(1.05, 1.08, 1.12), smoothstep(0.35, 0.8, clouds));\n"
+    "        env = mix(zenith * vec3f(0.95, 1.0, 1.08), sky_top, smoothstep(0.0, 0.7, r.y));\n"
+    "    } else {\n"
     "        env = sky_color(view, r);\n"
     "    }\n"
     "    let fresnel = pow(1.0 - clamp(dot(normal, -eye), 0.0, 1.0), 4.0);\n"
-    "    let mirror = water * mix(0.2, 0.95, fresnel);\n"
+    "    let mirror = water * mix(mix(0.2, 0.95, fresnel), mix(0.06, 0.9, fresnel), open);\n"
     "    var shine = vec3f(0.0);\n"
-    "    let unused = point_lights(view, input.world, normal, vec3f(1.0), 900.0, &shine);\n"
-    "    shine += view.sun_color.rgb * sunlight * pow(max(dot(r, view.sun.xyz), 0.0), 600.0) * 4.0;\n"
+    "    shine += lamp_shine;\n"
+    "    shine += view.sun_color.rgb * sunlight * pow(max(dot(r, view.sun.xyz), 0.0), mix(600.0, 2500.0, open)) * 4.0;\n"
     "    var color = mix(floor_color, env, mirror) + (shine * 3.0 + glow * 0.35) * water;\n"
     /* Rides vues d'en haut, où l'eau reflète peu : les pentes tournées vers la caméra renvoient plus de
      * ciel (claires), les autres moins (sombres) ; l'eau brassée blanchit un peu. */
     "    let facing = dot(wake.xy, -normalize(eye.xz + vec2f(1e-4, 0.0)));\n"
     "    color *= 1.0 + clamp(facing, -1.0, 1.0) * 0.45 * water;\n"
     "    color = mix(color, floor_light * vec3f(0.55, 0.58, 0.6) + env * 0.3, min(wake.z * 0.25, 0.35) * water);\n"
-    "    return vec4f(color, 0.5 - 0.49 * water * mix(0.15, 1.0, fresnel) * (1.0 - 0.6 * min(wake.z, 1.0)));\n"
+    "    return vec4f(color, 0.5 - 0.49 * water * mix(mix(0.15, 0.06, open), 1.0, fresnel) * (1.0 - 0.6 * min(wake.z, 1.0)));\n"
     "}\n"
     ,
     /* Rides des roues (ft_render_splashes.c, GpuView.wakes) : depuis chaque point de passage, un train
@@ -834,7 +923,8 @@ static const char *const s_shader_fragment_source[] = {
     "fn wake_slope(view: View, at: vec2f, ground: vec2f) -> vec3f {\n"
     "    var slope = vec2f(0.0);\n"
     "    var stir = 0.0;\n"
-    "    for (var index = 0u; index < 48u; index = index + 1u) {\n"
+    "    let count = min(u32(view.ambient_sky.w), 48u);\n"
+    "    for (var index = 0u; index < count; index = index + 1u) {\n"
     "        let wake = view.wakes[index];\n"
     "        if (wake.w <= 0.0) {\n"
     "            continue;\n"
@@ -904,7 +994,8 @@ static const char *const s_shader_fragment_source[] = {
     "    var bottom = input;\n"
     "    bottom.page = (input.page & 0xffffffu) | (1u << 24u);\n"
     "    let albedo = opaque_color(bottom, front_facing, tx, ty).rgb;\n"
-    "    return puddle_water(input, view, albedo, smoothstep(0.0, 0.6, depth), wx);\n"
+    "    return puddle_water(input, view, albedo, smoothstep(0.0, 0.6, depth), wx, 0.0,\n"
+    "                        select(1.0, sun_shadow(view, input.world), view.shadow_info.x > 0.5));\n"
     "}\n"
     ,
     "@fragment fn fragment_opaque(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
@@ -4195,6 +4286,8 @@ static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea 
             out->wakes[slot][2] = wakes[index].age;
             out->wakes[slot][3] = wakes[index].strength;
         }
+        /* Places prises, à la suite : le shader (wake_slope) ne lit qu'elles. */
+        out->ambient_sky[3] = (float)used;
     }
     /* Vue en fausses couleurs des matières (docs/MATERIALS_PLAN.md, étape 0), pour vérifier leur table. */
     out->lights[2] = SDL_getenv("FT_RENDER_MATERIAL_VIEW") != NULL ? 1.0f : 0.0f;

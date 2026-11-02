@@ -22,6 +22,31 @@ extern const FtRenderEngine g_render_engine_webgpu;
  */
 void ft_render_webgpu_set_backend(int engine_kind);
 
+/** Étape de la préparation du moteur sur un autre fil (docs/FAST_START_PLAN.md). */
+typedef enum FtRenderWebgpuPrepare {
+    FT_RENDER_WEBGPU_PREPARE_NONE,    /**< Aucune préparation. */
+    FT_RENDER_WEBGPU_PREPARE_RUNNING, /**< En cours. */
+    FT_RENDER_WEBGPU_PREPARE_READY,   /**< Finie : la création du moteur la reprend. */
+    FT_RENDER_WEBGPU_PREPARE_FAILED   /**< Manquée (carte, périphérique ou shaders). */
+} FtRenderWebgpuPrepare;
+
+/**
+ * @brief Commence à préparer le moteur 3D sur un autre fil, pour la fenêtre du jeu, pendant qu'un
+ *        autre moteur s'en sert : la surface n'est configurée qu'à la première image. La création du
+ *        moteur (g_render_engine_webgpu.create, même fenêtre) reprend ensuite la préparation.
+ * @param window Fenêtre du jeu.
+ * @param is_vsync_enabled Non nul : présentation calée sur le balayage.
+ * @return 1 si la préparation est lancée, 0 sinon.
+ */
+int ft_render_webgpu_begin_prepare(struct SDL_Window *window, int is_vsync_enabled);
+
+/**
+ * @brief Étape de la préparation du moteur.
+ * @param percent Reçoit l'avancement, de 0 à 100 ; peut être NULL.
+ * @return Un FtRenderWebgpuPrepare.
+ */
+FtRenderWebgpuPrepare ft_render_webgpu_prepare_state(int *percent);
+
 /**
  * @brief Source des captures d'écran (harnais) : sans FT_RENDER_SCREENSHOT_EVERY, seules les images
  *        qu'elle demande sont capturées dans FT_RENDER_SCREENSHOT, avec l'heure de son horloge.

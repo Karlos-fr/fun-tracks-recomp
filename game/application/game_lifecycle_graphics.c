@@ -15,6 +15,12 @@
 #include "game/players/race_humans.h"
 #include "game/application/menu_demo.h"
 #include "game/text/ft_text.h"
+#include "game/text/ft_language.h"
+#include "render/ft_render.h"
+#include "render/software/lft_font.h"
+#include "game/renderer/menu_pills.h"
+#include "render/software/software_renderer.h"
+#include <string.h>
 #include "game/application/race_presentation.h"
 #include "game/application/race_participant.h"
 #include "game/data/global_data_links.h"
@@ -39,6 +45,8 @@
 #include "game/ui/pause_menu_overlay.h"
 #include "platform/engine/debug_logging.h"
 #include "platform/engine/directplay_session_shutdown.h"
+
+static void make_preparing_3d_label(void);
 
 /* Remplissage de zéros des tables de textes. */
 #define FT_Z1 "\0"
@@ -1417,6 +1425,8 @@ int ft_app_initialize_game_core(void)
     g_app_additional_shutdown_renderer_handle = ft_render_manage_software_resource_handle(&sprite, 0);
 
     ft_gfx_load_menu_background_data();
+    /* Recomp : polices et capsules des menus prêtes. */
+    make_preparing_3d_label();
     ft_app_initialize_800x405_byte_band_lookup();
     ft_app_apply_selected_graphics_mode();
 
@@ -1430,6 +1440,46 @@ int ft_app_initialize_game_core(void)
     ft_render_upload_graphics_palette(g_app_system_color_data + 8);
 
     return 1;
+}
+
+/**
+ * @brief Recomp (docs/FAST_START_PLAN.md, étape 4) : pendant la préparation du moteur 3D, écrit le
+ *        libellé de sa barre (PREPARATION 3D, dans la langue du joueur) comme une valeur des menus :
+ *        police bleue claire sur sa capsule bleue (menu_pills.h), dans une image à part convertie par
+ *        les couleurs du système (SYS.COL, celles des menus), puis le donne au rendu. Le tracé du
+ *        rendu logiciel revient ensuite là où il était. À appeler une fois les polices et les
+ *        capsules (MenuBkg.dat) chargées.
+ */
+static void make_preparing_3d_label(void)
+{
+    enum { LABEL_WIDTH = 320, LABEL_HEIGHT = FT_MENU_PILL_ROWS_HEIGHT(1) };
+    static uint8_t s_pixels[LABEL_WIDTH * LABEL_HEIGHT];
+    static uint8_t s_surface[LABEL_WIDTH * LABEL_HEIGHT];
+    static uint32_t s_colors[LABEL_WIDTH * LABEL_HEIGHT];
+    static FtMenuPills s_pills;
+    const uint8_t *palette = g_app_system_color_data + 8;
+    uint8_t *target = g_software_renderer_buffer;
+    uint32_t pitch = g_software_renderer_pitch;
+    uint32_t width = g_software_renderer_width;
+    uint32_t height = g_software_renderer_height;
+    uint32_t bits = g_software_renderer_bits_per_pixel;
+    int index;
+
+    if (ft_render_pending_3d_progress() < 0 || g_app_system_font_handles[FT_MENU_PILL_FONT_VALUE_CHOSEN] < 0) {
+        return;
+    }
+    ft_menu_pills_begin(&s_pills, s_pixels, s_surface, LABEL_WIDTH, LABEL_HEIGHT);
+    ft_menu_pills_add(&s_pills, ft_text(FT_TEXT_PREPARING_3D, ft_language_current()), FT_MENU_PILL_FONT_VALUE_CHOSEN,
+                      LABEL_WIDTH / 2, 0, FT_MENU_PILL_ALIGN_CENTER);
+    ft_menu_pills_draw(&s_pills);
+    ft_render_configure_software_render_target(target, pitch, width, height, bits);
+    for (index = 0; index < LABEL_WIDTH * LABEL_HEIGHT; ++index) {
+        const uint8_t *rgb = palette + 3 * s_pixels[index];
+
+        s_colors[index] = s_surface[index] == 0 ? 0u :
+                          0xff000000u | ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | (uint32_t)rgb[2];
+    }
+    ft_render_set_progress_label(s_colors, LABEL_WIDTH, LABEL_HEIGHT);
 }
 
 /* Origine : 0x004180D0 LoadSystemGraphicsAndFonts. */
