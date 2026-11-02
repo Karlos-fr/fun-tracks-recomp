@@ -13,6 +13,7 @@
 #include "game/text/ft_text.h"
 #include "game/application/menu_object_records.h"
 #include "game/settings/game_settings.h"
+#include "game/application/update_notice.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -202,6 +203,8 @@ int32_t g_menu_engine_choice;
 int32_t g_menu_format_choice;
 /** Choix de la ligne DEMO EN FOND des options graphiques : 0 non, 1 oui (ajout de la recomp). */
 int32_t g_menu_demo_choice;
+/** Choix de la ligne MISES A JOUR des options graphiques : 0 non, 1 oui (ajout de la recomp). */
+int32_t g_menu_update_choice;
 
 /** Choix des lignes des améliorations du rendu (docs/GRAPHICS_PLAN.md), une par FtRenderOption ;
  *  appliqués par ft_app_update_and_render_main_menu. */
@@ -221,7 +224,9 @@ FtMenuItem g_menu_display_options_items[FT_MENU_DISPLAY_OPTIONS_ITEM_COUNT] = {
     { (int32_t *)&g_settings_menu.has_smoke, 0, 1, g_menu_display_options_smoke_captions, 0, 0, 0, 1 },
     /* Recomp : format de l'image 3D et course de démo en fond des menus (grisés en logiciel). */
     { &g_menu_format_choice, 0, 1, g_menu_display_options_format_captions, 0, 0, 0, 1 },
-    { &g_menu_demo_choice, 0, 1, g_menu_display_options_demo_captions, 0, 0, 0, 1 }
+    { &g_menu_demo_choice, 0, 1, g_menu_display_options_demo_captions, 0, 0, 0, 1 },
+    /* Recomp : vérification des mises à jour au lancement (platform/ft_update.h). */
+    { &g_menu_update_choice, 0, 1, g_menu_display_options_updates_captions, 0, 0, 0, 1 }
 };
 
 /* Origine : 0x004801B8 g_FtInitialMenuObject10Items. */
@@ -952,6 +957,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     g_menu_engine_choice = ft_render_engine_index(ft_render_get_engine());
     g_menu_format_choice = ft_render_get_wide_format() ? 0 : 1;
     g_menu_demo_choice = ft_menu_demo_is_enabled() ? 1 : 0;
+    g_menu_update_choice = ft_update_notice_is_check_enabled();
     {
         int option;
 

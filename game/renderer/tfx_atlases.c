@@ -151,11 +151,20 @@ void ft_tfx_apply_track_supplement(const char *texture_path, uint8_t *atlas, siz
     }
 }
 
+/** Flèches du joueur dans DIVSPR (la grande au départ, la petite) : colonnes et lignes. Le 3dfx ne les
+ *  lit pas là ; son DIVSPR.TFX y met un carré gris, que le jeu tracerait à la place de la flèche. */
+#define ARROW_LEFT 31
+#define ARROW_RIGHT 96
+#define ARROW_TOP 112
+#define ARROW_BOTTOM 160
+
 /** @brief Remplace les atlas d'effets par leurs TFX et déclare leurs mélanges (voir tfx_atlases.h). */
 void ft_tfx_apply_effect_atlases(const char *general_directory, uint8_t *const *atlases)
 {
+    static uint8_t s_arrows[ARROW_BOTTOM - ARROW_TOP][ARROW_RIGHT - ARROW_LEFT];
     int is_on = is_3dfx_option_on(FT_RENDER_OPTION_3DFX_EFFECTS);
     int index;
+    int row;
 
     for (index = 0; index < EFFECT_ATLAS_COUNT; ++index) {
         uint8_t *atlas = atlases[FIRST_EFFECT_ATLAS + index];
@@ -172,7 +181,18 @@ void ft_tfx_apply_effect_atlases(const char *general_directory, uint8_t *const *
             }
         }
         snprintf(path, sizeof(path), "%s%s.TFX", general_directory, k_effect_atlases[index].name);
+        /* Les flèches du joueur restent celles de l'atlas d'origine. */
+        if (index == 0 && is_on && bytes >= (size_t)ATLAS_WIDTH * ATLAS_WIDTH) {
+            for (row = 0; row < ARROW_BOTTOM - ARROW_TOP; ++row) {
+                memcpy(s_arrows[row], atlas + (size_t)(ARROW_TOP + row) * ATLAS_WIDTH + ARROW_LEFT, sizeof(s_arrows[row]));
+            }
+        }
         if (is_on && bytes >= (size_t)ATLAS_WIDTH * ATLAS_WIDTH && read_exact(path, atlas, (size_t)ATLAS_WIDTH * ATLAS_WIDTH)) {
+            if (index == 0) {
+                for (row = 0; row < ARROW_BOTTOM - ARROW_TOP; ++row) {
+                    memcpy(atlas + (size_t)(ARROW_TOP + row) * ATLAS_WIDTH + ARROW_LEFT, s_arrows[row], sizeof(s_arrows[row]));
+                }
+            }
             ft_render_scene_set_sprite_atlas(index, atlas, (size_t)ATLAS_WIDTH * ATLAS_WIDTH, k_effect_atlases[index].blend);
         } else {
             ft_render_scene_set_sprite_atlas(index, NULL, 0, FT_RENDER_SPRITE_BLEND_GAME);

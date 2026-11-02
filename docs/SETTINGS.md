@@ -15,6 +15,7 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `aspect_ratio` | `format` | `wide` | `wide`, `4:3` |
 | `language` | `langue` | `auto` | `auto`, `en`, `de`, `it`, `es`, `sv`, `fr` |
 | `menu_demo` | `demo` | `yes` | `yes`, `no` |
+| `check_updates` | identique | `yes` | `yes`, `no` : au lancement (Windows), cherche une version plus récente sur GitHub et propose de l'installer ; ligne MISES A JOUR des options graphiques |
 | `gamepad_keyboard` | `manette_clavier` | `1` | `1`, `0` |
 | `filtering` | `filtrage` | `nearest` | `nearest`, `smooth` |
 | `mipmaps` | identique | `no` | `no`, `yes` |
@@ -29,10 +30,22 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `shadows` | `ombres` | `original` | `original`, `simple`, `detailed` |
 | `reflections` | `reflets` | `no` | `no`, `yes`, `full` |
 | `rain_ripples` | `impacts_pluie` | `no` | `no`, `yes` |
-| `relief` | identique | `no` | `no`, `yes` |
+| `relief` | identique | `no` | curseur de `0` à `100` (pas de 10) : force du relief ; `40` le relief de la route et du sol, au-delà plus marqué, aussi sur le décor ([plan](ATMOSPHERE_PLAN.md)) ; `no`, `yes` et `strong` valent `0`, `40` et `100` |
 | `round_wheels` | `roues_rondes` | `no` | `no`, `yes` : roues des voitures rondes, qui tournent selon la vitesse et le sens de marche (moteur 3D) |
 | `time_of_day` | `moment` | `original` | `original`, `day`, `dusk`, `night` |
-| `sky` | `ciel` | `original` | `original`, `yes` : ciel derrière le décor, reflété par l'eau (avec l'éclairage dynamique, [plan](SKY_PLAN.md)) ; `weather`, `weather_camera`, `rain_ripples`, `time_of_day` et `sky` se règlent dans OPTIONS → ATMOSPHÈRE |
+| `sky` | `ciel` | `original` | `original`, `yes` : ciel derrière le décor, reflété par l'eau (avec l'éclairage dynamique, [plan](SKY_PLAN.md)) ; `weather`, `weather_camera`, `rain_ripples`, `time_of_day`, `sky`, `light_balance`, `sun_height`, `sun_direction`, `moon_phase`, `soft_shadows`, `film_look`, `bloom`, `god_rays`, `ambient_occlusion`, `clouds`, `rain_amount` et `wind` se règlent dans OPTIONS → ATMOSPHÈRE |
+| `light_balance` | identique | `soft` | `soft`, `realistic` : lumière déduite de la hauteur du soleil (couleur, ombres, ambiance du ciel et du sol, exposition), [plan](ATMOSPHERE_PLAN.md) |
+| `sun_height` | identique | `original` | curseur de `0` à `85` degrés (pas de 5) : hauteur du soleil (la nuit, de la lune) ; `0` ou `original` celle du circuit |
+| `sun_direction` | identique | `original` | curseur de `0` à `345` degrés (pas de 15) : soleil du circuit tourné d'autant ; `0` ou `original` sans le tourner |
+| `moon_phase` | identique | `original` | curseur de `0` à `100` : part éclairée de la lune (`100` : pleine lune) ; `0` ou `original` lune gibbeuse |
+| `soft_shadows` | identique | `no` | curseur de `0` à `100` (pas de 10) : douceur des ombres, nettes au pied des objets et floues plus loin (avec les ombres) |
+| `film_look` | identique | `no` | `no`, `yes` : courbe de couleurs façon cinéma sur la scène, les zones très claires se tassent au lieu de brûler |
+| `bloom` | identique | `no` | curseur de `0` à `100` : halo autour des zones très claires (avec le rendu film) |
+| `god_rays` | identique | `no` | curseur de `0` à `100` : rayons du soleil découpés par le décor (avec le ciel) |
+| `ambient_occlusion` | identique | `no` | curseur de `0` à `100` : recoins, pied des murs et dessous des voitures assombris |
+| `clouds` | identique | `original` | curseur de `0` à `100` : couverture nuageuse ; `0` ou `original` celle de la météo ; les nuages épais voilent le soleil |
+| `rain_amount` | identique | `original` | curseur de `0` à `100` : quantité de pluie ajoutée, de la bruine (`10`) au déluge (`100`) ; `0` ou `original` celle d'origine |
+| `wind` | identique | `no` | curseur de `0` à `100` : pluie inclinée, gerbes poussées, nuages qui dérivent |
 | `fps_counter` | `compteur_fps` | `no` | `no`, `yes` |
 | `3dfx_effects` | identique | `original` | `original`, `3dfx` : atlas d'effets de l'édition 3dfx (`.TFX`), fumée et étincelles en vraies couleurs ([plan](3DFX_PLAN.md)) |
 | `3dfx_scenery` | identique | `original` | `original`, `3dfx` : cases redessinées des circuits (`.TFX`), faces translucides tracées comme le 3dfx |
@@ -60,7 +73,9 @@ ligne JOUEURS du menu pause) ou choisit sa voiture. Une clé absente prend sa va
 | `playerN_auto_accelerate` | `no` | `no`, `yes` |
 
 Les actions (`<action>`) sont `left`, `right`, `accelerate`, `brake`, `gear_up`, `gear_down`,
-`turbo`, `rear_view` et `pause`. Exemple : `player3_accelerate=axis:RT+`. Les touches du clavier des
+`turbo`, `rear_view`, `pause` et `headlights` (phares : un appui les allume ou les éteint ; au départ,
+allumés la nuit et éteints le jour ; par défaut L, X pour le joueur 2, croix haut à la manette).
+Exemple : `player3_accelerate=axis:RT+`. Les touches du clavier des
 joueurs 1 et 2 restent celles des pages des touches du jeu, et leur boîte, leur accélération
 automatique et leur voiture sont recopiées dans `fun_win.btz` au format d'origine : le jeu à deux
 en moteur logiciel reste celui de 1997.

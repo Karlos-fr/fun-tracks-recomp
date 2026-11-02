@@ -32,6 +32,11 @@ extern "C" {
 /** Longueur maximale d'un texte, zéro compris. */
 #define FT_MENU_PILL_TEXT_CAPACITY 96
 
+/** Longueur de la barre d'un curseur (docs/ATMOSPHERE_PLAN.md), avant sa valeur écrite. */
+#define FT_MENU_PILL_SLIDER_WIDTH 64
+/** Écart entre la barre d'un curseur et sa valeur écrite. */
+#define FT_MENU_PILL_SLIDER_GAP 6
+
 /** Ligne de base du texte de la ligne row de la grille. */
 #define FT_MENU_PILL_TEXT_Y(row) (12 + FT_MENU_PILL_ROW_HEIGHT * (row))
 /** Hauteur d'une image de rows lignes, capsules comprises. */
@@ -61,7 +66,16 @@ typedef struct FtMenuPillText {
     int row;                               /**< Ligne de la grille. */
 } FtMenuPillText;
 
-/** Image en cours de dessin : ses pixels, sa surface et ses textes. */
+/** Barre d'un curseur en attente de sa capsule. */
+typedef struct FtMenuPillSlider {
+    int x;              /**< Bord gauche de la barre. */
+    int row;            /**< Ligne de la grille. */
+    int position;       /**< Position du repère, de 0 à position_count - 1. */
+    int position_count; /**< Nombre de positions. */
+    int is_grey;        /**< Non nul pour un curseur sans effet. */
+} FtMenuPillSlider;
+
+/** Image en cours de dessin : ses pixels, sa surface, ses textes et ses curseurs. */
 typedef struct FtMenuPills {
     uint8_t *pixels;                              /**< Pixels d'une couleur chacun, 0 transparent. */
     uint8_t *surface;                             /**< Non nul sur les capsules et les images (même
@@ -70,6 +84,8 @@ typedef struct FtMenuPills {
     int height;                                   /**< Lignes. */
     int count;                                    /**< Textes ajoutés. */
     FtMenuPillText texts[FT_MENU_PILL_TEXT_MAX];  /**< Textes ajoutés. */
+    int slider_count;                             /**< Curseurs ajoutés. */
+    FtMenuPillSlider sliders[FT_MENU_PILL_TEXT_MAX]; /**< Curseurs ajoutés. */
 } FtMenuPills;
 
 /**
@@ -105,7 +121,22 @@ void ft_menu_pills_begin(FtMenuPills *pills, uint8_t *pixels, uint8_t *surface, 
 int ft_menu_pills_add(FtMenuPills *pills, const char *text, int font, int x, int row, FtMenuPillAlign align);
 
 /**
- * @brief Dessine les capsules puis les textes ajoutés, et retient la surface couverte (capsules et
+ * @brief Ajoute un curseur sur une capsule de valeur : une barre de FT_MENU_PILL_SLIDER_WIDTH pixels
+ *        avec son repère, puis sa valeur écrite.
+ * @param pills Image.
+ * @param text Valeur écrite (recopiée).
+ * @param font Police de la valeur (FT_MENU_PILL_FONT_VALUE, _CHOSEN ou _GREY).
+ * @param x Bord gauche de la barre.
+ * @param row Ligne de la grille.
+ * @param position Position du repère, de 0 à position_count - 1.
+ * @param position_count Nombre de positions (au moins 2).
+ * @return Largeur de la barre et de la valeur, en pixels.
+ */
+int ft_menu_pills_add_slider(FtMenuPills *pills, const char *text, int font, int x, int row, int position,
+                             int position_count);
+
+/**
+ * @brief Dessine les capsules, les barres des curseurs, puis les textes ajoutés, et retient la surface couverte (capsules et
  *        images déjà dessinées). La cible du dessin logiciel reste l'image : l'appelant rend la sienne.
  * @param pills Image.
  */

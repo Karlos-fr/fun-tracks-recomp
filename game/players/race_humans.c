@@ -11,6 +11,7 @@
 #include "game/players/local_players.h"
 #include "game/simulation/car.h"
 #include "game/simulation/race_timing_reset.h"
+#include "render/ft_render_scene.h"
 
 /** @brief Nombre de joueurs du poste dans la course (voir race_humans.h). */
 int32_t ft_race_human_count(void)
@@ -36,6 +37,24 @@ int32_t ft_race_is_human_car(int32_t car)
 int32_t ft_race_message_target(int32_t car)
 {
     return ft_race_human_count() == 1 ? -1 : car;
+}
+
+/** @brief Phares des voitures des joueurs (voir race_humans.h). */
+void ft_race_humans_update_headlights(void)
+{
+    /* Action tenue à l'image précédente : seul l'appui compte, pas la touche tenue. */
+    static int s_was_held[FT_LOCAL_PLAYER_MAX];
+    int player;
+
+    for (player = 0; player < FT_LOCAL_PLAYER_MAX; ++player) {
+        int car = ft_local_player(player)->race_car;
+        int is_held = car >= 0 && ft_local_player_action_held(player, FT_PLAYER_ACTION_HEADLIGHTS);
+
+        if (is_held && !s_was_held[player]) {
+            ft_render_scene_toggle_car_headlights(car);
+        }
+        s_was_held[player] = is_held;
+    }
 }
 
 /** @brief Dit si toutes les voitures des joueurs ont fini (voir race_humans.h). */

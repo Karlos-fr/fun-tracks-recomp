@@ -18,7 +18,8 @@
 
 /** Noms des actions dans fun_tracks_recomp.ini (`playerN_<action>`). */
 static const char *const k_action_names[FT_PLAYER_ACTION_COUNT] = {
-    "left", "right", "accelerate", "brake", "gear_up", "gear_down", "turbo", "rear_view", "pause"
+    "left", "right", "accelerate", "brake", "gear_up", "gear_down", "turbo", "rear_view", "pause",
+    "headlights"
 };
 
 static FtLocalPlayer s_players[FT_LOCAL_PLAYER_MAX];
@@ -119,6 +120,7 @@ static void default_gamepad_controls(FtInputControl controls[FT_PLAYER_ACTION_CO
     controls[FT_PLAYER_ACTION_TURBO][0] = button_control(FT_INPUT_BUTTON_WEST);
     controls[FT_PLAYER_ACTION_REAR_VIEW][0] = button_control(FT_INPUT_BUTTON_NORTH);
     controls[FT_PLAYER_ACTION_PAUSE][0] = button_control(FT_INPUT_BUTTON_START);
+    controls[FT_PLAYER_ACTION_HEADLIGHTS][0] = button_control(FT_INPUT_BUTTON_DPAD_UP);
 }
 
 /** @brief Commandes par défaut d'un appareil (voir local_players.h). */
@@ -141,6 +143,8 @@ void ft_local_players_default_controls(int device, FtInputControl controls[FT_PL
         controls[action][0] = key_control(device == FT_INPUT_DEVICE_KEYBOARD_LEFT ? k_left_keys[action] : k_right_keys[action]);
     }
     controls[FT_PLAYER_ACTION_PAUSE][0] = key_control(FT_KEY_ESCAPE);
+    /* Phares : L pour la moitié droite, X pour la gauche (près des autres touches de chacune). */
+    controls[FT_PLAYER_ACTION_HEADLIGHTS][0] = key_control(device == FT_INPUT_DEVICE_KEYBOARD_LEFT ? FT_KEY_X : FT_KEY_L);
 }
 
 /**

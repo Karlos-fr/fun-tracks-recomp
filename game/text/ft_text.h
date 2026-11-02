@@ -278,6 +278,20 @@ typedef enum FtTextId {
     FT_TEXT_MENU_DAY, /**< Moment : jour. */
     FT_TEXT_MENU_DUSK, /**< Moment : crépuscule. */
     FT_TEXT_MENU_NIGHT, /**< Moment : nuit. */
+    FT_TEXT_MENU_LIGHT_BALANCE, /**< Ligne LUMIERE du sous-menu ATMOSPHÈRE (docs/ATMOSPHERE_PLAN.md). */
+    FT_TEXT_MENU_LIGHT_SOFT, /**< Lumière : douce. */
+    FT_TEXT_MENU_LIGHT_REALISTIC, /**< Lumière : réaliste. */
+    FT_TEXT_MENU_SUN_HEIGHT, /**< Ligne HAUTEUR DU SOLEIL du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_SUN_DIRECTION, /**< Ligne DIRECTION DU SOLEIL du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_MOON_PHASE, /**< Ligne PHASE DE LA LUNE du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_SOFT_SHADOWS, /**< Ligne OMBRES DOUCES du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_FILM_LOOK, /**< Ligne RENDU FILM du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_BLOOM, /**< Ligne HALO du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_GOD_RAYS, /**< Ligne RAYONS DE LUMIÈRE du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_AMBIENT_OCCLUSION, /**< Ligne OCCLUSION du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_CLOUDS, /**< Ligne NUAGES du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_RAIN_AMOUNT, /**< Ligne FORCE DE LA PLUIE du sous-menu ATMOSPHÈRE. */
+    FT_TEXT_MENU_WIND, /**< Ligne VENT du sous-menu ATMOSPHÈRE. */
     FT_TEXT_WARNING_LAST, /**< Mode poursuite : la voiture est dernière (0x0043F050). */
     FT_TEXT_LAP_RECORD, /**< Message : record du tour. */
     FT_TEXT_TRACK_RECORD, /**< Message : record du circuit. */
@@ -299,6 +313,7 @@ typedef enum FtTextId {
     FT_TEXT_PLAYERS_ACTION_TURBO, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : turbo. */
     FT_TEXT_PLAYERS_ACTION_REAR_VIEW, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : regard arrière. */
     FT_TEXT_PLAYERS_ACTION_PAUSE, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Action : pause. */
+    FT_TEXT_PLAYERS_ACTION_HEADLIGHTS, /**< Recomp : Action : phares. */
     FT_TEXT_PLAYERS_DEFAULTS, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Ligne des commandes par défaut. */
     FT_TEXT_PLAYERS_GEARBOX, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Ligne de la boîte. */
     FT_TEXT_PLAYERS_MANUAL, /**< Recomp (docs/MULTIPLAYER_PLAN.md) : Boîte manuelle. */
@@ -334,6 +349,12 @@ typedef enum FtTextId {
     FT_TEXT_NET_VERSION, /**< Salon : l'hôte a une autre version de la recomp. */
     FT_TEXT_NET_PORT_BUSY, /**< Salon : le port de la partie est déjà pris sur ce poste. */
     FT_TEXT_NET_HOST_LEFT, /**< Salon : l'hôte est parti pendant l'attente de la course. */
+    FT_TEXT_MENU_UPDATES, /**< Recomp : Ligne MISES A JOUR des options graphiques (vérification au lancement). */
+    FT_TEXT_UPDATE_AVAILABLE, /**< Recomp : Mise à jour : titre du panneau, suivi du numéro de version. */
+    FT_TEXT_UPDATE_INSTALL, /**< Recomp : Mise à jour : télécharger, installer et relancer le jeu. */
+    FT_TEXT_UPDATE_LATER, /**< Recomp : Mise à jour : ne pas l'installer maintenant. */
+    FT_TEXT_UPDATE_DOWNLOADING, /**< Recomp : Mise à jour : téléchargement en cours. */
+    FT_TEXT_UPDATE_FAILED, /**< Recomp : Mise à jour : téléchargement manqué. */
     FT_TEXT_COUNT
 } FtTextId;
 

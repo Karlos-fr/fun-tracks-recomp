@@ -15,6 +15,7 @@
 extern "C" {
 
 #include "game/application/menu_canvas.h"
+#include "game/application/menu_demo.h"
 #include "render/ft_render_resources.h"
 #include "game/application/menu_canada_resources.h"
 #include "game/text/ft_text.h"
@@ -362,8 +363,9 @@ decoder_finished:
 
             /* Recomp : ni dans le salon (network_lobby.h), ni pendant une session ouverte. Le jeu
              * de 1997 n'épargnait que la page de session ; les crédits cachaient alors le salon et
-             * les choix de la partie, et le joueur croyait la partie fermée. */
-            if (g_menu_voice_timer == 0.0 &&
+             * les choix de la partie, et le joueur croyait la partie fermée. Ni pendant la course
+             * de démo des menus : elle remplace déjà l'attente, et les crédits cachaient le menu. */
+            if (g_menu_voice_timer == 0.0 && !ft_menu_demo_is_running() &&
                 g_menu_pages[FT_MENU_PAGE_LANGUAGE] != g_menu_snapshot_page &&
                 g_menu_pages[FT_MENU_PAGE_NETWORK_SESSION] != g_menu_snapshot_page &&
                 !ft_network_lobby_is_open() && g_net_session_mode != FT_NET_MODE_HOST &&

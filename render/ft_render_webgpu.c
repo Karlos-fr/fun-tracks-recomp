@@ -11,6 +11,7 @@
 #include "render/ft_render.h"
 #include "render/ft_render_webgpu_scene.h"
 #include "render/ft_render_webgpu_lens.h"
+#include "render/ft_render_webgpu_light.h"
 #include "render/ft_render_webgpu_post.h"
 #include "render/ft_render_options.h"
 #include "render/ft_render_webgpu_sprites.h"
@@ -526,6 +527,9 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     /* wgpu-native répond aux demandes pendant l'appel (rappels « AllowSpontaneous »). */
     adapter_options.compatibleSurface = s_surface;
     adapter_options.powerPreference = WGPUPowerPreference_HighPerformance;
+    /* FT_WEBGPU_SOFTWARE : carte graphique logicielle (WARP sous Windows), pour essayer un tracé qui
+     * risque de bloquer la vraie carte et l'écran avec elle. */
+    adapter_options.forceFallbackAdapter = SDL_getenv("FT_WEBGPU_SOFTWARE") != NULL;
     adapter_callback.mode = WGPUCallbackMode_AllowSpontaneous;
     adapter_callback.callback = on_adapter;
     adapter_callback.userdata1 = &s_adapter;
@@ -534,6 +538,14 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     if (s_adapter == NULL) {
         destroy_engine();
         return 0;
+    }
+    {
+        WGPUAdapterInfo info = WGPU_ADAPTER_INFO_INIT;
+
+        if (wgpuAdapterGetInfo(s_adapter, &info) == WGPUStatus_Success) {
+            SDL_Log("WebGPU : carte %.*s", (int)info.device.length, info.device.data);
+            wgpuAdapterInfoFreeMembers(info);
+        }
     }
 
     device_descriptor.uncapturedErrorCallbackInfo.callback = on_device_error;
@@ -1018,6 +1030,8 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     int antialiasing;
     int is_reflecting;
     int is_16bit;
+    int is_lit;
+    int has_positions;
     FtRenderDisplayArea interface_area;
     FtRenderDisplayArea image_area;
     FtRenderDisplayArea area;
@@ -1109,7 +1123,11 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     is_reflecting = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) : 0;
     /* Couleurs 16 bits de la scène (docs/3DFX_PLAN.md). */
     is_16bit = is_scene_drawn ? ft_render_option_effective(FT_RENDER_OPTION_3DFX_COLORS) : 0;
-    if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE || is_reflecting || is_16bit ||
+    /* Halo, rayons et recoins (docs/ATMOSPHERE_PLAN.md) : passes sur l'image, les deux derniers avec les
+     * positions de la scène. */
+    is_lit = is_scene_drawn && ft_render_webgpu_light_is_enabled();
+    has_positions = is_reflecting >= 2 || (is_lit && ft_render_webgpu_light_needs_positions());
+    if (sharpness > 0 || antialiasing != FT_RENDER_ANTIALIASING_NONE || is_reflecting || is_16bit || is_lit ||
         (is_scene_drawn && ft_render_webgpu_lens_is_enabled())) {
         WGPUTextureView target = ft_render_webgpu_post_target(s_surface_width, s_surface_height);
 
@@ -1140,9 +1158,9 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
             multisampled_view = ft_render_webgpu_post_multisampled(encoder);
         }
         if (multisampled_view != NULL) {
-            ft_render_webgpu_scene_draw(encoder, multisampled_view, scene_view, 1, is_reflecting >= 2);
+            ft_render_webgpu_scene_draw(encoder, multisampled_view, scene_view, 1, has_positions);
         } else {
-            ft_render_webgpu_scene_draw(encoder, scene_view, NULL, 1, is_reflecting >= 2 && scene_view != view);
+            ft_render_webgpu_scene_draw(encoder, scene_view, NULL, 1, has_positions && scene_view != view);
         }
         if (scene_view != view) {
             /* Netteté : faible 0,5, moyenne 1. */

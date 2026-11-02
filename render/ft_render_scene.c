@@ -131,9 +131,27 @@ int ft_render_scene_is_race_frame(void)
 static int s_track = -1;
 
 /** @brief Circuit chargé, déclaré par le jeu (voir ft_render_scene.h). */
+/** Phares basculés par les joueurs (ft_render_scene_toggle_car_headlights), par voiture. */
+static unsigned char s_car_headlights_flipped[FT_RENDER_SCENE_MAX_CARS];
+
 void ft_render_scene_set_track(int track_index)
 {
     s_track = track_index;
+    SDL_zeroa(s_car_headlights_flipped);
+}
+
+/** @brief Bascule les phares d'une voiture (voir ft_render_scene.h). */
+void ft_render_scene_toggle_car_headlights(int car)
+{
+    if (car >= 0 && car < FT_RENDER_SCENE_MAX_CARS) {
+        s_car_headlights_flipped[car] ^= 1;
+    }
+}
+
+/** @brief Phares d'une voiture inversés par rapport à l'heure (voir ft_render_scene.h). */
+int ft_render_scene_car_headlights_flipped(int car)
+{
+    return car >= 0 && car < FT_RENDER_SCENE_MAX_CARS ? s_car_headlights_flipped[car] : 0;
 }
 
 /** @brief Circuit chargé (voir ft_render_scene.h). */

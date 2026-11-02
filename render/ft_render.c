@@ -764,18 +764,16 @@ static void build_wide_overlay(void)
 }
 
 /**
- * @brief Calque d'effet à poser sur toute la zone d'affichage (élargie ou non) : l'image du jeu y est
- *        centrée, à sa taille à l'écran (ft_render_set_image_scale). Chaque ligne suit la bande de la
- *        ligne de l'image correspondante, la bande étant bornée à ses extrémités et les lignes hors
- *        de l'image prenant celle du bord.
+ * @brief Calque d'effet à poser sur toute la zone d'affichage (élargie ou non) : les bandes des lignes
+ *        de l'image du jeu y sont étirées à toute la zone. En écran large, le cercle s'ouvre et se
+ *        ferme sur les côtés en même temps qu'au centre, au lieu d'y garder la couleur du bord de
+ *        l'image jusqu'à sa dernière ligne.
  * @param width Largeur du calque en pixels de l'image du jeu.
  * @param height Hauteur du calque en pixels de l'image du jeu.
  * @return Le calque (width × height mots 0xAARRGGBB), ou NULL si la mémoire manque.
  */
 static const uint32_t *build_effect(int width, int height)
 {
-    int left = (width - s_width) / 2;
-    int top = (height - s_height) / 2;
     int row;
     int x;
 
@@ -790,10 +788,12 @@ static const uint32_t *build_effect(int width, int height)
     }
     for (row = 0; row < height; ++row) {
         uint32_t *line = s_effect + (size_t)row * (size_t)width;
-        int image_row = SDL_clamp(row - top, 0, s_height - 1);
+        int image_row = SDL_clamp((int)(((double)row + 0.5) * (double)s_height / (double)height), 0, s_height - 1);
 
         for (x = 0; x < width; ++x) {
-            line[x] = s_side_bands[image_row] != NULL ? shade_color(image_row, x - left) : 0u;
+            int column = (int)(((double)x + 0.5) * (double)s_width / (double)width);
+
+            line[x] = s_side_bands[image_row] != NULL ? shade_color(image_row, column) : 0u;
         }
     }
     return s_effect;

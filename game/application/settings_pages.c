@@ -7,6 +7,7 @@
 #include "game/application/settings_pages.h"
 
 #include <stddef.h>
+#include <stdio.h>
 
 #include "game/application/menu_captions.h"
 #include "game/application/menu_object_records.h"
@@ -207,6 +208,16 @@ static int value_count(const Line *line)
 }
 
 /**
+ * @brief Dit si une ligne se montre en curseur (docs/ATMOSPHERE_PLAN.md).
+ * @param line La ligne.
+ * @return Non nul pour un réglage du rendu en curseur.
+ */
+static int is_slider(const Line *line)
+{
+    return line->kind == LINE_OPTION && ft_render_option_slider_step(line->index) > 0;
+}
+
+/**
  * @brief Valeur d'une ligne, de 0 à value_count - 1.
  * @param line La ligne.
  * @return La valeur (le préréglage mêlé compte comme ORIGINE pour avancer vers 3DFX).
@@ -301,6 +312,12 @@ static const char *value_text(const Line *line, int value, int language)
         return text != NULL ? text : "";
     }
     case LINE_OPTION:
+        if (is_slider(line) && shown > 0) {
+            static char number[16];
+
+            snprintf(number, sizeof(number), "%d", shown * ft_render_option_slider_step(line->index));
+            return number;
+        }
         return ft_text(ft_menu_render_option_text(line->index, shown), language);
     case LINE_3DFX:
         if (line->index == FT_RENDER_OPTION_3DFX_COLORS) {
@@ -458,6 +475,9 @@ void ft_settings_view_draw(FtSettingsView *view, uint8_t *panel, uint8_t *surfac
         label_column = text_width > label_column ? text_width : label_column;
         for (value = 0; value < value_count(&lines[index]); ++value) {
             text_width = ft_menu_pill_text_width(value_text(&lines[index], value, language), FT_MENU_PILL_FONT_VALUE);
+            if (is_slider(&lines[index])) {
+                text_width += FT_MENU_PILL_SLIDER_WIDTH + FT_MENU_PILL_SLIDER_GAP;
+            }
             value_column = text_width > value_column ? text_width : value_column;
         }
         if (lines[index].kind == LINE_PRESET) {
@@ -482,7 +502,12 @@ void ft_settings_view_draw(FtSettingsView *view, uint8_t *panel, uint8_t *surfac
         ft_menu_pills_add(&s_pills, label_text(line, language),
                           !is_on ? FT_MENU_PILL_FONT_GREY : is_chosen ? FT_MENU_PILL_FONT_CHOSEN : FT_MENU_PILL_FONT_NORMAL,
                           label_x, pill_row, FT_MENU_PILL_ALIGN_LEFT);
-        if (line->kind != LINE_PAGE) {
+        if (is_slider(line)) {
+            ft_menu_pills_add_slider(&s_pills, value_text(line, -1, language),
+                                     !is_on ? FT_MENU_PILL_FONT_VALUE_GREY :
+                                     is_chosen ? FT_MENU_PILL_FONT_VALUE_CHOSEN : FT_MENU_PILL_FONT_VALUE,
+                                     value_x, pill_row, line_value(line), value_count(line));
+        } else if (line->kind != LINE_PAGE) {
             ft_menu_pills_add(&s_pills, value_text(line, -1, language),
                               !is_on ? FT_MENU_PILL_FONT_VALUE_GREY :
                               is_chosen ? FT_MENU_PILL_FONT_VALUE_CHOSEN : FT_MENU_PILL_FONT_VALUE,

@@ -70,7 +70,7 @@ int ft_harness_player_count(void);
 bool ft_harness_is_image_frame(void);
 
 /** Nombre maximal de commandes « option » d'un scénario. */
-#define FT_HARNESS_OPTION_COUNT_MAX 16
+#define FT_HARNESS_OPTION_COUNT_MAX 48
 
 /**
  * @brief Nombre de réglages du rendu donnés par le scénario (commande « option <clé> <valeur> »,

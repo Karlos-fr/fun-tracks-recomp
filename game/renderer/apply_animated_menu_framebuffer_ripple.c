@@ -14,6 +14,7 @@
 #include "game/renderer/update_frontend_sequence_frame.h"
 #include "game/renderer/store_timed_text_message.h"
 #include <string.h>
+#include "game/application/menu_canvas.h"
 #include "game/application/menu_text_tables.h"
 #include "game/application/system_graphics_loading.h"
 #include "game/renderer/byte_band_lookup.h"
@@ -55,6 +56,37 @@ void ft_gfx_draw_timed_text_messages(void)
     } while ((const char *)countdown < FT_TIMED_TEXT_END);
 }
 
+/**
+ * @brief Recomp (docs/MENU_PLAN.md) : le cercle des menus sur la grande image des menus en 3D
+ *        (menu_canvas.h), au lieu de la bande de 320 × 200 du jeu, qui le laissait dans le coin en
+ *        haut à gauche. Même calcul que le jeu dans un mode de cette taille (640 × 480 : échelle 2) ;
+ *        le rendu applique l'assombrissement de chaque ligne.
+ * @param radius Rayon de l'ellipse, à l'échelle de 320 colonnes.
+ */
+static void shade_tall_canvas_ripple(double radius)
+{
+    int32_t width = ft_menu_canvas_pitch();
+    int32_t height = ft_menu_canvas_height();
+    double half_height = (double)(height / 2);
+    int32_t row;
+
+    radius = (double)(width / 320) * radius * 4.0;
+    for (row = 0; row < height; ++row) {
+        int32_t span = 0;
+
+        if ((double)row > half_height - radius && (double)row < half_height + radius) {
+            double angle = ft_asin((((double)row - (half_height - radius)) / (radius * 2.0) - 0.5) * 2.0);
+
+            span = (int32_t)((double)width * ft_cos(angle) / (double)height * radius * 0.75);
+        }
+        if (span < 0) span = 0;
+        if (span <= width / 2 + 4) {
+            ft_render_effect_shade_row(row, g_gfx_byte_band_lookup_base + span * 800, 400 - width / 2, 800,
+                                       (*(unsigned char * *)&g_gfx_active_level_shadow_data));
+        }
+    }
+}
+
 /* Origine : 0x004043D0 ApplyAnimatedMenuFramebufferRipple. */
 /** Fait onduler l'image des menus : les pixels passent par une bande
  *  elliptique animée de rayon radius. */
@@ -71,6 +103,10 @@ void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
     double end_row;
 
     ft_gfx_process_sound_queue_if_enabled();
+    if (ft_menu_canvas_margin_x() > 0) {
+        shade_tall_canvas_ripple(radius);
+        return;
+    }
     mode = (*(int32_t *)&g_gfx_display_mode_index);
     width = ((int32_t (*)[2])g_display_dimensions)[mode][0];
     scale = width / 320;

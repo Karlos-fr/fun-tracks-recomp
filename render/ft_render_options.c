@@ -15,11 +15,15 @@
 /** Plus grand nombre de valeurs d'un réglage. */
 #define MAX_VALUES 8
 
-/** Un réglage : sa clé et les mots de ses valeurs dans le fichier de réglages. */
+/** Un réglage : sa clé et les mots de ses valeurs dans le fichier de réglages. Un curseur
+ *  (docs/ATMOSPHERE_PLAN.md) range un nombre, multiple de son pas ; ses mots sont des noms acceptés à
+ *  la lecture (anciennes valeurs), chacun pour une position. */
 typedef struct OptionInfo {
     const char *key;                /**< Clé dans fun_tracks_recomp.ini. */
     const char *values[MAX_VALUES]; /**< Mot de chaque valeur, la valeur 0 d'abord (par défaut). */
-    int value_count;                /**< Nombre de valeurs. */
+    int value_count;                /**< Nombre de valeurs (positions d'un curseur). */
+    int step;                       /**< Curseur : écart entre deux positions ; 0 pour une liste. */
+    int word_positions[MAX_VALUES]; /**< Curseur : position nommée par chaque mot. */
 } OptionInfo;
 
 /** Réglages, dans l'ordre de FtRenderOption. */
@@ -34,7 +38,7 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "lighting", { "original", "dynamic" }, 2 },
     { "shadows", { "original", "simple", "detailed" }, 3 },
     { "reflections", { "no", "yes", "full" }, 3 },
-    { "relief", { "no", "yes" }, 2 },
+    { "relief", { "no", "yes", "strong" }, 11, 10, { 0, 4, 10 } },
     { "round_wheels", { "no", "yes" }, 2 },
     { "fps_counter", { "no", "yes" }, 2 },
     { "weather", { "original", "rain", "storm", "snow" }, 4 },
@@ -42,6 +46,18 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "rain_ripples", { "no", "yes" }, 2 },
     { "time_of_day", { "original", "day", "dusk", "night" }, 4 },
     { "sky", { "original", "yes" }, 2 },
+    { "light_balance", { "soft", "realistic" }, 2 },
+    { "sun_height", { "original" }, 18, 5, { 0 } },
+    { "sun_direction", { "original" }, 24, 15, { 0 } },
+    { "moon_phase", { "original" }, 11, 10, { 0 } },
+    { "soft_shadows", { "no" }, 11, 10, { 0 } },
+    { "film_look", { "no", "yes" }, 2 },
+    { "bloom", { "no" }, 11, 10, { 0 } },
+    { "god_rays", { "no" }, 11, 10, { 0 } },
+    { "ambient_occlusion", { "no" }, 11, 10, { 0 } },
+    { "clouds", { "original" }, 11, 10, { 0 } },
+    { "rain_amount", { "original" }, 11, 10, { 0 } },
+    { "wind", { "no" }, 11, 10, { 0 } },
     { "3dfx_effects", { "original", "3dfx" }, 2 },
     { "3dfx_scenery", { "original", "3dfx" }, 2 },
     { "3dfx_rain", { "original", "3dfx" }, 2 },
@@ -60,15 +76,50 @@ static int s_values[FT_RENDER_OPTION_COUNT] = { -1 };
  */
 static int find_value(int option, const char *word)
 {
+    const OptionInfo *info = &s_options[option];
     int value;
 
-    word = ft_settings_canonical_value(s_options[option].key, word);
-    for (value = 0; value < s_options[option].value_count; ++value) {
-        if (SDL_strcasecmp(word, s_options[option].values[value]) == 0) {
+    word = ft_settings_canonical_value(info->key, word);
+    if (info->step > 0) {
+        char *end = NULL;
+        long number = SDL_strtol(word, &end, 10);
+
+        for (value = 0; value < MAX_VALUES && info->values[value] != NULL; ++value) {
+            if (SDL_strcasecmp(word, info->values[value]) == 0) {
+                return info->word_positions[value];
+            }
+        }
+        if (end == word || *end != 0 || number < 0) {
+            return -1;
+        }
+        /* Position la plus proche, dans les bornes. */
+        value = (int)((number + info->step / 2) / info->step);
+        return value < info->value_count ? value : info->value_count - 1;
+    }
+    for (value = 0; value < info->value_count; ++value) {
+        if (SDL_strcasecmp(word, info->values[value]) == 0) {
             return value;
         }
     }
     return -1;
+}
+
+/**
+ * @brief Mot rangé dans le fichier de réglages pour une valeur : celui de la liste, ou le nombre d'un
+ *        curseur.
+ * @param option Un FtRenderOption.
+ * @param value Rang de la valeur.
+ * @param buffer Reçoit le nombre d'un curseur.
+ * @param size Taille de buffer.
+ * @return Le mot.
+ */
+static const char *value_word(int option, int value, char *buffer, size_t size)
+{
+    if (s_options[option].step > 0) {
+        SDL_snprintf(buffer, size, "%d", value * s_options[option].step);
+        return buffer;
+    }
+    return s_options[option].values[value];
 }
 
 /** @brief Lit tous les réglages dans le fichier de réglages au premier appel ; un mot inconnu donne 0. */
@@ -107,9 +158,17 @@ void ft_render_option_set(int option, int value)
         value = 0;
     }
     if (s_values[option] != value) {
+        char number[16];
+
         s_values[option] = value;
-        ft_settings_set(s_options[option].key, s_options[option].values[value]);
+        ft_settings_set(s_options[option].key, value_word(option, value, number, sizeof(number)));
     }
+}
+
+/** @brief Pas d'un curseur (voir ft_render_options.h). */
+int ft_render_option_slider_step(int option)
+{
+    return option >= 0 && option < FT_RENDER_OPTION_COUNT ? s_options[option].step : 0;
 }
 
 /** @brief Dit si un réglage a un effet (voir ft_render_options.h). */
@@ -128,10 +187,27 @@ int ft_render_option_is_available(int option)
     case FT_RENDER_OPTION_RELIEF:
     case FT_RENDER_OPTION_TIME_OF_DAY:
     case FT_RENDER_OPTION_SKY:
+    case FT_RENDER_OPTION_LIGHT_BALANCE:
+    case FT_RENDER_OPTION_SUN_HEIGHT:
+    case FT_RENDER_OPTION_SUN_DIRECTION:
+    case FT_RENDER_OPTION_FILM_LOOK:
+    case FT_RENDER_OPTION_AMBIENT_OCCLUSION:
         return ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0;
     case FT_RENDER_OPTION_RIPPLES:
         return ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0 &&
                (ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 1 || ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 2);
+    case FT_RENDER_OPTION_SOFT_SHADOWS:
+        return ft_render_option_effective(FT_RENDER_OPTION_SHADOWS) != 0;
+    case FT_RENDER_OPTION_BLOOM:
+        return ft_render_option_effective(FT_RENDER_OPTION_FILM_LOOK) != 0;
+    case FT_RENDER_OPTION_GOD_RAYS:
+    case FT_RENDER_OPTION_MOON_PHASE:
+    case FT_RENDER_OPTION_CLOUDS:
+        return ft_render_option_effective(FT_RENDER_OPTION_SKY) != 0;
+    case FT_RENDER_OPTION_RAIN_AMOUNT:
+        return ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 1 || ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 2;
+    case FT_RENDER_OPTION_WIND:
+        return ft_render_option_get(FT_RENDER_OPTION_WEATHER) != 0 || ft_render_option_effective(FT_RENDER_OPTION_SKY) != 0;
     case FT_RENDER_OPTION_TEXTURES:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0 &&
                (ft_render_texture_pack_is_present(2) || ft_render_texture_pack_is_present(4));

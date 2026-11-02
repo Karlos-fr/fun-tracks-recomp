@@ -173,6 +173,15 @@ typedef struct GpuView {
     float sky_zenith[4];     /* Ciel (docs/SKY_PLAN.md) : couleur au zénith (rgb) ; a : 0 sans ciel, sinon
                                 1 plus la part d'étoiles. */
     float sky_horizon[4];    /* Couleur à l'horizon (rgb) ; a : couverture nuageuse, de 0 à 1. */
+    float ambient_sky[4];    /* Lumière ambiante venue du ciel, sur les faces tournées vers le haut (rgb ;
+                                docs/ATMOSPHERE_PLAN.md, étape 1). */
+    float ambient_ground[4]; /* Lumière ambiante renvoyée par le sol, sur les faces tournées vers le bas (rgb) ;
+                                w : terminateur de la lune (sa phase, sky_color). */
+    float effects[4];        /* Réglages en curseur (docs/ATMOSPHERE_PLAN.md) : force du relief (x, de 0 à 1),
+                                douceur des ombres (y, de 0 à 1), texel de la carte d'ombre (z) et sa
+                                profondeur (w), en unités du monde. */
+    float grade[4];          /* Rendu film (docs/ATMOSPHERE_PLAN.md, étape 3) : en service (x : 1) ; dérive
+                                des nuages avec le vent (yz, unités du plan des nuages par seconde). */
     float wakes[VIEW_WAKES][4]; /* Rides des roues dans les flaques (ft_render_splashes.h), les plus
                                 proches de la caméra : point de passage par rapport à elle (x, z), âge
                                 en secondes, force (0 : aucune). */
@@ -266,11 +275,15 @@ static int s_texture_scale;
  *  (shadow_tile), leurs vues, la comparaison de profondeur et le tracé de la profondeur vue du soleil. */
 static WGPUTexture s_shadow_texture;
 static WGPUTextureView s_shadow_array_view;
-/** Couches de la carte d'ombre (budget par vue : shadow_tile). */
+/** Couches de la carte d'ombre par cascade (budget par vue : shadow_tile). */
 #define SHADOW_LAYERS 2
-static WGPUTextureView s_shadow_layer_views[SHADOW_LAYERS];
+/** Cascades d'ombre : une carte fine près de la caméra, une large au loin (couches SHADOW_LAYERS et
+ *  suivantes ; le shader y ajoute SHADOW_LAYERS). */
+#define SHADOW_CASCADES 2
+static WGPUTextureView s_shadow_layer_views[SHADOW_LAYERS * SHADOW_CASCADES];
 static WGPUSampler s_shadow_sampler;
-static WGPURenderPipeline s_shadow_pipeline;
+/** Tracé de la profondeur vue du soleil, pour chaque cascade (vertex_shadow, vertex_shadow_far). */
+static WGPURenderPipeline s_shadow_pipelines[SHADOW_CASCADES];
 /** Sources de lumière de l'image, vue après vue (étape 8), et leur tampon (groupe 0, liaison 7). */
 static GpuLight s_lights[FT_RENDER_SCENE_MAX_VIEWS * MAX_VIEW_LIGHTS];
 static WGPUBuffer s_light_buffer;
@@ -323,7 +336,7 @@ static const char *const s_shader_vertex_source[] = {
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
     "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f,\n"
-    "    wakes: array<vec4f, 48> };\n"
+    "    ambient_sky: vec4f, ambient_ground: vec4f, effects: vec4f, grade: vec4f, wakes: array<vec4f, 48> };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
@@ -428,15 +441,25 @@ static const char *const s_shader_vertex_source[] = {
     "    return output;\n"
     "}\n"
     ,
-    /* Carte d'ombre (étape 7) : le sommet vu du soleil, en projection orthogonale autour de la caméra. */
-    "@vertex fn vertex_shadow(input: VertexInput, @builtin(instance_index) object_index: u32)\n"
-    "    -> @builtin(position) vec4f {\n"
+    /* Carte d'ombre (étape 7) : le sommet vu du soleil, en projection orthogonale autour de la caméra ;
+     * cascade large (SHADOW_FAR_SCALE) : même centre, quatre fois plus de terrain. */
+    "const SHADOW_FAR_SCALE: f32 = 0.25;\n"
+    "fn shadow_position(input: VertexInput, object_index: u32) -> vec3f {\n"
     "    let object = objects[object_index];\n"
     "    let view = views[u32(object.offset.w)];\n"
     "    let world = object.offset.xyz + object.c0.xyz * input.position.x\n"
     "        + object.c1.xyz * input.position.y + object.c2.xyz * input.position.z;\n"
-    "    return vec4f(dot(view.shadow0.xyz, world) + view.shadow0.w, dot(view.shadow1.xyz, world) + view.shadow1.w,\n"
-    "                 dot(view.shadow2.xyz, world) + view.shadow2.w, 1.0);\n"
+    "    return vec3f(dot(view.shadow0.xyz, world) + view.shadow0.w, dot(view.shadow1.xyz, world) + view.shadow1.w,\n"
+    "                 dot(view.shadow2.xyz, world) + view.shadow2.w);\n"
+    "}\n"
+    "@vertex fn vertex_shadow(input: VertexInput, @builtin(instance_index) object_index: u32)\n"
+    "    -> @builtin(position) vec4f {\n"
+    "    return vec4f(shadow_position(input, object_index), 1.0);\n"
+    "}\n"
+    "@vertex fn vertex_shadow_far(input: VertexInput, @builtin(instance_index) object_index: u32)\n"
+    "    -> @builtin(position) vec4f {\n"
+    "    let p = shadow_position(input, object_index);\n"
+    "    return vec4f(p.xy * SHADOW_FAR_SCALE, p.z, 1.0);\n"
     "}\n"
 };
 
@@ -524,17 +547,83 @@ static const char *const s_shader_fragment_source[] = {
     "}\n"
     /* Éclairage dynamique (étape 7) : normale de la face (dérivées de sa position), lumière du soleil
      * et ombre de la carte ; l'éclairage peint du jeu est gardé, et nuancé de la force du soleil. */
+    /* Rendu film (docs/ATMOSPHERE_PLAN.md, étape 3) : courbe ACES (approximation de Narkowicz, 2015)
+     * sur la lumière avant qu'elle ne soit bornée à 1 : les zones très claires (soleil sur l'eau, phares)
+     * se tassent au lieu de brûler, les ombres s'ouvrent ; couleurs un peu plus saturées. */
+    "fn film(view: View, c: vec3f) -> vec3f {\n"
+    "    if (view.grade.x < 0.5) {\n"
+    "        return c;\n"
+    "    }\n"
+    "    let x = c * 1.1;\n"
+    "    let t = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), vec3f(0.0), vec3f(1.0));\n"
+    "    return clamp(mix(vec3f(dot(t, vec3f(0.2126, 0.7152, 0.0722))), t, 1.2), vec3f(0.0), vec3f(1.0));\n"
+    "}\n"
+    /* Ombre d'une cascade (p : position dans la cascade, de -1 à 1 ; layer : sa couche ; texel : côté
+     * d'un texel en unités du monde ; bias : biais de profondeur). */
+    "fn cascade_shadow(view: View, p: vec3f, layer: i32, texel: f32, bias: f32) -> f32 {\n"
+    "    let local = vec2f(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);\n"
+    "    let size = f32(textureDimensions(shadow_map).x);\n"
+    "    let inner = clamp(local, vec2f(view.shadow_tile.w), vec2f(1.0 - view.shadow_tile.w));\n"
+    "    let uv = view.shadow_tile.xy + inner * view.shadow_tile.z;\n"
+    "    let depth = p.z - bias;\n"
+    "    let soft = view.effects.y;\n"
+    "    if (soft <= 0.0) {\n"
+    "        return textureSampleCompareLevel(shadow_map, shadow_sampler, uv, layer, depth);\n"
+    "    }\n"
+    /* Ombres douces (docs/ATMOSPHERE_PLAN.md, étape 2) : profondeur moyenne des obstacles autour du
+     * point (8 lectures en spirale), puis pénombre d'autant plus large que l'obstacle est loin au-dessus
+     * (effects.w : profondeur de la carte en unités du monde), filtrée par 12 comparaisons lissées en
+     * spirale. Nette au pied des objets, floue plus loin ; mêmes largeurs dans le monde aux deux cascades. */
+    "    let search = max((3.0 + 9.0 * soft) * view.effects.z / texel, 1.0);\n"
+    "    var blockers = 0.0;\n"
+    "    var sum = 0.0;\n"
+    "    for (var i = 0; i < 8; i++) {\n"
+    "        let a = f32(i) * 2.39996;\n"
+    "        let r = sqrt((f32(i) + 0.5) / 8.0) * search;\n"
+    "        let at = clamp(vec2i(uv * size + vec2f(cos(a), sin(a)) * r), vec2i(0), vec2i(i32(size) - 1));\n"
+    "        let d = textureLoad(shadow_map, at, layer, 0);\n"
+    "        if (d < depth) {\n"
+    "            blockers += 1.0;\n"
+    "            sum += d;\n"
+    "        }\n"
+    "    }\n"
+    "    if (blockers == 0.0) {\n"
+    "        return 1.0;\n"
+    "    }\n"
+    "    let gap = (depth - sum / blockers) * view.effects.w;\n"
+    "    let radius = clamp((0.5 + gap * 0.05) * soft / texel, 1.0, 14.0);\n"
+    "    var lit = 0.0;\n"
+    "    for (var i = 0; i < 12; i++) {\n"
+    "        let a = f32(i) * 2.39996 + 0.7;\n"
+    "        let r = sqrt((f32(i) + 0.5) / 12.0) * radius;\n"
+    "        lit += textureSampleCompareLevel(shadow_map, shadow_sampler, uv + vec2f(cos(a), sin(a)) * r / size, layer, depth);\n"
+    "    }\n"
+    "    return lit / 12.0;\n"
+    "}\n"
+    ,
+    /* Ombres en cascade : la carte fine près de la caméra, la carte large au-delà, fondues l'une dans
+     * l'autre ; la carte large s'efface sur son dernier dixième, sans ligne au bord. Profondeur commune ;
+     * texel quatre fois plus grand au loin, d'où un biais plus fort. */
     "fn sun_shadow(view: View, world: vec3f) -> f32 {\n"
     "    let p = vec3f(dot(view.shadow0.xyz, world) + view.shadow0.w, dot(view.shadow1.xyz, world) + view.shadow1.w,\n"
     "                  dot(view.shadow2.xyz, world) + view.shadow2.w);\n"
-    "    let local = vec2f(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);\n"
-    "    if (any(local < vec2f(0.0)) || any(local > vec2f(1.0)) || p.z > 1.0) {\n"
+    "    let reach = max(abs(p.x), abs(p.y));\n"
+    "    let far_reach = reach * SHADOW_FAR_SCALE;\n"
+    "    if (far_reach > 1.0 || p.z > 1.0 || p.z < 0.0) {\n"
     "        return 1.0;\n"
     "    }\n"
-    "    let inner = clamp(local, vec2f(view.shadow_tile.w), vec2f(1.0 - view.shadow_tile.w));\n"
-    "    let uv = view.shadow_tile.xy + inner * view.shadow_tile.z;\n"
-    "    return textureSampleCompareLevel(shadow_map, shadow_sampler, uv, i32(view.shadow_info.y),\n"
-    "                                     p.z - view.shadow_info.z);\n"
+    "    let layer = i32(view.shadow_info.y);\n"
+    "    let blend = smoothstep(0.75, 0.95, reach);\n"
+    "    var lit = 1.0;\n"
+    "    if (blend < 1.0) {\n"
+    "        lit = cascade_shadow(view, p, layer, view.effects.z, view.shadow_info.z);\n"
+    "    }\n"
+    "    if (blend > 0.0) {\n"
+    "        let far = cascade_shadow(view, vec3f(p.xy * SHADOW_FAR_SCALE, p.z), layer + 2,\n"
+    "                                 view.effects.z / SHADOW_FAR_SCALE, view.shadow_info.z * 2.5);\n"
+    "        lit = mix(lit, far, blend);\n"
+    "    }\n"
+    "    return mix(lit, 1.0, smoothstep(0.9, 1.0, max(far_reach, p.z)));\n"
     "}\n"
     /* Sources de lumière (étape 8) : portée décroissante, cône des phares ; un peu de lumière même
      * de biais, pour que la route devant les phares s'éclaire. Reflet de finesse exponent. */
@@ -578,9 +667,22 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    let face_normal = normal;\n"
     "    let material = input.page >> 24u;\n"
-    "    let has_relief = (u32(view.shadow_info.w) & 2u) != 0u && (material == 1u || material == 2u);\n"
+    /* Force du relief (curseur, docs/ATMOSPHERE_PLAN.md) : 0,4 le relief d'origine de la route et du
+     * sol ; strong, la part au-delà, le marque plus et l'étend au décor. */
+    "    let relief = view.effects.x;\n"
+    "    let strong = clamp((relief - 0.4) / 0.6, 0.0, 1.0);\n"
+    "    let has_relief = (u32(view.shadow_info.w) & 2u) != 0u && (material == 1u || material == 2u || (strong > 0.0 && material == 0u));\n"
     "    if (has_relief) {\n"
-    "        normal = relief_normal(input, normal, wx, wy, tx, ty);\n"
+    "        normal = relief_normal(input, normal, wx, wy, tx, ty, 10.0 * relief);\n"
+    "    }\n"
+    /* Relief fort : grain fin du sol (gravier, mottes) tiré d'un bruit fixe dans le monde, là où la
+     * texture, trop lisse ou trop agrandie, n'en donne pas ; effacé au loin (scintillement). */
+    "    if (has_relief && strong > 0.0 && material != 0u) {\n"
+    "        let g = (input.world.xz + view.camera.xz) / 1.6;\n"
+    "        let n0 = value_noise(g);\n"
+    "        let slope = vec2f(value_noise(g + vec2f(0.35, 0.0)), value_noise(g + vec2f(0.0, 0.35))) - n0;\n"
+    "        let near = 1.0 - smoothstep(0.15, 0.6, length(wx));\n"
+    "        normal = normalize(normal - vec3f(slope.x, 0.0, slope.y) * strong * near * abs(face_normal.y));\n"
     "    }\n"
     "    var shadow = 1.0;\n"
     "    if (view.shadow_info.x > 0.5) {\n"
@@ -593,7 +695,8 @@ static const char *const s_shader_fragment_source[] = {
     "    if ((u32(view.shadow_info.w) & 9u) == 9u && (material == 1u || material == 2u) && view.sky.w > 0.5) {\n"
     "        let cover = puddle_cover(input, view, face_normal, wx);\n"
     "        if (cover.x > 0.01) {\n"
-    "            return puddle_water(input, view, color.rgb, cover.x, wx);\n"
+    "            let water = puddle_water(input, view, color.rgb, cover.x, wx);\n"
+    "            return vec4f(film(view, water.rgb), water.a);\n"
     "        }\n"
     "        soaked = cover.y;\n"
     "    }\n"
@@ -619,25 +722,33 @@ static const char *const s_shader_fragment_source[] = {
     "    let rain = select(0.0, 1.0, (u32(view.shadow_info.w) & 4u) != 0u) * level *\n"
     "               (1.0 - smoothstep(0.4, 0.9, length(wx)));\n"
     "    if (rain > 0.0) {\n"
-    "        let ripple = rain_ripple(input.world.xz + view.camera.xz, view.camera.w) * rain;\n"
+    "        let ripple = rain_ripple(input.world.xz + view.camera.xz, view.camera.w, rain_amount(view)) * rain;\n"
     "        mirror = normalize(mirror + vec3f(ripple.x, 0.0, ripple.y) * 0.35);\n"
     "        crest = min(ripple.z, 1.0);\n"
     "    }\n"
+    ,
     "    var shine = vec3f(0.0);\n"
     /* L'eau fonce le sol, y compris sous les phares et les lampadaires (moins qu'au ciel) : sur
      * l'asphalte mouillé, la lumière se voit surtout par ses reflets. Ceux des phares s'étalent sur le
      * sol ; sur les voitures, ils restent fins. L'eau laisse passer la lumière des phares plus qu'elle
      * ne la renvoie : elle s'éclaire peu et se voit par ses reflets. */
     "    let points = point_lights(view, input.world, mirror, gloss, gloss.y * select(1.0, 0.35, is_ground), &shine);\n"
-    "    let light = (vec3f(view.sun_color.a) + direct * view.sun_color.rgb) * gloss.z +\n"
+    /* Ambiance : celle du ciel sur les faces tournées vers le haut, celle du sol vers le bas
+     * (docs/ATMOSPHERE_PLAN.md, étape 1 ; les mêmes en lumière douce). */
+    "    let ambient = mix(view.ambient_ground.rgb, view.ambient_sky.rgb, normal.y * 0.5 + 0.5);\n"
+    "    let light = (ambient + direct * view.sun_color.rgb) * gloss.z +\n"
     "                points * mix(1.0, gloss.z, 0.6) * (1.0 - 0.7 * flat_water);\n"
     "    var lit = color.rgb * mix(vec3f(gloss.z), light, view.sun.w) * soaked;\n"
     /* Relief : ombrage à part, rapport de la lumière du soleil sur la normale inclinée à celle sur la
-     * face plate ; les creux foncent et les bosses s'éclairent, quel que soit l'ombrage peint. */
+     * face plate ; les creux foncent et les bosses s'éclairent, quel que soit l'ombrage peint. Relief
+     * fort : écart plus grand, et un petit reflet du soleil sur les bosses au soleil. */
     "    if (has_relief) {\n"
-    "        let bumped_light = 0.3 + 0.7 * max(dot(normal, view.sun.xyz), 0.0) * shadow;\n"
-    "        let flat_light = 0.3 + 0.7 * max(dot(face_normal, view.sun.xyz), 0.0) * shadow;\n"
-    "        lit *= clamp(bumped_light / flat_light, 0.5, 1.5);\n"
+    "        let base = 0.3 - 0.15 * strong;\n"
+    "        let bumped_light = base + (1.0 - base) * max(dot(normal, view.sun.xyz), 0.0) * shadow;\n"
+    "        let flat_light = base + (1.0 - base) * max(dot(face_normal, view.sun.xyz), 0.0) * shadow;\n"
+    "        lit *= clamp(bumped_light / flat_light, 0.5 - 0.15 * strong, 1.5 + 0.4 * strong);\n"
+    "        let half_way = normalize(view.sun.xyz - normalize(input.world));\n"
+    "        lit += view.sun_color.rgb * shadow * pow(max(dot(normal, half_way), 0.0), 18.0) * 0.12 * strong * view.sun.w;\n"
     "    }\n"
     "    if (gloss.x > 0.0) {\n"
     "        let eye = -normalize(input.world);\n"
@@ -665,7 +776,7 @@ static const char *const s_shader_fragment_source[] = {
     "    } else if (view.sky.w >= 0.5) {\n"
     "        mark = 1.0 - 0.5 * flat_wet * mix(0.25, 1.0, puddle);\n"
     "    }\n"
-    "    return vec4f(lit, mark);\n"
+    "    return vec4f(film(view, lit), mark);\n"
     "}\n"
     ,
     /* Flaques (Driveclub pour référence) : de l'eau claire sur l'asphalte. Elle renvoie le ciel (et le
@@ -681,7 +792,7 @@ static const char *const s_shader_fragment_source[] = {
     "    var normal = vec3f(0.0, 1.0, 0.0);\n"
     "    let near = 1.0 - smoothstep(0.4, 0.9, length(wx));\n"
     "    if ((u32(view.shadow_info.w) & 4u) != 0u) {\n"
-    "        let ripple = rain_ripple(ground, view.camera.w) * near;\n"
+    "        let ripple = rain_ripple(ground, view.camera.w, rain_amount(view)) * near;\n"
     "        normal = normalize(normal + vec3f(ripple.x, 0.0, ripple.y) * 0.18);\n"
     "    }\n"
     "    let chop = vec2f(value_noise(ground / 9.0 + view.camera.w * 0.6), value_noise(ground / 9.0 + vec2f(5.0, 3.0) - view.camera.w * 0.5)) - 0.5;\n"
@@ -762,6 +873,9 @@ static const char *const s_shader_fragment_source[] = {
     "    return mix(mix(shape_hash(cell), shape_hash(cell + vec2f(1.0, 0.0)), s.x),\n"
     "               mix(shape_hash(cell + vec2f(0.0, 1.0)), shape_hash(cell + vec2f(1.0, 1.0)), s.x), s.y);\n"
     "}\n"
+    "fn rain_amount(view: View) -> f32 {\n"
+    "    return select(1.0, view.grade.w, view.grade.w > 0.0);\n"
+    "}\n"
     "fn puddle_shape(view: View, world: vec3f) -> f32 {\n"
     "    let ground = world.xz + view.camera.xz;\n"
     "    let q = ground / 130.0 + vec2f(shape_noise(ground / 260.0), shape_noise(ground / 260.0 + vec2f(9.0, 4.0))) * 1.3;\n"
@@ -770,14 +884,16 @@ static const char *const s_shader_fragment_source[] = {
     ,
     /* Part d'eau du pixel (x) et assombrissement de la frange trempée autour (y) : contour fixe dans le
      * monde, sur le sol à plat (la route admet de légères pentes, les bas-côtés non) ; bord adouci
-     * selon la taille du pixel au sol. */
+     * selon la taille du pixel au sol. Le seuil suit la force de la pluie : flaques plus grandes sous
+     * un déluge, petites et rares sous la bruine. */
     "fn puddle_cover(input: VertexOutput, view: View, face_normal: vec3f, wx: vec3f) -> vec2f {\n"
     "    let road = (input.page >> 24u) == 1u;\n"
     "    let level_ground = smoothstep(select(0.93, 0.55, road), select(0.97, 0.7, road), abs(face_normal.y));\n"
     "    let shape = puddle_shape(view, input.world);\n"
     "    let edge = 0.012 + length(wx) * 0.0015;\n"
-    "    return vec2f(smoothstep(0.61 - edge, 0.61 + edge, shape) * level_ground,\n"
-    "                 1.0 - 0.4 * smoothstep(0.5, 0.6, shape) * level_ground);\n"
+    "    let rise = 0.06 * clamp((rain_amount(view) - 1.0) / 1.6, -1.0, 1.0);\n"
+    "    return vec2f(smoothstep(0.61 - rise - edge, 0.61 - rise + edge, shape) * level_ground,\n"
+    "                 1.0 - 0.4 * smoothstep(0.5 - rise, 0.6 - rise, shape) * level_ground);\n"
     "}\n"
     "fn demo_puddle_shade(input: VertexOutput, front_facing: bool, wx: vec3f, wy: vec3f, tx: vec2f, ty: vec2f, depth_gradient: vec2f) -> vec4f {\n"
     "    let view = views[input.view];\n"
@@ -835,7 +951,7 @@ static const char *const s_shader_fragment_source[] = {
     "                              i32(input.page & 0xffffu), tx / 256.0, ty / 256.0).rgb;\n"
     "    return dot(c, vec3f(0.3, 0.59, 0.11));\n"
     "}\n"
-    "fn relief_normal(input: VertexOutput, normal: vec3f, wx: vec3f, wy: vec3f, tx: vec2f, ty: vec2f) -> vec3f {\n"
+    "fn relief_normal(input: VertexOutput, normal: vec3f, wx: vec3f, wy: vec3f, tx: vec2f, ty: vec2f, gain: f32) -> vec3f {\n"
     "    let step = max(1.0, max(length(tx), length(ty)));\n"
     "    let du = vec2f(step, 0.0);\n"
     "    let dv = vec2f(0.0, step);\n"
@@ -846,7 +962,7 @@ static const char *const s_shader_fragment_source[] = {
     "    let t = p1 * tx.x + p2 * ty.x;\n"
     "    let b = p1 * tx.y + p2 * ty.y;\n"
     "    let scale = inverseSqrt(max(max(dot(t, t), dot(b, b)), 1e-20));\n"
-    "    return normalize(normal - (gu * t + gv * b) * scale * 4.0);\n"
+    "    return normalize(normal - (gu * t + gv * b) * scale * gain);\n"
     "}\n"
     ,
     /* Impacts de pluie (d'après l'effet Pluie de codex-glass, rendu au plus près du réel) : trois couches
@@ -854,10 +970,16 @@ static const char *const s_shader_fragment_source[] = {
      * endroit et un instant tirés au hasard, d'une taille au hasard (de 0,35 à 1). Son onde part vite puis
      * ralentit ; derrière le front, deux ou trois crêtes fines (longueur d'onde de 2,5 unités) qui
      * s'aplatissent en s'élargissant. Rend la pente de la surface d'eau (xy, plan x, z) et la hauteur des
-     * crêtes (z). L'onde reste dans sa case. */
-    "fn rain_ripple(ground: vec2f, time: f32) -> vec3f {\n"
+     * crêtes (z). L'onde reste dans sa case. Force de la pluie (amount, 1 pour celle d'origine) : trois
+     * couches par unité, jusqu'à six ; la dernière, partielle, a des ondes plus faibles. */
+    "fn rain_ripple(ground: vec2f, time: f32, amount: f32) -> vec3f {\n"
     "    var result = vec3f(0.0);\n"
-    "    for (var layer = 0; layer < 3; layer++) {\n"
+    "    let layers = 3.0 * amount;\n"
+    "    for (var layer = 0; layer < 6; layer++) {\n"
+    "        let weight = clamp(layers - f32(layer), 0.0, 1.0);\n"
+    "        if (weight <= 0.0) {\n"
+    "            break;\n"
+    "        }\n"
     "        let p = ground / 40.0 + vec2f(f32(layer) * 0.33, f32(layer) * 0.61);\n"
     "        let cell = floor(p);\n"
     "        let cycle = time * 1.25 + noise_hash(cell + vec2f(f32(layer) * 101.0, 7.0));\n"
@@ -869,7 +991,7 @@ static const char *const s_shader_fragment_source[] = {
     "        let d = max(length(delta), 0.001);\n"
     "        let behind = 1.0 + 14.0 * size * pow(age, 0.6) - d;\n"
     "        let train = smoothstep(-0.8, 0.0, behind) * (1.0 - smoothstep(2.0, 7.0, behind));\n"
-    "        let wave = train * sin(behind * 2.5) * size * (1.0 - age) * (1.0 - age);\n"
+    "        let wave = train * sin(behind * 2.5) * size * (1.0 - age) * (1.0 - age) * weight;\n"
     "        result += vec3f(delta / d * wave, max(wave, 0.0));\n"
     "    }\n"
     "    return result;\n"
@@ -965,8 +1087,10 @@ static const char *const s_shader_fragment_source[] = {
     "    return weather_tint(input, vec4f(color.rgb * views[input.view].sky.rgb, color.a));\n"
     "}\n"
     "fn blended_color(input: VertexOutput, front_facing: bool) -> vec4f {\n"
-    /* Ombres dynamiques actives : les ombres d'origine (faces sombres posées au sol) disparaissent. */
-    "    if (((input.page >> 16u) & 0xffu) == 2u && views[input.view].shadow_info.x > 0.5) {\n"
+    /* Ombres dynamiques actives : les ombres d'origine (faces sombres posées au sol, tracées à la
+     * façon du jeu logiciel ou de la version 3dfx) disparaissent. */
+    "    let original_shadow = ((input.page >> 16u) & 0xffu) == 2u || ((input.page >> 16u) & 0xffu) == 11u;\n"
+    "    if (original_shadow && views[input.view].shadow_info.x > 0.5) {\n"
     "        discard;\n"
     "    }\n"
     "    if (is_back_face(input, front_facing)) {\n"
@@ -1024,17 +1148,35 @@ static const char *const s_shader_fragment_source[] = {
     "    let toward = max(dot(direction, view.sun.xyz), 0.0);\n"
     "    let sun_visible = (1.0 - cover) * smoothstep(-0.05, 0.05, view.sun.y) * (1.0 - step(1.5, view.sky_zenith.a));\n"
     "    color += view.sun_color.rgb * sun_visible * (pow(toward, 8.0) * 0.18 + pow(toward, 90.0) * 0.5 + smoothstep(0.9993, 0.9997, toward) * 2.5);\n"
+    /* La lune (docs/ATMOSPHERE_PLAN.md, étape 4) : la nuit, dans la direction de la lumière de la nuit,
+     * un disque gris-bleu aux mers sombres (bruit fixe sur le disque) dont la part éclairée suit sa
+     * phase (ambient_ground.w : position du terminateur, de -1 nouvelle lune à 1 pleine lune ; 0,55
+     * gibbeuse), et un halo léger ; voilée par les nuages. */
+    "    var moon = vec4f(0.0);\n"
+    "    var moon_halo = vec3f(0.0);\n"
+    "    if (view.sky_zenith.a >= 1.5 && view.sun.y > 0.0) {\n"
+    "        let side = normalize(cross(view.sun.xyz, vec3f(0.0, 1.0, 0.0)));\n"
+    "        let lp = vec2f(dot(direction, side), dot(direction, cross(side, view.sun.xyz))) / 0.021;\n"
+    "        let r2 = dot(lp, lp);\n"
+    "        let lit = smoothstep(-0.15, 0.15, lp.x + view.ambient_ground.w * sqrt(max(1.0 - r2, 0.0)));\n"
+    "        let seas = 0.78 + 0.22 * value_noise(lp * 2.5 + vec2f(3.0, 7.0));\n"
+    "        let veil = 1.0 - 0.85 * cover;\n"
+    "        moon = vec4f(vec3f(0.86, 0.88, 0.95) * seas * mix(0.06, 1.0, lit),\n"
+    "                     (1.0 - smoothstep(0.85, 1.0, r2)) * step(0.5, toward) * veil);\n"
+    "        moon_halo = vec3f(0.35, 0.4, 0.55) * (pow(toward, 600.0) * 0.25 + pow(toward, 60.0) * 0.04) * veil;\n"
+    "    }\n"
     "    if (up > 0.0) {\n"
-    "        let plane = direction.xz / (up + 0.12) * 1.6;\n"
+    "        let plane = direction.xz / (up + 0.12) * 1.6 - view.grade.yz * view.camera.w;\n"
     "        let n = value_noise(plane) * 0.5 + value_noise(plane * 2.1 + vec2f(5.0, 2.0)) * 0.3 + value_noise(plane * 5.3 + vec2f(1.0, 9.0)) * 0.2;\n"
     "        let density = smoothstep(1.0 - cover - 0.1, 1.0 - cover + 0.3, n) * smoothstep(0.0, 0.12, up);\n"
     "        let lit = 0.75 + 0.35 * pow(toward, 3.0) * (1.0 - cover);\n"
     "        let cloud = mix(horizon, vec3f(dot(horizon, vec3f(0.33))), 0.5) * lit * mix(1.15, 0.8, cover * n);\n"
     "        color = mix(color, cloud, density);\n"
-    "        let star = step(0.997, noise_hash(floor(plane * 60.0))) * (view.sky_zenith.a - 1.0) * (1.0 - density);\n"
+    "        let star = step(0.997, noise_hash(floor((plane + view.grade.yz * view.camera.w) * 60.0))) * (view.sky_zenith.a - 1.0) * (1.0 - density);\n"
     "        color += vec3f(star * smoothstep(0.1, 0.4, up));\n"
     "    }\n"
-    "    return color * view.sky.rgb;\n"
+    /* La lune n'est pas assombrie comme le ciel de nuit (multiplicateur sky). */
+    "    return mix(color * view.sky.rgb, moon.rgb, moon.a) + moon_halo;\n"
     "}\n"
     /* Fond d'une vue élargie : un triangle qui couvre la fenêtre de la vue, de la couleur de son
      * fond dans la palette (les vues ne sont lues qu'au traitement des sommets) ; avec le ciel
@@ -1058,7 +1200,7 @@ static const char *const s_shader_fragment_source[] = {
     "        let along = vec2f((input.ndc.x - view.projection.x) / view.projection.y,\n"
     "                          (input.ndc.y - view.projection.z) / view.projection.w);\n"
     "        let direction = normalize(view.r0.xyz * along.x + view.r1.xyz * along.y + view.r2.xyz);\n"
-    "        return vec4f(sky_color(view, direction) * view.tint.rgb + vec3f(view.tint.a), 1.0);\n"
+    "        return vec4f(film(view, sky_color(view, direction)) * view.tint.rgb + vec3f(view.tint.a), 1.0);\n"
     "    }\n"
     "    let color = palette[input.color];\n"
     "    let rgb = vec3f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u)) / 255.0;\n"
@@ -1400,14 +1542,16 @@ static int create_pipelines(WGPUTextureFormat color_format)
     pipeline_descriptor.fragment = NULL;
     depth.depthWriteEnabled = WGPUOptionalBool_True;
     depth.depthCompare = WGPUCompareFunction_Less;
-    s_shadow_pipeline = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    s_shadow_pipelines[0] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    pipeline_descriptor.vertex.entryPoint = string_view("vertex_shadow_far");
+    s_shadow_pipelines[1] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
     /* La variante la plus simple tout de suite : elle vérifie que le shader se compile. */
     if (pipeline_variant(&s_recipes[0], 0) == NULL) {
         return 0;
     }
-    return s_shadow_pipeline != NULL;
+    return s_shadow_pipelines[0] != NULL && s_shadow_pipelines[1] != NULL;
 }
 
 /** Côté d'une couche de la carte d'ombre, en texels. */
@@ -1448,10 +1592,15 @@ static ShadowTile shadow_tile(int rank, int count)
     }
     return tile;
 }
-/** Demi-largeur couverte par une carte d'ombre autour de la caméra, en unités du monde. */
-#define SHADOW_HALF_WIDTH 1600.0
-/** Demi-profondeur couverte vue du soleil, en unités du monde. */
-#define SHADOW_HALF_DEPTH 1500.0
+/** Demi-largeur couverte autour de la caméra par la cascade fine, en unités du monde ; la cascade large
+ *  en couvre SHADOW_FAR_FACTOR fois plus (SHADOW_FAR_SCALE du shader : son inverse). */
+#define SHADOW_HALF_WIDTH 1000.0
+#define SHADOW_FAR_FACTOR 4.0
+/** Profondeur couverte vue du soleil, en unités du monde, devant la caméra (côté soleil) et derrière
+ *  elle. Très large côté soleil : la coupure suit la caméra, et une haute falaise coupée ne porterait
+ *  que l'ombre de son pied, qui s'allongerait à mesure que la caméra approche. */
+#define SHADOW_DEPTH_TOWARD_SUN 20000.0
+#define SHADOW_DEPTH_BEYOND 3000.0
 
 /**
  * @brief Crée les cartes d'ombre (SHADOW_LAYERS couches, partagées en tuiles entre les vues de course
@@ -1469,16 +1618,16 @@ static int create_shadow_resources(void)
     descriptor.dimension = WGPUTextureDimension_2D;
     descriptor.size.width = SHADOW_MAP_SIZE;
     descriptor.size.height = SHADOW_MAP_SIZE;
-    descriptor.size.depthOrArrayLayers = SHADOW_LAYERS;
+    descriptor.size.depthOrArrayLayers = SHADOW_LAYERS * SHADOW_CASCADES;
     descriptor.format = WGPUTextureFormat_Depth32Float;
     s_shadow_texture = wgpuDeviceCreateTexture(s_device, &descriptor);
     if (s_shadow_texture == NULL) {
         return 0;
     }
     view_descriptor.dimension = WGPUTextureViewDimension_2DArray;
-    view_descriptor.arrayLayerCount = SHADOW_LAYERS;
+    view_descriptor.arrayLayerCount = SHADOW_LAYERS * SHADOW_CASCADES;
     s_shadow_array_view = wgpuTextureCreateView(s_shadow_texture, &view_descriptor);
-    for (layer = 0; layer < SHADOW_LAYERS; ++layer) {
+    for (layer = 0; layer < SHADOW_LAYERS * SHADOW_CASCADES; ++layer) {
         view_descriptor.dimension = WGPUTextureViewDimension_2D;
         view_descriptor.baseArrayLayer = (uint32_t)layer;
         view_descriptor.arrayLayerCount = 1;
@@ -1497,7 +1646,7 @@ static void release_shadow_resources(void)
 {
     int layer;
 
-    for (layer = 0; layer < SHADOW_LAYERS; ++layer) {
+    for (layer = 0; layer < SHADOW_LAYERS * SHADOW_CASCADES; ++layer) {
         if (s_shadow_layer_views[layer] != NULL) {
             wgpuTextureViewRelease(s_shadow_layer_views[layer]);
             s_shadow_layer_views[layer] = NULL;
@@ -1515,9 +1664,11 @@ static void release_shadow_resources(void)
         wgpuSamplerRelease(s_shadow_sampler);
         s_shadow_sampler = NULL;
     }
-    if (s_shadow_pipeline != NULL) {
-        wgpuRenderPipelineRelease(s_shadow_pipeline);
-        s_shadow_pipeline = NULL;
+    for (layer = 0; layer < SHADOW_CASCADES; ++layer) {
+        if (s_shadow_pipelines[layer] != NULL) {
+            wgpuRenderPipelineRelease(s_shadow_pipelines[layer]);
+            s_shadow_pipelines[layer] = NULL;
+        }
     }
     if (s_shadow_frame_group != NULL) {
         wgpuBindGroupRelease(s_shadow_frame_group);
@@ -1541,8 +1692,19 @@ static void set_view_sky(const FtRenderSun *sun, GpuView *out)
     float grey = weather == 3 ? 0.78f : weather == 2 ? 0.34f : 0.5f;
     float overcast = weather != 0 ? 1.0f : 0.0f;
     float light = sun->stars > 0.0f ? 0.06f : 0.35f + 0.65f * sun->ambient;
+    float cover = weather != 0 ? (weather == 2 ? 0.95f : 0.85f) : 0.35f;
+    float chosen = (float)ft_render_lights_cloud_cover();
     int channel;
 
+    /* NUAGES (docs/ATMOSPHERE_PLAN.md, étape 5) : la couverture choisie ; au-delà de 0,6, le ciel se
+     * couvre de gris. */
+    if (chosen >= 0.0f) {
+        float grey_share = (chosen - 0.6f) / 0.4f;
+
+        cover = chosen;
+        grey_share = grey_share < 0.0f ? 0.0f : grey_share;
+        overcast = overcast > grey_share ? overcast : grey_share;
+    }
     for (channel = 0; channel < 3; ++channel) {
         float zenith = sun->zenith[channel] + (grey * light * 0.85f - sun->zenith[channel]) * overcast;
         float horizon = sun->horizon[channel] + (grey * light * 1.25f - sun->horizon[channel]) * overcast;
@@ -1551,7 +1713,7 @@ static void set_view_sky(const FtRenderSun *sun, GpuView *out)
         out->sky_horizon[channel] = horizon;
     }
     out->sky_zenith[3] = 1.0f + sun->stars * (1.0f - overcast);
-    out->sky_horizon[3] = weather != 0 ? (weather == 2 ? 0.95f : 0.85f) : 0.35f;
+    out->sky_horizon[3] = cover;
 }
 
 /**
@@ -1571,6 +1733,7 @@ static void build_light(const FtRenderSceneView *view, const ShadowTile *tile, G
     double up[3];
     double length;
     double texel = 2.0 * SHADOW_HALF_WIDTH / (SHADOW_MAP_SIZE * tile->size);
+    double far_texel = texel * SHADOW_FAR_FACTOR;
     int shadows = ft_render_option_effective(FT_RENDER_OPTION_SHADOWS);
     int axis;
 
@@ -1592,6 +1755,39 @@ static void build_light(const FtRenderSceneView *view, const ShadowTile *tile, G
     out->sun_color[1] = sun.color[1];
     out->sun_color[2] = sun.color[2];
     out->sun_color[3] = sun.ambient;
+    for (axis = 0; axis < 3; ++axis) {
+        out->ambient_sky[axis] = sun.ambient_sky[axis];
+        out->ambient_ground[axis] = sun.ambient_ground[axis];
+    }
+    /* Phase de la lune (PHASE DE LA LUNE) : terminateur à 2 × part éclairée - 1 (pleine : un peu au-delà
+     * du bord, aucune ombre sur le disque) ; d'origine, gibbeuse. */
+    {
+        int phase = ft_render_option_effective(FT_RENDER_OPTION_MOON_PHASE);
+
+        out->ambient_ground[3] = phase == 0 ? 0.55f : phase == 10 ? 1.3f : 0.2f * (float)phase - 1.0f;
+    }
+    out->grade[0] = ft_render_option_effective(FT_RENDER_OPTION_FILM_LOOK) != 0 ? 1.0f : 0.0f;
+    /* Force de la pluie (RAIN AMOUNT) : impacts au sol et taille des flaques. */
+    out->grade[3] = (float)ft_render_lights_rain_amount();
+    /* NUAGES choisis : au-delà de 0,35 de couverture, ils voilent le soleil (moins de lumière directe,
+     * un peu plus de lumière du ciel) ; le vent les fait dériver (grade.yz, en unités du plan des
+     * nuages par seconde, docs/ATMOSPHERE_PLAN.md, étape 5). */
+    {
+        double cover = ft_render_lights_cloud_cover();
+        double wind[2];
+
+        if (cover >= 0.0) {
+            float veil = cover > 0.35 ? (float)((cover - 0.35) / 0.65) : 0.0f;
+
+            for (axis = 0; axis < 3; ++axis) {
+                out->sun_color[axis] *= 1.0f - 0.65f * veil;
+                out->ambient_sky[axis] *= 1.0f + 0.35f * veil;
+            }
+        }
+        ft_render_lights_wind(wind);
+        out->grade[1] = (float)(wind[0] * 0.0001);
+        out->grade[2] = (float)(wind[1] * 0.0001);
+    }
     /* Reflets selon la matière et relief (docs/MATERIALS_PLAN.md) ; avec les reflets, la pluie et l'orage
      * ajoutés mouillent le sol, la neige un peu. */
     if (ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0) {
@@ -1605,6 +1801,8 @@ static void build_light(const FtRenderSceneView *view, const ShadowTile *tile, G
     }
     if (ft_render_option_effective(FT_RENDER_OPTION_RELIEF) != 0) {
         out->shadow_info[3] += 2.0f;
+        out->effects[0] = (float)ft_render_option_effective(FT_RENDER_OPTION_RELIEF) /
+                          (float)(ft_render_option_value_count(FT_RENDER_OPTION_RELIEF) - 1);
     }
     if (ft_render_option_effective(FT_RENDER_OPTION_RIPPLES) != 0) {
         out->shadow_info[3] += 4.0f;
@@ -1633,25 +1831,33 @@ static void build_light(const FtRenderSceneView *view, const ShadowTile *tile, G
     for (axis = 0; axis < 3; ++axis) {
         out->shadow_axes[0][axis] = (float)(right[axis] / SHADOW_HALF_WIDTH);
         out->shadow_axes[1][axis] = (float)(up[axis] / SHADOW_HALF_WIDTH);
-        out->shadow_axes[2][axis] = (float)(forward[axis] / (2.0 * SHADOW_HALF_DEPTH));
+        out->shadow_axes[2][axis] = (float)(forward[axis] / (SHADOW_DEPTH_TOWARD_SUN + SHADOW_DEPTH_BEYOND));
     }
-    /* Calage sur les texels : la carte suit la caméra par pas d'un texel. */
+    /* Calage sur les texels : les deux cascades, de même centre, suivent la caméra par pas d'un texel
+     * de la cascade large, multiple de celui de la fine. */
     {
         const double *camera = view->camera.position;
         double along_right = right[0] * camera[0] + right[1] * camera[1] + right[2] * camera[2];
         double along_up = up[0] * camera[0] + up[1] * camera[1] + up[2] * camera[2];
 
-        out->shadow_axes[0][3] = (float)((along_right - floor(along_right / texel) * texel) / SHADOW_HALF_WIDTH);
-        out->shadow_axes[1][3] = (float)((along_up - floor(along_up / texel) * texel) / SHADOW_HALF_WIDTH);
+        out->shadow_axes[0][3] = (float)((along_right - floor(along_right / far_texel) * far_texel) / SHADOW_HALF_WIDTH);
+        out->shadow_axes[1][3] = (float)((along_up - floor(along_up / far_texel) * far_texel) / SHADOW_HALF_WIDTH);
     }
-    out->shadow_axes[2][3] = 0.5f;
+    out->shadow_axes[2][3] = (float)(SHADOW_DEPTH_TOWARD_SUN / (SHADOW_DEPTH_TOWARD_SUN + SHADOW_DEPTH_BEYOND));
     out->shadow_info[0] = 1.0f;
     out->shadow_info[1] = (float)tile->layer;
     out->shadow_tile[0] = tile->x;
     out->shadow_tile[1] = tile->y;
     out->shadow_tile[2] = tile->size;
     out->shadow_tile[3] = 0.5f / (SHADOW_MAP_SIZE * tile->size);
-    out->shadow_info[2] = shadows == 2 ? 0.0012f : 0.0004f;
+    /* Biais de profondeur : 3,6 unités du monde en ombres détaillées, 1,2 sinon. */
+    out->shadow_info[2] = (float)((shadows == 2 ? 3.6 : 1.2) / (SHADOW_DEPTH_TOWARD_SUN + SHADOW_DEPTH_BEYOND));
+    /* Ombres douces (curseur, docs/ATMOSPHERE_PLAN.md) : force, texel et profondeur de la carte en
+     * unités du monde. */
+    out->effects[1] = (float)ft_render_option_effective(FT_RENDER_OPTION_SOFT_SHADOWS) /
+                      (float)(ft_render_option_value_count(FT_RENDER_OPTION_SOFT_SHADOWS) - 1);
+    out->effects[2] = (float)texel;
+    out->effects[3] = (float)(SHADOW_DEPTH_TOWARD_SUN + SHADOW_DEPTH_BEYOND);
 }
 
 /**
@@ -4409,6 +4615,23 @@ static float car_light_fade(const GpuObject *gpu)
 }
 
 /**
+ * @brief Dit si un joueur a basculé les phares d'une voiture déclarée (action PHARES) : de jour, ses
+ *        phares s'allument alors.
+ * @return 1 si oui, 0 sinon.
+ */
+static int any_headlights_flipped(void)
+{
+    int car;
+
+    for (car = 0; car < ft_render_scene_car_count(); ++car) {
+        if (ft_render_scene_car_headlights_flipped(car)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
  * @brief Sources de lumière d'une vue de course (étape 8) : feux des voitures, puis lampadaires du
  *        circuit. En course, les voitures sont celles que le jeu déclare, vues ou non (une voiture
  *        derrière la caméra éclaire la route devant), de la plus proche à la plus lointaine, leurs
@@ -4416,7 +4639,8 @@ static float car_light_fade(const GpuObject *gpu)
  *        vue.
  * @param view Vue de la scène.
  * @param view_index Rang de la vue.
- * @param lights_on Sources allumées : 1 voitures, 2 voitures et lampadaires.
+ * @param lights_on Sources allumées selon l'heure : 0 aucune (de jour, seules les voitures dont le
+ *        joueur a allumé les phares), 1 voitures, 2 voitures et lampadaires.
  * @param out Vue pour le shader, dont le champ lights est rempli.
  */
 static void build_scene_lights(const FtRenderSceneView *view, int view_index, int lights_on, GpuView *out)
@@ -4464,13 +4688,15 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
         }
         for (index = 0; index < used; ++index) {
             float fade = car_light_fade(&cars[order[index]]);
+            /* Phares : allumés de nuit, éteints de jour, inversés par l'action PHARES du joueur. */
+            int is_on = (lights_on > 0) != (ft_render_scene_car_headlights_flipped(ranks[order[index]]) != 0);
 
-            if (fade > 0.0f) {
+            if (fade > 0.0f && is_on) {
                 add_car_lights(view_lights, &count, view_index, meshes[order[index]], &cars[order[index]],
                                brake_level(ranks[order[index]], braking[order[index]]), turbos[order[index]], fade);
             }
         }
-    } else {
+    } else if (lights_on > 0) {
         for (index = 0; index < view->object_count; ++index) {
             const FtRenderObject *object = &view->objects[index];
             const int32_t *mesh = (const int32_t *)object->mesh;
@@ -4650,7 +4876,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             FtRenderSun sun;
 
             ft_render_lights_sun(&sun);
-            if (sun.lights_on > 0) {
+            if (sun.lights_on > 0 || any_headlights_flipped()) {
                 build_scene_lights(view, view_index, sun.lights_on, &gpu_views[view_index]);
             }
         }
@@ -4772,10 +4998,11 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
  * @param view Vue de la scène (étiquettes de ses objets).
  * @param view_index Rang de la vue.
  * @param tile Tuile de la vue dans la carte d'ombre.
+ * @param cascade Cascade tracée : 0 la fine, 1 la large (SHADOW_CASCADES).
  * @param is_first_of_layer Non nul pour la première tuile tracée de sa couche, qui efface la couche.
  */
 static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView *view, int view_index,
-                            const ShadowTile *tile, int is_first_of_layer)
+                            const ShadowTile *tile, int cascade, int is_first_of_layer)
 {
     WGPURenderPassDepthStencilAttachment depth = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
     WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
@@ -4788,14 +5015,14 @@ static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView 
     float top = tile->y * SHADOW_MAP_SIZE;
     float side = tile->size * SHADOW_MAP_SIZE;
 
-    depth.view = s_shadow_layer_views[tile->layer];
+    depth.view = s_shadow_layer_views[tile->layer + cascade * SHADOW_LAYERS];
     /* Les tuiles d'une couche sont tracées l'une après l'autre : seule la première l'efface. */
     depth.depthLoadOp = is_first_of_layer ? WGPULoadOp_Clear : WGPULoadOp_Load;
     depth.depthStoreOp = WGPUStoreOp_Store;
     depth.depthClearValue = 1.0f;
     pass_descriptor.depthStencilAttachment = &depth;
     pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
-    wgpuRenderPassEncoderSetPipeline(pass, s_shadow_pipeline);
+    wgpuRenderPassEncoderSetPipeline(pass, s_shadow_pipelines[cascade]);
     wgpuRenderPassEncoderSetBindGroup(pass, 0, s_shadow_frame_group, 0, NULL);
     wgpuRenderPassEncoderSetViewport(pass, left, top, side, side, 0.0f, 1.0f);
     wgpuRenderPassEncoderSetScissorRect(pass, (uint32_t)left, (uint32_t)top, (uint32_t)side, (uint32_t)side);
@@ -4902,14 +5129,17 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     }
     /* Cartes d'ombre (étape 7) : la profondeur de chaque vue ombrée vue du soleil, avant sa scène. */
     if (is_race_layer) {
-        int is_layer_cleared[SHADOW_LAYERS] = { 0 };
+        int is_layer_cleared[SHADOW_LAYERS * SHADOW_CASCADES] = { 0 };
+        int cascade;
 
         for (view_index = 0; view_index < view_count; ++view_index) {
             const ShadowTile *tile = &s_frame.shadow_tiles[view_index];
 
-            if (tile->layer >= 0) {
-                draw_shadow_map(encoder, &views[view_index], view_index, tile, !is_layer_cleared[tile->layer]);
-                is_layer_cleared[tile->layer] = 1;
+            for (cascade = 0; tile->layer >= 0 && cascade < SHADOW_CASCADES; ++cascade) {
+                int layer = tile->layer + cascade * SHADOW_LAYERS;
+
+                draw_shadow_map(encoder, &views[view_index], view_index, tile, cascade, !is_layer_cleared[layer]);
+                is_layer_cleared[layer] = 1;
             }
         }
     }

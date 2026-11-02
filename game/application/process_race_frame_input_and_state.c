@@ -133,6 +133,10 @@ void ft_app_process_race_frame_input_and_state(void)
 
     /* Recomp (étape 10) : boutons de la manette selon l'état de la course (platform/ft_input). */
     set_race_gamepad_keys();
+    /* Recomp : phares des voitures des joueurs (action PHARES). */
+    if (g_game_paused == 0) {
+        ft_race_humans_update_headlights();
+    }
 
     /* Recomp : réglages d'un joueur ouverts dans la pause ; ils lisent eux-mêmes son appareil
      * (players_menu). La touche tenue à leur fermeture ne compte pas une seconde fois. */

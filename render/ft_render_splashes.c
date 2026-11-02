@@ -6,6 +6,7 @@
  */
 #include "render/ft_render_splashes.h"
 
+#include "render/ft_render_lights.h"
 #include "render/ft_render_scene.h"
 
 #include <math.h>
@@ -388,13 +389,16 @@ static void car_splashes(CarState *car, const double position[3], const double s
 /** @brief Avance les éclaboussures d'une image (voir ft_render_splashes.h). */
 void ft_render_splashes_update(int is_wet)
 {
+    double base_wind[2];
     int car;
     int index;
     int kept = 0;
 
-    /* Vent : il tourne et forcit lentement. */
-    s_wind[0] = s_wind[0] * 0.995 + random_spread() * 0.004;
-    s_wind[1] = s_wind[1] * 0.995 + random_spread() * 0.004;
+    /* Vent : il tourne et forcit lentement, autour du vent choisi (docs/ATMOSPHERE_PLAN.md, étape 5),
+     * ramené en unités par image ; l'eau n'en prend que la moitié. */
+    ft_render_lights_wind(base_wind);
+    s_wind[0] = s_wind[0] * 0.995 + random_spread() * 0.004 + base_wind[0] / 60.0 * 0.5 * 0.005;
+    s_wind[1] = s_wind[1] * 0.995 + random_spread() * 0.004 + base_wind[1] / 60.0 * 0.5 * 0.005;
     /* Naissances : chaque voiture déclarée, d'après son déplacement depuis l'image précédente. */
     for (car = 0; car < MAX_CARS; ++car) {
         const FtRenderObject *body = car < ft_render_scene_car_count() ? ft_render_scene_car(car, NULL, NULL) : NULL;

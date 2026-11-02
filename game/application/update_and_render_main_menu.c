@@ -13,6 +13,8 @@
 #include "game/players/players_menu.h"
 #include "game/application/network_lobby.h"
 #include "game/application/settings_menu.h"
+#include "game/application/update_notice.h"
+#include "platform/ft_settings.h"
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
 #include "platform/ft_input.h"
@@ -163,6 +165,10 @@ static int update_display_options(void)
     }
     if ((g_menu_demo_choice != 0) != (ft_menu_demo_is_enabled() != 0)) {
         ft_menu_demo_set_enabled(g_menu_demo_choice != 0);
+    }
+    /* Recomp : vérification des mises à jour au lancement (prise en compte au lancement suivant). */
+    if ((g_menu_update_choice != 0) != (ft_update_notice_is_check_enabled() != 0)) {
+        ft_settings_set("check_updates", g_menu_update_choice != 0 ? "yes" : "no");
     }
     is_3d = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE;
     changed |= set_item_enabled(&page->items[FT_MENU_DISPLAY_OPTIONS_RESOLUTION], !is_3d);
@@ -760,6 +766,7 @@ void ft_app_update_and_render_main_menu(void)
         ft_players_menu_update();
         ft_settings_menu_update();
         ft_network_lobby_update();
+        ft_update_notice_update();
     }
 
     /* Coins de l'écran (pendant le fondu d'entrée, pas encore). */

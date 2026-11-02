@@ -1878,6 +1878,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "PAUS",
         "PAUSE"
     },
+    [FT_TEXT_PLAYERS_ACTION_HEADLIGHTS] = {
+        "HEADLIGHTS",
+        "SCHEINWERFER",
+        "FARI",
+        "FAROS",
+        "STRALKASTARE",
+        "PHARES"
+    },
     [FT_TEXT_PLAYERS_DEFAULTS] = {
         "DEFAULT CONTROLS",
         "STANDARDTASTEN",
@@ -2174,6 +2182,54 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "4:3",
         "4:3",
         "4:3"
+    },
+    [FT_TEXT_MENU_UPDATES] = {
+        "UPDATES",
+        "UPDATES",
+        "AGGIORNAMENTI",
+        "ACTUALIZACIONES",
+        "UPPDATERINGAR",
+        "MISES A JOUR"
+    },
+    [FT_TEXT_UPDATE_AVAILABLE] = {
+        "NEW VERSION",
+        "NEUE VERSION",
+        "NUOVA VERSIONE",
+        "NUEVA VERSION",
+        "NY VERSION",
+        "NOUVELLE VERSION"
+    },
+    [FT_TEXT_UPDATE_INSTALL] = {
+        "INSTALL AND RESTART",
+        "INSTALLIEREN UND NEU STARTEN",
+        "INSTALLA E RIAVVIA",
+        "INSTALAR Y REINICIAR",
+        "INSTALLERA OCH STARTA OM",
+        "INSTALLER ET RELANCER"
+    },
+    [FT_TEXT_UPDATE_LATER] = {
+        "LATER",
+        "SPATER",
+        "PIU TARDI",
+        "MAS TARDE",
+        "SENARE",
+        "PLUS TARD"
+    },
+    [FT_TEXT_UPDATE_DOWNLOADING] = {
+        "DOWNLOADING...",
+        "WIRD GELADEN...",
+        "DOWNLOAD IN CORSO...",
+        "DESCARGANDO...",
+        "LADDAR NER...",
+        "TELECHARGEMENT..."
+    },
+    [FT_TEXT_UPDATE_FAILED] = {
+        "DOWNLOAD FAILED",
+        "DOWNLOAD FEHLGESCHLAGEN",
+        "DOWNLOAD NON RIUSCITO",
+        "ERROR DE DESCARGA",
+        "NEDLADDNINGEN MISSLYCKADES",
+        "ECHEC DU TELECHARGEMENT"
     },
     [FT_TEXT_MENU_DEMO] = {
         "LIVE DEMO",
@@ -2510,6 +2566,118 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "NOCHE",
         "NATT",
         "NUIT"
+    },
+    [FT_TEXT_MENU_LIGHT_BALANCE] = {
+        "LIGHT",
+        "LICHT",
+        "LUCE",
+        "LUZ",
+        "LJUS",
+        "LUMIERE"
+    },
+    [FT_TEXT_MENU_LIGHT_SOFT] = {
+        "SOFT",
+        "WEICH",
+        "MORBIDA",
+        "SUAVE",
+        "MJUKT",
+        "DOUCE"
+    },
+    [FT_TEXT_MENU_LIGHT_REALISTIC] = {
+        "REALISTIC",
+        "REALISTISCH",
+        "REALISTICA",
+        "REALISTA",
+        "REALISTISKT",
+        "REALISTE"
+    },
+    [FT_TEXT_MENU_SUN_HEIGHT] = {
+        "SUN HEIGHT",
+        "SONNENHOEHE",
+        "ALTEZZA SOLE",
+        "ALTURA DEL SOL",
+        "SOLHOJD",
+        "HAUTEUR SOLEIL"
+    },
+    [FT_TEXT_MENU_SUN_DIRECTION] = {
+        "SUN DIRECTION",
+        "SONNENRICHTUNG",
+        "DIREZIONE SOLE",
+        "DIRECCION DEL SOL",
+        "SOLRIKTNING",
+        "DIRECTION SOLEIL"
+    },
+    [FT_TEXT_MENU_MOON_PHASE] = {
+        "MOON PHASE",
+        "MONDPHASE",
+        "FASE LUNARE",
+        "FASE LUNAR",
+        "MÅNFAS",
+        "PHASE LUNE"
+    },
+    [FT_TEXT_MENU_SOFT_SHADOWS] = {
+        "SOFT SHADOWS",
+        "WEICHE SCHATTEN",
+        "OMBRE MORBIDE",
+        "SOMBRAS SUAVES",
+        "MJUKA SKUGGOR",
+        "OMBRES DOUCES"
+    },
+    [FT_TEXT_MENU_FILM_LOOK] = {
+        "FILM LOOK",
+        "FILMLOOK",
+        "LOOK CINEMA",
+        "ASPECTO CINE",
+        "FILMKANSLA",
+        "RENDU FILM"
+    },
+    [FT_TEXT_MENU_BLOOM] = {
+        "GLOW",
+        "LEUCHTEN",
+        "BAGLIORE",
+        "RESPLANDOR",
+        "GLOD",
+        "HALO"
+    },
+    [FT_TEXT_MENU_GOD_RAYS] = {
+        "LIGHT RAYS",
+        "LICHTSTRAHLEN",
+        "RAGGI DI LUCE",
+        "RAYOS DE LUZ",
+        "LJUSSTRALAR",
+        "RAYONS LUMINEUX"
+    },
+    [FT_TEXT_MENU_AMBIENT_OCCLUSION] = {
+        "AMBIENT SHADING",
+        "UMGEBUNGSSCHATTEN",
+        "OCCLUSIONE",
+        "OCLUSION",
+        "SKUGGHORN",
+        "OCCLUSION"
+    },
+    [FT_TEXT_MENU_CLOUDS] = {
+        "CLOUDS",
+        "WOLKEN",
+        "NUVOLE",
+        "NUBES",
+        "MOLN",
+        "NUAGES"
+    },
+    [FT_TEXT_MENU_RAIN_AMOUNT] = {
+        "RAIN AMOUNT",
+        "REGENMENGE",
+        "QUANTITA PIOGGIA",
+        "CANTIDAD DE LLUVIA",
+        "REGNMANGD",
+        "FORCE DE LA PLUIE"
+    },
+    [FT_TEXT_MENU_WIND] = {
+        "WIND",
+        "WIND",
+        "VENTO",
+        "VIENTO",
+        "VIND",
+        "VENT"
     },
     [FT_TEXT_MENU_TIMES_16] = {
         "16X",

@@ -45,6 +45,12 @@ int32_t ft_race_message_target(int32_t car);
  */
 int32_t ft_race_humans_finished(void);
 
+/**
+ * @brief Phares des voitures des joueurs : un appui sur l'action PHARES d'un joueur les allume ou les
+ *        éteint (ft_render_scene_toggle_car_headlights). À appeler à chaque image de course hors pause.
+ */
+void ft_race_humans_update_headlights(void);
+
 #ifdef __cplusplus
 }
 #endif

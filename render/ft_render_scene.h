@@ -181,6 +181,20 @@ const void *ft_render_scene_lamp_mesh(void);
 void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking, int is_turbo);
 
 /**
+ * @brief Bascule les phares d'une voiture : allumés de nuit et éteints de jour au départ, chaque appel
+ *        les inverse ; ft_render_scene_set_track les remet à l'heure.
+ * @param car Rang de la voiture.
+ */
+void ft_render_scene_toggle_car_headlights(int car);
+
+/**
+ * @brief Dit si les phares d'une voiture sont inversés par rapport à l'heure.
+ * @param car Rang de la voiture.
+ * @return 1 si le joueur les a basculés (allumés de jour, éteints de nuit), 0 sinon.
+ */
+int ft_render_scene_car_headlights_flipped(int car);
+
+/**
  * @brief Nombre de voitures déclarées pour l'image en cours.
  * @return Plus grand rang déclaré plus un ; 0 sans déclaration (course de démo des menus).
  */

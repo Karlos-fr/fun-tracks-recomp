@@ -40,6 +40,7 @@ typedef enum FtPlayerAction {
     FT_PLAYER_ACTION_TURBO,      /**< Turbo. */
     FT_PLAYER_ACTION_REAR_VIEW,  /**< Regard arrière. */
     FT_PLAYER_ACTION_PAUSE,      /**< Pause (menu de pause). */
+    FT_PLAYER_ACTION_HEADLIGHTS, /**< Allumer ou éteindre les phares de sa voiture. */
     FT_PLAYER_ACTION_COUNT
 } FtPlayerAction;
 

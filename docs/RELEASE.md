@@ -48,6 +48,9 @@ Puis, dans un dossier de travail :
   SDK Windows `bin\<version>\x64`, ou les versions publiées du projet) : Direct3D 12 compile alors ses
   shaders avec DXC (lancement d'environ 4 s au lieu de 11 s avec FXC).
   Zip : `Compress-Archive -Path FunTracks.exe,fun_tracks_recomp.ini,dxcompiler.dll,dxil.dll -DestinationPath FunTracks-X.Y.Z-alpha-windows-x64.zip`.
+  La mise à jour du jeu (`platform/ft_update.c`) cherche ce zip dans la dernière version publiée,
+  le télécharge, le décompresse et installe ses fichiers (sauf le `.ini`) : garder son nom, et
+  `FunTracks.exe` à sa racine.
 - `FunTracks-X.Y.Z-alpha-android-arm64.apk` : copie de
   `android/app/build/outputs/apk/release/app-release.apk`.
 
@@ -77,4 +80,6 @@ gh release create vX.Y.Z-alpha -R Karlos-fr/fun-tracks-recomp-releases --target 
   FunTracks-X.Y.Z-alpha-windows-x64.zip FunTracks-X.Y.Z-alpha-android-arm64.apk
 ```
 
-Vérifier la page de la version (deux fichiers joints, pré-version).
+Vérifier la page de la version (deux fichiers joints, pré-version). Les notes (`notes.md`) sont aussi
+celles que le jeu montre en proposant la mise à jour : titres, puces, gras et liens y sont ramenés
+au texte, en majuscules.

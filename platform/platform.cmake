@@ -87,12 +87,17 @@ add_library(ft_platform STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_locale.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_math.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_time.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_update.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_window.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_window_icon.c)
 target_include_directories(ft_platform PUBLIC ${PROJECT_SOURCE_DIR})
 # Version de la recomp, comparée au bonjour d'un invité (ft_net.c).
 target_compile_definitions(ft_platform PRIVATE FT_VERSION_STRING="${PROJECT_VERSION}")
 target_link_libraries(ft_platform PUBLIC SDL3::SDL3-static PRIVATE ft_stb_vorbis enet)
+# Mise à jour du jeu (ft_update.c) : HTTPS par WinHTTP, fourni avec Windows.
+if(WIN32)
+    target_link_libraries(ft_platform PRIVATE winhttp)
+endif()
 
 # stb_image (domaine public), lecture des images PNG et BMP des packs de textures HD
 # (render/ft_render_texture_pack, docs/GRAPHICS_PLAN.md) : stb_image.h v2.30 du même commit de stb,

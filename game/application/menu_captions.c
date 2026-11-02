@@ -345,6 +345,17 @@ static const FtMenuCaption s_display_options_engine_captions[FT_MENU_ENGINE_CAPT
 #endif
 };
 
+/* Recomp : ligne MISES A JOUR des options graphiques (vérification au lancement, platform/ft_update.h). */
+FtMenuTextElement g_menu_display_options_updates_captions[6];
+static const FtMenuCaption s_display_options_updates_captions[6] = {
+    { FT_TEXT_MENU_UPDATES, 143, 16, 16, 128, 143, 1, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_UPDATES, 143, 16, 16, 128, 143, 0, { -147, -155, -156, -147, -154, -149 }, { -131, -139, -140, -131, -138, -133 } },
+    { FT_TEXT_MENU_OFF, 143, 16, 16, 128, 143, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_OFF, 143, 16, 16, 128, 143, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON, 143, 16, 16, 128, 143, 3, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } },
+    { FT_TEXT_MENU_ON, 143, 16, 16, 128, 143, 2, { 28, 36, 37, 28, 36, 35 }, { 28, 36, 37, 28, 36, 35 } }
+};
+
 /* Recomp (docs/MENU_DEMO_PLAN.md) : ligne DEMO EN FOND des options graphiques (course de démo en
  * fond des menus), grisée avec le moteur logiciel. */
 FtMenuTextElement g_menu_display_options_demo_captions[12];
@@ -900,6 +911,7 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_display_options_engine_captions, s_display_options_engine_captions, FT_MENU_ENGINE_CAPTION_COUNT },
     { g_menu_display_options_format_captions, s_display_options_format_captions, 12 },
     { g_menu_display_options_demo_captions, s_display_options_demo_captions, 12 },
+    { g_menu_display_options_updates_captions, s_display_options_updates_captions, 6 },
     { g_menu_sound_options_cd_music_captions, s_sound_options_cd_music_captions, 6 },
     { g_menu_sound_options_sfx_volume_captions, s_sound_options_sfx_volume_captions, 24 },
     { g_menu_sound_options_cd_track_captions, s_sound_options_cd_track_captions, 56 },
@@ -949,7 +961,9 @@ static const FtMenuCaptionGroup s_caption_groups[] = {
     { g_menu_main_quit_captions, s_main_quit_captions, 2 }
 };
 
-/** Ligne d'une amélioration du rendu : son libellé et ceux de ses valeurs, dans l'ordre des valeurs. */
+/** Ligne d'une amélioration du rendu : son libellé et ceux de ses valeurs, dans l'ordre des valeurs ;
+ *  un curseur (ft_render_option_slider_step) n'a que celui de sa position 0, les autres sont des
+ *  nombres. */
 typedef struct FtMenuRenderOptionLine {
     int16_t label;                                                    /**< FtTextId de l'entrée. */
     int16_t values[(FT_MENU_RENDER_OPTION_CAPTION_MAX / 2 - 2) / 2]; /**< FtTextId de chaque valeur. */
@@ -971,7 +985,7 @@ static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_FIRST
     { FT_TEXT_MENU_SHADOWS,
       { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_SHADOWS_SIMPLE, FT_TEXT_MENU_SHADOWS_DETAILED }, 3 },
     { FT_TEXT_MENU_REFLECTIONS, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON, FT_TEXT_MENU_REFLECTIONS_FULL }, 3 },
-    { FT_TEXT_MENU_RELIEF, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
+    { FT_TEXT_MENU_RELIEF, { FT_TEXT_MENU_OFF }, 1 },
     { FT_TEXT_MENU_ROUND_WHEELS, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_FPS_COUNTER, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
     { FT_TEXT_MENU_WEATHER,
@@ -981,6 +995,18 @@ static const FtMenuRenderOptionLine s_render_option_lines[FT_RENDER_OPTION_FIRST
     { FT_TEXT_MENU_TIME_OF_DAY,
       { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_DAY, FT_TEXT_MENU_DUSK, FT_TEXT_MENU_NIGHT }, 4 },
     { FT_TEXT_MENU_SKY, { FT_TEXT_MENU_WEATHER_ORIGINAL, FT_TEXT_MENU_ON }, 2 },
+    { FT_TEXT_MENU_LIGHT_BALANCE, { FT_TEXT_MENU_LIGHT_SOFT, FT_TEXT_MENU_LIGHT_REALISTIC }, 2 },
+    { FT_TEXT_MENU_SUN_HEIGHT, { FT_TEXT_MENU_WEATHER_ORIGINAL }, 1 },
+    { FT_TEXT_MENU_SUN_DIRECTION, { FT_TEXT_MENU_WEATHER_ORIGINAL }, 1 },
+    { FT_TEXT_MENU_MOON_PHASE, { FT_TEXT_MENU_WEATHER_ORIGINAL }, 1 },
+    { FT_TEXT_MENU_SOFT_SHADOWS, { FT_TEXT_MENU_OFF }, 1 },
+    { FT_TEXT_MENU_FILM_LOOK, { FT_TEXT_MENU_OFF, FT_TEXT_MENU_ON }, 2 },
+    { FT_TEXT_MENU_BLOOM, { FT_TEXT_MENU_OFF }, 1 },
+    { FT_TEXT_MENU_GOD_RAYS, { FT_TEXT_MENU_OFF }, 1 },
+    { FT_TEXT_MENU_AMBIENT_OCCLUSION, { FT_TEXT_MENU_OFF }, 1 },
+    { FT_TEXT_MENU_CLOUDS, { FT_TEXT_MENU_WEATHER_ORIGINAL }, 1 },
+    { FT_TEXT_MENU_RAIN_AMOUNT, { FT_TEXT_MENU_WEATHER_ORIGINAL }, 1 },
+    { FT_TEXT_MENU_WIND, { FT_TEXT_MENU_OFF }, 1 },
 };
 
 FtMenuTextElement g_menu_render_option_captions[FT_RENDER_OPTION_GRAPHICS_COUNT][FT_MENU_RENDER_OPTION_CAPTION_MAX];
@@ -1077,7 +1103,7 @@ static void apply_render_option_language(int language)
         const FtMenuRenderOptionLine *line = &s_render_option_lines[option];
         FtMenuTextElement *captions = g_menu_render_option_captions[option];
         int half = 2 + 2 * line->value_count;
-        int y = 143 + 19 * option;
+        int y = 162 + 19 * option;
         int value;
 
         set_render_option_caption(&captions[0], line->label, y, 1, 1, language);

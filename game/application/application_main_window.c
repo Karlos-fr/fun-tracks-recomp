@@ -6,6 +6,7 @@
 #include "game/application/application_main_window.h"
 
 #include <SDL3/SDL_main.h>
+#include "platform/ft_update.h"
 
 #include "platform/engine/directinput_backend.h"
 #include "render/ft_render_texture_pack.h"
@@ -76,6 +77,8 @@ int main(int argc, char *argv[])
         }
     }
     ft_window_shutdown();
+    /* Recomp : nouvelle version téléchargée (update_notice.h) : elle prend la place de cet exe et se lance. */
+    ft_update_install_on_exit();
     return 0;
 }
 

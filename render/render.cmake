@@ -57,6 +57,7 @@ add_library(ft_render STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_colors.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_post.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_ssr.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_light.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_lens.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_particles.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_sprites.c)

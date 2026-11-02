@@ -27,7 +27,9 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_LIGHTING,   /**< Éclairage : 0 celui peint par le jeu, 1 nuancé par le soleil du circuit. */
     FT_RENDER_OPTION_SHADOWS,    /**< Ombres (avec l'éclairage dynamique) : 0 d'origine, 1 voitures, 2 voitures et décor. */
     FT_RENDER_OPTION_REFLECTIONS, /**< Reflets selon la matière, sol mouillé sous la pluie (avec l'éclairage dynamique) : 0 non, 1 oui (traînées des lumières), 2 complets (reflets en espace écran, docs/SSR_PLAN.md). */
-    FT_RENDER_OPTION_RELIEF,     /**< Relief de la route et du sol (avec l'éclairage dynamique) : 0 non, 1 oui. */
+    FT_RENDER_OPTION_RELIEF,     /**< Relief des surfaces (avec l'éclairage dynamique), curseur de 0 à 10 (force par
+                                      dixièmes) : 4 le relief d'origine de la route et du sol ; au-delà, plus
+                                      marqué, aussi sur le décor, docs/ATMOSPHERE_PLAN.md. */
     FT_RENDER_OPTION_ROUND_WHEELS, /**< Roues des voitures : 0 d'origine (prismes à cinq pans), 1 rondes, qui
                                         tournent en roulant. */
     FT_RENDER_OPTION_FPS_COUNTER, /**< Compteur d'images par seconde dans un coin de l'écran : 0 non, 1 oui. */
@@ -37,6 +39,19 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_RIPPLES,    /**< Impacts de pluie sur le sol mouillé et l'eau (avec les reflets et une pluie ajoutée) : 0 non, 1 oui. */
     FT_RENDER_OPTION_TIME_OF_DAY, /**< Moment (avec l'éclairage dynamique) : 0 celui du circuit, 1 jour, 2 crépuscule, 3 nuit. */
     FT_RENDER_OPTION_SKY,        /**< Ciel derrière le décor, reflété par l'eau (avec l'éclairage dynamique) : 0 fond d'origine, 1 ciel (docs/SKY_PLAN.md). */
+    /* docs/ATMOSPHERE_PLAN.md, étape 1 (avec l'éclairage dynamique). */
+    FT_RENDER_OPTION_LIGHT_BALANCE, /**< Lumière : 0 douce (réglages de chaque circuit), 1 réaliste (déduite de la hauteur du soleil). */
+    FT_RENDER_OPTION_SUN_HEIGHT, /**< Hauteur du soleil (la nuit, de la lune), curseur : 0 celle du circuit et du moment, puis 5° par position (jusqu'à 85°). */
+    FT_RENDER_OPTION_SUN_DIRECTION, /**< Direction du soleil, curseur : celle du circuit tournée de 15° par position (jusqu'à 345°). */
+    FT_RENDER_OPTION_MOON_PHASE, /**< Phase de la lune (avec le ciel), curseur : 0 gibbeuse, puis part éclairée du disque par dixièmes (10 : pleine lune). */
+    FT_RENDER_OPTION_SOFT_SHADOWS, /**< Douceur des ombres (avec les ombres), curseur de 0 (nettes) à 10. */
+    FT_RENDER_OPTION_FILM_LOOK,  /**< Rendu film : 0 non, 1 image en virgule flottante et courbe de couleurs façon cinéma. */
+    FT_RENDER_OPTION_BLOOM,      /**< Halo autour des lumières fortes (avec le rendu film), curseur de 0 à 10. */
+    FT_RENDER_OPTION_GOD_RAYS,   /**< Rayons de lumière du soleil (avec le ciel), curseur de 0 à 10. */
+    FT_RENDER_OPTION_AMBIENT_OCCLUSION, /**< Recoins assombris (occlusion ambiante), curseur de 0 à 10. */
+    FT_RENDER_OPTION_CLOUDS,     /**< Nuages du ciel (avec le ciel), curseur : 0 ceux de la météo, puis couverture par dixièmes. */
+    FT_RENDER_OPTION_RAIN_AMOUNT, /**< Force de la pluie ajoutée, curseur : 0 celle d'origine, puis de 1 (bruine) à 10 (déluge). */
+    FT_RENDER_OPTION_WIND,       /**< Vent, curseur de 0 (aucun) à 10 : pluie inclinée, nuages et gerbes poussés. */
     /* Sous-menu 3DFX (docs/3DFX_PLAN.md) : les différences de l'édition 3dfx de 1997. */
     FT_RENDER_OPTION_3DFX_EFFECTS, /**< Effets : 0 du jeu, 1 3dfx (atlas TFX, fumée et étincelles en vraies couleurs). */
     FT_RENDER_OPTION_3DFX_SCENERY, /**< Décor : 0 du jeu, 1 3dfx (cases redessinées des circuits : nuages, feuillage, eau, grilles). */
@@ -109,6 +124,14 @@ int ft_render_option_texture_scale(void);
  * @return Nombre de valeurs (au moins 2), ou 0 pour un réglage inconnu.
  */
 int ft_render_option_value_count(int option);
+
+/**
+ * @brief Dit si un réglage est un curseur, et de combien il avance par position.
+ * @param option Un FtRenderOption.
+ * @return Écart entre deux positions, dans l'unité du réglage (pour cent, degrés), ou 0 pour un
+ *         réglage à choix dans une liste.
+ */
+int ft_render_option_slider_step(int option);
 
 /**
  * @brief Change un réglage d'après sa clé et le mot de sa valeur, tels que dans le fichier de

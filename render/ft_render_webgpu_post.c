@@ -5,6 +5,7 @@
  * Origine : aucune ; ajout de la recomp (docs/GRAPHICS_PLAN.md, étapes 3 et 9).
  */
 #include "render/ft_render_webgpu_post.h"
+#include "render/ft_render_webgpu_light.h"
 #include "render/ft_render_webgpu_ssr.h"
 
 #include <SDL3/SDL.h>
@@ -182,6 +183,8 @@ static PostTexture s_scene;
 static PostTexture s_between;
 /** Image avec les reflets du sol mouillé, avant FXAA et netteté. */
 static PostTexture s_reflected;
+/** Image avec halo, rayons et recoins assombris (docs/ATMOSPHERE_PLAN.md). */
+static PostTexture s_lit;
 /** Avant la passe 16 bits : l'image lissée ou renforcée. */
 static PostTexture s_before_dither;
 /** Passe 16 bits (couleurs des cartes Voodoo). */
@@ -377,6 +380,8 @@ int ft_render_webgpu_post_create(WGPUDevice device, WGPUQueue queue, WGPUTexture
     s_settings = wgpuDeviceCreateBuffer(s_device, &buffer_descriptor);
     /* Reflets en espace écran (docs/SSR_PLAN.md) : sans eux, REFLETS sur COMPLETS garde les traînées. */
     ft_render_webgpu_ssr_create(s_device, s_queue, s_format);
+    /* Halo, rayons et recoins (docs/ATMOSPHERE_PLAN.md) : sans eux, l'image passe telle quelle. */
+    ft_render_webgpu_light_create(s_device, s_queue, s_format);
     return s_copy_pipeline != NULL && s_fxaa_pipeline != NULL && s_sharpen_pipeline != NULL &&
            s_reflect_pipeline != NULL &&
            s_multisampled_copy_pipeline != NULL && s_sampler != NULL && s_settings != NULL;
@@ -398,6 +403,8 @@ static void release_pipeline(WGPURenderPipeline *pipeline)
 void ft_render_webgpu_post_destroy(void)
 {
     ft_render_webgpu_ssr_destroy();
+    ft_render_webgpu_light_destroy();
+    release_texture(&s_lit);
     release_texture(&s_scene);
     release_texture(&s_before_dither);
     release_pipeline(&s_dither_pipeline);
@@ -502,6 +509,11 @@ void ft_render_webgpu_post_apply(WGPUCommandEncoder encoder, WGPUTextureView sur
             draw_pass(encoder, s_reflect_pipeline, source, s_reflected.view);
         }
         source = &s_reflected;
+    }
+    /* Halo, rayons du soleil et recoins assombris, avant l'anticrénelage. */
+    if (ft_render_webgpu_light_is_enabled() && ensure_texture(&s_lit, s_scene.width, s_scene.height, 1) != NULL &&
+        ft_render_webgpu_light_draw(encoder, source->view, s_lit.view, s_scene.width, s_scene.height)) {
+        source = &s_lit;
     }
     if (sharpness <= 0.0f) {
         draw_pass(encoder, is_fxaa ? s_fxaa_pipeline : s_copy_pipeline, source, surface_view);

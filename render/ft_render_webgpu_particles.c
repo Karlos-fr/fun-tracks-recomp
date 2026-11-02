@@ -6,6 +6,7 @@
  */
 #include "render/ft_render_webgpu_particles.h"
 #include "render/ft_render.h"
+#include "render/ft_render_lights.h"
 #include "render/ft_render_splashes.h"
 #include "render/ft_render_webgpu_post.h"
 
@@ -21,8 +22,10 @@ enum WeatherKind {
     WEATHER_SNOW = 3
 };
 
+/** Plus grand nombre de particules de météo d'une vue (déluge : FORCE DE LA PLUIE au plus fort). */
+#define MAX_WEATHER_PARTICLES 4000
 /** Plus grand nombre de particules d'une vue : météo, puis éclaboussures (ft_render_splashes.h). */
-#define MAX_PARTICLES (2000 + FT_RENDER_SPLASH_MAX)
+#define MAX_PARTICLES (MAX_WEATHER_PARTICLES + FT_RENDER_SPLASH_MAX)
 /** Sommets d'une particule : deux triangles. */
 #define VERTICES_PER_PARTICLE 6
 /** Plus grand nombre de halos d'une image. */
@@ -73,7 +76,7 @@ static const char *const s_shader_source[] = {
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
     "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f,\n"
-    "    wakes: array<vec4f, 48> };\n"
+    "    ambient_sky: vec4f, ambient_ground: vec4f, effects: vec4f, grade: vec4f, wakes: array<vec4f, 48> };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "struct Light { position: vec4f, color: vec4f, direction: vec4f };\n"
     "@group(0) @binding(7) var<storage, read> lights: array<Light>;\n"
@@ -512,9 +515,12 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
     double time = (double)s_frame / FRAMES_PER_SECOND;
     float flash = weather == WEATHER_STORM ? storm_flash() : 0.0f;
     uint32_t vertex_total = 0;
+    double wind[2];
+    double amount = ft_render_lights_rain_amount();
     int view;
 
     ++s_frame;
+    ft_render_lights_wind(wind);
     for (view = 0; view < FT_WEBGPU_PARTICLES_MAX_VIEWS; ++view) {
         float *tint = s_view_tints[view];
         int count = 0;
@@ -546,6 +552,11 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
             count = 900;
             break;
         }
+        /* FORCE DE LA PLUIE (docs/ATMOSPHERE_PLAN.md, étape 5) : plus ou moins de gouttes. */
+        if (weather != WEATHER_SNOW) {
+            count = (int)(count * amount);
+            count = count < MAX_WEATHER_PARTICLES ? count : MAX_WEATHER_PARTICLES;
+        }
         for (particle = 0; particle < count; ++particle) {
             uint32_t seed = (uint32_t)particle * 3u + ft_render_random_seed();
             double y = hash_unit(seed + 1u) * BOX_HEIGHT - time * (weather == WEATHER_SNOW ? 150.0 : 1100.0);
@@ -559,11 +570,13 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
             float end[3];
 
             if (weather == WEATHER_SNOW) {
-                /* Flocons : chute lente, balancement de côté. */
-                x += sin(time * 1.3 + (double)particle) * 40.0;
+                /* Flocons : chute lente, balancement de côté, emportés par le vent. */
+                x += sin(time * 1.3 + (double)particle) * 40.0 + time * wind[0];
+                z += time * wind[1];
             } else {
-                /* Gouttes : chute rapide, un peu penchées. */
-                x -= time * 120.0;
+                /* Gouttes : chute rapide, un peu penchées, plus encore par le vent. */
+                x -= time * 120.0 - time * wind[0];
+                z += time * wind[1];
             }
             /* Boîte qui suit la caméra : les particules restent posées dans le monde. */
             start[0] = (float)(wrap(x - camera_positions[view][0], BOX_WIDTH) - BOX_WIDTH / 2.0);
@@ -580,8 +593,10 @@ void ft_render_webgpu_particles_prepare(int weather, const double (*camera_posit
                 float stretch = 0.6f + 0.7f * (float)hash_unit(pass_seed + 200003u);
                 float rain[4] = { 0.30f * strength, 0.32f * strength, 0.36f * strength, 0.42f * strength };
 
-                end[0] += 7.0f * stretch;
+                /* Trait le long de la vitesse : 1100 vers le bas, le vent de côté. */
+                end[0] += (7.0f - (float)wind[0] * 0.064f) * stretch;
                 end[1] -= 70.0f * stretch;
+                end[2] -= (float)wind[1] * 0.064f * stretch;
                 add_particle(&s_frame_vertices[vertex_total], start, end, 0.7f, rain, (uint32_t)view, 2.0f);
             }
             vertex_total += VERTICES_PER_PARTICLE;
