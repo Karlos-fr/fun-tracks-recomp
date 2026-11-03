@@ -1,0 +1,27 @@
+0 unlock
+0 autopilot
+250 press RETURN
+254 release RETURN
+340 press RETURN
+344 release RETURN
+410 press RETURN
+414 release RETURN
+445 press DOWN
+449 release DOWN
+480 press RETURN
+484 release RETURN
+560 press RETURN
+564 release RETURN
+600 press DOWN
+604 release DOWN
+615 press DOWN
+619 release DOWN
+630 press DOWN
+634 release DOWN
+645 press DOWN
+649 release DOWN
+640 press RETURN
+644 release RETURN
+1500 image
+2400 image
+3000 end

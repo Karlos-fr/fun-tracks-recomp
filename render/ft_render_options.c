@@ -68,6 +68,10 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "3dfx_colors", { "24bit", "16bit" }, 2, 0, { 0 } },
 };
 
+/** Atlas du patch 3dfx présents (ft_render_options_set_3dfx_atlases) ; présents tant que rien n'est dit. */
+static int s_has_effect_atlases = 1;
+static int s_has_scenery_atlases = 1;
+
 /** Valeur en service de chaque réglage ; s_values[0] vaut -1 tant que le fichier n'est pas lu. */
 static int s_values[FT_RENDER_OPTION_COUNT] = { -1 };
 
@@ -211,12 +215,23 @@ int ft_render_option_is_available(int option)
         return ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 1 || ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 2;
     case FT_RENDER_OPTION_WIND:
         return ft_render_option_get(FT_RENDER_OPTION_WEATHER) != 0 || ft_render_option_effective(FT_RENDER_OPTION_SKY) != 0;
+    case FT_RENDER_OPTION_3DFX_EFFECTS:
+        return s_has_effect_atlases;
+    case FT_RENDER_OPTION_3DFX_SCENERY:
+        return s_has_scenery_atlases;
     case FT_RENDER_OPTION_TEXTURES:
         return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0 &&
                (ft_render_texture_pack_is_present(2) || ft_render_texture_pack_is_present(4));
     default:
         return option >= 0 && option < FT_RENDER_OPTION_COUNT;
     }
+}
+
+/** @brief Atlas du patch 3dfx présents (voir ft_render_options.h). */
+void ft_render_options_set_3dfx_atlases(int has_effect_atlases, int has_scenery_atlases)
+{
+    s_has_effect_atlases = has_effect_atlases != 0;
+    s_has_scenery_atlases = has_scenery_atlases != 0;
 }
 
 /** @brief Valeur d'un réglage qui a un effet (voir ft_render_options.h). */

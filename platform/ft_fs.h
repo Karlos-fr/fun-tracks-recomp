@@ -63,6 +63,31 @@ typedef void (*FtFsMissingFileFn)(const char *game_path);
 void ft_fs_set_missing_file_handler(FtFsMissingFileFn handler);
 
 /**
+ * @brief Fonction qui donne les autres noms possibles d'un fichier du jeu, selon les éditions (voir
+ *        ft_fs_set_alias_handler).
+ * @param game_path Chemin du jeu demandé.
+ * @param index Rang de la variante, à partir de 0.
+ * @return Le chemin de la variante, ou NULL après la dernière.
+ */
+typedef const char *(*FtFsAliasFn)(const char *game_path, int index);
+
+/**
+ * @brief Choisit la fonction des variantes de noms. Un fichier se cherche sous son nom dans le dossier
+ *        du jeu, puis dans l'image du CD trouvée dans ce dossier (ft_cd_image), puis sous chacune de ses
+ *        variantes, de la même façon. Une écriture va au fichier du dossier qui existe sous le nom ou
+ *        sous une variante, sinon au nom demandé.
+ * @param handler La fonction, ou NULL : les noms seuls.
+ */
+void ft_fs_set_alias_handler(FtFsAliasFn handler);
+
+/**
+ * @brief Cherche l'image du CD du dossier du jeu, si ce n'est déjà fait (ft_cd_image_open_in) : pour les
+ *        modules qui lisent l'image eux-mêmes (pistes audio, ft_music).
+ * @return true si une image est ouverte.
+ */
+bool ft_fs_open_cd_image(void);
+
+/**
  * @brief Ouvre un fichier existant en lecture binaire.
  * @param game_path Chemin du jeu (« \ » ou « / », casse indifférente).
  * @return Le fichier, ou NULL s'il n'existe pas (après l'appel de la fonction des fichiers

@@ -82,6 +82,7 @@ set_property(TARGET enet PROPERTY C_EXTENSIONS ON)
 add_library(ft_platform STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_audio.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_fs.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_cd_image.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_input.c
     ${CMAKE_CURRENT_LIST_DIR}/input/ft_input_devices.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_music.c

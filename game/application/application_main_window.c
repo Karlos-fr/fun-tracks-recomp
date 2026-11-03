@@ -17,6 +17,7 @@
 #include "render/ft_render.h"
 #include "game/application/directplay_session_enumeration.h"
 #include "game/application/missing_game_file.h"
+#include "game/application/game_edition.h"
 #include "platform/ft_fs.h"
 #include "platform/engine/directplay_state_initialization.h"
 
@@ -60,6 +61,11 @@ int main(int argc, char *argv[])
     /* Recomp (issue 10) : un fichier du jeu introuvable est nommé dans un message, au lieu d'un
      * plantage plus loin ou d'un arrêt sans un mot. */
     ft_fs_set_missing_file_handler(ft_app_report_missing_game_file);
+    /* Recomp (docs/EDITIONS_PLAN.md) : noms des fichiers des autres éditions (Ignition, GOG, Steam),
+     * édition présente et fichier de ses réglages (ign_win.btz pour Ignition). */
+    ft_game_edition_install();
+    ft_game_edition_detect();
+    g_app_settings_file_name = (char *)ft_game_edition_settings_file();
     if (!ft_window_initialize()) {
         return 0;
     }

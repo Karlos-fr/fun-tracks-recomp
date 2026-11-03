@@ -982,7 +982,8 @@ void ft_app_save_ghost_car_recording(void)
 #undef FT_GHOST_FRAME_CURSOR
 #undef FT_GHOST_BUFFER_FULL
 #define FT_FUN_WIN_BTZ_ORDER g_settings_race.participant_order
-#define FT_FUN_WIN_BTZ_FILE_NAME "fun_win.btz"
+/* Recomp : ign_win.btz pour Ignition (game_edition.c). */
+#define FT_FUN_WIN_BTZ_FILE_NAME g_app_settings_file_name
 #define FT_CD_TRACK_SELECTION g_race_game_mode
 #define FT_RACE_MODE g_race_network_mode
 #define FT_ACTIVE_CAR_COUNT g_sim_active_car_count

@@ -1,0 +1,108 @@
+{
+  "retrieved_on": "2026-11-03",
+  "scope": "Windows distributions and original DOS game data",
+  "steam": {
+    "app_id": "577990",
+    "depot_id": "577991",
+    "build_id": "19167509",
+    "manifest_id": "2800999711706544689",
+    "manifest_date_utc": "2025-07-09T23:20:34Z",
+    "source": "https://steamdb.info/depot/577991/",
+    "official_catalog": "https://store.steampowered.com/app/577990/Ignition/",
+    "file_count": 723,
+    "directory_count": 87,
+    "evidence": "public file listing only; no content hashes; human-readable rounded sizes preserved"
+  },
+  "gog": {
+    "product_id": "1914950878",
+    "official_builds_endpoint": "https://content-system.gog.com/products/1914950878/os/windows/builds?generation=2",
+    "builds": [
+      {
+        "build_id": "52095477686080712",
+        "version_name": "1.0",
+        "date_published": "2019-03-14T12:24:09+0000",
+        "link": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/32/78/3278de580d4d5f291a2008aeda3cd844",
+        "depots": [
+          {
+            "manifest": "80db5cc733f5864297e36f34f945605c",
+            "languages": [
+              "en-US"
+            ],
+            "size_bytes": 528522660,
+            "metadata_url": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/80/db/80db5cc733f5864297e36f34f945605c"
+          },
+          {
+            "manifest": "872c4483698e934cf3bd25ef2a7ecd91",
+            "languages": [
+              "en-US"
+            ],
+            "size_bytes": 8936,
+            "metadata_url": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/87/2c/872c4483698e934cf3bd25ef2a7ecd91"
+          },
+          {
+            "manifest": "075b246ffb0ecbfe73edcbbb443f1888",
+            "languages": [
+              "en-US"
+            ],
+            "size_bytes": 1442,
+            "metadata_url": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/07/5b/075b246ffb0ecbfe73edcbbb443f1888"
+          },
+          {
+            "manifest": "dd2da239059dd45f43ffbbc2da6e8e5a",
+            "languages": [
+              "*"
+            ],
+            "size_bytes": 1837,
+            "metadata_url": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/dd/2d/dd2da239059dd45f43ffbbc2da6e8e5a"
+          },
+          {
+            "manifest": "4a1f2c09ba35ae06d24f232e435bd241",
+            "languages": [
+              "en-US"
+            ],
+            "size_bytes": 11609,
+            "metadata_url": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/4a/1f/4a1f2c09ba35ae06d24f232e435bd241"
+          }
+        ]
+      },
+      {
+        "build_id": "49758481900837276",
+        "version_name": "gog-2",
+        "date_published": "2016-12-28T09:48:57+0000",
+        "link": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/b6/5e/b65e5aca8e5ebcf188c387828a9f95fd",
+        "depots": [
+          {
+            "manifest": "15941717fb8150fbde4489d1213fd61d",
+            "languages": [
+              "*"
+            ],
+            "size_bytes": 1374960,
+            "metadata_url": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/15/94/15941717fb8150fbde4489d1213fd61d"
+          },
+          {
+            "manifest": "55a92de59ccacd8665ba555bf47f7fe2",
+            "languages": [
+              "en"
+            ],
+            "size_bytes": 528864299,
+            "metadata_url": "https://gog-cdn-fastly.gog.com/content-system/v2/meta/55/a9/55a92de59ccacd8665ba555bf47f7fe2"
+          }
+        ]
+      }
+    ]
+  },
+  "archived_installer": {
+    "source": "https://archive.org/details/setup_ignition_1.0_28044",
+    "filename": "setup_ignition_1.0_(28044).exe",
+    "published_sha1": "84572fb7684d4dc206b09d6b7e1b01ff46bdb919",
+    "published_size": 453854720,
+    "status": "downloaded_extracted_and_content_verified",
+    "computed_sha1": "84572fb7684d4dc206b09d6b7e1b01ff46bdb919",
+    "extracted_files": 431,
+    "official_manifest_matched_files": 310,
+    "game_gog_verified_chunks": 38,
+    "internal_cd_files": 488,
+    "internal_cd_identical_to_europe_original_files": 488,
+    "support_path_mapping": "support-flagged app/* files extracted under __support/app/*"
+  }
+}

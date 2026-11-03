@@ -10,6 +10,7 @@
  * son dossier sans tenir compte de la casse.
  */
 #include "platform/ft_fs.h"
+#include "platform/ft_cd_image.h"
 
 #include <stdarg.h>
 
@@ -25,12 +26,17 @@
 
 struct FtFsFile {
     SDL_IOStream *stream; /**< Flux SDL du fichier. */
+    void *memory;         /**< Contenu lu dans l'image du CD, libéré à la fermeture ; NULL sinon. */
 };
 
 /** Dossier racine des données, en « / », sans « / » final ; vide : le dossier courant. */
 static char s_root[FT_FS_PATH_CAPACITY];
 /** Fonction des fichiers manquants (ft_fs_set_missing_file_handler) ; NULL : aucune. */
 static FtFsMissingFileFn s_missing_file_handler;
+/** Fonction des variantes de noms (ft_fs_set_alias_handler) ; NULL : aucune. */
+static FtFsAliasFn s_alias_handler;
+/** Image du CD du dossier du jeu : 0 pas encore cherchée, 1 cherchée (ouverte ou non). */
+static int s_is_image_searched;
 
 /**
  * @brief Racine des données : celle de ft_fs_mount, sinon le dossier courant ; sous Android, où un chemin
@@ -245,8 +251,65 @@ static void resolve_path(const char *game_path, char *resolved)
     }
 }
 
+/** Où se trouve un fichier du jeu. */
+typedef enum FtFsPlace {
+    FT_FS_PLACE_NONE,   /**< Nulle part : le chemin réel est celui du nom demandé. */
+    FT_FS_PLACE_FOLDER, /**< Dans le dossier du jeu, au chemin réel donné. */
+    FT_FS_PLACE_IMAGE   /**< Dans l'image du CD, sous le nom donné. */
+} FtFsPlace;
+
 /**
- * @brief Ouvre un chemin du jeu avec un mode de SDL_IOFromFile.
+ * @brief Ouvre l'image du CD du dossier du jeu à la première recherche (ft_cd_image_open_in).
+ * @return true si une image est ouverte.
+ */
+static bool image_ready(void)
+{
+    if (!s_is_image_searched) {
+        s_is_image_searched = 1;
+        ft_cd_image_open_in(data_root());
+    }
+    return ft_cd_image_is_open();
+}
+
+/**
+ * @brief Cherche un fichier du jeu : sous son nom dans le dossier puis dans l'image du CD, puis sous
+ *        chacune de ses variantes (s_alias_handler) de la même façon.
+ * @param game_path Chemin du jeu.
+ * @param include_image false : le dossier seul (écriture, chemin réel).
+ * @param resolved Reçoit le chemin réel trouvé dans le dossier ; sinon celui du nom demandé.
+ * @param image_name Reçoit le nom trouvé dans l'image (FT_FS_PLACE_IMAGE) ; peut être NULL.
+ * @return L'endroit trouvé.
+ */
+static FtFsPlace locate(const char *game_path, bool include_image, char *resolved, const char **image_name)
+{
+    int index;
+
+    for (index = -1;; ++index) {
+        const char *name = index < 0 ? game_path : s_alias_handler != NULL ? s_alias_handler(game_path, index) : NULL;
+        SDL_PathInfo info;
+
+        if (name == NULL) {
+            break;
+        }
+        resolve_path(name, resolved);
+        if (SDL_GetPathInfo(resolved, &info) && info.type == SDL_PATHTYPE_FILE) {
+            return FT_FS_PLACE_FOLDER;
+        }
+        if (include_image && image_ready() && ft_cd_image_find(name, NULL)) {
+            if (image_name != NULL) {
+                *image_name = name;
+            }
+            return FT_FS_PLACE_IMAGE;
+        }
+    }
+    resolve_path(game_path, resolved);
+    return FT_FS_PLACE_NONE;
+}
+
+/**
+ * @brief Ouvre un chemin du jeu avec un mode de SDL_IOFromFile : en lecture, le fichier trouvé dans le
+ *        dossier ou dans l'image du CD (lu en mémoire), sous son nom ou une variante ; en écriture, celui du
+ *        dossier (locate).
  * @param game_path Chemin du jeu.
  * @param mode Mode d'ouverture (« rb », « wb »...).
  * @return Le fichier, ou NULL.
@@ -254,20 +317,32 @@ static void resolve_path(const char *game_path, char *resolved)
 static FtFsFile *open_file(const char *game_path, const char *mode)
 {
     char path[FT_FS_PATH_CAPACITY];
+    const char *image_name = NULL;
+    void *memory = NULL;
     SDL_IOStream *stream;
     FtFsFile *file;
+    bool is_reading = mode[0] == 'r';
 
-    resolve_path(game_path, path);
-    stream = SDL_IOFromFile(path, mode);
+    if (locate(game_path, is_reading, path, &image_name) == FT_FS_PLACE_IMAGE) {
+        size_t size = 0;
+
+        memory = ft_cd_image_load(image_name, &size);
+        stream = memory != NULL ? SDL_IOFromConstMem(memory, size) : NULL;
+    } else {
+        stream = SDL_IOFromFile(path, mode);
+    }
     if (stream == NULL) {
+        SDL_free(memory);
         return NULL;
     }
     file = (FtFsFile *)SDL_malloc(sizeof(*file));
     if (file == NULL) {
         SDL_CloseIO(stream);
+        SDL_free(memory);
         return NULL;
     }
     file->stream = stream;
+    file->memory = memory;
     return file;
 }
 
@@ -278,6 +353,18 @@ static FtFsFile *open_file(const char *game_path, const char *mode)
 void ft_fs_set_missing_file_handler(FtFsMissingFileFn handler)
 {
     s_missing_file_handler = handler;
+}
+
+/** @brief Cherche l'image du CD du dossier du jeu (voir ft_fs.h). */
+bool ft_fs_open_cd_image(void)
+{
+    return image_ready();
+}
+
+/** @brief Choisit la fonction des variantes de noms (voir ft_fs.h). */
+void ft_fs_set_alias_handler(FtFsAliasFn handler)
+{
+    s_alias_handler = handler;
 }
 
 /**
@@ -300,9 +387,22 @@ static void report_missing_file(const char *game_path)
 static bool get_path_info(const char *game_path, SDL_PathInfo *info)
 {
     char path[FT_FS_PATH_CAPACITY];
+    const char *image_name = NULL;
+    uint32_t size = 0;
 
-    resolve_path(game_path, path);
-    return SDL_GetPathInfo(path, info);
+    switch (locate(game_path, true, path, &image_name)) {
+    case FT_FS_PLACE_IMAGE:
+        ft_cd_image_find(image_name, &size);
+        SDL_zerop(info);
+        info->type = SDL_PATHTYPE_FILE;
+        info->size = size;
+        return true;
+    case FT_FS_PLACE_FOLDER:
+    case FT_FS_PLACE_NONE:
+    default:
+        /* Sans fichier trouvé, le chemin peut désigner un dossier. */
+        return SDL_GetPathInfo(path, info);
+    }
 }
 
 /**
@@ -323,6 +423,9 @@ bool ft_fs_mount(FtFsSourceKind kind, const char *path)
         /* Paquet : pas encore lu ; la provenance actuelle reste. */
         return false;
     }
+    /* Autre dossier : son image du CD sera cherchée à la première lecture. */
+    ft_cd_image_close();
+    s_is_image_searched = 0;
     if (path == NULL || path[0] == '\0') {
         s_root[0] = '\0';
         return true;
@@ -493,6 +596,7 @@ bool ft_fs_close(FtFsFile *file)
         return true;
     }
     is_closed = SDL_CloseIO(file->stream);
+    SDL_free(file->memory);
     SDL_free(file);
     return is_closed;
 }
@@ -672,10 +776,10 @@ bool ft_fs_delete(const char *game_path)
 bool ft_fs_get_real_path(const char *game_path, char *real_path, size_t capacity)
 {
     char path[FT_FS_PATH_CAPACITY];
+    bool is_found = locate(game_path, false, path, NULL) == FT_FS_PLACE_FOLDER;
 
-    resolve_path(game_path, path);
     SDL_strlcpy(real_path, path, capacity);
-    return SDL_GetPathInfo(path, NULL);
+    return is_found;
 }
 
 /** Noms des fichiers d'un dossier, gardés par list_entry_callback. */

@@ -16,17 +16,17 @@
 /** Message, dans l'ordre des langues du jeu (FtLanguage) : en-tête, puis conseil. */
 static const char *const k_messages[FT_LANGUAGE_COUNT][2] = {
     { "A file of the original game cannot be found:",
-      "Copy the whole content of your Fun Tracks installation folder into the game folder." },
+      "Copy all the files of the game CD, or its image (.cue, .iso), into the game folder." },
     { "Eine Datei des Originalspiels wurde nicht gefunden:",
-      "Kopieren Sie den gesamten Inhalt Ihres Fun-Tracks-Installationsordners in den Spielordner." },
+      "Kopieren Sie alle Dateien der Spiel-CD oder ihr Abbild (.cue, .iso) in den Spielordner." },
     { "Impossibile trovare un file del gioco originale:",
-      "Copia tutto il contenuto della cartella di installazione di Fun Tracks nella cartella del gioco." },
+      "Copia tutti i file del CD del gioco, o la sua immagine (.cue, .iso), nella cartella del gioco." },
     { "No se encuentra un archivo del juego original:",
-      "Copia todo el contenido de la carpeta de instalación de Fun Tracks en la carpeta del juego." },
+      "Copia todos los archivos del CD del juego, o su imagen (.cue, .iso), en la carpeta del juego." },
     { "En fil från originalspelet hittades inte:",
-      "Kopiera hela innehållet i installationsmappen för Fun Tracks till spelmappen." },
+      "Kopiera alla filer från spelets cd, eller dess avbild (.cue, .iso), till spelmappen." },
     { "Un fichier du jeu d'origine est introuvable :",
-      "Copiez tout le contenu du dossier d'installation de Fun Tracks dans le dossier du jeu." },
+      "Copiez tous les fichiers du CD du jeu, ou son image (.cue, .iso), dans le dossier du jeu." },
 };
 
 /**

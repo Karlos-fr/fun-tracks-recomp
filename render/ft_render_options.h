@@ -112,6 +112,14 @@ void ft_render_option_set(int option, int value);
 int ft_render_option_is_available(int option);
 
 /**
+ * @brief Dit quels atlas du patch 3dfx sont présents : sans eux, les réglages EFFETS et DÉCOR du
+ *        sous-menu 3DFX n'ont pas d'effet (aucun CD, ni GOG, ni Steam ne les contient).
+ * @param has_effect_atlases Non nul si les atlas d'effets (GENERAL\*.TFX) sont là.
+ * @param has_scenery_atlases Non nul si les atlas des circuits (LEVELS\*\*.TFX) sont là.
+ */
+void ft_render_options_set_3dfx_atlases(int has_effect_atlases, int has_scenery_atlases);
+
+/**
  * @brief Valeur d'un réglage qui a un effet : sa valeur s'il est disponible, 0 sinon.
  * @param option Un FtRenderOption.
  * @return Rang de la valeur en service.

@@ -126,6 +126,8 @@ set(FT_LEGACY_GAME_SOURCES
     game/renderer/palette_blend_present.c
     game/application/fatal_error.c
     game/application/missing_game_file.c
+    game/application/game_edition.c
+    game/application/game_edition_table.c
     game/simulation/race_participant_vehicles.c
     game/application/finalize_game_initialization.c
     game/application/race_time_format.c

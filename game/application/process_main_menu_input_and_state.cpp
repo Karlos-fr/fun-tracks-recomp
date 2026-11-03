@@ -12,6 +12,7 @@
 #include "game/audio/audio.h"
 #include "game/text/ft_text.h"
 #include "game/application/menu_object_records.h"
+#include "game/application/game_edition.h"
 #include "game/settings/game_settings.h"
 #include "game/application/update_notice.h"
 #include <stdio.h>
@@ -924,7 +925,8 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     ft_app_initialize_input_defaults();
 
     /* Réglages par défaut : choix initiaux des pages, meilleurs temps de la table d'origine ; puis
-     * ceux de fun_win.btz s'il est de la version 31. */
+     * ceux de fun_win.btz s'il est de la version 31 (recomp : ign_win.btz pour Ignition,
+     * ft_game_edition_settings_file). */
     for (page_index = 0; page_index < FT_MENU_PAGE_COUNT; ++page_index) {
         g_settings_menu.menu_option_values[page_index] = g_menu_pages[page_index]->selected_item;
     }
@@ -932,11 +934,11 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
            sizeof(g_app_default_configuration_word_storage));
     /* Recomp : fichier facultatif (absent au premier lancement) ; l'original testait le code de
      * ft_file_check_readable_file contre 0, toujours vrai. */
-    if (ft_fs_exists("fun_win.btz")) {
+    if (ft_fs_exists(ft_game_edition_settings_file())) {
         /* Le fichier n'est repris que s'il est de la version 31 (premier mot). */
         FtSettings saved = g_settings_menu;
 
-        if (ft_file_read_settings("fun_win.btz", &saved) != 0 && saved.version == 31) {
+        if (ft_file_read_settings(ft_game_edition_settings_file(), &saved) != 0 && saved.version == 31) {
             g_settings_menu = saved;
         }
     }
@@ -1190,15 +1192,12 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
                     ft_gfx_present_software_framebuffer();
                 }
 
-                /* Les six animations CDP d'introduction, lues en entier. Recomp : noms d'Ignition
-                 * (Steam, GOG) quand ceux de Fun Tracks manquent ; sans eux, la troisième vidéo
-                 * était lue dans un tampon vide et le jeu plantait (issue 1). */
+                /* Les six animations CDP d'introduction, lues en entier. Recomp : les noms d'Ignition
+                 * (IGN3_*, Steam, GOG) sont pris par ft_fs quand ceux de Fun Tracks manquent
+                 * (game_edition.c ; issue 1). */
                 for (i = 0; i < 6; ++i) {
                     const char *path = g_menu_intro_video_files[i];
                     void *allocation;
-                    if (!ft_fs_exists(path)) {
-                        path = g_menu_intro_video_files_ignition[i];
-                    }
                     file_size = ft_file_get_file_size_by_path(path);
                     allocation = operator new((unsigned int)file_size);
                     g_menu_intro_videos[i] = (uint8_t *)allocation;
