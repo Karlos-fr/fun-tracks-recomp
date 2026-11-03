@@ -48,8 +48,8 @@ void ft_sim_process_active_car_effect_set0(void)
     double cosine_value;
     double sine_value;
     double negative_z_copy;
-    current_state = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80->wheel_surface_codes[2];
-    car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+    current_state = FT_SIM_ACTIVE_CAR->wheel_surface_codes[2];
+    car = FT_SIM_ACTIVE_CAR;
     if (current_state >= 0 && current_state < 40)
     mapped_state = g_car_effect_state_configuration[current_state];
     else
@@ -68,16 +68,16 @@ void ft_sim_process_active_car_effect_set0(void)
         previous_state = car->wheel_surface_codes[3];
         if (previous_state == 5 || current_state == 15 || previous_state == 15 ||
         current_state == 25 || previous_state == 25 ||
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC != 1)
+        g_race_has_smoke != 1)
         goto first_trace;
         /* Bloc de particules : relit la voiture et la surface après l'appel précédent. */
         angle = car->heading_rad + 1.5707963267949;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         lateral_x = ft_cos(angle) * (double)wheel->lateral_offset;
         lateral_z = ft_sin(angle) * (double)wheel->lateral_offset;
         random_scale = ft_math_draw_random_unit() * 0.4 + 0.2;
         g_sim_dynamic_effect_request.sprite.type = 1;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request.sprite.position_x = (int32_t)((car->rear_axle_x + lateral_x) * 1024.0);
         g_sim_dynamic_effect_request.sprite.position_y = (int32_t)(car->position_y * 1024.0);
         g_sim_dynamic_effect_request.sprite.position_z = (int32_t)((car->rear_axle_z + lateral_z) * 1024.0);
@@ -102,14 +102,14 @@ void ft_sim_process_active_car_effect_set0(void)
         g_sim_dynamic_effect_request.sprite.lifetime = (int32_t)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         /* Bloc de particules : relit la voiture et la surface après l'appel précédent. */
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         angle = car->heading_rad - 1.5707963267949;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         lateral_x = ft_cos(angle) * (double)wheel->lateral_offset;
         lateral_z = ft_sin(angle) * (double)wheel->lateral_offset;
         random_scale = ft_math_draw_random_unit() * 0.4 + 0.2;
         g_sim_dynamic_effect_request.sprite.type = 1;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request.sprite.position_x = (int32_t)((car->rear_axle_x + lateral_x) * 1024.0);
         g_sim_dynamic_effect_request.sprite.position_y = (int32_t)(car->position_y * 1024.0);
         g_sim_dynamic_effect_request.sprite.position_z = (int32_t)((car->rear_axle_z + lateral_z) * 1024.0);
@@ -134,17 +134,17 @@ void ft_sim_process_active_car_effect_set0(void)
         g_sim_dynamic_effect_request.sprite.lifetime = (int32_t)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 first_trace:
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         /* Inline distance retains x87 precision; stored deltas serve atan2. */
         if (!(sqrt((car->rear_axle_x - (double)car->rear_skid_last_x) * (car->rear_axle_x - (double)car->rear_skid_last_x) + (car->rear_axle_z - (double)car->rear_skid_last_z) * (car->rear_axle_z - (double)car->rear_skid_last_z)) > 30.0))
         goto first_audio;
         lateral_x = car->rear_axle_x - (double)car->rear_skid_last_x;
         lateral_z = car->rear_axle_z - (double)car->rear_skid_last_z;
-        if (FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC != 1) goto first_audio;
+        if (g_race_has_skid_marks != 1) goto first_audio;
         random_scale = lateral_x;
         negative_z_copy = lateral_z;
         angle = car->heading_rad + 1.5707963267949;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         lateral_x = ft_cos(angle) * (double)wheel->lateral_offset;
         offset_x = (int32_t)lateral_x;
         lateral_z = ft_sin(angle) * (double)wheel->lateral_offset;
@@ -160,25 +160,25 @@ first_trace:
         /* Le cosinus et le sinus sont rangés en double ; le sinus n'est calculé qu'après le premier
          * cosinus, comme dans l'original. */
         cosine_value = ft_cos(angle);
-        SKID_MARK->vertices[0][0] = (int32_t)((double)offset_x + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * cosine_value);
+        SKID_MARK->vertices[0][0] = (int32_t)((double)offset_x + (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * cosine_value);
         SKID_MARK->vertices[0][1] = 0;
         sine_value = ft_sin(angle);
-        SKID_MARK->vertices[0][2] = (int32_t)((double)offset_z + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * sine_value);
-        SKID_MARK->vertices[1][0] = (int32_t)((double)offset_x - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * cosine_value);
+        SKID_MARK->vertices[0][2] = (int32_t)((double)offset_z + (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * sine_value);
+        SKID_MARK->vertices[1][0] = (int32_t)((double)offset_x - (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * cosine_value);
         SKID_MARK->vertices[1][1] = 0;
-        SKID_MARK->vertices[1][2] = (int32_t)((double)offset_z - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * sine_value);
+        SKID_MARK->vertices[1][2] = (int32_t)((double)offset_z - (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * sine_value);
         SKID_MARK->vertices[2][0] = car->rear_skid_end_x[0] - (int32_t)car->rear_axle_x;
         SKID_MARK->vertices[2][1] = vertical_delta;
         SKID_MARK->vertices[2][2] = car->rear_skid_end_z[0] - (int32_t)car->rear_axle_z;
         SKID_MARK->vertices[3][0] = car->rear_skid_end_x[1] - (int32_t)car->rear_axle_x;
         SKID_MARK->vertices[3][1] = vertical_delta;
         SKID_MARK->vertices[3][2] = car->rear_skid_end_z[1] - (int32_t)car->rear_axle_z;
-        SKID_MARK->vertices[4][0] = (int32_t)((double)negative_x + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * cosine_value);
+        SKID_MARK->vertices[4][0] = (int32_t)((double)negative_x + (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * cosine_value);
         SKID_MARK->vertices[4][1] = 0;
-        SKID_MARK->vertices[4][2] = (int32_t)((double)negative_z + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * sine_value);
-        SKID_MARK->vertices[5][0] = (int32_t)((double)negative_x - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * cosine_value);
+        SKID_MARK->vertices[4][2] = (int32_t)((double)negative_z + (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * sine_value);
+        SKID_MARK->vertices[5][0] = (int32_t)((double)negative_x - (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * cosine_value);
         SKID_MARK->vertices[5][1] = 0;
-        SKID_MARK->vertices[5][2] = (int32_t)((double)negative_z - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * sine_value);
+        SKID_MARK->vertices[5][2] = (int32_t)((double)negative_z - (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * sine_value);
         SKID_MARK->vertices[6][0] = car->rear_skid_end_x[2] - (int32_t)car->rear_axle_x;
         SKID_MARK->vertices[6][1] = vertical_delta;
         SKID_MARK->vertices[6][2] = car->rear_skid_end_z[2] - (int32_t)car->rear_axle_z;
@@ -205,17 +205,17 @@ first_trace:
         SKID_MARK->commands[3][2] = 5;
         SKID_MARK->commands[3][3] = 7;
         SKID_MARK->commands[3][4] = mapped_state;
-        ft_scene_initialize_spatial_object(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, (const FtWorldMesh *)(void *)SKID_MARK, 0, 200, 0, 20, 0);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_x = (int32_t)car->rear_axle_x;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_y = (int32_t)(ft_sin(car->pitch_rad) * 20.0 + (double)(int32_t)car->position_y);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_z = (int32_t)car->rear_axle_z;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_x = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_y = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_z = 0;
-        slot = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC;
+        ft_scene_initialize_spatial_object(FT_NEXT_SKID_MARK_SLOT, (const FtWorldMesh *)(void *)SKID_MARK, 0, 200, 0, 20, 0);
+        car = FT_SIM_ACTIVE_CAR;
+        FT_NEXT_SKID_MARK_SLOT->position_x = (int32_t)car->rear_axle_x;
+        car = FT_SIM_ACTIVE_CAR;
+        FT_NEXT_SKID_MARK_SLOT->position_y = (int32_t)(ft_sin(car->pitch_rad) * 20.0 + (double)(int32_t)car->position_y);
+        car = FT_SIM_ACTIVE_CAR;
+        FT_NEXT_SKID_MARK_SLOT->position_z = (int32_t)car->rear_axle_z;
+        FT_NEXT_SKID_MARK_SLOT->angle_x = 0;
+        FT_NEXT_SKID_MARK_SLOT->angle_y = 0;
+        FT_NEXT_SKID_MARK_SLOT->angle_z = 0;
+        slot = FT_NEXT_SKID_MARK_SLOT;
         if (slot->movement_mode != 0) {
             if (ft_scene_move_world_object(slot) != 0)
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT SLADD OBJ 1\n");
@@ -225,74 +225,74 @@ first_trace:
         ++g_sim_skid_mark_next_index;
         if (g_sim_skid_mark_next_index >= 700)
         g_sim_skid_mark_next_index = 0;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->rear_skid_end_y = (int32_t)(ft_sin(car->pitch_rad) * 20.0 + car->position_y);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_x + (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->rear_axle_x;
         car->rear_skid_end_x[0] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_z + (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->rear_axle_z;
         car->rear_skid_end_z[0] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_x - (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->rear_axle_x;
         car->rear_skid_end_x[1] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_z - (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->rear_axle_z;
         car->rear_skid_end_z[1] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_x + (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->rear_axle_x;
         car->rear_skid_end_x[2] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_z + (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->rear_axle_z;
         car->rear_skid_end_z[2] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_x - (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->rear_axle_x;
         car->rear_skid_end_x[3] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_z - (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->rear_axle_z;
         car->rear_skid_end_z[3] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->rear_skid_last_x = (int32_t)car->rear_axle_x;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->rear_skid_last_z = (int32_t)car->rear_axle_z;
 first_audio:
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         sound_type = (int32_t)fmod((double)car->wheel_surface_codes[2], 9.0);
         /* AH40 equality includes unordered, unlike C ==. */
         if ((double)sound_type == fmod((double)car->previous_wheel_surface_codes[2], 9.0)) {
             voice = ft_audio_resolve_sound_voice_handle(car->rear_skid_sound_handle);
             if (voice == 0) goto second_group;
-            car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-            voice->playback_rate_hz = (int32_t)((double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(sound_type) + car->speed_kmh * 25.0);
+            car = FT_SIM_ACTIVE_CAR;
+            voice->playback_rate_hz = (int32_t)((double)FT_CAR_EFFECT_SOUND_RATE(sound_type) + car->speed_kmh * 25.0);
         } else {
             voice = ft_audio_resolve_sound_voice_handle(car->rear_skid_sound_handle);
             if (voice != 0) voice->playback_rate_hz = 0;
-            car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+            car = FT_SIM_ACTIVE_CAR;
             car->rear_skid_sound_handle = ft_sound_start_positional_sound(0, 1, sound_type, -1,
-            FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(sound_type),
-            (int32_t)(car->speed_kmh * 100.0 + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(sound_type)),
+            FT_CAR_EFFECT_SOUND_LEVEL(sound_type),
+            (int32_t)(car->speed_kmh * 100.0 + (double)FT_CAR_EFFECT_SOUND_RATE(sound_type)),
             0, (float)(int32_t)car->rear_axle_x, (float)(int32_t)car->rear_axle_z);
         }
         goto second_group;
     } else {
         angle = car->heading_rad + 1.5707963267949;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         lateral_x = ft_cos(angle) * (double)wheel->lateral_offset;
         offset_x = (int32_t)lateral_x;
         lateral_z = ft_sin(angle) * (double)wheel->lateral_offset;
@@ -302,61 +302,61 @@ first_audio:
         negative_z = (int32_t)-lateral_z;
         angle = ft_atan2(car->rear_axle_z - (double)car->rear_skid_last_z, car->rear_axle_x - (double)car->rear_skid_last_x);
         car->is_rear_skidding = 1;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->rear_skid_end_y = (int32_t)(ft_sin(car->pitch_rad) * 20.0 + car->position_y);
         angle += 1.5707963267949;
         cosine_value = ft_cos(angle);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_x + (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->rear_axle_x;
         car->rear_skid_end_x[0] = coordinate;
         sine_value = ft_sin(angle);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_z + (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->rear_axle_z;
         car->rear_skid_end_z[0] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_x - (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->rear_axle_x;
         car->rear_skid_end_x[1] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_z - (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->rear_axle_z;
         car->rear_skid_end_z[1] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_x + (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->rear_axle_x;
         car->rear_skid_end_x[2] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_z + (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->rear_axle_z;
         car->rear_skid_end_z[2] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_x - (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->rear_axle_x;
         car->rear_skid_end_x[3] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_z - (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->rear_axle_z;
         car->rear_skid_end_z[3] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->rear_skid_last_x = (int32_t)car->rear_axle_x;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->rear_skid_last_z = (int32_t)car->rear_axle_z;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         sound_type = (int32_t)fmod((double)car->wheel_surface_codes[2], 10.0);
         if (sound_type == 9) sound_type = 4;
         car->rear_skid_sound_handle = ft_sound_start_positional_sound(0, 1, sound_type, -1,
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(sound_type),
-        (int32_t)(car->speed_kmh * 100.0 + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(sound_type)),
+        FT_CAR_EFFECT_SOUND_LEVEL(sound_type),
+        (int32_t)(car->speed_kmh * 100.0 + (double)FT_CAR_EFFECT_SOUND_RATE(sound_type)),
         0, (float)(int32_t)car->rear_axle_x, (float)(int32_t)car->rear_axle_z);
         goto second_group;
     }
@@ -365,11 +365,11 @@ first_cleanup:
         voice = ft_audio_resolve_sound_voice_handle(car->rear_skid_sound_handle);
         if (voice != 0) voice->playback_rate_hz = 0;
     }
-    car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+    car = FT_SIM_ACTIVE_CAR;
     car->is_rear_skidding = 0;
 second_group:
-    current_state = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80->wheel_surface_codes[0];
-    car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+    current_state = FT_SIM_ACTIVE_CAR->wheel_surface_codes[0];
+    car = FT_SIM_ACTIVE_CAR;
     if (current_state >= 0 && current_state < 40)
     mapped_state = g_car_effect_state_configuration[current_state];
     else
@@ -387,16 +387,16 @@ second_group:
         previous_state = car->wheel_surface_codes[1];
         if (previous_state == 5 || current_state == 15 || previous_state == 15 ||
         current_state == 25 || previous_state == 25 ||
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC != 1)
+        g_race_has_smoke != 1)
         goto second_trace;
         /* Bloc de particules : relit la voiture et la surface après l'appel précédent. */
         angle = car->heading_rad + 1.5707963267949;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         lateral_x = ft_cos(angle) * (double)wheel->lateral_offset;
         lateral_z = ft_sin(angle) * (double)wheel->lateral_offset;
         random_scale = ft_math_draw_random_unit() * 0.4 + 0.2;
         g_sim_dynamic_effect_request.sprite.type = 1;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request.sprite.position_x = (int32_t)((car->front_axle_x + lateral_x) * 1024.0);
         g_sim_dynamic_effect_request.sprite.position_y = (int32_t)(car->position_y * 1024.0);
         g_sim_dynamic_effect_request.sprite.position_z = (int32_t)((car->front_axle_z + lateral_z) * 1024.0);
@@ -421,14 +421,14 @@ second_group:
         g_sim_dynamic_effect_request.sprite.lifetime = (int32_t)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
         /* Bloc de particules : relit la voiture et la surface après l'appel précédent. */
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         angle = car->heading_rad - 1.5707963267949;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         lateral_x = ft_cos(angle) * (double)wheel->lateral_offset;
         lateral_z = ft_sin(angle) * (double)wheel->lateral_offset;
         random_scale = ft_math_draw_random_unit() * 0.4 + 0.2;
         g_sim_dynamic_effect_request.sprite.type = 1;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         g_sim_dynamic_effect_request.sprite.position_x = (int32_t)((car->front_axle_x + lateral_x) * 1024.0);
         g_sim_dynamic_effect_request.sprite.position_y = (int32_t)(car->position_y * 1024.0);
         g_sim_dynamic_effect_request.sprite.position_z = (int32_t)((car->front_axle_z + lateral_z) * 1024.0);
@@ -453,17 +453,17 @@ second_group:
         g_sim_dynamic_effect_request.sprite.lifetime = (int32_t)(8.0 / random_scale);
         ft_sim_insert_dynamic_world_object(&g_sim_dynamic_effect_request);
 second_trace:
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         /* Inline distance retains x87 precision; stored deltas serve atan2. */
         if (!(sqrt((car->front_axle_z - (double)car->front_skid_last_z) * (car->front_axle_z - (double)car->front_skid_last_z) + (car->front_axle_x - (double)car->front_skid_last_x) * (car->front_axle_x - (double)car->front_skid_last_x)) > 30.0))
         return;
         lateral_z = car->front_axle_z - (double)car->front_skid_last_z;
         lateral_x = car->front_axle_x - (double)car->front_skid_last_x;
-        if (FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC != 1) return;
+        if (g_race_has_skid_marks != 1) return;
         random_scale = lateral_x;
         negative_z_copy = lateral_z;
         angle = car->heading_rad + 1.5707963267949;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         lateral_x = ft_cos(angle) * (double)wheel->lateral_offset;
         offset_x = (int32_t)lateral_x;
         lateral_z = ft_sin(angle) * (double)wheel->lateral_offset;
@@ -479,25 +479,25 @@ second_trace:
         /* Le cosinus et le sinus sont rangés en double ; le sinus n'est calculé qu'après le premier
          * cosinus, comme dans l'original. */
         cosine_value = ft_cos(angle);
-        SKID_MARK->vertices[0][0] = (int32_t)((double)offset_x + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * cosine_value);
+        SKID_MARK->vertices[0][0] = (int32_t)((double)offset_x + (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * cosine_value);
         SKID_MARK->vertices[0][1] = 0;
         sine_value = ft_sin(angle);
-        SKID_MARK->vertices[0][2] = (int32_t)((double)offset_z + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * sine_value);
-        SKID_MARK->vertices[1][0] = (int32_t)((double)offset_x - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * cosine_value);
+        SKID_MARK->vertices[0][2] = (int32_t)((double)offset_z + (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * sine_value);
+        SKID_MARK->vertices[1][0] = (int32_t)((double)offset_x - (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * cosine_value);
         SKID_MARK->vertices[1][1] = 0;
-        SKID_MARK->vertices[1][2] = (int32_t)((double)offset_z - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * sine_value);
+        SKID_MARK->vertices[1][2] = (int32_t)((double)offset_z - (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * sine_value);
         SKID_MARK->vertices[2][0] = car->front_skid_end_x[0] - (int32_t)car->front_axle_x;
         SKID_MARK->vertices[2][1] = vertical_delta;
         SKID_MARK->vertices[2][2] = car->front_skid_end_z[0] - (int32_t)car->front_axle_z;
         SKID_MARK->vertices[3][0] = car->front_skid_end_x[1] - (int32_t)car->front_axle_x;
         SKID_MARK->vertices[3][1] = vertical_delta;
         SKID_MARK->vertices[3][2] = car->front_skid_end_z[1] - (int32_t)car->front_axle_z;
-        SKID_MARK->vertices[4][0] = (int32_t)((double)negative_x + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * cosine_value);
+        SKID_MARK->vertices[4][0] = (int32_t)((double)negative_x + (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * cosine_value);
         SKID_MARK->vertices[4][1] = 0;
-        SKID_MARK->vertices[4][2] = (int32_t)((double)negative_z + (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * sine_value);
-        SKID_MARK->vertices[5][0] = (int32_t)((double)negative_x - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * cosine_value);
+        SKID_MARK->vertices[4][2] = (int32_t)((double)negative_z + (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * sine_value);
+        SKID_MARK->vertices[5][0] = (int32_t)((double)negative_x - (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * cosine_value);
         SKID_MARK->vertices[5][1] = 0;
-        SKID_MARK->vertices[5][2] = (int32_t)((double)negative_z - (double)FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC->half_width * sine_value);
+        SKID_MARK->vertices[5][2] = (int32_t)((double)negative_z - (double)FT_ACTIVE_CAR_WHEEL_RECORDS->half_width * sine_value);
         SKID_MARK->vertices[6][0] = car->front_skid_end_x[2] - (int32_t)car->front_axle_x;
         SKID_MARK->vertices[6][1] = vertical_delta;
         SKID_MARK->vertices[6][2] = car->front_skid_end_z[2] - (int32_t)car->front_axle_z;
@@ -524,17 +524,17 @@ second_trace:
         SKID_MARK->commands[3][2] = 5;
         SKID_MARK->commands[3][3] = 7;
         SKID_MARK->commands[3][4] = mapped_state;
-        ft_scene_initialize_spatial_object(FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC, (const FtWorldMesh *)(void *)SKID_MARK, 0, 200, 0, 20, 0);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_x = (int32_t)car->front_axle_x;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_y = (int32_t)(ft_sin(car->pitch_rad) * 20.0 + (double)(int32_t)car->position_y);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->position_z = (int32_t)car->front_axle_z;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_x = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_y = 0;
-        FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC->angle_z = 0;
-        slot = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC;
+        ft_scene_initialize_spatial_object(FT_NEXT_SKID_MARK_SLOT, (const FtWorldMesh *)(void *)SKID_MARK, 0, 200, 0, 20, 0);
+        car = FT_SIM_ACTIVE_CAR;
+        FT_NEXT_SKID_MARK_SLOT->position_x = (int32_t)car->front_axle_x;
+        car = FT_SIM_ACTIVE_CAR;
+        FT_NEXT_SKID_MARK_SLOT->position_y = (int32_t)(ft_sin(car->pitch_rad) * 20.0 + (double)(int32_t)car->position_y);
+        car = FT_SIM_ACTIVE_CAR;
+        FT_NEXT_SKID_MARK_SLOT->position_z = (int32_t)car->front_axle_z;
+        FT_NEXT_SKID_MARK_SLOT->angle_x = 0;
+        FT_NEXT_SKID_MARK_SLOT->angle_y = 0;
+        FT_NEXT_SKID_MARK_SLOT->angle_z = 0;
+        slot = FT_NEXT_SKID_MARK_SLOT;
         if (slot->movement_mode != 0) {
             if (ft_scene_move_world_object(slot) != 0)
             ft_diag_debug_log("FEL VID LI_MOVEOBJECT SLADD OBJ 2\n");
@@ -544,56 +544,56 @@ second_trace:
         ++g_sim_skid_mark_next_index;
         if (g_sim_skid_mark_next_index >= 700)
         g_sim_skid_mark_next_index = 0;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->front_skid_end_y = (int32_t)(ft_sin(car->pitch_rad) * 20.0 + car->position_y);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_x + (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->front_axle_x;
         car->front_skid_end_x[0] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_z + (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->front_axle_z;
         car->front_skid_end_z[0] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_x - (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->front_axle_x;
         car->front_skid_end_x[1] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_z - (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->front_axle_z;
         car->front_skid_end_z[1] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_x + (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->front_axle_x;
         car->front_skid_end_x[2] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_z + (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->front_axle_z;
         car->front_skid_end_z[2] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_x - (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->front_axle_x;
         car->front_skid_end_x[3] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_z - (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->front_axle_z;
         car->front_skid_end_z[3] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->front_skid_last_x = (int32_t)car->front_axle_x;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->front_skid_last_z = (int32_t)car->front_axle_z;
         return;
     } else {
         angle = car->heading_rad + 1.5707963267949;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         lateral_x = ft_cos(angle) * (double)wheel->lateral_offset;
         offset_x = (int32_t)lateral_x;
         lateral_z = ft_sin(angle) * (double)wheel->lateral_offset;
@@ -603,54 +603,54 @@ second_trace:
         negative_z = (int32_t)-lateral_z;
         angle = ft_atan2(car->front_axle_z - (double)car->front_skid_last_z, car->front_axle_x - (double)car->front_skid_last_x);
         car->is_front_skidding = 1;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->front_skid_end_y = (int32_t)(ft_sin(car->pitch_rad) * 20.0 + car->position_y);
         angle += 1.5707963267949;
         cosine_value = ft_cos(angle);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_x + (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->front_axle_x;
         car->front_skid_end_x[0] = coordinate;
         sine_value = ft_sin(angle);
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_z + (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->front_axle_z;
         car->front_skid_end_z[0] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_x - (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->front_axle_x;
         car->front_skid_end_x[1] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)offset_z - (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->front_axle_z;
         car->front_skid_end_z[1] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_x + (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->front_axle_x;
         car->front_skid_end_x[2] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_z + (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->front_axle_z;
         car->front_skid_end_z[2] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_x - (double)wheel->half_width * cosine_value);
         coordinate += (int32_t)car->front_axle_x;
         car->front_skid_end_x[3] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
-        wheel = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC;
+        car = FT_SIM_ACTIVE_CAR;
+        wheel = FT_ACTIVE_CAR_WHEEL_RECORDS;
         coordinate = (int32_t)((double)negative_z - (double)wheel->half_width * sine_value);
         coordinate += (int32_t)car->front_axle_z;
         car->front_skid_end_z[3] = coordinate;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->front_skid_last_x = (int32_t)car->front_axle_x;
-        car = FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80;
+        car = FT_SIM_ACTIVE_CAR;
         car->front_skid_last_z = (int32_t)car->front_axle_z;
         return;
     }

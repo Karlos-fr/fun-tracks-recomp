@@ -154,15 +154,15 @@ int32_t ft_audio_initialize_sound_mixer(void)
         ((int32_t)FT_MIXER_OUTPUT_SAMPLE_RATE << 8) /
         (int32_t)FT_MIXER_REQUEST_BLOCK_FRAMES;
 
-    workspace = (uint8_t *)malloc(0x10200u);
+    workspace = (uint8_t *)malloc(66048u); /* 64 Kio de table et 512 octets pour l'aligner. */
     FT_MIXER_WORKSPACE_ALLOCATION = workspace;
     if (workspace == 0)
         return 0;
 
     /* Table alignée sur 512 octets dans la zone allouée. */
-    FT_MIXER_SAMPLE_SCALE_TABLE = (const int16_t *)ft_align_address(workspace, 0x200u);
+    FT_MIXER_SAMPLE_SCALE_TABLE = (const int16_t *)ft_align_address(workspace, 512u);
     (void)ft_audio_build_sound_mixer_sample_scale_table(
-        0x20000 / FT_MIXER_SCALE_ROW_COUNT);
+        131072 / FT_MIXER_SCALE_ROW_COUNT);
 
     auxiliary = (uint8_t *)malloc((uint32_t)(FT_MIXER_SCRATCH_SAMPLE_COUNT * 6));
     FT_MIXER_AUXILIARY_ALLOCATION = auxiliary;

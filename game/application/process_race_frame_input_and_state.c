@@ -628,13 +628,9 @@ void ft_app_process_race_frame_input_and_state(void)
     }
 }
 #undef FT_FRAME_BUFFER_BYTES
-#define FT_ACTIVE_PARTICIPANT21BC0 \
+#define FT_ACTIVE_RACE_PARTICIPANT \
     (((FtRaceParticipant *)(uintptr_t)g_race_participant_base) + \
      g_app_active_race_participant_index)
-#define FT_ACTIVE_CAR21BC0 \
-    ((FtSimCar *)(void *) \
-        ((unsigned char *)(uintptr_t)g_car_state_base + \
-         g_app_active_race_participant_index * (int32_t)sizeof(FtSimCar)))
 
 /**
  * @brief Recomp (docs/MULTIPLAYER_PLAN.md, étape 2) : action de conduite du participant actif tenue.
@@ -649,7 +645,7 @@ static uint32_t race_key_state(int key)
     int action = key;
 
     if ((player < 0 || ft_local_player_reads_keyboard(player)) &&
-        ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[key]) == 1) {
+        ft_platform_get_keyboard_key_state(FT_ACTIVE_RACE_PARTICIPANT->key_bindings[key]) == 1) {
         return 1;
     }
     if (player < 0) {
@@ -680,7 +676,7 @@ static int32_t race_key_amount(int key)
     float value;
 
     if ((player < 0 || ft_local_player_reads_keyboard(player)) &&
-        ft_platform_get_keyboard_key_state(FT_ACTIVE_PARTICIPANT21BC0->key_bindings[key]) == 1) {
+        ft_platform_get_keyboard_key_state(FT_ACTIVE_RACE_PARTICIPANT->key_bindings[key]) == 1) {
         return 100;
     }
     if (player < 0) {
@@ -722,7 +718,7 @@ static int32_t race_steering_of_amount(int32_t amount)
  */
 static int32_t race_key_token(int key)
 {
-    int32_t code = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[key];
+    int32_t code = FT_ACTIVE_RACE_PARTICIPANT->key_bindings[key];
 
     return code != 0 ? code : 0x100 + key;
 }
@@ -744,7 +740,7 @@ void ft_app_process_active_car_keyboard_controls(void)
     right_value = 0;
     left_value = 0;
 
-    if (FT_ACTIVE_PARTICIPANT21BC0->input_device == 0) {
+    if (FT_ACTIVE_RACE_PARTICIPANT->input_device == 0) {
         /* Recomp (issue 11) : accélérateur, frein et direction progressifs à la manette (gâchettes,
          * stick) ; une touche ou un bouton donne 100, comme en 1997. */
         left_value = race_key_amount(FT_RACE_KEY_ACCELERATE);
@@ -753,103 +749,103 @@ void ft_app_process_active_car_keyboard_controls(void)
         steer_right = race_key_amount(FT_RACE_KEY_RIGHT);
 
         if (steer_left > 0) {
-            FT_ACTIVE_PARTICIPANT21BC0->last_steering_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_LEFT];
-            car = FT_ACTIVE_CAR21BC0;
+            FT_ACTIVE_RACE_PARTICIPANT->last_steering_key = FT_ACTIVE_RACE_PARTICIPANT->key_bindings[FT_RACE_KEY_LEFT];
+            car = FT_SIM_ACTIVE_CAR;
             heading_index = car->track_segment;
             if (heading_index >= 0) {
                 car->keyboard_steering_target_rad = g_race_track_segments[heading_index].forward_heading_rad - 1.5707963267949;
             } else {
                 car->keyboard_steering_target_rad = g_race_track_segments[abs(heading_index)].reverse_heading_rad - 1.5707963267949;
             }
-            FT_ACTIVE_CAR21BC0->keyboard_steering_hold = 50;
-            FT_ACTIVE_CAR21BC0->keyboard_steering = -race_steering_of_amount(steer_left);
+            FT_SIM_ACTIVE_CAR->keyboard_steering_hold = 50;
+            FT_SIM_ACTIVE_CAR->keyboard_steering = -race_steering_of_amount(steer_left);
         }
 
         if (steer_right > 0) {
-            FT_ACTIVE_PARTICIPANT21BC0->last_steering_key = FT_ACTIVE_PARTICIPANT21BC0->key_bindings[FT_RACE_KEY_RIGHT];
-            car = FT_ACTIVE_CAR21BC0;
+            FT_ACTIVE_RACE_PARTICIPANT->last_steering_key = FT_ACTIVE_RACE_PARTICIPANT->key_bindings[FT_RACE_KEY_RIGHT];
+            car = FT_SIM_ACTIVE_CAR;
             heading_index = car->track_segment;
             if (heading_index >= 0) {
                 car->keyboard_steering_target_rad = g_race_track_segments[heading_index].forward_heading_rad - 1.5707963267949;
             } else {
                 car->keyboard_steering_target_rad = g_race_track_segments[abs(heading_index)].reverse_heading_rad - 1.5707963267949;
             }
-            FT_ACTIVE_CAR21BC0->keyboard_steering_hold = -50;
-            FT_ACTIVE_CAR21BC0->keyboard_steering = race_steering_of_amount(steer_right);
+            FT_SIM_ACTIVE_CAR->keyboard_steering_hold = -50;
+            FT_SIM_ACTIVE_CAR->keyboard_steering = race_steering_of_amount(steer_right);
         }
 
         if (steer_left == 0 && steer_right == 0) {
-            centering_value = &FT_ACTIVE_CAR21BC0->keyboard_steering_hold;
+            centering_value = &FT_SIM_ACTIVE_CAR->keyboard_steering_hold;
             field_as_double = (double)*centering_value;
             *centering_value = (int32_t)(field_as_double - ft_math_classify_sign(field_as_double));
-            FT_ACTIVE_CAR21BC0->keyboard_steering = 0;
+            FT_SIM_ACTIVE_CAR->keyboard_steering = 0;
         }
 
-        if (FT_ACTIVE_PARTICIPANT21BC0->auto_accelerate == 1 && right_value == 0) {
+        if (FT_ACTIVE_RACE_PARTICIPANT->auto_accelerate == 1 && right_value == 0) {
             left_value = 100;
         }
 
-        if (FT_ACTIVE_CAR21BC0->flattened_frames > 0) {
-            FT_ACTIVE_CAR21BC0->keyboard_steering = -FT_ACTIVE_CAR21BC0->keyboard_steering;
+        if (FT_SIM_ACTIVE_CAR->flattened_frames > 0) {
+            FT_SIM_ACTIVE_CAR->keyboard_steering = -FT_SIM_ACTIVE_CAR->keyboard_steering;
         }
 
         if (race_key_state(FT_RACE_KEY_TURBO) == 1 &&
-                FT_ACTIVE_CAR21BC0->is_recovering_fall == 0 && FT_ACTIVE_CAR21BC0->is_recovering_drowned == 0 && FT_ACTIVE_CAR21BC0->is_recovering_crash == 0) {
-            FT_ACTIVE_CAR21BC0->turbo_request = 1;
+                FT_SIM_ACTIVE_CAR->is_recovering_fall == 0 && FT_SIM_ACTIVE_CAR->is_recovering_drowned == 0 && FT_SIM_ACTIVE_CAR->is_recovering_crash == 0) {
+            FT_SIM_ACTIVE_CAR->turbo_request = 1;
         } else {
-            FT_ACTIVE_CAR21BC0->turbo_request = 0;
+            FT_SIM_ACTIVE_CAR->turbo_request = 0;
         }
 
-        if (FT_ACTIVE_CAR21BC0->race_time_s < 0.25 &&
-                FT_ACTIVE_CAR21BC0->turbo_request == 1 &&
-                FT_ACTIVE_CAR21BC0->previous_turbo_request == 0 &&
-                FT_ACTIVE_CAR21BC0->turbo_mode == 0) {
-            FT_ACTIVE_CAR21BC0->turbo_request = 2;
+        if (FT_SIM_ACTIVE_CAR->race_time_s < 0.25 &&
+                FT_SIM_ACTIVE_CAR->turbo_request == 1 &&
+                FT_SIM_ACTIVE_CAR->previous_turbo_request == 0 &&
+                FT_SIM_ACTIVE_CAR->turbo_mode == 0) {
+            FT_SIM_ACTIVE_CAR->turbo_request = 2;
         }
 
-        if (FT_ACTIVE_CAR21BC0->is_second_button_held == 0 &&
+        if (FT_SIM_ACTIVE_CAR->is_second_button_held == 0 &&
                 race_key_state(FT_RACE_KEY_REAR_VIEW) == 1) {
-            FT_ACTIVE_CAR21BC0->is_second_button_held = 1;
-        } else if (FT_ACTIVE_CAR21BC0->is_second_button_held == 1 &&
+            FT_SIM_ACTIVE_CAR->is_second_button_held = 1;
+        } else if (FT_SIM_ACTIVE_CAR->is_second_button_held == 1 &&
                 race_key_state(FT_RACE_KEY_REAR_VIEW) == 0) {
-            FT_ACTIVE_CAR21BC0->is_second_button_held = 0;
+            FT_SIM_ACTIVE_CAR->is_second_button_held = 0;
         }
 
         ft_sim_update_active_car_simulation(left_value, right_value,
-                                       FT_ACTIVE_CAR21BC0->keyboard_steering, FT_ACTIVE_CAR21BC0->turbo_request);
+                                       FT_SIM_ACTIVE_CAR->keyboard_steering, FT_SIM_ACTIVE_CAR->turbo_request);
     }
 
     if (race_key_state(FT_RACE_KEY_GEAR_UP) == 1) {
-        if (FT_ACTIVE_PARTICIPANT21BC0->last_gear_key != race_key_token(FT_RACE_KEY_GEAR_UP) && FT_ACTIVE_PARTICIPANT21BC0->gearbox == 0) {
-            FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = race_key_token(FT_RACE_KEY_GEAR_UP);
-            if (FT_ACTIVE_CAR21BC0->gear < 2) {
-                FT_ACTIVE_CAR21BC0->gear++;
+        if (FT_ACTIVE_RACE_PARTICIPANT->last_gear_key != race_key_token(FT_RACE_KEY_GEAR_UP) && FT_ACTIVE_RACE_PARTICIPANT->gearbox == 0) {
+            FT_ACTIVE_RACE_PARTICIPANT->last_gear_key = race_key_token(FT_RACE_KEY_GEAR_UP);
+            if (FT_SIM_ACTIVE_CAR->gear < 2) {
+                FT_SIM_ACTIVE_CAR->gear++;
             }
         }
     }
 
     if (race_key_state(FT_RACE_KEY_GEAR_DOWN) == 1) {
-        if (FT_ACTIVE_PARTICIPANT21BC0->last_gear_key != race_key_token(FT_RACE_KEY_GEAR_DOWN) && FT_ACTIVE_PARTICIPANT21BC0->gearbox == 0) {
-            FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = race_key_token(FT_RACE_KEY_GEAR_DOWN);
-            if (FT_ACTIVE_CAR21BC0->gear > 0) {
-                FT_ACTIVE_CAR21BC0->gear--;
+        if (FT_ACTIVE_RACE_PARTICIPANT->last_gear_key != race_key_token(FT_RACE_KEY_GEAR_DOWN) && FT_ACTIVE_RACE_PARTICIPANT->gearbox == 0) {
+            FT_ACTIVE_RACE_PARTICIPANT->last_gear_key = race_key_token(FT_RACE_KEY_GEAR_DOWN);
+            if (FT_SIM_ACTIVE_CAR->gear > 0) {
+                FT_SIM_ACTIVE_CAR->gear--;
             }
         }
     }
 
     if (race_key_state(FT_RACE_KEY_GEAR_DOWN) == 0 &&
             race_key_state(FT_RACE_KEY_GEAR_UP) == 0) {
-        FT_ACTIVE_PARTICIPANT21BC0->last_gear_key = 0;
+        FT_ACTIVE_RACE_PARTICIPANT->last_gear_key = 0;
     }
 
-    if (FT_ACTIVE_PARTICIPANT21BC0->gearbox == 1 && FT_ACTIVE_CAR21BC0->gear != 0) {
+    if (FT_ACTIVE_RACE_PARTICIPANT->gearbox == 1 && FT_SIM_ACTIVE_CAR->gear != 0) {
         ft_sim_update_car_direction_state(g_app_active_race_participant_index);
     }
 
-    FT_ACTIVE_CAR21BC0->previous_turbo_request = FT_ACTIVE_CAR21BC0->turbo_request;
+    FT_SIM_ACTIVE_CAR->previous_turbo_request = FT_SIM_ACTIVE_CAR->turbo_request;
 }
-#undef FT_ACTIVE_PARTICIPANT21BC0
-#undef FT_ACTIVE_CAR21BC0
+#undef FT_ACTIVE_RACE_PARTICIPANT
+#undef FT_SIM_ACTIVE_CAR
 #define FT_GHOST_FRAME_CURSOR g_ghost_frame_cursor
 #define FT_GHOST_BUFFER_FULL g_ghost_recording_buffer_full
 #define FT_RACE_MODE g_race_game_mode

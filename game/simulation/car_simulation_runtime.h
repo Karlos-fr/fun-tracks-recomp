@@ -142,13 +142,10 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 
 #define FT_UPDATE_ACTIVE_CAR_INPUT_AND_AUDIO_INPUT_BUTTON_B(player) (((signed char *)g_joystick_devices.joysticks[0].buttons)[(player) * 68 + 1])
 
-#define FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910 (int32_t)sizeof(FtSimCar)
+#define FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE (int32_t)sizeof(FtSimCar)
 
 
-#define FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 ((unsigned char *)(uintptr_t)g_car_state_base)
-
-#define FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910 \
-    ((FtSimCar *)(void *)(FT_UPDATE_CAR_MESH_STATE_CAR_BASE_35910 + g_app_active_race_participant_index * FT_UPDATE_CAR_MESH_STATE_CAR_STRIDE_35910))
+#define FT_UPDATE_CAR_MESH_STATE_CAR_BASE ((unsigned char *)(uintptr_t)g_car_state_base)
 
 /** Segments de la piste chargée (g_race_track_segments). */
 #define FT_SIM_TRACK_SEGMENTS ((FtSimTrackSegment *)(uintptr_t)g_race_track_segments)
@@ -156,13 +153,13 @@ extern uint32_t g_sim_car_mesh_buffers[22000];
 /** Placements du niveau chargé. */
 #define FT_SIM_LEVEL_PLACEMENTS ((FtSimPlacementTable *)(uintptr_t)g_sim_level_placements)
 
-#define FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH_35910 ((unsigned char *)(uintptr_t)g_level_mesh_data)
+#define FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH ((unsigned char *)(uintptr_t)g_level_mesh_data)
 
-#define FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910 (g_ghost_wheel_mesh_table_anchor)
+#define FT_UPDATE_CAR_MESH_STATE_POINT_TABLE (g_ghost_wheel_mesh_table_anchor)
 
-#define FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910 g_car_mesh_table
+#define FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE g_car_mesh_table
 
-#define FT_UPDATE_CAR_MESH_STATE_NEXT_STATE_TABLE_35910 ((int32_t *)(uintptr_t)g_race_track_section_table)
+#define FT_UPDATE_CAR_MESH_STATE_NEXT_STATE_TABLE ((int32_t *)(uintptr_t)g_race_track_section_table)
 
 #define FT_UPDATE_CAR_AND_WHEEL_OBJECTS_CAR ((FtSimCar *)(((uint8_t *)g_car_state_base) + car_offset))
 

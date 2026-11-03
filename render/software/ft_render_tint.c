@@ -14,7 +14,7 @@
 #include <stddef.h>
 
 /** Plus grande abscisse admise, en 256e de pixel (et plus grande ordonnée du sommet bas). */
-#define MAX_COORDINATE 0x7D0000
+#define MAX_COORDINATE (32000 * 256)
 
 /** Un bord : position (entier dans les 16 bits hauts) et pas par ligne. */
 typedef struct TintEdge {
@@ -43,9 +43,9 @@ static TintEdge tint_edge(const int32_t from[2], const int32_t to[2])
     uint32_t magnitude = dx > 0 ? (uint32_t)dx : 0u - (uint32_t)dx;
 
     /* Bord presque horizontal : la hauteur est relevée (division par 65, ou par 3). */
-    if (rows <= 0x40u) {
+    if (rows <= 64u) {
         if (magnitude <= 0x10000u) {
-            rows = 0x41u;
+            rows = 65u;
         } else if (rows <= 3u) {
             rows = 3u;
         }

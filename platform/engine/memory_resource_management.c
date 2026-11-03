@@ -367,9 +367,12 @@ int32_t __cdecl ft_platform_release_registered_memory_resources(void)
 }
 
 /* Origine : 0x0045B490 RegisterLftFontCleanupResourceFlag10000. */
-/** Enregistre la libération des polices LFT
- *  (catégorie 0x10000) pour owner. */
-int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner)
+/**
+ * @brief Enregistre la libération des polices LFT (catégorie 0x10000) pour owner.
+ * @param owner Propriétaire de la ressource.
+ * @return Place de la ressource enregistrée, 0 si la table n'est pas prête, -1 si elle est pleine.
+ */
+int32_t __cdecl ft_platform_register_lft_font_cleanup_resource(uint32_t owner)
 {
     int32_t slot_index;
     int32_t inactive;

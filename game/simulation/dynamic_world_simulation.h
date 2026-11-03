@@ -65,12 +65,12 @@ typedef struct FtPoint2f {
 
 
 
-#define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE_29A40 152
-#define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE_29A40 (int32_t)sizeof(FtSimCar)
-#define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE_29A40 464
-#define FT_UPDATE_COLLISION_OBJECT_OBJECTS_29A40 ((unsigned char *)(g_sim_collision_object_table))
-#define FT_UPDATE_COLLISION_OBJECT_CARS_29A40 ((unsigned char *)g_car_state_base)
-#define FT_UPDATE_COLLISION_OBJECT_BODIES_29A40 ((unsigned char *)g_car_motion_base)
+#define FT_UPDATE_COLLISION_OBJECT_OBJECT_STRIDE 152
+#define FT_UPDATE_COLLISION_OBJECT_CAR_STRIDE (int32_t)sizeof(FtSimCar)
+#define FT_UPDATE_COLLISION_OBJECT_BODY_STRIDE 464
+#define FT_UPDATE_COLLISION_OBJECT_OBJECTS ((unsigned char *)(g_sim_collision_object_table))
+#define FT_UPDATE_COLLISION_OBJECT_CARS ((unsigned char *)g_car_state_base)
+#define FT_UPDATE_COLLISION_OBJECT_BODIES ((unsigned char *)g_car_motion_base)
 
 
 typedef struct FtCollisionVectorPair {
@@ -136,14 +136,11 @@ typedef struct FtEmitterTransform {
 /* process active car effect set0 views. */
 
 
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_EMITTER_GATE42BC g_race_has_smoke
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_CAR42BC80 (&((FtSimCar *)g_car_state_base)[g_app_active_race_participant_index])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SURFACE42BC \
+#define FT_ACTIVE_CAR_WHEEL_RECORDS \
     ((FtSimWheelRecord *)(void *)g_sim_car_mesh_point_table + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4)
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SLOT42BC (&g_sim_skid_mark_spatial_slots[g_sim_skid_mark_next_index])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_TRACE_GATE42BC g_race_has_skid_marks
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_RATE42BC(t) (g_car_effect_state_configuration[38 + (t)])
-#define FT_PROCESS_ACTIVE_CAR_EFFECT_SET0_SOUND_LEVEL42BC(t) (g_car_effect_state_configuration[48 + (t)])
+#define FT_NEXT_SKID_MARK_SLOT (&g_sim_skid_mark_spatial_slots[g_sim_skid_mark_next_index])
+#define FT_CAR_EFFECT_SOUND_RATE(t) (g_car_effect_state_configuration[38 + (t)])
+#define FT_CAR_EFFECT_SOUND_LEVEL(t) (g_car_effect_state_configuration[48 + (t)])
 
 
 /** Tailles des emplacements spatial (32 octets) et de maillage (800 octets) d'un objet dynamique. */
@@ -434,7 +431,6 @@ typedef struct FtDynamicMeshBoundsPartial {
 
 /* update dynamic world object type10 views. */
 #define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CHEAT_GATE g_keyboard_cheat_toggle_flags[4]
-#define FT_UPDATE_DYNAMIC_WORLD_OBJECT_TYPE10_CAR432040(i) ((unsigned char *)(uintptr_t)g_car_state_base + (i)*(int32_t)sizeof(FtSimCar))
 
 
 

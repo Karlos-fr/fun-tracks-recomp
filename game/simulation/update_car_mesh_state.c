@@ -135,7 +135,7 @@ void ft_sim_update_car_mesh_state(void)
     origin_y = track_record->y;
     origin_z = track_record->z + 25600;
     mesh_record_index = track_record->mesh_index;
-    mesh = (const FtWorldMesh *)(const void *)(FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH_35910 + mesh_record_index * 4);
+    mesh = (const FtWorldMesh *)(const void *)(FT_UPDATE_CAR_MESH_STATE_LEVEL_MESH + mesh_record_index * 4);
     /* Les commandes (11 mots chacune : type, trois sommets, ...) suivent les sommets. */
     triangle_cursor = &mesh->vertices[mesh->vertex_count][0];
     triangle_count = mesh->command_count;
@@ -197,7 +197,7 @@ void ft_sim_update_car_mesh_state(void)
     /* Les quatre coins reçoivent le même contact. */
     loop_index = 0;
     while (loop_index < 4) {
-        FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_contacts[loop_index] = *collision_record;
+        FT_SIM_ACTIVE_CAR->wheel_contacts[loop_index] = *collision_record;
         loop_index++;
     }
 
@@ -212,13 +212,13 @@ void ft_sim_update_car_mesh_state(void)
              (double)collision_record->normal[1]) /
         (double)collision_record->normal[1];
 
-    if (FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->flattened_frames != 0) {
-        FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_flattened = 0;
+    if (FT_SIM_ACTIVE_CAR->flattened_frames != 0) {
+        FT_SIM_ACTIVE_CAR->is_flattened = 0;
         if (FT_SIM_ACTIVE_PARTICIPANT->driver_kind != 2 || g_app_active_race_participant_index == 0) {
-            FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_flattening_locked = 0;
+            FT_SIM_ACTIVE_CAR->is_flattening_locked = 0;
         }
         if (ft_scene_initialize_spatial_object(&g_car_world_object_base[g_app_active_race_participant_index],
-                         FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE_35910[FT_SIM_ACTIVE_PARTICIPANT->vehicle_model],
+                         FT_UPDATE_CAR_MESH_STATE_MESH_ASSET_TABLE[FT_SIM_ACTIVE_PARTICIPANT->vehicle_model],
                          1, (unsigned short)(g_app_active_race_participant_index + 100),
                          0, -1, 0) != 0) {
             ft_diag_debug_log("Error while changing car mesh\n");
@@ -227,7 +227,7 @@ void ft_sim_update_car_mesh_state(void)
         /* Remet les quatre roues droites : sommets d'origine décalés à leur place sur la voiture. */
         for (loop_index = 0; loop_index < 4; ++loop_index) {
             local_table_index = loop_index + FT_SIM_ACTIVE_PARTICIPANT->vehicle_model * 4;
-            point_source = FT_UPDATE_CAR_MESH_STATE_POINT_TABLE_552E60_35910[local_table_index];
+            point_source = FT_UPDATE_CAR_MESH_STATE_POINT_TABLE[local_table_index];
             point_destination = (FtWorldMesh *)(void *)(g_sim_car_wheel_meshes
                 + g_app_active_race_participant_index * 8320 + loop_index * 2080);
             point_count = ((const FtSimWheelRecord *)(const void *)g_sim_car_mesh_point_table)[local_table_index].vertex_count;
@@ -239,77 +239,77 @@ void ft_sim_update_car_mesh_state(void)
                     g_race_wheel_offsets_z[local_table_index] + point_source->vertices[inner_index][2];
             }
         }
-        FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->flattened_frames = 0;
+        FT_SIM_ACTIVE_CAR->flattened_frames = 0;
     }
 
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_x = (double)avg_x;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_y = (double)collision_y;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_z = car_z;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->velocity_x = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->velocity_y = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->velocity_z = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->previous_velocity_x = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->previous_velocity_y = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->previous_velocity_z = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->roll_rad = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad = mesh_angle;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->motion_heading_rad = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->pitch_rad = 0.0;
+    FT_SIM_ACTIVE_CAR->position_x = (double)avg_x;
+    FT_SIM_ACTIVE_CAR->position_y = (double)collision_y;
+    FT_SIM_ACTIVE_CAR->position_z = car_z;
+    FT_SIM_ACTIVE_CAR->velocity_x = 0.0;
+    FT_SIM_ACTIVE_CAR->velocity_y = 0.0;
+    FT_SIM_ACTIVE_CAR->velocity_z = 0.0;
+    FT_SIM_ACTIVE_CAR->previous_velocity_x = 0.0;
+    FT_SIM_ACTIVE_CAR->previous_velocity_y = 0.0;
+    FT_SIM_ACTIVE_CAR->previous_velocity_z = 0.0;
+    FT_SIM_ACTIVE_CAR->roll_rad = 0.0;
+    FT_SIM_ACTIVE_CAR->heading_rad = mesh_angle;
+    FT_SIM_ACTIVE_CAR->motion_heading_rad = 0.0;
+    FT_SIM_ACTIVE_CAR->pitch_rad = 0.0;
 
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_x = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_x - (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_distance * ft_cos(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad);
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_z = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_z - (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_distance * ft_sin(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad);
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_x = (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_distance * ft_cos(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad) + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_x;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_z = (double)FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_distance * ft_sin(FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad) + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_z;
+    FT_SIM_ACTIVE_CAR->rear_axle_x = FT_SIM_ACTIVE_CAR->position_x - (double)FT_SIM_ACTIVE_CAR->rear_axle_distance * ft_cos(FT_SIM_ACTIVE_CAR->heading_rad);
+    FT_SIM_ACTIVE_CAR->rear_axle_z = FT_SIM_ACTIVE_CAR->position_z - (double)FT_SIM_ACTIVE_CAR->rear_axle_distance * ft_sin(FT_SIM_ACTIVE_CAR->heading_rad);
+    FT_SIM_ACTIVE_CAR->front_axle_x = (double)FT_SIM_ACTIVE_CAR->front_axle_distance * ft_cos(FT_SIM_ACTIVE_CAR->heading_rad) + FT_SIM_ACTIVE_CAR->position_x;
+    FT_SIM_ACTIVE_CAR->front_axle_z = (double)FT_SIM_ACTIVE_CAR->front_axle_distance * ft_sin(FT_SIM_ACTIVE_CAR->heading_rad) + FT_SIM_ACTIVE_CAR->position_z;
 
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_velocity_x = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_axle_velocity_z = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_velocity_x = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_axle_velocity_z = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_surface_codes[0] = -1;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_surface_codes[1] = -1;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_surface_codes[2] = -1;
+    FT_SIM_ACTIVE_CAR->rear_axle_velocity_x = 0.0;
+    FT_SIM_ACTIVE_CAR->rear_axle_velocity_z = 0.0;
+    FT_SIM_ACTIVE_CAR->front_axle_velocity_x = 0.0;
+    FT_SIM_ACTIVE_CAR->front_axle_velocity_z = 0.0;
+    FT_SIM_ACTIVE_CAR->wheel_surface_codes[0] = -1;
+    FT_SIM_ACTIVE_CAR->wheel_surface_codes[1] = -1;
+    FT_SIM_ACTIVE_CAR->wheel_surface_codes[2] = -1;
 
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->wheel_surface_codes[3] = -1;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->ground_height = -derived_height;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->previous_ground_height = -derived_height;
+    FT_SIM_ACTIVE_CAR->wheel_surface_codes[3] = -1;
+    FT_SIM_ACTIVE_CAR->ground_height = -derived_height;
+    FT_SIM_ACTIVE_CAR->previous_ground_height = -derived_height;
 
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_airborne = 1;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->keyboard_steering = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->unused_cleared_at_restart_a = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->unused_cleared_at_restart_b = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->gear = 1;
+    FT_SIM_ACTIVE_CAR->is_airborne = 1;
+    FT_SIM_ACTIVE_CAR->keyboard_steering = 0;
+    FT_SIM_ACTIVE_CAR->unused_cleared_at_restart_a = 0;
+    FT_SIM_ACTIVE_CAR->unused_cleared_at_restart_b = 0;
+    FT_SIM_ACTIVE_CAR->gear = 1;
     FT_SIM_ACTIVE_PARTICIPANT->gear_change_frames = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_just_recovered = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_rear_skidding = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_front_skidding = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->speed_kmh = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->is_on_upper_level = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->landing_frames = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->engine_rpm_percent = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->forced_skid_frames = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->weather_effect_frames = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->keyboard_steering = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->unused_cleared_at_restart_a = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->unused_cleared_at_restart_b = 0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->track_segment = FT_UPDATE_CAR_MESH_STATE_NEXT_STATE_TABLE_35910[selected_record * 3];
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->previous_track_segment = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->track_segment;
+    FT_SIM_ACTIVE_CAR->is_just_recovered = 0;
+    FT_SIM_ACTIVE_CAR->is_rear_skidding = 0;
+    FT_SIM_ACTIVE_CAR->is_front_skidding = 0;
+    FT_SIM_ACTIVE_CAR->speed_kmh = 0.0;
+    FT_SIM_ACTIVE_CAR->is_on_upper_level = 0;
+    FT_SIM_ACTIVE_CAR->landing_frames = 0;
+    FT_SIM_ACTIVE_CAR->engine_rpm_percent = 0.0;
+    FT_SIM_ACTIVE_CAR->forced_skid_frames = 0;
+    FT_SIM_ACTIVE_CAR->weather_effect_frames = 0;
+    FT_SIM_ACTIVE_CAR->keyboard_steering = 0;
+    FT_SIM_ACTIVE_CAR->unused_cleared_at_restart_a = 0;
+    FT_SIM_ACTIVE_CAR->unused_cleared_at_restart_b = 0;
+    FT_SIM_ACTIVE_CAR->track_segment = FT_UPDATE_CAR_MESH_STATE_NEXT_STATE_TABLE[selected_record * 3];
+    FT_SIM_ACTIVE_CAR->previous_track_segment = FT_SIM_ACTIVE_CAR->track_segment;
 
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_motion_heading_rad = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->rear_slip_angle_rad = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_motion_heading_rad = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->front_slip_angle_rad = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->steering_angle_deg = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->body_roll_tilt_deg = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->body_pitch_tilt_deg = 0.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->body_roll_tenth_deg = (FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->roll_rad * 57.295779513082195 + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->body_roll_tilt_deg) * 10.0;
-    FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->body_pitch_tenth_deg = (FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->pitch_rad * 57.295779513082195 + FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->body_pitch_tilt_deg) * 10.0;
+    FT_SIM_ACTIVE_CAR->rear_motion_heading_rad = 0.0;
+    FT_SIM_ACTIVE_CAR->rear_slip_angle_rad = 0.0;
+    FT_SIM_ACTIVE_CAR->front_motion_heading_rad = 0.0;
+    FT_SIM_ACTIVE_CAR->front_slip_angle_rad = 0.0;
+    FT_SIM_ACTIVE_CAR->steering_angle_deg = 0.0;
+    FT_SIM_ACTIVE_CAR->body_roll_tilt_deg = 0.0;
+    FT_SIM_ACTIVE_CAR->body_pitch_tilt_deg = 0.0;
+    FT_SIM_ACTIVE_CAR->body_roll_tenth_deg = (FT_SIM_ACTIVE_CAR->roll_rad * 57.295779513082195 + FT_SIM_ACTIVE_CAR->body_roll_tilt_deg) * 10.0;
+    FT_SIM_ACTIVE_CAR->body_pitch_tenth_deg = (FT_SIM_ACTIVE_CAR->pitch_rad * 57.295779513082195 + FT_SIM_ACTIVE_CAR->body_pitch_tilt_deg) * 10.0;
 
     FT_SIM_ACTIVE_CAR_CAMERA->terrain_height_offset = 0.0;
 
-    FT_SIM_ACTIVE_CAR_BODY->heading_rad = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->heading_rad;
+    FT_SIM_ACTIVE_CAR_BODY->heading_rad = FT_SIM_ACTIVE_CAR->heading_rad;
     FT_SIM_ACTIVE_CAR_BODY->yaw_rate_rad = 0.0;
-    FT_SIM_ACTIVE_CAR_BODY->position_x_m = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_x * 0.04596;
-    FT_SIM_ACTIVE_CAR_BODY->position_z_m = FT_UPDATE_CAR_MESH_STATE_ACTIVE_CAR_35910->position_z * 0.04596;
+    FT_SIM_ACTIVE_CAR_BODY->position_x_m = FT_SIM_ACTIVE_CAR->position_x * 0.04596;
+    FT_SIM_ACTIVE_CAR_BODY->position_z_m = FT_SIM_ACTIVE_CAR->position_z * 0.04596;
     FT_SIM_ACTIVE_CAR_BODY->velocity_x_mps = 0.0;
     FT_SIM_ACTIVE_CAR_BODY->velocity_z_mps = 0.0;
     FT_SIM_ACTIVE_CAR_BODY->unused_cleared_a = 0.0;

@@ -223,7 +223,7 @@ static int load_arrow(void)
     size_t size = 0;
     void *data;
     FtLftFile font;
-    int32_t glyph = ARROW_GLYPH - 0x20;
+    int32_t glyph = ARROW_GLYPH - ' '; /* Le premier glyphe des polices est l'espace. */
 
     if (s_arrow_state != 0) {
         return s_arrow_state > 0;

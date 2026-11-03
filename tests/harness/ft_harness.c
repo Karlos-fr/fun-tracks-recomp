@@ -6,6 +6,7 @@
  * sont ceux de tests/harness/harness_script.py : les deux doivent rester égaux.
  */
 #include "tests/harness/ft_harness.h"
+#include "platform/ft_input.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -29,23 +30,26 @@ typedef struct FtHarnessKeyEvent {
     bool is_pressed;
 } FtHarnessKeyEvent;
 
-/** Nom d'une touche du scénario et son code DirectInput (DIK_*). */
+/** Nom d'une touche du scénario et son code (FtKey, codes DirectInput DIK_*). */
 typedef struct FtHarnessKeyName {
     const char *name;
     uint8_t key_code;
 } FtHarnessKeyName;
 
 static const FtHarnessKeyName s_key_names[] = {
-    {"ESCAPE", 0x01}, {"1", 0x02}, {"2", 0x03}, {"3", 0x04}, {"4", 0x05}, {"5", 0x06},
-    {"6", 0x07}, {"7", 0x08}, {"8", 0x09}, {"9", 0x0A}, {"0", 0x0B}, {"BACKSPACE", 0x0E},
-    {"TAB", 0x0F}, {"Q", 0x10}, {"W", 0x11}, {"E", 0x12}, {"R", 0x13}, {"T", 0x14},
-    {"Y", 0x15}, {"U", 0x16}, {"I", 0x17}, {"O", 0x18}, {"P", 0x19}, {"RETURN", 0x1C},
-    {"LCONTROL", 0x1D}, {"A", 0x1E}, {"S", 0x1F}, {"D", 0x20}, {"F", 0x21}, {"G", 0x22},
-    {"H", 0x23}, {"J", 0x24}, {"K", 0x25}, {"L", 0x26}, {"LSHIFT", 0x2A}, {"Z", 0x2C},
-    {"X", 0x2D}, {"C", 0x2E}, {"V", 0x2F}, {"B", 0x30}, {"N", 0x31}, {"M", 0x32},
-    {"RSHIFT", 0x36}, {"SPACE", 0x39}, {"F1", 0x3B}, {"F2", 0x3C}, {"F3", 0x3D},
-    {"F4", 0x3E}, {"F5", 0x3F}, {"F6", 0x40}, {"F7", 0x41}, {"F8", 0x42}, {"F9", 0x43},
-    {"F10", 0x44}, {"UP", 0xC8}, {"LEFT", 0xCB}, {"RIGHT", 0xCD}, {"DOWN", 0xD0}, {"KP_PLUS", 0x4E},
+    {"ESCAPE", FT_KEY_ESCAPE}, {"1", FT_KEY_1}, {"2", FT_KEY_2}, {"3", FT_KEY_3}, {"4", FT_KEY_4},
+    {"5", FT_KEY_5}, {"6", FT_KEY_6}, {"7", FT_KEY_7}, {"8", FT_KEY_8}, {"9", FT_KEY_9},
+    {"0", FT_KEY_0}, {"BACKSPACE", FT_KEY_BACKSPACE}, {"TAB", FT_KEY_TAB}, {"Q", FT_KEY_Q},
+    {"W", FT_KEY_W}, {"E", FT_KEY_E}, {"R", FT_KEY_R}, {"T", FT_KEY_T}, {"Y", FT_KEY_Y},
+    {"U", FT_KEY_U}, {"I", FT_KEY_I}, {"O", FT_KEY_O}, {"P", FT_KEY_P}, {"RETURN", FT_KEY_RETURN},
+    {"LCONTROL", FT_KEY_LCTRL}, {"A", FT_KEY_A}, {"S", FT_KEY_S}, {"D", FT_KEY_D}, {"F", FT_KEY_F},
+    {"G", FT_KEY_G}, {"H", FT_KEY_H}, {"J", FT_KEY_J}, {"K", FT_KEY_K}, {"L", FT_KEY_L},
+    {"LSHIFT", FT_KEY_LSHIFT}, {"Z", FT_KEY_Z}, {"X", FT_KEY_X}, {"C", FT_KEY_C}, {"V", FT_KEY_V},
+    {"B", FT_KEY_B}, {"N", FT_KEY_N}, {"M", FT_KEY_M}, {"RSHIFT", FT_KEY_RSHIFT},
+    {"SPACE", FT_KEY_SPACE}, {"F1", FT_KEY_F1}, {"F2", FT_KEY_F2}, {"F3", FT_KEY_F3},
+    {"F4", FT_KEY_F4}, {"F5", FT_KEY_F5}, {"F6", FT_KEY_F6}, {"F7", FT_KEY_F7}, {"F8", FT_KEY_F8},
+    {"F9", FT_KEY_F9}, {"F10", FT_KEY_F10}, {"UP", FT_KEY_UP}, {"LEFT", FT_KEY_LEFT},
+    {"RIGHT", FT_KEY_RIGHT}, {"DOWN", FT_KEY_DOWN}, {"KP_PLUS", FT_KEY_KP_PLUS},
 };
 
 static bool s_is_initialized;

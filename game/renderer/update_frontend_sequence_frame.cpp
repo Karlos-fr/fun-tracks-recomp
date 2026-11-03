@@ -136,7 +136,7 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
     }
 
     g_menu_color_table.allocation =
-        (uint8_t *)operator new(0x1ffff);
+        (uint8_t *)operator new(131071); /* 64 Kio de table, alignés sur 64 Kio dans le bloc. */
     g_menu_color_table.table = ft_align_address(g_menu_color_table.allocation, 65536u);
     ft_file_read_exact_file_slice_at_offset(
         g_menu_table_path,

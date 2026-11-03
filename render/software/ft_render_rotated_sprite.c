@@ -238,12 +238,12 @@ static EdgeStepper prepare_edge(const Edge *e)
     int32_t fraction;
 
     /* Arêtes très courtes : le pas est divisé par une hauteur minimale. */
-    if (rows <= 0x40u) {
+    if (rows <= 64u) {
         int32_t dx = sub32(e->x1, e->x0);
         uint32_t span = dx > 0 ? (uint32_t)dx : 0u - (uint32_t)dx;
 
         if (span <= 0x10000u) {
-            rows = 0x41u;
+            rows = 65u;
         } else if (rows <= 3u) {
             rows = 3u;
         }
@@ -636,12 +636,12 @@ void ft_render_blit_rotated_sprite(const FtRenderSpriteTarget *target, int32_t x
     Raster raster;
     Triangle triangle;
     int32_t corner[8];
-    int32_t width = sub32(sub32(source->right_fixed8, 0x10), source->left_fixed8);
-    int32_t height = sub32(sub32(source->bottom_fixed8, 0x10), source->top_fixed8);
+    int32_t width = sub32(sub32(source->right_fixed8, 16), source->left_fixed8);
+    int32_t height = sub32(sub32(source->bottom_fixed8, 16), source->top_fixed8);
     int32_t minus_hotspot_x = (int32_t)(0u - (uint32_t)source->hotspot_x_fixed8);
     int32_t minus_hotspot_y = (int32_t)(0u - (uint32_t)source->hotspot_y_fixed8);
-    int32_t right_u = sub32(source->right_fixed8, 0x10);
-    int32_t bottom_v = sub32(source->bottom_fixed8, 0x10);
+    int32_t right_u = sub32(source->right_fixed8, 16);
+    int32_t bottom_v = sub32(source->bottom_fixed8, 16);
     const uint8_t *page = (const uint8_t *)((uintptr_t)source->page & ~(uintptr_t)0xFFFF);
     const uint8_t *table = (const uint8_t *)((uintptr_t)source->blend_table & ~(uintptr_t)0xFFFF);
     int k;

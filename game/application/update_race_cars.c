@@ -28,7 +28,7 @@
 #define FT_CAR_STRIDE (int32_t)sizeof(FtSimCar)
 #define FT_BODY_STRIDE 464
 #define FT_PARTICIPANT_STRIDE 76
-#define FT_SOUND_ARG_LIMIT 0x10000
+#define FT_SOUND_ARG_LIMIT 65536
 #define FT_CAR_BASE ((unsigned char *)(uintptr_t)g_car_state_base)
 #define FT_BODY_BASE ((unsigned char *)(uintptr_t)g_car_motion_base)
 #define FT_PARTICIPANT_BASE ((unsigned char *)(uintptr_t)g_race_participant_base)

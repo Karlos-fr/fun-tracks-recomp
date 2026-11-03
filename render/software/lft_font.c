@@ -70,7 +70,7 @@ int32_t ft_render_initialize_lft_font_system(void)
     FT_LFT_FONT_CLEANUP_NAME = "fontExit()";
     FT_LFT_FONT_CLEANUP_CALLBACK = release_lft_fonts;
     FT_LFT_FONT_CLEANUP_CONTEXT = zero;
-    (void)ft_platform_register_lft_font_cleanup_resource_flag10000(
+    (void)ft_platform_register_lft_font_cleanup_resource(
         (uint32_t)FT_LFT_FONT_REGISTRY_HANDLE);
 
     slot = FT_LFT_FONT_SLOTS;
@@ -262,10 +262,10 @@ int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
             character = (char)text[character_index];
             if (character == 0)
                 break;
-            if (((uint8_t *)FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_active)[character - 0x20] == 1) {
+            if (((uint8_t *)FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_active)[character - FT_LFT_SPACE_CHARACTER] == 1) {
                 width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing +
                     FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width;
-            } else if (character == 0x20)
+            } else if (character == FT_LFT_SPACE_CHARACTER)
                 width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width +
                     FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing;
             ++character_index;
@@ -278,10 +278,10 @@ int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
         character = (char)text[character_index];
         if (character == 0)
             break;
-        if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_active[(int32_t)character - 0x20] == 1) {
-            width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_widths[(int32_t)character - 0x20] +
+        if (FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_active[(int32_t)character - FT_LFT_SPACE_CHARACTER] == 1) {
+            width += FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_widths[(int32_t)character - FT_LFT_SPACE_CHARACTER] +
                 FT_LFT_TEXT_MEASURE_SLOTS[font_slot].glyph_spacing;
-        } else if (character == 0x20) {
+        } else if (character == FT_LFT_SPACE_CHARACTER) {
             width += (int32_t)(
                 ((double)(FT_LFT_TEXT_MEASURE_SLOTS[font_slot].default_glyph_width << 8) *
                 FT_LFT_METRIC_SCALE) * FT_LFT_FIXED_TO_INTEGER_SCALE);

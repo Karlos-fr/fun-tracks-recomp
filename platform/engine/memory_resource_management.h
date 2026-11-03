@@ -62,9 +62,12 @@ int32_t __cdecl ft_platform_acquire_registered_memory_resource_handle(void);
 int32_t __cdecl ft_platform_initialize_indexed_resource_state(void);
 /** Appelle la libération des ressources actives : catégorie 0x10000, puis 0x20000. */
 int32_t __cdecl ft_platform_release_registered_memory_resources(void);
-/** Enregistre la libération des polices LFT
- *  (catégorie 0x10000) pour owner. */
-int32_t __cdecl ft_platform_register_lft_font_cleanup_resource_flag10000(uint32_t owner);
+/**
+ * @brief Enregistre la libération des polices LFT (catégorie 0x10000) pour owner.
+ * @param owner Propriétaire de la ressource.
+ * @return Place de la ressource enregistrée, 0 si la table n'est pas prête, -1 si elle est pleine.
+ */
+int32_t __cdecl ft_platform_register_lft_font_cleanup_resource(uint32_t owner);
 /** Libère les ressources enregistrées par owner. */
 int32_t __cdecl ft_platform_deactivate_registered_memory_resources_by_owner(uint32_t owner);
 

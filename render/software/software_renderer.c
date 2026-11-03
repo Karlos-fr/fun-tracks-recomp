@@ -69,8 +69,8 @@ static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x
         double m3 = (double)matrix[3] / 65536.0;
         double hotspot_x = (double)source->hotspot_x_fixed8 / 256.0;
         double hotspot_y = (double)source->hotspot_y_fixed8 / 256.0;
-        double width = (double)(source->right_fixed8 - 0x10 - source->left_fixed8) / 256.0;
-        double height = (double)(source->bottom_fixed8 - 0x10 - source->top_fixed8) / 256.0;
+        double width = (double)(source->right_fixed8 - 16 - source->left_fixed8) / 256.0;
+        double height = (double)(source->bottom_fixed8 - 16 - source->top_fixed8) / 256.0;
         double origin_x = (double)x_fixed8 / 256.0 - hotspot_x * m0 - hotspot_y * m2;
         double origin_y = (double)y_fixed8 / 256.0 - hotspot_x * m1 - hotspot_y * m3;
 
