@@ -151,7 +151,7 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     destination.w = (float)(FT_RENDER_DISPLAY_WIDTH * scale_x);
     destination.h = (float)(FT_RENDER_DISPLAY_HEIGHT * scale_y);
     destination.x = ((float)FT_RENDER_DISPLAY_WIDTH - destination.w) / 2.0f;
-    destination.y = ((float)FT_RENDER_DISPLAY_HEIGHT - destination.h) / 2.0f;
+    destination.y = ((float)FT_RENDER_DISPLAY_HEIGHT - destination.h) * (float)ft_render_get_image_anchor();
     SDL_RenderTexture(s_renderer, s_texture, NULL, &destination);
     /* Image posée par-dessus : centrée, en bas de l'affichage. */
     if (s_widget != NULL) {

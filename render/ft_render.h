@@ -98,12 +98,27 @@ void ft_render_set_interface_anchor(int anchor);
 /**
  * @brief Taille de l'image du jeu à l'écran pour l'image en cours (remise à 1 après chaque
  *        présentation) : les menus, toujours en 320 × 200, prennent la place qu'ils auraient dans
- *        la résolution du jeu, comme le menu pause en course ; l'image est centrée. Les vues de
- *        course (course de démo des menus) gardent tout l'écran.
- * @param scale_x Part de la largeur (1 : toute la largeur).
- * @param scale_y Part de la hauteur (1 : toute la hauteur).
+ *        la résolution du jeu, comme le menu pause en course, ou plus (TAILLE MENUS) ; l'image est
+ *        centrée, ou placée selon ft_render_set_image_anchor. Les vues de course (course de démo
+ *        des menus) gardent tout l'écran.
+ * @param scale_x Part de la largeur (1 : toute la largeur ; au-delà, l'image déborde de l'écran),
+ *        jusqu'à 4.
+ * @param scale_y Part de la hauteur (1 : toute la hauteur), jusqu'à 4.
  */
 void ft_render_set_image_scale(double scale_x, double scale_y);
+
+/**
+ * @brief Point de l'image du jeu qui garde sa place à l'écran quand elle change de taille, pour
+ *        l'image en cours (remis au milieu après chaque présentation).
+ * @param anchor_y Hauteur du point, en part de la hauteur de l'image (0 le haut, 0,5 le milieu).
+ */
+void ft_render_set_image_anchor(double anchor_y);
+
+/**
+ * @brief Point fixe de l'image du jeu pour l'image en cours (ft_render_set_image_anchor).
+ * @return Sa hauteur, en part de la hauteur de l'image.
+ */
+double ft_render_get_image_anchor(void);
 
 /**
  * @brief Taille de l'image du jeu à l'écran pour l'image en cours (ft_render_set_image_scale).

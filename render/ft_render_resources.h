@@ -14,6 +14,7 @@
 #define FT_RENDER_RESOURCES_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -71,6 +72,16 @@ void ft_render_resource_release_owner(int owner);
  * @return Numéro de la zone, ou -1 : adresse non déclarée ou zone libérée (à ne pas lire).
  */
 int ft_render_resource_find(int kind, const void *address, size_t size, size_t *offset);
+
+/**
+ * @brief Retrouve une zone vivante d'une sorte d'après le mot de 32 bits qui la désigne dans les
+ *        données d'origine (une face de maillage ne garde que 32 bits d'adresse ; en 64 bits, ils ne
+ *        suffisent plus à la lire).
+ * @param kind Un FtRenderResourceKind.
+ * @param word Les 32 bits bas du début de la zone.
+ * @return Le début de la première zone de cette sorte dont l'adresse a ces 32 bits bas, ou NULL.
+ */
+const unsigned char *ft_render_resource_from_word(int kind, uint32_t word);
 
 /**
  * @brief Début d'une zone vivante.

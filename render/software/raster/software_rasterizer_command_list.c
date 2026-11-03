@@ -14,7 +14,10 @@
 
 #include "render/ft_render.h"
 #include "render/ft_render_primitives.h"
+#include "render/ft_render_resources.h"
 #include "render/software/ft_render_flat.h"
+#include "render/software/ft_render_gouraud.h"
+#include "render/software/ft_render_line.h"
 #include "render/software/ft_render_textured.h"
 #include "render/software/ft_render_tint.h"
 #include "render/software/raster/software_triangle_rasterizer.h"
@@ -103,6 +106,21 @@ static int dispatch_with_kernel(const FtRenderCommandList *list)
 #endif
 
 /**
+ * @brief Table de mélange d'un trait de type 13 : la commande n'en garde que 32 bits d'adresse. En 32
+ *        bits, c'est l'adresse ; en 64 bits, la table de couleurs déclarée qui a ces 32 bits bas.
+ * @param word Mot de la commande.
+ * @return La table, ou NULL si aucune table déclarée ne correspond.
+ */
+static const uint8_t *line_blend_table(uint32_t word)
+{
+#if UINTPTR_MAX == 0xFFFFFFFFu
+    return (const uint8_t *)(uintptr_t)word;
+#else
+    return ft_render_resource_from_word(FT_RENDER_RESOURCE_COLOR_TABLE, word);
+#endif
+}
+
+/**
  * @brief Trace une commande dont le type a une version en C.
  * @param list Liste de la commande.
  * @param target Image et découpe.
@@ -116,6 +134,21 @@ static int draw_command_in_c(const FtRenderCommandList *list, const FtRenderFlat
     int vertex;
 
     switch (record[0]) {
+    case FT_RENDER_COMMAND_SHADE_PIXEL:
+        ft_render_draw_shade_pixel(target, (const FtRenderCommandShadePixel *)record, list->shade_table);
+        return 1;
+    case FT_RENDER_COMMAND_FLAT_LINE:
+    case FT_RENDER_COMMAND_SHADED_LINE:
+    case FT_RENDER_COMMAND_BLENDED_LINE: {
+        const FtRenderCommandLine *line = (const FtRenderCommandLine *)record;
+
+        ft_render_draw_line(target, line, list->shade_table,
+                            record[0] == FT_RENDER_COMMAND_BLENDED_LINE ? line_blend_table(line->value) : NULL);
+        return 1;
+    }
+    case FT_RENDER_COMMAND_SHADED_TRIANGLE:
+        ft_render_draw_shaded_triangle(target, (const FtRenderCommandShadedTriangle *)record, list->shade_table);
+        return 1;
     case FT_RENDER_COMMAND_TINT_PIXEL: {
         const FtRenderCommandTintPixel *tint = (const FtRenderCommandTintPixel *)record;
 
@@ -323,8 +356,9 @@ static int verify_command(const FtRenderCommandList *list, const FtRenderCommand
 }
 
 /**
- * @brief Types que le harnais ne rencontre pas : chaque type 17 est aussi comparé en type 22 et chaque type
- *        20 en type 21, sur une copie de la commande ; l'image est remise ensuite.
+ * @brief Types que le harnais ne rencontre pas : chaque type 17 est aussi comparé en type 22, chaque type
+ *        20 en type 21, chaque type 13 en types 11 et 12, chaque type 2 en type 1 et chaque type 15 en
+ *        type 16 (ombres tirées des sommets), sur une copie de la commande ; l'image est remise ensuite.
  * @param list Liste de la commande.
  * @param single_list Liste d'une seule commande, pour l'assembleur.
  * @param single Commandes de single_list.
@@ -361,6 +395,42 @@ static void verify_variants(const FtRenderCommandList *list, const FtRenderComma
         blended.triangle.type = FT_RENDER_COMMAND_BLENDED_PERSPECTIVE_TRIANGLE;
         blended.blend_table = s_verify_blend_table;
         verify_command(list, single_list, single, target, (const uint32_t *)&blended);
+    } else if (record[0] == FT_RENDER_COMMAND_BLENDED_LINE) {
+        FtRenderCommandLine line = *(const FtRenderCommandLine *)record;
+
+        /* Ligne de la table d'ombrage et ombres variées, tirées des extrémités. */
+        line.value = (uint32_t)(line.ends[0].position.x_fixed8 >> 8) & 0xFFu;
+        line.shade_start = (line.ends[0].position.y_fixed8 * 7) & 0xFFFF;
+        line.shade_end = (line.ends[1].position.x_fixed8 * 5) & 0xFFFF;
+        line.type = FT_RENDER_COMMAND_FLAT_LINE;
+        verify_command(list, single_list, single, target, (const uint32_t *)&line);
+        line.type = FT_RENDER_COMMAND_SHADED_LINE;
+        verify_command(list, single_list, single, target, (const uint32_t *)&line);
+    } else if (record[0] == FT_RENDER_COMMAND_TINT_PIXEL) {
+        const FtRenderCommandTintPixel *tint = (const FtRenderCommandTintPixel *)record;
+        FtRenderCommandShadePixel pixel;
+
+        pixel.type = FT_RENDER_COMMAND_SHADE_PIXEL;
+        pixel.point = tint->point;
+        pixel.unused = 0;
+        pixel.shade_row = tint->tint_row;
+        pixel.shade_column = (uint32_t)tint->point.x_fixed8;
+        verify_command(list, single_list, single, target, (const uint32_t *)&pixel);
+    } else if (record[0] == FT_RENDER_COMMAND_FLAT_TRIANGLE) {
+        const FtRenderCommandFlatTriangle *flat = (const FtRenderCommandFlatTriangle *)record;
+        FtRenderCommandShadedTriangle shaded;
+        int vertex;
+
+        shaded.type = FT_RENDER_COMMAND_SHADED_TRIANGLE;
+        for (vertex = 0; vertex < 3; ++vertex) {
+            shaded.vertices[vertex].position = flat->vertices[vertex].position;
+            shaded.vertices[vertex].unused = 0;
+            shaded.vertices[vertex].shade = ((flat->vertices[vertex].position.x_fixed8 >> 8) * 97 +
+                                             (flat->vertices[vertex].position.y_fixed8 >> 8) * 31 + vertex * 4000) &
+                                            0xFFFF;
+        }
+        shaded.shade_row = flat->shade_row;
+        verify_command(list, single_list, single, target, (const uint32_t *)&shaded);
     }
     memcpy(target->pixels + first, before, size);
 }
@@ -421,7 +491,10 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
             verified = 1;
         }
         /* Types portés en 8.6, comparés à l'assembleur sur demande. */
-        if ((record[0] == FT_RENDER_COMMAND_TINT_PIXEL || record[0] == FT_RENDER_COMMAND_TINT_TRIANGLE ||
+        if ((record[0] == FT_RENDER_COMMAND_SHADE_PIXEL || record[0] == FT_RENDER_COMMAND_FLAT_LINE ||
+             record[0] == FT_RENDER_COMMAND_SHADED_LINE || record[0] == FT_RENDER_COMMAND_BLENDED_LINE ||
+             record[0] == FT_RENDER_COMMAND_SHADED_TRIANGLE || record[0] == FT_RENDER_COMMAND_FLAT_TRIANGLE ||
+             record[0] == FT_RENDER_COMMAND_TINT_PIXEL || record[0] == FT_RENDER_COMMAND_TINT_TRIANGLE ||
              record[0] == FT_RENDER_COMMAND_TEXTURED_TRIANGLE || record[0] == FT_RENDER_COMMAND_BLENDED_TRIANGLE ||
              record[0] == FT_RENDER_COMMAND_SPRITE_QUAD || record[0] == FT_RENDER_COMMAND_PERSPECTIVE_TRIANGLE ||
              record[0] == FT_RENDER_COMMAND_BLENDED_PERSPECTIVE_TRIANGLE ||

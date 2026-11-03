@@ -1,7 +1,7 @@
 # Réglages de la recomp
 
 `fun_tracks_recomp.ini` se trouve à la racine des données du jeu, y compris sous Android.
-Le premier accès aux réglages le crée s'il est absent, avec les 29 options ci-dessous. Les valeurs
+Le premier accès aux réglages le crée s'il est absent, avec les options ci-dessous. Les valeurs
 par défaut reproduisent les choix initiaux de la recomp : rendu logiciel, langue du système,
 démonstration des menus active et améliorations graphiques désactivées.
 
@@ -48,6 +48,8 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `wind` | identique | `no` | curseur de `0` à `100` : pluie inclinée, gerbes poussées, nuages qui dérivent |
 | `frame_rate` | identique | `max` | `36`, `60`, `120`, `144`, `max` : en 3D, images par seconde au plus ; au-delà de 36 (le rythme du jeu de 1997), images entre deux pas du jeu, en course et dans la course de démo des menus, course inchangée ([plan](SMOOTH_FRAMES_PLAN.md)) ; `max` : le rythme de l'écran ; ligne IMAGES/SECONDE des options graphiques |
 | `fps_counter` | `compteur_fps` | `no` | `no`, `yes` |
+| `menu_size` | identique | `normal` | `normal`, `large`, `larger` : taille des menus (× 1,25, × 1,5) ; en 3D, ils dépassent la place d'un jeu en 640 × 480, sans couper les pages les plus longues ; ligne TAILLE MENUS des options graphiques ([plan](FEEDBACK_KERNELS_PLAN.md)) |
+| `suspension` | identique | `no` | `no`, `yes` : en 3D, la caisse des voitures penche dans les virages, plonge au freinage et se cabre à l'accélération, comme dans la version DOS ; image seule, course inchangée ; ligne SUSPENSION des options graphiques |
 | `3dfx_effects` | identique | `original` | `original`, `3dfx` : atlas d'effets de l'édition 3dfx (`.TFX`), fumée et étincelles en vraies couleurs ([plan](3DFX_PLAN.md)) |
 | `3dfx_scenery` | identique | `original` | `original`, `3dfx` : cases redessinées des circuits (`.TFX`), faces translucides tracées comme le 3dfx |
 | `3dfx_rain` | identique | `original` | `original`, `3dfx` : pluie du circuit (Moosejaw Falls) en traits du bleu au blanc, additifs |

@@ -2564,6 +2564,46 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
     [FT_TEXT_MENU_FPS_120] = { "120", "120", "120", "120", "120", "120" },
     [FT_TEXT_MENU_FPS_144] = { "144", "144", "144", "144", "144", "144" },
     [FT_TEXT_MENU_FPS_MAX] = { "MAX", "MAX", "MAX", "MAX", "MAX", "MAX" },
+    [FT_TEXT_MENU_MENU_SIZE] = {
+        "MENU SIZE",
+        "MENÜGRÖSSE",
+        "DIMENSIONE MENU",
+        "TAMAÑO MENUS",
+        "MENYSTORLEK",
+        "TAILLE MENUS"
+    },
+    [FT_TEXT_MENU_SIZE_NORMAL] = {
+        "NORMAL",
+        "NORMAL",
+        "NORMALE",
+        "NORMAL",
+        "NORMAL",
+        "NORMALE"
+    },
+    [FT_TEXT_MENU_SIZE_LARGE] = {
+        "LARGE",
+        "GROSS",
+        "GRANDE",
+        "GRANDE",
+        "STOR",
+        "GRANDE"
+    },
+    [FT_TEXT_MENU_SIZE_LARGER] = {
+        "LARGER",
+        "GRÖSSER",
+        "MOLTO GRANDE",
+        "MUY GRANDE",
+        "STÖRRE",
+        "TRES GRANDE"
+    },
+    [FT_TEXT_MENU_SUSPENSION] = {
+        "SUSPENSION",
+        "FEDERUNG",
+        "SOSPENSIONI",
+        "SUSPENSION",
+        "FJÄDRING",
+        "SUSPENSION"
+    },
     [FT_TEXT_MENU_TIME_OF_DAY] = {
         "TIME OF DAY",
         "TAGESZEIT",

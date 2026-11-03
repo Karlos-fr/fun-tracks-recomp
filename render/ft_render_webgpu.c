@@ -1251,10 +1251,12 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
 }
 
 /**
- * @brief Zone d'affichage réduite autour de son centre selon la taille de l'image du jeu à l'écran
- *        (ft_render_set_image_scale : menus à la taille qu'ils auraient dans la résolution du jeu).
+ * @brief Zone d'affichage réduite ou agrandie selon la taille de l'image du jeu à l'écran
+ *        (ft_render_set_image_scale : menus à la taille qu'ils auraient dans la résolution du jeu, ou
+ *        plus grands), autour de son point fixe (ft_render_set_image_anchor) ; agrandie, elle déborde
+ *        de l'écran.
  * @param area Zone d'affichage pleine.
- * @return La zone réduite.
+ * @return La zone réduite ou agrandie.
  */
 static FtRenderDisplayArea scaled_area(const FtRenderDisplayArea *area)
 {
@@ -1266,7 +1268,7 @@ static FtRenderDisplayArea scaled_area(const FtRenderDisplayArea *area)
     scaled.width = (float)(area->width * scale_x);
     scaled.height = (float)(area->height * scale_y);
     scaled.x = area->x + (area->width - scaled.width) / 2.0f;
-    scaled.y = area->y + (area->height - scaled.height) / 2.0f;
+    scaled.y = area->y + (area->height - scaled.height) * (float)ft_render_get_image_anchor();
     scaled.wide_width = (float)(area->wide_width * scale_x);
     scaled.wide_x = area->wide_x + (area->wide_width - scaled.wide_width) / 2.0f;
     return scaled;

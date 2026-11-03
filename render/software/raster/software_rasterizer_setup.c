@@ -18,5 +18,5 @@ extern int32_t g_raster_framebuffer_height;
 /** Décalage en octets du début de chaque ligne (ligne * pas). Origine : 0x0049CA3C. */
 extern uint32_t g_raster_scanline_offsets[600];
 
-/** Inverses : l'entrée i (à partir de 1) vaut floor(65536 / i) - 1 ; l'entrée 0 vaut 65535. Origine : 0x0049D3A0. */
+/** Inverses : l'entrée k vaut floor(65536 / (k + 1)) - 1 (l'entrée 0 vaut 65535). Origine : 0x0049D3A0. */
 extern uint32_t g_raster_reciprocal_table[15002];

@@ -126,6 +126,21 @@ int ft_render_resource_find(int kind, const void *address, size_t size, size_t *
     return -1;
 }
 
+/** @brief Zone vivante désignée par un mot de 32 bits (voir ft_render_resources.h). */
+const unsigned char *ft_render_resource_from_word(int kind, uint32_t word)
+{
+    int index;
+
+    for (index = 0; index < s_resource_count; ++index) {
+        const FtRenderResource *resource = &s_resources[index];
+
+        if (resource->base != NULL && resource->kind == kind && (uint32_t)(uintptr_t)resource->base == word) {
+            return resource->base;
+        }
+    }
+    return NULL;
+}
+
 /** @brief Début d'une zone vivante (voir ft_render_resources.h). */
 const unsigned char *ft_render_resource_base(int resource)
 {

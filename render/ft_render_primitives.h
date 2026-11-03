@@ -20,10 +20,10 @@
  *   (ombres) ;
  * - des coordonnées d'écran en virgule fixe à 8 bits de fraction (pixel = valeur >> 8).
  *
- * Mesure sur le harnais (2026-10-25) : seuls les types 0, 2, 7, 15, 17, 18, 19 et 20 sont émis ;
- * les types 1, 11, 12, 13, 16, 21 et 22 existent dans la table mais le jeu ne les émet pas.
- * Ces enregistrements ne sont lus que par le rastériseur assembleur, en 32 bits ; les adresses y
- * tiennent sur 4 octets.
+ * Mesure sur le harnais (2026-10-25) : les types 0, 2, 7, 15, 17, 18, 19 et 20 sont émis partout ; le
+ * type 13 l'est par la pluie de Moosejaw Falls (2026-11-03). Les types 1, 11, 12 et 16 existent dans la
+ * table, tracés comme l'original, sans que le jeu ne les ait encore émis. Les enregistrements des
+ * types 1, 11, 12, 13 et 16 sont faits de mots de 32 bits, en 32 comme en 64 bits.
  */
 #ifndef FT_RENDER_PRIMITIVES_H
 #define FT_RENDER_PRIMITIVES_H
@@ -37,9 +37,14 @@ extern "C" {
 /** Type d'une commande : premier mot de chaque enregistrement. */
 typedef enum FtRenderCommandType {
     FT_RENDER_COMMAND_FILL = 0,                 /**< Remplit le rectangle de découpe. */
+    FT_RENDER_COMMAND_SHADE_PIXEL = 1,          /**< Un pixel d'une couleur de la table d'ombrage. */
     FT_RENDER_COMMAND_TINT_PIXEL = 2,           /**< Teinte un pixel. */
     FT_RENDER_COMMAND_SPRITE_QUAD = 7,          /**< Sprite tourné : deux triangles translucides. */
+    FT_RENDER_COMMAND_FLAT_LINE = 11,           /**< Trait d'une couleur. */
+    FT_RENDER_COMMAND_SHADED_LINE = 12,         /**< Trait dégradé dans une ligne de la table d'ombrage. */
+    FT_RENDER_COMMAND_BLENDED_LINE = 13,        /**< Trait translucide dégradé (gouttes de pluie). */
     FT_RENDER_COMMAND_FLAT_TRIANGLE = 15,       /**< Triangle d'une couleur. */
+    FT_RENDER_COMMAND_SHADED_TRIANGLE = 16,     /**< Triangle dégradé (ombrage de Gouraud). */
     FT_RENDER_COMMAND_TEXTURED_TRIANGLE = 17,   /**< Triangle texturé opaque, sans perspective. */
     FT_RENDER_COMMAND_BLENDED_TRIANGLE = 18,    /**< Triangle texturé translucide, sans perspective. */
     FT_RENDER_COMMAND_TINT_TRIANGLE = 19,       /**< Triangle qui teinte l'écran (ombre). */
@@ -90,6 +95,61 @@ typedef struct FtRenderCommandTintPixel {
     uint32_t tint_row;           /**< Octet bas : ligne de la table de teinte. */
     const uint8_t *tint_table;   /**< Table de teinte (64 Ko, alignée sur 64 Ko). */
 } FtRenderCommandTintPixel;
+
+/**
+ * Type 1 : un pixel de couleur shade_table[octet bas de shade_row × 256 + octet 1 de shade_column]
+ * (table de la liste). Rien n'est tracé hors du rectangle de découpe. Origine : `ft_raster_command_1`.
+ */
+typedef struct FtRenderCommandShadePixel {
+    uint32_t type;              /**< FT_RENDER_COMMAND_SHADE_PIXEL. */
+    FtRenderScreenVertex point; /**< Pixel tracé. */
+    uint32_t unused;            /**< Non lu par le noyau. */
+    uint32_t shade_row;         /**< Octet bas : ligne de la table d'ombrage. */
+    uint32_t shade_column;      /**< Octet 1 : colonne de la table d'ombrage (0 dans le jeu). */
+} FtRenderCommandShadePixel;
+
+/** Extrémité d'un trait (types 11, 12 et 13). */
+typedef struct FtRenderLineEnd {
+    FtRenderScreenVertex position; /**< Extrémité à l'écran. */
+    uint32_t unused;               /**< Non lu par le noyau (profondeur laissée par l'émetteur). */
+} FtRenderLineEnd;
+
+/**
+ * Types 11, 12 et 13 : trait d'une extrémité à l'autre, tracé par tranches (un pas sur l'axe court
+ * pour plusieurs pixels sur l'axe long), découpé au rectangle de la liste. Le niveau d'ombre va
+ * de shade_start à shade_end (octet 1 : niveau). Chaque pixel prend :
+ * - type 11 : shade_table[octet bas de value × 256 + octet 1 de shade_start] (une couleur) ;
+ * - type 12 : shade_table[octet bas de value × 256 + niveau] ;
+ * - type 13 : table_de_mélange[niveau × 256 + couleur à l'écran], la table étant désignée par value
+ *   (32 bits d'adresse, alignée sur 64 Ko : la table SHD du circuit pour la pluie).
+ * Origine : `ft_raster_command_11`, `ft_raster_command_12`, `ft_raster_command_13`.
+ */
+typedef struct FtRenderCommandLine {
+    uint32_t type;           /**< FT_RENDER_COMMAND_FLAT_LINE, _SHADED_LINE ou _BLENDED_LINE. */
+    FtRenderLineEnd ends[2]; /**< Les deux extrémités, dans n'importe quel ordre. */
+    uint32_t value;          /**< Ligne de la table d'ombrage (11, 12) ou table de mélange (13). */
+    int32_t shade_start;     /**< Ombre à la première extrémité. */
+    int32_t shade_end;       /**< Ombre à la seconde. */
+} FtRenderCommandLine;
+
+/** Sommet d'un triangle dégradé (type 16). */
+typedef struct FtRenderShadedVertex {
+    FtRenderScreenVertex position; /**< Sommet à l'écran. */
+    uint32_t unused;               /**< Non lu par le noyau. */
+    int32_t shade;                 /**< Ombre : octet 1, niveau ; octet bas, fraction. */
+} FtRenderShadedVertex;
+
+/**
+ * Type 16 : triangle dégradé ; chaque pixel prend shade_table[octet bas de shade_row × 256 +
+ * niveau interpolé]. Les sommets sont ramenés à ±16 000 pixels ; rien n'est tracé si le triangle
+ * fait plus de 15 000 lignes. Origine : `ft_raster_command_16`. Le jeu le fait émettre avec des
+ * ombres nulles (une couleur unie).
+ */
+typedef struct FtRenderCommandShadedTriangle {
+    uint32_t type;                    /**< FT_RENDER_COMMAND_SHADED_TRIANGLE. */
+    FtRenderShadedVertex vertices[3]; /**< Les trois sommets, dans n'importe quel ordre. */
+    uint32_t shade_row;               /**< Octet bas : ligne de la table d'ombrage. */
+} FtRenderCommandShadedTriangle;
 
 /** Sommet d'un triangle d'une couleur (type 15). */
 typedef struct FtRenderFlatVertex {

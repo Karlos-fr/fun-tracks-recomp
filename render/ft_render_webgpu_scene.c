@@ -40,6 +40,7 @@
 #include "render/ft_render_lights.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
+#include "render/ft_render_suspension.h"
 
 #include <SDL3/SDL.h>
 #include <math.h>
@@ -74,7 +75,9 @@ enum SceneBlendKind {
     SCENE_BLEND_DARKEN = 7,      /* 3dfx : écran × (1 - intensité du texel). */
     SCENE_BLEND_CUTOUT = 8,      /* 3dfx, face 19 : texture opaque, couleur 0 découpée (faces opaques). */
     SCENE_BLEND_RAIN = 10,       /* 3dfx, face 13 : goutte, trait d'un pixel du bleu au blanc, additif. */
-    SCENE_BLEND_SHADE = 11       /* 3dfx, face 20 : ombre, triangle de la couleur de sa ligne, alpha 127. */
+    SCENE_BLEND_SHADE = 11,      /* 3dfx, face 20 : ombre, triangle de la couleur de sa ligne, alpha 127. */
+    SCENE_BLEND_LINE = 12        /* Face 13 : goutte, trait d'un pixel ; table de surimpression, ligne allant
+                                    de l'octet bas de page (premier sommet) à l'octet 1 (second). */
 };
 
 /** Sommet d'un maillage converti : position dans l'objet, texel, page et sorte de mélange. */
@@ -385,7 +388,7 @@ static const char *const s_shader_vertex_source[] = {
     "        corner = corner * w;\n"
     "    }\n"
     /* Goutte du 3dfx : écart d'un demi-pixel perpendiculaire au trait vers l'autre bout (other0). */
-    "    if (kind == 10u) {\n"
+    "    if (kind == 10u || kind == 12u) {\n"
     "        let o = object.offset.xyz + object.c0.xyz * input.other0.x + object.c1.xyz * input.other0.y\n"
     "            + object.c2.xyz * input.other0.z;\n"
     "        let ow = max(vertex_depth(view, object, input.other0), view.misc.x);\n"
@@ -1212,7 +1215,11 @@ static const char *const s_shader_fragment_source[] = {
     "        let color = palette[input.view * 256u + (input.page & 255u)];\n"
     "        return vec4f(f32((color >> 16u) & 255u), f32((color >> 8u) & 255u), f32(color & 255u), 255.0) / 255.0;\n"
     "    }\n"
-    "    if (kind == 2u || kind == 4u) {\n"
+    "    if (kind == 12u) {\n"
+    "        let first = f32(input.page & 255u);\n"
+    "        let last = f32((input.page >> 8u) & 255u);\n"
+    "        row = 256u + u32(round(mix(first, last, clamp(input.texel.y, 0.0, 1.0))));\n"
+    "    } else if (kind == 2u || kind == 4u) {\n"
     "        row = 256u + (input.page & 255u);\n"
     "    } else if (kind == 5u) {\n"
     "        if (is_smooth(input)) {\n"
@@ -2674,28 +2681,34 @@ static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t 
 #define FACES_3DFX_SCENERY 1
 #define FACES_3DFX_RAIN 2
 #define FACES_3DFX_SHADOWS 4
+/** Météo d'origine (pas de météo ajoutée) : les gouttes du jeu (face 13) sont tracées. */
+#define FACES_GAME_RAIN 8
 
 /**
- * @brief Réglages 3DFX en service qui changent la conversion des faces d'un maillage.
- * @return Bits FACES_3DFX_*.
+ * @brief Réglages en service qui changent la conversion des faces d'un maillage : ceux du 3DFX, et la
+ *        météo (une météo ajoutée remplace les gouttes du jeu).
+ * @return Bits FACES_3DFX_* et FACES_GAME_RAIN.
  */
 static int faces_3dfx_mask(void)
 {
-    return (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY) != 0 ? FACES_3DFX_SCENERY : 0) |
+    return (ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 0 ? FACES_GAME_RAIN : 0) |
+           (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY) != 0 ? FACES_3DFX_SCENERY : 0) |
            (ft_render_option_effective(FT_RENDER_OPTION_3DFX_RAIN) != 0 ? FACES_3DFX_RAIN : 0) |
            (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SHADOWS) != 0 ? FACES_3DFX_SHADOWS : 0);
 }
 
 /**
- * @brief Goutte de pluie du 3dfx : bande d'un pixel de large entre deux sommets, en deux triangles.
- *        Chaque sommet porte la position de son bout (position) et celle de l'autre (other0) : le
- *        traitement des sommets l'écarte d'un demi-pixel perpendiculairement au trait à l'écran ;
- *        texel.y vaut 0 en haut (bleu) et 1 en bas (blanc).
+ * @brief Goutte de pluie : bande d'un pixel de large entre deux sommets, en deux triangles. Chaque
+ *        sommet porte la position de son bout (position) et celle de l'autre (other0) : le traitement
+ *        des sommets l'écarte d'un demi-pixel perpendiculairement au trait à l'écran ; texel.y vaut 0
+ *        au premier sommet et 1 au second (3dfx : du bleu au blanc ; jeu : d'une ligne de la table à
+ *        l'autre).
  * @param out Six sommets écrits.
- * @param top Sommet du haut de la goutte.
- * @param bottom Sommet du bas.
+ * @param top Premier sommet de la goutte (le haut).
+ * @param bottom Second sommet.
+ * @param page Sorte de mélange et lignes (SceneVertex::page).
  */
-static void add_rain_streak(SceneVertex *out, const int32_t *top, const int32_t *bottom)
+static void add_rain_streak(SceneVertex *out, const int32_t *top, const int32_t *bottom, uint32_t page)
 {
     static const int ends[6] = { 0, 0, 1, 0, 1, 1 };
     static const float sides[6] = { -0.5f, 0.5f, -0.5f, 0.5f, 0.5f, -0.5f };
@@ -2713,7 +2726,7 @@ static void add_rain_streak(SceneVertex *out, const int32_t *top, const int32_t 
         out[index].others[0][1] = (float)other[1];
         out[index].others[0][2] = (float)other[2];
         out[index].texel[1] = (float)ends[index];
-        out[index].page = (uint32_t)SCENE_BLEND_RAIN << 16;
+        out[index].page = page;
         out[index].corner[0] = sides[index];
         out[index].corner[1] = 0.0f;
     }
@@ -3484,11 +3497,12 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
         }
         {
             /* Sommets lus par la face : un indice hors du maillage la fait sauter. */
-            int used = (code == 2 || code == 7 || code == 8) ? 1 : 3;
+            int used = (code == 2 || code == 7 || code == 8) ? 1 : code == 13 ? 2 : 3;
             int corner;
             int is_valid = 1;
 
-            if (code == 2 || code == 7 || code == 8 || code == 15 || code == 20 || s_face_code_dwords[code] == 11) {
+            if (code == 2 || code == 7 || code == 8 || code == 13 || code == 15 || code == 20 ||
+                s_face_code_dwords[code] == 11) {
                 for (corner = 0; corner < used; ++corner) {
                     if (face[1 + corner] < 0 || face[1 + corner] >= mesh[0]) {
                         is_valid = 0;
@@ -3502,8 +3516,17 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
         }
         if (code == 13 && (faces_3dfx & FACES_3DFX_RAIN) != 0) {
             /* Goutte de la pluie du circuit (3dfx, commande 13) : trait entre les deux sommets de la
-             * face, du bleu au blanc, d'un pixel de large ; le jeu logiciel ne la trace pas en 3D. */
-            add_rain_streak(&blended[blended_count], vertices + face[1] * 3, vertices + face[2] * 3);
+             * face, du bleu au blanc, d'un pixel de large. */
+            add_rain_streak(&blended[blended_count], vertices + face[1] * 3, vertices + face[2] * 3,
+                            (uint32_t)SCENE_BLEND_RAIN << 16);
+            blended_count += 6;
+        } else if (code == 13 && (faces_3dfx & FACES_GAME_RAIN) != 0) {
+            /* Goutte de la pluie du circuit, comme le jeu logiciel (commande 13) : trait d'un pixel,
+             * mélangé par la table de surimpression, d'une ligne (ombre de départ, mot 3) à l'autre
+             * (ombre d'arrivée, mot 4). */
+            add_rain_streak(&blended[blended_count], vertices + face[1] * 3, vertices + face[2] * 3,
+                            ((uint32_t)SCENE_BLEND_LINE << 16) | (((uint32_t)face[4] >> 8 & 0xFFu) << 8) |
+                                ((uint32_t)face[3] >> 8 & 0xFFu));
             blended_count += 6;
         } else if (code == 20) {
             /* Ombre : trois sommets et une ligne de la table de surimpression ; 3dfx (commande 20) :
@@ -4408,6 +4431,30 @@ static void build_object(const FtRenderObject *object, const FtRenderCamera *cam
     out->columns[2][1] = (float)sp;
     out->columns[2][2] = (float)(cp * cy);
     out->columns[2][3] = 0.0f;
+    /* Suspension (réglage SUSPENSION) : la caisse d'une voiture tourne autour de son axe de côté (z du
+     * maillage, tangage : l'avant, x, plonge vers le bas du maillage, y), puis de son axe avant (x,
+     * roulis) ; les roues, objets à part, restent. */
+    if (object->tag >= 100 && object->tag < 100 + FT_RENDER_SCENE_MAX_CARS) {
+        double roll;
+        double pitch;
+
+        if (ft_render_suspension_tilt(object->tag - 100, &roll, &pitch)) {
+            double cos_roll = ft_cos(roll), sin_roll = ft_sin(roll);
+            double cos_pitch = ft_cos(pitch), sin_pitch = ft_sin(pitch);
+            int axis;
+
+            for (axis = 0; axis < 3; ++axis) {
+                double x = out->columns[0][axis];
+                double y = out->columns[1][axis];
+                double z = out->columns[2][axis];
+                double pitched_y = y * cos_pitch - x * sin_pitch;
+
+                out->columns[0][axis] = (float)(x * cos_pitch + y * sin_pitch);
+                out->columns[1][axis] = (float)(pitched_y * cos_roll + z * sin_roll);
+                out->columns[2][axis] = (float)(z * cos_roll - pitched_y * sin_roll);
+            }
+        }
+    }
 }
 
 /**
@@ -4951,6 +4998,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     GpuView gpu_views[FT_RENDER_SCENE_MAX_VIEWS];
 
     ft_render_scene_apply_car_viewer();
+    ft_render_suspension_update();
     views = ft_render_scene_get_views(&view_count);
     /* Horloge partant d'un point tiré au hasard au lancement (ft_render_random_seed). */
     if (s_clock == 0) {

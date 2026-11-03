@@ -234,19 +234,40 @@ static int update_options_page(void)
  * dans la résolution du jeu, comme le menu pause en course : 640 × 480 en 3D, la résolution choisie
  * avec le moteur logiciel. La vidéo d'introduction garde tout l'écran. En 3D, l'image des menus est
  * haute (docs/MENU_PLAN.md, menu_canvas.h) : toute la hauteur de l'écran, à la même échelle.
+ * La ligne TAILLE MENUS les agrandit encore (× 1,25 ou × 1,5). En 3D, l'image haute déborde alors de
+ * l'écran autour d'un point fixe placé bas (ligne 410 sur 480) : les pages commencent en haut de la
+ * bande du jeu (ligne 140) et les plus longues (options graphiques) descendent jusque vers la ligne
+ * 450 ; au plus grand, l'écran montre les lignes 137 à 457, et les colonnes 107 à 533 sur un écran
+ * 4:3 (les pages tiennent entre 130 et 490). Avec le moteur logiciel, l'image reste dans l'écran.
  */
 static void apply_menu_image_scale(void)
 {
     static const int32_t k_widths[3] = { 320, 640, 800 };
     static const int32_t k_heights[3] = { 200, 480, 600 };
-    int32_t resolution = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE ? 1 : g_settings_menu.resolution;
+    static const double k_zooms[3] = { 1.0, 1.25, 1.5 };
+    int is_tall = ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE;
+    int32_t resolution = is_tall ? 1 : g_settings_menu.resolution;
+    int32_t size = ft_render_option_get(FT_RENDER_OPTION_MENU_SIZE);
+    double zoom;
+    double scale_x;
+    double scale_y;
 
     if (resolution < 0 || resolution > 2) {
         resolution = 0;
     }
-    ft_menu_canvas_set_tall(ft_render_active_engine() != FT_RENDER_ENGINE_SOFTWARE);
-    ft_render_set_image_scale((double)ft_menu_canvas_pitch() / (double)k_widths[resolution],
-                              (double)ft_menu_canvas_height() / (double)k_heights[resolution]);
+    zoom = k_zooms[size >= 0 && size < 3 ? size : 0];
+    ft_menu_canvas_set_tall(is_tall);
+    scale_x = (double)ft_menu_canvas_pitch() / (double)k_widths[resolution] * zoom;
+    scale_y = (double)ft_menu_canvas_height() / (double)k_heights[resolution] * zoom;
+    if (is_tall) {
+        ft_render_set_image_anchor(410.0 / 480.0);
+    } else if (scale_x > 1.0 || scale_y > 1.0) {
+        double fit = scale_x > scale_y ? 1.0 / scale_x : 1.0 / scale_y;
+
+        scale_x *= fit;
+        scale_y *= fit;
+    }
+    ft_render_set_image_scale(scale_x, scale_y);
 }
 
 /**

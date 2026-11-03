@@ -576,15 +576,32 @@ void ft_render_mark_world_image(const unsigned char *pixels, int pitch, int left
     ft_render_scene_mark_world_drawn(pixels[(ptrdiff_t)top * pitch + left]);
 }
 
+/** Plus grande taille de l'image du jeu à l'écran (part de la zone d'affichage). */
+#define MAX_IMAGE_SCALE 4.0
+
 /** Taille de l'image du jeu à l'écran pour l'image en cours (ft_render_set_image_scale). */
 static double s_image_scale_x = 1.0;
 static double s_image_scale_y = 1.0;
+/** Hauteur du point fixe de l'image (ft_render_set_image_anchor). */
+static double s_image_anchor_y = 0.5;
 
 /** @brief Taille de l'image du jeu à l'écran pour l'image en cours (voir ft_render.h). */
 void ft_render_set_image_scale(double scale_x, double scale_y)
 {
-    s_image_scale_x = scale_x > 0.0 && scale_x < 1.0 ? scale_x : 1.0;
-    s_image_scale_y = scale_y > 0.0 && scale_y < 1.0 ? scale_y : 1.0;
+    s_image_scale_x = scale_x > 0.0 && scale_x < MAX_IMAGE_SCALE ? scale_x : 1.0;
+    s_image_scale_y = scale_y > 0.0 && scale_y < MAX_IMAGE_SCALE ? scale_y : 1.0;
+}
+
+/** @brief Point fixe de l'image du jeu pour l'image en cours (voir ft_render.h). */
+void ft_render_set_image_anchor(double anchor_y)
+{
+    s_image_anchor_y = anchor_y >= 0.0 && anchor_y <= 1.0 ? anchor_y : 0.5;
+}
+
+/** @brief Point fixe de l'image du jeu pour l'image en cours (voir ft_render.h). */
+double ft_render_get_image_anchor(void)
+{
+    return s_image_anchor_y;
 }
 
 /** @brief Graine du hasard des effets ajoutés (voir ft_render.h). */
@@ -1219,6 +1236,7 @@ typedef struct PresentedImage {
     int effect_height;          /**< Sa hauteur. */
     double scale_x;             /**< Échelle de l'image (ft_render_set_image_scale). */
     double scale_y;             /**< Échelle verticale. */
+    double anchor_y;            /**< Point fixe de l'image (ft_render_set_image_anchor). */
     int race_views;             /**< Vues de course (mesure FT_RENDER_STATS). */
 } PresentedImage;
 
@@ -1327,6 +1345,7 @@ int ft_render_present_between(double t)
     s_between_t = t;
     s_image_scale_x = s_presented.scale_x;
     s_image_scale_y = s_presented.scale_y;
+    s_image_anchor_y = s_presented.anchor_y;
     draw_fps_counter(s_presented.overlay, s_presented.overlay_width);
     s_is_step_frame = 0;
     s_engine->present(s_color_image, s_palette, s_presented.overlay, s_presented.overlay_width, s_presented.effect,
@@ -1334,6 +1353,7 @@ int ft_render_present_between(double t)
     s_is_step_frame = 1;
     s_image_scale_x = 1.0;
     s_image_scale_y = 1.0;
+    s_image_anchor_y = 0.5;
     ft_render_scene_end_between();
     s_last_present_ns = SDL_GetTicksNS();
     record_frame_stats(s_presented.race_views);
@@ -1408,6 +1428,7 @@ void ft_render_present(void)
             s_presented.effect_height = effect_height;
             s_presented.scale_x = s_image_scale_x;
             s_presented.scale_y = s_image_scale_y;
+            s_presented.anchor_y = s_image_anchor_y;
             s_presented.race_views = race_views;
             if (s_presented.is_kept) {
                 ft_render_scene_keep_shown();
@@ -1429,5 +1450,6 @@ void ft_render_present(void)
     }
     s_image_scale_x = 1.0;
     s_image_scale_y = 1.0;
+    s_image_anchor_y = 0.5;
     ft_render_scene_clear();
 }

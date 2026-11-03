@@ -36,6 +36,10 @@ typedef enum FtRenderOption {
                                       du jeu, comme en 1997), puis au plus 1 60, 2 120, 3 144, 4 le rythme de
                                       l'écran, avec des images entre deux pas. */
     FT_RENDER_OPTION_FPS_COUNTER, /**< Compteur d'images par seconde dans un coin de l'écran : 0 non, 1 oui. */
+    FT_RENDER_OPTION_MENU_SIZE,  /**< Taille des menus : 0 normale (celle d'un jeu en 640 × 480), 1 grande (× 1,25),
+                                      2 très grande (× 1,5). */
+    FT_RENDER_OPTION_SUSPENSION, /**< Suspension des voitures (en 3D, image seule) : 0 non, 1 la caisse penche dans
+                                      les virages et plonge au freinage. */
     /* Sous-menu ATMOSPHÈRE (docs/SKY_PLAN.md, étape 4) : météo, moment et ciel. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */
     FT_RENDER_OPTION_LENS,       /**< Météo sur la caméra (avec une météo ajoutée) : 0 non, 1 gouttes et flocons sur l'objectif. */
@@ -66,7 +70,7 @@ typedef enum FtRenderOption {
 
 /** Réglages des lignes des options graphiques (les premiers) ; les suivants sont ceux des sous-menus
  *  ATMOSPHÈRE puis 3DFX. */
-#define FT_RENDER_OPTION_GRAPHICS_COUNT (FT_RENDER_OPTION_FPS_COUNTER + 1)
+#define FT_RENDER_OPTION_GRAPHICS_COUNT (FT_RENDER_OPTION_SUSPENSION + 1)
 /** Premier réglage du sous-menu ATMOSPHÈRE. */
 #define FT_RENDER_OPTION_FIRST_ATMOSPHERE FT_RENDER_OPTION_WEATHER
 /** Premier réglage du sous-menu 3DFX. */

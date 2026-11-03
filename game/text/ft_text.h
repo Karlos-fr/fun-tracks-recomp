@@ -280,6 +280,11 @@ typedef enum FtTextId {
     FT_TEXT_MENU_FPS_120, /**< Valeur « 120 ». */
     FT_TEXT_MENU_FPS_144, /**< Valeur « 144 ». */
     FT_TEXT_MENU_FPS_MAX, /**< Valeur « MAX » : le rythme de l'écran. */
+    FT_TEXT_MENU_MENU_SIZE, /**< Ligne TAILLE MENUS des options graphiques. */
+    FT_TEXT_MENU_SIZE_NORMAL, /**< Valeur « NORMALE » (taille des menus). */
+    FT_TEXT_MENU_SIZE_LARGE, /**< Valeur « GRANDE ». */
+    FT_TEXT_MENU_SIZE_LARGER, /**< Valeur « TRES GRANDE ». */
+    FT_TEXT_MENU_SUSPENSION, /**< Ligne SUSPENSION des options graphiques. */
     FT_TEXT_MENU_TIME_OF_DAY, /**< Ligne MOMENT des options graphiques. */
     FT_TEXT_MENU_DAY, /**< Moment : jour. */
     FT_TEXT_MENU_DUSK, /**< Moment : crépuscule. */
