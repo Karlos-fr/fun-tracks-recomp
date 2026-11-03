@@ -3,10 +3,12 @@
 Fun Tracks recomp: the 1997 PC racing game Fun Tracks, rebuilt from its original Windows program
 ([fun-tracks-recomp-releases](https://github.com/Karlos-fr/fun-tracks-recomp-releases)).
 
-**No file from the original game is included.** You need your own copy of the original PC game:
-copy the content of its install folder (the folder with `FUN_WIN.EXE`, `LEVELS`, `CARS`...) into
-`ports/funtracks/gamedata/`. Optional CD music: `Music/track02.ogg`, `Music/track03.ogg`... in the
-same folder.
+**No file from the original game is included.** You need your own copy of the original PC game, in
+any edition: Fun Tracks (French), Ignition (CD, GOG or Steam) or Bleifuss Fun (German). Copy into
+`ports/funtracks/gamedata/` either the content of your game folder (with `LEVELS`, `CARS`..., or the
+folder installed by GOG or Steam) or an image of the game CD (a `.cue` with its `.bin`, or an
+`.iso`). Optional CD music: `Music/track02.ogg`, `Music/track03.ogg`... (OGG or WAV) in the same
+folder, or the audio tracks of the CD image.
 
 Renderer: the original 2D renderer by default, which runs on every device. The 3D renderer (Vulkan)
 can be chosen in OPTIONS → DISPLAY OPTIONS → ENGINE; it needs a system with Vulkan and Wayland (for

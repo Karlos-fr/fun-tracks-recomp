@@ -35,11 +35,17 @@ def main() -> int:
     if port.exists():
         shutil.rmtree(port)
     shutil.copytree(SOURCE, port)
+    # Fins de ligne Linux : une copie de travail Windows (core.autocrlf) a des CRLF, qui empêchent le
+    # script de lancement de s'exécuter sur la console.
+    for text_file in port.rglob("*"):
+        if text_file.suffix.lower() in (".sh", ".json", ".md", ".ini", ".xml", ".txt"):
+            text_file.write_bytes(text_file.read_bytes().replace(b"\r\n", b"\n"))
     shutil.copy2(EXECUTABLE, port / "funtracks" / "funtracks.aarch64")
     (port / "funtracks" / "gamedata").mkdir(exist_ok=True)
     (port / "funtracks" / "gamedata" / "PUT_GAME_FILES_HERE.txt").write_text(
-        "Copy the content of your Fun Tracks install folder here (FUN_WIN.EXE, LEVELS, CARS...).\n",
-        encoding="utf-8")
+        "Copy here the content of your game folder (Fun Tracks, Ignition or Bleifuss Fun: LEVELS, CARS..."
+        ", or the folder installed by GOG or Steam), or an image of the game CD (.cue with its .bin, or .iso).\n",
+        encoding="utf-8", newline="\n")
 
     # Capture : l'image 320 × 200 du jeu, montrée en 4:3 comme sur l'écran de 1997.
     image = Image.open(options.screenshot).convert("RGB").resize((640, 480), Image.NEAREST)

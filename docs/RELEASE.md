@@ -18,7 +18,7 @@ Dans la suite, `X.Y.Z` est la nouvelle version et `N` le numéro de version Andr
 
 ## 2. Fichiers à télécharger
 
-Les deux compilations peuvent tourner en même temps :
+Les trois compilations peuvent tourner en même temps :
 
 ```
 cmake --preset windows-x64
@@ -29,6 +29,20 @@ cmake --build --preset windows-x64
 cd android
 set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr
 gradlew assembleRelease
+```
+
+Linux ARM64, dans l'Ubuntu 22.04 du WSL préparé par `tools/linux/setup_ubuntu.sh`
+(docs/LINUX_HANDHELD_PLAN.md) ; l'exécutable arrive dans `build/linux-release/funtracks.aarch64` :
+
+```
+wsl -d Ubuntu-22.04 -- sh -c "cd /mnt/d/VibeCoding/fun-tracks-recomp && sh tools/linux/build_release.sh linux-arm64"
+```
+
+Contrôle sous émulation ARM (qemu, `/root/arm_run.sh`, données du jeu dans `/root/ftdata`) : le
+harnais rejoue une référence au bit près.
+
+```
+wsl -d Ubuntu-22.04 -- sh -c "cd /mnt/d/VibeCoding/fun-tracks-recomp && python3 tests/harness/run_scenario.py tests/harness/scenarios/single_race.txt --game /root/ftdata --output /root/arm_single --recomp /root/arm_run.sh --baseline tests/harness/baselines/single_race.txt"
 ```
 
 Puis, dans un dossier de travail :
@@ -53,6 +67,11 @@ Puis, dans un dossier de travail :
   `FunTracks.exe` à sa racine.
 - `FunTracks-X.Y.Z-alpha-android-arm64.apk` : copie de
   `android/app/build/outputs/apk/release/app-release.apk`.
+- `FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip` : le paquet PortMaster, fait par
+  `python tools/linux/package_portmaster.py <capture d'une course>` (une image de course du harnais,
+  mise en 640 × 480) : copie de `build/portmaster/funtracks.zip`. Le même zip remplace
+  `testing/linux-portmaster/funtracks.zip` dans le dépôt des versions, tant que la version Linux reste
+  une version d'essai.
 
 ## 3. Dépôt des versions
 
@@ -76,10 +95,12 @@ téléchargements, les limites connues. Puis :
 
 ```
 gh release create vX.Y.Z-alpha -R Karlos-fr/fun-tracks-recomp-releases --target main --prerelease \
-  --title "Fun Tracks recomp X.Y.Z-alpha (Windows 64-bit, Android)" --notes-file notes.md \
-  FunTracks-X.Y.Z-alpha-windows-x64.zip FunTracks-X.Y.Z-alpha-android-arm64.apk
+  --title "Fun Tracks recomp X.Y.Z-alpha (Windows 64-bit, Android, Linux ARM64)" --notes-file notes.md \
+  FunTracks-X.Y.Z-alpha-windows-x64.zip FunTracks-X.Y.Z-alpha-android-arm64.apk \
+  FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip
 ```
 
-Vérifier la page de la version (deux fichiers joints, pré-version). Les notes (`notes.md`) sont aussi
+Vérifier la page de la version (trois fichiers joints, pré-version). Dans les notes, la version Linux
+reste marquée « test build » tant qu'elle n'a pas été essayée sur de vraies consoles (issue 9). Les notes (`notes.md`) sont aussi
 celles que le jeu montre en proposant la mise à jour : titres, puces, gras et liens y sont ramenés
 au texte, en majuscules.

@@ -157,7 +157,8 @@ def run(exe, scenarios, only):
             output = BENCH / '_runs' / folder.name / scenario
             shutil.rmtree(output, ignore_errors=True)
             output.mkdir(parents=True)
-            for leftover in ('fun_win.btz', 'ign_win.btz'):
+            # Sauvegardes d'une partie précédente (comme le harnais, harness_script.SAVE_FILES).
+            for leftover in ('fun_win.btz', 'ign_win.btz', 'Default.fil'):
                 (folder / leftover).unlink(missing_ok=True)
             environment = dict(os.environ, FT_HARNESS_SCRIPT=str(script), FT_HARNESS_OUTPUT=str(output),
                                FT_CRASH_LOG=str(output / 'crash.txt'))

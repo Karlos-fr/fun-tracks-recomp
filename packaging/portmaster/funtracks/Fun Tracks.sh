@@ -23,9 +23,10 @@ DATADIR="$GAMEDIR/gamedata"
 cd "$GAMEDIR"
 > "$GAMEDIR/log.txt" && exec > >(tee "$GAMEDIR/log.txt") 2>&1
 
-# Fichiers du jeu absents : le dire au lieu d'un écran noir.
-if [ ! -d "$DATADIR" ] || [ -z "$(find "$DATADIR" -maxdepth 1 -type d -iname 'levels' -print -quit)" ]; then
-  pm_message "Copy the files of your Fun Tracks install folder into ports/funtracks/gamedata/ (see README.md)."
+# Fichiers du jeu absents : le dire au lieu d'un écran noir. Le jeu installé (dossier LEVELS), ou une
+# image du CD (.cue, .iso, game.ins de GOG et Steam) que le jeu lit lui-même.
+if [ ! -d "$DATADIR" ] || [ -z "$(find "$DATADIR" -maxdepth 1 \( -type d -iname 'levels' -o -type f \( -iname '*.cue' -o -iname '*.iso' -o -iname 'game.ins' \) \) -print -quit)" ]; then
+  pm_message "Copy your game folder or CD image into ports/funtracks/gamedata/ (see README.md)."
   sleep 8
   pm_finish
   exit 1
