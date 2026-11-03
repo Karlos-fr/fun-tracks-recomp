@@ -675,11 +675,6 @@ FtRendererRegistryBucketNode *g_render_registry_row_buckets[FT_RENDER_REGISTRY_R
 /* Origine : 0x00520370 g_FtResourceNameHashTableByOffset520370. */
 FtHashTableState g_render_resource_name_hash_table;
 
-/* Origine : 0x004BACE8 g_FtQuantizedPaletteInitializationPending. */
-int32_t g_render_quantized_palette_initialization_pending = 1;
-/* Origine : 0x004BACEC g_FtRendererResourceConversionPending. */
-int32_t g_render_resource_conversion_pending = 0;
-
 /* Origine : 0x0051AAE0 g_FtDefaultResourceRecord. */
 FtDefaultResourceRecord g_render_default_resource_record;
 
@@ -710,22 +705,4 @@ void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *sta
     state->mask = 15;
     state->count = 0;
     state->capacity = 16;
-}
-
-/* Origine : 0x00465CA0 AddVec3dInPlace. */
-/**
- * Ajoute un vecteur 3D au vecteur destination.
- *
- * Parameters:
- *   destination: vecteur modifie en place.
- *   addend: vecteur ajoute.
- * Returns: nothing.
- */
-void ft_render_add_vec3d_in_place(
-    FtVec3d *destination,
-    const FtVec3d *addend)
-{
-    destination->x += addend->x;
-    destination->y += addend->y;
-    destination->z += addend->z;
 }

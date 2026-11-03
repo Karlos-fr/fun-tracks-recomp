@@ -38,8 +38,6 @@ void ft_le_reader_init(FtLeReader *reader, const void *data, size_t size);
 /** @brief Place le lecteur à une position absolue (échec si elle dépasse la fin). */
 void ft_le_reader_seek(FtLeReader *reader, size_t position);
 
-/** @brief Lit un octet. */
-uint8_t ft_le_read_u8(FtLeReader *reader);
 
 /** @brief Lit un entier de 16 bits sans signe. */
 uint16_t ft_le_read_u16(FtLeReader *reader);
@@ -53,8 +51,6 @@ uint32_t ft_le_read_u32(FtLeReader *reader);
 /** @brief Lit un entier de 32 bits signé. */
 int32_t ft_le_read_i32(FtLeReader *reader);
 
-/** @brief Lit un flottant de 32 bits (IEEE 754). */
-float ft_le_read_f32(FtLeReader *reader);
 
 /** @brief Copie count octets tels quels (texte, pixels). */
 void ft_le_read_bytes(FtLeReader *reader, void *out, size_t count);

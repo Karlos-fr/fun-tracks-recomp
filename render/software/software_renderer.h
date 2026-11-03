@@ -139,7 +139,4 @@ int32_t ft_render_submit_software_renderer_resource(
 /** Trace la ressource en cours. */
 void ft_render_rasterize_current_software_renderer_resource(void);
 
-/** Noyau assembleur (arguments dans les registres) : copie d'image. */
-void ft_raster_blit_kernel(void);
-
 #endif

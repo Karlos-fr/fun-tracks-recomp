@@ -39,16 +39,6 @@ static SDL_AtomicInt s_state;
 static char s_version[64];
 static char s_notes[NOTES_CAPACITY];
 
-/** @brief Dit si la plateforme sait se mettre à jour (voir ft_update.h). */
-int ft_update_is_supported(void)
-{
-#ifdef _WIN32
-    return 1;
-#else
-    return 0;
-#endif
-}
-
 /** @brief Étape de la mise à jour (voir ft_update.h). */
 FtUpdateState ft_update_state(void)
 {

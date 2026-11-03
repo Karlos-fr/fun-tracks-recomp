@@ -377,12 +377,6 @@ float ft_input_device_control_value(int device, FtInputControl control)
     return read_control(&s_devices[device], control);
 }
 
-/** @brief Dit si une commande est tenue (voir ft_input_devices.h). */
-int ft_input_device_control_held(int device, FtInputControl control)
-{
-    return ft_input_device_control_value(device, control) > AXIS_HELD;
-}
-
 /** @brief Moitié du clavier d'une touche (voir ft_input_devices.h). */
 int ft_input_keyboard_half_of_key(int key_code)
 {

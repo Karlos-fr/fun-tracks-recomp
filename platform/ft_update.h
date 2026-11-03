@@ -35,12 +35,6 @@ typedef enum FtUpdateState {
 } FtUpdateState;
 
 /**
- * @brief Dit si la plateforme sait se mettre à jour (Windows).
- * @return 1 si oui, 0 sinon.
- */
-int ft_update_is_supported(void);
-
-/**
  * @brief Efface les restes de la mise à jour précédente (fichiers remplacés, dossier `ft_update`), puis
  *        lance la vérification dans un fil à part. Sans effet si la plateforme ne sait pas se mettre à
  *        jour ou si elle est déjà lancée.

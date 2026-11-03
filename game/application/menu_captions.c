@@ -1017,12 +1017,6 @@ int ft_menu_render_option_text(int option, int value)
     return value < 0 || value >= line->value_count ? line->label : line->values[value];
 }
 
-/** @brief Nombre de valeurs d'une ligne d'amélioration du rendu (voir menu_captions.h). */
-int ft_menu_render_option_value_count(int option)
-{
-    return s_render_option_lines[option].value_count;
-}
-
 /**
  * @brief Un libellé d'une ligne d'amélioration du rendu, placé comme ceux des options graphiques
  *        (entrée à gauche, valeur à droite, abscisses de chaque langue).

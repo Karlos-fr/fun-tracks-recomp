@@ -33,7 +33,7 @@ typedef enum FtFsSourceKind {
     FT_FS_SOURCE_PACKAGE = 1
 } FtFsSourceKind;
 
-/** Fichier ouvert par ft_fs_open_read(), ft_fs_open_write() ou ft_fs_open_update(). */
+/** Fichier ouvert par ft_fs_open_read() ou ft_fs_open_write(). */
 typedef struct FtFsFile FtFsFile;
 
 /**
@@ -77,13 +77,6 @@ FtFsFile *ft_fs_open_read(const char *game_path);
  * @return Le fichier, ou NULL si le dossier n'existe pas ou n'est pas accessible en écriture.
  */
 FtFsFile *ft_fs_open_write(const char *game_path);
-
-/**
- * @brief Ouvre un fichier existant en lecture et écriture binaires, sans le vider (« rb+ »).
- * @param game_path Chemin du jeu.
- * @return Le fichier, ou NULL s'il n'existe pas ou ne s'ouvre pas.
- */
-FtFsFile *ft_fs_open_update(const char *game_path);
 
 /**
  * @brief Taille d'un fichier ouvert, sans changer la position de lecture.
@@ -243,15 +236,6 @@ bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void 
  * @return false si le dossier ne se lit pas.
  */
 bool ft_fs_list_subdirectories(const char *game_directory, FtFsListFn callback, void *context);
-
-/**
- * @brief Renomme un fichier.
- * @param existing_path Chemin du jeu du fichier existant.
- * @param new_path Nouveau chemin du jeu.
- * @return true si le fichier a été renommé ; false s'il n'existe pas ou si new_path existe déjà,
- *         comme rename() en 1997.
- */
-bool ft_fs_rename(const char *existing_path, const char *new_path);
 
 #ifdef __cplusplus
 }

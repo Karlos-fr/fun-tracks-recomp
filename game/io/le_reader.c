@@ -57,14 +57,6 @@ uint32_t ft_le_u32_at(const void *data, size_t offset)
            ((uint32_t)bytes[3] << 24);
 }
 
-/** @brief Lit un octet. */
-uint8_t ft_le_read_u8(FtLeReader *reader)
-{
-    const uint8_t *bytes = take(reader, 1);
-
-    return bytes ? bytes[0] : 0;
-}
-
 /** @brief Lit un entier de 16 bits sans signe. */
 uint16_t ft_le_read_u16(FtLeReader *reader)
 {
@@ -91,16 +83,6 @@ uint32_t ft_le_read_u32(FtLeReader *reader)
 int32_t ft_le_read_i32(FtLeReader *reader)
 {
     return (int32_t)ft_le_read_u32(reader);
-}
-
-/** @brief Lit un flottant de 32 bits (IEEE 754). */
-float ft_le_read_f32(FtLeReader *reader)
-{
-    uint32_t bits = ft_le_read_u32(reader);
-    float value;
-
-    memcpy(&value, &bits, sizeof(value));
-    return value;
 }
 
 /** @brief Copie count octets tels quels (texte, pixels). */

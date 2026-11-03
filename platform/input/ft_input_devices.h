@@ -162,13 +162,6 @@ int ft_input_device_find(const char *identity);
  */
 float ft_input_device_control_value(int device, FtInputControl control);
 
-/**
- * @brief Dit si une commande d'un appareil est tenue (au-delà de la moitié de sa course pour un axe).
- * @param device Place.
- * @param control Commande.
- * @return 1 si tenue, 0 sinon.
- */
-int ft_input_device_control_held(int device, FtInputControl control);
 
 /**
  * @brief Dit si une commande d'un appareil vient d'être enfoncée (depuis l'image précédente).

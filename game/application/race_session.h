@@ -174,7 +174,6 @@ enum FtGhostRecordingConstant {
 
 
 
-extern int _ftol(void);
 
 
 

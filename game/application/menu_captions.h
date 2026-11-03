@@ -117,12 +117,6 @@ void ft_menu_align_value_column(FtMenuObjectRecord *page, int32_t margin_x);
  */
 int ft_menu_render_option_text(int option, int value);
 
-/**
- * @brief Nombre de valeurs d'une ligne d'amélioration du rendu.
- * @param option Un FtRenderOption.
- * @return Nombre de valeurs.
- */
-int ft_menu_render_option_value_count(int option);
 /** Libellés « sound options cd music captions ». */
 extern FtMenuTextElement g_menu_sound_options_cd_music_captions[6];
 /** Libellés « sound options sfx volume captions ». */

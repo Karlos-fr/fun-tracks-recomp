@@ -331,16 +331,6 @@ FtFsFile *ft_fs_open_write(const char *game_path)
 }
 
 /**
- * @brief Ouvre un fichier existant en lecture et écriture binaires, sans le vider (« rb+ »).
- * @param game_path Chemin du jeu.
- * @return Le fichier, ou NULL s'il n'existe pas ou ne s'ouvre pas.
- */
-FtFsFile *ft_fs_open_update(const char *game_path)
-{
-    return open_file(game_path, "r+b");
-}
-
-/**
  * @brief Taille d'un fichier ouvert, sans changer la position de lecture.
  * @param file Fichier ouvert, ou NULL.
  * @return Taille en octets ; -1 pour NULL ou en cas d'erreur.
@@ -736,25 +726,4 @@ bool ft_fs_list_directory(const char *game_directory, FtFsListFn callback, void 
 bool ft_fs_list_subdirectories(const char *game_directory, FtFsListFn callback, void *context)
 {
     return list_entries(game_directory, SDL_PATHTYPE_DIRECTORY, callback, context);
-}
-
-/**
- * @brief Renomme un fichier.
- * @param existing_path Chemin du jeu du fichier existant.
- * @param new_path Nouveau chemin du jeu.
- * @return true si le fichier a été renommé ; false s'il n'existe pas ou si new_path existe déjà,
- *         comme rename() en 1997.
- */
-bool ft_fs_rename(const char *existing_path, const char *new_path)
-{
-    char old_resolved[FT_FS_PATH_CAPACITY];
-    char new_resolved[FT_FS_PATH_CAPACITY];
-
-    resolve_path(existing_path, old_resolved);
-    resolve_path(new_path, new_resolved);
-    /* SDL_RenamePath remplace une destination existante : rename() de 1997 échouait. */
-    if (!SDL_GetPathInfo(old_resolved, NULL) || SDL_GetPathInfo(new_resolved, NULL)) {
-        return false;
-    }
-    return SDL_RenamePath(old_resolved, new_resolved);
 }

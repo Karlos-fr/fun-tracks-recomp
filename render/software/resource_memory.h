@@ -206,32 +206,11 @@ void ft_render_initialize_packed_angle_sine_table(void);
 
 void ft_render_reset_resource_index_chain_cursor(void);
 
-/** ---- Mesh geometry helpers. */
-
-/** 1 quand une conversion de ressources est en attente. */
-extern int32_t g_render_resource_conversion_pending;
-
-/**
- * Ajoute un vecteur 3D au vecteur destination.
- *
- * Parameters:
- *   destination: vecteur modifie en place.
- *   addend: vecteur ajoute.
- * Returns: nothing.
- */
-void ft_render_add_vec3d_in_place(
-    FtVec3d *destination,
-    const FtVec3d *addend);
-
-
 /** ---- Globals -------------------------------------------------------- */
 
 extern FtPointerTableState g_render_empty_pointer_table;
 /** Table de pointeurs remise à vide à l'initialisation ; aucune routine ne la lit. Origine : 0x005203A0. */
 extern FtPointerTableState g_render_unused_pointer_table;
-
-/** 1 tant que la palette réduite reste à préparer. */
-extern int32_t g_render_quantized_palette_initialization_pending;
 
 
 
