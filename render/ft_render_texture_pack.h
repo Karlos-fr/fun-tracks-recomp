@@ -42,14 +42,19 @@ uint32_t ft_render_texture_pack_hash(const uint8_t *page, size_t available);
 int ft_render_texture_pack_is_present(int scale);
 
 /**
- * @brief Image du pack qui remplace une page.
+ * @brief Image du pack qui remplace une page. Les dernières images décodées sont gardées (128 Mio au
+ *        plus, la moins récemment servie part la première) : le jeu libère puis recharge les mêmes pages
+ *        d'un écran à l'autre (menus, course), et une image HD coûte une dizaine de millisecondes à lire
+ *        et décoder.
  * @param hash Empreinte de la page d'origine (ft_render_texture_pack_hash).
  * @param scale Agrandissement du pack : 2 ou 4.
- * @return Pixels RGBA 8 bits sRGB, (256 × scale)² pixels ligne après ligne, à libérer par
- *         ft_render_texture_pack_free ; NULL si le pack n'a pas cette page (ou une image de mauvaise
- *         taille).
+ * @return Pixels RGBA 8 bits sRGB, (256 × scale)² pixels ligne après ligne, gardés par le pack et valides
+ *         jusqu'au prochain appel ; NULL si le pack n'a pas cette page (ou une image de mauvaise taille).
  */
-uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale);
+const uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale);
+
+/** @brief Oublie les images décodées gardées par ft_render_texture_pack_load (moteur 3D arrêté). */
+void ft_render_texture_pack_release_images(void);
 
 /**
  * @brief Lance en arrière-plan la fabrication des packs ×2 et ×4 (pages du jeu agrandies par Scale2x,
@@ -58,11 +63,6 @@ uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale);
  */
 void ft_render_texture_pack_build_start(void);
 
-/**
- * @brief Libère une image rendue par ft_render_texture_pack_load.
- * @param pixels Pixels, ou NULL.
- */
-void ft_render_texture_pack_free(uint8_t *pixels);
 
 #ifdef __cplusplus
 }

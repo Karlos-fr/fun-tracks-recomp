@@ -198,6 +198,7 @@ int ft_render_webgpu_colors_create(WGPUDevice device, WGPUQueue queue, WGPUBindG
 /** @brief Libère les pipelines de conversion et de réduction (voir ft_render_webgpu_colors.h). */
 void ft_render_webgpu_colors_destroy(void)
 {
+    ft_render_texture_pack_release_images();
     if (s_page_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_page_pipeline);
         s_page_pipeline = NULL;
@@ -464,7 +465,7 @@ static void reduce_levels(WGPUCommandEncoder encoder, WGPUTexture texture, int p
 static void fill_hd_page(WGPUCommandEncoder encoder, FtWebgpuColorPages *pages, int page)
 {
     uint32_t size = (uint32_t)(PAGE_SIZE * pages->hd_scale);
-    uint8_t *pixels = ft_render_texture_pack_load(pages->page_hashes[page], pages->hd_scale);
+    const uint8_t *pixels = ft_render_texture_pack_load(pages->page_hashes[page], pages->hd_scale);
 
     if (pixels != NULL) {
         WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
@@ -479,7 +480,6 @@ static void fill_hd_page(WGPUCommandEncoder encoder, FtWebgpuColorPages *pages, 
         extent.height = size;
         extent.depthOrArrayLayers = 1;
         wgpuQueueWriteTexture(s_queue, &destination, pixels, (size_t)size * size * 4u, &layout, &extent);
-        ft_render_texture_pack_free(pixels);
         pages->pack_hashes[page] = pages->page_hashes[page];
         pages->has_pack_image[page] = 1;
     } else {

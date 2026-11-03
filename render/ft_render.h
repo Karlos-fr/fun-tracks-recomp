@@ -127,6 +127,37 @@ double ft_render_get_image_anchor(void);
  */
 void ft_render_get_image_scale(double *scale_x, double *scale_y);
 
+/** Travaux du rendu comptés par la mesure des images (FT_RENDER_STATS). */
+typedef enum FtRenderCounter {
+    FT_RENDER_COUNTER_PAGE_BYTES,    /**< Octets de pages de texture envoyés à la carte graphique. */
+    FT_RENDER_COUNTER_PAGE_MS,       /**< Millisecondes de processeur passées à les envoyer. */
+    FT_RENDER_COUNTER_PAGE_HASH_MS,  /**< Millisecondes à relire les pages pour les mipmaps (empreintes). */
+    FT_RENDER_COUNTER_HD_LOADS,      /**< Images HD lues et décodées (pack de textures). */
+    FT_RENDER_COUNTER_HD_MS,         /**< Millisecondes passées à les lire, décoder et envoyer. */
+    FT_RENDER_COUNTER_PREPARE_MS,    /**< Millisecondes de préparation de la scène 3D. */
+    FT_RENDER_COUNTER_COUNT          /**< Nombre de compteurs. */
+} FtRenderCounter;
+
+/**
+ * @brief Ajoute à un compteur de la mesure des images (FT_RENDER_STATS) ; sans effet sans mesure.
+ * @param counter Un FtRenderCounter.
+ * @param amount Quantité ajoutée.
+ */
+void ft_render_count(int counter, double amount);
+
+/**
+ * @brief Ajoute à un compteur de durée le temps écoulé depuis un instant (FT_RENDER_STATS).
+ * @param counter Un FtRenderCounter de millisecondes.
+ * @param start Instant de départ (SDL_GetPerformanceCounter), ou 0 sans mesure.
+ */
+void ft_render_count_since(int counter, uint64_t start);
+
+/**
+ * @brief Instant de départ d'une durée mesurée (FT_RENDER_STATS).
+ * @return SDL_GetPerformanceCounter, ou 0 sans mesure (rien n'est compté).
+ */
+uint64_t ft_render_count_start(void);
+
 /**
  * @brief Graine du hasard des effets ajoutés par le rendu 3D (pluie, neige, gouttes sur la caméra,
  *        ronds de pluie, éclairs) : différente à chaque lancement, pour qu'ils ne se répètent pas

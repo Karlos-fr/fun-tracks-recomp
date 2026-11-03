@@ -3937,10 +3937,13 @@ static void upload_texture_set(TextureSet *set, int frame_page_count)
         if (whole_pages > frame_page_count) {
             whole_pages = frame_page_count;
         }
+        uint64_t start = ft_render_count_start();
+
         if (whole_pages > 0) {
             size.depthOrArrayLayers = (uint32_t)whole_pages;
             wgpuQueueWriteTexture(s_queue, &destination, (const void *)set->base,
                                   (size_t)whole_pages * PAGE_BYTES, &layout, &size);
+            ft_render_count(FT_RENDER_COUNTER_PAGE_BYTES, (double)whole_pages * PAGE_BYTES);
         }
         if (whole_pages < frame_page_count && rest > 0) {
             static uint8_t s_last_page[PAGE_BYTES];
@@ -3950,7 +3953,9 @@ static void upload_texture_set(TextureSet *set, int frame_page_count)
             destination.origin.z = (uint32_t)whole_pages;
             size.depthOrArrayLayers = 1;
             wgpuQueueWriteTexture(s_queue, &destination, s_last_page, PAGE_BYTES, &layout, &size);
+            ft_render_count(FT_RENDER_COUNTER_PAGE_BYTES, PAGE_BYTES);
         }
+        ft_render_count_since(FT_RENDER_COUNTER_PAGE_MS, start);
         update_animated_pages(set, whole_pages);
     }
 }
@@ -5141,9 +5146,12 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
 
                 upload_texture_set(set, s_frame.page_counts[index]);
                 if (is_mipmapped) {
+                    uint64_t start = ft_render_count_start();
+
                     ft_render_webgpu_colors_note_pages(&set->colors, (const uint8_t *)set->base,
                                                        s_frame.page_counts[index], set->available_bytes,
                                                        palette_views[index], s_view_palettes[palette_views[index]]);
+                    ft_render_count_since(FT_RENDER_COUNTER_PAGE_HASH_MS, start);
                 }
             }
         }

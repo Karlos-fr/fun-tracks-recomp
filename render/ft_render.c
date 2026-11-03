@@ -951,6 +951,45 @@ void ft_render_clear_image(void)
 static unsigned s_stats_frames[FT_RENDER_SCENE_MAX_VIEWS + 1];
 static double s_stats_seconds[FT_RENDER_SCENE_MAX_VIEWS + 1];
 static Uint64 s_stats_last;
+/** Compteurs de travaux (FtRenderCounter), cumulés depuis le lancement. */
+static double s_stats_counters[FT_RENDER_COUNTER_COUNT];
+/** 1 : mesure active (FT_RENDER_STATS) ; 0 : inactive ; -1 : variable pas encore lue. */
+static int s_stats_state = -1;
+
+/**
+ * @brief Lit FT_RENDER_STATS une fois.
+ * @return Non nul si la mesure est active.
+ */
+static int stats_enabled(void)
+{
+    if (s_stats_state < 0) {
+        s_stats_state = SDL_getenv("FT_RENDER_STATS") != NULL;
+    }
+    return s_stats_state;
+}
+
+/** @brief Ajoute à un compteur de la mesure (voir ft_render.h). */
+void ft_render_count(int counter, double amount)
+{
+    if (counter >= 0 && counter < FT_RENDER_COUNTER_COUNT && stats_enabled()) {
+        s_stats_counters[counter] += amount;
+    }
+}
+
+/** @brief Instant de départ d'une durée mesurée (voir ft_render.h). */
+uint64_t ft_render_count_start(void)
+{
+    return stats_enabled() ? SDL_GetPerformanceCounter() : 0;
+}
+
+/** @brief Ajoute une durée à un compteur de la mesure (voir ft_render.h). */
+void ft_render_count_since(int counter, uint64_t start)
+{
+    if (start != 0) {
+        ft_render_count(counter, (double)(SDL_GetPerformanceCounter() - start) * 1000.0 /
+                                     (double)SDL_GetPerformanceFrequency());
+    }
+}
 
 /**
  * @brief Mesure des images (variable FT_RENDER_STATS = fichier) : range le temps écoulé depuis la
@@ -992,6 +1031,15 @@ static void record_frame_stats(int views)
                              1000.0 / milliseconds);
             }
         }
+        /* Travaux par image, en moyenne sur toutes les images mesurées. */
+        SDL_IOprintf(file,
+                     "per_frame: prepare_ms=%.3f page_kib=%.1f page_ms=%.3f page_hash_ms=%.3f\n"
+                     "total: hd_loads=%.0f hd_ms=%.1f\n",
+                     s_stats_counters[FT_RENDER_COUNTER_PREPARE_MS] / total,
+                     s_stats_counters[FT_RENDER_COUNTER_PAGE_BYTES] / 1024.0 / total,
+                     s_stats_counters[FT_RENDER_COUNTER_PAGE_MS] / total,
+                     s_stats_counters[FT_RENDER_COUNTER_PAGE_HASH_MS] / total,
+                     s_stats_counters[FT_RENDER_COUNTER_HD_LOADS], s_stats_counters[FT_RENDER_COUNTER_HD_MS]);
         SDL_CloseIO(file);
     }
 }

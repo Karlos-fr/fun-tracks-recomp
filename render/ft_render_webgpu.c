@@ -1416,7 +1416,10 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
     image_area = scaled_area(&area);
     draw_layer(encoder, scene_view, image_pipeline(0), s_bind_group, &image_area);
     if (is_scene_drawn) {
+        uint64_t prepare_start = ft_render_count_start();
+
         ft_render_webgpu_scene_prepare(s_surface_width, s_surface_height, &area, &image_area, palette);
+        ft_render_count_since(FT_RENDER_COUNTER_PREPARE_MS, prepare_start);
         /* MSAA : la scène est tracée sur une copie de l'image à quatre échantillons par pixel, puis
          * ramenée dans la texture intermédiaire. */
         multisampled_view = NULL;

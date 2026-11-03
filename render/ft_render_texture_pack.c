@@ -7,6 +7,7 @@
 #include "render/ft_render_texture_pack.h"
 
 #include "platform/ft_fs.h"
+#include "render/ft_render.h"
 
 #include <SDL3/SDL.h>
 #include <stb_image.h>
@@ -125,17 +126,104 @@ static int find_miss(int index, uint32_t hash, int is_adding)
     return 0;
 }
 
+/** Images décodées gardées, au plus, et leur taille totale la plus grande (32 images ×4). */
+#define MAX_KEPT_IMAGES 128
+#define MAX_KEPT_BYTES (128u * 1024u * 1024u)
+
+/** Une image décodée gardée. */
+typedef struct KeptImage {
+    uint32_t hash;      /**< Empreinte de la page d'origine. */
+    int scale;          /**< Agrandissement (0 : place libre). */
+    uint8_t *pixels;    /**< Pixels RGBA (stb_image). */
+    uint64_t last_use;  /**< Rang du dernier service. */
+} KeptImage;
+
+static KeptImage s_kept[MAX_KEPT_IMAGES];
+static size_t s_kept_bytes;
+static uint64_t s_use_clock;
+
+/**
+ * @brief Octets d'une image d'un agrandissement.
+ * @param scale Agrandissement : 2 ou 4.
+ * @return Taille des pixels RGBA.
+ */
+static size_t image_bytes(int scale)
+{
+    return (size_t)(256 * scale) * (size_t)(256 * scale) * 4u;
+}
+
+/**
+ * @brief Garde une image décodée ; les moins récemment servies partent pour rester sous la borne.
+ * @param hash Empreinte de la page d'origine.
+ * @param scale Agrandissement.
+ * @param pixels Pixels, confiés au pack.
+ */
+static void keep_image(uint32_t hash, int scale, uint8_t *pixels)
+{
+    size_t bytes = image_bytes(scale);
+    int free_slot = -1;
+    int index;
+
+    for (;;) {
+        int oldest = -1;
+
+        free_slot = -1;
+        for (index = 0; index < MAX_KEPT_IMAGES; ++index) {
+            if (s_kept[index].scale == 0) {
+                free_slot = free_slot < 0 ? index : free_slot;
+            } else if (oldest < 0 || s_kept[index].last_use < s_kept[oldest].last_use) {
+                oldest = index;
+            }
+        }
+        if (free_slot >= 0 && s_kept_bytes + bytes <= MAX_KEPT_BYTES) {
+            break;
+        }
+        if (oldest < 0) {
+            stbi_image_free(pixels);
+            return;
+        }
+        s_kept_bytes -= image_bytes(s_kept[oldest].scale);
+        stbi_image_free(s_kept[oldest].pixels);
+        SDL_zero(s_kept[oldest]);
+    }
+    s_kept[free_slot].hash = hash;
+    s_kept[free_slot].scale = scale;
+    s_kept[free_slot].pixels = pixels;
+    s_kept[free_slot].last_use = ++s_use_clock;
+    s_kept_bytes += bytes;
+}
+
+/** @brief Oublie les images décodées gardées (voir ft_render_texture_pack.h). */
+void ft_render_texture_pack_release_images(void)
+{
+    int index;
+
+    for (index = 0; index < MAX_KEPT_IMAGES; ++index) {
+        stbi_image_free(s_kept[index].pixels);
+        SDL_zero(s_kept[index]);
+    }
+    s_kept_bytes = 0;
+}
+
 /** @brief Image du pack qui remplace une page (voir ft_render_texture_pack.h). */
-uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale)
+const uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale)
 {
     static const char *const k_extensions[] = { "png", "bmp" };
     int index = pack_index(scale);
     size_t extension;
+    int kept;
 
     if (index < 0 || !ft_render_texture_pack_is_present(scale) || find_miss(index, hash, 0)) {
         return NULL;
     }
+    for (kept = 0; kept < MAX_KEPT_IMAGES; ++kept) {
+        if (s_kept[kept].scale == scale && s_kept[kept].hash == hash) {
+            s_kept[kept].last_use = ++s_use_clock;
+            return s_kept[kept].pixels;
+        }
+    }
     for (extension = 0; extension < SDL_arraysize(k_extensions); ++extension) {
+        uint64_t start = ft_render_count_start();
         char path[64];
         size_t size = 0;
         void *file;
@@ -152,7 +240,16 @@ uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale)
         pixels = stbi_load_from_memory((const stbi_uc *)file, (int)size, &width, &height, &channels, 4);
         ft_fs_free_file_contents(file);
         if (pixels != NULL && width == 256 * scale && height == 256 * scale) {
-            return pixels;
+            ft_render_count(FT_RENDER_COUNTER_HD_LOADS, 1.0);
+            ft_render_count_since(FT_RENDER_COUNTER_HD_MS, start);
+            keep_image(hash, scale, pixels);
+            for (kept = 0; kept < MAX_KEPT_IMAGES; ++kept) {
+                if (s_kept[kept].pixels == pixels) {
+                    return pixels;
+                }
+            }
+            /* Plus grande que la borne : elle n'est pas gardée, et le pack n'a plus rien à rendre. */
+            return NULL;
         }
         SDL_Log("pack de textures : %s illisible ou pas de %d × %d pixels", path, 256 * scale, 256 * scale);
         stbi_image_free(pixels);
@@ -161,11 +258,6 @@ uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale)
     return NULL;
 }
 
-/** @brief Libère une image du pack (voir ft_render_texture_pack.h). */
-void ft_render_texture_pack_free(uint8_t *pixels)
-{
-    stbi_image_free(pixels);
-}
 
 /*
  * Fabrication des packs (port de tools/upscale_textures.py) : les pages des fichiers .TEX du jeu
