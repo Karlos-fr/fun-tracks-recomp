@@ -380,7 +380,7 @@ static void load_settings(void)
 {
     size_t size = 0;
     /* Lu par ft_fs : à côté des données du jeu, sur toutes les plateformes. */
-    char *text = (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size);
+    char *text = ft_fs_exists(FT_SETTINGS_FILE_NAME) ? (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size) : NULL;
     const char *line;
     const char *end;
 
@@ -483,7 +483,7 @@ int ft_settings_set(const char *name, const char *value)
         return 0;
     }
     /* Le fichier est réécrit sans perdre les commentaires, même en fin de ligne. */
-    text = (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size);
+    text = ft_fs_exists(FT_SETTINGS_FILE_NAME) ? (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size) : NULL;
     is_written = rewrite_settings(text, size, name, value);
     ft_fs_free_file_contents(text);
     return is_written;

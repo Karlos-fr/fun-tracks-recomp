@@ -29,6 +29,8 @@ struct FtFsFile {
 
 /** Dossier racine des données, en « / », sans « / » final ; vide : le dossier courant. */
 static char s_root[FT_FS_PATH_CAPACITY];
+/** Fonction des fichiers manquants (ft_fs_set_missing_file_handler) ; NULL : aucune. */
+static FtFsMissingFileFn s_missing_file_handler;
 
 /* Racine des données : celle de ft_fs_mount, sinon le dossier courant ; sous Android, où un chemin
  * relatif désignerait un fichier du paquet APK, le dossier de l'appli sur la mémoire partagée
@@ -234,6 +236,26 @@ static FtFsFile *open_file(const char *game_path, const char *mode)
     return file;
 }
 
+/**
+ * @brief Choisit la fonction des fichiers manquants (voir ft_fs.h).
+ * @param handler La fonction, ou NULL.
+ */
+void ft_fs_set_missing_file_handler(FtFsMissingFileFn handler)
+{
+    s_missing_file_handler = handler;
+}
+
+/**
+ * @brief Signale un fichier lu qui n'existe pas à la fonction des fichiers manquants.
+ * @param game_path Chemin du jeu du fichier.
+ */
+static void report_missing_file(const char *game_path)
+{
+    if (s_missing_file_handler != NULL && !ft_fs_exists(game_path)) {
+        s_missing_file_handler(game_path);
+    }
+}
+
 /* Informations sur un chemin du jeu ; false s'il n'existe pas. */
 static bool get_path_info(const char *game_path, SDL_PathInfo *info)
 {
@@ -284,11 +306,17 @@ bool ft_fs_mount(FtFsSourceKind kind, const char *path)
 /**
  * @brief Ouvre un fichier existant en lecture binaire.
  * @param game_path Chemin du jeu (« \ » ou « / », casse indifférente).
- * @return Le fichier, ou NULL s'il n'existe pas ou ne s'ouvre pas.
+ * @return Le fichier, ou NULL s'il n'existe pas (après l'appel de la fonction des fichiers
+ *         manquants) ou ne s'ouvre pas.
  */
 FtFsFile *ft_fs_open_read(const char *game_path)
 {
-    return open_file(game_path, "rb");
+    FtFsFile *file = open_file(game_path, "rb");
+
+    if (file == NULL) {
+        report_missing_file(game_path);
+    }
+    return file;
 }
 
 /**
@@ -461,6 +489,7 @@ long ft_fs_get_file_size(const char *game_path)
     SDL_PathInfo info;
 
     if (!get_path_info(game_path, &info) || info.type != SDL_PATHTYPE_FILE) {
+        report_missing_file(game_path);
         return -1;
     }
     return (long)info.size;

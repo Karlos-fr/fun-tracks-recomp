@@ -110,7 +110,8 @@ void ft_app_load_ghost_car_recording(void)
 
     if (g_race_is_ghost_car_enabled == 1) {
         sprintf(local_frame, "GHOSTS\\%s.GST", g_track_level_name);
-        if (ft_file_read_exact_file_slice_at_offset(
+        /* Fantôme facultatif : absent tant que le circuit n'a pas de meilleur temps enregistré. */
+        if (!ft_fs_exists(local_frame) || ft_file_read_exact_file_slice_at_offset(
                 local_frame,
                 recording,
                 FT_GHOST_RECORDING_BYTES,

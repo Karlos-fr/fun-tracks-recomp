@@ -47,9 +47,26 @@ typedef struct FtFsFile FtFsFile;
 bool ft_fs_mount(FtFsSourceKind kind, const char *path);
 
 /**
+ * @brief Fonction appelée quand le jeu lit un fichier qui n'existe pas (voir
+ *        ft_fs_set_missing_file_handler()).
+ * @param game_path Chemin du jeu du fichier.
+ */
+typedef void (*FtFsMissingFileFn)(const char *game_path);
+
+/**
+ * @brief Choisit la fonction appelée quand ft_fs_open_read(), ft_fs_get_file_size(),
+ *        ft_fs_read_slice() ou ft_fs_load_file() visent un fichier qui n'existe pas. Un fichier
+ *        facultatif (réglages, fantômes, packs HD) se teste d'abord avec ft_fs_exists().
+ * @param handler La fonction (le jeu nomme le fichier et s'arrête), ou NULL : ces appels rendent
+ *        alors seulement leur valeur d'échec.
+ */
+void ft_fs_set_missing_file_handler(FtFsMissingFileFn handler);
+
+/**
  * @brief Ouvre un fichier existant en lecture binaire.
  * @param game_path Chemin du jeu (« \ » ou « / », casse indifférente).
- * @return Le fichier, ou NULL s'il n'existe pas ou ne s'ouvre pas.
+ * @return Le fichier, ou NULL s'il n'existe pas (après l'appel de la fonction des fichiers
+ *         manquants) ou ne s'ouvre pas.
  */
 FtFsFile *ft_fs_open_read(const char *game_path);
 

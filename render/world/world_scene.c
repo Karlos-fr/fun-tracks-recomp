@@ -1677,7 +1677,8 @@ void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, con
     strcat(file_name, "conv");
     strcat(file_name, ".tab");
 
-    file = ft_fs_open_read(file_name);
+    /* Table facultative : refaite plus bas si elle manque. */
+    file = ft_fs_exists(file_name) ? ft_fs_open_read(file_name) : NULL;
     if (file != NULL) {
         transferred = ft_fs_read(file, g_palette_conversion_table, FT_PALETTE_CONVERSION_TABLE_SIZE);
         ft_fs_close(file);

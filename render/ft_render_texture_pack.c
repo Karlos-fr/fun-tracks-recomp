@@ -145,7 +145,7 @@ uint8_t *ft_render_texture_pack_load(uint32_t hash, int scale)
         uint8_t *pixels;
 
         SDL_snprintf(path, sizeof(path), "textures_hd\\x%d\\%08x.%s", scale, (unsigned)hash, k_extensions[extension]);
-        file = ft_fs_load_file(path, &size);
+        file = ft_fs_exists(path) ? ft_fs_load_file(path, &size) : NULL;
         if (file == NULL) {
             continue;
         }
@@ -245,7 +245,7 @@ static bool note_level_file(const char *name, void *context)
 static int read_palette(const char *path, uint8_t *palette)
 {
     size_t size = 0;
-    uint8_t *data = (uint8_t *)ft_fs_load_file(path, &size);
+    uint8_t *data = ft_fs_exists(path) ? (uint8_t *)ft_fs_load_file(path, &size) : NULL;
     int is_read = data != NULL && size >= 8 + 768;
 
     if (is_read) {
@@ -343,7 +343,8 @@ static int write_page(int scale, uint32_t hash, uint8_t *pixels, int size, const
 static int build_file(const char *path, const uint8_t *palette, uint32_t *seen, int *seen_count)
 {
     size_t size = 0;
-    uint8_t *data = (uint8_t *)ft_fs_load_file(path, &size);
+    /* Fabrication en arrière-plan : un fichier absent est sauté, sans message. */
+    uint8_t *data = ft_fs_exists(path) ? (uint8_t *)ft_fs_load_file(path, &size) : NULL;
     uint8_t *page = (uint8_t *)SDL_malloc(PAGE_BYTES);
     uint8_t *doubled = (uint8_t *)SDL_malloc((size_t)PAGE_BYTES * 4u);
     uint8_t *quadrupled = (uint8_t *)SDL_malloc((size_t)PAGE_BYTES * 16u);

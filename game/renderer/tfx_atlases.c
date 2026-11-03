@@ -78,7 +78,8 @@ static int is_3dfx_option_on(int option)
  */
 static int read_exact(const char *path, void *destination, size_t bytes)
 {
-    FtFsFile *file = ft_fs_open_read(path);
+    /* Fichier de la version 3dfx, facultatif. */
+    FtFsFile *file = ft_fs_exists(path) ? ft_fs_open_read(path) : NULL;
     int is_read = 0;
 
     if (file == NULL) {

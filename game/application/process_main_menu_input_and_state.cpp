@@ -925,7 +925,9 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
     }
     memcpy(g_settings_menu.track_records, g_app_default_configuration_word_storage,
            sizeof(g_app_default_configuration_word_storage));
-    if (ft_file_check_readable_file("fun_win.btz") != 0) {
+    /* Recomp : fichier facultatif (absent au premier lancement) ; l'original testait le code de
+     * ft_file_check_readable_file contre 0, toujours vrai. */
+    if (ft_fs_exists("fun_win.btz")) {
         /* Le fichier n'est repris que s'il est de la version 31 (premier mot). */
         FtSettings saved = g_settings_menu;
 
