@@ -7,15 +7,21 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
-/** Libère l'état de transition verticale de la voiture quand elle passe
- *  sa marge. */
+/**
+ * @brief Libère l'état de transition verticale de la voiture quand elle passe sa marge.
+ * @param car_index Voiture.
+ */
 void ft_sim_update_car_vertical_transition(int32_t car_index);
-/** Avance la position de la voiture dans le plan (hors voiture pilotée par
- *  le réseau). */
+/**
+ * @brief Avance la position de la voiture dans le plan (hors voiture pilotée par le réseau).
+ * @param car_index Voiture.
+ */
 void ft_sim_integrate_car_planar_position(int32_t car_index);
-/** Borne l'écart de la voiture à son point de référence, le tourne en deux
- *  composantes de réponse et met à jour les valeurs projetées des
- *  participants de genre 7. */
+/**
+ * @brief Borne l'écart de la voiture à son point de référence, le tourne en deux composantes de réponse et
+ *        met à jour les valeurs projetées des participants de genre 7.
+ * @param car_index Voiture.
+ */
 void ft_sim_update_car_planar_response(int car_index);
 
 #endif

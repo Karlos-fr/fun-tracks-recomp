@@ -22,7 +22,11 @@ enum CdpCode {
     CDP_END_OF_FRAME = 255
 };
 
-/** @brief Mot petit-boutiste de deux octets. */
+/**
+ * @brief Mot petit-boutiste de deux octets.
+ * @param bytes Octets.
+ * @return Le mot.
+ */
 static uint16_t read_word(const uint8_t *bytes)
 {
     return (uint16_t)(bytes[0] | (bytes[1] << 8));

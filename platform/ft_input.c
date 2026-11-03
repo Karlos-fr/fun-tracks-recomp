@@ -109,7 +109,11 @@ static const FtInputKeyMapping s_key_mappings[] = {
 
 static void queue_key_code(int key_code, int is_pressed, unsigned int timestamp_ms);
 
-/** @brief Code de DirectInput d'une touche de SDL, ou 0 pour une touche que le jeu ignore. */
+/**
+ * @brief Code de DirectInput d'une touche de SDL.
+ * @param scancode Touche de SDL.
+ * @return Le code (FtKey), ou 0 pour une touche que le jeu ignore.
+ */
 static int key_code_of(SDL_Scancode scancode)
 {
     size_t index;
@@ -192,7 +196,12 @@ int ft_input_read_text(char *buffer, int capacity)
     return length < capacity ? length : capacity - 1;
 }
 
-/* Range un changement de touche (code DirectInput) dans la file ; 0 est ignoré. */
+/**
+ * @brief Range un changement de touche (code DirectInput) dans la file ; 0 est ignoré.
+ * @param key_code Touche (FtKey).
+ * @param is_pressed Non nul pour un appui.
+ * @param timestamp_ms Heure de l'événement, en millisecondes.
+ */
 static void queue_key_code(int key_code, int is_pressed, unsigned int timestamp_ms)
 {
     FtInputKeyEvent *event;
@@ -212,8 +221,11 @@ static void queue_key_code(int key_code, int is_pressed, unsigned int timestamp_
     ++s_key_queue_count;
 }
 
-/* Touches des boutons pour l'état courant : celles du jeu si elles sont récentes, sinon celles des
- * menus. */
+/**
+ * @brief Touches des boutons pour l'état courant : celles du jeu si elles sont récentes, sinon celles des
+ *        menus.
+ * @return Les touches des boutons.
+ */
 static FtInputGamepadKeys current_gamepad_keys(void)
 {
     FtInputGamepadKeys keys;
@@ -241,13 +253,22 @@ static int is_listened_gamepad(SDL_JoystickID instance)
     return !keys.is_one_device || ft_input_device_of_gamepad_instance((uint32_t)instance) == keys.device;
 }
 
-/* Touche d'une direction : celle donnée par le jeu, sinon la flèche ; aucune en conduite. */
+/**
+ * @brief Touche d'une direction : celle donnée par le jeu, sinon la flèche ; aucune en conduite.
+ * @param key_code Touche donnée par le jeu (FT_INPUT_GAMEPAD_NO_KEY : aucune).
+ * @param arrow Flèche de la direction.
+ * @return La touche, ou 0.
+ */
 static int direction_key(int key_code, int arrow)
 {
     return key_code == FT_INPUT_GAMEPAD_NO_KEY ? 0 : key_code != 0 ? key_code : arrow;
 }
 
-/* Touche d'un bouton dans l'état courant (0 : aucune). */
+/**
+ * @brief Touche d'un bouton dans l'état courant.
+ * @param button Bouton de la manette (SDL_GamepadButton).
+ * @return La touche, ou 0 pour aucune.
+ */
 static int key_of_button(int button)
 {
     FtInputGamepadKeys keys = current_gamepad_keys();
@@ -282,7 +303,13 @@ static int key_of_button(int button)
     }
 }
 
-/* Enfonce ou relâche une direction ou une gâchette tenue comme une touche. */
+/**
+ * @brief Enfonce ou relâche une direction ou une gâchette tenue comme une touche.
+ * @param slot Place de l'axe.
+ * @param is_pressed Non nul pour enfoncer.
+ * @param key_code Touche.
+ * @param timestamp_ms Heure de l'événement, en millisecondes.
+ */
 static void set_axis_key(int slot, int is_pressed, int key_code, unsigned int timestamp_ms)
 {
     if (is_pressed && s_axis_keys[slot] == 0 && key_code != 0) {
@@ -294,7 +321,15 @@ static void set_axis_key(int slot, int is_pressed, int key_code, unsigned int ti
     }
 }
 
-/* Axe à deux sens (stick) : la direction négative ou positive, avec hystérésis. */
+/**
+ * @brief Axe à deux sens (stick) : la direction négative ou positive, avec hystérésis.
+ * @param value Valeur de l'axe.
+ * @param negative_slot Place de la direction négative.
+ * @param negative_key Touche de la direction négative.
+ * @param positive_slot Place de la direction positive.
+ * @param positive_key Touche de la direction positive.
+ * @param timestamp_ms Heure de l'événement, en millisecondes.
+ */
 static void handle_stick_axis(int value, int negative_slot, int negative_key, int positive_slot,
                               int positive_key, unsigned int timestamp_ms)
 {
@@ -310,7 +345,13 @@ static void handle_stick_axis(int value, int negative_slot, int negative_key, in
     }
 }
 
-/* Gâchette (0 à 32767) : enfoncée au-delà du seuil. */
+/**
+ * @brief Gâchette (0 à 32767) : enfoncée au-delà du seuil.
+ * @param value Valeur de la gâchette.
+ * @param slot Place de la gâchette.
+ * @param key_code Touche.
+ * @param timestamp_ms Heure de l'événement, en millisecondes.
+ */
 static void handle_trigger_axis(int value, int slot, int key_code, unsigned int timestamp_ms)
 {
     if (value >= FT_INPUT_AXIS_PRESS) {

@@ -21,20 +21,30 @@
 /** Longueur du disque en minutes au dernier état : détecte un changement de disque. */
 static int32_t s_last_disc_length_minutes;
 
-/** Ouvre le lecteur au besoin : MCI ouvrait « cdaudio » à la première commande. */
+/**
+ * @brief Ouvre le lecteur au besoin (MCI ouvrait « cdaudio » à la première commande), puis lit son état.
+ * @return L'état du lecteur.
+ */
 static FtMusicDriveState read_drive_state(void)
 {
     (void)ft_music_open();
     return ft_music_get_drive_state();
 }
 
-/** Convertit des millisecondes en trames de 1/75 s. */
+/**
+ * @brief Convertit des millisecondes en trames de 1/75 s.
+ * @param milliseconds Durée en millisecondes.
+ * @return La durée en trames.
+ */
 static int32_t frames_from_milliseconds(int32_t milliseconds)
 {
     return (int32_t)((long long)milliseconds * FT_CD_AUDIO_FRAMES_PER_SECOND / 1000);
 }
 
-/** Longueur du disque : de l'amorce à la fin de la dernière piste. */
+/**
+ * @brief Longueur du disque : de l'amorce à la fin de la dernière piste.
+ * @return La longueur en trames.
+ */
 static int32_t read_disc_length_frames(void)
 {
     int32_t length = FT_CD_AUDIO_LEAD_IN_FRAMES;
@@ -46,7 +56,11 @@ static int32_t read_disc_length_frames(void)
     return length;
 }
 
-/** Début d'une piste sur le disque : l'amorce puis les pistes qui la précèdent. */
+/**
+ * @brief Début d'une piste sur le disque : l'amorce puis les pistes qui la précèdent.
+ * @param track_number Numéro de la piste (1 pour la première).
+ * @return Le début en trames.
+ */
 static int32_t read_track_start_frames(int track_number)
 {
     int32_t start = FT_CD_AUDIO_LEAD_IN_FRAMES;
@@ -59,7 +73,7 @@ static int32_t read_track_start_frames(int track_number)
 }
 
 /* Origine : 0x00457C40 IsCdAudioPlaying. */
-/** 1 si une piste du CD joue. */
+/** @brief Dit si une piste du CD joue (voir cd_audio.h). */
 int32_t ft_audio_is_cd_audio_playing(void)
 {
     if (read_drive_state() != FT_MUSIC_DISC_PRESENT) {
@@ -70,6 +84,7 @@ int32_t ft_audio_is_cd_audio_playing(void)
 
 /* Origine : 0x00457C80 UpdateCdAudioStatus. */
 /* Relit l'état du lecteur dans g_audio_cd_state ; renvoie 1 si tout a pu être lu. */
+/** @brief Relit l'état du lecteur dans g_audio_cd_state (voir cd_audio.h). */
 int32_t ft_audio_update_cd_audio_status(void)
 {
     FtMusicDriveState drive_state = read_drive_state();
@@ -118,6 +133,10 @@ int32_t ft_audio_update_cd_audio_status(void)
  * audio all on » si level n'est pas nul, « ... off » sinon : la musique est à plein volume ou
  * muette. Le jeu appelle la routine avec 255 au démarrage et avec 25 (réglage « musique » à 1,
  * fois 25,5) dans les menus. */
+/**
+ * @brief Coupe ou rétablit la musique à plein volume, comme « audio all off » et « audio all on » de MCI
+ *        en 1997 (voir cd_audio.h).
+ */
 int32_t ft_audio_set_cd_audio_output_for_level(int32_t level)
 {
     if (level < 0 || level > FT_CD_AUDIO_OUTPUT_LEVEL_MAX) {
@@ -132,6 +151,7 @@ int32_t ft_audio_set_cd_audio_output_for_level(int32_t level)
 
 /* Origine : 0x00457ED0 ReadCdAudioDiscTrackInformation. */
 /* Relit le nombre de pistes, leurs débuts et leurs longueurs ; renvoie 1 si le disque est lu. */
+/** @brief Relit le nombre de pistes, leurs débuts et leurs longueurs (voir cd_audio.h). */
 int32_t ft_audio_read_cd_audio_disc_track_information(void)
 {
     int32_t track_count;
@@ -159,6 +179,10 @@ int32_t ft_audio_read_cd_audio_disc_track_information(void)
 /* Origine : 0x00458000 PlayCdAudioTrack. */
 /* Joue une piste une fois, du début à la fin (le jeu la relance quand il la trouve arrêtée).
  * Renvoie 0 pour une piste hors du disque, 1 sinon, même si la piste est muette (piste 1). */
+/**
+ * @brief Joue une piste une fois, du début à la fin (le jeu la relance quand il la trouve arrêtée)
+ *        (voir cd_audio.h).
+ */
 int32_t ft_audio_play_cd_audio_track(int32_t track_number)
 {
     if (track_number > g_audio_cd_state.track_count || track_number < 1) {
@@ -169,7 +193,7 @@ int32_t ft_audio_play_cd_audio_track(int32_t track_number)
 }
 
 /* Origine : 0x004580F0 StopCdAudioPlayback. */
-/** Arrête la musique du CD. */
+/** @brief Arrête la musique du CD (voir cd_audio.h). */
 int32_t ft_audio_stop_cd_audio_playback(void)
 {
     if (read_drive_state() != FT_MUSIC_DISC_PRESENT) {
@@ -180,14 +204,14 @@ int32_t ft_audio_stop_cd_audio_playback(void)
 }
 
 /* Origine : 0x00458170 InitializeCdAudioDevice. */
-/** Ouvre le lecteur de CD audio ; rend 0 s'il manque. */
+/** @brief Ouvre le lecteur de CD audio (voir cd_audio.h). */
 int32_t ft_audio_initialize_cd_audio_device(void)
 {
     return read_drive_state() != FT_MUSIC_DRIVE_ABSENT;
 }
 
 /* Origine : 0x004581D0 CloseCdAudioDevice. */
-/** Ferme le lecteur de CD audio ; rend 1 s'il était ouvert. */
+/** @brief Ferme le lecteur de CD audio (voir cd_audio.h). */
 int32_t ft_audio_close_cd_audio_device(void)
 {
     int32_t was_open = ft_music_get_drive_state() != FT_MUSIC_DRIVE_ABSENT;

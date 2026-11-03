@@ -8,16 +8,12 @@
 #include "game/simulation/car_simulation_runtime.h"
 
 /**
- * Met a jour la simulation de la voiture active depuis quatre valeurs de
- * controle. Les commandes sont parfois restaurees depuis une table de secours
- * quand la premiere vaut 0x1F02.
- *
- * Parameters:
- *   control_a: premiere commande, stockee globalement et testee contre 0x1F02.
- *   control_b: deuxieme commande, utilisee pour l'intensite et des seuils.
- *   control_c: troisieme commande, transmise a ft_sim_update_active_car_drive_response.
- *   control_d: mode de transition final, compare a 1 puis 2.
- * Returns: nothing.
+ * @brief Met à jour la simulation de la voiture active depuis ses quatre commandes ; elles sont reprises
+ *        d'une table de secours quand la première vaut 0x1F02.
+ * @param brake Première commande, gardée et comparée à 0x1F02.
+ * @param throttle Deuxième commande : intensité et seuils.
+ * @param steer Troisième commande, transmise à ft_sim_update_active_car_drive_response.
+ * @param action Mode de transition final, comparé à 1 puis 2.
  */
 extern void ft_sim_update_active_car_simulation(int32_t brake, int32_t throttle, int32_t steer, int32_t action);
 

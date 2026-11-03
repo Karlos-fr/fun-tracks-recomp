@@ -16,8 +16,12 @@ void ft_app_release_nested_allocation_record_table(void);
 void ft_app_declare_water_faces(void);
 /** Libère les ressources de la session de course. */
 void ft_app_release_session_resource_collection(void);
-/** Construit l'enregistrement d'un maillage du circuit
- *  (listes d'objets, coordonnées, images). */
+/**
+ * @brief Construit l'enregistrement d'un maillage du circuit : pour chaque position, la liste des faces des
+ *        objets du mode demandé qui tombent dans sa case de 16384 unités, avec ses coordonnées et ses images.
+ * @param mesh_record Maillage du circuit.
+ * @param mode Mode des objets retenus (champ user_08 des objets).
+ */
 void ft_app_build_nested_allocation_record_from_level_mesh(
     unsigned int *mesh_record,
     int mode);

@@ -10,9 +10,10 @@
 
 
 /* Origine : 0x0040FE20 TransformCarPlanarPoints. */
-/** Tourne et place les quatre points du contour de la voiture selon son cap
- *  et sa position, puis un second contour dont les écarts sont multipliés
- *  par scale. */
+/**
+ * @brief Tourne et place les quatre points du contour de la voiture selon son cap et sa position, puis un
+ *        second contour dont les écarts sont multipliés par scale (voir car_planar_geometry.h).
+ */
 void ft_sim_transform_car_planar_points(FtSimCarBody *motion, double scale)
 {
     double position_x;
@@ -46,7 +47,7 @@ void ft_sim_transform_car_planar_points(FtSimCarBody *motion, double scale)
 const double g_sim_zero_double_constant = 0.0;
 
 /* Origine : 0x0040FEE0 CompareDoubleToZero. */
-/** Signe d'un double : -1, 0 ou 1. */
+/** @brief Signe d'un double (voir car_planar_geometry.h). */
 int32_t ft_sim_compare_double_to_zero(double value)
 {
     if (value < g_sim_zero_double_constant) {

@@ -28,17 +28,9 @@
 
 
 /* Origine : 0x00442150 UpdateActiveCarSimulation. */
-/*
- * Met a jour la simulation de la voiture active depuis quatre valeurs de
- * controle. Les commandes sont parfois restaurees depuis une table de secours
- * quand la premiere vaut 0x1F02.
- *
- * Parameters:
- *   control_a: premiere commande, stockee globalement et testee contre 0x1F02.
- *   control_b: deuxieme commande, utilisee pour l'intensite et des seuils.
- *   control_c: troisieme commande, transmise a ft_sim_update_active_car_drive_response.
- *   control_d: mode de transition final, compare a 1 puis 2.
- * Returns: nothing.
+/**
+ * @brief Met à jour la simulation de la voiture active depuis ses quatre commandes
+ *        (voir update_active_car_simulation.h).
  */
 void ft_sim_update_active_car_simulation(
     int32_t control_a,

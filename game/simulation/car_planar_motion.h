@@ -11,8 +11,12 @@
 #pragma pack(push, 4)
 #pragma pack(pop)
 
-/** Avance le mouvement d'une voiture dans le plan selon ses forces, sa
- *  direction et la pente du sol ; bypass_forces saute les forces. */
+/**
+ * @brief Avance le mouvement d'une voiture dans le plan selon ses forces, sa direction et la pente du sol.
+ * @param motion Mouvement de la voiture.
+ * @param bypass_forces Non nul pour sauter les forces.
+ * @param gravity_scale Facteur de la pente.
+ */
 void ft_sim_update_car_planar_motion(FtSimCarBody *motion, int32_t bypass_forces, double gravity_scale);
 
 #endif

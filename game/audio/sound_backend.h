@@ -66,53 +66,119 @@ extern uint32_t g_sound_output_is_16_bit;
 /** Bloc à mélanger rendu par ft_audio_lock_sound_output_regions. Origine : 0x005C5420. */
 extern struct FtSoundWriteRegions g_sound_write_regions;
 
-/** Construit la table d'échelle des échantillons (pas step). */
+/**
+ * @brief Construit la table d'échelle des échantillons.
+ * @param step Pas de la table.
+ */
 extern void ft_audio_build_sound_mixer_sample_scale_table(int32_t step);
-/** Rend à la réserve les voix terminées. */
+/**
+ * @brief Rend à la réserve les voix terminées.
+ * @param mixer Réserve des voix.
+ * @return 1.
+ */
 extern int32_t ft_audio_collect_finished_sound_voices(FtActiveSoundVoicePoolState *mixer);
-/** Trie les voix actives par priorité. */
+/**
+ * @brief Trie les voix actives par priorité.
+ * @param mixer Réserve des voix.
+ * @return 1.
+ */
 extern int32_t ft_audio_sort_active_sound_voices(FtActiveSoundVoicePoolState *mixer);
 /** Remet à zéro les zones de mélange. */
 extern void ft_audio_reset_sound_mixer_scratch_buffers(void);
-/** Prépare les voix actives pour le bloc à mélanger. */
+/**
+ * @brief Prépare les voix actives pour le bloc à mélanger.
+ * @param active_voices Première voix active.
+ * @return 1.
+ */
 extern int32_t ft_audio_prepare_active_sound_voices(FtAudioVoice *active_voices);
-/** Convertit les zones de mélange choisies au format de sortie ; rend 0 pour un
- *  masque de voies invalide, sinon 1. */
+/**
+ * @brief Convertit les zones de mélange choisies au format de sortie.
+ * @param output Région de sortie.
+ * @param sample_count Nombre d'images.
+ * @param sample_offset Position dans les zones de mélange.
+ * @return 0 pour un masque de voies invalide, sinon 1.
+ */
 extern int32_t ft_audio_mix_active_sound_voices(void *output, int sample_count, uint32_t sample_offset);
-/** Mot haut du produit de deux entiers non signés de 32 bits. */
+/**
+ * @brief Mot haut du produit de deux entiers non signés de 32 bits.
+ * @param left Premier facteur.
+ * @param right Second facteur.
+ * @return Les 32 bits hauts du produit.
+ */
 extern uint32_t ft_audio_unsigned_multiply_high32(uint32_t left, uint32_t right);
-/** Recomp (étape 8.1) : le noyau assembleur 0x00469018 est remplacé par ft_audio_mix_voice
- * (game/audio/sound_voice_mixer.c), vérifié contre lui par tests/units. */
+/**
+ * @brief Mélange une voix dans le tampon de mélange. Recomp (étape 8.1) : le noyau assembleur 0x00469018 est
+ *        remplacé par ft_audio_mix_voice (game/audio/sound_voice_mixer.c), vérifié contre lui par
+ *        tests/units.
+ * @param voice Voix mélangée.
+ * @param scratch Tampon de mélange.
+ * @param sample_count Nombre d'images.
+ * @param mixer Table du mélangeur et volume de sortie.
+ */
 extern void ft_audio_mix_sound_voice_samples(FtAudioVoice *voice, int16_t *scratch, int sample_count,
                                              const FtAudioMixerTable *mixer);
-/** Avance la position d'une voix (virgule fixe sur 64 bits). */
+/**
+ * @brief Avance la position d'une voix (virgule fixe sur 64 bits).
+ * @param sample_step Pas de lecture.
+ * @param position_high Mot haut de la position, avancé.
+ * @param position_low Mot bas de la position, avancé.
+ * @param divisor Diviseur du pas.
+ */
 extern void ft_audio_advance_sound_voice_position(uint32_t sample_step, uint32_t *position_high, uint32_t *position_low, uint32_t divisor);
 
-/** Vérifie la configuration, alloue la zone alignée et les trois zones de
- *  mélange ; rend 0 en cas d'échec. */
+/**
+ * @brief Vérifie la configuration, alloue la zone alignée et les trois zones de mélange.
+ * @return 1, ou 0 en cas d'échec.
+ */
 int32_t ft_audio_initialize_sound_mixer(void);
-/** Mélange les voix actives dans les régions de sortie. */
+/**
+ * @brief Mélange les voix actives dans les régions de sortie.
+ * @param regions Régions de sortie à remplir.
+ * @param mixer Réserve des voix et volume de sortie.
+ * @return 1, ou 0 si une conversion échoue.
+ */
 int32_t ft_audio_mix_active_sounds_into_output_regions(
     struct FtSoundWriteRegions *regions,
     FtActiveSoundVoicePoolState *mixer);
-/** Libère les allocations du mélangeur. */
+/**
+ * @brief Libère les allocations du mélangeur.
+ * @return 1.
+ */
 int32_t ft_audio_release_sound_mixer_allocations(void);
-/** Vide la sortie (les blocs en attente sont abandonnés) ; renvoie 0. En 1997 : arrêt du tampon
- * DirectSound et mise à zéro de tout son contenu. */
+/**
+ * @brief Vide la sortie (les blocs en attente sont abandonnés). En 1997 : arrêt du tampon DirectSound et mise
+ *        à zéro de tout son contenu.
+ * @return 0.
+ */
 int ft_audio_clear_sound_output_buffer(void);
-/** Ferme la sortie ; renvoie 0. */
+/**
+ * @brief Ferme la sortie.
+ * @return 0.
+ */
 int32_t ft_audio_shutdown_sound_output(void);
-/** Ouvre la sortie au premier format accepté de la table et fixe le bloc de 10 ms, la taille du
- * tampon (une seconde, comme le tampon secondaire de 1997) et l'avance de lecture.
- * Renvoie 1, ou 0 si la sortie est déjà ouverte ou si aucun format n'est accepté. */
+/**
+ * @brief Ouvre la sortie au premier format accepté de la table et fixe le bloc de 10 ms, la taille du tampon
+ *        (une seconde, comme le tampon secondaire de 1997) et l'avance de lecture.
+ * @return 1, ou 0 si la sortie est déjà ouverte ou si aucun format n'est accepté.
+ */
 int32_t ft_audio_initialize_sound_output(void);
-/** Prépare la pile libre et les champs des 256 voix ; rend 1. */
+/**
+ * @brief Prépare la pile libre et les champs des 256 voix.
+ * @param pool Réserve des voix.
+ * @return 1.
+ */
 int32_t ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool);
-/** Rend le bloc à mélanger si la sortie a moins que l'avance de lecture en attente, sinon NULL.
- * En 1997 : verrou du tampon circulaire hors de l'intervalle protégé autour de la lecture. */
+/**
+ * @brief Bloc à mélanger, si la sortie a moins que l'avance de lecture en attente. En 1997 : verrou du tampon
+ *        circulaire hors de l'intervalle protégé autour de la lecture.
+ * @return Le bloc, ou NULL.
+ */
 struct FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void);
-/** Confie le bloc mélangé à la sortie ; renvoie 0. */
+/**
+ * @brief Confie le bloc mélangé à la sortie.
+ * @return 0.
+ */
 int32_t ft_audio_unlock_sound_output_buffer_and_advance_cursor(void);
 
 #endif /* FUNTRACKS_SOUND_BACKEND_H */

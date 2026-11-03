@@ -19,6 +19,10 @@
 /* Applique aux deux voitures l'impulsion du choc au point (target_x, target_z), selon l'angle
  * du contact ; écrit l'intensité dans contact_impulse. Renvoie 0 si les voitures s'éloignent.
  * Garder les deux appels de signe par pas et le groupement des produits de l'original. */
+/**
+ * @brief Applique aux deux voitures l'impulsion du choc au point (target_x, target_z), selon l'angle du
+ *        contact (voir apply_script_player_transform_blend.h).
+ */
 int32_t ft_app_apply_car_pair_contact_impulse(
     FtCarContactBody *first_record,
     FtCarContactBody *second_record,

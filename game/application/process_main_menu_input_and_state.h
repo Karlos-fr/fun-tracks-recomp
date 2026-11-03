@@ -109,12 +109,18 @@ extern int32_t g_menu_available_car_count;
 /** Drapeaux des codes secrets tapés au clavier, inversés à chaque saisie (sept codes). */
 extern int32_t g_keyboard_cheat_toggle_flags[10];
 
-/** Pages du menu et réglages : libellés dans la langue courante, choix de chaque page, puis
- *  fun_win.btz. */
+/**
+ * @brief Pages du menu et réglages : libellés dans la langue courante (l'original écrivait ici les libellés
+ *        des circuits de chacune des six langues), choix de chaque page, puis fun_win.btz.
+ * @return La première page du menu.
+ */
 FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void);
-/** Traite une entrée dans la page de menu courante : input_code est comparé aux touches des
- *  entrées, command est l'ordre de navigation (-6, -3, 6, 3...). Rend FT_MENU_INPUT_HANDLED quand
- *  le menu a pris l'entrée, sinon 0. */
+/**
+ * @brief Traite une entrée dans la page de menu courante.
+ * @param input_code Code comparé aux touches des entrées.
+ * @param command Ordre de navigation (-6, -3, 6, 3...).
+ * @return FT_MENU_INPUT_HANDLED quand le menu a pris l'entrée, sinon 0.
+ */
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command);
 /** Reconnaît les codes secrets tapés au clavier et applique leurs effets aux pages du menu
  *  (circuits et voitures supplémentaires). */

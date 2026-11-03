@@ -202,6 +202,10 @@ void ft_sim_update_dynamic_world_objects(void)
 /* Ajoute un objet dynamique (copie de record) : les sprites et plots loin des voitures observées sont
  * ignorés ; table pleine, il remplace l'objet de plus faible priorité s'il est moins prioritaire.
  * Rend l'emplacement, ou -1. */
+/**
+ * @brief Ajoute un objet dynamique (copie de record) : les sprites et plots loin des voitures observées
+ *        sont ignorés (voir dynamic_world_simulation.h).
+ */
 int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record)
 {
     int32_t selection;

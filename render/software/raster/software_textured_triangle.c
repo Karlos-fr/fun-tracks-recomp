@@ -23,9 +23,10 @@ void ft_raster_initialize_textured_triangle_edge_rows(void)
 }
 
 /* Origine : 0x00452180 RasterizeTexturedTriangleByOffset452180. */
-/** Trace un triangle texturé : sommets (x, y) en [0..5], table des
- *  coordonnées de texture en [7], texture en [8] ; tri, découpe puis
- *  noyaux des deux demi-triangles. */
+/**
+ * @brief Trace un triangle texturé : tri, découpe puis noyaux des deux demi-triangles
+ *        (voir software_textured_triangle.h).
+ */
 void ft_raster_rasterize_textured_triangle(int32_t *vertex)
 {
     int32_t a = 1, b = 3, c = 5;

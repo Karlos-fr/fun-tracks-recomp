@@ -7,12 +7,21 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
-/** Émet les particules dynamiques de la voiture car_index. */
+/**
+ * @brief Émet les particules dynamiques d'une voiture.
+ * @param car_index Voiture.
+ */
 void ft_sim_emit_car_dynamic_particle_effects(int32_t car_index);
-/** Direction de la voiture active : filtre la commande et règle sa
- *  réponse selon la vitesse et le modèle de voiture. */
+/**
+ * @brief Direction de la voiture active : filtre la commande et règle sa réponse selon la vitesse et le
+ *        modèle de voiture.
+ * @param command_value Commande de direction.
+ */
 void ft_sim_update_active_car_drive_response(int32_t command_value);
-/** Sens de marche de la voiture active_index (avant ou arrière). */
+/**
+ * @brief Sens de marche d'une voiture (avant ou arrière).
+ * @param active_index Voiture.
+ */
 void ft_sim_update_car_direction_state(int32_t active_index);
 
 #endif

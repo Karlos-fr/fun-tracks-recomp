@@ -31,7 +31,7 @@ uint32_t g_keyboard_repeat_delay_ms;
 uint32_t g_keyboard_repeat_interval_ms;
 
 /* Origine : 0x00455BE0 ResetDirectInputState. */
-/** Remet à zéro l'état du clavier. */
+/** @brief Remet à zéro l'état du clavier (voir directinput_backend.h). */
 int ft_platform_reset_direct_input_state(void)
 {
     g_keyboard_event_hook = 0;
@@ -66,6 +66,7 @@ static int read_keyboard_key_state(int key_code)
 /* Origine : 0x00455BF0 InitializeDirectInput. */
 /* Recomp (étape 5) : le clavier vient de ft_input (SDL3) ; l'état du jeu est remis à zéro comme
  * en 1997. La variante à minuterie multimédia (0x00455D90), jamais appelée, est retirée. */
+/** @brief Recomp (étape 5) : le clavier vient de ft_input (SDL3) (voir directinput_backend.h). */
 int32_t ft_platform_initialize_direct_input(uint32_t repeat_delay, uint32_t repeat_interval)
 {
     int32_t index;
@@ -97,7 +98,7 @@ int32_t ft_platform_initialize_direct_input(uint32_t repeat_delay, uint32_t repe
 uint8_t g_keyboard_key_states[256];
 
 /* Origine : 0x00455F50 ReleaseDirectInput. */
-/** Libère le clavier ; rend 1. */
+/** @brief Libère le clavier (voir directinput_backend.h). */
 int32_t ft_platform_release_direct_input(void)
 {
     if (g_keyboard_direct_input_acquired != 0) {
@@ -167,14 +168,14 @@ void ft_platform_poll_direct_input_events(void)
 }
 
 /* Origine : 0x004561A0 GetKeyboardKeyState. */
-/** État de la touche key_code (1 enfoncée). */
+/** @brief État d'une touche (voir directinput_backend.h). */
 uint32_t ft_platform_get_keyboard_key_state(unsigned char key_code)
 {
     return g_keyboard_key_states[key_code];
 }
 
 /* Origine : 0x004561F0 DispatchKeyboardEventHook. */
-/** Appelle le rappel du clavier pour une touche, s'il y en a un. */
+/** @brief Appelle le rappel du clavier pour une touche, s'il y en a un (voir directinput_backend.h). */
 void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_code)
 {
     FtKeyboardEventHook hook;
@@ -186,8 +187,10 @@ void ft_platform_dispatch_keyboard_event_hook(uint32_t pressed, uint32_t key_cod
 }
 
 /* Origine : 0x00456210 AppendKeyboardTextCode. */
-/** Ajoute le caractère d'une touche à l'anneau de 32 octets (recopié 32
- *  octets plus loin). */
+/**
+ * @brief Ajoute le caractère d'une touche à l'anneau de 32 octets (recopié 32 octets plus loin)
+ *        (voir directinput_backend.h).
+ */
 void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
 {
     unsigned char mapped_code;
@@ -206,8 +209,7 @@ void ft_platform_append_keyboard_text_code(uint32_t unused, uint32_t key_code)
 }
 
 /* Origine : 0x00456250 FindAndConsumeKeyboardCheatCode. */
-/** Cherche un code secret dans le texte tapé ; s'il y est, le
- *  retire et rend sa position, sinon NULL. */
+/** @brief Cherche un code secret dans le texte tapé (voir directinput_backend.h). */
 char *ft_platform_find_and_consume_keyboard_cheat_code(const char *cheat_code)
 {
     char *match;

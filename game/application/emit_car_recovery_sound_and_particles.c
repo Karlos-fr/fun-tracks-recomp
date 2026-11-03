@@ -16,7 +16,10 @@
 #define CURRENT_CAR (((unsigned char *)(uintptr_t)g_car_state_base) + car_offset)
 
 /* Origine : 0x00423AA0 EmitCarRecoverySoundAndParticles. */
-/** Son et particules d'une voiture qui revient en piste. */
+/**
+ * @brief Son et particules d'une voiture qui revient en piste.
+ * @param car_index Voiture.
+ */
 void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index)
 {
     int32_t car_offset;

@@ -14,13 +14,15 @@
 #define FT_CAR_BARRIER_CONTACT_Z(index) \
     g_app_car_barrier_contact_z[index]
 
-/** Croise les segments du bord de piste proches (mis à l'échelle) avec le contour réduit de
- * la voiture, fait la moyenne des contacts, prend leur plus grand écart pour l'angle et
- * applique l'impulsion du choc contre le bord.
- *
- * Parameters: record, mouvement de la voiture ; frame_points, frame_count segments du bord.
- * Returns: 1 after applying a contact span; 0 for fewer than two contacts
- * or an intersection list exceeding eight entries. */
+/**
+ * @brief Croise les segments du bord de piste proches (mis à l'échelle) avec le contour réduit de la voiture,
+ *        fait la moyenne des contacts, prend leur plus grand écart pour l'angle et applique l'impulsion du
+ *        choc contre le bord.
+ * @param record Mouvement de la voiture, modifié sur place.
+ * @param frame_points Segments du bord de piste.
+ * @param frame_count Nombre de segments.
+ * @return 1 après l'impulsion ; 0 pour moins de deux contacts ou plus de huit croisements.
+ */
 int32_t ft_app_resolve_car_barrier_contact(FtCarContactBody *record, const FtCarBarrierSegment *frame_points, int32_t frame_count);
 
 #endif

@@ -121,16 +121,22 @@ extern double g_joystick_u_axis_scale[FT_JOYSTICK_COUNT];
 extern double g_joystick_v_axis_scale[FT_JOYSTICK_COUNT];
 
 
-/** Prépare les tampons et l'état des deux manettes, puis interroge les manettes 0 et 1.
- * Renvoie 1, même si une interrogation échoue ; la première manette est activée en sortie. */
+/**
+ * @brief Prépare les tampons et l'état des deux manettes, puis interroge les manettes 0 et 1 ; la première
+ *        manette est activée en sortie.
+ * @return 1, même si une interrogation échoue.
+ */
 int32_t ft_platform_initialize_joystick_input_devices(void);
 /**
- * Lit les deux manettes par WinMM. Pour chaque manette présente et activée, range les axes
- * convertis et l'état de chaque bouton dans g_joystick_devices.
- * Renvoie 1, 2 pour un identifiant de manette inattendu, ou 5000, 5010, 5020 pour une erreur WinMM.
+ * @brief Lit les deux manettes. Pour chaque manette présente et activée, range les axes convertis et l'état
+ *        de chaque bouton dans g_joystick_devices.
+ * @return 1, 2 pour un identifiant de manette inattendu, ou 5000, 5010, 5020 pour une erreur WinMM.
  */
 int32_t ft_platform_poll_joystick_input_state(void);
-/** Rien à libérer ; renvoie 0. */
+/**
+ * @brief Arrête les manettes : rien à libérer.
+ * @return 0.
+ */
 int32_t ft_platform_shutdown_joystick_input(void);
 
 #endif

@@ -138,6 +138,11 @@ double g_app_car_pair_contact_x[8];
  *   first_record, second_record: mouvement des deux voitures, modifié sur place.
  * Returns: 1 when at least one valid contact span was applied; otherwise 0.
  */
+/**
+ * @brief Cherche les croisements des contours de deux voitures, range le point de contact moyen dans les
+ *        deux enregistrements, applique l'impulsion du choc puis recalcule les contours
+ *        (voir update_script_player_object_transforms.h).
+ */
 int32_t ft_app_resolve_car_pair_contact(
     FtCarContactBody *first_record,
     FtCarContactBody *second_record)

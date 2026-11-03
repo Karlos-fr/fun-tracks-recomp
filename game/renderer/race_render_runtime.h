@@ -38,10 +38,18 @@ typedef struct FtRenderAuxRecord {
 typedef struct FtLevelInfo { int32_t not_read_here, palette_factor; } FtLevelInfo;
 #pragma pack(pop)
 FT_LAYOUT32_CHECK(FtRenderAuxRecordSizeCheck, (sizeof(FtRenderAuxRecord)==0xc8));
-extern int __cdecl sprintf(char *, const char *, ...);
-/** Mélange une palette (768 octets) vers une couleur, sauf les entrées
- *  masquées ; rend la palette de travail. */
-extern uint8_t *__cdecl ft_gfx_blend_rgb_palette_toward_color(const uint8_t *,int32_t,int32_t,int32_t,double,const int32_t *);
+/**
+ * @brief Mélange une palette (768 octets) vers une couleur, sauf les entrées masquées.
+ * @param source_arg Palette d'origine.
+ * @param red Rouge de la couleur visée.
+ * @param green Vert de la couleur visée.
+ * @param blue Bleu de la couleur visée.
+ * @param amount Part de la couleur, de 0 à 1.
+ * @param preserve_mask Entrées gardées telles quelles, ou NULL.
+ * @return La palette de travail.
+ */
+uint8_t *__cdecl ft_gfx_blend_rgb_palette_toward_color(const uint8_t *source_arg, int32_t red, int32_t green,
+                                                       int32_t blue, double amount, const int32_t *preserve_mask);
 
 
 #pragma pack(push,4)
@@ -73,16 +81,23 @@ extern uint8_t g_gfx_blended_palette[768];
 
 #include "platform/engine/graphics.h"
 
-/** Copie l'image sur la surface principale (mode 1) ou sur la surface logicielle,
- *  puis la présente. */
+/**
+ * @brief Copie l'image sur la surface principale (mode 1) ou sur la surface logicielle, puis la présente.
+ * @return Le code de la copie ou de la présentation.
+ */
 int32_t ft_gfx_present_frame_impl(void);
 
 
 
 typedef struct FtByteOne { unsigned char v; } FtByteOne;
 
-/** Mélange deux palettes de 768 octets (factor sur 256 ; 256 ou plus donne
- *  source_b). */
+/**
+ * @brief Mélange deux palettes de 768 octets.
+ * @param source_a Première palette.
+ * @param source_b Seconde palette.
+ * @param destination Reçoit le mélange.
+ * @param factor Part de source_b, sur 256 ; 256 ou plus donne source_b.
+ */
 void __cdecl ft_gfx_blend_rgb_palette_bytes(const unsigned char *source_a,
     const unsigned char *source_b, unsigned char *destination, int32_t factor);
 

@@ -22,7 +22,10 @@
 #include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x0042EA60 UpdateSuperPlotObject. */
-/** Avance un maillage de quatre faces : mouvement et orientation en virgule fixe. */
+/**
+ * @brief Avance un maillage de quatre faces : mouvement et orientation en virgule fixe
+ *        (voir dynamic_world_simulation.h).
+ */
 void ft_sim_update_super_plot_object(
     FtSuperPlotMoveState *state,
     int32_t object_index)
@@ -143,7 +146,7 @@ void ft_sim_update_super_plot_object(
 }
 
 /* Origine : 0x0042ED60 UpdateDynamicWorldObjectType3. */
-/** Avance un objet dynamique du genre 3. */
+/** @brief Avance un objet dynamique du genre 3 (voir dynamic_world_simulation.h). */
 void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_record, int32_t object_index)
 {
     int32_t z_value;

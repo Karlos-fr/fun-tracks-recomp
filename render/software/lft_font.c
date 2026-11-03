@@ -41,9 +41,12 @@ int32_t g_render_font_is_initialized = 0;
 #define FT_LFT_METRIC_SCALE g_lft_font_metric_scale
 #define FT_LFT_FIXED_TO_INTEGER_SCALE g_lft_font_fixed_point_to_integer_scale
 
-/* Recomp (étape 8.3) : le registre appelle sa routine de libération avec la valeur rangée ;
- * l'original y posait ft_render_shutdown_lft_font_system, qui n'a pas de paramètre (sans effet
- * en __cdecl). Ce relais garde un appel bien typé. */
+/**
+ * @brief Recomp (étape 8.3) : le registre appelle sa routine de libération avec la valeur rangée ; l'original
+ *        y posait ft_render_shutdown_lft_font_system, qui n'a pas de paramètre (sans effet en __cdecl). Ce
+ *        relais garde un appel bien typé.
+ * @param value Valeur rangée par le registre (ignorée).
+ */
 static void __cdecl release_lft_fonts(uint32_t value)
 {
     (void)value;
@@ -51,8 +54,7 @@ static void __cdecl release_lft_fonts(uint32_t value)
 }
 
 /* Origine : 0x004562B0 InitializeLftFontSystem. */
-/** Démarre les polices LFT et vide les 30 places ; rend 1, ou 1010 si déjà
- *  démarré. */
+/** @brief Démarre les polices LFT et vide les 30 places (voir lft_font.h). */
 int32_t ft_render_initialize_lft_font_system(void)
 {
     FtLftFontSlot *slot;
@@ -88,7 +90,7 @@ int32_t ft_render_initialize_lft_font_system(void)
 }
 
 /* Origine : 0x00456340 ShutdownLftFontSystem. */
-/** Libère les polices LFT ; rend 1, ou 1020 si rien n'était démarré. */
+/** @brief Libère les polices LFT (voir lft_font.h). */
 int32_t ft_render_shutdown_lft_font_system(void)
 {
     int32_t font_index;
@@ -116,8 +118,7 @@ int32_t ft_render_shutdown_lft_font_system(void)
 
 
 /* Origine : 0x004563A0 RegisterLftFontData. */
-/** Enregistre une police LFT en mémoire et crée les images de ses caractères ;
- *  rend sa place, ou -1. */
+/** @brief Enregistre une police LFT en mémoire et crée les images de ses caractères (voir lft_font.h). */
 int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_size, int32_t option)
 {
     int slot_index;
@@ -196,7 +197,7 @@ int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_s
 }
 
 /* Origine : 0x00456550 LoadLftFont. */
-/** Charge un fichier LFT et l'enregistre ; rend sa place, ou -1. */
+/** @brief Charge un fichier LFT et l'enregistre (voir lft_font.h). */
 int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 {
     uint8_t *font_data;
@@ -216,7 +217,7 @@ int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
 
 
 /* Origine : 0x004565A0 ReleaseLftFont. */
-/** Libère les images des caractères d'une police ; rend 1. */
+/** @brief Libère les images des caractères d'une police (voir lft_font.h). */
 int32_t ft_render_release_lft_font(int32_t font_index)
 {
     int32_t glyph_index;
@@ -240,7 +241,7 @@ int32_t ft_render_release_lft_font(int32_t font_index)
 /* Origine : 0x00456600 MeasureLftTextWidth. */
 
 
-/** Largeur affichée d'un texte dans une police. */
+/** @brief Largeur affichée d'un texte dans une police (voir lft_font.h). */
 int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
 {
     int32_t width;
@@ -293,8 +294,7 @@ int32_t ft_render_measure_lft_text_width(const char *text, int32_t font_slot)
 
 
 /* Origine : 0x00456790 RenderLftText. */
-/** Trace un texte dans une police à (x, y) ; rend 1, 2 pour un champ désactivé, 1040 pour
- *  une place invalide. */
+/** @brief Trace un texte dans une police (voir lft_font.h). */
 int32_t ft_render_lft_text(
     const char *text,
     int32_t font_slot,

@@ -10,9 +10,7 @@
 #include "game/application/session_asset_loading.h"
 #include "game/simulation/race_render_configuration.h"
 
-/** Image du rendu logiciel tirée du rectangle (x, y, width, height) d'une image PIC de pitch octets par
- * ligne, d'origine (origin_x, origin_y) en 1/256 de pixel. Met à jour handle, ou en crée une s'il est
- * nul ; rend la poignée. */
+/** @brief Image du rendu logiciel tirée d'un rectangle d'une image PIC (voir race_panel_sprites.h). */
 FtSoftwareRendererResourceHandle *ft_gfx_make_picture_sprite(const uint8_t *picture, int32_t pitch, int32_t x,
                                                              int32_t y, int32_t width, int32_t height,
                                                              int32_t origin_x, int32_t origin_y,
@@ -64,7 +62,16 @@ void ft_gfx_select_race_panel_pictures(void)
     }
 }
 
-/* Image d'un rectangle du tableau de bord, rangée en g_race_resource_handles[index]. */
+/**
+ * @brief Image d'un rectangle du tableau de bord, rangée en g_race_resource_handles[index].
+ * @param is_update Non nul pour mettre à jour l'image existante.
+ * @param index Place dans g_race_resource_handles.
+ * @param picture Image PIC.
+ * @param pitch Longueur d'une ligne de l'image, en octets.
+ * @param x Abscisse du rectangle dans l'image.
+ * @param y Ordonnée du rectangle dans l'image.
+ * @param rect Rectangle (largeur et hauteur).
+ */
 static void build_panel_sprite(int is_update, int32_t index, const uint8_t *picture, int32_t pitch, int32_t x,
                                int32_t y, const FtImageRect *rect)
 {
@@ -77,8 +84,10 @@ static void build_panel_sprite(int is_update, int32_t index, const uint8_t *pict
     }
 }
 
-/** Images du tableau de bord tirées de ses rectangles (g_race_resource_handles 0 à 16 et 29 à 48) :
- * créées, ou mises à jour si is_update (les quatorze premières gardent alors leur poignée). */
+/**
+ * @brief Images du tableau de bord tirées de ses rectangles (g_race_resource_handles 0 à 16 et 29 à 48)
+ *        (voir race_panel_sprites.h).
+ */
 void ft_gfx_build_race_panel_sprites(int is_update)
 {
     static const int32_t k_frame_rects[5] = { 0, 1, 2, 3, 26 };

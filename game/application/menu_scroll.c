@@ -41,7 +41,10 @@ static int32_t s_arrow_width;
 static int32_t s_arrow_height;
 static int s_arrow_state;
 
-/** @brief Hauteur de l'écran des menus (la bande du jeu), en pixels. */
+/**
+ * @brief Hauteur de l'écran des menus (la bande du jeu), en pixels.
+ * @return La hauteur.
+ */
 static int32_t screen_height(void)
 {
     return (int32_t)g_display_dimensions[g_gfx_display_mode_index].height;
@@ -57,13 +60,20 @@ static int32_t rows_bottom(void)
     return screen_height() + ft_menu_canvas_margin();
 }
 
-/** @brief Ordonnée à l'écran du haut des lignes de la page (règle de 0x00409F90). */
+/**
+ * @brief Ordonnée à l'écran du haut des lignes de la page (règle de 0x00409F90).
+ * @param page Page du menu.
+ * @return L'ordonnée, en pixels.
+ */
 static int32_t rows_top(const FtMenuObjectRecord *page)
 {
     return page->items[0].captions->image_y + screen_height() / 2 - 4;
 }
 
-/** @brief Nombre d'entrées de la page qui tiennent à l'écran. */
+/**
+ * @brief Nombre de cases de la place des lignes de la page (toutes ses entrées si elle tient) : entrées
+ *        affichées et flèches (voir menu_scroll.h).
+ */
 int32_t ft_menu_scroll_visible_count(const FtMenuObjectRecord *page)
 {
     int32_t count;
@@ -100,7 +110,7 @@ static int32_t shown_count(const FtMenuObjectRecord *page, int32_t first)
     return shown < 1 ? 1 : shown;
 }
 
-/** @brief Fait suivre l'entrée choisie par la partie affichée ; non nul si elle change. */
+/** @brief Fait suivre l'entrée choisie par la partie affichée (voir menu_scroll.h). */
 int ft_menu_scroll_update(const FtMenuObjectRecord *page)
 {
     int32_t visible = ft_menu_scroll_visible_count(page);
@@ -154,7 +164,7 @@ int ft_menu_scroll_update(const FtMenuObjectRecord *page)
     return 1;
 }
 
-/** @brief Non nul si l'entrée index est dans la partie affichée. */
+/** @brief Indique si une entrée est dans la partie affichée de la page (voir menu_scroll.h). */
 int ft_menu_scroll_is_visible(const FtMenuObjectRecord *page, int32_t index)
 {
     int32_t first = page == s_page ? s_first : 0;
@@ -162,8 +172,10 @@ int ft_menu_scroll_is_visible(const FtMenuObjectRecord *page, int32_t index)
     return index >= first && index < first + shown_count(page, first);
 }
 
-/** @brief Décalage vertical des entrées de la page, en pixels : la première affichée prend la
- *         première case, ou la deuxième sous la flèche du haut. */
+/**
+ * @brief Décalage vertical des entrées de la page, en pixels : la première affichée prend la première
+ *        case, ou la deuxième sous la flèche du haut (voir menu_scroll.h).
+ */
 int32_t ft_menu_scroll_offset(const FtMenuObjectRecord *page)
 {
     if (page != s_page || s_first == 0) {
@@ -172,7 +184,11 @@ int32_t ft_menu_scroll_offset(const FtMenuObjectRecord *page)
     return -(s_first - 1) * FT_MENU_SCROLL_ROW_HEIGHT;
 }
 
-/** @brief Non nul si le texel est un bleu de la bulle des valeurs. */
+/**
+ * @brief Dit si le texel est un bleu de la bulle des valeurs.
+ * @param texel Index de couleur.
+ * @return Non nul pour un bleu de la bulle.
+ */
 static int is_bubble_blue(uint8_t texel)
 {
     size_t index;
@@ -217,7 +233,10 @@ static void mark_arrow_background(void)
     }
 }
 
-/** @brief Lit le glyphe de la flèche dans la police des valeurs, une fois. */
+/**
+ * @brief Lit le glyphe de la flèche dans la police des valeurs, une fois.
+ * @return Non nul si le glyphe est disponible.
+ */
 static int load_arrow(void)
 {
     size_t size = 0;
@@ -326,7 +345,7 @@ void ft_menu_scroll_draw_arrow_at(uint8_t *pixels, uint8_t *mask, int32_t pitch,
     }
 }
 
-/** @brief Dessine les flèches des lignes cachées dans l'image du menu. */
+/** @brief Dessine les flèches des lignes cachées dans l'image du menu (voir menu_scroll.h). */
 void ft_menu_scroll_draw_arrows(const FtMenuObjectRecord *page, uint8_t *framebuffer, int32_t width,
                                 int32_t height, const uint8_t *lookup)
 {

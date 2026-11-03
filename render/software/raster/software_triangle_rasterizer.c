@@ -195,8 +195,10 @@ void __cdecl ft_raster_prepare_software_triangle_edges(void)
 }
 
 /* Origine : 0x00451410 SortSoftwareTriangleVertices. */
-/** Trie les sommets du triangle et recopie leurs coordonnées dans l'état
- *  du rastériseur. */
+/**
+ * @brief Trie les sommets du triangle et recopie leurs coordonnées dans l'état du rastériseur
+ *        (voir software_triangle_rasterizer.h).
+ */
 void ft_raster_sort_software_triangle_vertices(const int32_t *vertex_words)
 {
     const int32_t *base;
@@ -271,7 +273,12 @@ void ft_raster_sort_software_triangle_vertices(const int32_t *vertex_words)
     output[4] = minimum_mapping_second;
 }
 
-/* Raw-word captures preserve the second edge's float bits and integer deltas. */
+/**
+ * @brief Recopie le second bord du triangle : les mots bruts gardent les bits des flottants et les écarts
+ *        entiers.
+ * @param previous_start Départ du bord précédent.
+ * @param copied_word Mot recopié.
+ */
 static __inline void copy_second_triangle_edge(int32_t previous_start, int32_t copied_word)
 {
     int32_t saved_slope_or_depth;
@@ -422,7 +429,10 @@ void ft_raster_prepare_software_triangle_scan_conversion(void)
 
 #if defined(_M_IX86)
 /* Origine : 0x00451820 RasterizeSoftwareTriangle. */
-/** Trace un triangle par le noyau assembleur d'origine (appelé par le distributeur d'origine). */
+/**
+ * @brief Trace un triangle par le noyau assembleur d'origine (appelé par le distributeur d'origine)
+ *        (voir software_triangle_rasterizer.h).
+ */
 void ft_raster_rasterize_software_triangle(
     const FtSoftwareTrianglePrimitive *primitive)
 {
@@ -441,10 +451,9 @@ void ft_raster_rasterize_software_triangle(
 #endif
 
 /**
- * Trace un triangle texturé avec perspective (commandes de type 20 et 21) en C : tri des sommets,
- * bords, découpe en lignes (0x00451820), puis lignes par ft_raster_scan_perspective_rows.
- * vertex_words : x, y, z des trois sommets puis u, v des trois sommets ; blend_table : NULL pour
- * un triangle opaque (type 20).
+ * @brief Trace un triangle texturé avec perspective (commandes de type 20 et 21) en C : tri des sommets,
+ *        bords, découpe en lignes (0x00451820), puis lignes par ft_raster_scan_perspective_rows
+ *        (voir software_triangle_rasterizer.h).
  */
 void ft_raster_draw_perspective_triangle(const FtRenderFlatTarget *target, const int32_t *vertex_words,
                                          const uint8_t *texture_page, const uint8_t *blend_table)

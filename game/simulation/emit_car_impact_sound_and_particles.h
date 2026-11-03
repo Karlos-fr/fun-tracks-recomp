@@ -7,7 +7,11 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
-/** Son du choc entre les voitures car_a et car_b et six particules. */
+/**
+ * @brief Son du choc entre deux voitures et six particules.
+ * @param car_a Première voiture.
+ * @param car_b Seconde voiture.
+ */
 void ft_sim_emit_car_impact_sound_and_particles(int32_t car_a, int32_t car_b);
 
 #endif

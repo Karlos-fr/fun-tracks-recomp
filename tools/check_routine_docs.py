@@ -6,6 +6,7 @@ définition publique d'un .c qui renvoie à son .h (« voir x.h ») est accepté
 dans le .h. Les pointeurs de fonction globaux et les déclarations anticipées des .c sont ignorés.
 
 usage : python tools/check_routine_docs.py <révision>   (par exemple : main, HEAD~3)
+        python tools/check_routine_docs.py --all       (tout le dépôt)
 Rend 0 si tout est complet, 1 sinon.
 """
 import re
@@ -15,6 +16,8 @@ import sys
 SIGNATURE = re.compile(r"^(?:static\s+)?(?:const\s+)?[A-Za-z_][\w\s\*]*?\b(\w+)\s*\(([^;{]*?)\)\s*(;|\{|$)", re.S)
 FUNCTION_POINTER = re.compile(r"\(\s*\*\s*\w+\s*\)\s*\(")
 KEYWORDS = ("if", "while", "for", "switch", "sizeof", "return")
+# Révision vide de git : tout le dépôt compte comme ajouté.
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
 def added_lines(base: str) -> dict:
@@ -95,7 +98,7 @@ def check_file(path: str, lines) -> list:
             i = j + 1
             continue
         missing = [n for n in parameter_names(params) if not re.search(r"@param\s+" + re.escape(n) + r"\b", comment)]
-        if not re.match(r"^(static\s+)?void\s", chunk) and "@return" not in comment:
+        if not re.match(r"^(static\s+|extern\s+)?(__inline\s+|inline\s+)?void\s+(?!\*)", chunk) and "@return" not in comment:
             missing.append("@return")
         if not comment:
             missing.insert(0, "aucun commentaire")
@@ -111,7 +114,8 @@ def main() -> int:
         print(__doc__)
         return 2
     problems = []
-    for path, lines in sorted(added_lines(sys.argv[1]).items()):
+    base = EMPTY_TREE if sys.argv[1] == "--all" else sys.argv[1]
+    for path, lines in sorted(added_lines(base).items()):
         problems.extend(check_file(path, lines))
     for problem in problems:
         print(problem)

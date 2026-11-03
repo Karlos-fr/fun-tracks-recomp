@@ -83,8 +83,11 @@ extern int32_t g_net_unused_state_b;
 extern int32_t g_net_unused_state_a;
 
 /**
- * Envoie un message au joueur actif d'indice destination_player_index, ou à tous avec
- * FT_NET_BROADCAST_PLAYER_INDEX. Renvoie 1, 3030 (joueur inactif) ou le code du résultat.
+ * @brief Envoie un message à un joueur actif, ou à tous.
+ * @param destination_player_index Indice actif du destinataire, ou FT_NET_BROADCAST_PLAYER_INDEX pour tous.
+ * @param message_buffer Message.
+ * @param message_size Taille du message, en octets.
+ * @return 1, 3030 (joueur inactif) ou le code du résultat.
  */
 int32_t ft_net_send_direct_play_message(
     int32_t destination_player_index,
@@ -92,9 +95,13 @@ int32_t ft_net_send_direct_play_message(
     uint32_t message_size);
 
 /**
- * Reçoit un message ; les messages système sont classés, puis la réception reprend tant que le
- * classement rend 1. receive_mode 1 : tout message ; sinon, messages adressés au joueur local,
- * *player_index désignant un joueur actif. Renvoie le classement, ou 3031 (joueur inactif).
+ * @brief Reçoit un message ; les messages système sont classés, puis la réception reprend tant que le
+ *        classement rend 1.
+ * @param player_index Joueur actif lu (receive_mode autre que 1) ; reçoit l'émetteur.
+ * @param message_buffer Reçoit le message.
+ * @param message_size Taille du tampon en entrée, du message en sortie.
+ * @param receive_mode 1 : tout message ; sinon, messages adressés au joueur local.
+ * @return Le classement, ou 3031 (joueur inactif).
  */
 int32_t ft_net_receive_direct_play_message(
     int32_t *player_index,
@@ -102,27 +109,34 @@ int32_t ft_net_receive_direct_play_message(
     uint32_t *message_size,
     int32_t receive_mode);
 
-/** Quitte une session créée ou rejointe, puis remet le mode à zéro. Renvoie 1. */
+/**
+ * @brief Quitte une session créée ou rejointe, puis remet le mode à zéro.
+ * @return 1.
+ */
 int32_t ft_net_shutdown_direct_play_session(void);
 
 /**
- * Vide les listes de joueurs, puis laisse le joueur choisir une session (en 1997, dialogue 102
- * par DialogBoxParamA, dont la procédure fixait g_net_session_mode). Renvoie 1.
+ * @brief Vide les listes de joueurs, puis laisse le joueur choisir une session (en 1997, dialogue 102 par
+ *        DialogBoxParamA, dont la procédure fixait g_net_session_mode).
+ * @return 1.
  */
 int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void);
 
 /**
- * Énumère de nouveau les joueurs, retire de la liste active ceux qui ont disparu, ajoute les
- * nouveaux, puis relit les capacités de la session et de chaque joueur actif.
- * Renvoie 1, ou 3000 (énumération), 3010 (capacités de la session), 3020 (capacités d'un joueur),
- * 3250 (liste active pleine).
+ * @brief Énumère de nouveau les joueurs, retire de la liste active ceux qui ont disparu, ajoute les nouveaux,
+ *        puis relit les capacités de la session et de chaque joueur actif.
+ * @return 1, ou 3000 (énumération), 3010 (capacités de la session), 3020 (capacités d'un joueur), 3250 (liste
+ *         active pleine).
  */
 int32_t ft_net_refresh_direct_play_player_list(void);
 
 /**
- * Classe une réception de message système (émetteur 0). Renvoie 1 pour reprendre la réception,
- * 3140, 3150 ou 3160 pour un échec, 3210 (session perdue) ou 3200 (ce poste devient l'hôte).
- * Bizarrerie d'origine : unused_message_size reçoit l'adresse de la taille, jamais lue.
+ * @brief Classe une réception de message système (émetteur 0).
+ * @param message_type Message reçu (son premier mot est son type).
+ * @param unused_message_size Bizarrerie d'origine : reçoit l'adresse de la taille, jamais lue.
+ * @param receive_result Résultat de la réception.
+ * @return 1 pour reprendre la réception, 3140, 3150 ou 3160 pour un échec, 3210 (session perdue) ou 3200 (ce
+ *         poste devient l'hôte).
  */
 int32_t ft_net_classify_direct_play_receive_result(
     const uint32_t *message_type,
@@ -130,8 +144,13 @@ int32_t ft_net_classify_direct_play_receive_result(
     FtNetResult receive_result);
 
 /**
- * Classe la réception d'un message de joueur et rend dans *player_index_out l'indice actif de
- * l'émetteur. Renvoie 1, ou 3080 à 3121 pour un échec ou un émetteur inconnu.
+ * @brief Classe la réception d'un message de joueur.
+ * @param player_index_out Reçoit l'indice actif de l'émetteur.
+ * @param message_buffer Message reçu (ignoré).
+ * @param message_size Taille du message (ignorée).
+ * @param receive_result Résultat de la réception.
+ * @param player_id Identifiant de l'émetteur.
+ * @return 1, ou 3080 à 3121 pour un échec ou un émetteur inconnu.
  */
 int32_t ft_net_classify_direct_play_receive_player_result(
     int32_t *player_index_out,

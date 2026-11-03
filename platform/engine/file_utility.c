@@ -16,6 +16,7 @@
 
 /* Origine : 0x00457550 ReadExactFileSliceAtOffset. */
 /* Lit byte_count octets à partir de offset. Renvoie 1, 2000 (ouverture) ou 2010 (lecture courte). */
+/** @brief Lit des octets d'un fichier à partir d'une position (voir file_utility.h). */
 int32_t ft_file_read_exact_file_slice_at_offset(
     const char *file_name,
     void *destination,
@@ -40,6 +41,7 @@ int32_t ft_file_read_exact_file_slice_at_offset(
  * Charge un fichier entier dans un bloc de l'arène 0. Renvoie le bloc, ou 0 avec
  * g_diag_last_diagnostic_line à 2030 (illisible), 2040 (vide), 2050 (mémoire), 2000 ou 2010.
  */
+/** @brief Charge un fichier entier dans un bloc de l'arène 0 (voir file_utility.h). */
 uint8_t *ft_file_load_file_into_tracked_allocation(const char *file_name)
 {
     FtFsFile *file;
@@ -81,6 +83,7 @@ uint8_t *ft_file_load_file_into_tracked_allocation(const char *file_name)
 
 /* Origine : 0x004576C0 WriteExactFileContents. */
 /* Écrit un fichier entier. Renvoie 1, 2000 (ouverture) ou 2020 (écriture courte). */
+/** @brief Écrit un fichier entier (voir file_utility.h). */
 int32_t ft_file_write_exact_file_contents(
     const char *file_name,
     const void *source,
@@ -103,6 +106,7 @@ int32_t ft_file_write_exact_file_contents(
  * Taille d'un fichier désigné par son chemin.
  * Bizarrerie d'origine : le fichier absent n'était pas testé (ftell sur un flux nul) ; -1 ici.
  */
+/** @brief Taille d'un fichier désigné par son chemin (voir file_utility.h). */
 int32_t ft_file_get_file_size_by_path(const char *file_name)
 {
     return ft_fs_get_file_size(file_name);
@@ -110,6 +114,7 @@ int32_t ft_file_get_file_size_by_path(const char *file_name)
 
 /* Origine : 0x00457790 DeleteFileAndMapResult. */
 /* Supprime un fichier. Renvoie 1, ou 2060 s'il n'a pas été supprimé (absent compris). */
+/** @brief Supprime un fichier (voir file_utility.h). */
 int32_t ft_file_delete_file_and_map_result(const char *file_name)
 {
     return ft_fs_delete(file_name) ? 1 : 2060;
@@ -117,6 +122,7 @@ int32_t ft_file_delete_file_and_map_result(const char *file_name)
 
 /* Origine : 0x004577E0 CheckReadableFile. */
 /* Renvoie 1 si le fichier s'ouvre en lecture, 2031 sinon. */
+/** @brief Dit si un fichier s'ouvre en lecture (voir file_utility.h). */
 int32_t ft_file_check_readable_file(const char *file_name)
 {
     FtFsFile *file;
@@ -132,6 +138,7 @@ int32_t ft_file_check_readable_file(const char *file_name)
 
 /* Recomp (étape 8.4) : le jeu lisait et écrivait fun_win.btz comme l'image de sa structure en
  * mémoire ; ces deux fonctions passent par la lecture champ par champ (game/settings). */
+/** @brief Réglages lus d'un fichier (fun_win.btz) par ft_settings_decode (voir file_utility.h). */
 int32_t ft_file_read_settings(const char *file_name, FtSettings *settings)
 {
     FtFsFile *file;
@@ -160,7 +167,7 @@ int32_t ft_file_read_settings(const char *file_name, FtSettings *settings)
     return 1;
 }
 
-/** Réglages écrits dans la disposition du fichier ; même résultat que ft_file_write_exact_file_contents. */
+/** @brief Réglages écrits dans la disposition du fichier (fun_win.btz) (voir file_utility.h). */
 int32_t ft_file_write_settings(const char *file_name, const FtSettings *settings)
 {
     uint8_t bytes[FT_SETTINGS_FILE_SIZE];

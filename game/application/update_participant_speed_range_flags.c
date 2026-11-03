@@ -25,7 +25,10 @@
 #define FT_RACE_MODE g_race_is_two_players
 #define FT_CAR_STATE_BASE g_car_state_base
 
-/** Pose le drapeau de zone de vitesse du participant actif (joueur 1, ou joueur 2 en course à deux). */
+/**
+ * @brief Pose le drapeau de zone de vitesse du participant actif (joueur 1, ou joueur 2 en course à deux).
+ * @param value Valeur du drapeau.
+ */
 static __inline void set_active_participant_speed_range_flag(int32_t value)
 {
     if (FT_ACTIVE_PARTICIPANT == 0) {

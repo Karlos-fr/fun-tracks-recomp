@@ -24,6 +24,11 @@ typedef struct FtUbsanReport {
 static FtUbsanReport s_reports[FT_UBSAN_REPORT_COUNT_MAX];
 static int s_report_count;
 
+/**
+ * @brief Note un défaut signalé par UBSan dans le fichier du rapport, une seule fois par endroit.
+ * @param check_name Genre du défaut.
+ * @param caller_address Adresse du code fautif.
+ */
 static void record_report(const char *check_name, uintptr_t caller_address)
 {
     const char *path;

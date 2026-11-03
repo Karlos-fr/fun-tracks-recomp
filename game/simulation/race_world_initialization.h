@@ -56,8 +56,11 @@ enum FtSimCarRecordSize {
  * genre) restent dans la table de placement.
  */
 void ft_sim_split_placement_kind_components(void);
-/** Alloue la table de sélection d'octets du rendu (64 Kio alignés sur 64 Kio) et la partage avec le
- * rendu du monde, qui reçoit aussi la table de mélange des couleurs de la course. */
+/**
+ * @brief Alloue la table de sélection d'octets du rendu (64 Kio alignés sur 64 Kio) et la partage avec le
+ *        rendu du monde, qui reçoit aussi la table de mélange des couleurs de la course.
+ * @return La table alignée.
+ */
 uint8_t *ft_sim_initialize_renderer_byte_lookup(void);
 /** Crée les objets spatiaux du décor d'après la table de placement du niveau, les tables des objets
  * de collision, des sons, des objets animés et des émetteurs, puis les objets des voitures (caisse,
@@ -73,6 +76,10 @@ enum FtSimDynamicWorldPoolLayout {
     FT_DYNAMIC_WORLD_BOUNDS_STRIDE = 800,
     FT_DYNAMIC_WORLD_BOUNDS_STORAGE_SIZE = 160000
 };
+/**
+ * @brief Arrête le jeu (manque de mémoire) si l'allocation des objets du monde a échoué.
+ * @param allocation Allocation vérifiée.
+ */
 static __inline void ensure_dynamic_world_owner_slots(const FtAnimatedObjectTransform *allocation)
 {
     if (allocation == 0) {

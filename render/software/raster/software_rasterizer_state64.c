@@ -33,8 +33,11 @@ FtTriangleScanWorkspace g_raster_triangle_scan_workspace = {{
     0x00, 0x00, 0xC0, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0x00, 0x00, 0x0F, 0x00, 0x00, 0x00, 0x10, 0x00}};
 
-/** Prépare le rastériseur pour une image width × height (1 400 × 600 au plus). En 32 bits, le
- *  noyau remplit aussi ses tables pour l'assembleur ; le C n'en a pas besoin. */
+/**
+ * @brief Prépare le rastériseur pour une image (1 400 × 600 au plus) : noyau assembleur 0x0044F1A0 en 32
+ *        bits, qui prend ses arguments dans EAX, EBX et ESI et remplit ses tables
+ *        (voir software_rasterizer_command_list.h).
+ */
 void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *context)
 {
     (void)context;
@@ -45,7 +48,10 @@ void ft_raster_initialize_kernels(uint32_t width, uint32_t height, uint8_t *cont
     g_raster_framebuffer_height = (int32_t)height;
 }
 
-/** Pose la découpe d'une liste de commandes, comme l'entrée du distributeur d'origine (0x0044F219). */
+/**
+ * @brief 64 bits : pose la découpe d'une liste de commandes, comme l'entrée du distributeur d'origine
+ *        (0x0044F219) (voir software_rasterizer_command_list.h).
+ */
 void ft_raster_set_list_clip(int32_t min_x, int32_t min_y, int32_t max_x, int32_t max_y)
 {
     g_raster_clip_min_x_fixed = min_x << 8;

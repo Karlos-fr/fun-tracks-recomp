@@ -18,9 +18,11 @@ extern FtSrfLevel g_world_geometry_collection_state;
 
 
 /**
- * Charge un fichier SRF et le lit dans la grille du circuit (game/world/srf_file.c) ; chaque bord
- * est relié à son objet dans la réserve d'objets spatiaux owner_base. Rend 1, ou 0 si le fichier
- * manque ou est incohérent (l'original ne contrôlait rien).
+ * @brief Charge un fichier SRF et le lit dans la grille du circuit (game/world/srf_file.c) ; chaque bord est
+ *        relié à son objet dans la réserve d'objets spatiaux.
+ * @param file_name Chemin du jeu du fichier.
+ * @param owner_base Réserve d'objets spatiaux.
+ * @return 1, ou 0 si le fichier manque ou est incohérent (l'original ne contrôlait rien).
  */
 int32_t ft_track_load_srf_level_data(const char *file_name, FtSpatialObject *owner_base);
 /** Libère la grille SRF du circuit (fin de course). */

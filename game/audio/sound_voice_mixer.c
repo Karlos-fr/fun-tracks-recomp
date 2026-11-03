@@ -15,11 +15,15 @@ typedef struct VoiceStep {
 } VoiceStep;
 
 /**
- * @brief Mélange count images de la voix à partir de sa position (passe 0x004690E0).
- *
- * Bizarrerie d'origine : les images sont ajoutées deux par deux en un seul mot de 32 bits, si bien
- * qu'un débordement de la première se reporte sur la seconde ; une dernière image impaire est
- * ajoutée seule, sur 16 bits.
+ * @brief Mélange des images de la voix à partir de sa position (passe 0x004690E0). Bizarrerie d'origine : les
+ *        images sont ajoutées deux par deux en un seul mot de 32 bits, si bien qu'un débordement de la
+ *        première se reporte sur la seconde ; une dernière image impaire est ajoutée seule, sur 16 bits.
+ * @param voice Voix, dont la position avance.
+ * @param sample Échantillon de la voix.
+ * @param mix Tampon de mélange.
+ * @param count Nombre d'images.
+ * @param mixer Table du mélangeur et volume de sortie.
+ * @param step Pas de lecture.
  */
 static void mix_run(FtAudioVoiceState *voice, const FtAudioSampleInfo *sample, int16_t *mix,
                     int32_t count, const FtAudioMixerTable *mixer, VoiceStep step)

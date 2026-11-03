@@ -25,7 +25,12 @@
  * unités, pour que le jeu les convertisse comme en 1997.
  */
 
-/** Description d'une manette au format de joyGetDevCapsA ; renvoie 0 si elle est branchée. */
+/**
+ * @brief Description d'une manette au format de joyGetDevCapsA.
+ * @param joystick_id Manette (0 ou 1).
+ * @param capabilities Reçoit la description.
+ * @return 0 si elle est branchée, un code d'erreur WinMM sinon.
+ */
 static unsigned int query_joystick_caps(unsigned int joystick_id, FtWinmmJoyCapsA *capabilities)
 {
     FtInputJoystickCaps caps;
@@ -43,7 +48,12 @@ static unsigned int query_joystick_caps(unsigned int joystick_id, FtWinmmJoyCaps
     return 0;
 }
 
-/** Position d'une manette au format de joyGetPosEx ; renvoie 0, ou FT_JOYERR_UNPLUGGED. */
+/**
+ * @brief Position d'une manette au format de joyGetPosEx.
+ * @param joystick_id Manette (0 ou 1).
+ * @param position Reçoit la position.
+ * @return 0, ou FT_JOYERR_UNPLUGGED.
+ */
 static uint32_t query_joystick_position(unsigned int joystick_id, FtWinmmJoyInfoEx *position)
 {
     FtInputJoystickPosition state;
@@ -65,6 +75,10 @@ static uint32_t query_joystick_position(unsigned int joystick_id, FtWinmmJoyInfo
 /* Origine : 0x004597D0 InitializeJoystickInputDevices. */
 /* Prépare les tampons et l'état des deux manettes, puis interroge les manettes 0 et 1.
  * Renvoie 1, même si une interrogation échoue ; la première manette est activée en sortie. */
+/**
+ * @brief Prépare les tampons et l'état des deux manettes, puis interroge les manettes 0 et 1
+ *        (voir joystick_devices.h).
+ */
 int32_t __cdecl ft_platform_initialize_joystick_input_devices(void)
 {
     FtWinmmJoyInfoEx *query;
@@ -134,7 +148,12 @@ int32_t __cdecl ft_platform_initialize_joystick_input_devices(void)
     return 1;
 }
 
-/* Un axe brut converti en pourcentage centré, borné à [-100, 100]. */
+/**
+ * @brief Un axe brut converti en pourcentage centré, borné à [-100, 100].
+ * @param raw_position Position brute.
+ * @param scale Échelle de l'axe.
+ * @return Le pourcentage.
+ */
 static short convert_axis(uint32_t raw_position, double scale)
 {
     int64_t raw_axis;
@@ -156,6 +175,7 @@ static short convert_axis(uint32_t raw_position, double scale)
  * convertis et l'état de chaque bouton dans g_joystick_devices.
  * Renvoie 1, 2 pour un identifiant de manette inattendu, ou 5000, 5010, 5020 pour une erreur WinMM.
  */
+/** @brief Lit les deux manettes (voir joystick_devices.h). */
 int32_t ft_platform_poll_joystick_input_state(void)
 {
     int32_t joystick_index;
@@ -245,6 +265,7 @@ int32_t ft_platform_poll_joystick_input_state(void)
 
 /* Origine : 0x00459E60 ShutdownJoystickInput. */
 /* Rien à libérer ; renvoie 0. */
+/** @brief Arrête les manettes : rien à libérer (voir joystick_devices.h). */
 int32_t ft_platform_shutdown_joystick_input(void)
 {
     return 0;

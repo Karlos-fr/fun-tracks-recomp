@@ -19,10 +19,17 @@ struct FtSoftwareRendererResourceHandle {
     int32_t origin_y;
 };
 
-/** Met les 2000 poignées dans la pile des poignées libres et prépare le descripteur de travail. */
+/**
+ * @brief Met les 2000 poignées dans la pile des poignées libres et prépare le descripteur de travail.
+ * @return 1.
+ */
 int32_t ft_render_initialize_software_renderer_resource_handle_pool(void);
-/** Crée (handle nul), remplace ou libère (descriptor nul) l'image d'une poignée.
- * Rend la poignée, ou 0 (plus de poignée libre, poignée vide, ou libération). */
+/**
+ * @brief Crée (handle nul), remplace ou libère (descriptor nul) l'image d'une poignée.
+ * @param descriptor Description de l'image, ou NULL pour libérer.
+ * @param handle Poignée existante, ou NULL pour en créer une.
+ * @return La poignée, ou 0 (plus de poignée libre, poignée vide, ou libération).
+ */
 FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
     const FtSpriteDescriptor *descriptor,
     FtSoftwareRendererResourceHandle *handle);

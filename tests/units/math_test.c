@@ -13,7 +13,12 @@
 /** Nombre d'essais par fonction. */
 #define TRIAL_COUNT 200000
 
-/** Écart en unités du dernier bit entre deux doubles de même signe (ou nuls). */
+/**
+ * @brief Écart en unités du dernier bit entre deux doubles de même signe (ou nuls).
+ * @param a Premier double.
+ * @param b Second double.
+ * @return L'écart.
+ */
 static uint64_t ulp_distance(double a, double b)
 {
     int64_t ia;
@@ -33,7 +38,12 @@ static uint64_t ulp_distance(double a, double b)
     return ia > ib ? (uint64_t)(ia - ib) : (uint64_t)(ib - ia);
 }
 
-/** Double tiré entre minimum et maximum. */
+/**
+ * @brief Double tiré entre minimum et maximum.
+ * @param minimum Plus petite valeur.
+ * @param maximum Plus grande valeur.
+ * @return Le double tiré.
+ */
 static double random_between(double minimum, double maximum)
 {
     double unit = (double)ft_unit_random() / 4294967296.0;
@@ -62,6 +72,7 @@ static int compare_unary(const char *name, double (*tested)(double), double (*re
     return ft_unit_summary(name, TRIAL_COUNT, failures);
 }
 
+/** @brief Banc des fonctions mathématiques (voir unit_test.h). */
 int ft_unit_test_math(void)
 {
     int failures = 0;

@@ -12,6 +12,11 @@
 /* Tourne la vitesse dans le repère de la normale, renverse sa première composante si elle n'est
  * pas positive, puis la ramène. La normale ne change pas (vector_pair : normale puis vitesse,
  * deux triplets de doubles). */
+/**
+ * @brief Fait rebondir une vitesse sur une normale : la vitesse est tournée dans le repère de la normale,
+ *        sa première composante renversée si elle n'est pas positive, puis ramenée
+ *        (voir dynamic_world_simulation.h).
+ */
 void ft_sim_adjust_collision_vector_pair(void *vector_pair)
 {
     double rotated_x;

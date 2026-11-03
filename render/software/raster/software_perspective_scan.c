@@ -97,7 +97,12 @@ FtPerspectiveScanTarget g_raster_perspective_target;
 /** Une valeur du coprocesseur ; toujours un flottant simple précision exact, porté en double. */
 typedef double X87;
 
-/** Arrondit au flottant le plus proche value + error, error étant l'erreur exacte de value. */
+/**
+ * @brief Arrondit au flottant simple le plus proche value + error, error étant l'erreur exacte de value.
+ * @param value Valeur calculée en double.
+ * @param error Erreur exacte de value.
+ * @return La valeur arrondie en simple précision, comme le coprocesseur réglé en 24 bits.
+ */
 static X87 round_single(double value, double error)
 {
     float rounded = (float)value;
@@ -119,7 +124,12 @@ static X87 round_single(double value, double error)
     return rounded < other ? rounded : other;
 }
 
-/** Addition du coprocesseur (fadd, fiadd). */
+/**
+ * @brief Addition du coprocesseur (fadd, fiadd).
+ * @param a Premier terme.
+ * @param b Second terme.
+ * @return La somme, arrondie comme le coprocesseur.
+ */
 static X87 x87_add(X87 a, X87 b)
 {
     double sum = a + b;
@@ -129,7 +139,12 @@ static X87 x87_add(X87 a, X87 b)
     return round_single(sum, error);
 }
 
-/** Multiplication du coprocesseur (fmul, fimul). */
+/**
+ * @brief Multiplication du coprocesseur (fmul, fimul).
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return Le produit, arrondi comme le coprocesseur.
+ */
 static X87 x87_mul(X87 a, X87 b)
 {
     double product = a * b;
@@ -137,7 +152,12 @@ static X87 x87_mul(X87 a, X87 b)
     return round_single(product, fma(a, b, -product));
 }
 
-/** Division du coprocesseur (fdiv, fidiv). */
+/**
+ * @brief Division du coprocesseur (fdiv, fidiv).
+ * @param a Dividende.
+ * @param b Diviseur.
+ * @return Le quotient, arrondi comme le coprocesseur.
+ */
 static X87 x87_div(X87 a, X87 b)
 {
     double quotient = a / b;
@@ -150,7 +170,11 @@ static X87 x87_div(X87 a, X87 b)
     return round_single(quotient, b > 0.0 ? remainder : -remainder);
 }
 
-/** Entier le plus proche, pair en cas d'égalité (fistp) ; hors limites : 0x80000000. */
+/**
+ * @brief Entier le plus proche, pair en cas d'égalité (fistp).
+ * @param value Valeur convertie.
+ * @return L'entier ; hors limites : 0x80000000.
+ */
 static int32_t x87_to_int(X87 value)
 {
     double nearest = nearbyint(value);
@@ -161,7 +185,11 @@ static int32_t x87_to_int(X87 value)
     return (int32_t)nearest;
 }
 
-/** Bits du flottant rangé en mémoire (fstp dword). */
+/**
+ * @brief Bits du flottant rangé en mémoire (fstp dword).
+ * @param value Valeur rangée.
+ * @return Les 32 bits du flottant simple.
+ */
 static uint32_t x87_bits(X87 value)
 {
     float stored = (float)value;
@@ -171,27 +199,46 @@ static uint32_t x87_bits(X87 value)
     return bits;
 }
 
-/** 1 / n en simple précision, n de 1 à 16 (table de ft_raster_initialize_triangle_scan). */
+/**
+ * @brief 1 / n en simple précision, n de 1 à 16 (table de ft_raster_initialize_triangle_scan).
+ * @param n Diviseur.
+ * @return L'inverse, ou 0 hors de 1 à 16.
+ */
 static X87 reciprocal(int32_t n)
 {
     return n > 0 && n <= 16 ? (float)(1.0 / (double)n) : 0.0;
 }
 
-/** Valeur entière (fild). */
+/**
+ * @brief Valeur entière chargée dans le coprocesseur (fild).
+ * @param value Entier.
+ * @return Sa valeur.
+ */
 static X87 x87_int(int32_t value)
 {
     return (double)value;
 }
 
-/** Pas de perspective t = k / (k × DEPTH_SLOPE + DEPTH_WIDTH). */
+/**
+ * @brief Pas de perspective t = k / (k × DEPTH_SLOPE + DEPTH_WIDTH).
+ * @param k Position le long de la ligne.
+ * @return Le pas t.
+ */
 static X87 perspective(X87 k)
 {
     return x87_div(k, x87_add(x87_mul(k, DEPTH_SLOPE), DEPTH_WIDTH));
 }
 
 /**
- * Pixels à pas constant (0x004541D4, opaques) : u porté par u_integer et l'octet haut de position,
- * v par les 16 bits bas de position ; la retenue de la fraction de u passe dans u_integer.
+ * @brief Pixels à pas constant (0x004541D4, opaques) : u porté par u_integer et l'octet haut de position, v
+ *        par les 16 bits bas de position ; la retenue de la fraction de u passe dans u_integer.
+ * @param pixel Pixel de droite, les suivants vers la gauche.
+ * @param count Nombre de pixels.
+ * @param page Page de texture.
+ * @param position Coordonnées de départ (voir ci-dessus).
+ * @param step Pas de position par pixel.
+ * @param u_integer Partie entière de u.
+ * @param u_step_integer Partie entière du pas de u.
  */
 static void opaque_constant_pixels(uint8_t *pixel, int32_t count, const uint8_t *page, uint32_t position,
                                    uint32_t step, uint8_t u_integer, uint8_t u_step_integer)
@@ -209,7 +256,15 @@ static void opaque_constant_pixels(uint8_t *pixel, int32_t count, const uint8_t 
     }
 }
 
-/** Pixels à pas constant mélangés (0x0045457C) : u et v en 8.8 dans les deux moitiés de position. */
+/**
+ * @brief Pixels à pas constant mélangés (0x0045457C) : u et v en 8.8 dans les deux moitiés de position.
+ * @param pixel Pixel de droite, les suivants vers la gauche.
+ * @param count Nombre de pixels.
+ * @param page Page de texture.
+ * @param blend Table de mélange.
+ * @param position Coordonnées de départ.
+ * @param step Pas de position par pixel.
+ */
 static void blended_constant_pixels(uint8_t *pixel, int32_t count, const uint8_t *page, const uint8_t *blend,
                                     uint32_t position, uint32_t step)
 {
@@ -224,9 +279,14 @@ static void blended_constant_pixels(uint8_t *pixel, int32_t count, const uint8_t
 }
 
 /**
- * Seize pixels entre deux calculs de perspective (0x00453ED0, 0x00454308) : u (16 bits hauts) et v
- * (16 bits bas) avancent d'un seizième de l'écart. Le texel d'un pixel prend u avant le pas et v
- * après, v étant d'abord reculé d'un pas.
+ * @brief Seize pixels entre deux calculs de perspective (0x00453ED0, 0x00454308) : u (16 bits hauts) et v (16
+ *        bits bas) avancent d'un seizième de l'écart. Le texel d'un pixel prend u avant le pas et v après, v
+ *        étant d'abord reculé d'un pas.
+ * @param pixel Pixel de droite, les suivants vers la gauche.
+ * @param current Coordonnées de départ.
+ * @param step Pas par pixel.
+ * @param page Page de texture.
+ * @param blend Table de mélange, ou NULL pour des pixels opaques.
  */
 static void sixteen_pixels(uint8_t *pixel, uint32_t current, uint32_t step, const uint8_t *page, const uint8_t *blend)
 {
@@ -243,7 +303,11 @@ static void sixteen_pixels(uint8_t *pixel, uint32_t current, uint32_t step, cons
     }
 }
 
-/** Une ligne en perspective, du pixel de droite vers la gauche (0x00453DF8 opaque, 0x00454234 mélangée). */
+/**
+ * @brief Une ligne en perspective, du pixel de droite vers la gauche (0x00453DF8 opaque, 0x00454234
+ *        mélangée).
+ * @param first_pixel Pixel de droite de la ligne.
+ */
 static void draw_span(uint8_t *first_pixel)
 {
     const FtPerspectiveScanTarget *target = &g_raster_perspective_target;

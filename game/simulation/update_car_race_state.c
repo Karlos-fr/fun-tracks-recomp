@@ -40,13 +40,9 @@
  * 10.0): MSVC 4.2 would otherwise fold x * a * b into one constant. */
 
 /* Origine : 0x00424570 UpdateCarRaceState. */
-/*
- * Met a jour l'etat de course d'une voiture et lance une longue chaine de
- * classification contact/collision/effets.
- *
- * Parameters:
- *   car_index: index de voiture, utilise pour le stride 0x484C.
- * Returns: nothing.
+/**
+ * @brief Met à jour l'état de course d'une voiture (pas de 0x484C) et lance la longue chaîne de
+ *        classement des contacts, chocs et effets (voir update_car_race_state.h).
  */
 void ft_sim_update_car_race_state(int32_t car_index)
 {
@@ -1485,8 +1481,10 @@ bloc22_after_random_effect:
 }
 
 /* Origine : 0x004269A0 RebuildCarMesh. */
-/** Recopie et met à l'échelle le maillage de la voiture,
- *  reconstruit son objet spatial et joue son son. */
+/**
+ * @brief Recopie et met à l'échelle le maillage de la voiture, reconstruit son objet spatial et joue son
+ *        son (voir update_car_race_state.h).
+ */
 void ft_sim_rebuild_car_mesh(int32_t car_index)
 {
     FtCarMeshAssetPartial *source;

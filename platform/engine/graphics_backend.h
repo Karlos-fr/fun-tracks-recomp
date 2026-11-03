@@ -15,17 +15,38 @@
 #include "platform/engine/graphics.h"
 
 
-/** Fenêtre, rendu et surfaces ; la palette part noire pour la couleur 0, blanche ailleurs. */
+/**
+ * @brief Fenêtre, rendu et surfaces ; la palette part noire pour la couleur 0, blanche ailleurs.
+ * @return 1, ou 0 en cas d'échec.
+ */
 int32_t ft_platform_initialize_graphics_display(void);
 
-/** Changement de mode graphique : l'image prend la taille g_graphics_width × g_graphics_height. */
+/**
+ * @brief Changement de mode graphique : l'image prend la taille g_graphics_width × g_graphics_height.
+ * @return 1, ou 0 en cas d'échec.
+ */
 int32_t ft_platform_reinitialize_graphics_display(void);
 
-/** Ferme l'affichage (ft_render) ; rend 1. */
+/**
+ * @brief Ferme l'affichage (ft_render).
+ * @return 1.
+ */
 int32_t ft_platform_shutdown_graphics_display(void);
 
-/** Copie un rectangle de pixels 8 bits vers une surface ; la surface primaire s'affiche aussitôt,
- * un tampon arrière à la bascule suivante. Renvoie 1, ou 0 si la surface n'existe pas. */
+/**
+ * @brief Copie un rectangle de pixels 8 bits vers une surface ; la surface primaire s'affiche aussitôt, un
+ *        tampon arrière à la bascule suivante.
+ * @param source Pixels d'origine.
+ * @param source_pitch Longueur d'une ligne d'origine, en octets.
+ * @param source_x Abscisse de départ dans l'origine.
+ * @param source_y Ordonnée de départ dans l'origine.
+ * @param width Largeur copiée.
+ * @param height Hauteur copiée.
+ * @param surface Surface de destination.
+ * @param destination_x Abscisse dans la surface.
+ * @param destination_y Ordonnée dans la surface.
+ * @return 1, ou 0 si la surface n'existe pas.
+ */
 int32_t ft_platform_copy_pixels_to_surface(
     unsigned char *source,
     int32_t source_pitch,
@@ -37,14 +58,28 @@ int32_t ft_platform_copy_pixels_to_surface(
     int32_t destination_x,
     int32_t destination_y);
 
-/** Bizarrerie d'origine : la boucle de 1997 indexait des mots de 32 bits avec lPitch (en octets) :
- * elle effaçait toute la surface, puis écrivait au-delà. Ici, l'image est seulement effacée. */
+/**
+ * @brief Efface une surface. Bizarrerie d'origine : la boucle de 1997 indexait des mots de 32 bits avec
+ *        lPitch (en octets) : elle effaçait toute la surface, puis écrivait au-delà. Ici, l'image est
+ *        seulement effacée.
+ * @param record Surface effacée.
+ * @return 1, ou 0 si la surface n'existe pas.
+ */
 int32_t ft_platform_clear_surface(FtGraphicsSurfaceRecord *record);
 
-/** Affiche le tampon arrière record. Renvoie 1, ou 0 si ce n'est pas un tampon arrière créé. */
+/**
+ * @brief Affiche un tampon arrière.
+ * @param record Tampon arrière.
+ * @return 1, ou 0 si ce n'est pas un tampon arrière créé.
+ */
 int32_t ft_platform_flip_surface(FtGraphicsSurfaceRecord *record);
 
-/** Palette de 256 couleurs RGB (768 octets). */
+/**
+ * @brief Envoie une palette de 256 couleurs RGB (768 octets) à l'affichage, et à l'observateur du harnais
+ *        s'il y en a un.
+ * @param source_rgb Palette.
+ * @return 1.
+ */
 int32_t ft_platform_upload_rgb_palette(const uint8_t *source_rgb);
 
 /**
@@ -55,8 +90,11 @@ int32_t ft_platform_upload_rgb_palette(const uint8_t *source_rgb);
 void ft_platform_set_frame_observers(void (*on_frame)(const unsigned char *pixels, int pitch, int width, int height),
                                      void (*on_palette)(const unsigned char *rgb));
 
-/** Les surfaces de DirectDraw pouvaient être perdues (changement d'application) ; l'image de
- * ft_render ne l'est jamais : renvoie 1 (aucune surface restaurée). */
+/**
+ * @brief Les surfaces de DirectDraw pouvaient être perdues (changement d'application) ; l'image de ft_render
+ *        ne l'est jamais.
+ * @return 1 (aucune surface restaurée).
+ */
 int32_t ft_platform_restore_surfaces(void);
 
 

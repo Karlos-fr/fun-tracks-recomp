@@ -88,8 +88,10 @@ static void shade_tall_canvas_ripple(double radius)
 }
 
 /* Origine : 0x004043D0 ApplyAnimatedMenuFramebufferRipple. */
-/** Fait onduler l'image des menus : les pixels passent par une bande
- *  elliptique animée de rayon radius. */
+/**
+ * @brief Fait onduler l'image des menus : les pixels passent par une bande elliptique animée
+ *        (voir apply_animated_menu_framebuffer_ripple.h).
+ */
 void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius)
 {
     int32_t row;

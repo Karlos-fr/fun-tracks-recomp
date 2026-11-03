@@ -167,19 +167,19 @@ void ft_render_set_waits_for_vblank(int waits)
     s_waits_for_vblank = waits != 0;
 }
 
-/** @brief Nombre de moteurs proposés sur cette plateforme. */
+/** @brief Nombre de moteurs proposés sur cette plateforme (le logiciel en premier) (voir ft_render.h). */
 int ft_render_engine_count(void)
 {
     return (int)SDL_arraysize(s_engines);
 }
 
-/** @brief Moteur proposé de rang index (le logiciel hors de la liste). */
+/** @brief Moteur proposé de rang index (0 : logiciel) (voir ft_render.h). */
 int ft_render_engine_at(int index)
 {
     return index >= 0 && index < ft_render_engine_count() ? s_engines[index] : FT_RENDER_ENGINE_SOFTWARE;
 }
 
-/** @brief Rang d'un moteur parmi ceux proposés (0 s'il ne l'est pas). */
+/** @brief Rang d'un moteur parmi ceux proposés (inverse de ft_render_engine_at) (voir ft_render.h). */
 int ft_render_engine_index(int kind)
 {
     int index;
@@ -192,16 +192,21 @@ int ft_render_engine_index(int kind)
     return 0;
 }
 
-/** @brief Non nul si le moteur kind est proposé sur cette plateforme. */
+/**
+ * @brief Dit si un moteur est proposé sur cette plateforme.
+ * @param kind Moteur (FtRenderEngineKind).
+ * @return Non nul s'il est proposé.
+ */
 static int is_engine_offered(int kind)
 {
     return kind == FT_RENDER_ENGINE_SOFTWARE || ft_render_engine_index(kind) != 0;
 }
 
 /**
- * @brief Moteur du réglage « engine » : software, direct3d, vulkan ou metal ; « 3d » donne le
- * premier dorsal 3D de la plateforme, « original » le logiciel. Un moteur que la plateforme ne
- * propose pas donne son premier dorsal 3D. Réglages détachés (harnais) : le logiciel.
+ * @brief Moteur du réglage « engine » : software, direct3d, vulkan ou metal ; « 3d » donne le premier dorsal
+ *        3D de la plateforme, « original » le logiciel. Un moteur que la plateforme ne propose pas donne son
+ *        premier dorsal 3D. Réglages détachés (harnais) : le logiciel.
+ * @return Un FtRenderEngineKind.
  */
 static int read_engine_setting(void)
 {
@@ -219,7 +224,7 @@ static int read_engine_setting(void)
     return SDL_strcasecmp(value, "3d") == 0 ? ft_render_engine_at(1) : FT_RENDER_ENGINE_SOFTWARE;
 }
 
-/** @brief Moteur demandé (réglage « engine » lu au premier appel). */
+/** @brief Moteur demandé (réglage « engine » lu au premier appel, ou dernier choix) (voir ft_render.h). */
 int ft_render_get_engine(void)
 {
     if (s_engine_kind < 0) {
@@ -228,7 +233,7 @@ int ft_render_get_engine(void)
     return s_engine_kind;
 }
 
-/** @brief Change le moteur demandé et l'écrit dans le fichier de réglages. */
+/** @brief Change le moteur demandé et l'écrit dans le fichier de réglages (voir ft_render.h). */
 void ft_render_set_engine(int kind)
 {
     if (!is_engine_offered(kind)) {
@@ -238,13 +243,16 @@ void ft_render_set_engine(int kind)
     ft_settings_set("engine", s_engine_setting_values[kind]);
 }
 
-/** @brief Moteur en service. */
+/** @brief Moteur en service : celui demandé, ou le logiciel après un repli (voir ft_render.h). */
 int ft_render_active_engine(void)
 {
     return s_active_engine_kind;
 }
 
-/** @brief Format demandé pour l'image 3D (réglage « aspect_ratio » lu au premier appel). */
+/**
+ * @brief Format demandé pour l'image 3D (réglage « aspect_ratio » lu au premier appel)
+ *        (voir ft_render.h).
+ */
 int ft_render_get_wide_format(void)
 {
     if (s_wide_format < 0) {
@@ -253,7 +261,11 @@ int ft_render_get_wide_format(void)
     return s_wide_format;
 }
 
-/** @brief Largeur de l'image élargie de l'interface de course. */
+/**
+ * @brief Largeur de l'image élargie où l'interface de course est recomposée en écran large (l'image du
+ *        jeu au milieu, une marge de chaque côté) : la largeur de l'image du jeu fois
+ *        ft_render_wide_view_factor dans une image de course, sa largeur sinon (voir ft_render.h).
+ */
 int ft_render_wide_image_width(void)
 {
     double factor = ft_render_scene_is_race_frame() ? ft_render_wide_view_factor() : 1.0;
@@ -261,7 +273,10 @@ int ft_render_wide_image_width(void)
     return factor > 1.0 ? (int)((double)s_width * factor + 0.5) : s_width;
 }
 
-/** @brief Élargissement des vues de course : largeur de la fenêtre sur sa largeur en 4:3. */
+/**
+ * @brief Élargissement des vues de course par l'écran large : largeur de la fenêtre sur sa largeur en 4:3
+ *        (voir ft_render.h).
+ */
 double ft_render_wide_view_factor(void)
 {
     SDL_Window *window = ft_window_sdl_window();
@@ -276,7 +291,7 @@ double ft_render_wide_view_factor(void)
     return (double)width * FT_RENDER_DISPLAY_HEIGHT / ((double)height * FT_RENDER_DISPLAY_WIDTH);
 }
 
-/** @brief Change le format de l'image 3D et l'écrit dans le fichier de réglages. */
+/** @brief Change le format de l'image 3D et l'écrit dans le fichier de réglages (voir ft_render.h). */
 void ft_render_set_wide_format(int is_wide)
 {
     s_wide_format = is_wide != 0;
@@ -302,9 +317,10 @@ static int forced_backend(void)
 }
 
 /**
- * @brief Moteur à créer : FT_RENDER_ENGINE (webgpu ; FT_RENDER_3D=1 y active la scène 3D,
- * FT_RENDER_BACKEND choisit le dorsal), sinon le moteur demandé (ft_render_get_engine) : WebGPU avec
- * la scène 3D, ou SDL pour le logiciel.
+ * @brief Moteur à créer : FT_RENDER_ENGINE (webgpu ; FT_RENDER_3D=1 y active la scène 3D, FT_RENDER_BACKEND
+ *        choisit le dorsal), sinon le moteur demandé (ft_render_get_engine) : WebGPU avec la scène 3D, ou SDL
+ *        pour le logiciel.
+ * @return Le moteur.
  */
 static const FtRenderEngine *select_engine(void)
 {
@@ -593,7 +609,7 @@ void ft_render_get_image_scale(double *scale_x, double *scale_y)
     *scale_y = s_image_scale_y;
 }
 
-/** @brief Accroche de l'interface dessinée ensuite. */
+/** @brief Accroche de l'interface dessinée ensuite (voir ft_render.h). */
 void ft_render_set_interface_anchor(int anchor)
 {
     int view_count = 0;

@@ -854,8 +854,10 @@ static void render_directed_views(void)
 }
 
 /* Origine : 0x00436990 RenderRaceFrame. */
-/** Dessine une image de course : vues des voitures, interface, messages et
- *  surimpressions (pause, question, résultats). */
+/**
+ * @brief Dessine une image de course : vues des voitures, interface, messages et surimpressions (pause,
+ *        question, résultats) (voir race_presentation.h).
+ */
 void ft_app_render_race_frame(double delta)
 {
     double camera_x, camera_y, camera_z, camera_pitch, camera_yaw;
@@ -1254,14 +1256,20 @@ void ft_app_render_race_frame(double delta)
 /* Origine : 0x004380D0 ProcessSoftwareRenderCommandStream. */
 /* Run a software-render command stream through the rasterizer dispatcher.
  * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
+/**
+ * @brief Passe une liste de commandes de rendu logiciel au distributeur du rastériseur
+ *        (render/software/raster/software_rasterizer_command_list.c) (voir race_presentation.h).
+ */
 int ft_app_process_software_render_command_stream(void *state)
 {
     return ft_raster_draw_command_list(state, 0);
 }
 
 /* Origine : 0x004380F0 UpdateObservedCarSelection. */
-/** Choisit la voiture suivie par la caméra quand la voiture observée
- *  ne court plus. */
+/**
+ * @brief Choisit la voiture suivie par la caméra quand la voiture observée ne court plus
+ *        (voir race_presentation.h).
+ */
 int32_t ft_app_update_observed_car_selection(void)
 {
     int32_t selected_index;
@@ -1313,7 +1321,7 @@ int32_t ft_app_update_observed_car_selection(void)
 #define g_frame_width (*(int32_t *)&g_frame_width)
 #define HVAL (((FtHeightBox *)&g_frame_height)->value)
 /* Origine : 0x004382F0 ApplyFramebufferWarpBlend. */
-/** Déforme et fond l'image de la course (effet de transition), selon amount. */
+/** @brief Déforme et fond l'image de la course (effet de transition) (voir race_presentation.h). */
 void ft_app_apply_framebuffer_warp_blend(int32_t amount)
 {
     int32_t y;

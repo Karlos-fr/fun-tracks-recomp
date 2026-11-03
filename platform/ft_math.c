@@ -24,7 +24,11 @@
 #include <stdint.h>
 #include <string.h>
 
-/** Mot haut (signe, exposant, 20 bits hauts de la mantisse) d'un double. */
+/**
+ * @brief Mot haut (signe, exposant, 20 bits hauts de la mantisse) d'un double.
+ * @param x Valeur.
+ * @return Le mot haut.
+ */
 static int32_t high_word(double x)
 {
     uint64_t bits;
@@ -33,7 +37,11 @@ static int32_t high_word(double x)
     return (int32_t)(uint32_t)(bits >> 32);
 }
 
-/** Mot bas (32 bits bas de la mantisse) d'un double. */
+/**
+ * @brief Mot bas (32 bits bas de la mantisse) d'un double.
+ * @param x Valeur.
+ * @return Le mot bas.
+ */
 static uint32_t low_word(double x)
 {
     uint64_t bits;
@@ -42,7 +50,12 @@ static uint32_t low_word(double x)
     return (uint32_t)bits;
 }
 
-/** Double de mots haut et bas donnés. */
+/**
+ * @brief Double de mots haut et bas donnés.
+ * @param high Mot haut.
+ * @param low Mot bas.
+ * @return Le double.
+ */
 static double from_words(int32_t high, uint32_t low)
 {
     uint64_t bits = ((uint64_t)(uint32_t)high << 32) | low;
@@ -52,7 +65,13 @@ static double from_words(int32_t high, uint32_t low)
     return x;
 }
 
-/** Sinus sur [−π/4, π/4] ; y : correction de x, has_tail : y non nul (k_sin.c). */
+/**
+ * @brief Sinus sur [−π/4, π/4] (k_sin.c).
+ * @param x Angle réduit.
+ * @param y Correction de x.
+ * @param has_tail Non nul si y n'est pas nul.
+ * @return Le sinus.
+ */
 static double kernel_sin(double x, double y, int has_tail)
 {
     static const double s1 = -1.66666666666666324348e-01;
@@ -77,7 +96,12 @@ static double kernel_sin(double x, double y, int has_tail)
     return x - ((z * (0.5 * y - v * r) - y) - v * s1);
 }
 
-/** Cosinus sur [−π/4, π/4] ; y : correction de x (k_cos.c). */
+/**
+ * @brief Cosinus sur [−π/4, π/4] (k_cos.c).
+ * @param x Angle réduit.
+ * @param y Correction de x.
+ * @return Le cosinus.
+ */
 static double kernel_cos(double x, double y)
 {
     static const double c1 = 4.16666666666666019037e-02;
@@ -104,8 +128,10 @@ static double kernel_cos(double x, double y)
 }
 
 /**
- * Réduit x modulo π/2 : rend n, et x − n × π/2 en y[0] + y[1] (e_rem_pio2.c, réduction
- * moyenne en trois étapes de Cody et Waite).
+ * @brief Réduit x modulo π/2 (e_rem_pio2.c, réduction moyenne en trois étapes de Cody et Waite).
+ * @param x Angle.
+ * @param y Reçoit x − n × π/2 en y[0] + y[1].
+ * @return n.
  */
 static int32_t reduce_half_pi(double x, double y[2])
 {
@@ -193,7 +219,7 @@ static int32_t reduce_half_pi(double x, double y[2])
     return n;
 }
 
-/** Sinus de x (radians). */
+/** @brief Sinus, le même sur toutes les plateformes (s_sin.c) (voir ft_math.h). */
 double ft_sin(double x)
 {
     double y[2];
@@ -217,7 +243,7 @@ double ft_sin(double x)
     }
 }
 
-/** Cosinus de x (radians). */
+/** @brief Cosinus, le même sur toutes les plateformes (s_cos.c) (voir ft_math.h). */
 double ft_cos(double x)
 {
     double y[2];
@@ -241,7 +267,7 @@ double ft_cos(double x)
     }
 }
 
-/** Arc tangente de x, entre −π/2 et π/2 (s_atan.c). */
+/** @brief Arc tangente (s_atan.c) (voir ft_math.h). */
 double ft_atan(double x)
 {
     static const double atan_high[4] = {4.63647609000806093515e-01, 7.85398163397448278999e-01,
@@ -302,7 +328,7 @@ double ft_atan(double x)
     return hx < 0 ? -z : z;
 }
 
-/** Angle du point (x, y), entre −π et π (e_atan2.c). */
+/** @brief Angle du point (x, y) (e_atan2.c) (voir ft_math.h). */
 double ft_atan2(double y, double x)
 {
     static const double quarter_pi = 7.8539816339744827900E-01;
@@ -388,7 +414,7 @@ double ft_atan2(double y, double x)
     }
 }
 
-/** Arc sinus de x, entre −π/2 et π/2 ; NaN hors de [−1, 1] (e_asin.c). */
+/** @brief Arc sinus (e_asin.c) (voir ft_math.h). */
 double ft_asin(double x)
 {
     static const double half_pi_high = 1.57079632679489655800e+00;
@@ -448,8 +474,11 @@ double ft_asin(double x)
 }
 
 /**
- * Tangente sur [−π/4, π/4] ; y : correction de x ; odd : 1 rend tan, −1 rend −1/tan (k_tan.c,
- * version corrigée de 2004).
+ * @brief Tangente sur [−π/4, π/4] (k_tan.c, version corrigée de 2004).
+ * @param x Angle réduit.
+ * @param y Correction de x.
+ * @param odd 1 pour tan, −1 pour −1/tan.
+ * @return La valeur demandée.
  */
 static double kernel_tan(double x, double y, int odd)
 {
@@ -522,7 +551,7 @@ static double kernel_tan(double x, double y, int odd)
     return inverse + a * (s + inverse * v);
 }
 
-/** Tangente de x (radians) (s_tan.c). */
+/** @brief Tangente (s_tan.c) (voir ft_math.h). */
 double ft_tan(double x)
 {
     double y[2];

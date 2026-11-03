@@ -7,8 +7,14 @@
 
 #include "game/base_types.h"
 
-/** Affiche un message pendant lifetime images (cinq places au plus). Rend la place prise, ou -1
- *  si toutes sont occupées. */
+/**
+ * @brief Affiche un message pendant un nombre d'images (cinq places au plus).
+ * @param text Texte du message.
+ * @param lifetime Durée d'affichage, en images.
+ * @param display_parameter Paramètre d'affichage, gardé dans la place mais jamais lu.
+ * @param target_index Voiture visée, gardée dans la place mais jamais lue.
+ * @return La place prise, ou -1 si toutes sont occupées.
+ */
 int32_t ft_app_add_timed_message(const char *text, int32_t lifetime, int32_t display_parameter,
     int32_t target_index);
 /** Vieillit les messages affichés et libère ceux qui ont expiré. */

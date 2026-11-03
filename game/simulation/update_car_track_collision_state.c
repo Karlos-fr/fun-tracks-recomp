@@ -15,7 +15,10 @@
 #include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x00427D70 UpdateCarPairAverages. */
-/** Range les moyennes des essieux (+0x640 et +0x648) dans l'état de la voiture. */
+/**
+ * @brief Range les moyennes des essieux (+0x640 et +0x648) dans l'état de la voiture
+ *        (voir update_car_track_collision_state.h).
+ */
 void __cdecl ft_sim_update_car_pair_averages(int32_t car_index)
 {
     ((FtSimCar *)g_car_state_base)[car_index].mean_axle_velocity_x =
@@ -54,6 +57,10 @@ void __cdecl ft_sim_update_car_pair_averages(int32_t car_index)
 /* Indexing beyond the first record is observed, without proving a larger owner. */
 
 /* Origine : 0x00427DC0 UpdateCarTrackCollisionState. */
+/**
+ * @brief Cherche la face de piste sous un point (faces ordinaires et spéciales)
+ *        (voir update_car_track_collision_state.h).
+ */
 FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y, int32_t z,
                                          int32_t pointer_slot, int32_t height_bias)
 {
@@ -334,8 +341,10 @@ FtSimTrackContact *ft_sim_update_car_track_collision_state(int32_t x, int32_t y,
 // SIZE 0x2c
 
 /* Origine : 0x00428730 FindTrackSurfaceNearCar. */
-/** Cherche un triangle d'objet du monde sous la position de la voiture et le
- *  recopie dans le résultat commun ; premier champ à -1 sans triangle. */
+/**
+ * @brief Cherche un triangle d'objet du monde sous la position de la voiture et le recopie dans le
+ *        résultat commun (voir update_car_track_collision_state.h).
+ */
 FtSimTrackContact *ft_sim_find_track_surface_near_car(
     int32_t position_x, int32_t position_y, int32_t position_z,
     int32_t car_index)

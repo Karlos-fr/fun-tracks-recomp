@@ -83,6 +83,11 @@ void ft_sim_split_placement_kind_components(void)
 /* Origine : 0x0041B3F0 InitializeRendererByteLookup. */
 /* Alloue la table de sélection d'octets du rendu (64 Kio alignés sur 64 Kio) et la partage avec le
  * rendu du monde, qui reçoit aussi la table de mélange des couleurs de la course. */
+/**
+ * @brief Alloue la table de sélection d'octets du rendu (64 Kio alignés sur 64 Kio) et la partage avec le
+ *        rendu du monde, qui reçoit aussi la table de mélange des couleurs de la course
+ *        (voir race_world_initialization.h).
+ */
 uint8_t *ft_sim_initialize_renderer_byte_lookup(void)
 {
     uint8_t *result;
@@ -108,7 +113,11 @@ uint8_t *ft_sim_initialize_renderer_byte_lookup(void)
 /* Décalage entre les coordonnées de placement et celles du monde (centre de la carte). */
 #define FT_SIM_PLACEMENT_WORLD_OFFSET 25600
 
-/* Pose un objet spatial du monde à l'emplacement d'une voiture, avec son orientation. */
+/**
+ * @brief Pose un objet spatial du monde à l'emplacement d'une voiture, avec son orientation.
+ * @param transform Objet spatial.
+ * @param car Voiture.
+ */
 static void place_transform_on_car(FtAnimatedObjectTransform *transform, const FtSimCar *car)
 {
     transform->position_x = (int32_t)car->position_x;
@@ -119,7 +128,12 @@ static void place_transform_on_car(FtAnimatedObjectTransform *transform, const F
     transform->angle_z = (int32_t)(car->pitch_rad * FT_SIM_RADIANS_TO_TENTH_DEGREES);
 }
 
-/* Pose un objet spatial du monde sur un objet de la table de placement, sans rotation. */
+/**
+ * @brief Pose un objet spatial du monde sur un objet de la table de placement, sans rotation.
+ * @param transform Objet spatial.
+ * @param placement Objet de la table de placement.
+ * @param height_offset Décalage vertical.
+ */
 static void place_transform_on_placement(FtAnimatedObjectTransform *transform,
     const FtSimPlacement *placement, int32_t height_offset)
 {
@@ -131,7 +145,11 @@ static void place_transform_on_placement(FtAnimatedObjectTransform *transform,
     transform->angle_z = 0;
 }
 
-/* Alignement horizontal d'une police LFT ; 1 : texte centré. */
+/**
+ * @brief Alignement horizontal d'une police LFT.
+ * @param font_handle Place de la police.
+ * @param alignment Alignement (1 : texte centré).
+ */
 static void set_lft_font_alignment(int32_t font_handle, int32_t alignment)
 {
     g_render_lft_font_slots[font_handle].horizontal_alignment = alignment;

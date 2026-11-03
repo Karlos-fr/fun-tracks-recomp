@@ -112,56 +112,92 @@ extern uint8_t g_keyboard_key_name_storage[1720]; /* 0x00492AF0 */
 
 
 
-/** Lit les blocs LI d'une séquence (commandes LI00, LI01,
- *  enregistrements LI02 et LI03) et prépare le lecteur de
- *  séquences ; les tables donnent les images et valeurs
- *  désignées par indice. */
+/**
+ * @brief Lit les blocs LI d'une séquence (commandes LI00, LI01, enregistrements LI02 et LI03) et prépare le
+ *        lecteur de séquences ; les tables donnent les images et valeurs désignées par indice.
+ * @param first_chunk Premier bloc LI.
+ * @param primary_lookup_table Images désignées par indice.
+ * @param secondary_lookup_values Valeurs désignées par indice.
+ * @return Nombre de commandes LI00, ou -1 en cas d'échec (arène, mémoire ou bloc).
+ */
 int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
     uint8_t *const *primary_lookup_table,
     uint8_t *const *secondary_lookup_values);
-/** Construit la table des commandes LI00, chacune avec le bloc LI01 qui la
- *  précède. */
+/**
+ * @brief Construit la table des commandes LI00, chacune avec le bloc LI01 qui la précède.
+ * @param chunk Premier bloc LI.
+ */
 void ft_app_build_li00_record_table(FtLiChunkHeader *chunk);
-/** Retient la plus grande taille de bloc LI00 multipliée par 6
- *  (taille de la réserve des commandes décodées). */
+/**
+ * @brief Retient la plus grande taille de bloc LI00 multipliée par 6 (taille de la réserve des commandes
+ *        décodées).
+ * @param chunk Bloc LI00.
+ */
 void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk);
-/** Retient la plus grande taille de bloc multipliée par 2. */
+/**
+ * @brief Retient la plus grande taille de bloc multipliée par 2.
+ * @param chunk Bloc LI.
+ */
 void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk);
-/** Lit les enregistrements LI02 d'un bloc ; leurs indices d'image passent par
- *  lookup_table. */
+/**
+ * @brief Lit les enregistrements LI02 d'un bloc ; leurs indices d'image passent par lookup_table.
+ * @param chunk Bloc LI02.
+ * @param lookup_table Images désignées par indice.
+ * @return 0, ou -1 si la mémoire manque.
+ */
 int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *lookup_table);
-/** Lit les enregistrements LI03 d'un bloc ; leurs indices passent par les deux
- *  tables. */
+/**
+ * @brief Lit les enregistrements LI03 d'un bloc ; leurs indices passent par les deux tables.
+ * @param chunk Bloc LI03.
+ * @param primary_lookup_table Images désignées par indice.
+ * @param secondary_lookup_table Valeurs désignées par indice.
+ * @return 0, ou -1 si la mémoire manque.
+ */
 int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *primary_lookup_table,
     uint8_t *const *secondary_lookup_table);
-/** Décode les octets de commande LI00 numéro
- *  command_index en liste de commandes de rendu
- *  logiciel et rend la liste de leurs adresses. */
+/**
+ * @brief Décode les octets d'une commande LI00 en liste de commandes de rendu logiciel.
+ * @param command_index Rang de la commande LI00.
+ * @return La liste des adresses des commandes.
+ */
 void **ft_app_build_software_render_command_stream_by_index(int32_t command_index);
-/** Libère l'arène mémoire du lecteur de séquences. */
+/**
+ * @brief Libère l'arène mémoire du lecteur de séquences.
+ * @return Le code de ft_platform_release_named_memory_arena.
+ */
 int32_t ft_app_release_script_player_memory_arena(void);
-/** Ouvre le menu sur sa page racine (g_menu_root_page), sans image d'entrée. */
+/**
+ * @brief Ouvre le menu sur sa page racine (g_menu_root_page), sans image d'entrée.
+ * @return 1.
+ */
 int32_t ft_app_initialize_renderer_interaction_state(void);
 /**
- * Avance le menu d'autant de pas que la partie entière du temps écoulé (un pas de plus pour la
- * fraction), traite les touches à chaque pas libre, puis appelle la mise à jour de la page active.
- * Retourne 1, ou -1 quand une sortie du menu a été demandée.
+ * @brief Avance le menu d'autant de pas que la partie entière du temps écoulé (un pas de plus pour la
+ *        fraction), traite les touches à chaque pas libre, puis appelle la mise à jour de la page active.
+ * @return 1, ou -1 quand une sortie du menu a été demandée.
  */
 int ft_app_advance_script_player_frame(void);
 /**
- * Dessine chaque entrée de la page active : son libellé, celui de sa valeur choisie, puis son champ
- * modifiable (nom, ou touche affectée), avec le curseur clignotant de la saisie en cours.
- * Retourne 1.
+ * @brief Dessine chaque entrée de la page active : son libellé, celui de sa valeur choisie, puis son champ
+ *        modifiable (nom, ou touche affectée), avec le curseur clignotant de la saisie en cours.
+ * @return 1.
  */
 int32_t ft_app_submit_script_player_render_placements(void);
-/** Libère les 50 paires de ressources de rendu des menus. */
+/**
+ * @brief Libère les 50 paires de ressources de rendu des menus.
+ * @return 1.
+ */
 int32_t ft_app_release_renderer_resource_pair_table(void);
-/** Bloque les commandes des menus pendant value unités de temps. Rend 1. */
+/**
+ * @brief Bloque les commandes des menus pendant un temps.
+ * @param value Durée du blocage, en unités de temps du jeu.
+ * @return 1.
+ */
 int32_t ft_app_set_menu_input_lock_time(int32_t value);
 /**
  * Traite les touches enfoncées (256 codes) : saisie d'un nom ou d'une touche dans le champ de
@@ -171,32 +207,55 @@ int32_t ft_app_set_menu_input_lock_time(int32_t value);
 void ft_app_update_and_render_script_player(void);
 /** Copie de l'état du menu lue par les routines des pages (g_menu_snapshot_*). */
 void ft_app_snapshot_renderer_state(void);
-/** Efface l'état de la touche state_index ; rend 1 si elle était
- *  enfoncée, sinon 0. */
+/**
+ * @brief Efface l'état d'une touche.
+ * @param state_index Touche (FtKey).
+ * @return 1 si elle était enfoncée, sinon 0.
+ */
 uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index);
-/** Temps écoulé depuis l'appel précédent, en unités de jeu
- *  (millisecondes × 0,036). */
+/**
+ * @brief Temps écoulé depuis l'appel précédent, en unités de jeu (millisecondes × 0,036).
+ * @return Le temps écoulé.
+ */
 double ft_app_read_renderer_frame_delta(void);
-/** Traite la file des sons si elle est active. */
+/**
+ * @brief Traite la file des sons si elle est active.
+ * @return Le code de ft_audio_process_sound_queue, ou 0 si la file est inactive.
+ */
 int32_t ft_app_process_sound_queue_if_enabled(void);
 /**
- * Change de page : direction 1 suit la transition des choix faits (ou appelle son rappel, cible
- * négative), -1 revient à la page précédente (ou demande la sortie depuis la racine), 0 rafraîchit la
- * page active. Refait ensuite les images de ses entrées. Retourne 1, ou 0 sans changement.
+ * @brief Change de page : direction 1 suit la transition des choix faits (ou appelle son rappel, cible
+ *        négative), -1 revient à la page précédente (ou demande la sortie depuis la racine), 0 rafraîchit la
+ *        page active. Refait ensuite les images de ses entrées.
+ * @param direction 1, -1 ou 0.
+ * @return 1, ou 0 sans changement.
  */
 int32_t ft_app_move_renderer_selection(int16_t direction);
-/** Dessine un libellé : son image (déjà préparée dans resource), puis son texte. */
+/**
+ * @brief Dessine un libellé : son image (déjà préparée), puis son texte.
+ * @param element Libellé.
+ * @param resource Son image.
+ */
 void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
                                            const FtSoftwareRendererResourceHandle *resource);
-/** Dessine une ressource de rendu à la position (x, y) en pixels. */
+/**
+ * @brief Dessine une ressource de rendu à une position en pixels.
+ * @param resource Ressource du rendu logiciel.
+ * @param x Abscisse, en pixels.
+ * @param y Ordonnée, en pixels.
+ * @return Le code de ft_render_draw_software_resource.
+ */
 int32_t ft_app_draw_page_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y);
 /**
- * Prépare l'image d'une entrée de la page active : son libellé (use_secondary_resource nul), ou celle
- * de sa valeur choisie, ou à défaut celle du libellé de saisie de son champ. Les libellés sans image
- * sont ignorés. Retourne 0 pour une entrée sans libellés ou hors de la page, 1 sinon.
+ * @brief Prépare l'image d'une entrée de la page active : son libellé, ou celle de sa valeur choisie, ou à
+ *        défaut celle du libellé de saisie de son champ. Les libellés sans image sont ignorés.
+ * @param entry_index Rang de l'entrée.
+ * @param use_secondary_resource Nul pour le libellé, non nul pour la valeur ou le champ.
+ * @param is_current_entry Non nul pour l'entrée choisie.
+ * @return 0 pour une entrée sans libellés ou hors de la page, 1 sinon.
  */
 int32_t ft_app_build_renderer_entry_resource(
     int32_t entry_index,
@@ -208,8 +267,10 @@ int32_t ft_app_build_renderer_entry_resource(
  *        au changement de langue). Ajout de la recomp.
  */
 void ft_app_rebuild_active_page_entry_resources(void);
-/** Recomp : si l'entrée choisie de la page active est grisée, choisit l'entrée active suivante ;
- *  rend non nul si le choix a changé. */
+/**
+ * @brief Recomp : si l'entrée choisie de la page active est grisée, choisit l'entrée active suivante.
+ * @return Non nul si le choix a changé.
+ */
 int ft_app_select_enabled_entry_of_active_page(void);
 
 /** Commandes des touches d'une page sans table (0x004931A8) : Échap revient (0xFA), Entrée

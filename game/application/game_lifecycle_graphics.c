@@ -579,13 +579,15 @@ FtImageRect g_race_panel_layout_s[36] = {
     { 0, 0, 1, 1 }, { 123, 139, 104, 33 }, { 0, 0, 14, 14 }, { 127, 0, 20, 18 }
 };
 
-/*
- * Dans l'exe d'origine, les poids de surface, la configuration des effets, les valeurs de son et
- * les rectangles S_PAN se suivent (0x004972B0 à 0x00497717). Deux lecteurs du jeu sortent de leur
- * table et lisent la voisine : les poids pour un code de surface de 30 ou plus (79 et 90 sur Lost
- * Ruins), les valeurs de son pour un code négatif. Cette fonction recopie ces octets d'après
- * leur décalage depuis 0x004972B0, sans dépendre de la place des tables en mémoire ; hors de ce
- * bloc, elle rend des zéros.
+/**
+ * @brief Recopie des octets du bloc de tables voisines de l'exe d'origine (poids de surface, configuration
+ *        des effets, valeurs de son, rectangles S_PAN, 0x004972B0 à 0x00497717), d'après leur décalage, sans
+ *        dépendre de la place des tables en mémoire. Deux lecteurs du jeu sortent de leur table et lisent la
+ *        voisine : les poids pour un code de surface de 30 ou plus (79 et 90 sur Lost Ruins), les valeurs de
+ *        son pour un code négatif. Hors du bloc, des zéros.
+ * @param offset Décalage depuis 0x004972B0, en octets.
+ * @param out Reçoit les octets.
+ * @param size Nombre d'octets.
  */
 void ft_app_read_car_table_block(int32_t offset, void *out, size_t size)
 {
@@ -873,8 +875,10 @@ unsigned char g_app_lookup_alignment_anchor[131072];
 int32_t g_game_lifecycle_state;
 
 /* Origine : 0x004171B0 InitializeGameLifecycle. */
-/** Démarre le jeu : état 2 (écran « insérez le CD »), menus non lancés, puis initialise le cœur
- *  du jeu et termine l'initialisation. */
+/**
+ * @brief Démarre le jeu : état 2 (écran « insérez le CD »), menus non lancés, puis initialise le cœur du
+ *        jeu et termine l'initialisation (voir game_lifecycle_graphics.h).
+ */
 int ft_app_initialize_game_lifecycle(void)
 {
     int32_t zero;
@@ -892,11 +896,12 @@ int ft_app_initialize_game_lifecycle(void)
     return 1;
 }
 
-/*
- * État de session réseau remis aux routines de synchronisation pendant la course.
- * Bizarrerie d'origine : la course passait l'adresse de g_race_network_mode comme celle d'un bloc
- * FtMenuNetworkSession ; le mot +8 était g_race_session_stage (0x00552F18), voisin en mémoire.
- * Les globales étant séparées ici, le bloc est reconstruit et l'étape recopiée au retour.
+/**
+ * @brief État de session réseau remis aux routines de synchronisation pendant la course. Bizarrerie d'origine
+ *        : la course passait l'adresse de g_race_network_mode comme celle d'un bloc FtMenuNetworkSession ; le
+ *        mot +8 était g_race_session_stage (0x00552F18), voisin en mémoire. Les globales étant séparées ici,
+ *        le bloc est reconstruit et l'étape recopiée au retour.
+ * @return Le bloc de session reconstruit.
  */
 static FtMenuNetworkSession race_network_session_view(void)
 {
@@ -941,8 +946,10 @@ static void present_waiting_screen(void)
 }
 
 /* Origine : 0x004171F0 RunGameFrame. */
-/** Une image du jeu : écran du CD, menus, chargement de la course, puis course (temps,
- *  voitures, monde, entrées, rendu et son). Rend 0. */
+/**
+ * @brief Une image du jeu : écran du CD, menus, chargement de la course, puis course (temps, voitures,
+ *        monde, entrées, rendu et son) (voir game_lifecycle_graphics.h).
+ */
 int32_t ft_app_run_game_frame(void)
 {
     FtMenuNetworkSession race_session;
@@ -1317,7 +1324,7 @@ void ft_app_process_pending_multiplayer_notification(void)
 }
 
 /* Origine : 0x00417DE0 ShutdownGameLifecycle. */
-/** Arrête le jeu (libère le cœur du jeu). Rend 0. */
+/** @brief Arrête le jeu (libère le cœur du jeu) (voir game_lifecycle_graphics.h). */
 int ft_app_shutdown_game_lifecycle(void)
 {
     ft_app_shutdown_game_core();
@@ -1325,8 +1332,10 @@ int ft_app_shutdown_game_lifecycle(void)
 }
 
 /* Origine : 0x00417DF0 InitializeGameCore. */
-/** Initialise le cœur du jeu : arène mémoire, table de couleurs, cibles de rendu, graphismes du
- *  système, manettes et CD audio. Rend 1. */
+/**
+ * @brief Initialise le cœur du jeu : arène mémoire, table de couleurs, cibles de rendu, graphismes du
+ *        système, manettes et CD audio (voir game_lifecycle_graphics.h).
+ */
 int ft_app_initialize_game_core(void)
 {
     FtSpriteDescriptor sprite;

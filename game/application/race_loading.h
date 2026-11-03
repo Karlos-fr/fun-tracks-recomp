@@ -18,7 +18,10 @@
 /** Dessine l'écran de chargement du circuit dans la langue choisie : cadre, titre, légende et
  *  régions de la barre de progression. */
 void ft_app_draw_track_loading_screen(void);
-/** Avance la barre de progression du chargement jusqu'à progress (0 à 100) et présente l'image. */
+/**
+ * @brief Avance la barre de progression du chargement et présente l'image.
+ * @param progress Avancée, de 0 à 100.
+ */
 void ft_app_update_loading_progress(int32_t progress);
 /** Crée l'arène mémoire de la course, puis charge les réglages et les données du circuit. */
 void ft_app_initialize_race_session_memory_and_load_level(void);

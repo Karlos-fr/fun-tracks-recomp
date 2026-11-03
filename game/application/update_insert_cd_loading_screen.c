@@ -71,7 +71,10 @@ void ft_app_update_insert_cd_loading_screen(void)
 
 
 /* Origine : 0x00418450 FinalizeGameInitialization. */
-/** Fin de l'initialisation : lit les pistes du CD audio s'il est présent et prépare les menus. */
+/**
+ * @brief Fin de l'initialisation : lit les pistes du CD audio s'il est présent et prépare les menus
+ *        (voir game_lifecycle_graphics.h).
+ */
 int32_t ft_app_finalize_game_initialization(void)
 {
     int32_t byte_offset;
@@ -94,7 +97,10 @@ int32_t ft_app_finalize_game_initialization(void)
 }
 
 /* Origine : 0x00418490 ApplySelectedGraphicsMode. */
-/** Applique le mode graphique choisi (0 : 320 × 200 en 8 bits...) aux dimensions de l'affichage. */
+/**
+ * @brief Applique le mode graphique choisi (0 : 320 × 200 en 8 bits...) aux dimensions de l'affichage
+ *        (voir game_lifecycle_graphics.h).
+ */
 int32_t ft_app_apply_selected_graphics_mode(void)
 {
     int32_t mode;
@@ -143,7 +149,7 @@ done:
 }
 
 /* Origine : 0x004185A0 ConfigureDefault320x200RenderTarget. */
-/** Cible de rendu par défaut : l'image de 320 × 200 en 8 bits. */
+/** @brief Cible de rendu par défaut : l'image de 320 × 200 en 8 bits (voir game_lifecycle_graphics.h). */
 int32_t ft_app_configure_default_320x200_render_target(void)
 {
     g_frame_width = 320u;

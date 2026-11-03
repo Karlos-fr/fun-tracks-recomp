@@ -14,25 +14,34 @@
 extern char g_menu_color_file_path[23];
 
 /**
- * Allocates menu scene buffers, loads menu color/table resources, initializes
- * the software framebuffer, draws the initial menu label, then starts menu
- * input/sound/resource state.
- *
- * Parameters: none.
- * Returns: le résultat de ft_gfx_initialize_menu_resources_and_state (1) : l'appelant
- * (RunGameLifecycle) teste EAX, laissé par ce dernier appel dans l'original.
+ * @brief Alloue les tampons de la scène des menus, charge leurs couleurs et tables, prépare l'image
+ *        logicielle, dessine le premier libellé, puis démarre les entrées, les sons et les ressources des
+ *        menus.
+ * @return Le résultat de ft_gfx_initialize_menu_resources_and_state (1) : l'appelant teste EAX, laissé par ce
+ *         dernier appel dans l'original.
  */
 int32_t ft_gfx_initialize_menu_scene_resources(void);
-/** Prépare le rastériseur pour une image width × height ; rend 1. */
+/**
+ * @brief Prépare le rastériseur pour une image : pont vers le noyau (EAX largeur, EBX hauteur, ESI contexte).
+ * @param width Largeur de l'image.
+ * @param height Hauteur de l'image.
+ * @param context État du noyau.
+ * @return 1.
+ */
 int ft_gfx_initialize_software_rasterizer(
     uint32_t width,
     uint32_t height,
     uint8_t *context);
-/** Avance la séquence des menus d'une image : entrées, transitions, vidéos,
- *  palette et présentation. Rend le code de résultat des menus. */
+/**
+ * @brief Avance la séquence des menus d'une image : entrées, transitions, vidéos, palette et présentation.
+ * @return Le code de résultat des menus (g_menu_frontend_result).
+ */
 int32_t ft_gfx_update_frontend_sequence_frame(void);
-/** Arrête le son et le rendu, libère les ressources de rendu puis les
- *  allocations, dans l'ordre de l'original. Rend 1. */
+/**
+ * @brief Arrête le son et le rendu, libère les ressources de rendu puis les allocations, dans l'ordre de
+ *        l'original.
+ * @return 1.
+ */
 int ft_gfx_shutdown_game_runtime_resources(void);
 /** Ne fait rien (appelée après la lecture des entrées, comme dans l'original). */
 void ft_gfx_no_op_after_direct_input_poll(void);

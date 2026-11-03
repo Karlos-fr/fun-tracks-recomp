@@ -44,6 +44,7 @@ typedef struct FtLftFile {
  * @param data Octets du fichier (gardés tant que font->pixels sert).
  * @param size Taille du fichier.
  * @param font Rempli si le résultat est FT_LFT_FILE_OK.
+ * @return FT_LFT_FILE_OK, FT_LFT_FILE_BAD_MAGIC, FT_LFT_FILE_BAD_VERSION ou FT_LFT_FILE_TRUNCATED.
  */
 FtLftFileResult ft_lft_file_parse(const void *data, size_t size, FtLftFile *font);
 

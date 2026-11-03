@@ -7,11 +7,16 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
-/** Met à jour l'état de course d'une voiture (pas de 0x484C) et lance la longue chaîne de
- *  classement des contacts, chocs et effets. */
+/**
+ * @brief Met à jour l'état de course d'une voiture (pas de 0x484C) et lance la longue chaîne de classement
+ *        des contacts, chocs et effets.
+ * @param car_index Voiture.
+ */
 void ft_sim_update_car_race_state(int32_t car_index);
-/** Recopie et met à l'échelle le maillage de la voiture,
- *  reconstruit son objet spatial et joue son son. */
+/**
+ * @brief Recopie et met à l'échelle le maillage de la voiture, reconstruit son objet spatial et joue son son.
+ * @param car_index Voiture.
+ */
 extern void ft_sim_rebuild_car_mesh(int32_t car_index);
 
 #endif

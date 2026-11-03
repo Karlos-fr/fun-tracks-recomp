@@ -128,15 +128,28 @@ static int32_t page_x(int32_t x)
     return x + ft_menu_canvas_margin_x();
 }
 
-/* Ajoute la région de fond d'un texte de la largeur donnée, à la position (x, y) de l'écran. */
+/**
+ * @brief Ajoute la région de fond d'un texte de la largeur donnée, à la position (x, y) de l'écran.
+ * @param x Abscisse du texte.
+ * @param y Ordonnée du texte.
+ * @param width Largeur du texte.
+ * @param is_selected Non nul pour l'entrée choisie.
+ */
 static void append_text_region(int32_t x, int32_t y, int32_t width, int32_t is_selected)
 {
     ft_gfx_append_region_node(x, y / FT_MENU_REGION_ROW_HEIGHT, width, y % FT_MENU_REGION_ROW_HEIGHT - 12,
                               is_selected);
 }
 
-/* Ajoute la région de fond d'un élément de page. Les coordonnées des pages sont relatives au centre
- * de l'écran ; les régions sont décalées de 13 pixels vers la gauche. */
+/**
+ * @brief Ajoute la région de fond d'un élément de page. Les coordonnées des pages sont relatives au centre de
+ *        l'écran ; les régions sont décalées de 13 pixels vers la gauche.
+ * @param x Abscisse de l'élément, depuis le centre.
+ * @param y Ordonnée de l'élément, depuis le centre.
+ * @param text Texte de l'élément.
+ * @param font_index Police du texte.
+ * @param is_selected Non nul pour l'entrée choisie.
+ */
 static void append_page_text_region(int32_t x, int32_t y, const char *text, int32_t font_index,
                                     int32_t is_selected)
 {
@@ -190,7 +203,15 @@ static void append_page_regions(void)
     }
 }
 
-/* Texte centré sur l'écran (largeur 320), avec sa région de fond. */
+/**
+ * @brief Texte centré sur l'écran (largeur 320), avec sa région de fond.
+ * @param text Texte.
+ * @param font_index Police du texte.
+ * @param region_row Rangée de la région de fond.
+ * @param region_offset Décalage vertical de la région dans sa rangée.
+ * @param is_selected Non nul pour un texte choisi.
+ * @param y Ordonnée du texte.
+ */
 static void draw_centered_prompt(const char *text, int32_t font_index, int32_t region_row,
                                  int32_t region_offset, int32_t is_selected, int32_t y)
 {
@@ -203,8 +224,11 @@ static void draw_centered_prompt(const char *text, int32_t font_index, int32_t r
     ft_render_lft_text(text, FT_MENU_FONT(font_index), page_x(160 - half_width), y);
 }
 
-/* Lignes centrées d'une page de calibrage : textes first_text à first_text + row_count - 1 de la
- * langue, à partir de y = 70. */
+/**
+ * @brief Lignes centrées d'une page de calibrage, à partir de y = 70.
+ * @param first_text Premier texte (FtTextId).
+ * @param row_count Nombre de lignes : textes first_text à first_text + row_count - 1 de la langue.
+ */
 static void draw_calibration_lines(int32_t first_text, int32_t row_count)
 {
     int32_t row;
@@ -433,7 +457,7 @@ void ft_app_render_race_results(void)
 
 #define FT_RACE_RESULT_TIME_TEXT_BUFFER g_race_result_time_text_buffer
 /* Origine : 0x0040C3F0 FormatDurationForRaceResults. */
-/** Écrit une durée pour les résultats et rend le texte. */
+/** @brief Écrit une durée pour les résultats (voir render_main_menu_screen.h). */
 char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 {
     int32_t minutes;
@@ -483,8 +507,10 @@ char *ft_app_format_duration_for_race_results(double elapsed_seconds)
 
 #define g_gfx_display_mode_index (*(uint32_t *)&g_gfx_display_mode_index)
 /* Origine : 0x0040C470 RenderMenuWorldObjectPreview. */
-/** Dessine l'aperçu d'un objet du monde dans les menus (voiture qui
- *  tourne). */
+/**
+ * @brief Dessine l'aperçu d'un objet du monde dans les menus (voiture qui tourne)
+ *        (voir render_main_menu_screen.h).
+ */
 void ft_app_render_menu_world_object_preview(
     int32_t object_key,
     int32_t angle_delta,
@@ -582,6 +608,10 @@ void ft_app_render_menu_world_object_preview(
 /* Origine : 0x0040C5F0 SubmitSoftwareRenderState40C5F0. */
 /* Submit a software-render state to the rasterizer dispatcher.
  * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
+/**
+ * @brief Passe une liste de commandes de rendu logiciel des menus au distributeur du rastériseur
+ *        (render/software/raster/software_rasterizer_command_list.c) (voir render_main_menu_screen.h).
+ */
 int ft_app_submit_menu_software_render_state(const FtSoftwareRenderParameters *state)
 {
     return ft_raster_draw_command_list(state, 0);

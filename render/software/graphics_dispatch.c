@@ -7,7 +7,7 @@
 #include <string.h>
 
 /* Origine : 0x00456B70 InitializeDirectDrawSurfaceRecordPools. */
-/** Prépare les réserves des enregistrements de surfaces. */
+/** @brief Prépare les réserves des enregistrements de surfaces (voir graphics_dispatch.h). */
 int32_t ft_render_initialize_direct_draw_surface_record_pools(void)
 {
     FtGraphicsSurfaceRecord *record;
@@ -37,6 +37,11 @@ int32_t ft_render_initialize_direct_draw_surface_record_pools(void)
 /* Recomp (étape 8.3) : le jeu remplissait ici deux tables d'appels (dorsal graphique, rendu
  * logiciel) que les routines suivantes appelaient avec des mots de 32 bits. Il n'y a qu'un dorsal
  * depuis l'étape 6 : elles appellent directement leur routine, avec ses vrais types. */
+/**
+ * @brief Recomp (étape 8.3) : le jeu remplissait ici deux tables d'appels (dorsal graphique, rendu
+ *        logiciel) que les routines suivantes appelaient avec des mots de 32 bits
+ *        (voir graphics_dispatch.h).
+ */
 int ft_render_configure_graphics_backend(int backend)
 {
     if (backend == 0) {
@@ -47,7 +52,7 @@ int ft_render_configure_graphics_backend(int backend)
 }
 
 /* Origine : 0x00456CA0 GraphicsBackendDispatch18. */
-/** Copie des pixels 8 bits de la mémoire vers une surface (case 0x18). */
+/** @brief Copie des pixels 8 bits de la mémoire vers une surface (case 0x18) (voir graphics_dispatch.h). */
 int32_t ft_render_copy_pixels_to_graphics_surface(
     unsigned char *source,
     int32_t source_pitch,
@@ -64,14 +69,14 @@ int32_t ft_render_copy_pixels_to_graphics_surface(
 }
 
 /* Origine : 0x00456CE0 GraphicsBackendDispatch1C. */
-/** Efface une surface (case 0x1C). */
+/** @brief Efface une surface (case 0x1C) (voir graphics_dispatch.h). */
 int32_t ft_render_clear_graphics_surface(FtGraphicsSurfaceRecord *surface)
 {
     return ft_platform_clear_surface(surface);
 }
 
 /* Origine : 0x00456CF0 InitializeGraphicsBackend. */
-/** Ouvre l'affichage ; rend 0 en cas d'échec. */
+/** @brief Ouvre l'affichage (voir graphics_dispatch.h). */
 int ft_render_initialize_graphics_backend(void)
 {
     if (!ft_platform_initialize_graphics_display()) {
@@ -81,14 +86,17 @@ int ft_render_initialize_graphics_backend(void)
 }
 
 /* Origine : 0x00456D10 GraphicsBackendDispatch08. */
-/** Recrée les surfaces et la palette du dorsal graphique (case 0x08 : ft_platform_reinitialize_graphics_display). */
+/**
+ * @brief Recrée les surfaces et la palette du dorsal graphique (case 0x08 :
+ *        ft_platform_reinitialize_graphics_display) (voir graphics_dispatch.h).
+ */
 int32_t ft_render_reinitialize_graphics_backend(void)
 {
     return ft_platform_reinitialize_graphics_display();
 }
 
 /* Origine : 0x00456D20 ShutdownGraphicsBackend. */
-/** Ferme l'affichage ; rend 0 en cas d'échec. */
+/** @brief Ferme l'affichage (voir graphics_dispatch.h). */
 int ft_render_shutdown_graphics_backend(void)
 {
     if (!ft_platform_shutdown_graphics_display()) {
@@ -100,15 +108,20 @@ int ft_render_shutdown_graphics_backend(void)
 /* Recomp (docs/MENU_DEMO_PLAN.md) : palette qui reçoit les envois au lieu de l'affichage, ou NULL. */
 static uint8_t *s_palette_redirect;
 
-/** @brief Les palettes envoyées ensuite vont dans palette_rgb (768 octets) au lieu de l'affichage ;
- *         NULL rend l'affichage. */
+/**
+ * @brief Recomp (docs/MENU_DEMO_PLAN.md) : les palettes envoyées ensuite vont dans une mémoire au lieu de
+ *        l'affichage (course de démo des menus) (voir graphics_dispatch.h).
+ */
 void ft_render_redirect_graphics_palette(uint8_t *palette_rgb)
 {
     s_palette_redirect = palette_rgb;
 }
 
 /* Origine : 0x00456D70 GraphicsBackendDispatch30. */
-/** Envoie une palette de 256 couleurs RGB au dorsal (case 0x30). */
+/**
+ * @brief Envoie une palette de 256 couleurs RGB au dorsal (case 0x30), ou la recopie là où
+ *        ft_render_redirect_graphics_palette la détourne (voir graphics_dispatch.h).
+ */
 int32_t ft_render_upload_graphics_palette(const uint8_t *palette_rgb)
 {
     /* Recomp : la course de démo des menus change la palette de sa scène (pluie, éclairs), pas
@@ -121,21 +134,21 @@ int32_t ft_render_upload_graphics_palette(const uint8_t *palette_rgb)
 }
 
 /* Origine : 0x00456D80 RestoreGraphicsSurfaces. */
-/** Rétablit les surfaces graphiques perdues. */
+/** @brief Rétablit les surfaces graphiques perdues (voir graphics_dispatch.h). */
 int ft_render_restore_graphics_surfaces(void)
 {
     return ft_platform_restore_surfaces();
 }
 
 /* Origine : 0x00456DC0 GraphicsBackendDispatch20. */
-/** Affiche un tampon arrière (case 0x20). */
+/** @brief Affiche un tampon arrière (case 0x20) (voir graphics_dispatch.h). */
 int32_t ft_render_flip_graphics_surface(FtGraphicsSurfaceRecord *surface)
 {
     return ft_platform_flip_surface(surface);
 }
 
 /* Origine : 0x00456DF0 ConfigureSoftwareRenderTarget. */
-/** Image où trace le rendu logiciel (case 0x10). */
+/** @brief Image où trace le rendu logiciel (case 0x10) (voir graphics_dispatch.h). */
 int32_t ft_render_configure_software_render_target(
     uint8_t *buffer,
     uint32_t pitch,
@@ -147,15 +160,17 @@ int32_t ft_render_configure_software_render_target(
 }
 
 /* Origine : 0x00456E20 SoftwareRendererDispatch14. */
-/** Fixe la fenêtre de tracé du rendu logiciel (case 0x14). */
+/** @brief Fixe la fenêtre de tracé du rendu logiciel (case 0x14) (voir graphics_dispatch.h). */
 int32_t ft_render_set_software_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom)
 {
     return ft_render_set_software_renderer_viewport(left, top, right, bottom);
 }
 
 /* Origine : 0x00456E50 SoftwareRendererDispatch1C. */
-/** Trace une image du rendu logiciel à une position (x, y en 256e de pixel), avec une
- *  transformation facultative (case 0x1C). */
+/**
+ * @brief Trace une image du rendu logiciel à une position, avec une transformation facultative (case
+ *        0x1C) (voir graphics_dispatch.h).
+ */
 int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
                                          const FtSoftwareRendererTransform *transform)
 {
@@ -163,7 +178,10 @@ int32_t ft_render_draw_software_resource(const FtSoftwareRendererResourceHandle 
 }
 
 /* Origine : 0x00456E70 SoftwareRendererDispatch20. */
-/** Crée, met à jour ou libère une poignée d'image du rendu logiciel (case 0x20) ; rend la poignée. */
+/**
+ * @brief Crée, met à jour ou libère une poignée d'image du rendu logiciel (case 0x20)
+ *        (voir graphics_dispatch.h).
+ */
 FtSoftwareRendererResourceHandle *ft_render_manage_software_resource_handle(const FtSpriteDescriptor *descriptor,
                                                                             FtSoftwareRendererResourceHandle *handle)
 {

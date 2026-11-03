@@ -9,8 +9,12 @@
 #include "game/simulation/spatial_bounds.h"
 
 /**
- * @brief Vrai si la position x reste entre les deux droites de la borne à la profondeur du point.
- * Produits sur 32 bits (IMUL à deux opérandes) décalés de 16 bits, comme l'original.
+ * @brief Dit si la position reste entre les deux droites de la borne à la profondeur du point. Produits sur
+ *        32 bits (IMUL à deux opérandes) décalés de 16 bits, comme l'original.
+ * @param bound Borne.
+ * @param offset Écart de profondeur du point.
+ * @param position Position comparée.
+ * @return Non nul si elle est entre les deux droites.
  */
 static int is_position_inside(const FtSpatialBound *bound, int32_t offset, int32_t position)
 {
@@ -21,7 +25,12 @@ static int is_position_inside(const FtSpatialBound *bound, int32_t offset, int32
            (int32_t)((uint32_t)second + (uint32_t)bound->base_position) >= position;
 }
 
-/** @brief Écrit le candidat d'une borne retenue. */
+/**
+ * @brief Écrit le candidat d'une borne retenue.
+ * @param bound Borne retenue.
+ * @param out Place du candidat.
+ * @return La place suivante.
+ */
 static FtSpatialHit *write_hit(const FtSpatialBound *bound, FtSpatialHit *out)
 {
     out->owner = bound->owner;

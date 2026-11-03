@@ -46,7 +46,10 @@ typedef struct FillCommand {
 #define IMAGE_ROWS 240
 #define IMAGE_ORIGIN (16 * IMAGE_PITCH + 16)
 
-/** @brief Ordonnée d'un sommet : souvent prise dans quelques valeurs, pour les côtés plats. */
+/**
+ * @brief Ordonnée d'un sommet : souvent prise dans quelques valeurs, pour les côtés plats.
+ * @return L'ordonnée.
+ */
 static int32_t random_ordinate(void)
 {
     static const int32_t shared[4] = {40, 90, 91, 150};
@@ -57,6 +60,7 @@ static int32_t random_ordinate(void)
     return (int32_t)(ft_unit_random() % (400u << 8)) - (100 << 8);
 }
 
+/** @brief Banc des tracés d'une couleur (voir unit_test.h). */
 int ft_unit_test_flat(void)
 {
     static uint8_t image_kernel[IMAGE_PITCH * IMAGE_ROWS];

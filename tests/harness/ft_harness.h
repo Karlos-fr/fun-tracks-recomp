@@ -151,6 +151,14 @@ long ft_harness_peek_clock_ms(void);
  */
 bool ft_harness_pop_pad_event(int *gamepad, char *control, size_t control_size, float *value);
 
+/**
+ * @brief Prochaine touche du scénario due à l'heure de l'horloge virtuelle.
+ * @param key_code Reçoit la touche (FtKey).
+ * @param is_pressed Reçoit true pour un appui.
+ * @param timestamp_ms Reçoit l'heure de l'événement, en millisecondes.
+ * @param sequence Reçoit le numéro de l'événement.
+ * @return false quand aucune touche n'est due.
+ */
 bool ft_harness_pop_key_event(int *key_code, bool *is_pressed, unsigned int *timestamp_ms,
                               unsigned int *sequence);
 

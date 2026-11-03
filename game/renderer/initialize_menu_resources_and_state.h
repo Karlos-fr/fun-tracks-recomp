@@ -8,8 +8,11 @@
 #include "game/renderer/display_menu_runtime.h"
 
 
-/** Charge les ressources des menus, prépare leur état et crée les
- *  ressources de rendu des premiers écrans. Rend 1. */
+/**
+ * @brief Charge les ressources des menus, prépare leur état et crée les ressources de rendu des premiers
+ *        écrans.
+ * @return 1.
+ */
 int32_t ft_gfx_initialize_menu_resources_and_state(void);
 
 #endif /* FUNTRACKS_RENDERER_INITIALIZE_MENU_RESOURCES_AND_STATE_H */

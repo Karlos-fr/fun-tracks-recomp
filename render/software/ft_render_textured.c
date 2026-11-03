@@ -89,28 +89,63 @@ typedef struct SpanCursor {
 static TexturedRows s_textured_rows;
 static PlainRows s_plain_rows;
 
-/** Addition sur 32 bits qui déborde en boucle (sans comportement indéfini). */
+/**
+ * @brief Addition sur 32 bits qui déborde en boucle (sans comportement indéfini).
+ * @param a Premier terme.
+ * @param b Second terme.
+ * @return a + b, modulo 2^32.
+ */
 static int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
-/** Soustraction sur 32 bits qui déborde en boucle. */
+/**
+ * @brief Soustraction sur 32 bits qui déborde en boucle.
+ * @param a Premier terme.
+ * @param b Terme retranché.
+ * @return a - b, modulo 2^32.
+ */
 static int32_t sub32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uint32_t)b); }
-/** Multiplication sur 32 bits qui déborde en boucle. */
+/**
+ * @brief Multiplication sur 32 bits qui déborde en boucle.
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return a × b, modulo 2^32.
+ */
 static int32_t mul32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a * (uint32_t)b); }
-/** Décalage à gauche sur 32 bits, sans comportement indéfini pour les négatifs. */
+/**
+ * @brief Décalage à gauche sur 32 bits, sans comportement indéfini pour les négatifs.
+ * @param a Valeur décalée.
+ * @param count Nombre de bits.
+ * @return a << count, modulo 2^32.
+ */
 static int32_t shl32(int32_t a, int count) { return (int32_t)((uint32_t)a << count); }
 
-/** Bits 16 à 47 d'un produit signé (imul, puis shl edx,16 / shr eax,16 / or). */
+/**
+ * @brief Bits 16 à 47 d'un produit signé (imul, puis shl edx,16 / shr eax,16 / or).
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return Les bits 16 à 47 de a × b.
+ */
 static int32_t mul_shift16(int32_t a, int32_t b)
 {
     return (int32_t)(uint32_t)(uint64_t)(((int64_t)a * (int64_t)b) >> 16);
 }
 
-/** Bits 32 à 63 d'un produit signé (imul, edx). */
+/**
+ * @brief Bits 32 à 63 d'un produit signé (imul, edx).
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return Les 32 bits hauts de a × b.
+ */
 static int32_t mul_high32(int32_t a, int32_t b)
 {
     return (int32_t)(((int64_t)a * (int64_t)b) >> 32);
 }
 
-/** Quotient de (numerator << 32) par denominator, sur 32 bits (div). */
+/**
+ * @brief Quotient de (numerator << 32) par denominator, sur 32 bits (div).
+ * @param numerator Numérateur.
+ * @param denominator Dénominateur.
+ * @return Le quotient ; 0xFFFFFFFF pour un dénominateur nul (l'original s'arrête alors, jamais dans le jeu).
+ */
 static uint32_t divide_fraction(uint32_t numerator, uint32_t denominator)
 {
     if (denominator == 0) {
@@ -119,13 +154,23 @@ static uint32_t divide_fraction(uint32_t numerator, uint32_t denominator)
     return (uint32_t)((((uint64_t)numerator) << 32) / denominator);
 }
 
-/** Part fraction × difference, fraction en 0.31 (shl eax,1 / imul / edx). */
+/**
+ * @brief Part fraction31 de difference, fraction en 0.31 (shl eax,1 / imul / edx).
+ * @param difference Écart.
+ * @param fraction31 Part, 2^31 valant 1.
+ * @return La part de l'écart.
+ */
 static int32_t scaled_difference(int32_t difference, uint32_t fraction31)
 {
     return mul_high32(shl32(difference, 1), (int32_t)fraction31);
 }
 
-/** Quotient signé (difference << 16) / divisor, sur 32 bits (idiv). */
+/**
+ * @brief Quotient signé (difference << 16) / divisor, sur 32 bits (idiv).
+ * @param difference Écart.
+ * @param divisor Diviseur.
+ * @return Le quotient, ou 0 pour un diviseur nul.
+ */
 static int32_t divide_fixed16(int32_t difference, int32_t divisor)
 {
     if (divisor == 0) {
@@ -134,7 +179,12 @@ static int32_t divide_fixed16(int32_t difference, int32_t divisor)
     return (int32_t)(uint32_t)(uint64_t)(((int64_t)difference * 65536) / divisor);
 }
 
-/** Pente d'un bord par ligne (0x005D7790) : quotient, ou produit par l'inverse 32.32 de la hauteur. */
+/**
+ * @brief Pente d'un bord par ligne (0x005D7790) : quotient, ou produit par l'inverse 32.32 de la hauteur.
+ * @param difference Écart le long du bord.
+ * @param rows Hauteur du bord.
+ * @return La pente.
+ */
 static int32_t edge_gradient(int32_t difference, uint32_t rows)
 {
     int32_t reciprocal;
@@ -147,8 +197,12 @@ static int32_t edge_gradient(int32_t difference, uint32_t rows)
 }
 
 /**
- * Gradients de texture le long d'une ligne (0x005D7000). Le triangle trié a, b, c est mesuré à la
- * ligne de b : middle_span est l'écart entre le bord long (a vers c) et b.
+ * @brief Gradients de texture le long d'une ligne (0x005D7000). Le triangle trié a, b, c est mesuré à la
+ *        ligne de b : middle_span est l'écart entre le bord long (a vers c) et b.
+ * @param setup Reçoit les gradients.
+ * @param vertex Sommets : ax, ay, bx, by, cx, cy, au, av, bu, bv, cu, cv.
+ * @param texture_page Page de texture.
+ * @return middle_span.
  */
 static int32_t prepare_setup(TexturedSetup *setup, const int32_t vertex[12], const uint8_t *texture_page)
 {
@@ -210,7 +264,11 @@ static int32_t prepare_setup(TexturedSetup *setup, const int32_t vertex[12], con
     return middle_span;
 }
 
-/** Pentes et départs d'un bord texturé (0x005D7790). */
+/**
+ * @brief Pentes et départs d'un bord texturé (0x005D7790).
+ * @param edge Bord.
+ * @return Pentes et départs en x, u et v.
+ */
 static EdgeSlopes textured_slopes(const EdgeInput *edge)
 {
     EdgeSlopes slopes;
@@ -226,7 +284,11 @@ static EdgeSlopes textured_slopes(const EdgeInput *edge)
     return slopes;
 }
 
-/** Pente et départ d'un bord simple (0x005D7A00). */
+/**
+ * @brief Pente et départ d'un bord simple (0x005D7A00).
+ * @param edge Bord.
+ * @return Pente et départ en x.
+ */
 static EdgeSlopes plain_slopes(const EdgeInput *edge)
 {
     EdgeSlopes slopes;
@@ -239,7 +301,14 @@ static EdgeSlopes plain_slopes(const EdgeInput *edge)
     return slopes;
 }
 
-/** Lignes du bord droit (0x005D74E0) ; rend le nombre de lignes écrites (au moins une). */
+/**
+ * @brief Lignes du bord droit (0x005D74E0).
+ * @param setup Gradients du triangle.
+ * @param slopes Pentes et départs du bord.
+ * @param count Nombre de lignes.
+ * @param out Reçoit les lignes.
+ * @return Le nombre de lignes écrites (au moins une).
+ */
 static int32_t emit_textured_rows(const TexturedSetup *setup, const EdgeSlopes *slopes, int32_t count,
                                   TexturedRow *out)
 {
@@ -265,7 +334,15 @@ static int32_t emit_textured_rows(const TexturedSetup *setup, const EdgeSlopes *
     return written;
 }
 
-/** Lignes du bord gauche (0x005D7470, ou 0x005D74A0 qui ramène à la première colonne visible). */
+/**
+ * @brief Lignes du bord gauche (0x005D7470, ou 0x005D74A0 qui ramène à la première colonne visible).
+ * @param slopes Pente et départ du bord.
+ * @param count Nombre de lignes.
+ * @param out Reçoit les abscisses.
+ * @param clamp Non nul pour ramener à la première colonne visible.
+ * @param min_x Première colonne visible.
+ * @return Le nombre de lignes écrites.
+ */
 static int32_t emit_plain_rows(const EdgeSlopes *slopes, int32_t count, int32_t *out, int clamp, int32_t min_x)
 {
     int64_t position = slopes->x_start;
@@ -283,7 +360,12 @@ static int32_t emit_plain_rows(const EdgeSlopes *slopes, int32_t count, int32_t 
     return written;
 }
 
-/** Bord droit sans découpe (0x005D7210). */
+/**
+ * @brief Bord droit sans découpe (0x005D7210).
+ * @param setup Gradients du triangle.
+ * @param edge Bord.
+ * @param rows Reçoit les lignes.
+ */
 static void walk_textured(const TexturedSetup *setup, const EdgeInput *edge, TexturedRows *rows)
 {
     rows->count = (edge->y1 >> 8) - (edge->y0 >> 8);
@@ -294,7 +376,11 @@ static void walk_textured(const TexturedSetup *setup, const EdgeInput *edge, Tex
     }
 }
 
-/** Bord gauche sans découpe (0x005D7240). */
+/**
+ * @brief Bord gauche sans découpe (0x005D7240).
+ * @param edge Bord.
+ * @param rows Reçoit les lignes.
+ */
 static void walk_plain(const EdgeInput *edge, PlainRows *rows)
 {
     rows->first_row = edge->y0 >> 8;
@@ -306,7 +392,14 @@ static void walk_plain(const EdgeInput *edge, PlainRows *rows)
     }
 }
 
-/** Ramène une extrémité à la colonne de découpe le long du gradient de ligne (0x005D7693). */
+/**
+ * @brief Ramène une extrémité à la colonne de découpe le long du gradient de ligne (0x005D7693).
+ * @param setup Gradients du triangle.
+ * @param clip Découpe.
+ * @param x Abscisse de l'extrémité, ramenée.
+ * @param u Coordonnée u, ramenée.
+ * @param v Coordonnée v, ramenée.
+ */
 static void slide_to_clip(const TexturedSetup *setup, const TexturedClip *clip, int32_t *x, int32_t *u, int32_t *v)
 {
     int32_t beyond = sub32(*x, clip->max_x_fixed);
@@ -317,8 +410,13 @@ static void slide_to_clip(const TexturedSetup *setup, const TexturedClip *clip, 
 }
 
 /**
- * Découpe d'un bord droit (0x005D7530) : en haut et en bas, puis à droite. Si le bord ne sort
- * qu'en partie à droite, il est coupé là et la fin d'origine est rendue dans saved (rend 1).
+ * @brief Découpe d'un bord droit (0x005D7530) : en haut et en bas, puis à droite. Si le bord ne sort qu'en
+ *        partie à droite, il est coupé là et la fin d'origine est rendue dans saved.
+ * @param setup Gradients du triangle.
+ * @param clip Découpe.
+ * @param edge Bord, découpé sur place.
+ * @param saved Reçoit la fin d'origine du bord coupé.
+ * @return 1 si le bord est coupé à droite, 0 sinon.
  */
 static int clip_textured_edge(const TexturedSetup *setup, const TexturedClip *clip, EdgeInput *edge,
                               EdgeInput *saved)
@@ -374,7 +472,13 @@ static int clip_textured_edge(const TexturedSetup *setup, const TexturedClip *cl
     return split;
 }
 
-/** Découpe d'un bord gauche (0x005D78A0), comme clip_textured_edge sans coordonnées de texture. */
+/**
+ * @brief Découpe d'un bord gauche (0x005D78A0), comme clip_textured_edge sans coordonnées de texture.
+ * @param clip Découpe.
+ * @param edge Bord, découpé sur place.
+ * @param saved Reçoit la fin d'origine du bord coupé.
+ * @return 1 si le bord est coupé à droite, 0 sinon.
+ */
 static int clip_plain_edge(const TexturedClip *clip, EdgeInput *edge, EdgeInput *saved)
 {
     int split = 0;
@@ -420,7 +524,13 @@ static int clip_plain_edge(const TexturedClip *clip, EdgeInput *edge, EdgeInput 
     return split;
 }
 
-/** Bord droit découpé (0x005D7270) : une ou deux portions, la seconde collée à la découpe. */
+/**
+ * @brief Bord droit découpé (0x005D7270) : une ou deux portions, la seconde collée à la découpe.
+ * @param setup Gradients du triangle.
+ * @param clip Découpe.
+ * @param edge Bord, découpé sur place.
+ * @param rows Reçoit les lignes.
+ */
 static void walk_textured_clipped(const TexturedSetup *setup, const TexturedClip *clip, EdgeInput *edge,
                                   TexturedRows *rows)
 {
@@ -464,7 +574,12 @@ static void walk_textured_clipped(const TexturedSetup *setup, const TexturedClip
     }
 }
 
-/** Bord gauche découpé (0x005D7380) : une ou deux portions, ramenées à la première colonne visible. */
+/**
+ * @brief Bord gauche découpé (0x005D7380) : une ou deux portions, ramenées à la première colonne visible.
+ * @param clip Découpe.
+ * @param edge Bord, découpé sur place.
+ * @param rows Reçoit les lignes.
+ */
 static void walk_plain_clipped(const TexturedClip *clip, EdgeInput *edge, PlainRows *rows)
 {
     EdgeInput saved;
@@ -511,10 +626,14 @@ static void walk_plain_clipped(const TexturedClip *clip, EdgeInput *edge, PlainR
 }
 
 /**
- * Lignes texturées (0x00455AD8, opaques ; 0x004559F0, mélangées) : de la colonne du bord droit
- * (exclue) vers la gauche jusqu'à celle du bord gauche (comprise). u et v avancent ensemble dans un
- * mot de 32 bits : la retenue de v passe dans la fraction de u, comme dans l'original. Mélangé,
- * l'écran prend blend[texel × 256 + couleur à l'écran].
+ * @brief Lignes texturées (0x00455AD8, opaques ; 0x004559F0, mélangées) : de la colonne du bord droit
+ *        (exclue) vers la gauche jusqu'à celle du bord gauche (comprise). u et v avancent ensemble dans un
+ *        mot de 32 bits : la retenue de v passe dans la fraction de u, comme dans l'original. Mélangé,
+ *        l'écran prend blend[texel × 256 + couleur à l'écran].
+ * @param setup Gradients du triangle.
+ * @param cursor Position dans les lignes des bords, avancée.
+ * @param count Nombre de lignes.
+ * @param pitch Longueur d'une ligne de l'image, en octets.
  */
 static void draw_spans(const TexturedSetup *setup, SpanCursor *cursor, int32_t count, int32_t pitch)
 {
@@ -550,7 +669,11 @@ static void draw_spans(const TexturedSetup *setup, SpanCursor *cursor, int32_t c
     } while (--count > 0);
 }
 
-/** Échange deux indices de sommet. */
+/**
+ * @brief Échange deux indices de sommet.
+ * @param a Premier indice.
+ * @param b Second indice.
+ */
 static void swap_index(int *a, int *b)
 {
     int keep = *a;
@@ -559,7 +682,14 @@ static void swap_index(int *a, int *b)
     *b = keep;
 }
 
-/** Triangle texturé, opaque ou mélangé (0x00452930 et 0x00450090, identiques hors des lignes). */
+/**
+ * @brief Triangle texturé, opaque ou mélangé (0x00452930 et 0x00450090, identiques hors des lignes).
+ * @param target Image et découpe.
+ * @param xy Sommets (x, y en 256e de pixel).
+ * @param uv Coordonnées de texture des sommets.
+ * @param texture_page Page de texture.
+ * @param blend_table Table de mélange, ou NULL pour un triangle opaque.
+ */
 static void draw_triangle(const FtRenderFlatTarget *target, const int32_t xy[6], const int32_t uv[6],
                           const uint8_t *texture_page, const uint8_t *blend_table)
 {

@@ -38,22 +38,36 @@ typedef struct FtResourceLookupRecord {
 /** Enregistrement de recherche par défaut. */
 extern FtResourceLookupRecord g_render_default_resource_lookup_record;
 
-/** malloc, sauf pour une taille nulle (rend NULL). */
+/**
+ * @brief malloc, sauf pour une taille nulle.
+ * @param size Taille en octets.
+ * @return L'allocation, ou NULL pour une taille nulle.
+ */
 void *ft_render_allocate_memory_if_nonzero(uint32_t size);
 
-/** Agrandit une table de pointeurs de 1 000 entrées. */
+/**
+ * @brief Agrandit une table de pointeurs de 1 000 entrées.
+ * @param table Table agrandie.
+ */
 void ft_render_grow_pointer_table_capacity(FtPointerTableState *table);
 
 /** Prépare l'enregistrement de recherche par défaut. */
 void ft_render_initialize_default_resource_lookup_record(void);
 
-/** free, sauf pour NULL. */
+/**
+ * @brief free, sauf pour NULL.
+ * @param allocation Allocation, ou NULL.
+ */
 void ft_render_free_memory_if_nonzero(void *allocation);
 
 /** Réserve les places des ressources intégrées. */
 void ft_render_reserve_builtin_resource_record_slots(void);
 
-/** Recopie une chaîne dans une nouvelle allocation (NULL pour NULL). */
+/**
+ * @brief Recopie une chaîne dans une nouvelle allocation.
+ * @param source Chaîne, ou NULL.
+ * @param copy_out Reçoit la copie (NULL pour NULL).
+ */
 void ft_render_duplicate_string_allocation(
     const char *source,
     char **copy_out);
@@ -72,8 +86,10 @@ typedef struct FtHashTableState {
     FtHashTableEntry *entries;   /* +0x0C: entry array */
 } FtHashTableState;
 
-/** Prépare une table de hachage de 16 entrées (128
- *  octets). */
+/**
+ * @brief Prépare une table de hachage de 16 entrées (128 octets).
+ * @param state Table préparée.
+ */
 void ft_render_initialize_state_record_with128_byte_buffer(FtHashTableState *state);
 
 
@@ -110,14 +126,16 @@ typedef struct FtRendererResourceDescriptor {
     uint8_t *owned_data_copy;     /* +0x1C, remis à 0 par la copie par indice */
     uint32_t unused_tail[8];
 } FtRendererResourceDescriptor;
-/** Range les pixels d'un descripteur dans une page d'images, puis y copie ses lignes.
- * Parameter: descriptor; Returns: nothing.
+/**
+ * @brief Range les pixels d'un descripteur dans une page d'images, puis y copie ses lignes.
+ * @param descriptor Descripteur, dont l'adresse des pixels change.
  */
 void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor *descriptor);
-/** Libère la place d'un descripteur dans sa page d'images ; un bloc de lignes vide est retiré,
- * une page vide libérée. L'adresse des pixels désigne la page (bits hauts), le bloc de lignes
- * (bits hauts et ligne) et la plage (adresse exacte).
- * Parameter: descriptor; Returns: nothing.
+/**
+ * @brief Libère la place d'un descripteur dans sa page d'images ; un bloc de lignes vide est retiré, une page
+ *        vide libérée. L'adresse des pixels désigne la page (bits hauts), le bloc de lignes (bits hauts et
+ *        ligne) et la plage (adresse exacte).
+ * @param descriptor Descripteur dont la place est libérée.
  */
 void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor *descriptor);
 /* Original data owner remains global_data_links.c. */
@@ -135,15 +153,26 @@ void ft_render_initialize_resource_record_registry(void);
 /** Prépare le descripteur par défaut et la prochaine
  *  place libre. */
 void ft_render_initialize_default_renderer_resource_descriptor(void);
-/** Recopie les pixels d'un descripteur ligne par ligne. */
+/**
+ * @brief Recopie les pixels d'un descripteur ligne par ligne.
+ * @param source Descripteur d'origine.
+ * @param destination Descripteur qui reçoit les pixels.
+ */
 void ft_render_copy_renderer_resource_descriptor_data(const FtRendererResourceDescriptor *source, FtRendererResourceDescriptor *destination);
-/** Recopie un descripteur par indice (le défaut s'il
- *  manque). */
+/**
+ * @brief Recopie un descripteur par indice (le descripteur par défaut s'il manque).
+ * @param destination Reçoit le descripteur.
+ * @param index Indice dans la table.
+ */
 void ft_render_copy_renderer_resource_descriptor_by_index(
     FtRendererResourceDescriptor *destination,
     int32_t index);
-/** Range ou retire un descripteur et ses allocations ; rend
- *  l'indice choisi, ou 0. */
+/**
+ * @brief Range ou retire un descripteur et ses allocations.
+ * @param descriptor Descripteur à ranger, ou NULL pour retirer celui de l'indice.
+ * @param index Indice demandé (0 : la première place libre).
+ * @return L'indice choisi, ou 0.
+ */
 int32_t ft_render_manage_renderer_resource_descriptor(
     const FtRendererResourceDescriptor *descriptor,
     int32_t index);
@@ -171,22 +200,41 @@ typedef struct FtRendererRegistryBucketNode {
 #define FT_RENDER_REGISTRY_ROW_BUCKETS 257
 /** Listes de blocs du registre, indexées par nombre de lignes. Origine : 0x0051FF58. */
 extern FtRendererRegistryBucketNode *g_render_registry_row_buckets[FT_RENDER_REGISTRY_ROW_BUCKETS];
-/** Allocation alignée ; l'allocation brute est rangée juste avant le résultat.
- * Recomp (étape 8.3) : cette case a la taille d'un pointeur (4 octets à l'origine). */
+/**
+ * @brief Allocation alignée ; l'allocation brute est rangée juste avant le résultat. Recomp (étape 8.3) :
+ *        cette case a la taille d'un pointeur (4 octets à l'origine).
+ * @param size Taille en octets.
+ * @param alignment Alignement en octets.
+ * @return L'allocation alignée.
+ */
 uint8_t *ft_render_allocate_aligned_memory(uint32_t size, uint32_t alignment);
-/** Libère une allocation alignée (base rangée juste avant). */
+/**
+ * @brief Libère une allocation alignée (base rangée juste avant).
+ * @param allocation Allocation rendue par ft_render_allocate_aligned_memory.
+ */
 void ft_render_free_aligned_memory(uint8_t *allocation);
-/** Insère un bloc entre ses deux voisins. */
+/**
+ * @brief Insère un bloc entre ses deux voisins.
+ * @param previous Bloc précédent, ou NULL.
+ * @param block Bloc inséré.
+ * @param next Bloc suivant, ou NULL.
+ */
 void ft_render_link_renderer_registry_block_between(FtRendererRegistryBlock *previous,
     FtRendererRegistryBlock *block, FtRendererRegistryBlock *next);
-/** Trouve la place d'une suite de lignes, crée son bloc et
- *  le relie à son seau. */
+/**
+ * @brief Trouve la place d'une suite de lignes, crée son bloc et le relie à son seau.
+ * @param row_count Nombre de lignes.
+ * @param head Premier bloc de la liste.
+ */
 void ft_render_ensure_renderer_registry_row_bucket(int32_t row_count, FtRendererRegistryBlock *head);
 /** Crée une page d'images (64 Kio alignés sur 64 Kio) en tête de la liste des pages. */
 void ft_render_create_renderer_registry_block(void);
-/** Cherche un trou de la largeur demandée dans la liste ;
- *  rend le bloc d'insertion, -1 pour le début, NULL si
- *  plein. */
+/**
+ * @brief Cherche un trou de la largeur demandée dans la liste.
+ * @param width Largeur demandée.
+ * @param block Premier bloc de la liste.
+ * @return Le bloc d'insertion, -1 pour le début, NULL si la liste est pleine.
+ */
 FtRendererRegistryBlock *ft_render_find_renderer_registry_range_insertion(int32_t width,
     FtRendererRegistryBlock *block);
 

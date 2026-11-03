@@ -11,7 +11,10 @@
 
 #include "game/io/le_reader.h"
 
-/** @brief Lit les champs utiles des FT_SOUND_FILE_GF1_HEADER_SIZE premiers octets d'un .PAT. */
+/**
+ * @brief Lit les champs utiles des FT_SOUND_FILE_GF1_HEADER_SIZE premiers octets d'un .PAT
+ *        (voir sound_file.h).
+ */
 void ft_sound_file_read_gf1(const uint8_t *bytes, FtSoundFileGf1 *header)
 {
     memcpy(header->signature, bytes, sizeof(header->signature));
@@ -22,7 +25,10 @@ void ft_sound_file_read_gf1(const uint8_t *bytes, FtSoundFileGf1 *header)
     header->modes = bytes[0x126];
 }
 
-/** @brief Lit les champs utiles des FT_SOUND_FILE_XI_HEADER_SIZE octets de l'en-tête d'un .XI. */
+/**
+ * @brief Lit les champs utiles des FT_SOUND_FILE_XI_HEADER_SIZE octets de l'en-tête d'un .XI
+ *        (voir sound_file.h).
+ */
 void ft_sound_file_read_xi(const uint8_t *bytes, FtSoundFileXi *header)
 {
     header->data_byte_count = (int32_t)ft_le_u32_at(bytes, 0);
@@ -31,7 +37,7 @@ void ft_sound_file_read_xi(const uint8_t *bytes, FtSoundFileXi *header)
     header->sample_flags = bytes[14];
 }
 
-/** @brief Lit les FT_SOUND_FILE_WAVE_FORMAT_SIZE premiers octets d'un bloc « fmt ». */
+/** @brief Lit les FT_SOUND_FILE_WAVE_FORMAT_SIZE premiers octets d'un bloc « fmt » (voir sound_file.h). */
 void ft_sound_file_read_wave_format(const uint8_t *bytes, FtSoundFileWaveFormat *format)
 {
     format->format_tag = ft_le_u16_at(bytes, 0);
@@ -40,18 +46,19 @@ void ft_sound_file_read_wave_format(const uint8_t *bytes, FtSoundFileWaveFormat 
     format->bits_per_sample = ft_le_u16_at(bytes, 14);
 }
 
-/** @brief Mot de 32 bits d'un bloc lu en partie : 0 s'il n'a pas été lu. */
+/**
+ * @brief Mot de 32 bits d'un bloc lu en partie.
+ * @param bytes Début du bloc.
+ * @param size Octets lus.
+ * @param offset Position du mot.
+ * @return Le mot, ou 0 s'il n'a pas été lu.
+ */
 static uint32_t read_u32_within(const uint8_t *bytes, size_t size, size_t offset)
 {
     return offset + 4 <= size ? ft_le_u32_at(bytes, offset) : 0;
 }
 
-/**
- * @brief Lit la boucle d'un bloc « smpl ».
- * @param bytes Début du bloc (sans son en-tête de 8 octets).
- * @param size Octets lus (au plus FT_SOUND_FILE_WAVE_SAMPLER_SIZE) ; un champ hors de cette
- * taille vaut 0.
- */
+/** @brief Lit la boucle d'un bloc « smpl » (voir sound_file.h). */
 void ft_sound_file_read_wave_loop(const uint8_t *bytes, size_t size, FtSoundFileWaveLoop *loop)
 {
     loop->loop_count = read_u32_within(bytes, size, 28);

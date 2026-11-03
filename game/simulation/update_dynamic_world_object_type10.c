@@ -20,7 +20,7 @@
 #include "game/world/transparent_sprite_object_update.h"
 
 /* Origine : 0x00432040 UpdateDynamicWorldObjectType10. */
-/** Avance un objet dynamique du genre 10. */
+/** @brief Avance un objet dynamique du genre 10 (voir dynamic_world_simulation.h). */
 void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *object_record, int32_t object_index)
 {
     FtType10WorldObjectPartial *record;
@@ -314,7 +314,7 @@ void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *objec
 }
 
 /* Origine : 0x00432BB0 UpdateTransientCarSpatialObject. */
-/** Avance l'objet spatial temporaire d'une voiture. */
+/** @brief Avance l'objet spatial temporaire d'une voiture (voir dynamic_world_simulation.h). */
 void __cdecl ft_sim_update_transient_car_spatial_object(FtTransientCarSpatialObject *state, int32_t slot)
 {
     int32_t car_index;

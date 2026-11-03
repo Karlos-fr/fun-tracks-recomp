@@ -145,7 +145,7 @@ void ft_gfx_initialize_menu_sound_and_warn_if_unavailable(void)
 }
 
 /* Origine : 0x00403D10 StartNonPositionalSound. */
-/** Joue un son sans position (bloc, ressource, volume, fréquence). */
+/** @brief Joue un son sans position (voir configure_current_display_mode.h). */
 int32_t ft_gfx_start_non_positional_sound(
     uint32_t block_index,
     uint32_t resource_index,
@@ -169,7 +169,7 @@ int32_t ft_gfx_start_non_positional_sound(
 }
 
 /* Origine : 0x00403D70 PresentSoftwareFramebuffer. */
-/** Présente l'image logicielle des menus. */
+/** @brief Présente l'image logicielle des menus (voir configure_current_display_mode.h). */
 int32_t ft_gfx_present_software_framebuffer(void)
 {
     uint32_t mode_index;
@@ -195,8 +195,10 @@ int32_t ft_gfx_present_software_framebuffer(void)
 }
 
 /* Origine : 0x00403DC0 UpdateAndReadClampedApplicationTimeDelta. */
-/** Temps écoulé depuis l'appel précédent en unités de
- *  jeu, 0,01 au lieu de 0 et plafonné à 10,8. */
+/**
+ * @brief Temps écoulé depuis l'appel précédent en unités de jeu, 0,01 au lieu de 0 et plafonné à 10,8
+ *        (voir configure_current_display_mode.h).
+ */
 double ft_gfx_update_and_read_clamped_application_time_delta(void)
 {
     double scaled_clock;
@@ -215,7 +217,7 @@ double ft_gfx_update_and_read_clamped_application_time_delta(void)
 }
 
 /* Origine : 0x00403E40 ProcessSoundQueueIfFlag4BE874Set. */
-/** Traite la file des sons si elle est active. */
+/** @brief Traite la file des sons si elle est active (voir configure_current_display_mode.h). */
 int32_t ft_gfx_process_sound_queue_if_enabled(void)
 {
     int32_t enabled;

@@ -25,9 +25,10 @@ extern "C" {
 #define FT_MENU_SCROLL_ROW_HEIGHT 19
 
 /**
- * @brief Nombre de cases de la place des lignes de la page (toutes ses entrées si elle tient) :
- *        entrées affichées et flèches.
+ * @brief Nombre de cases de la place des lignes de la page (toutes ses entrées si elle tient) : entrées
+ *        affichées et flèches.
  * @param page Page du menu.
+ * @return Le nombre de cases.
  */
 int32_t ft_menu_scroll_visible_count(const FtMenuObjectRecord *page);
 
@@ -42,12 +43,15 @@ int ft_menu_scroll_update(const FtMenuObjectRecord *page);
  * @brief Indique si une entrée est dans la partie affichée de la page.
  * @param page Page du menu.
  * @param index Rang de l'entrée.
+ * @return Non nul si l'entrée est affichée.
  */
 int ft_menu_scroll_is_visible(const FtMenuObjectRecord *page, int32_t index);
 
 /**
- * @brief Décalage vertical des entrées de la page, en pixels (0 sans défilement).
+ * @brief Décalage vertical des entrées de la page, en pixels : la première affichée prend la première case,
+ *        ou la deuxième sous la flèche du haut.
  * @param page Page du menu.
+ * @return Le décalage (0 sans défilement).
  */
 int32_t ft_menu_scroll_offset(const FtMenuObjectRecord *page);
 

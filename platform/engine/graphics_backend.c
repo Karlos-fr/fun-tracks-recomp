@@ -8,7 +8,10 @@
 #include "platform/ft_window.h"
 #include "render/ft_render.h"
 
-/* Marque une surface créée, à la taille du mode graphique courant. */
+/**
+ * @brief Marque une surface créée, à la taille du mode graphique courant.
+ * @param record Surface.
+ */
 static void mark_surface_created(FtGraphicsSurfaceRecord *record)
 {
     record->active = 1;
@@ -18,7 +21,10 @@ static void mark_surface_created(FtGraphicsSurfaceRecord *record)
     record->color_depth = g_graphics_color_depth;
 }
 
-/* Crée la surface primaire et les tampons arrière demandés (g_graphics_back_buffer_count). */
+/**
+ * @brief Crée la surface primaire et les tampons arrière demandés (g_graphics_back_buffer_count).
+ * @return 1, ou 0 si une surface manque.
+ */
 static int32_t create_display_surfaces(void)
 {
     int32_t index;
@@ -36,6 +42,7 @@ static int32_t create_display_surfaces(void)
 
 /* Origine : 0x0045B870 InitializeDirectDrawDisplay. */
 /* Fenêtre, rendu et surfaces ; la palette part noire pour la couleur 0, blanche ailleurs. */
+/** @brief Fenêtre, rendu et surfaces (voir graphics_backend.h). */
 int32_t ft_platform_initialize_graphics_display(void)
 {
     ft_render_initialize_direct_draw_surface_record_pools();
@@ -55,6 +62,10 @@ int32_t ft_platform_initialize_graphics_display(void)
 
 /* Origine : 0x0045BEA0 ReinitializeDirectDrawDisplayResources. */
 /* Changement de mode graphique : l'image prend la taille g_graphics_width × g_graphics_height. */
+/**
+ * @brief Changement de mode graphique : l'image prend la taille g_graphics_width × g_graphics_height
+ *        (voir graphics_backend.h).
+ */
 int32_t ft_platform_reinitialize_graphics_display(void)
 {
     if (!ft_render_set_image_size(g_graphics_width, g_graphics_height)) {
@@ -68,7 +79,7 @@ int32_t ft_platform_reinitialize_graphics_display(void)
 }
 
 /* Origine : 0x0045C190 ShutdownDirectDrawInterfaces. */
-/** Ferme l'affichage (ft_render) ; rend 1. */
+/** @brief Ferme l'affichage (ft_render) (voir graphics_backend.h). */
 int32_t ft_platform_shutdown_graphics_display(void)
 {
     ft_render_destroy();
@@ -92,6 +103,7 @@ void ft_platform_set_frame_observers(void (*on_frame)(const unsigned char *pixel
 /* Origine : 0x0045C300 CopyDirectDrawSurfacePixels. */
 /* Copie un rectangle de pixels 8 bits vers une surface ; la surface primaire s'affiche aussitôt,
  * un tampon arrière à la bascule suivante. Renvoie 1, ou 0 si la surface n'existe pas. */
+/** @brief Copie un rectangle de pixels 8 bits vers une surface (voir graphics_backend.h). */
 int32_t ft_platform_copy_pixels_to_surface(
     unsigned char *source,
     int32_t source_pitch,
@@ -124,6 +136,7 @@ int32_t ft_platform_copy_pixels_to_surface(
 /* Origine : 0x0045C500 ClearDirectDrawSurfaceRecord. */
 /* Bizarrerie d'origine : la boucle de 1997 indexait des mots de 32 bits avec lPitch (en octets) :
  * elle effaçait toute la surface, puis écrivait au-delà. Ici, l'image est seulement effacée. */
+/** @brief Efface une surface (voir graphics_backend.h). */
 int32_t ft_platform_clear_surface(FtGraphicsSurfaceRecord *record)
 {
     if (record->active == 0) {
@@ -135,6 +148,7 @@ int32_t ft_platform_clear_surface(FtGraphicsSurfaceRecord *record)
 
 /* Origine : 0x0045C5E0 FlipPrimaryDirectDrawSurfaceToBackBuffer. */
 /* Affiche le tampon arrière record. Renvoie 1, ou 0 si ce n'est pas un tampon arrière créé. */
+/** @brief Affiche un tampon arrière (voir graphics_backend.h). */
 int32_t ft_platform_flip_surface(FtGraphicsSurfaceRecord *record)
 {
     if (record->pool != FT_GRAPHICS_SURFACE_POOL_BACK_BUFFER) {
@@ -149,6 +163,10 @@ int32_t ft_platform_flip_surface(FtGraphicsSurfaceRecord *record)
 
 /* Origine : 0x0045C800 UploadRgbPaletteToDirectDraw. */
 /* Palette de 256 couleurs RGB (768 octets). */
+/**
+ * @brief Envoie une palette de 256 couleurs RGB (768 octets) à l'affichage, et à l'observateur du harnais
+ *        s'il y en a un (voir graphics_backend.h).
+ */
 int32_t ft_platform_upload_rgb_palette(const uint8_t *source_rgb)
 {
     /* Observateur (harnais : palette retenue pour la trace et les images). */
@@ -163,6 +181,10 @@ int32_t ft_platform_upload_rgb_palette(const uint8_t *source_rgb)
 /* Origine : 0x0045C860 RestoreLostDirectDrawSurfaces. */
 /* Les surfaces de DirectDraw pouvaient être perdues (changement d'application) ; l'image de
  * ft_render ne l'est jamais : renvoie 1 (aucune surface restaurée). */
+/**
+ * @brief Les surfaces de DirectDraw pouvaient être perdues (changement d'application)
+ *        (voir graphics_backend.h).
+ */
 int32_t ft_platform_restore_surfaces(void)
 {
     return 1;

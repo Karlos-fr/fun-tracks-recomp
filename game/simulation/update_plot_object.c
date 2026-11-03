@@ -8,8 +8,10 @@
 #include "game/simulation/dynamic_world_object_pool.h"
 
 /* Origine : 0x0042E860 UpdatePlotObject. */
-/** Avance un objet maillé en virgule fixe, publie l'angle de son maillage et le retire
- *  en fin de vie. */
+/**
+ * @brief Avance un objet maillé en virgule fixe, publie l'angle de son maillage et le retire en fin de
+ *        vie (voir dynamic_world_simulation.h).
+ */
 void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index)
 {
     int32_t angle;

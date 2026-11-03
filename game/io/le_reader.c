@@ -6,7 +6,7 @@
 
 #include <string.h>
 
-/** @brief Prépare un lecteur au début d'un bloc. */
+/** @brief Prépare un lecteur au début d'un bloc (voir le_reader.h). */
 void ft_le_reader_init(FtLeReader *reader, const void *data, size_t size)
 {
     reader->data = (const uint8_t *)data;
@@ -15,7 +15,7 @@ void ft_le_reader_init(FtLeReader *reader, const void *data, size_t size)
     reader->failed = 0;
 }
 
-/** @brief Place le lecteur à une position absolue (échec si elle dépasse la fin). */
+/** @brief Place le lecteur à une position absolue (échec si elle dépasse la fin) (voir le_reader.h). */
 void ft_le_reader_seek(FtLeReader *reader, size_t position)
 {
     if (position > reader->size) {
@@ -26,7 +26,12 @@ void ft_le_reader_seek(FtLeReader *reader, size_t position)
     reader->position = position;
 }
 
-/** @brief Rend le début des count octets suivants, ou 0 (échec) s'il n'en reste pas assez. */
+/**
+ * @brief Début des octets suivants du bloc, et avance du lecteur.
+ * @param reader Lecteur.
+ * @param count Nombre d'octets.
+ * @return Leur début, ou 0 (échec) s'il n'en reste pas assez.
+ */
 static const uint8_t *take(FtLeReader *reader, size_t count)
 {
     const uint8_t *bytes;
@@ -40,7 +45,10 @@ static const uint8_t *take(FtLeReader *reader, size_t count)
     return bytes;
 }
 
-/** @brief Entier de 16 bits sans signe à un décalage d'un bloc (sans contrôle de taille). */
+/**
+ * @brief Entier de 16 bits sans signe à un décalage d'un bloc (sans contrôle de taille)
+ *        (voir le_reader.h).
+ */
 uint16_t ft_le_u16_at(const void *data, size_t offset)
 {
     const uint8_t *bytes = (const uint8_t *)data + offset;
@@ -48,7 +56,10 @@ uint16_t ft_le_u16_at(const void *data, size_t offset)
     return (uint16_t)(bytes[0] | (bytes[1] << 8));
 }
 
-/** @brief Entier de 32 bits sans signe à un décalage d'un bloc (sans contrôle de taille). */
+/**
+ * @brief Entier de 32 bits sans signe à un décalage d'un bloc (sans contrôle de taille)
+ *        (voir le_reader.h).
+ */
 uint32_t ft_le_u32_at(const void *data, size_t offset)
 {
     const uint8_t *bytes = (const uint8_t *)data + offset;
@@ -57,7 +68,7 @@ uint32_t ft_le_u32_at(const void *data, size_t offset)
            ((uint32_t)bytes[3] << 24);
 }
 
-/** @brief Lit un entier de 16 bits sans signe. */
+/** @brief Lit un entier de 16 bits sans signe (voir le_reader.h). */
 uint16_t ft_le_read_u16(FtLeReader *reader)
 {
     const uint8_t *bytes = take(reader, 2);
@@ -65,13 +76,13 @@ uint16_t ft_le_read_u16(FtLeReader *reader)
     return bytes ? ft_le_u16_at(bytes, 0) : 0;
 }
 
-/** @brief Lit un entier de 16 bits signé. */
+/** @brief Lit un entier de 16 bits signé (voir le_reader.h). */
 int16_t ft_le_read_i16(FtLeReader *reader)
 {
     return (int16_t)ft_le_read_u16(reader);
 }
 
-/** @brief Lit un entier de 32 bits sans signe. */
+/** @brief Lit un entier de 32 bits sans signe (voir le_reader.h). */
 uint32_t ft_le_read_u32(FtLeReader *reader)
 {
     const uint8_t *bytes = take(reader, 4);
@@ -79,13 +90,13 @@ uint32_t ft_le_read_u32(FtLeReader *reader)
     return bytes ? ft_le_u32_at(bytes, 0) : 0;
 }
 
-/** @brief Lit un entier de 32 bits signé. */
+/** @brief Lit un entier de 32 bits signé (voir le_reader.h). */
 int32_t ft_le_read_i32(FtLeReader *reader)
 {
     return (int32_t)ft_le_read_u32(reader);
 }
 
-/** @brief Copie count octets tels quels (texte, pixels). */
+/** @brief Copie des octets tels quels (texte, pixels) (voir le_reader.h). */
 void ft_le_read_bytes(FtLeReader *reader, void *out, size_t count)
 {
     const uint8_t *bytes = take(reader, count);

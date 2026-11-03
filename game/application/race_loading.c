@@ -243,7 +243,7 @@ void ft_app_draw_track_loading_screen(void)
 
 
 /* Origine : 0x00418A10 UpdateLoadingProgress. */
-/** Avance la barre de progression du chargement jusqu'à progress (0 à 100) et présente l'image. */
+/** @brief Avance la barre de progression du chargement et présente l'image (voir race_loading.h). */
 void ft_app_update_loading_progress(int32_t scale)
 {
     int32_t x;

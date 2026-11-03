@@ -19,16 +19,23 @@
 #include "game/simulation/participant_speed_range_flags.h"
 #include "game/world/transparent_sprite_object_update.h"
 
-/* Indicateur « dans la zone de pluie ou de neige » de la caméra (participants 0 et 1, voisins dans
- * l'original, lus par indice). */
+/**
+ * @brief Indicateur « dans la zone de pluie ou de neige » de la caméra (participants 0 et 1, voisins dans
+ *        l'original, lus par indice).
+ * @param camera_index Caméra (0 ou 1).
+ * @return L'indicateur.
+ */
 static int32_t camera_speed_range_flag(int32_t camera_index)
 {
     return camera_index == 0 ? g_sim_participant0_speed_range_flag : g_sim_participant1_speed_range_flag;
 }
 
-/*
- * Faces du maillage de la météo, après les sommets de drop_count gouttes ou flocons : pluie, deux
- * faces de 6 mots par goutte (4 sommets) ; neige, deux faces de 9 mots par flocon (2 sommets).
+/**
+ * @brief Faces du maillage de la météo, après les sommets des gouttes ou flocons : pluie, deux faces de 6
+ *        mots par goutte (4 sommets) ; neige, deux faces de 9 mots par flocon (2 sommets).
+ * @param mesh Maillage de la météo.
+ * @param drop_count Nombre de gouttes ou flocons.
+ * @param face_count Nombre de faces.
  */
 static void rebuild_weather_faces(int32_t *mesh, int32_t drop_count, int32_t face_count)
 {
@@ -61,7 +68,10 @@ static void rebuild_weather_faces(int32_t *mesh, int32_t drop_count, int32_t fac
     }
 }
 
-/* Palette du niveau assombrie selon le nombre de gouttes (pluie, une seule vue). */
+/**
+ * @brief Palette du niveau assombrie selon le nombre de gouttes (pluie, une seule vue).
+ * @param drop_count Nombre de gouttes.
+ */
 static void darken_palette_for_rain(int32_t drop_count)
 {
     ft_render_upload_graphics_palette(ft_gfx_blend_rgb_palette_toward_color(

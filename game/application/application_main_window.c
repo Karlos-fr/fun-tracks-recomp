@@ -38,8 +38,13 @@ const FtNetApplicationId g_net_direct_play_application_guid = {{
  * Recomp (étape 10) : point d'entrée main de SDL (SDL_main.h fournit WinMain sous Windows et
  * l'entrée de l'activité Android), le même sur toutes les plateformes.
  */
-/** Point d'entrée : initialise les sous-systèmes, fait tourner la boucle des événements et des
- *  images, puis arrête le jeu. */
+/**
+ * @brief Point d'entrée : initialise les sous-systèmes, fait tourner la boucle des événements et des images,
+ *        puis arrête le jeu.
+ * @param argc Nombre d'arguments de la ligne de commande (ignoré).
+ * @param argv Arguments de la ligne de commande (ignorés).
+ * @return 0, à la fin du jeu comme en cas d'échec de l'initialisation.
+ */
 int main(int argc, char *argv[])
 {
     FtWindowEvent event;
@@ -92,8 +97,10 @@ int main(int argc, char *argv[])
 }
 
 /* Origine : 0x00412170 IdleFrameDispatch. */
-/** Une itération de la boucle principale hors événements : initialisation au
- *  premier passage, puis une image de jeu. Rend 0 quand le jeu doit s'arrêter. */
+/**
+ * @brief Une itération de la boucle principale hors événements : initialisation au premier passage, puis
+ *        une image de jeu (voir application_main_window.h).
+ */
 int32_t ft_app_idle_frame_dispatch(void)
 {
     int32_t phase;
@@ -196,6 +203,10 @@ void ft_app_change_render_engine(int kind)
  * Recomp (étape 5) : traite un événement de ft_window comme la procédure de fenêtre de 1997
  * traitait ses messages. Renvoie 0 quand le jeu doit s'arrêter (WM_DESTROY puis PostQuitMessage).
  */
+/**
+ * @brief Recomp (étape 5) : traite un événement de ft_window comme la procédure de fenêtre de 1997
+ *        traitait ses messages (voir application_main_window.h).
+ */
 int ft_app_handle_window_event(const FtWindowEvent *event)
 {
     switch (event->kind) {
@@ -245,7 +256,7 @@ int ft_app_handle_window_event(const FtWindowEvent *event)
 }
 
 /* Origine : 0x004123A0 ReadApplicationClockMilliseconds. */
-/** Horloge du jeu en millisecondes ; en 1997, elle n'avançait que fenêtre active. */
+/** @brief Horloge du jeu en millisecondes (voir application_main_window.h). */
 int32_t ft_app_read_application_clock_milliseconds(void)
 {
     /* Recomp (étape 5) : le cumul du temps est fait par ft_time (harnais compris). Le jeu tourne
@@ -254,8 +265,7 @@ int32_t ft_app_read_application_clock_milliseconds(void)
 }
 
 /* Origine : 0x00412440 InitializeApplicationSubsystems. */
-/** Initialise le graphisme et les entrées (clavier, manettes).
- *  Rend 0 en cas d'échec. */
+/** @brief Initialise le graphisme et les entrées (clavier, manettes) (voir application_main_window.h). */
 int ft_app_initialize_application_subsystems(void)
 {
     ft_render_configure_graphics_backend(0);
@@ -283,7 +293,7 @@ void ft_app_request_main_window_close(void)
 }
 
 /* Origine : 0x00412490 ShutdownGraphicsAndInput. */
-/** Arrête le graphisme et les entrées. */
+/** @brief Arrête le graphisme et les entrées (voir application_main_window.h). */
 int ft_app_shutdown_graphics_and_input(void)
 {
     ft_render_shutdown_graphics_backend();

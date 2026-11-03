@@ -15,11 +15,18 @@
 
 
 
-/** Tourne et place les quatre points du contour de la voiture selon son cap
- *  et sa position, puis un second contour dont les écarts sont multipliés
- *  par scale. */
+/**
+ * @brief Tourne et place les quatre points du contour de la voiture selon son cap et sa position, puis un
+ *        second contour dont les écarts sont multipliés par scale.
+ * @param motion Mouvement de la voiture, qui reçoit les contours.
+ * @param scale Facteur du second contour.
+ */
 void ft_sim_transform_car_planar_points(FtSimCarBody *motion, double scale);
-/** Signe d'un double : -1, 0 ou 1. */
+/**
+ * @brief Signe d'un double.
+ * @param value Valeur.
+ * @return -1, 0 ou 1.
+ */
 int32_t ft_sim_compare_double_to_zero(double value);
 
 #endif /* FUNTRACKS_CAR_PLANAR_GEOMETRY_H */

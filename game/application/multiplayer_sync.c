@@ -24,6 +24,10 @@
 /* Origine : 0x0040CDD0 ResetSessionSelectionState. */
 /* Remet à zéro les marques « prêt » des joueurs et les compteurs de l'échange.
  * Le paramètre est ignoré par la routine d'origine. */
+/**
+ * @brief Remet à zéro les marques « prêt » des joueurs et les compteurs de l'échange
+ *        (voir multiplayer_sync.h).
+ */
 void ft_app_reset_session_selection_state(void *unused)
 {
     (void)unused;
@@ -42,6 +46,7 @@ void ft_app_reset_session_selection_state(void *unused)
  * nom à l'hôte.
  * Retour : hôte, 1 si le nombre de joueurs actifs a changé ; invité, 0 ; sinon le rôle reçu.
  */
+/** @brief Échange des réglages, toutes les six images (voir multiplayer_sync.h). */
 int32_t ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSettings *settings)
 {
     int32_t role;
@@ -169,6 +174,7 @@ int32_t ft_app_exchange_direct_play_session(FtMenuNetworkSession *session, FtSet
  * l'étape 2. Invité : recopie dans ses réglages ceux de l'hôte (message 6), avec les index des
  * participants échangés ; passe à l'étape 2 au message 8.
  */
+/** @brief Étape 2 (voir multiplayer_sync.h). */
 void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSettings *settings)
 {
     uint32_t message_size;
@@ -227,8 +233,13 @@ void ft_app_process_multiplayer_sync_stage2(FtMenuNetworkSession *session, FtSet
     }
 }
 
-/* Lit tous les messages en attente d'un joueur dans un tampon d'étape et marque ce joueur prêt
- * à chaque message du type attendu. */
+/**
+ * @brief Lit tous les messages en attente d'un joueur dans un tampon d'étape et marque ce joueur prêt à
+ *        chaque message du type attendu.
+ * @param message Tampon d'étape qui reçoit les messages.
+ * @param player Joueur DirectPlay lu.
+ * @param ready_type Type de message qui marque le joueur prêt.
+ */
 static void collect_ready_messages(FtNetMessage *message, int32_t player, int32_t ready_type)
 {
     int32_t player_index;
@@ -246,7 +257,10 @@ static void collect_ready_messages(FtNetMessage *message, int32_t player, int32_
     }
 }
 
-/* Nombre de joueurs DirectPlay marqués prêts. */
+/**
+ * @brief Nombre de joueurs DirectPlay marqués prêts.
+ * @return Le nombre de joueurs prêts.
+ */
 static int32_t count_ready_players(void)
 {
     int32_t player;
@@ -261,8 +275,16 @@ static int32_t count_ready_players(void)
     return ready_count;
 }
 
-/* Invité : renvoie son message de type ready_type à l'hôte toutes les resend_ticks + 1 images,
- * et passe à next_stage quand l'hôte répond par go_type. */
+/**
+ * @brief Invité : renvoie son message de type ready_type à l'hôte toutes les resend_ticks + 1 images, et
+ *        passe à next_stage quand l'hôte répond par go_type.
+ * @param session Session réseau, dont l'étape avance.
+ * @param message Tampon d'étape.
+ * @param ready_type Type du message envoyé à l'hôte.
+ * @param resend_ticks Images entre deux envois, moins une.
+ * @param go_type Type de la réponse de l'hôte.
+ * @param next_stage Étape suivante.
+ */
 static void wait_for_host(FtMenuNetworkSession *session, FtNetMessage *message, int32_t ready_type,
     int32_t resend_ticks, int32_t go_type, int32_t next_stage)
 {
@@ -292,6 +314,7 @@ static void wait_for_host(FtMenuNetworkSession *session, FtNetMessage *message, 
  * envoie le message 10, passe à l'étape 3 et efface les marques « prêt ». Invité : envoie le
  * message 9 toutes les six images et passe à l'étape 3 au message 10 de l'hôte.
  */
+/** @brief Étape 3, attente des chargements (voir multiplayer_sync.h). */
 void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session)
 {
     int32_t player;
@@ -328,6 +351,7 @@ void ft_app_process_multiplayer_sync_stage3(FtMenuNetworkSession *session)
  * au message 4 de l'hôte.
  * Bizarrerie d'origine : contrairement à l'étape 3, les marques « prêt » ne sont pas effacées.
  */
+/** @brief Étape 4, départ (voir multiplayer_sync.h). */
 void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session)
 {
     int32_t player;
@@ -354,7 +378,12 @@ void ft_app_process_multiplayer_sync_stage4(FtMenuNetworkSession *session)
     }
 }
 
-/* Recopie un paquet de type 5 dans la voiture et le corps physique d'une voiture distante. */
+/**
+ * @brief Recopie un paquet de type 5 dans la voiture et le corps physique d'une voiture distante.
+ * @param car Voiture distante.
+ * @param body Son corps physique.
+ * @param packet Paquet reçu.
+ */
 static void apply_car_sync_packet(FtSimCar *car, FtSimCarBody *body,
     const FtNetCarSyncPacket *packet)
 {
@@ -403,8 +432,12 @@ static void apply_car_sync_packet(FtSimCar *car, FtSimCarBody *body,
     car->is_flattening_locked = packet->is_flattening_locked;
 }
 
-/* Fin de la recopie d'un paquet : un changement de turbo_mode vers une valeur non nulle demande
- * un départ de turbo ; la voiture est marquée commandée par le réseau. */
+/**
+ * @brief Fin de la recopie d'un paquet : un changement de turbo_mode vers une valeur non nulle demande un
+ *        départ de turbo ; la voiture est marquée commandée par le réseau.
+ * @param car Voiture distante.
+ * @param packet Paquet reçu.
+ */
 static void apply_car_sync_turbo(FtSimCar *car, const FtNetCarSyncPacket *packet)
 {
     if (packet->turbo_mode != car->turbo_mode) {
@@ -424,6 +457,10 @@ static void apply_car_sync_turbo(FtSimCar *car, const FtNetCarSyncPacket *packet
  * joueurs actifs ; l'index du paquet est celui de la voiture. Invité : lit l'hôte seul ; l'index
  * est échangé avec 0 et la voiture locale (0) n'est jamais écrasée.
  * frame_time_low et frame_time_high : les deux mots du temps de course (g_ghost_frame_time).
+ */
+/**
+ * @brief Lit les paquets de type 5 reçus et les recopie dans les voitures distantes
+ *        (voir multiplayer_sync.h).
  */
 void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session, FtSimCar *cars,
     FtSimCarBody *bodies, int32_t frame_time_low, int32_t frame_time_high)
@@ -501,7 +538,13 @@ void ft_app_update_multiplayer_sync_state_machine(FtMenuNetworkSession *session,
     }
 }
 
-/* Remplit le paquet de type 5 avec l'état d'une voiture et de son corps physique. */
+/**
+ * @brief Remplit le paquet de type 5 avec l'état d'une voiture et de son corps physique.
+ * @param packet Paquet à remplir.
+ * @param entry_index Index de la voiture dans le paquet.
+ * @param car Voiture.
+ * @param body Son corps physique.
+ */
 static void fill_car_sync_packet(FtNetCarSyncPacket *packet, short entry_index,
     const FtSimCar *car, const FtSimCarBody *body)
 {
@@ -552,6 +595,7 @@ static void fill_car_sync_packet(FtNetCarSyncPacket *packet, short entry_index,
  * chaque joueur actif. Invité : sa voiture (0), à l'hôte, avec son numéro de joueur. Puis
  * efface l'événement réseau de chaque voiture.
  */
+/** @brief Envoie l'état des voitures (paquet de type 5) (voir multiplayer_sync.h). */
 void ft_app_broadcast_multiplayer_session_state(
     FtMenuNetworkSession *session, FtSimCar *cars, FtSimCarBody *bodies)
 {
@@ -587,6 +631,10 @@ void ft_app_broadcast_multiplayer_session_state(
 
 /* Origine : 0x0040E5D0 SwapZeroAndSelectedSessionEntryIndex. */
 /* Échange l'index 0 (la voiture locale) et le numéro de joueur attribué par l'hôte. */
+/**
+ * @brief Échange l'index 0 (la voiture locale) et le numéro de joueur attribué par l'hôte
+ *        (voir multiplayer_sync.h).
+ */
 int32_t ft_app_swap_zero_and_selected_session_entry_index(int32_t entry_index)
 {
     if (entry_index == 0) {

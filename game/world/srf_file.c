@@ -20,8 +20,13 @@ enum FtSrfFileLayout {
 };
 
 /**
- * @brief Pointeur sur l'entrée d'une liste désignée par un décalage en octets ; 0 si le décalage
- * n'est pas une entrée de la liste ou si la plage de count entrées en sort.
+ * @brief Pointeur sur l'entrée d'une liste désignée par un décalage en octets.
+ * @param list Liste.
+ * @param list_count Nombre d'entrées de la liste.
+ * @param byte_offset Décalage, en octets.
+ * @param count Nombre d'entrées de la plage.
+ * @param valid Mis à 0 si le décalage ou la plage sort de la liste.
+ * @return L'entrée, ou 0 si le décalage n'est pas une entrée de la liste ou si la plage en sort.
  */
 static const FtSpatialBound *const *list_entry(const FtSpatialBound **list, int32_t list_count,
                                                uint32_t byte_offset, uint16_t count, int *valid)
@@ -155,7 +160,7 @@ void ft_srf_bind_owners(FtSrfLevel *level, const void *owner_base, size_t owner_
     }
 }
 
-/** @brief Libère les tableaux d'un fichier lu et remet level à zéro. */
+/** @brief Libère les tableaux d'un fichier lu et remet la structure à zéro (voir srf_file.h). */
 void ft_srf_release(FtSrfLevel *level)
 {
     free(level->cells);

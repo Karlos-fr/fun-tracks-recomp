@@ -9,7 +9,14 @@
 #include "game/application/apply_script_player_transform_delta.h"
 #include "platform/ft_math.h"
 
-/* Side of a point relative to a direction (sine, cosine). */
+/**
+ * @brief Côté d'un point par rapport à une direction donnée par son sinus et son cosinus.
+ * @param x Abscisse du point.
+ * @param z Profondeur du point.
+ * @param sine Sinus de la direction.
+ * @param cosine Cosinus de la direction.
+ * @return Valeur positive d'un côté, négative de l'autre, nulle sur la droite.
+ */
 static __inline double compute_delta_side(double x, double z, double sine, double cosine)
 {
     return z * cosine - x * sine;
@@ -19,6 +26,10 @@ static __inline double compute_delta_side(double x, double z, double sine, doubl
 /* Impulsion de choc d'une voiture contre le bord de piste au point (target_x, target_z) ;
  * contact_impulse reçoit son intensité. Les produits répétés et les appels de signe gardent
  * l'ordre x87 et les arrondis de l'original. */
+/**
+ * @brief Impulsion de choc d'une voiture contre le bord de piste au point (target_x, target_z)
+ *        (voir apply_script_player_transform_delta.h).
+ */
 int32_t ft_app_apply_car_barrier_contact_impulse(
     FtCarContactBody *record,
     double target_x,

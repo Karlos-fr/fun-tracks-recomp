@@ -72,7 +72,10 @@ int ft_srf_parse(const void *data, size_t size, FtSrfLevel *level);
  */
 void ft_srf_bind_owners(FtSrfLevel *level, const void *owner_base, size_t owner_stride);
 
-/** @brief Libère les tableaux d'un fichier lu et remet level à zéro. */
+/**
+ * @brief Libère les tableaux d'un fichier lu et remet la structure à zéro.
+ * @param level Fichier lu.
+ */
 void ft_srf_release(FtSrfLevel *level);
 
 #ifdef __cplusplus

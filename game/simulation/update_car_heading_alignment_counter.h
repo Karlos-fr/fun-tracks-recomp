@@ -7,7 +7,11 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
-/** Avance le compteur d'alignement du cap de la voiture car_index de adjustment. */
+/**
+ * @brief Avance le compteur d'alignement du cap d'une voiture.
+ * @param car_index Voiture.
+ * @param adjustment Avance du compteur.
+ */
 void ft_sim_update_car_heading_alignment_counter(
     int32_t car_index,
     double adjustment);

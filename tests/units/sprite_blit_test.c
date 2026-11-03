@@ -34,7 +34,10 @@ typedef struct KernelBlitCommand {
 
 extern void ft_raster_blit_kernel(void);
 
-/** @brief Appelle le noyau d'origine (ESI = commande ; il garde tous les registres). */
+/**
+ * @brief Appelle le noyau d'origine (ESI = commande).
+ * @param command Commande de copie.
+ */
 static void blit_with_kernel(const KernelBlitCommand *command)
 {
     __asm {
@@ -51,6 +54,7 @@ static void blit_with_kernel(const KernelBlitCommand *command)
 #define IMAGE_PITCH 352
 #define IMAGE_ROWS 240
 
+/** @brief Banc des copies de sprites (voir unit_test.h). */
 int ft_unit_test_sprite_blit(void)
 {
     uint8_t *page_allocation = (uint8_t *)malloc(4 * 65536 + 65536);

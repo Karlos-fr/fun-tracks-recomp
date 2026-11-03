@@ -10,7 +10,11 @@
 #include "game/math/fixed_point.h"
 #include "tests/units/unit_test.h"
 
-/** @brief Référence 0x00458370 : deux DIV de 32 bits. */
+/**
+ * @brief Référence 0x00458370 : deux DIV de 32 bits.
+ * @param divisor Diviseur.
+ * @return 2^32 / divisor, sur 32 bits.
+ */
 static uint32_t reference_q32_reciprocal(uint32_t divisor)
 {
     uint32_t result;
@@ -27,7 +31,12 @@ static uint32_t reference_q32_reciprocal(uint32_t divisor)
     return result;
 }
 
-/** @brief Référence 0x00412580 : IDIV de (numérateur << 16) sur 64 bits. */
+/**
+ * @brief Référence 0x00412580 : IDIV de (numérateur << 16) sur 64 bits.
+ * @param numerator Numérateur.
+ * @param denominator Dénominateur.
+ * @return Le quotient.
+ */
 static int32_t reference_q16_ratio(int32_t numerator, int32_t denominator)
 {
     int32_t ratio;
@@ -46,7 +55,12 @@ static int32_t reference_q16_ratio(int32_t numerator, int32_t denominator)
     return ratio;
 }
 
-/** @brief Référence 0x00465EF0 : MUL, moitié haute. */
+/**
+ * @brief Référence 0x00465EF0 : MUL, moitié haute.
+ * @param left Premier facteur.
+ * @param right Second facteur.
+ * @return Les 32 bits hauts du produit.
+ */
 static uint32_t reference_multiply_high32(uint32_t left, uint32_t right)
 {
     uint32_t result;
@@ -62,7 +76,13 @@ static uint32_t reference_multiply_high32(uint32_t left, uint32_t right)
     return result;
 }
 
-/** @brief Référence 0x00465EC0 : avance d'une position 32.32. */
+/**
+ * @brief Référence 0x00465EC0 : avance d'une position 32.32.
+ * @param step Pas.
+ * @param position_high Mot haut de la position, avancé.
+ * @param position_low Mot bas de la position, avancé.
+ * @param divisor Diviseur du pas.
+ */
 static void reference_advance(uint32_t step, uint32_t *position_high, uint32_t *position_low, uint32_t divisor)
 {
     __asm {
@@ -91,6 +111,7 @@ static void reference_advance(uint32_t step, uint32_t *position_high, uint32_t *
 /** Nombre d'essais par calcul. */
 #define TRIAL_COUNT 100000
 
+/** @brief Banc des calculs en virgule fixe (voir unit_test.h). */
 int ft_unit_test_fixed_point(void)
 {
     int trial;

@@ -130,7 +130,11 @@ static const char s_shader_source[] =
     "    return vec4f(sum.rgb / sum.a, sum.a * 0.25);\n"
     "}\n";
 
-/** @brief Chaîne WebGPU d'une chaîne C. */
+/**
+ * @brief Chaîne WebGPU d'une chaîne C.
+ * @param text Chaîne C.
+ * @return La chaîne WebGPU (sans copie).
+ */
 static WGPUStringView string_view(const char *text)
 {
     WGPUStringView view;
@@ -140,7 +144,14 @@ static WGPUStringView string_view(const char *text)
     return view;
 }
 
-/** @brief Rappel de la demande de carte graphique : garde la carte obtenue. */
+/**
+ * @brief Rappel de la demande de carte graphique : garde la carte obtenue.
+ * @param status Résultat de la demande.
+ * @param adapter Carte obtenue.
+ * @param message Message d'erreur éventuel.
+ * @param userdata1 Reçoit la carte (WGPUAdapter *).
+ * @param userdata2 Ignoré.
+ */
 static void on_adapter(WGPURequestAdapterStatus status, WGPUAdapter adapter, WGPUStringView message,
                        void *userdata1, void *userdata2)
 {
@@ -152,7 +163,14 @@ static void on_adapter(WGPURequestAdapterStatus status, WGPUAdapter adapter, WGP
     }
 }
 
-/** @brief Rappel de la demande de périphérique : garde le périphérique obtenu. */
+/**
+ * @brief Rappel de la demande de périphérique : garde le périphérique obtenu.
+ * @param status Résultat de la demande.
+ * @param device Périphérique obtenu.
+ * @param message Message d'erreur éventuel.
+ * @param userdata1 Reçoit le périphérique (WGPUDevice *).
+ * @param userdata2 Ignoré.
+ */
 static void on_device(WGPURequestDeviceStatus status, WGPUDevice device, WGPUStringView message,
                       void *userdata1, void *userdata2)
 {
@@ -164,7 +182,14 @@ static void on_device(WGPURequestDeviceStatus status, WGPUDevice device, WGPUStr
     }
 }
 
-/** @brief Rappel des erreurs non capturées du périphérique : les écrit dans le journal. */
+/**
+ * @brief Rappel des erreurs non capturées du périphérique : les écrit dans le journal.
+ * @param device Périphérique (ignoré).
+ * @param type Genre d'erreur.
+ * @param message Message.
+ * @param userdata1 Ignoré.
+ * @param userdata2 Ignoré.
+ */
 static void on_device_error(WGPUDevice const *device, WGPUErrorType type, WGPUStringView message,
                             void *userdata1, void *userdata2)
 {
@@ -174,15 +199,24 @@ static void on_device_error(WGPUDevice const *device, WGPUErrorType type, WGPUSt
     SDL_Log("WebGPU : erreur %d (%.*s)", (int)type, (int)message.length, message.data);
 }
 
-/** @brief Journal de wgpu-native : les avertissements et erreurs vont au journal de SDL. */
+/**
+ * @brief Journal de wgpu-native : les avertissements et erreurs vont au journal de SDL.
+ * @param level Niveau du message.
+ * @param message Message.
+ * @param userdata Ignoré.
+ */
 static void on_log(WGPULogLevel level, WGPUStringView message, void *userdata)
 {
     (void)userdata;
     SDL_Log("wgpu (%d) : %.*s", (int)level, (int)message.length, message.data);
 }
 
-/** @brief Surface WebGPU de la fenêtre SDL (Windows : HWND et HINSTANCE ; Android : fenêtre native ;
- *         Linux : Wayland ou X11). */
+/**
+ * @brief Surface WebGPU de la fenêtre SDL (Windows : HWND et HINSTANCE ; Android : fenêtre native ; Linux :
+ *        Wayland ou X11).
+ * @param window Fenêtre.
+ * @return La surface, ou NULL.
+ */
 static WGPUSurface create_window_surface(SDL_Window *window)
 {
     WGPUSurfaceDescriptor descriptor = WGPU_SURFACE_DESCRIPTOR_INIT;
@@ -242,7 +276,10 @@ static WGPUSurface create_window_surface(SDL_Window *window)
 #endif
 }
 
-/** @brief Choisit un format sans conversion sRGB (couleurs de la palette inchangées). */
+/**
+ * @brief Choisit un format sans conversion sRGB (couleurs de la palette inchangées).
+ * @return 1, ou 0 sans format possible.
+ */
 static int choose_surface_format(void)
 {
     WGPUSurfaceCapabilities capabilities = WGPU_SURFACE_CAPABILITIES_INIT;
@@ -308,7 +345,10 @@ static int follow_native_window(void)
 }
 #endif
 
-/** @brief Configure la surface à la taille de la fenêtre en pixels, si elle a changé. */
+/**
+ * @brief Configure la surface à la taille de la fenêtre en pixels, si elle a changé.
+ * @return 1, ou 0 pour une fenêtre vide.
+ */
 static int configure_surface(void)
 {
     WGPUSurfaceConfiguration configuration = WGPU_SURFACE_CONFIGURATION_INIT;
@@ -344,7 +384,10 @@ static int configure_surface(void)
     return 1;
 }
 
-/** @brief Pipeline de recopie : shader WGSL, échantillonneur, disposition des liaisons. */
+/**
+ * @brief Pipeline de recopie : shader WGSL, échantillonneur, disposition des liaisons.
+ * @return 1, ou 0 en cas d'échec.
+ */
 static int create_pipeline(void)
 {
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
@@ -420,7 +463,11 @@ static int create_pipeline(void)
            s_bind_group_layout != NULL;
 }
 
-/** @brief Libère une texture et son groupe de liaison. */
+/**
+ * @brief Libère une texture et son groupe de liaison.
+ * @param texture Texture, remise à NULL.
+ * @param bind_group Groupe de liaison, remis à NULL.
+ */
 static void release_layer(WGPUTexture *texture, WGPUBindGroup *bind_group)
 {
     if (*bind_group != NULL) {
@@ -770,7 +817,14 @@ void ft_render_webgpu_set_capture_source(int (*is_capture_frame)(void), long (*c
     s_capture_clock = clock_ms;
 }
 
-/** @brief Crée une texture BGRA de la taille de l'image (mots 0xAARRGGBB en mémoire) et sa liaison. */
+/**
+ * @brief Crée une texture BGRA de la taille de l'image (mots 0xAARRGGBB en mémoire) et sa liaison.
+ * @param width Largeur.
+ * @param height Hauteur.
+ * @param texture Reçoit la texture.
+ * @param bind_group Reçoit la liaison.
+ * @return 1, ou 0 en cas d'échec.
+ */
 static int create_layer(int width, int height, WGPUTexture *texture, WGPUBindGroup *bind_group)
 {
     WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
@@ -801,7 +855,12 @@ static int create_layer(int width, int height, WGPUTexture *texture, WGPUBindGro
     return *bind_group != NULL;
 }
 
-/** @brief Crée les textures de l'image et du calque d'interface. */
+/**
+ * @brief Recrée les textures de l'image et du calque d'interface à la taille de l'image du jeu.
+ * @param width Largeur de l'image.
+ * @param height Hauteur de l'image.
+ * @return 1, ou 0 si une texture ne se crée pas.
+ */
 static int set_image_size(int width, int height)
 {
     release_image_texture();
@@ -864,7 +923,14 @@ static WGPURenderPipeline image_pipeline(int is_overlay)
     return is_smooth ? s_smooth_pipeline : s_pipeline;
 }
 
-/** @brief Recopie une texture de la taille du jeu dans la zone 4:3 (passe gardant la surface). */
+/**
+ * @brief Recopie une texture de la taille du jeu dans la zone 4:3 (passe gardant la surface).
+ * @param encoder Encodeur de commandes.
+ * @param view Image de la surface.
+ * @param pipeline Pipeline de recopie.
+ * @param bind_group Liaison de la texture.
+ * @param area Zone d'affichage.
+ */
 static void draw_layer(WGPUCommandEncoder encoder, WGPUTextureView view, WGPURenderPipeline pipeline,
                        WGPUBindGroup bind_group, const FtRenderDisplayArea *area)
 {
@@ -886,7 +952,13 @@ static void draw_layer(WGPUCommandEncoder encoder, WGPUTextureView view, WGPURen
     wgpuRenderPassEncoderRelease(pass);
 }
 
-/** Rappel de la lecture d'un tampon : note la fin. */
+/**
+ * @brief Rappel de la lecture d'un tampon : note la fin.
+ * @param status Résultat de la lecture.
+ * @param message Message d'erreur éventuel.
+ * @param userdata1 Reçoit la fin (int *).
+ * @param userdata2 Ignoré.
+ */
 static void on_buffer_mapped(WGPUMapAsyncStatus status, WGPUStringView message, void *userdata1, void *userdata2)
 {
     (void)message;
@@ -894,7 +966,13 @@ static void on_buffer_mapped(WGPUMapAsyncStatus status, WGPUStringView message, 
     *(int *)userdata1 = status == WGPUMapAsyncStatus_Success ? 1 : -1;
 }
 
-/** @brief Écrit une image BMP 24 bits (lignes de bas en haut) depuis des mots 0xAARRGGBB. */
+/**
+ * @brief Écrit une image BMP 24 bits (lignes de bas en haut) depuis des mots 0xAARRGGBB.
+ * @param path Chemin du fichier.
+ * @param pixels Pixels.
+ * @param width Largeur.
+ * @param height Hauteur.
+ */
 static void write_bmp(const char *path, const uint32_t *pixels, int width, int height)
 {
     SDL_IOStream *file = SDL_IOFromFile(path, "wb");
@@ -935,11 +1013,14 @@ static void write_bmp(const char *path, const uint32_t *pixels, int width, int h
 }
 
 /**
- * @brief Mesure de l'écart avec le moteur logiciel (FT_RENDER_COMPARE=dossier) : l'image est
- * aussi tracée hors écran à la taille de l'image du jeu (image, scène 3D, calque d'interface),
- * relue et comparée pixel à pixel à l'image du moteur logiciel. Une ligne par image mesurée dans
- * dossier/compare.txt : numéro, écart moyen par composante (0 à 255), part des pixels dont une
- * composante s'écarte de plus de 48 ; une paire d'images BMP toutes les 5 mesures.
+ * @brief Mesure de l'écart avec le moteur logiciel (FT_RENDER_COMPARE=dossier) : l'image est aussi tracée
+ *        hors écran à la taille de l'image du jeu (image, scène 3D, calque d'interface), relue et comparée
+ *        pixel à pixel à l'image du moteur logiciel. Une ligne par image mesurée dans dossier/compare.txt :
+ *        numéro, écart moyen par composante (0 à 255), part des pixels dont une composante s'écarte de plus
+ *        de 48 ; une paire d'images BMP toutes les 5 mesures.
+ * @param pixels Image du moteur logiciel (index de couleur).
+ * @param palette Palette, 256 mots 0xAARRGGBB.
+ * @param frame Numéro de l'image.
  */
 static void compare_with_software(const uint32_t *pixels, const uint32_t *palette, unsigned long frame)
 {
@@ -1075,11 +1156,13 @@ static void compare_with_software(const uint32_t *pixels, const uint32_t *palett
 }
 
 /**
- * @brief Outil de mesure (FT_RENDER_SCREENSHOT=dossier, FT_RENDER_SCREENSHOT_EVERY=n, 50 par défaut) :
- * une image affichée sur n, telle qu'à l'écran (taille de la fenêtre), écrite en BMP
- * (dossier/screen_<numéro>.bmp). Avec le harnais, l'heure de son horloge est notée pour chaque
- * image dans dossier/frames.txt (montage avec le son de FT_HARNESS_AUDIO) ; sans
- * FT_RENDER_SCREENSHOT_EVERY, seules les images demandées par le scénario sont prises.
+ * @brief Outil de mesure (FT_RENDER_SCREENSHOT=dossier, FT_RENDER_SCREENSHOT_EVERY=n, 50 par défaut) : une
+ *        image affichée sur n, telle qu'à l'écran (taille de la fenêtre), écrite en BMP
+ *        (dossier/screen_<numéro>.bmp). Avec le harnais, l'heure de son horloge est notée pour chaque image
+ *        dans dossier/frames.txt ; sans FT_RENDER_SCREENSHOT_EVERY, seules les images demandées par le
+ *        scénario sont prises.
+ * @param texture Texture de la surface.
+ * @param frame Numéro de l'image.
  */
 static void capture_surface(WGPUTexture texture, unsigned long frame)
 {
@@ -1170,6 +1253,8 @@ static void capture_surface(WGPUTexture texture, unsigned long frame)
 /**
  * @brief Zone d'affichage réduite autour de son centre selon la taille de l'image du jeu à l'écran
  *        (ft_render_set_image_scale : menus à la taille qu'ils auraient dans la résolution du jeu).
+ * @param area Zone d'affichage pleine.
+ * @return La zone réduite.
  */
 static FtRenderDisplayArea scaled_area(const FtRenderDisplayArea *area)
 {

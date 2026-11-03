@@ -81,28 +81,63 @@ static EdgeBuffer s_upper_edge;
 static EdgeBuffer s_long_edge;
 static EdgeBuffer s_lower_edge;
 
-/* Arithmétique 32 bits qui déborde en boucle (comme le processeur, sans comportement indéfini). */
+/**
+ * @brief Addition sur 32 bits qui déborde en boucle (comme le processeur, sans comportement indéfini).
+ * @param a Premier terme.
+ * @param b Second terme.
+ * @return a + b, modulo 2^32.
+ */
 static int32_t add32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a + (uint32_t)b); }
-/** Soustraction sur 32 bits qui déborde en boucle. */
+/**
+ * @brief Soustraction sur 32 bits qui déborde en boucle.
+ * @param a Premier terme.
+ * @param b Terme retranché.
+ * @return a - b, modulo 2^32.
+ */
 static int32_t sub32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uint32_t)b); }
-/** Multiplication sur 32 bits qui déborde en boucle. */
+/**
+ * @brief Multiplication sur 32 bits qui déborde en boucle.
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return a × b, modulo 2^32.
+ */
 static int32_t mul32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a * (uint32_t)b); }
-/** Décalage à gauche sur 32 bits qui déborde en boucle. */
+/**
+ * @brief Décalage à gauche sur 32 bits qui déborde en boucle.
+ * @param a Valeur décalée.
+ * @param n Nombre de bits.
+ * @return a << n, modulo 2^32.
+ */
 static int32_t shl32(int32_t a, int n) { return (int32_t)((uint32_t)a << n); }
 
-/** Mot haut du produit sur 64 bits (imul, résultat dans EDX). */
+/**
+ * @brief Mot haut du produit sur 64 bits (imul, résultat dans EDX).
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return Les 32 bits hauts de a × b.
+ */
 static int32_t mul_high32(int32_t a, int32_t b)
 {
     return (int32_t)(uint32_t)((uint64_t)((int64_t)a * b) >> 32);
 }
 
-/** Bits 16 à 47 du produit (imul puis mov ax, dx ; rol eax, 16). */
+/**
+ * @brief Bits 16 à 47 du produit (imul puis mov ax, dx ; rol eax, 16).
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return Les bits 16 à 47 de a × b.
+ */
 static int32_t mul_middle32(int32_t a, int32_t b)
 {
     return (int32_t)(uint32_t)((uint64_t)((int64_t)a * b) >> 16);
 }
 
-/** Division signée sur 64 bits gardée sur 32 bits (idiv ; l'original s'arrête si elle déborde). */
+/**
+ * @brief Division signée sur 64 bits gardée sur 32 bits (idiv ; l'original s'arrête si elle déborde).
+ * @param dividend Dividende.
+ * @param divisor Diviseur.
+ * @return Le quotient, modulo 2^32.
+ */
 static int32_t divide64(int64_t dividend, int32_t divisor)
 {
     if (divisor == -1) {
@@ -111,13 +146,23 @@ static int32_t divide64(int64_t dividend, int32_t divisor)
     return (int32_t)(uint32_t)(uint64_t)(dividend / divisor);
 }
 
-/** Fraction numerator / denominator sur 31 bits (div non signée, puis shr 1). */
+/**
+ * @brief Fraction numerator / denominator sur 31 bits (div non signée, puis shr 1).
+ * @param numerator Numérateur.
+ * @param denominator Dénominateur.
+ * @return La fraction, 2^31 valant 1.
+ */
 static uint32_t ratio31(uint32_t numerator, uint32_t denominator)
 {
     return (uint32_t)(((uint64_t)numerator << 32) / denominator) >> 1;
 }
 
-/** Ligne row d'un tampon (lignes hors tampon : écrites nulle part, lues à zéro). */
+/**
+ * @brief Ligne d'un tampon d'arête (lignes hors tampon : écrites nulle part, lues à zéro).
+ * @param buffer Tampon d'arête.
+ * @param row Rang de la ligne.
+ * @return La ligne, ou une ligne de rebut hors du tampon.
+ */
 static EdgeRow *edge_row(EdgeBuffer *buffer, int64_t row)
 {
     static EdgeRow s_outside;
@@ -129,7 +174,10 @@ static EdgeRow *edge_row(EdgeBuffer *buffer, int64_t row)
     return &buffer->rows[row];
 }
 
-/** Gradients du triangle selon x et tramage (0x005D7A80). */
+/**
+ * @brief Gradients du triangle selon x et tramage (0x005D7A80).
+ * @param r État du tracé, qui reçoit les gradients.
+ */
 static void begin_triangle(Raster *r)
 {
     const Triangle *t = &r->t;
@@ -169,7 +217,10 @@ static void begin_triangle(Raster *r)
     }
 }
 
-/** Pas de remplissage des lignes (0x0046804C). */
+/**
+ * @brief Pas de remplissage des lignes (0x0046804C).
+ * @param r État du tracé, qui reçoit le pas.
+ */
 static void configure_spans(Raster *r)
 {
     uint32_t minus_u = 0u - (uint32_t)r->u_per_x;
@@ -180,9 +231,14 @@ static void configure_spans(Raster *r)
 }
 
 /**
- * Remplit count pixels de droite à gauche, finissant en destination[0] (0x004680C7). La
- * coordonnée u entière est dans l'octet bas de column, sa fraction dans les 8 bits hauts de
- * accumulator ; v entière dans les bits 8 à 15 de accumulator.
+ * @brief Remplit des pixels de droite à gauche, en finissant en destination[0] (0x004680C7). La coordonnée u
+ *        entière est dans l'octet bas de column, sa fraction dans les 8 bits hauts de accumulator ; v entière
+ *        dans les bits 8 à 15 de accumulator.
+ * @param r État du tracé.
+ * @param destination Pixel de gauche de la ligne.
+ * @param count Nombre de pixels.
+ * @param accumulator Coordonnées de texture de départ (voir ci-dessus).
+ * @param column Partie entière de u.
  */
 static void fill_span(const Raster *r, uint8_t *destination, int32_t count, uint32_t accumulator,
                       uint8_t column)
@@ -202,7 +258,13 @@ static void fill_span(const Raster *r, uint8_t *destination, int32_t count, uint
     }
 }
 
-/** Ligne qui part de l'arête droite sample, sans pixel d'arête gauche (0x004680C7). */
+/**
+ * @brief Ligne qui part de l'arête droite, sans pixel d'arête gauche (0x004680C7).
+ * @param r État du tracé.
+ * @param destination Pixel de gauche de la ligne.
+ * @param count Nombre de pixels.
+ * @param sample Ligne de l'arête droite.
+ */
 static void draw_span(const Raster *r, uint8_t *destination, int32_t count, const EdgeRow *sample)
 {
     uint32_t accumulator = ((uint32_t)sample->v & 0xFFFFu) + ((uint32_t)sample->u << 24);
@@ -212,7 +274,14 @@ static void draw_span(const Raster *r, uint8_t *destination, int32_t count, cons
     }
 }
 
-/** Ligne entre l'arête gauche blend et l'arête droite sample (0x00468072). */
+/**
+ * @brief Ligne entre l'arête gauche et l'arête droite (0x00468072).
+ * @param r État du tracé.
+ * @param destination Pixel de gauche de la ligne.
+ * @param count Nombre de pixels.
+ * @param sample Ligne de l'arête droite.
+ * @param blend Ligne de l'arête gauche.
+ */
 static void draw_blended_span(const Raster *r, uint8_t *destination, int32_t count, const EdgeRow *sample,
                               const EdgeRow *blend)
 {
@@ -228,7 +297,11 @@ static void draw_blended_span(const Raster *r, uint8_t *destination, int32_t cou
     }
 }
 
-/** Avance d'une arête : pas par ligne et départ au centre de la première ligne (0x005D84D0). */
+/**
+ * @brief Avance d'une arête : pas par ligne et départ au centre de la première ligne (0x005D84D0).
+ * @param e Arête.
+ * @return Le pas et le départ de l'arête.
+ */
 static EdgeStepper prepare_edge(const Edge *e)
 {
     EdgeStepper s;
@@ -262,8 +335,15 @@ static EdgeStepper prepare_edge(const Edge *e)
 }
 
 /**
- * Écrit les lignes d'une arête à partir de la ligne first : côté droit (sampled, 0x005D8220) avec
- * fraction et tramage, côté gauche (0x005D81E0) arrondi au texel. Rend l'indice qui suit.
+ * @brief Écrit les lignes d'une arête : côté droit (sampled, 0x005D8220) avec fraction et tramage, côté
+ *        gauche (0x005D81E0) arrondi au texel.
+ * @param r État du tracé.
+ * @param buffer Tampon d'arête.
+ * @param first Première ligne écrite.
+ * @param count Nombre de lignes.
+ * @param s Avance de l'arête, mise à jour.
+ * @param sampled Non nul pour le côté droit.
+ * @return L'indice de la ligne qui suit.
  */
 static int64_t step_edge_rows(const Raster *r, EdgeBuffer *buffer, int64_t first, int32_t count,
                               EdgeStepper *s, int sampled)
@@ -293,7 +373,13 @@ static int64_t step_edge_rows(const Raster *r, EdgeBuffer *buffer, int64_t first
     return row;
 }
 
-/** Arête dans le triangle entièrement visible (0x005D7C00, 0x005D7C40). */
+/**
+ * @brief Arête dans le triangle entièrement visible (0x005D7C00, 0x005D7C40).
+ * @param r État du tracé.
+ * @param buffer Tampon d'arête rempli.
+ * @param e Arête.
+ * @param sampled Non nul pour le côté droit.
+ */
 static void walk_edge(const Raster *r, EdgeBuffer *buffer, const Edge *e, int sampled)
 {
     int32_t first = e->y0 >> 8;
@@ -307,7 +393,12 @@ static void walk_edge(const Raster *r, EdgeBuffer *buffer, const Edge *e, int sa
     }
 }
 
-/** Ramène l'extrémité 1 sur le bord droit en suivant les gradients selon x (0x005D8489). */
+/**
+ * @brief Ramène l'extrémité 1 sur le bord droit en suivant les gradients selon x (0x005D8489).
+ * @param r État du tracé.
+ * @param view Image et découpe.
+ * @param e Arête modifiée.
+ */
 static void clip_end_to_right(const Raster *r, const Viewport *view, Edge *e)
 {
     if (view->right_f8 < e->x1) {
@@ -319,7 +410,12 @@ static void clip_end_to_right(const Raster *r, const Viewport *view, Edge *e)
     }
 }
 
-/** Point de l'arête d'abscisse le bord droit : l'extrémité 1 y est ramenée le long de l'arête. */
+/**
+ * @brief Point de l'arête d'abscisse le bord droit : l'extrémité 1 y est ramenée le long de l'arête.
+ * @param e Arête modifiée.
+ * @param ratio Part de l'arête retirée, 2^31 valant 1.
+ * @param right_f8 Bord droit, en 256e de pixel.
+ */
 static void move_end_along_edge(Edge *e, uint32_t ratio, int32_t right_f8)
 {
     e->u1 = sub32(e->u1, mul_high32(shl32(sub32(e->u1, e->u0), 1), (int32_t)ratio));
@@ -329,8 +425,12 @@ static void move_end_along_edge(Edge *e, uint32_t ratio, int32_t right_f8)
 }
 
 /**
- * Découpe une arête en haut, en bas et à droite (0x005D8270). Si une partie de l'arête reste à
- * tracer après le bord droit, rend 1 et l'extrémité d'origine dans far_end.
+ * @brief Découpe une arête en haut, en bas et à droite (0x005D8270).
+ * @param r État du tracé.
+ * @param view Image et découpe.
+ * @param e Arête découpée sur place.
+ * @param far_end Reçoit l'extrémité d'origine quand une partie reste à tracer après le bord droit.
+ * @return 1 si une partie de l'arête reste à tracer après le bord droit, 0 sinon.
  */
 static int clip_edge(const Raster *r, const Viewport *view, Edge *e, Edge *far_end)
 {
@@ -381,7 +481,14 @@ static int clip_edge(const Raster *r, const Viewport *view, Edge *e, Edge *far_e
     return split;
 }
 
-/** Arête dans un triangle qui déborde de la découpe (0x005D7FA0, 0x005D80C0). */
+/**
+ * @brief Arête dans un triangle qui déborde de la découpe (0x005D7FA0, 0x005D80C0).
+ * @param r État du tracé.
+ * @param view Image et découpe.
+ * @param buffer Tampon d'arête rempli.
+ * @param e Arête, découpée sur place.
+ * @param sampled Non nul pour le côté droit.
+ */
 static void walk_clipped_edge(const Raster *r, const Viewport *view, EdgeBuffer *buffer, Edge *e, int sampled)
 {
     Edge far_end;
@@ -432,7 +539,13 @@ static void walk_clipped_edge(const Raster *r, const Viewport *view, EdgeBuffer 
     }
 }
 
-/** Arête du sommet from au sommet to. */
+/**
+ * @brief Arête du sommet from au sommet to.
+ * @param t Triangle.
+ * @param from Sommet de départ.
+ * @param to Sommet d'arrivée.
+ * @return L'arête.
+ */
 static Edge make_edge(const Triangle *t, int from, int to)
 {
     Edge e;
@@ -448,7 +561,14 @@ static Edge make_edge(const Triangle *t, int from, int to)
     return e;
 }
 
-/** Pente d'une arête en 256e de pixel par ligne (0x0045D8D0). */
+/**
+ * @brief Pente d'une arête en 256e de pixel par ligne (0x0045D8D0).
+ * @param x0 Abscisse du premier point.
+ * @param y0 Ordonnée du premier point.
+ * @param x1 Abscisse du second point.
+ * @param y1 Ordonnée du second point.
+ * @return La pente ; pour une arête horizontale, la plus grande pente du signe de l'écart.
+ */
 static int32_t edge_slope(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
 {
     if (y1 == y0) {
@@ -457,13 +577,22 @@ static int32_t edge_slope(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
     return divide64(shl32(sub32(x0, x1), 8), sub32(y0, y1));
 }
 
-/** Première ligne de l'image à remplir. */
+/**
+ * @brief Première ligne de l'image à remplir.
+ * @param view Image.
+ * @param row Rang de la ligne.
+ * @return Le début de la ligne.
+ */
 static uint8_t *row_pointer(const Viewport *view, int32_t row)
 {
     return view->pixels + (ptrdiff_t)row * view->pitch;
 }
 
-/** Triangle qui déborde de la découpe (0x0045D2A0). */
+/**
+ * @brief Triangle qui déborde de la découpe (0x0045D2A0).
+ * @param r État du tracé.
+ * @param view Image et découpe.
+ */
 static void rasterize_clipped_triangle(Raster *r, const Viewport *view)
 {
     const Triangle *t = &r->t;
@@ -536,7 +665,12 @@ static void rasterize_clipped_triangle(Raster *r, const Viewport *view)
     }
 }
 
-/** Échange deux sommets du triangle. */
+/**
+ * @brief Échange deux sommets du triangle.
+ * @param t Triangle.
+ * @param a Premier sommet.
+ * @param b Second sommet.
+ */
 static void swap_vertices(Triangle *t, int a, int b)
 {
     int32_t keep;
@@ -547,7 +681,12 @@ static void swap_vertices(Triangle *t, int a, int b)
     keep = t->v[a]; t->v[a] = t->v[b]; t->v[b] = keep;
 }
 
-/** Triangle texturé (0x0045CB80). */
+/**
+ * @brief Triangle texturé (0x0045CB80).
+ * @param r État du tracé.
+ * @param view Image et découpe.
+ * @param triangle Triangle à tracer.
+ */
 static void rasterize_triangle(Raster *r, const Viewport *view, const Triangle *triangle)
 {
     Triangle *t = &r->t;

@@ -14,7 +14,11 @@
 /** Début des images dans le fichier. */
 enum FtGhostFileLayout { GHOST_FRAMES_OFFSET = 10 };
 
-/** Écrit un entier de 16 bits signé en petit-boutiste. */
+/**
+ * @brief Écrit un entier de 16 bits signé en petit-boutiste.
+ * @param bytes Reçoit les deux octets.
+ * @param value Entier.
+ */
 static void put_i16(uint8_t *bytes, int16_t value)
 {
     bytes[0] = (uint8_t)((uint16_t)value & 0xFF);

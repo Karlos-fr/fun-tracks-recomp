@@ -31,19 +31,32 @@ typedef struct Digest {
     uint64_t count;
 } Digest;
 
+/**
+ * @brief Empreinte vide.
+ * @param digest Empreinte préparée.
+ */
 static void digest_init(Digest *digest)
 {
     digest->hash = 14695981039346656037ull;
     digest->count = 0;
 }
 
+/**
+ * @brief Ajoute un octet à l'empreinte (FNV-1a).
+ * @param digest Empreinte.
+ * @param byte Octet.
+ */
 static void feed_byte(Digest *digest, uint8_t byte)
 {
     digest->hash ^= byte;
     digest->hash *= 1099511628211ull;
 }
 
-/** @brief Ajoute une valeur, toujours sur 8 octets. */
+/**
+ * @brief Ajoute une valeur, toujours sur 8 octets.
+ * @param digest Empreinte.
+ * @param value Valeur.
+ */
 static void feed(Digest *digest, int64_t value)
 {
     int shift;
@@ -54,6 +67,12 @@ static void feed(Digest *digest, int64_t value)
     ++digest->count;
 }
 
+/**
+ * @brief Ajoute des octets un à un.
+ * @param digest Empreinte.
+ * @param bytes Octets.
+ * @param count Nombre d'octets.
+ */
 static void feed_bytes(Digest *digest, const void *bytes, size_t count)
 {
     size_t index;
@@ -64,6 +83,12 @@ static void feed_bytes(Digest *digest, const void *bytes, size_t count)
     feed(digest, (int64_t)count);
 }
 
+/**
+ * @brief Lit un fichier entier.
+ * @param path Chemin du fichier.
+ * @param size Reçoit sa taille.
+ * @return Son contenu (à libérer par free), ou NULL.
+ */
 static uint8_t *load_file(const char *path, size_t *size)
 {
     FILE *file = fopen(path, "rb");
@@ -86,6 +111,12 @@ static uint8_t *load_file(const char *path, size_t *size)
     return bytes;
 }
 
+/**
+ * @brief Dit si un chemin finit par une extension, sans tenir compte de la casse.
+ * @param path Chemin.
+ * @param extension Extension, point compris.
+ * @return 1 si oui, 0 sinon.
+ */
 static int has_extension(const char *path, const char *extension)
 {
     size_t path_length = strlen(path);
@@ -103,6 +134,14 @@ static int has_extension(const char *path, const char *extension)
     return 1;
 }
 
+/**
+ * @brief Lit un fichier SRF (grille de collision du circuit) avec les lecteurs du jeu et ajoute ce qui est lu
+ *        à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_srf(const uint8_t *bytes, size_t size, Digest *digest)
 {
     FtSrfLevel level;
@@ -147,6 +186,13 @@ static const char *dump_srf(const uint8_t *bytes, size_t size, Digest *digest)
     return "srf";
 }
 
+/**
+ * @brief Lit un fichier de mots de 32 bits avec les lecteurs du jeu et ajoute ce qui est lu à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_words(uint8_t *bytes, size_t size, Digest *digest)
 {
     size_t offset;
@@ -161,6 +207,13 @@ static const char *dump_words(uint8_t *bytes, size_t size, Digest *digest)
     return "mots";
 }
 
+/**
+ * @brief Lit un fichier .TRI (bords de route) avec les lecteurs du jeu et ajoute ce qui est lu à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_tri(const uint8_t *bytes, size_t size, Digest *digest)
 {
     int32_t row_count = (int32_t)((size - FT_TRI_FILE_HEADER_SIZE) / FT_TRI_FILE_ROW_SIZE);
@@ -178,6 +231,13 @@ static const char *dump_tri(const uint8_t *bytes, size_t size, Digest *digest)
     return "tri";
 }
 
+/**
+ * @brief Lit une police LFT avec les lecteurs du jeu et ajoute ce qui est lu à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_lft(const uint8_t *bytes, size_t size, Digest *digest)
 {
     FtLftFile font;
@@ -197,6 +257,13 @@ static const char *dump_lft(const uint8_t *bytes, size_t size, Digest *digest)
     return "lft";
 }
 
+/**
+ * @brief Lit une vidéo CDP avec les lecteurs du jeu et ajoute ce qui est lu à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_cdp(const uint8_t *bytes, size_t size, Digest *digest)
 {
     FtCdpFileInfo info;
@@ -211,6 +278,14 @@ static const char *dump_cdp(const uint8_t *bytes, size_t size, Digest *digest)
     return "cdp";
 }
 
+/**
+ * @brief Lit un fichier de réglages (fun_win.btz) avec les lecteurs du jeu et ajoute ce qui est lu à
+ *        l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_settings(const uint8_t *bytes, size_t size, Digest *digest)
 {
     FtSettings settings;
@@ -225,6 +300,13 @@ static const char *dump_settings(const uint8_t *bytes, size_t size, Digest *dige
                                                                                          "réglages différents";
 }
 
+/**
+ * @brief Lit un fantôme .GST avec les lecteurs du jeu et ajoute ce qui est lu à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_ghost(const uint8_t *bytes, size_t size, Digest *digest)
 {
     FtGhostFileHeader header;
@@ -247,6 +329,14 @@ static const char *dump_ghost(const uint8_t *bytes, size_t size, Digest *digest)
     return "fantôme";
 }
 
+/**
+ * @brief Lit un fichier de blocs LI (séquences des menus) avec les lecteurs du jeu et ajoute ce qui est lu à
+ *        l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_li_chunks(const uint8_t *bytes, size_t size, Digest *digest)
 {
     const uint8_t *chunk = bytes;
@@ -275,6 +365,13 @@ static const char *dump_li_chunks(const uint8_t *bytes, size_t size, Digest *dig
     return "script";
 }
 
+/**
+ * @brief Lit un son GF1 (.PAT) avec les lecteurs du jeu et ajoute ce qui est lu à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_gf1(const uint8_t *bytes, size_t size, Digest *digest)
 {
     FtSoundFileGf1 header;
@@ -292,6 +389,13 @@ static const char *dump_gf1(const uint8_t *bytes, size_t size, Digest *digest)
     return "pat";
 }
 
+/**
+ * @brief Lit un son XI avec les lecteurs du jeu et ajoute ce qui est lu à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_xi(const uint8_t *bytes, size_t size, Digest *digest)
 {
     FtSoundFileXi header;
@@ -307,6 +411,13 @@ static const char *dump_xi(const uint8_t *bytes, size_t size, Digest *digest)
     return "xi";
 }
 
+/**
+ * @brief Lit un son WAV avec les lecteurs du jeu et ajoute ce qui est lu à l'empreinte.
+ * @param bytes Contenu du fichier.
+ * @param size Taille du contenu.
+ * @param digest Empreinte.
+ * @return Le nom du format, ou la raison du refus.
+ */
 static const char *dump_wave(const uint8_t *bytes, size_t size, Digest *digest)
 {
     size_t position = 12;
@@ -344,6 +455,12 @@ static const char *dump_wave(const uint8_t *bytes, size_t size, Digest *digest)
     return "wav";
 }
 
+/**
+ * @brief Lit chaque fichier de la liste donnée sur l'entrée et imprime son format et son empreinte.
+ * @param argc Nombre d'arguments (2).
+ * @param argv Arguments : le dossier du jeu.
+ * @return 0, ou 2 pour un usage incorrect.
+ */
 int main(int argc, char **argv)
 {
     char line[1024];

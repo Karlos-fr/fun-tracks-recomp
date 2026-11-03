@@ -40,7 +40,13 @@ typedef struct KernelMixer {
 /** Noyau d'origine (ESI = voix, EBX = tampon, EAX = nombre d'images, EDI = réglages). */
 extern void ft_audio_mix_sound_voice_kernel(void);
 
-/** @brief Appelle le noyau d'origine avec ses registres. */
+/**
+ * @brief Appelle le noyau d'origine avec ses registres.
+ * @param voice Voix.
+ * @param mix Tampon de mélange.
+ * @param frame_count Nombre d'images.
+ * @param mixer Table du mélangeur.
+ */
 static void mix_with_kernel(KernelVoice *voice, int16_t *mix, int32_t frame_count, const KernelMixer *mixer)
 {
     __asm {
@@ -67,6 +73,7 @@ static void mix_with_kernel(KernelVoice *voice, int16_t *mix, int32_t frame_coun
 /** Taille maximale d'un mélange, en images. */
 #define MAX_FRAMES 2400
 
+/** @brief Banc du mélangeur de voix (voir unit_test.h). */
 int ft_unit_test_sound_voice_mixer(void)
 {
     static const uint32_t output_rates[] = { 11025, 22050, 44100, 8000 };

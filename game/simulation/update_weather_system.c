@@ -211,8 +211,7 @@ void ft_sim_update_animated_object(void)
 }
 
 /* Origine : 0x004358E0 EvaluateQuantizedCurve. */
-/** Lit la courbe en escalier g_app_quantized_curve_lookup (value × 200 en indice,
- *  résultat × 0,005). */
+/** @brief Lit la courbe en escalier g_app_quantized_curve_lookup (voir dynamic_world_simulation.h). */
 double ft_sim_evaluate_quantized_curve(double value)
 {
     int32_t index;

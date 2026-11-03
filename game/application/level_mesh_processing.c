@@ -126,7 +126,12 @@ int ft_app_is_tagged_point_within_bounds(
     int maximum_x,
     int maximum_y);
 
-/* Vrai si une position antérieure a le même mot de page et les mêmes coordonnées. */
+/**
+ * @brief Dit si une position antérieure de l'enregistrement a le même mot de page et les mêmes coordonnées.
+ * @param record Enregistrement du maillage.
+ * @param entry_index Position examinée.
+ * @return 1 si une position antérieure est identique, 0 sinon.
+ */
 static int is_duplicate_position(const FtNestedAllocationRecord *record, int entry_index)
 {
     int previous_index;
@@ -142,8 +147,11 @@ static int is_duplicate_position(const FtNestedAllocationRecord *record, int ent
 }
 
 /* Origine : 0x00401A50 BuildNestedAllocationRecordFromLevelMesh. */
-/** Construit l'enregistrement d'un maillage du circuit
- *  (listes d'objets, coordonnées, images). */
+/**
+ * @brief Construit l'enregistrement d'un maillage du circuit : pour chaque position, la liste des faces
+ *        des objets du mode demandé qui tombent dans sa case de 16384 unités, avec ses coordonnées et ses
+ *        images (voir level_mesh_processing.h).
+ */
 void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_record,int mode)
 {
     int32_t record_index;
@@ -235,8 +243,11 @@ void ft_app_build_nested_allocation_record_from_level_mesh(unsigned int *mesh_re
 
 
 /* Origine : 0x00401E90 InitializeNestedAllocationRecordAndCountMeshEntries. */
-/* Prépare l'enregistrement courant et compte ses entrées de maillage admissibles ; rend le
- * nombre d'entrées vues avant une entrée de fin. */
+/**
+ * @brief Prépare l'enregistrement courant et compte ses entrées de maillage admissibles.
+ * @param mesh_record Maillage du circuit.
+ * @return Nombre d'entrées vues avant une entrée de fin.
+ */
 int ft_app_initialize_nested_allocation_record_and_count_mesh_entries(
     unsigned int *mesh_record)
 {
@@ -331,8 +342,17 @@ void ft_app_apply_nested_allocation_record_frame_deltas(void)
 }
 
 /* Origine : 0x00402050 CollectAcceptedMeshEntries. */
-/* Range les entrées de maillage dont les trois points marqués sont dans les bornes (incluses)
- * et rend la place qui suit le dernier pointeur écrit. */
+/**
+ * @brief Range les entrées de maillage dont les trois points marqués sont dans les bornes (incluses).
+ * @param output_cursor Place du prochain pointeur écrit.
+ * @param mesh_record Maillage parcouru.
+ * @param required_tag Repère demandé aux points.
+ * @param minimum_x Plus petite abscisse admise.
+ * @param minimum_y Plus petite ordonnée admise.
+ * @param maximum_x Plus grande abscisse admise.
+ * @param maximum_y Plus grande ordonnée admise.
+ * @return La place qui suit le dernier pointeur écrit.
+ */
 FtLevelMeshEntry **ft_app_collect_accepted_mesh_entries(
     FtLevelMeshEntry **output_cursor,
     unsigned int *mesh_record,
@@ -369,7 +389,17 @@ FtLevelMeshEntry **ft_app_collect_accepted_mesh_entries(
 
 
 /* Origine : 0x004020E0 AdvanceOutputCursorForAcceptedMeshEntries. */
-/* Compte les entrées de maillage retenues ; rend accepted_count plus celles de ce maillage. */
+/**
+ * @brief Compte les entrées de maillage dont les trois points marqués sont dans les bornes (incluses).
+ * @param accepted_count Entrées déjà comptées.
+ * @param mesh_record Maillage parcouru.
+ * @param required_tag Repère demandé aux points.
+ * @param minimum_x Plus petite abscisse admise.
+ * @param minimum_y Plus petite ordonnée admise.
+ * @param maximum_x Plus grande abscisse admise.
+ * @param maximum_y Plus grande ordonnée admise.
+ * @return accepted_count plus les entrées retenues de ce maillage.
+ */
 int32_t ft_app_advance_output_cursor_for_accepted_mesh_entries(
     int32_t accepted_count,
     unsigned int *mesh_record,
@@ -405,7 +435,16 @@ int32_t ft_app_advance_output_cursor_for_accepted_mesh_entries(
 }
 
 /* Origine : 0x00402170 IsMeshEntryAcceptedByBounds. */
-/* 1 si les trois points marqués d'une entrée sont dans les bornes (incluses), sinon 0. */
+/**
+ * @brief Dit si les trois points marqués d'une entrée de maillage sont dans les bornes (incluses).
+ * @param mesh_entry Entrée de maillage.
+ * @param required_tag Repère demandé aux points.
+ * @param minimum_x Plus petite abscisse admise.
+ * @param minimum_y Plus petite ordonnée admise.
+ * @param maximum_x Plus grande abscisse admise.
+ * @param maximum_y Plus grande ordonnée admise.
+ * @return 1 si l'entrée est retenue, 0 sinon.
+ */
 int ft_app_is_mesh_entry_accepted_by_bounds(
     unsigned int *mesh_entry,
     int required_tag,
@@ -437,8 +476,18 @@ rejected:
 
 
 /* Origine : 0x00402210 IsTaggedPointWithinBounds. */
-/* 1 si le point porte le repère demandé et se trouve dans le rectangle (bornes incluses),
- * sinon 0. */
+/**
+ * @brief Dit si un point porte le repère demandé et se trouve dans le rectangle (bornes incluses).
+ * @param tag Repère du point.
+ * @param x Abscisse du point.
+ * @param y Ordonnée du point.
+ * @param required_tag Repère demandé.
+ * @param minimum_x Plus petite abscisse admise.
+ * @param minimum_y Plus petite ordonnée admise.
+ * @param maximum_x Plus grande abscisse admise.
+ * @param maximum_y Plus grande ordonnée admise.
+ * @return 1 si le point est retenu, 0 sinon.
+ */
 int ft_app_is_tagged_point_within_bounds(
     int tag,
     int x,

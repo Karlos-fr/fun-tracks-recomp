@@ -21,22 +21,53 @@
 extern "C" {
 #endif
 
-/** Sinus de x (radians). */
+/**
+ * @brief Sinus, le même sur toutes les plateformes (s_sin.c).
+ * @param x Angle en radians.
+ * @return Le sinus.
+ */
 double ft_sin(double x);
-/** Cosinus de x (radians). */
+/**
+ * @brief Cosinus, le même sur toutes les plateformes (s_cos.c).
+ * @param x Angle en radians.
+ * @return Le cosinus.
+ */
 double ft_cos(double x);
-/** Arc tangente de x, entre −π/2 et π/2. */
+/**
+ * @brief Arc tangente (s_atan.c).
+ * @param x Valeur.
+ * @return L'angle, entre −π/2 et π/2.
+ */
 double ft_atan(double x);
-/** Angle du point (x, y), entre −π et π. */
+/**
+ * @brief Angle du point (x, y) (e_atan2.c).
+ * @param y Ordonnée.
+ * @param x Abscisse.
+ * @return L'angle, entre −π et π.
+ */
 double ft_atan2(double y, double x);
-/** Arc sinus de x, entre −π/2 et π/2 ; NaN hors de [−1, 1]. */
+/**
+ * @brief Arc sinus (e_asin.c).
+ * @param x Valeur.
+ * @return L'angle, entre −π/2 et π/2 ; NaN hors de [−1, 1].
+ */
 double ft_asin(double x);
-/** Tangente de x (radians). */
+/**
+ * @brief Tangente (s_tan.c).
+ * @param x Angle en radians.
+ * @return La tangente.
+ */
 double ft_tan(double x);
 
-/** Nombre au hasard entre 0 et 32767, suite de rand de Microsoft (germe 1 au lancement). */
+/**
+ * @brief Nombre au hasard, suite de rand de Microsoft (germe 1 au lancement).
+ * @return Un nombre entre 0 et 32767.
+ */
 int ft_rand(void);
-/** Nouveau germe des tirages de ft_rand (srand de Microsoft). */
+/**
+ * @brief Nouveau germe des tirages de ft_rand (srand de Microsoft).
+ * @param seed Germe.
+ */
 void ft_srand(unsigned int seed);
 
 #ifdef __cplusplus

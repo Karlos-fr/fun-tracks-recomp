@@ -30,7 +30,11 @@ int32_t g_net_is_player_list_full;
 /* Origine : 0x0050F860 g_FtObservedAbsoluteData_0050F860. */
 FtNetConnectionCaps g_net_session_caps;
 
-/* Recopie des capacités de ft_net dans l'enregistrement du jeu. */
+/**
+ * @brief Recopie des capacités de ft_net dans l'enregistrement du jeu.
+ * @param destination Enregistrement du jeu.
+ * @param source Capacités lues par ft_net.
+ */
 static void store_connection_caps(FtNetConnectionCaps *destination, const FtNetCaps *source)
 {
     destination->is_host = source->is_host ? 1 : 0;
@@ -41,9 +45,13 @@ static void store_connection_caps(FtNetConnectionCaps *destination, const FtNetC
 }
 
 /* Origine : 0x0045AE00 EnumerateDirectPlayPlayerCallback. */
-/*
- * Ajoute l'identifiant et le nom d'un joueur à la liste énumérée ; continue toujours, même quand
- * les 23 places sont prises (le joueur est alors ignoré).
+/**
+ * @brief Ajoute l'identifiant et le nom d'un joueur à la liste énumérée ; continue toujours, même quand les
+ *        23 places sont prises (le joueur est alors ignoré).
+ * @param player_id Identifiant du joueur.
+ * @param short_name Nom du joueur.
+ * @param context Ignoré.
+ * @return true, pour continuer l'énumération.
  */
 static bool add_enumerated_player(FtNetPlayerId player_id, const char *short_name, void *context)
 {
@@ -67,6 +75,10 @@ static bool add_enumerated_player(FtNetPlayerId player_id, const char *short_nam
 /*
  * Vide les listes de joueurs, puis laisse le joueur choisir une session (en 1997, dialogue 102
  * par DialogBoxParamA, dont la procédure fixait g_net_session_mode). Renvoie 1.
+ */
+/**
+ * @brief Vide les listes de joueurs, puis laisse le joueur choisir une session (en 1997, dialogue 102 par
+ *        DialogBoxParamA, dont la procédure fixait g_net_session_mode) (voir directplay.h).
  */
 int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 {
@@ -129,6 +141,7 @@ int32_t ft_net_initialize_direct_play_state_and_open_configuration_dialog(void)
 
 /* Origine : 0x00459F40 ShutdownDirectPlaySession. */
 /* Quitte une session créée ou rejointe, puis remet le mode à zéro. Renvoie 1. */
+/** @brief Quitte une session créée ou rejointe, puis remet le mode à zéro (voir directplay.h). */
 int32_t ft_net_shutdown_direct_play_session(void)
 {
     if (g_net_session_mode == FT_NET_MODE_HOST || g_net_session_mode == FT_NET_MODE_JOINED) {
@@ -147,6 +160,10 @@ int32_t ft_net_shutdown_direct_play_session(void)
  * nouveaux, puis relit les capacités de la session et de chaque joueur actif.
  * Renvoie 1, ou 3000 (énumération), 3010 (capacités de la session), 3020 (capacités d'un joueur),
  * 3250 (liste active pleine).
+ */
+/**
+ * @brief Énumère de nouveau les joueurs, retire de la liste active ceux qui ont disparu, ajoute les
+ *        nouveaux, puis relit les capacités de la session et de chaque joueur actif (voir directplay.h).
  */
 int32_t ft_net_refresh_direct_play_player_list(void)
 {
@@ -246,6 +263,7 @@ int32_t ft_net_refresh_direct_play_player_list(void)
  * Envoie un message au joueur actif d'indice destination_player_index, ou à tous avec
  * FT_NET_BROADCAST_PLAYER_INDEX. Renvoie 1, 3030 (joueur inactif) ou le code du résultat.
  */
+/** @brief Envoie un message à un joueur actif, ou à tous (voir directplay.h). */
 int32_t ft_net_send_direct_play_message(
     int32_t destination_player_index,
     const void *message_buffer,
@@ -291,6 +309,7 @@ int32_t ft_net_send_direct_play_message(
  * classement rend 1. receive_mode 1 : tout message ; sinon, messages adressés au joueur local,
  * *player_index désignant un joueur actif. Renvoie le classement, ou 3031 (joueur inactif).
  */
+/** @brief Reçoit un message (voir directplay.h). */
 int32_t ft_net_receive_direct_play_message(
     int32_t *player_index,
     void *message_buffer,
@@ -354,6 +373,7 @@ int32_t ft_net_receive_direct_play_message(
  * 3140, 3150 ou 3160 pour un échec, 3210 (session perdue) ou 3200 (ce poste devient l'hôte).
  * Bizarrerie d'origine : unused_message_size reçoit l'adresse de la taille, jamais lue.
  */
+/** @brief Classe une réception de message système (émetteur 0) (voir directplay.h). */
 int32_t ft_net_classify_direct_play_receive_result(
     const uint32_t *message_type,
     uint32_t unused_message_size,
@@ -388,6 +408,7 @@ int32_t ft_net_classify_direct_play_receive_result(
  * Classe la réception d'un message de joueur et rend dans *player_index_out l'indice actif de
  * l'émetteur. Renvoie 1, ou 3080 à 3121 pour un échec ou un émetteur inconnu.
  */
+/** @brief Classe la réception d'un message de joueur (voir directplay.h). */
 int32_t ft_net_classify_direct_play_receive_player_result(
     int32_t *player_index_out,
     const void *message_buffer,

@@ -14,7 +14,10 @@
 #include "game/simulation/race_timing_reset.h"
 
 /* Origine : 0x0043DFB0 ConfigureRaceGraphicsMode. */
-/** Applique le mode graphique de la course, sa palette et son image ; rend 0. */
+/**
+ * @brief Applique le mode graphique de la course, sa palette et son image
+ *        (voir configure_race_graphics_mode.h).
+ */
 int32_t __cdecl ft_gfx_configure_race_graphics_mode(void)
 {
     int32_t i;

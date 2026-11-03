@@ -97,7 +97,11 @@ static const char s_shader_source[] =
     "    return materials[(input.page_table >> 16u) * 256u + index];\n"
     "}\n";
 
-/** @brief Chaîne WebGPU d'une chaîne C. */
+/**
+ * @brief Chaîne WebGPU d'une chaîne C.
+ * @param text Chaîne C.
+ * @return La chaîne WebGPU (sans copie).
+ */
 static WGPUStringView string_view(const char *text)
 {
     WGPUStringView view;
@@ -107,7 +111,12 @@ static WGPUStringView string_view(const char *text)
     return view;
 }
 
-/** @brief Tampon de la carte graphique, rempli par la file de commandes. */
+/**
+ * @brief Tampon de la carte graphique, rempli par la file de commandes.
+ * @param size Taille en octets.
+ * @param usage Emplois du tampon.
+ * @return Le tampon.
+ */
 static WGPUBuffer create_buffer(uint64_t size, WGPUBufferUsage usage)
 {
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
@@ -117,7 +126,11 @@ static WGPUBuffer create_buffer(uint64_t size, WGPUBufferUsage usage)
     return wgpuDeviceCreateBuffer(s_device, &descriptor);
 }
 
-/** @brief Pipeline des sprites : mélange c + (1 - a) × écran, sans profondeur. */
+/**
+ * @brief Pipeline des sprites : mélange c + (1 - a) × écran, sans profondeur.
+ * @param color_format Format de la surface.
+ * @return 1, ou 0 en cas d'échec.
+ */
 static int create_pipeline(WGPUTextureFormat color_format)
 {
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
@@ -290,7 +303,11 @@ void ft_render_webgpu_sprites_destroy(void)
     s_table_count = 0;
 }
 
-/** @brief Couche de la page (ajoutée à sa première rencontre) ; -1 si toutes sont prises. */
+/**
+ * @brief Couche de la page (ajoutée à sa première rencontre).
+ * @param page Page de sprite.
+ * @return Le rang de la couche, ou -1 si toutes sont prises.
+ */
 static int find_page(const unsigned char *page)
 {
     int resource = ft_render_resource_find(FT_RENDER_RESOURCE_IMAGE_PAGE, page, SPRITE_PAGE_BYTES, NULL);
@@ -342,7 +359,10 @@ void ft_render_webgpu_sprites_forget_resource(int resource)
     }
 }
 
-/** @brief Envoie une page à la carte graphique (son contenu peut changer d'une image à l'autre). */
+/**
+ * @brief Envoie une page à la carte graphique (son contenu peut changer d'une image à l'autre).
+ * @param layer Rang de la couche.
+ */
 static void upload_page(int layer)
 {
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
@@ -359,7 +379,11 @@ static void upload_page(int layer)
     wgpuQueueWriteTexture(s_queue, &destination, (const void *)s_pages[layer], SPRITE_PAGE_BYTES, &layout, &size);
 }
 
-/** @brief Ajuste les 256 lignes d'une table (ligne = texel du sprite). */
+/**
+ * @brief Ajuste les 256 lignes d'une table (ligne = texel du sprite).
+ * @param slot Emplacement de la table.
+ * @param palette Palette, 256 mots 0xAARRGGBB.
+ */
 static void fit_table(int slot, const uint32_t *palette)
 {
     int row;
@@ -369,7 +393,11 @@ static void fit_table(int slot, const uint32_t *palette)
     }
 }
 
-/** @brief Empreinte d'une table (FNV-1a sur ses 64 Ko). */
+/**
+ * @brief Empreinte d'une table (FNV-1a sur ses 64 Ko).
+ * @param table Table.
+ * @return L'empreinte.
+ */
 static uint32_t hash_table(const unsigned char *table)
 {
     uint32_t hash = 2166136261u;
@@ -382,9 +410,12 @@ static uint32_t hash_table(const unsigned char *table)
 }
 
 /**
- * @brief Emplacement de la table, ajustée si elle est nouvelle, si son contenu a changé ou si la
- * palette a changé depuis son ajustement ; -1 si tous les emplacements sont pris.
+ * @brief Emplacement de la table, ajustée si elle est nouvelle, si son contenu a changé ou si la palette a
+ *        changé depuis son ajustement.
+ * @param table Table.
+ * @param palette Palette, 256 mots 0xAARRGGBB.
  * @param is_checked Tables déjà vérifiées dans l'image (une seule fois chacune).
+ * @return L'emplacement, ou -1 si tous sont pris.
  */
 static int find_table(const unsigned char *table, const uint32_t *palette, unsigned char *is_checked)
 {
@@ -430,7 +461,16 @@ static int find_table(const unsigned char *table, const uint32_t *palette, unsig
     return index;
 }
 
-/** @brief Rectangle de découpe d'un sprite dans la surface (ciseau) ; 0 s'il est vide. */
+/**
+ * @brief Rectangle de découpe d'un sprite dans la surface (ciseau).
+ * @param clip Découpe du sprite dans l'image du jeu.
+ * @param shift Décalage de son accroche, en pixels de l'image du jeu.
+ * @param area Zone d'affichage.
+ * @param surface_width Largeur de la surface.
+ * @param surface_height Hauteur de la surface.
+ * @param rect Reçoit le rectangle.
+ * @return Non nul, ou 0 s'il est vide.
+ */
 static int sprite_scissor(const FtRenderViewport *clip, float shift, const FtRenderDisplayArea *area,
                           int surface_width, int surface_height, uint32_t rect[4])
 {
@@ -456,13 +496,8 @@ static int sprite_scissor(const FtRenderViewport *clip, float shift, const FtRen
 }
 
 /**
- * @brief Trace les sprites d'interface de l'image (ft_render_scene) par-dessus la surface.
- * @param encoder Encodeur de commandes de l'image.
- * @param color_view Image de la surface, déjà remplie (son contenu est gardé).
- * @param surface_width Largeur de la surface en pixels.
- * @param surface_height Hauteur de la surface en pixels.
- * @param area Zone d'affichage de l'image du jeu.
- * @param palette Palette courante, 256 mots 0xAARRGGBB.
+ * @brief Trace les sprites d'interface de l'image par-dessus la surface
+ *        (voir ft_render_webgpu_sprites.h).
  */
 void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView color_view,
                                    int surface_width, int surface_height,

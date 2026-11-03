@@ -19,20 +19,32 @@ extern const unsigned int g_ft_icon_size;
 
 /* Lecture de l'icône : seulement quand elle est fournie (sinon ces fonctions ne servent pas). */
 
-/* Entier petit-boutiste de 16 bits. */
+/**
+ * @brief Entier petit-boutiste de 16 bits.
+ * @param bytes Octets.
+ * @return L'entier.
+ */
 static unsigned int read_u16(const unsigned char *bytes)
 {
     return (unsigned int)bytes[0] | ((unsigned int)bytes[1] << 8);
 }
 
-/* Entier petit-boutiste de 32 bits. */
+/**
+ * @brief Entier petit-boutiste de 32 bits.
+ * @param bytes Octets.
+ * @return L'entier.
+ */
 static unsigned int read_u32(const unsigned char *bytes)
 {
     return read_u16(bytes) | (read_u16(bytes + 2) << 16);
 }
 
-/* Décode l'image d'icône (bitmap Windows sans en-tête de fichier) en surface ARGB ; NULL si son
- * format n'est pas pris en charge (PNG, ou plus de 32 bits par point). */
+/**
+ * @brief Décode l'image d'icône (bitmap Windows sans en-tête de fichier) en surface ARGB.
+ * @param image Image.
+ * @param size Taille de l'image.
+ * @return La surface, ou NULL si son format n'est pas pris en charge (PNG, ou plus de 32 bits par point).
+ */
 static SDL_Surface *decode_icon_image(const unsigned char *image, unsigned int size)
 {
     unsigned int header_size, width, height, bits, palette_count;

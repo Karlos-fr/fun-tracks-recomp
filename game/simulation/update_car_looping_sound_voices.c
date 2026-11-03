@@ -28,8 +28,12 @@
  */
 
 
-/* Distance au carré entre deux points, tronquée en entier ; l'appelant en
- * prend la racine. */
+/**
+ * @brief Distance au carré entre deux points, tronquée en entier ; l'appelant en prend la racine.
+ * @param x Écart en x.
+ * @param z Écart en z.
+ * @return La distance au carré.
+ */
 static __inline int32_t loop_sound_squared_distance(double x, double z)
 {
     x = fabs(x);
@@ -37,11 +41,15 @@ static __inline int32_t loop_sound_squared_distance(double x, double z)
     return (int32_t)(x * x + z * z);
 }
 
-/*
- * Règle la hauteur et le volume d'un son de moteur en boucle. Le volume vient de la table de la
- * voiture, atténuée par la distance à l'auditeur.
- * Bizarrerie d'origine : le volume est lu une case avant la hauteur (index response_index - 1,
- * table à +0x71F et +0x8AF au lieu de +0x720 et +0x8B0).
+/**
+ * @brief Règle la hauteur et le volume d'un son de moteur en boucle. Le volume vient de la table de la
+ *        voiture, atténuée par la distance à l'auditeur. Bizarrerie d'origine : le volume est lu une case
+ *        avant la hauteur (index response_index - 1, table à +0x71F et +0x8AF au lieu de +0x720 et +0x8B0).
+ * @param handle Poignée de la voix.
+ * @param pitch Hauteur.
+ * @param response_index Rang dans la table du moteur.
+ * @param attenuation Atténuation par la distance.
+ * @param volume_table Table des volumes de la voiture.
  */
 static __inline void update_engine_voice(int32_t handle, int32_t pitch, int32_t response_index,
                                          double attenuation, const signed char *volume_table)
@@ -164,7 +172,12 @@ void ft_sim_update_car_looping_sound_voices(void)
 
 
 
-/* Teinte chaque face d'un maillage de roue (pas de 2 080 octets entre les roues). */
+/**
+ * @brief Teinte chaque face d'un maillage de roue (pas de 2 080 octets entre les roues).
+ * @param slot Maillage de roue.
+ * @param shade Teinte.
+ * @param word_offset Mot de la teinte dans chaque face.
+ */
 static __inline void shade_ghost_wheel_mesh(FtWorldMesh **slot, int32_t shade, int32_t word_offset)
 {
     int32_t shade_offset;

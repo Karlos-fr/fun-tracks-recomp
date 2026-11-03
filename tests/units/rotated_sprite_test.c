@@ -48,7 +48,10 @@ typedef struct KernelBlitCommand {
     const int32_t *matrix;
 } KernelBlitCommand;
 
-/** @brief Appelle le noyau d'origine (ESI = commande). */
+/**
+ * @brief Appelle le noyau d'origine (ESI = commande ; il garde tous les registres).
+ * @param command Commande de copie.
+ */
 static void blit_with_kernel(const KernelBlitCommand *command)
 {
     __asm {
@@ -59,7 +62,11 @@ static void blit_with_kernel(const KernelBlitCommand *command)
     }
 }
 
-/** @brief Même appel ; rend 0 si l'original lève une exception (division qui déborde). */
+/**
+ * @brief Même appel, protégé.
+ * @param command Commande de copie.
+ * @return 1, ou 0 si l'original lève une exception (division qui déborde).
+ */
 static int try_blit_with_kernel(const KernelBlitCommand *command)
 {
     __try {
@@ -77,6 +84,7 @@ static int try_blit_with_kernel(const KernelBlitCommand *command)
 #define IMAGE_ROWS 240
 #define IMAGE_ORIGIN (16 * IMAGE_PITCH + 16)
 
+/** @brief Banc des sprites tournés (voir unit_test.h). */
 int ft_unit_test_rotated_sprite(void)
 {
     uint8_t *page_allocation = (uint8_t *)malloc(4 * 65536 + 65536);

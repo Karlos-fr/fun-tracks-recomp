@@ -5,8 +5,21 @@
 #ifndef FUNTRACKS_INDEXED_RECT_COMPOSITE_H
 #define FUNTRACKS_INDEXED_RECT_COMPOSITE_H
 #include "game/base_types.h"
-/** Compose un rectangle de pixels source sur la destination par une
- *  table de 65 536 octets (indice source × 256 + destination). */
+/**
+ * @brief Compose un rectangle de pixels source sur la destination par une table de 65 536 octets (indice
+ *        source × 256 + destination).
+ * @param source Image source.
+ * @param source_x Bord gauche dans la source.
+ * @param source_y Bord haut dans la source.
+ * @param source_right Bord droit dans la source.
+ * @param source_bottom Bord bas dans la source.
+ * @param destination Image de destination.
+ * @param destination_x Bord gauche dans la destination.
+ * @param destination_y Bord haut dans la destination.
+ * @param color_lookup Table de composition.
+ * @param source_stride Longueur d'une ligne source, en octets.
+ * @param destination_stride Longueur d'une ligne de destination, en octets.
+ */
 void ft_gfx_composite_indexed_rect_with_lookup(
     const uint8_t *source,
     int source_x,

@@ -14,7 +14,15 @@
 
 #include "game/race/ghost_file.h"
 
-/** Ancienne écriture : 16 bits posés, nom par sprintf, images à partir de +10. */
+/**
+ * @brief Ancienne écriture d'un fantôme : 16 bits posés, nom par sprintf, images à partir de +10.
+ * @param car Voiture.
+ * @param track Circuit.
+ * @param time_cs Temps, en centièmes de seconde.
+ * @param name Nom du pilote.
+ * @param frames Images du fantôme.
+ * @param file Reçoit le fichier.
+ */
 static void reference_encode(int16_t car, int16_t track, int16_t time_cs, const char *name, const int16_t *frames,
                              uint8_t *file)
 {
@@ -26,6 +34,7 @@ static void reference_encode(int16_t car, int16_t track, int16_t time_cs, const 
     memcpy(file + 10, frames, (size_t)FT_GHOST_FILE_FRAME_COUNT * FT_GHOST_FILE_FRAME_VALUES * 2);
 }
 
+/** @brief Banc du fichier de fantôme (voir unit_test.h). */
 int ft_unit_test_ghost_file(void)
 {
     static const char *const name = "fichiers fantômes";

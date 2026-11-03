@@ -145,19 +145,34 @@ typedef struct FtTimedMessageRenderSlot {
 
 
 
-/** Passe une liste de commandes de rendu logiciel au distributeur du rastériseur
- *  (render/software/raster/software_rasterizer_command_list.c). */
+/**
+ * @brief Passe une liste de commandes de rendu logiciel au distributeur du rastériseur
+ *        (render/software/raster/software_rasterizer_command_list.c).
+ * @param state Liste de commandes.
+ * @return 0, ou -1 sur un type de commande inconnu.
+ */
 int ft_app_process_software_render_command_stream(void *state);
-/** Enregistre le fantôme du meilleur tour dans son fichier GHOSTS\*.GST. */
-extern void ft_app_save_ghost_car_recording(void);
+/**
+ * @brief Enregistre le fantôme du meilleur tour dans son fichier GHOSTS\*.GST.
+ */
+void ft_app_save_ghost_car_recording(void);
 
-/** Dessine une image de course : vues des voitures, interface, messages et
- *  surimpressions (pause, question, résultats). */
+/**
+ * @brief Dessine une image de course : vues des voitures, interface, messages et surimpressions (pause,
+ *        question, résultats).
+ * @param delta Temps écoulé depuis l'image précédente, en pas du jeu (compteurs des bannières et des
+ *              messages).
+ */
 void ft_app_render_race_frame(double delta);
-/** Choisit la voiture suivie par la caméra quand la voiture observée
- *  ne court plus. */
+/**
+ * @brief Choisit la voiture suivie par la caméra quand la voiture observée ne court plus.
+ * @return Rang de course de la voiture retenue, ou le nombre de voitures plus un.
+ */
 int32_t ft_app_update_observed_car_selection(void);
-/** Déforme et fond l'image de la course (effet de transition), selon amount. */
+/**
+ * @brief Déforme et fond l'image de la course (effet de transition).
+ * @param amount Force de l'effet.
+ */
 void ft_app_apply_framebuffer_warp_blend(int32_t amount);
 /**
  * Efface la cible temporaire et dessine les quatre lignes du menu pause,
@@ -176,13 +191,23 @@ void ft_app_update_race_results_presentation(void);
 void __cdecl ft_app_render_race_results_screen(void);
 /** Affiche les coordonnées de la voiture (réglage de mise au point). */
 void ft_app_draw_car_coordinate_debug_overlay(void);
-/** Dessine l'interface de course (place, tour, temps...) de la voiture car_index. */
+/**
+ * @brief Dessine l'interface de course (place, tour, temps...) d'une voiture.
+ * @param car_index Voiture.
+ * @param effect_context Transmis à ft_app_update_race_hud_and_car_viewport_effects, qui l'ignore.
+ */
 void ft_app_render_race_hud_status(int32_t car_index, void *effect_context);
-/** Écrit un temps de course en « mm:ss:cc » (minutes plafonnées à 99) dans un
- *  tampon commun et le rend. */
+/**
+ * @brief Écrit un temps de course en « mm:ss:cc » (minutes plafonnées à 99) dans un tampon commun.
+ * @param elapsed_seconds Temps en secondes.
+ * @return Le tampon commun, réécrit à chaque appel.
+ */
 char *ft_app_format_race_time(double elapsed_seconds);
-/** Tableau de bord de la voiture car_index (aiguilles, vitesse)
- *  et secousses de sa vue ; le second paramètre est ignoré. */
+/**
+ * @brief Tableau de bord de la voiture (aiguilles, vitesse) et secousses de sa vue.
+ * @param car_index Voiture.
+ * @param unused_context Ignoré.
+ */
 void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *unused_context);
 
 

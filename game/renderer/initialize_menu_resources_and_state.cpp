@@ -25,8 +25,10 @@ extern "C" {
 
 
 /* Origine : 0x00403E50 InitializeMenuResourcesAndState. */
-/** Charge les ressources des menus, prépare leur état et crée les
- *  ressources de rendu des premiers écrans. Rend 1. */
+/**
+ * @brief Charge les ressources des menus, prépare leur état et crée les ressources de rendu des premiers
+ *        écrans (voir initialize_menu_resources_and_state.h).
+ */
 int32_t ft_gfx_initialize_menu_resources_and_state(void)
 {
     int32_t index;

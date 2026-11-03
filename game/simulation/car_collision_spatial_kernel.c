@@ -39,6 +39,11 @@ static FtSimTrackContact g_sim_track_contact_result;
  * Les deux parcours de bornes, en assembleur dans l'original (arguments en registres), sont
  * appelés en C (game/simulation/spatial_bounds.c).
  */
+/**
+ * @brief Cherche le triangle du décor sous un point et rend le contact avec la piste (type, normale,
+ *        trois sommets dans le monde, étiquettes de l'objet) aux routines de mise à jour des voitures
+ *        (voir car_collision_spatial_kernel.h).
+ */
 FtSimTrackContact *ft_sim_probe_track_contact(
     int32_t fixed_position,
     int32_t fixed_height,

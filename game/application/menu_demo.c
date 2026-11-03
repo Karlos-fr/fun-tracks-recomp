@@ -133,7 +133,7 @@ void ft_menu_demo_set_enabled(int is_enabled)
     ft_settings_set("menu_demo", s_is_enabled ? "yes" : "no");
 }
 
-/** @brief Non nul quand la course de démo est chargée. */
+/** @brief Dit si la course de démo est chargée (voir menu_demo.h). */
 int ft_menu_demo_is_running(void)
 {
     return s_is_running;
@@ -280,7 +280,10 @@ static int step_race(double *since_step)
     return 1;
 }
 
-/** @brief Course finie : toutes les voitures arrivées, ou la première depuis plus de dix secondes. */
+/**
+ * @brief Course finie : toutes les voitures arrivées, ou la première depuis plus de dix secondes.
+ * @return Non nul si la course est finie.
+ */
 static int is_race_over(void)
 {
     const FtSimCar *cars = (const FtSimCar *)g_car_state_base;

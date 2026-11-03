@@ -10,8 +10,7 @@
 
 
 /* Origine : 0x004578D0 InitializeSoundSystem. */
-/** Démarre le système de son avec la configuration donnée ; rend 0 en cas
- *  d'échec. */
+/** @brief Démarre le système de son avec la configuration donnée (voir sound_runtime.h). */
 int32_t ft_audio_initialize_sound_system(
     const FtAudioSystemConfig *config)
 {
@@ -56,7 +55,7 @@ int32_t ft_audio_initialize_sound_system(
 }
 
 /* Origine : 0x004579C0 ProcessSoundQueue. */
-/** Mélange et envoie les blocs de son en attente. */
+/** @brief Mélange et envoie les blocs de son en attente (voir sound_runtime.h). */
 int32_t ft_audio_process_sound_queue(void)
 {
     struct FtSoundWriteRegions *regions;
@@ -80,7 +79,7 @@ int32_t ft_audio_process_sound_queue(void)
 }
 
 /* Origine : 0x00457A00 ShutdownSoundSystem. */
-/** Arrête le système de son et libère les banques. */
+/** @brief Arrête le système de son et libère les banques (voir sound_runtime.h). */
 int32_t ft_audio_shutdown_sound_system(void)
 {
     if (g_sound_system_state == -1) {
@@ -98,14 +97,14 @@ int32_t ft_audio_shutdown_sound_system(void)
 }
 
 /* Origine : 0x00457A40 ClearDirectSoundOutputBufferForwarder. */
-/** Vide le tampon de sortie du son. */
+/** @brief Vide le tampon de sortie du son (voir sound_runtime.h). */
 int32_t ft_audio_clear_sound_output_buffer_forwarder(void)
 {
     return ft_audio_clear_sound_output_buffer();
 }
 
 /* Origine : 0x00457AB0 InitializeDefaultSoundRequest. */
-/** Remplit une demande de son avec les valeurs par défaut. */
+/** @brief Remplit une demande de son avec les valeurs par défaut (voir sound_runtime.h). */
 int32_t ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request)
 {
     request->bank_index = 0;
@@ -120,7 +119,7 @@ int32_t ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request)
 }
 
 /* Origine : 0x00457AE0 StartSoundVoice. */
-/** Lance une voix selon la demande ; rend sa poignée (indice et génération). */
+/** @brief Lance une voix selon la demande (voir sound_runtime.h). */
 int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
 {
     const FtSoundSampleBuffer *resource_address;
@@ -176,7 +175,7 @@ int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request)
 }
 
 /* Origine : 0x00457BD0 ResolveSoundVoiceHandle. */
-/** Voix d'une poignée, ou NULL si elle n'est plus valide. */
+/** @brief Voix d'une poignée (voir sound_runtime.h). */
 FtAudioVoice *ft_audio_resolve_sound_voice_handle(int32_t handle)
 {
     int32_t voice_index;
@@ -194,7 +193,7 @@ FtAudioVoice *ft_audio_resolve_sound_voice_handle(int32_t handle)
 }
 
 /* Origine : 0x00457C10 SetSoundOutputLevel. */
-/** Règle le volume de sortie du son. */
+/** @brief Règle le volume de sortie du son (voir sound_runtime.h). */
 int32_t ft_audio_set_sound_output_level(int32_t level)
 {
     int32_t result;

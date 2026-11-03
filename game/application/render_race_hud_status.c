@@ -90,7 +90,7 @@ int32_t g_race_is_ghost_car_enabled;
 FtSoftwareRendererTransform g_race_sprite_transform;
 
 /* Origine : 0x0043F050 RenderRaceHUDStatus. */
-/** Dessine l'interface de course (place, tour, temps...) de la voiture car_index. */
+/** @brief Dessine l'interface de course (place, tour, temps...) d'une voiture (voir race_presentation.h). */
 void ft_app_render_race_hud_status(int32_t car_index, void *effect_context)
 {
     int body_offset;

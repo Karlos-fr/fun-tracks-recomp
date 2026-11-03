@@ -34,26 +34,51 @@ typedef struct FlatPart {
     int32_t extra_rows;
 } FlatPart;
 
-/** Soustraction sur 32 bits qui déborde en boucle (sans comportement indéfini). */
+/**
+ * @brief Soustraction sur 32 bits qui déborde en boucle (sans comportement indéfini).
+ * @param a Premier terme.
+ * @param b Terme retranché.
+ * @return a - b, modulo 2^32.
+ */
 static int32_t sub32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a - (uint32_t)b); }
-/** Multiplication sur 32 bits qui déborde en boucle (sans comportement indéfini). */
+/**
+ * @brief Multiplication sur 32 bits qui déborde en boucle (sans comportement indéfini).
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return a × b, modulo 2^32.
+ */
 static int32_t mul32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a * (uint32_t)b); }
 
-/** Inverse d'une hauteur, tel que la table du rastériseur le donne (0x0044F1A0). */
+/**
+ * @brief Inverse d'une hauteur, tel que la table du rastériseur le donne (0x0044F1A0).
+ * @param rows Hauteur, en lignes.
+ * @return 65536 / (rows + 1) - 1.
+ */
 static int32_t reciprocal(int32_t rows)
 {
     return (int32_t)(65536u / ((uint32_t)rows + 1u)) - 1;
 }
 
-/** Pas d'un bord : écart des abscisses, éloigné de 1 de zéro, fois l'inverse de la hauteur. */
+/**
+ * @brief Pas d'un bord : écart des abscisses, éloigné de 1 de zéro, fois l'inverse de la hauteur.
+ * @param dx Écart des abscisses.
+ * @param is_positive Non nul pour un bord qui avance vers la droite.
+ * @param rows Hauteur du bord, en lignes.
+ * @return Le pas, en 65536e de pixel par ligne.
+ */
 static int32_t edge_step(int32_t dx, int is_positive, int32_t rows)
 {
     return mul32(is_positive ? dx + 1 : dx - 1, reciprocal(rows));
 }
 
 /**
- * Départ d'un bord : abscisse x, fraction 0 (avance positive) ou 0xFFFF (négative). L'original
- * avance déjà d'une ligne certains bords (pre_step), selon le côté et le sens de la pente.
+ * @brief Départ d'un bord : abscisse x, fraction 0 (avance positive) ou 0xFFFF (négative). L'original avance
+ *        déjà d'une ligne certains bords, selon le côté et le sens de la pente.
+ * @param x Abscisse de départ, en pixels.
+ * @param step Pas du bord.
+ * @param is_positive Non nul pour un bord qui avance vers la droite.
+ * @param pre_step Non nul pour avancer le bord d'une ligne dès le départ.
+ * @return Le bord prêt à parcourir.
  */
 static FlatEdge edge_start(int32_t x, int32_t step, int is_positive, int pre_step)
 {
@@ -67,7 +92,14 @@ static FlatEdge edge_start(int32_t x, int32_t step, int is_positive, int pre_ste
     return edge;
 }
 
-/** Ligne de l'image, de l'abscisse de left à celle de right, découpée en x (0x00450B8D). */
+/**
+ * @brief Ligne de l'image, de l'abscisse de left à celle de right, découpée en x (0x00450B8D).
+ * @param target Image et découpe.
+ * @param row Début de la ligne dans l'image.
+ * @param left Bord gauche (abscisse dans les 16 bits hauts).
+ * @param right Bord droit (abscisse dans les 16 bits hauts).
+ * @param color Couleur de remplissage.
+ */
 static void fill_row(const FtRenderFlatTarget *target, uint8_t *row, uint32_t left, uint32_t right, uint8_t color)
 {
     /* Les abscisses sont lues sur 16 bits et comparées à la découpe sur 16 bits. */
@@ -102,8 +134,12 @@ static void fill_row(const FtRenderFlatTarget *target, uint8_t *row, uint32_t le
 }
 
 /**
- * Lignes d'une partie (0x00450B14, 0x00450F63). Avec advance_first, les bords avancent avant
- * chaque ligne (seconde partie), sinon après. Rend 0 si la découpe a tout enlevé.
+ * @brief Lignes d'une partie du triangle (0x00450B14, 0x00450F63). Avec advance_first, les bords avancent
+ *        avant chaque ligne (seconde partie), sinon après.
+ * @param target Image et découpe.
+ * @param part Partie : lignes et bords, avancés sur place.
+ * @param advance_first Non nul pour avancer les bords avant chaque ligne.
+ * @param color Couleur de remplissage.
  */
 static void fill_part(const FtRenderFlatTarget *target, FlatPart *part, int advance_first, uint8_t color)
 {
@@ -187,7 +223,11 @@ void ft_render_fill_clip_rectangle(const FtRenderFlatTarget *target, uint8_t col
     }
 }
 
-/** Échange deux sommets (le noyau échange ses pointeurs de sommet). */
+/**
+ * @brief Échange deux sommets (le noyau échange ses pointeurs de sommet).
+ * @param a Premier sommet.
+ * @param b Second sommet.
+ */
 static void swap_points(const int32_t **a, const int32_t **b)
 {
     const int32_t *keep = *a;

@@ -93,6 +93,10 @@ void __cdecl ft_gfx_configure_race_viewports_and_rasterizer(void)
 /* Pont vers le noyau : EAX largeur, EBX hauteur, ESI contexte ; le résultat du
  * noyau est ignoré et la fonction rend 1. */
 /* Origine : 0x0043E7C0 InitializeSoftwareRasterizerForFrame. */
+/**
+ * @brief Prépare le rastériseur pour une image : pont vers le noyau (EAX largeur, EBX hauteur, ESI
+ *        contexte), dont le résultat est ignoré (voir configure_race_viewports_and_rasterizer.h).
+ */
 int32_t ft_gfx_initialize_software_rasterizer_for_frame(
     uint32_t width,
     uint32_t height,
@@ -117,7 +121,7 @@ int32_t ft_gfx_initialize_software_rasterizer_for_frame(
 }
 
 /* Origine : 0x0043E7E0 PresentFrame. */
-/** Présente l'image (pilote graphique). */
+/** @brief Présente l'image (pilote graphique) (voir configure_race_viewports_and_rasterizer.h). */
 int32_t ft_gfx_present_frame(void)
 {
     return ft_gfx_present_frame_impl();

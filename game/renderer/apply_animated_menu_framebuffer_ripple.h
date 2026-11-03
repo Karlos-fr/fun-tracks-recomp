@@ -10,8 +10,10 @@
 /** Décompte les textes temporaires actifs et les dessine sur des lignes de
  *  16 pixels. */
 void ft_gfx_draw_timed_text_messages(void);
-/** Fait onduler l'image des menus : les pixels passent par une bande
- *  elliptique animée de rayon radius. */
+/**
+ * @brief Fait onduler l'image des menus : les pixels passent par une bande elliptique animée.
+ * @param radius Rayon de la bande.
+ */
 void ft_gfx_apply_animated_menu_framebuffer_ripple(double radius);
 
 #endif /* FUNTRACKS_RENDERER_APPLY_ANIMATED_MENU_FRAMEBUFFER_RIPPLE_H */

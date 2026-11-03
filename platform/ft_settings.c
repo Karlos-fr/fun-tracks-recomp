@@ -170,7 +170,12 @@ void ft_settings_detach(void)
     s_setting_count = 0;
 }
 
-/** @brief Copie un morceau de texte sans les blancs autour, en minuscules. */
+/**
+ * @brief Copie un morceau de texte sans les blancs autour, en minuscules.
+ * @param destination Reçoit le texte.
+ * @param start Début du morceau.
+ * @param end Fin du morceau (exclue).
+ */
 static void copy_trimmed(char *destination, const char *start, const char *end)
 {
     size_t length = 0;

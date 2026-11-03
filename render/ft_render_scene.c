@@ -121,7 +121,10 @@ void ft_render_scene_end_race_views(void)
     s_is_adding_race_views = 0;
 }
 
-/** @brief Non nul dans une image de course. */
+/**
+ * @brief Dit si l'image en cours est une image de course (après ft_render_scene_begin_race_views, jusqu'à
+ *        la fin de l'image) (voir ft_render_scene.h).
+ */
 int ft_render_scene_is_race_frame(void)
 {
     return s_is_race_frame;
@@ -608,7 +611,10 @@ void ft_render_scene_add_sprite(const FtRenderSceneSprite *sprite)
     added->view = added->anchor != FT_RENDER_ANCHOR_NONE ? ft_render_scene_anchor_view() : -1;
 }
 
-/** @brief Vue à laquelle l'interface s'accroche : la dernière vue de course, sinon la dernière vue. */
+/**
+ * @brief Vue à laquelle l'interface s'accroche : la dernière vue de course, sinon la dernière vue
+ *        (voir ft_render_scene.h).
+ */
 int ft_render_scene_anchor_view(void)
 {
     int index;
@@ -621,13 +627,16 @@ int ft_render_scene_anchor_view(void)
     return s_view_count - 1;
 }
 
-/** @brief Accroche des sprites ajoutés ensuite. */
+/** @brief Accroche des sprites ajoutés ensuite (voir ft_render_scene.h). */
 void ft_render_scene_set_interface_anchor(int anchor)
 {
     s_anchor = anchor;
 }
 
-/** @brief Décalage d'une partie accrochée dans l'image élargie, en pixels de l'image du jeu. */
+/**
+ * @brief Décalage d'une partie accrochée dans l'image élargie, en pixels de l'image du jeu
+ *        (voir ft_render_scene.h).
+ */
 float ft_render_scene_anchor_shift(int view, int anchor, int image_width, int wide_width)
 {
     float margin = (float)(wide_width - image_width) * 0.5f;

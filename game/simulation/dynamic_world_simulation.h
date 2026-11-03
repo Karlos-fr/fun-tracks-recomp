@@ -52,7 +52,12 @@ typedef struct FtCollisionContact {
 
 
 
-/** Signe d'un float : -1, 0 ou 1. */
+/**
+ * @brief Signe d'un float ; les comparaisons à 0,0f portent sur les bits du float (seul appelant :
+ *        ft_sim_compute_collision_object_contact_response).
+ * @param value Valeur.
+ * @return -1, 0 ou 1.
+ */
 extern int32_t ft_sim_get_float_sign(float value);
 
 
@@ -522,7 +527,6 @@ enum FtSimDynamicWorldInsertConstants {
 
 
 
-extern double __cdecl fmod(double x, double y);
 #define FT_WEATHER_SYSTEM_UPDATE_WEATHER_CARS ((FtSimCar *)(void *)g_car_state_base)
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_CAR_COUNT g_sim_active_car_count
 #define FT_WEATHER_SYSTEM_UPDATE_ACTIVE_PARTICIPANT_INDEX g_app_active_race_participant_index
@@ -548,15 +552,24 @@ extern double __cdecl fmod(double x, double y);
 #define FT_ANIMATED_OBJECT_ANIMATED_OBJECT_TRANSFORMS g_sim_level_object_transforms
 #define FT_ANIMATED_OBJECT_ANIMATION_SEQUENCE_TABLE g_sim_level_pos_entries
 
-/** Réponse de choc entre deux objets de collision ; rend 1 si
- *  une réponse est appliquée, 0 si les tests de signe la
- *  refusent. */
+/**
+ * @brief Réponse de choc entre deux objets de collision.
+ * @param object_a Premier objet.
+ * @param object_b Second objet.
+ * @return 1 si une réponse est appliquée, 0 si les tests de signe la refusent.
+ */
 int32_t ft_sim_compute_collision_object_contact_response(
     FtCollisionContact *object_a,
     FtCollisionContact *object_b);
-/** Croise deux contours (listes cycliques de points), range
- *  le point de contact moyen et l'orientation de la paire
- *  la plus écartée ; rend 1 si une orientation est produite. */
+/**
+ * @brief Croise deux contours (listes cycliques de points), range le point de contact moyen et l'orientation
+ *        de la paire la plus écartée.
+ * @param first_points Premier contour.
+ * @param first_count Nombre de points du premier contour.
+ * @param second_points Second contour.
+ * @param second_count Nombre de points du second contour.
+ * @return 1 si une orientation est produite, 0 sinon.
+ */
 int ft_sim_compute_collision_object_orientation_response(
     FtPoint2f *first_points,
     int first_count,
@@ -565,7 +578,11 @@ int ft_sim_compute_collision_object_orientation_response(
 /** Avance les objets de collision : contacts avec les voitures, mouvement, mise à
  *  jour de leurs objets spatiaux et effets du genre 4. */
 void ft_sim_update_collision_object(void);
-/** Fait rebondir une vitesse sur une normale (paire de triplets de doubles). */
+/**
+ * @brief Fait rebondir une vitesse sur une normale : la vitesse est tournée dans le repère de la normale, sa
+ *        première composante renversée si elle n'est pas positive, puis ramenée. La normale ne change pas.
+ * @param vector_pair Normale puis vitesse, deux triplets de doubles ; la vitesse est modifiée.
+ */
 void ft_sim_adjust_collision_vector_pair(void *vector_pair);
 /** Règle le volume des sons des objets du monde selon leur distance aux
  *  points de la piste ou à la voiture observée. */
@@ -579,40 +596,81 @@ void ft_sim_update_track_effect_emitters(void);
 void ft_sim_process_active_car_effects_if_unblocked(void);
 /** Effets de la voiture active, jeu 0 (particules selon la surface). */
 void ft_sim_process_active_car_effect_set0(void);
-/** Avance un objet sprite (genre 1) et son objet spatial ; amortissement
- *  en virgule fixe (division par 1024). */
+/**
+ * @brief Avance un objet sprite (genre 1) et son objet spatial ; amortissement en virgule fixe (division par
+ *        1024).
+ * @param object_record Objet sprite.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record, int32_t object_index);
-/** Avance un objet sprite de la variante alternative et son objet
- *  spatial. */
+/**
+ * @brief Avance un objet sprite de la variante alternative et son objet spatial.
+ * @param state Objet sprite.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index);
-/** Avance un objet maillé en virgule fixe, publie l'angle de son maillage et le retire
- *  en fin de vie. */
+/**
+ * @brief Avance un objet maillé en virgule fixe, publie l'angle de son maillage et le retire en fin de vie.
+ * @param state Objet maillé.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_plot_object(FtPlotMoveState *state, int32_t object_index);
-/** Avance un maillage de quatre faces : mouvement et orientation en virgule fixe. */
+/**
+ * @brief Avance un maillage de quatre faces : mouvement et orientation en virgule fixe.
+ * @param state Objet maillé.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_super_plot_object(
     FtSuperPlotMoveState *state,
     int32_t object_index);
-/** Avance un objet dynamique du genre 3. */
+/**
+ * @brief Avance un objet dynamique du genre 3.
+ * @param object_record Objet.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_dynamic_world_object_type3(FtType3WorldObjectPartial *object_record, int32_t object_index);
-/** Avance un débris projeté (flammes et fumée). */
+/**
+ * @brief Avance un débris projeté (flammes et fumée).
+ * @param state Débris.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_flying_parts_object(FtFlyingPartsMoveState *state,int32_t object_index);
-/** Avance un éclair et passe son maillage au rendu. */
+/**
+ * @brief Avance un éclair et passe son maillage au rendu.
+ * @param object_arg Éclair.
+ * @param index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_lightning_object(FtLightningObjectPartial *object_arg, int32_t index);
 /** Avance tous les objets dynamiques du monde selon leur genre. */
 void ft_sim_update_dynamic_world_objects(void);
-/** Avance un objet dynamique du genre 7. */
+/**
+ * @brief Avance un objet dynamique du genre 7.
+ * @param object_record Objet.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_dynamic_world_object_type7(FtType7WorldObjectPartial *object_record, int32_t object_index);
-/** Gerbe d'eau : prépare le maillage au premier passage, déplace
- *  son objet spatial, avance ses deux images et le retire en
- *  fin de vie. */
+/**
+ * @brief Gerbe d'eau : prépare le maillage au premier passage, déplace son objet spatial, avance ses deux
+ *        images et le retire en fin de vie.
+ * @param state Gerbe d'eau.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_dynamic_world_object_spatial_state(
     FtDynamicMeshMoveState *state,
     int32_t object_index);
-/** Avance un objet dynamique du genre 10. */
+/**
+ * @brief Avance un objet dynamique du genre 10.
+ * @param object_record Objet.
+ * @param object_index Emplacement de l'objet dynamique.
+ */
 void ft_sim_update_dynamic_world_object_type10(FtType10WorldObjectPartial *object_record, int32_t object_index);
-/** Avance l'objet spatial temporaire d'une voiture. */
+/**
+ * @brief Avance l'objet spatial temporaire d'une voiture.
+ * @param state Objet temporaire.
+ * @param slot Emplacement de l'objet dynamique.
+ */
 void __cdecl ft_sim_update_transient_car_spatial_object(FtTransientCarSpatialObject *state, int32_t slot);
 /** Émet les particules de météo au dernier point de contact retenu de la
  *  voiture active. */
@@ -625,9 +683,12 @@ void ft_sim_process_active_car_effect_set1(void);
 void ft_sim_process_active_car_effect_set2(void);
 /** Effets de la voiture active, jeu 3. */
 void ft_sim_process_active_car_effect_set3(void);
-/** Ajoute un objet dynamique (copie de record) : les sprites et plots loin des voitures observées sont
- * ignorés ; table pleine, il remplace l'objet de plus faible priorité s'il est moins prioritaire.
- * Rend l'emplacement, ou -1. */
+/**
+ * @brief Ajoute un objet dynamique (copie de record) : les sprites et plots loin des voitures observées sont
+ *        ignorés ; table pleine, il remplace l'objet de plus faible priorité s'il est moins prioritaire.
+ * @param record Objet copié.
+ * @return L'emplacement, ou -1.
+ */
 int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record);
 /**
  * Met à jour la météo de chaque vue : ajoute ou retire des gouttes (pluie) ou des flocons (neige)
@@ -641,8 +702,11 @@ int32_t ft_sim_insert_dynamic_world_object(const FtDynamicWorldObject *record);
 void ft_sim_update_weather_object(void);
 /** Avance la météo (pluie, neige, orage) de la course. */
 void ft_sim_update_weather_system(void);
-/** Lit la courbe en escalier g_app_quantized_curve_lookup (value × 200 en indice,
- *  résultat × 0,005). */
+/**
+ * @brief Lit la courbe en escalier g_app_quantized_curve_lookup.
+ * @param value Abscisse (fois 200 pour l'indice).
+ * @return La valeur de la courbe (fois 0,005).
+ */
 double ft_sim_evaluate_quantized_curve(double value);
 /** Change les translations de chaque séquence d'animation en
  *  écarts cycliques (la dernière image revient à la première). */

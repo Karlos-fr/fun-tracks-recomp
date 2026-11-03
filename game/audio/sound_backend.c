@@ -79,7 +79,7 @@ typedef struct FtSoundWriteRegions {
 
 
 /* Origine : 0x00465EC0 AdvanceSoundVoicePosition. */
-/** Avance la position d'une voix (virgule fixe sur 64 bits). */
+/** @brief Avance la position d'une voix (virgule fixe sur 64 bits) (voir sound_backend.h). */
 void ft_audio_advance_sound_voice_position(
     uint32_t sample_step,
     uint32_t *position_high,
@@ -93,7 +93,7 @@ void ft_audio_advance_sound_voice_position(
 
 
 /* Origine : 0x00465EF0 UnsignedMultiplyHigh32. */
-/** Mot haut du produit de deux entiers non signés de 32 bits. */
+/** @brief Mot haut du produit de deux entiers non signés de 32 bits (voir sound_backend.h). */
 uint32_t ft_audio_unsigned_multiply_high32(uint32_t left, uint32_t right)
 {
     /* Recomp (étape 8.1) : MUL de l'original, en C (game/math/fixed_point.c). */
@@ -104,6 +104,7 @@ uint32_t ft_audio_unsigned_multiply_high32(uint32_t left, uint32_t right)
 /* Origine : 0x00465F00 MixSoundVoiceSamples. */
 /* Recomp (étape 8.1) : le noyau assembleur 0x00469018 est remplacé par ft_audio_mix_voice
  * (game/audio/sound_voice_mixer.c), vérifié contre lui par tests/units. */
+/** @brief Mélange une voix dans le tampon de mélange (voir sound_backend.h). */
 void ft_audio_mix_sound_voice_samples(
     FtAudioVoice *game_voice,
     int16_t *mix_buffer,
@@ -131,8 +132,10 @@ void ft_audio_mix_sound_voice_samples(
 }
 
 /* Origine : 0x00465F20 InitializeSoundMixer. */
-/** Vérifie la configuration, alloue la zone alignée et les trois zones de
- *  mélange ; rend 0 en cas d'échec. */
+/**
+ * @brief Vérifie la configuration, alloue la zone alignée et les trois zones de mélange
+ *        (voir sound_backend.h).
+ */
 int32_t ft_audio_initialize_sound_mixer(void)
 {
     uint8_t *workspace;
@@ -183,7 +186,7 @@ int32_t ft_audio_initialize_sound_mixer(void)
 
 
 /* Origine : 0x00466050 MixActiveSoundsIntoOutputRegions. */
-/** Mélange les voix actives dans les régions de sortie. */
+/** @brief Mélange les voix actives dans les régions de sortie (voir sound_backend.h). */
 int32_t ft_audio_mix_active_sounds_into_output_regions(
     FtSoundWriteRegions *regions,
     FtActiveSoundVoicePoolState *mixer)
@@ -213,7 +216,7 @@ int32_t ft_audio_mix_active_sounds_into_output_regions(
 
 
 /* Origine : 0x004660D0 ReleaseSoundMixerAllocations. */
-/** Libère les allocations du mélangeur. */
+/** @brief Libère les allocations du mélangeur (voir sound_backend.h). */
 int32_t ft_audio_release_sound_mixer_allocations(void)
 {
     free(FT_SOUND_MIXER_AUXILIARY_ALLOCATION);
@@ -225,7 +228,7 @@ int32_t ft_audio_release_sound_mixer_allocations(void)
 #include "game/audio/active_sound_voice_pool.h"
 
 /* Origine : 0x00466100 InitializeActiveSoundVoicePool. */
-/** Prépare la pile libre et les champs des 256 voix ; rend 1. */
+/** @brief Prépare la pile libre et les champs des 256 voix (voir sound_backend.h). */
 int32_t ft_audio_initialize_active_sound_voice_pool(
     FtActiveSoundVoicePoolState *pool)
 {
@@ -257,7 +260,7 @@ int32_t ft_audio_initialize_active_sound_voice_pool(
 
 
 /* Origine : 0x00466160 BuildSoundMixerSampleScaleTable. */
-/** Construit la table d'échelle des échantillons (pas step). */
+/** @brief Construit la table d'échelle des échantillons (voir sound_backend.h). */
 void ft_audio_build_sound_mixer_sample_scale_table(int32_t step)
 {
     int32_t outer_count;
@@ -352,8 +355,7 @@ void ft_audio_reset_sound_mixer_scratch_buffers(void)
 #define FT_MIX_OUTPUT_BYTES ((unsigned char *)output)
 
 /* Origine : 0x00466280 MixActiveSoundVoices. */
-/** Convertit les zones de mélange choisies au format de sortie ; rend 0 pour un
- *  masque de voies invalide, sinon 1. */
+/** @brief Convertit les zones de mélange choisies au format de sortie (voir sound_backend.h). */
 int32_t ft_audio_mix_active_sound_voices(
     void *output,
     int sample_count,
@@ -962,7 +964,7 @@ int32_t ft_audio_mix_active_sound_voices(
 #undef FT_MIX_OUTPUT_BYTES
 
 /* Origine : 0x00467250 CollectFinishedSoundVoices. */
-/** Rend à la réserve les voix terminées. */
+/** @brief Rend à la réserve les voix terminées (voir sound_backend.h). */
 int32_t ft_audio_collect_finished_sound_voices(
     FtActiveSoundVoicePoolState *mixer)
 {
@@ -997,7 +999,7 @@ int32_t ft_audio_collect_finished_sound_voices(
 #define FT_CURRENT_VOICE active_voices
 
 /* Origine : 0x004672B0 PrepareActiveSoundVoices. */
-/** Prépare les voix actives pour le bloc à mélanger. */
+/** @brief Prépare les voix actives pour le bloc à mélanger (voir sound_backend.h). */
 int32_t ft_audio_prepare_active_sound_voices(FtAudioVoice *active_voices)
 {
     const FtSoundSampleBuffer *resource;
@@ -1055,7 +1057,7 @@ int32_t ft_audio_prepare_active_sound_voices(FtAudioVoice *active_voices)
 
 
 /* Origine : 0x00467370 SortActiveSoundVoices. */
-/** Trie les voix actives par priorité. */
+/** @brief Trie les voix actives par priorité (voir sound_backend.h). */
 int32_t ft_audio_sort_active_sound_voices(FtActiveSoundVoicePoolState *mixer)
 {
     FtAudioVoice *temporary_voice;
@@ -1179,6 +1181,7 @@ static const FtSoundOutputFormat s_sound_output_formats[FT_SOUND_OUTPUT_FORMAT_C
 /* Origine : 0x00467500 ClearDirectSoundOutputBuffer. */
 /* Vide la sortie (les blocs en attente sont abandonnés) ; renvoie 0. En 1997 : arrêt du tampon
  * DirectSound et mise à zéro de tout son contenu. */
+/** @brief Vide la sortie (les blocs en attente sont abandonnés) (voir sound_backend.h). */
 int ft_audio_clear_sound_output_buffer(void)
 {
     if (g_sound_output_initialized != 1) {
@@ -1191,6 +1194,7 @@ int ft_audio_clear_sound_output_buffer(void)
 /* Origine : 0x00467640 LockSoundOutputRegions. */
 /* Rend le bloc à mélanger si la sortie a moins que l'avance de lecture en attente, sinon NULL.
  * En 1997 : verrou du tampon circulaire hors de l'intervalle protégé autour de la lecture. */
+/** @brief Bloc à mélanger, si la sortie a moins que l'avance de lecture en attente (voir sound_backend.h). */
 FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void)
 {
     int32_t queued_bytes;
@@ -1211,6 +1215,7 @@ FtSoundWriteRegions *ft_audio_lock_sound_output_regions(void)
 
 /* Origine : 0x00467920 UnlockSoundOutputBufferAndAdvanceCursor. */
 /* Confie le bloc mélangé à la sortie ; renvoie 0. */
+/** @brief Confie le bloc mélangé à la sortie (voir sound_backend.h). */
 int32_t ft_audio_unlock_sound_output_buffer_and_advance_cursor(void)
 {
     if (g_sound_output_initialized != 1) {
@@ -1222,6 +1227,7 @@ int32_t ft_audio_unlock_sound_output_buffer_and_advance_cursor(void)
 
 /* Origine : 0x004679E0 ShutdownDirectSound. */
 /* Ferme la sortie ; renvoie 0. */
+/** @brief Ferme la sortie (voir sound_backend.h). */
 int32_t ft_audio_shutdown_sound_output(void)
 {
     if (g_sound_output_initialized != 1)
@@ -1236,6 +1242,11 @@ int32_t ft_audio_shutdown_sound_output(void)
 /* Ouvre la sortie au premier format accepté de la table et fixe le bloc de 10 ms, la taille du
  * tampon (une seconde, comme le tampon secondaire de 1997) et l'avance de lecture.
  * Renvoie 1, ou 0 si la sortie est déjà ouverte ou si aucun format n'est accepté. */
+/**
+ * @brief Ouvre la sortie au premier format accepté de la table et fixe le bloc de 10 ms, la taille du
+ *        tampon (une seconde, comme le tampon secondaire de 1997) et l'avance de lecture
+ *        (voir sound_backend.h).
+ */
 int32_t ft_audio_initialize_sound_output(void)
 {
     const FtSoundOutputFormat *format = 0;

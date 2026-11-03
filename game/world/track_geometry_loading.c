@@ -99,37 +99,56 @@ const int32_t *g_track_mesh_faces;
 /** Décalage des coordonnées des placements vers celles du monde. */
 #define FT_TRACK_WORLD_OFFSET 25600
 
-/** Segments de piste du circuit (mot +0x20 du bloc g_track_region_name). */
+/**
+ * @brief Segments de piste du circuit (mot +0x20 du bloc g_track_region_name).
+ * @return Les segments.
+ */
 static FtSimTrackSegment *track_segments(void)
 {
     return g_race_track_segments;
 }
 
-/** Table des placements du circuit. */
+/**
+ * @brief Table des placements du circuit.
+ * @return La table.
+ */
 static FtSimPlacementTable *level_placements(void)
 {
     return g_sim_level_placements;
 }
 
-/** Prochain nœud de route libre. */
+/**
+ * @brief Prochain nœud de route libre.
+ * @return Le nœud.
+ */
 static FtTrackRoadNode *current_road_node(void)
 {
     return g_track_road_node_cursor;
 }
 
-/** Réserve des pointeurs des listes de nœuds. */
+/**
+ * @brief Réserve des pointeurs des listes de nœuds.
+ * @return La réserve.
+ */
 static FtTrackNodeEntry *node_pointer_pool(void)
 {
     return g_track_node_pointer_pool;
 }
 
-/** Ligne du fichier .TRI d'un placement. */
+/**
+ * @brief Ligne du fichier .TRI d'un placement.
+ * @param placement_index Placement.
+ * @return La ligne.
+ */
 static const FtTrackTriangleRow *triangle_row(int32_t placement_index)
 {
     return &g_track_triangle_scan.rows[placement_index];
 }
 
-/** Choisit le maillage du placement à balayer puis cherche le centre de son bord. */
+/**
+ * @brief Choisit le maillage du placement à balayer puis cherche le centre de son bord.
+ * @param placement_index Placement.
+ */
 static void scan_placement_mesh(int32_t placement_index)
 {
     FtSimPlacement *placement = &level_placements()->records[placement_index];
@@ -142,7 +161,11 @@ static void scan_placement_mesh(int32_t placement_index)
     ft_track_find_mesh_edge_center();
 }
 
-/** Remplit le nœud courant avec les deux bords donnés par la ligne .TRI du placement. */
+/**
+ * @brief Remplit un nœud avec les deux bords donnés par la ligne .TRI du placement.
+ * @param node Nœud rempli.
+ * @param row Ligne .TRI.
+ */
 static void fill_road_node(FtTrackRoadNode *node, const FtTrackTriangleRow *row)
 {
     const int32_t *vertices = g_track_mesh_scan.vertices;
@@ -160,7 +183,12 @@ static void fill_road_node(FtTrackRoadNode *node, const FtTrackTriangleRow *row)
     node->edge_b_z = vertices[vertex_b * 3 + 2] + position[2] + FT_TRACK_WORLD_OFFSET;
 }
 
-/** Directions et points intérieurs d'un nœud de route d'après le nœud suivant. */
+/**
+ * @brief Directions et points intérieurs d'un nœud de route d'après le nœud suivant ; les demi-différences
+ *        signées sont gardées : une coordonnée impaire tronque.
+ * @param current Nœud complété.
+ * @param next Nœud suivant.
+ */
 static void compute_road_node_directions(FtTrackRoadNode *current, const FtTrackRoadNode *next)
 {
     /* Les demi-différences signées sont gardées : une coordonnée impaire tronque. */
@@ -199,7 +227,10 @@ static void compute_road_node_directions(FtTrackRoadNode *current, const FtTrack
         ft_sin((double)current->across_reverse_heading_rad) * 18.0);
 }
 
-/** Nœud trouvé par la dernière ft_track_find_next_road_node. */
+/**
+ * @brief Nœud trouvé par le dernier appel de ft_track_find_next_road_node.
+ * @return Le nœud.
+ */
 static const FtTrackRoadNode *found_road_node(void)
 {
     return (const FtTrackRoadNode *)
@@ -211,6 +242,11 @@ static const FtTrackRoadNode *found_road_node(void)
  * Prépare les données de piste des adversaires : état de conduite de chaque adversaire,
  * lecture du fichier .TRI, un nœud de route par segment et par sens, puis leurs directions.
  * Retour : 1 ; le code du lecteur de fichier est ignoré, comme dans l'original.
+ */
+/**
+ * @brief Prépare les données de piste des adversaires : état de conduite de chaque adversaire, lecture du
+ *        fichier .TRI, un nœud de route par segment et par sens, puis leurs directions
+ *        (voir track_geometry_loading.h).
  */
 int32_t ft_track_load_opponent_track_data(void)
 {
@@ -430,6 +466,10 @@ int32_t ft_track_load_opponent_track_data(void)
 
 /* Origine : 0x00415DD0 ReleaseFiveGlobalWorkAllocations. */
 /* Libère les cinq zones allouées par ft_track_load_opponent_track_data. Retour : 1. */
+/**
+ * @brief Libère les cinq zones allouées par ft_track_load_opponent_track_data
+ *        (voir track_geometry_loading.h).
+ */
 int32_t ft_track_release_opponent_track_data(void)
 {
     free(g_track_opponent_states);
@@ -527,6 +567,11 @@ void ft_track_find_mesh_edge_center(void)
  * côté si celui-ci est vide) ; range le résultat dans g_track_node_search.
  * Bizarrerie d'origine : sur le circuit 0, les segments 171 à 173 sont toujours sautés.
  */
+/**
+ * @brief Cherche, à partir d'un segment et en avançant du pas signé donné, le premier segment qui a un
+ *        nœud de route du côté demandé (ou de l'autre côté si celui-ci est vide)
+ *        (voir track_geometry_loading.h).
+ */
 void ft_track_find_next_road_node(short entry_index, short side,
     short step)
 {
@@ -592,9 +637,12 @@ void ft_track_find_next_road_node(short entry_index, short side,
 #define FT_DIRECTIONS ((FtSurfaceDirection *)(uintptr_t)g_race_track_segments)
 #define FT_RELEVANT_COUNT g_track_relevant_section_count
 /* Origine : 0x00416190 BuildTrackSurfaceGeometry. */
-/** Prépare la géométrie des segments de piste : centre le maillage de chaque placement sur la
- *  moyenne de ses faces de route, puis enchaîne les placements, du départ au plus proche
- *  suivant, pour remplir le cap de chaque sens de segment (embranchements compris). Rend 0. */
+/**
+ * @brief Prépare la géométrie des segments de piste : centre le maillage de chaque placement sur la
+ *        moyenne de ses faces de route, puis enchaîne les placements, du départ au plus proche suivant,
+ *        pour remplir le cap de chaque sens de segment (embranchements compris)
+ *        (voir track_geometry_loading.h).
+ */
 int32_t ft_track_build_track_surface_geometry(void)
 {
     double heading, distance, best_distance;

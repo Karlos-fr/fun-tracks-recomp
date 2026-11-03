@@ -6,7 +6,10 @@
 #define FUNTRACKS_CONFIGURE_RACE_GRAPHICS_MODE_H
 #include "game/renderer/race_render_runtime.h"
 
-/** Applique le mode graphique de la course, sa palette et son image ; rend 0. */
+/**
+ * @brief Applique le mode graphique de la course, sa palette et son image.
+ * @return 0.
+ */
 int32_t __cdecl ft_gfx_configure_race_graphics_mode(void);
 
 #endif

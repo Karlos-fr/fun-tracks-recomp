@@ -144,12 +144,15 @@ typedef struct FtSurfaceDirection {
 #pragma pack(pop)
 
 /**
- * Prépare les données de piste des adversaires : état de conduite de chaque adversaire,
- * lecture du fichier .TRI, un nœud de route par segment et par sens, puis leurs directions.
- * Retour : 1 ; le code du lecteur de fichier est ignoré, comme dans l'original.
+ * @brief Prépare les données de piste des adversaires : état de conduite de chaque adversaire, lecture du
+ *        fichier .TRI, un nœud de route par segment et par sens, puis leurs directions.
+ * @return 1 ; le code du lecteur de fichier est ignoré, comme dans l'original.
  */
 int32_t ft_track_load_opponent_track_data(void);
-/** Libère les cinq zones allouées par ft_track_load_opponent_track_data. Retour : 1. */
+/**
+ * @brief Libère les cinq zones allouées par ft_track_load_opponent_track_data.
+ * @return 1.
+ */
 int32_t ft_track_release_opponent_track_data(void);
 /**
  * Centre du bord de la route dans le maillage balayé : retient les faces de route (genre de
@@ -159,16 +162,22 @@ int32_t ft_track_release_opponent_track_data(void);
  */
 void ft_track_find_mesh_edge_center(void);
 /**
- * Cherche, à partir d'un segment (ramené dans 0..g_sim_track_segment_count-1) et en avançant
- * du pas signé donné, le premier segment qui a un nœud de route du côté demandé (ou de l'autre
- * côté si celui-ci est vide) ; range le résultat dans g_track_node_search.
- * Bizarrerie d'origine : sur le circuit 0, les segments 171 à 173 sont toujours sautés.
+ * @brief Cherche, à partir d'un segment et en avançant du pas signé donné, le premier segment qui a un nœud
+ *        de route du côté demandé (ou de l'autre côté si celui-ci est vide) ; range le résultat dans
+ *        g_track_node_search. Bizarrerie d'origine : sur le circuit 0, les segments 171 à 173 sont toujours
+ *        sautés.
+ * @param entry_index Segment de départ (ramené dans 0..g_sim_track_segment_count-1).
+ * @param side Côté demandé.
+ * @param step Pas signé, en segments.
  */
 void ft_track_find_next_road_node(short entry_index, short side,
     short step);
-/** Prépare la géométrie des segments de piste : centre le maillage de chaque placement sur la
- *  moyenne de ses faces de route, puis enchaîne les placements, du départ au plus proche
- *  suivant, pour remplir le cap de chaque sens de segment (embranchements compris). Rend 0. */
+/**
+ * @brief Prépare la géométrie des segments de piste : centre le maillage de chaque placement sur la moyenne
+ *        de ses faces de route, puis enchaîne les placements, du départ au plus proche suivant, pour remplir
+ *        le cap de chaque sens de segment (embranchements compris).
+ * @return 0.
+ */
 int32_t ft_track_build_track_surface_geometry(void);
 
 /** États de conduite des adversaires (FtTrackOpponentState[g_sim_active_car_count]). */

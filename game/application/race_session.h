@@ -109,7 +109,10 @@ extern double g_app_previous_scaled_frame_clock;
 
 
 
-/** Temps écoulé depuis l'image précédente, en unités de jeu (millisecondes × 0,036). */
+/**
+ * @brief Temps écoulé depuis l'image précédente, en unités de jeu (millisecondes × 0,036).
+ * @return Le temps écoulé, en pas du jeu.
+ */
 extern double ft_app_compute_frame_delta(void);
 
 
@@ -188,7 +191,10 @@ enum FtGhostRecordingConstant {
 
 
 
-/** Son et particules d'une voiture qui revient en piste. */
+/**
+ * @brief Son et particules d'une voiture qui revient en piste.
+ * @param car_index Voiture.
+ */
 extern void ft_app_emit_car_recovery_sound_and_particles(int32_t car_index);
 
 
@@ -239,8 +245,10 @@ void ft_app_process_race_frame_input_and_state(void);
 void ft_app_process_active_car_keyboard_controls(void);
 /** Enregistre le fantôme du meilleur tour dans son fichier du dossier GHOSTS. */
 void ft_app_save_ghost_car_recording(void);
-/** Avance la physique de toutes les voitures du temps delta (unités de jeu), par
- *  demi-pas. */
+/**
+ * @brief Avance la physique de toutes les voitures, par demi-pas.
+ * @param delta Temps à avancer, en unités de jeu.
+ */
 void ft_app_update_race_cars(double delta);
 
 

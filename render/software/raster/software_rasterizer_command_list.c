@@ -68,7 +68,11 @@ static void cover_command(const FtRenderFlatTarget *target, const uint32_t *reco
 #if defined(_M_IX86)
 extern int ft_raster_dispatch_commands(void);
 
-/* Passe une liste au distributeur assembleur (ESI = liste ; il garde tous les registres). */
+/**
+ * @brief Passe une liste au distributeur assembleur (ESI = liste ; il garde tous les registres).
+ * @param list Liste de commandes.
+ * @return Le résultat du distributeur : 0, ou -1 sur un type inconnu.
+ */
 static int dispatch_with_kernel(const FtRenderCommandList *list)
 {
     int result;
@@ -85,8 +89,12 @@ static int dispatch_with_kernel(const FtRenderCommandList *list)
     return result;
 }
 #else
-/* 64 bits (étape 8.6, en cours) : pas de distributeur assembleur ; les types sans version en C ne
- * sont pas tracés. */
+/**
+ * @brief 64 bits (étape 8.6, en cours) : pas de distributeur assembleur ; les types sans version en C ne sont
+ *        pas tracés.
+ * @param list Liste de commandes : seule sa découpe est posée.
+ * @return 0.
+ */
 static int dispatch_with_kernel(const FtRenderCommandList *list)
 {
     ft_raster_set_list_clip(list->clip_min_x, list->clip_min_y, list->clip_max_x, list->clip_max_y);
@@ -94,7 +102,13 @@ static int dispatch_with_kernel(const FtRenderCommandList *list)
 }
 #endif
 
-/** Trace une commande dont le type a une version en C ; rend 0 si le type n'en a pas. */
+/**
+ * @brief Trace une commande dont le type a une version en C.
+ * @param list Liste de la commande.
+ * @param target Image et découpe.
+ * @param record Commande.
+ * @return 1 si la commande est tracée, 0 si son type n'a pas de version en C.
+ */
 static int draw_command_in_c(const FtRenderCommandList *list, const FtRenderFlatTarget *target,
                              const uint32_t *record)
 {
@@ -226,7 +240,10 @@ static void verify_report(void)
     fclose(report);
 }
 
-/** Lit FT_RASTER_VERIFY une fois ; rend 1 si la vérification est active. */
+/**
+ * @brief Lit FT_RASTER_VERIFY une fois.
+ * @return 1 si la vérification est active.
+ */
 static int verify_enabled(void)
 {
     if (s_verify_state < 0) {
@@ -245,8 +262,14 @@ static int verify_enabled(void)
 }
 
 /**
- * Trace une commande en C dans l'image puis la remet, la trace par l'assembleur, et note dans le
- * journal un écart dans le rectangle de découpe. Rend le résultat de l'assembleur.
+ * @brief Trace une commande en C dans l'image puis la remet, la trace par l'assembleur, et note dans le
+ *        journal un écart dans le rectangle de découpe.
+ * @param list Liste de la commande.
+ * @param single_list Liste d'une seule commande, pour l'assembleur.
+ * @param single Commandes de single_list.
+ * @param target Image et découpe.
+ * @param record Commande.
+ * @return Le résultat de l'assembleur.
  */
 static int verify_command(const FtRenderCommandList *list, const FtRenderCommandList *single_list,
                           const uint32_t **single, const FtRenderFlatTarget *target, const uint32_t *record)
@@ -300,8 +323,13 @@ static int verify_command(const FtRenderCommandList *list, const FtRenderCommand
 }
 
 /**
- * Types que le harnais ne rencontre pas : chaque type 17 est aussi comparé en type 22 et chaque
- * type 20 en type 21, sur une copie de la commande ; l'image est remise ensuite.
+ * @brief Types que le harnais ne rencontre pas : chaque type 17 est aussi comparé en type 22 et chaque type
+ *        20 en type 21, sur une copie de la commande ; l'image est remise ensuite.
+ * @param list Liste de la commande.
+ * @param single_list Liste d'une seule commande, pour l'assembleur.
+ * @param single Commandes de single_list.
+ * @param target Image et découpe.
+ * @param record Commande.
  */
 static void verify_variants(const FtRenderCommandList *list, const FtRenderCommandList *single_list,
                             const uint32_t **single, const FtRenderFlatTarget *target, const uint32_t *record)
@@ -338,7 +366,12 @@ static void verify_variants(const FtRenderCommandList *list, const FtRenderComma
 }
 #endif
 
-/** Trace une liste de commandes ; avec skip_scene_commands, seules les commandes de remplissage. */
+/**
+ * @brief Trace une liste de commandes.
+ * @param list_address Liste (FtRenderCommandList).
+ * @param skip_scene_commands Non nul : seules les commandes de remplissage sont tracées.
+ * @return 0, ou -1 sur un type de commande inconnu.
+ */
 static int draw_command_list(const void *list_address, int skip_scene_commands)
 {
     const FtRenderCommandList *list = (const FtRenderCommandList *)list_address;
@@ -424,10 +457,8 @@ static int draw_command_list(const void *list_address, int skip_scene_commands)
 }
 
 /**
- * Trace une liste de commandes (FtRenderCommandList : commandes, image, table d'ombrage,
- * découpe). Avec skip_scene_commands, seules les commandes de remplissage (type 0, le fond) sont
- * tracées : la carte graphique trace le reste de la scène en 3D.
- * Rend 0, ou -1 sur un type de commande inconnu (comme l'original, qui s'arrête là).
+ * @brief Trace une liste de commandes (FtRenderCommandList : commandes, image, table d'ombrage, découpe)
+ *        (voir software_rasterizer_command_list.h).
  */
 int ft_raster_draw_command_list(const void *list_address, int skip_scene_commands)
 {

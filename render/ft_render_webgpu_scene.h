@@ -58,9 +58,12 @@ void ft_render_webgpu_scene_forget_resource(int resource);
 void ft_render_webgpu_fit_blend_row(const uint8_t *row, const uint32_t *palette, float *out);
 
 /**
- * @brief Comme ft_render_webgpu_fit_blend_row, chaque couleur de la palette comptant selon son
- * poids (sa part dans les textures du décor : les couleurs que la face translucide recouvre).
+ * @brief Comme ft_render_webgpu_fit_blend_row, chaque couleur de la palette comptant selon son poids (sa part
+ *        dans les textures du décor : les couleurs que la face translucide recouvre).
+ * @param row Ligne de la table de mélange (256 octets).
+ * @param palette Palette, 256 mots 0xAARRGGBB.
  * @param weights 256 poids positifs, ou NULL pour des poids égaux.
+ * @param out Reçoit la couleur et l'opacité ajustées.
  */
 void ft_render_webgpu_fit_blend_row_weighted(const uint8_t *row, const uint32_t *palette,
                                              const double *weights, float *out);

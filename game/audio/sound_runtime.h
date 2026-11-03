@@ -46,23 +46,51 @@ extern uint32_t g_sound_mixer_request_is_16_bit;
 extern FtActiveSoundVoicePoolState g_audio_active_sound_voice_pool;
 
 
-/** Démarre le système de son avec la configuration donnée ; rend 0 en cas
- *  d'échec. */
+/**
+ * @brief Démarre le système de son avec la configuration donnée.
+ * @param config Configuration (fréquence, taille des blocs...).
+ * @return 1, ou 0 en cas d'échec.
+ */
 int32_t ft_audio_initialize_sound_system(
     const FtAudioSystemConfig *config);
-/** Mélange et envoie les blocs de son en attente. */
+/**
+ * @brief Mélange et envoie les blocs de son en attente.
+ * @return 1, ou 0 si le son n'est pas démarré.
+ */
 int32_t ft_audio_process_sound_queue(void);
-/** Arrête le système de son et libère les banques. */
+/**
+ * @brief Arrête le système de son et libère les banques.
+ * @return 1, ou 0 si le son n'était pas démarré.
+ */
 int32_t ft_audio_shutdown_sound_system(void);
-/** Vide le tampon de sortie du son. */
+/**
+ * @brief Vide le tampon de sortie du son.
+ * @return 0.
+ */
 int32_t ft_audio_clear_sound_output_buffer_forwarder(void);
-/** Remplit une demande de son avec les valeurs par défaut. */
+/**
+ * @brief Remplit une demande de son avec les valeurs par défaut.
+ * @param request Demande remplie.
+ * @return 1.
+ */
 int32_t ft_audio_initialize_default_sound_request(FtAudioSoundRequest *request);
-/** Lance une voix selon la demande ; rend sa poignée (indice et génération). */
+/**
+ * @brief Lance une voix selon la demande.
+ * @param request Demande de son.
+ * @return La poignée de la voix (indice et génération), ou 0.
+ */
 int32_t ft_audio_start_sound_voice(const FtAudioSoundRequest *request);
-/** Voix d'une poignée, ou NULL si elle n'est plus valide. */
+/**
+ * @brief Voix d'une poignée.
+ * @param handle Poignée de voix.
+ * @return La voix, ou NULL si la poignée n'est plus valide.
+ */
 FtAudioVoice *ft_audio_resolve_sound_voice_handle(int32_t handle);
-/** Règle le volume de sortie du son. */
+/**
+ * @brief Règle le volume de sortie du son.
+ * @param level Volume, de 0 à 65536.
+ * @return 1, ou 0 hors limites ou son coupé.
+ */
 int32_t ft_audio_set_sound_output_level(int32_t level);
 
 #endif /* FUNTRACKS_SOUND_RUNTIME_H */

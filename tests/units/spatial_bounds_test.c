@@ -17,7 +17,16 @@
 extern void ft_sim_build_spatial_object_lower_bound(void);
 extern void ft_sim_build_spatial_object_upper_bound(void);
 
-/** @brief Appelle un parcours d'origine avec ses registres ; rend la fin des candidats. */
+/**
+ * @brief Appelle un parcours d'origine avec ses registres.
+ * @param is_upper Non nul pour le parcours des bornes hautes.
+ * @param bounds Bornes.
+ * @param count Nombre de bornes.
+ * @param depth Profondeur du point.
+ * @param position Position du point.
+ * @param out Reçoit les candidats.
+ * @return La fin des candidats.
+ */
 static FtSpatialHit *collect_with_kernel(int is_upper, const FtSpatialBound *const *bounds, int count,
                                          int32_t depth, int32_t position, FtSpatialHit *out)
 {
@@ -64,12 +73,17 @@ static FtSpatialHit *collect_with_kernel(int is_upper, const FtSpatialBound *con
 /** Bornes d'une cellule, au plus. */
 #define MAX_BOUNDS 64
 
-/** @brief Valeur signée tirée entre -range et range. */
+/**
+ * @brief Valeur signée tirée entre -range et range.
+ * @param range Amplitude.
+ * @return La valeur.
+ */
 static int32_t random_signed(int32_t range)
 {
     return (int32_t)(ft_unit_random() % (uint32_t)(2 * range + 1)) - range;
 }
 
+/** @brief Banc des parcours de bornes (voir unit_test.h). */
 int ft_unit_test_spatial_bounds(void)
 {
     static int32_t mesh[8][256];

@@ -36,7 +36,12 @@ extern "C" {
 
 
 /* Recomp (étape 8.4) : le script est lu octet par octet (game/ui/li_chunk.h). */
-/** Mot de 16 bits suivant d'un contenu de bloc. */
+/**
+ * @brief Mot de 16 bits suivant d'un contenu de bloc (recomp, étape 8.4 : le script est lu octet par octet,
+ *        game/ui/li_chunk.h).
+ * @param cursor Position de lecture, avancée de deux octets.
+ * @return Le mot lu.
+ */
 static uint16_t take_u16(const uint8_t **cursor)
 {
     uint16_t value = ft_le_u16_at(*cursor, 0);
@@ -46,10 +51,10 @@ static uint16_t take_u16(const uint8_t **cursor)
 }
 
 /* Origine : 0x0040FF20 InitializeScriptPlayerFromLiChunks. */
-/** Lit les blocs LI d'une séquence (commandes LI00, LI01,
- *  enregistrements LI02 et LI03) et prépare le lecteur de
- *  séquences ; les tables donnent les images et valeurs
- *  désignées par indice. */
+/**
+ * @brief Lit les blocs LI d'une séquence (commandes LI00, LI01, enregistrements LI02 et LI03) et prépare
+ *        le lecteur de séquences (voir script_player_runtime.h).
+ */
 int32_t ft_app_initialize_script_player_from_li_chunks(
     FtLiChunkHeader *first_chunk,
     uint8_t *const *primary_lookup_table,
@@ -139,8 +144,10 @@ int32_t ft_app_initialize_script_player_from_li_chunks(
 }
 
 
-/** Construit la table des commandes LI00, chacune avec le bloc LI01 qui la
- *  précède. */
+/**
+ * @brief Construit la table des commandes LI00, chacune avec le bloc LI01 qui la précède
+ *        (voir script_player_runtime.h).
+ */
 void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
 {
     FtLiChunkHeader *current;
@@ -177,8 +184,10 @@ void ft_app_build_li00_record_table(FtLiChunkHeader *chunk)
 
 
 /* Origine : 0x00410130 UpdateMaximumSixfoldLi00ChunkSize. */
-/** Retient la plus grande taille de bloc LI00 multipliée par 6
- *  (taille de la réserve des commandes décodées). */
+/**
+ * @brief Retient la plus grande taille de bloc LI00 multipliée par 6 (taille de la réserve des commandes
+ *        décodées) (voir script_player_runtime.h).
+ */
 void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk)
 {
     int32_t maximum;
@@ -194,7 +203,7 @@ void ft_app_update_maximum_sixfold_li00_chunk_size(const FtLiChunkHeader *chunk)
 
 
 /* Origine : 0x00410150 UpdateMaximumDoubledChunkSize. */
-/** Retient la plus grande taille de bloc multipliée par 2. */
+/** @brief Retient la plus grande taille de bloc multipliée par 2 (voir script_player_runtime.h). */
 void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk)
 {
     int32_t maximum;
@@ -210,8 +219,7 @@ void ft_app_update_maximum_doubled_chunk_size(const FtLiChunkHeader *chunk)
 
 
 /* Origine : 0x00410170 LoadLi02RecordTable. */
-/** Lit les enregistrements LI02 d'un bloc ; leurs indices d'image passent par
- *  lookup_table. */
+/** @brief Lit les enregistrements LI02 d'un bloc (voir script_player_runtime.h). */
 int32_t ft_app_load_li02_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *lookup_table)
@@ -258,8 +266,7 @@ int32_t ft_app_load_li02_record_table(
 
 
 /* Origine : 0x00410270 LoadLi03RecordTable. */
-/** Lit les enregistrements LI03 d'un bloc ; leurs indices passent par les deux
- *  tables. */
+/** @brief Lit les enregistrements LI03 d'un bloc (voir script_player_runtime.h). */
 int32_t ft_app_load_li03_record_table(
     const FtLiChunkHeader *chunk,
     uint8_t *const *primary_lookup_table,
@@ -303,7 +310,11 @@ struct FtMenuSpriteCommand {
     int32_t matrix[4];
 };
 
-/** Prochaine commande, alignée pour ses pointeurs (sans effet en 32 bits). */
+/**
+ * @brief Prochaine commande, alignée pour ses pointeurs (sans effet en 32 bits).
+ * @param output Position après la commande précédente.
+ * @return La position alignée.
+ */
 static uint32_t *align_command(uint32_t *output)
 {
     uintptr_t misalignment = (uintptr_t)output % sizeof(void *);
@@ -311,7 +322,11 @@ static uint32_t *align_command(uint32_t *output)
     return misalignment == 0 ? output : (uint32_t *)(void *)((uint8_t *)output + (sizeof(void *) - misalignment));
 }
 
-/** Point de la page, déjà multiplié par 16 (g_app_li01_scratch_buffer). */
+/**
+ * @brief Point de la page, déjà multiplié par 16 (g_app_li01_scratch_buffer).
+ * @param vertex Sommet à remplir.
+ * @param index Rang du point.
+ */
 static void set_point(FtRenderScreenVertex *vertex, int32_t index)
 {
     vertex->x_fixed8 = g_app_li01_scratch_buffer[index * 2];
@@ -319,9 +334,10 @@ static void set_point(FtRenderScreenVertex *vertex, int32_t index)
 }
 
 /* Origine : 0x00410380 BuildSoftwareRenderCommandStreamByIndex. */
-/** Décode les octets de commande LI00 numéro
- *  command_index en liste de commandes de rendu
- *  logiciel et rend la liste de leurs adresses. */
+/**
+ * @brief Décode les octets d'une commande LI00 en liste de commandes de rendu logiciel
+ *        (voir script_player_runtime.h).
+ */
 void **ft_app_build_software_render_command_stream_by_index(int32_t command_index)
 {
     FtRenderCommandSourceRecord *record;
@@ -506,7 +522,7 @@ void **ft_app_build_software_render_command_stream_by_index(int32_t command_inde
 
 
 /* Origine : 0x00410860 ReleaseScriptPlayerMemoryArena. */
-/** Libère l'arène mémoire du lecteur de séquences. */
+/** @brief Libère l'arène mémoire du lecteur de séquences (voir script_player_runtime.h). */
 int32_t ft_app_release_script_player_memory_arena(void)
 {
     return ft_platform_release_named_memory_arena(g_script_player_memory_arena_index);
@@ -514,7 +530,10 @@ int32_t ft_app_release_script_player_memory_arena(void)
 
 
 
-/* Entrée choisie de la page active. */
+/**
+ * @brief Entrée choisie de la page active.
+ * @return L'entrée.
+ */
 static FtMenuItem *active_item(void)
 {
     return &g_menu_active_page->items[g_menu_active_entry_index];
@@ -541,6 +560,10 @@ void ft_app_rebuild_active_page_entry_resources(void)
 
 /* Origine : 0x00410870 InitializeRendererInteractionState. */
 /* Ouvre le menu sur sa page racine (g_menu_root_page), sans image d'entrée. */
+/**
+ * @brief Ouvre le menu sur sa page racine (g_menu_root_page), sans image d'entrée
+ *        (voir script_player_runtime.h).
+ */
 int32_t ft_app_initialize_renderer_interaction_state(void)
 {
     FtRendererResourcePair *resource_pair;
@@ -579,6 +602,11 @@ int32_t ft_app_initialize_renderer_interaction_state(void)
  * Avance le menu d'autant de pas que la partie entière du temps écoulé (un pas de plus pour la
  * fraction), traite les touches à chaque pas libre, puis appelle la mise à jour de la page active.
  * Retourne 1, ou -1 quand une sortie du menu a été demandée.
+ */
+/**
+ * @brief Avance le menu d'autant de pas que la partie entière du temps écoulé (un pas de plus pour la
+ *        fraction), traite les touches à chaque pas libre, puis appelle la mise à jour de la page active
+ *        (voir script_player_runtime.h).
  */
 int ft_app_advance_script_player_frame(void)
 {
@@ -627,8 +655,13 @@ int ft_app_advance_script_player_frame(void)
 
 
 
-/* Rang du libellé d'une entrée : choisie ou non, puis décalé après les libellés actifs quand
- * l'entrée est désactivée (une paire par valeur pour une entrée à valeurs). */
+/**
+ * @brief Rang du libellé d'une entrée : choisie ou non, puis décalé après les libellés actifs quand l'entrée
+ *        est désactivée (une paire par valeur pour une entrée à valeurs).
+ * @param item Entrée.
+ * @param is_selected Non nul pour l'entrée choisie.
+ * @return Le rang du libellé.
+ */
 static int32_t item_caption_index(const FtMenuItem *item, int32_t is_selected)
 {
     int32_t caption_index = is_selected ^ 1;
@@ -642,7 +675,12 @@ static int32_t item_caption_index(const FtMenuItem *item, int32_t is_selected)
     return caption_index;
 }
 
-/* Recomp (menu_scroll.h) : dessine un libellé décalé de scroll_y pixels (page qui défile). */
+/**
+ * @brief Recomp (menu_scroll.h) : dessine un libellé décalé verticalement (page qui défile).
+ * @param element Libellé.
+ * @param resource Son image.
+ * @param scroll_y Décalage vertical, en pixels.
+ */
 static void submit_scrolled_placement(const FtMenuTextElement *element,
                                       const FtSoftwareRendererResourceHandle *resource, int32_t scroll_y)
 {
@@ -663,6 +701,11 @@ static void submit_scrolled_placement(const FtMenuTextElement *element,
  * Dessine chaque entrée de la page active : son libellé, celui de sa valeur choisie, puis son champ
  * modifiable (nom, ou touche affectée), avec le curseur clignotant de la saisie en cours.
  * Retourne 1.
+ */
+/**
+ * @brief Dessine chaque entrée de la page active : son libellé, celui de sa valeur choisie, puis son
+ *        champ modifiable (nom, ou touche affectée), avec le curseur clignotant de la saisie en cours
+ *        (voir script_player_runtime.h).
  */
 int32_t ft_app_submit_script_player_render_placements(void)
 {
@@ -726,7 +769,7 @@ int32_t ft_app_submit_script_player_render_placements(void)
 
 
 /* Origine : 0x00410C60 ReleaseRendererResourcePairTable. */
-/** Libère les 50 paires de ressources de rendu des menus. */
+/** @brief Libère les 50 paires de ressources de rendu des menus (voir script_player_runtime.h). */
 int32_t ft_app_release_renderer_resource_pair_table(void)
 {
     FtRendererResourcePair *pair;
@@ -746,7 +789,7 @@ int32_t ft_app_release_renderer_resource_pair_table(void)
 
 
 /* Origine : 0x00410CB0 SetInputCounterByOffset4C4E5C. */
-/** Bloque les commandes des menus pendant value unités de temps. Rend 1. */
+/** @brief Bloque les commandes des menus pendant un temps (voir script_player_runtime.h). */
 int32_t ft_app_set_menu_input_lock_time(int32_t value)
 {
     g_menu_input_lock_time = value;
@@ -755,9 +798,12 @@ int32_t ft_app_set_menu_input_lock_time(int32_t value)
 
 
 
-/* Choix suivant ou précédent parmi les entrées actives (step : 1 ou -1). Une entrée qui dépasse
- * le bord revient à l'autre bord (wrap) ou y reste ; sans entrée active trouvée, le choix initial est
- * gardé si keep_if_none. */
+/**
+ * @brief Choix suivant ou précédent parmi les entrées actives.
+ * @param step 1 ou -1.
+ * @param wrap Non nul : une entrée qui dépasse le bord revient à l'autre bord ; sinon elle y reste.
+ * @param keep_if_none Non nul : sans entrée active trouvée, le choix initial est gardé.
+ */
 static void move_to_enabled_entry(int32_t step, int32_t wrap, int32_t keep_if_none)
 {
     int32_t original_index = g_menu_active_entry_index;
@@ -1006,8 +1052,7 @@ void ft_app_snapshot_renderer_state(void)
 
 
 /* Origine : 0x004114D0 ClearInputStateByteIfSet. */
-/** Efface l'état de la touche state_index ; rend 1 si elle était
- *  enfoncée, sinon 0. */
+/** @brief Efface l'état d'une touche (voir script_player_runtime.h). */
 uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index)
 {
     uint8_t *state = &g_input_state_byte_table_base[state_index];
@@ -1022,8 +1067,10 @@ uint8_t ft_app_clear_input_state_byte_if_set(int16_t state_index)
 
 
 /* Origine : 0x004114F0 ReadRendererFrameDelta. */
-/** Temps écoulé depuis l'appel précédent, en unités de jeu
- *  (millisecondes × 0,036). */
+/**
+ * @brief Temps écoulé depuis l'appel précédent, en unités de jeu (millisecondes × 0,036)
+ *        (voir script_player_runtime.h).
+ */
 double ft_app_read_renderer_frame_delta(void)
 {
     double scaled_clock;
@@ -1045,7 +1092,7 @@ double ft_app_read_renderer_frame_delta(void)
 
 
 /* Origine : 0x00411570 ProcessSoundQueueIfEnabled. */
-/** Traite la file des sons si elle est active. */
+/** @brief Traite la file des sons si elle est active (voir script_player_runtime.h). */
 int32_t ft_app_process_sound_queue_if_enabled(void)
 {
     int32_t enabled;
@@ -1059,7 +1106,13 @@ int32_t ft_app_process_sound_queue_if_enabled(void)
 
 
 
-/* Transition dont les choix des pages précédentes (jusqu'au rang slot compris) correspondent. */
+/**
+ * @brief Dit si les choix des pages précédentes (jusqu'au rang slot compris) correspondent à ceux d'une
+ *        transition.
+ * @param transition Transition examinée.
+ * @param slot Dernier rang comparé.
+ * @return Non nul si la transition correspond.
+ */
 static int transition_matches(const FtMenuTransition *transition, int32_t slot)
 {
     int32_t compare_slot;
@@ -1079,6 +1132,11 @@ static int transition_matches(const FtMenuTransition *transition, int32_t slot)
  * Change de page : direction 1 suit la transition des choix faits (ou appelle son rappel, cible
  * négative), -1 revient à la page précédente (ou demande la sortie depuis la racine), 0 rafraîchit la
  * page active. Refait ensuite les images de ses entrées. Retourne 1, ou 0 sans changement.
+ */
+/**
+ * @brief Change de page : direction 1 suit la transition des choix faits (ou appelle son rappel, cible
+ *        négative), -1 revient à la page précédente (ou demande la sortie depuis la racine), 0 rafraîchit
+ *        la page active (voir script_player_runtime.h).
  */
 int32_t ft_app_move_renderer_selection(int16_t direction)
 {
@@ -1169,9 +1227,13 @@ page_changed:
 }
 
 
-/* Coordonnées d'une page (relatives au centre de la vue) en pixels de l'écran : g_menu_view_scale
- * fois la moitié de l'écran, plus la coordonnée, ou la coordonnée en 1/3200 de largeur et 1/2400
- * de hauteur quand g_menu_is_coordinate_scaling est mis. */
+/**
+ * @brief Abscisse d'un élément de page (relative au centre de la vue) en pixels de l'écran :
+ *        g_menu_view_scale fois la moitié de l'écran, plus la coordonnée, ou la coordonnée en 1/3200 de
+ *        largeur quand g_menu_is_coordinate_scaling est mis.
+ * @param x Abscisse de la page.
+ * @return L'abscisse à l'écran.
+ */
 static int32_t page_pixel_x(int16_t x)
 {
     int32_t width = (int32_t)g_menu_display_width;
@@ -1183,8 +1245,12 @@ static int32_t page_pixel_x(int16_t x)
     return g_menu_is_coordinate_scaling != 0 ? ((int32_t)x * width) / 3200 + center : (int32_t)x + center;
 }
 
-/** Ordonnée d'un élément de page en pixels (mise à l'échelle et centrée selon
- *  l'affichage). */
+/**
+ * @brief Ordonnée d'un élément de page en pixels (mise à l'échelle en 1/2400 de hauteur, et centrée selon
+ *        l'affichage).
+ * @param y Ordonnée de la page.
+ * @return L'ordonnée à l'écran.
+ */
 static int32_t page_pixel_y(int16_t y)
 {
     int32_t height = (int32_t)g_menu_display_height;
@@ -1195,6 +1261,7 @@ static int32_t page_pixel_y(int16_t y)
 
 /* Origine : 0x004118A0 SubmitRenderPlacementRecord. */
 /* Dessine un libellé : son image (déjà préparée dans resource), puis son texte. */
+/** @brief Dessine un libellé : son image (déjà préparée), puis son texte (voir script_player_runtime.h). */
 void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
                                            const FtSoftwareRendererResourceHandle *resource)
 {
@@ -1221,7 +1288,7 @@ void ft_app_submit_render_placement_record(const FtMenuTextElement *element,
 
 
 /* Origine : 0x00411A50 DrawSoftwareResourceAtPixelPositionByOffset411A50. */
-/** Dessine une ressource de rendu à la position (x, y) en pixels. */
+/** @brief Dessine une ressource de rendu à une position en pixels (voir script_player_runtime.h). */
 int32_t ft_app_draw_page_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
@@ -1236,8 +1303,13 @@ int32_t ft_app_draw_page_resource_at_pixel_position(
 
 
 
-/* Prépare l'image d'un libellé dans la ressource *resource. Une taille nulle ou négative (négative
- * seulement si negative_only) prend celle de l'écran. */
+/**
+ * @brief Prépare l'image d'un libellé. Une taille nulle ou négative (négative seulement si negative_only)
+ *        prend celle de l'écran.
+ * @param element Libellé.
+ * @param negative_only Non nul : seule une taille négative prend celle de l'écran.
+ * @param resource Reçoit l'image préparée.
+ */
 static void build_caption_image(const FtMenuTextElement *element, int negative_only,
                                 FtSoftwareRendererResourceHandle **resource)
 {
@@ -1261,6 +1333,10 @@ static void build_caption_image(const FtMenuTextElement *element, int negative_o
  * Prépare l'image d'une entrée de la page active : son libellé (use_secondary_resource nul), ou celle
  * de sa valeur choisie, ou à défaut celle du libellé de saisie de son champ. Les libellés sans image
  * sont ignorés. Retourne 0 pour une entrée sans libellés ou hors de la page, 1 sinon.
+ */
+/**
+ * @brief Prépare l'image d'une entrée de la page active : son libellé, ou celle de sa valeur choisie, ou
+ *        à défaut celle du libellé de saisie de son champ (voir script_player_runtime.h).
  */
 int32_t ft_app_build_renderer_entry_resource(
     int32_t entry_index,

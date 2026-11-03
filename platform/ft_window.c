@@ -37,12 +37,16 @@ static Uint32 s_activation_event_type;
 static WNDPROC s_sdl_window_proc;
 
 /**
- * @brief Procédure de fenêtre placée devant celle de SDL : relaie WM_ACTIVATEAPP.
- *
- * Le jeu de 1997 se mettait en pause sur WM_ACTIVATEAPP (MainWindowProc, 0x00412210) ; la recomp
- * continue de tourner et s'en sert pour le pointeur de la souris. SDL ne
- * signale le focus que pour la fenêtre au premier plan ; une fenêtre activée sans le premier plan
- * (jeu lancé par un autre programme, comme le harnais) ne serait jamais active.
+ * @brief Procédure de fenêtre placée devant celle de SDL : relaie WM_ACTIVATEAPP. Le jeu de 1997 se mettait
+ *        en pause sur WM_ACTIVATEAPP (MainWindowProc, 0x00412210) ; la recomp continue de tourner et s'en
+ *        sert pour le pointeur de la souris. SDL ne signale le focus que pour la fenêtre au premier plan ;
+ *        une fenêtre activée sans le premier plan (jeu lancé par un autre programme, comme le harnais) ne
+ *        serait jamais active.
+ * @param window Fenêtre.
+ * @param message Message Windows.
+ * @param wparam Premier paramètre du message.
+ * @param lparam Second paramètre du message.
+ * @return Le résultat de la procédure de SDL.
  */
 static LRESULT CALLBACK activation_window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -196,6 +200,7 @@ int ft_window_set_fullscreen(int is_fullscreen, int client_width, int client_hei
     return 1;
 }
 
+/** @brief Fenêtre SDL du jeu (voir ft_window.h). */
 struct SDL_Window *ft_window_sdl_window(void)
 {
     return s_window;
@@ -259,6 +264,8 @@ void ft_window_set_text_input(int is_enabled)
 
 /**
  * @brief Traduit un événement SDL en événement de fenêtre du jeu.
+ * @param source Événement SDL.
+ * @param event Reçoit l'événement du jeu.
  * @return 1 si l'événement concerne le jeu (event rempli), 0 sinon.
  */
 static int translate_event(const SDL_Event *source, FtWindowEvent *event)

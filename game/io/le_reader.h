@@ -32,33 +32,73 @@ typedef struct FtLeReader {
     int failed;          /**< 1 dès qu'une lecture a dépassé la fin. */
 } FtLeReader;
 
-/** @brief Prépare un lecteur au début d'un bloc. */
+/**
+ * @brief Prépare un lecteur au début d'un bloc.
+ * @param reader Lecteur.
+ * @param data Bloc lu.
+ * @param size Taille du bloc, en octets.
+ */
 void ft_le_reader_init(FtLeReader *reader, const void *data, size_t size);
 
-/** @brief Place le lecteur à une position absolue (échec si elle dépasse la fin). */
+/**
+ * @brief Place le lecteur à une position absolue (échec si elle dépasse la fin).
+ * @param reader Lecteur.
+ * @param position Position, en octets depuis le début du bloc.
+ */
 void ft_le_reader_seek(FtLeReader *reader, size_t position);
 
 
-/** @brief Lit un entier de 16 bits sans signe. */
+/**
+ * @brief Lit un entier de 16 bits sans signe.
+ * @param reader Lecteur.
+ * @return L'entier, ou 0 après un échec.
+ */
 uint16_t ft_le_read_u16(FtLeReader *reader);
 
-/** @brief Lit un entier de 16 bits signé. */
+/**
+ * @brief Lit un entier de 16 bits signé.
+ * @param reader Lecteur.
+ * @return L'entier, ou 0 après un échec.
+ */
 int16_t ft_le_read_i16(FtLeReader *reader);
 
-/** @brief Lit un entier de 32 bits sans signe. */
+/**
+ * @brief Lit un entier de 32 bits sans signe.
+ * @param reader Lecteur.
+ * @return L'entier, ou 0 après un échec.
+ */
 uint32_t ft_le_read_u32(FtLeReader *reader);
 
-/** @brief Lit un entier de 32 bits signé. */
+/**
+ * @brief Lit un entier de 32 bits signé.
+ * @param reader Lecteur.
+ * @return L'entier, ou 0 après un échec.
+ */
 int32_t ft_le_read_i32(FtLeReader *reader);
 
 
-/** @brief Copie count octets tels quels (texte, pixels). */
+/**
+ * @brief Copie des octets tels quels (texte, pixels) ; des zéros après un échec.
+ * @param reader Lecteur.
+ * @param out Reçoit les octets.
+ * @param count Nombre d'octets.
+ */
 void ft_le_read_bytes(FtLeReader *reader, void *out, size_t count);
 
-/** @brief Entier de 16 bits sans signe à un décalage d'un bloc (sans contrôle de taille). */
+/**
+ * @brief Entier de 16 bits sans signe à un décalage d'un bloc (sans contrôle de taille).
+ * @param data Bloc.
+ * @param offset Décalage, en octets.
+ * @return L'entier.
+ */
 uint16_t ft_le_u16_at(const void *data, size_t offset);
 
-/** @brief Entier de 32 bits sans signe à un décalage d'un bloc (sans contrôle de taille). */
+/**
+ * @brief Entier de 32 bits sans signe à un décalage d'un bloc (sans contrôle de taille).
+ * @param data Bloc.
+ * @param offset Décalage, en octets.
+ * @return L'entier.
+ */
 uint32_t ft_le_u32_at(const void *data, size_t offset);
 
 /**

@@ -34,8 +34,7 @@
 #define FT_MESSAGE_RENDER_FRAME_WIDTH g_frame_width
 
 /* Origine : 0x00441290 AddTimedMessage. */
-/** Affiche un message pendant lifetime images (cinq places au plus). Rend la place prise, ou -1
- *  si toutes sont occupées. */
+/** @brief Affiche un message pendant un nombre d'images (cinq places au plus) (voir timed_messages.h). */
 int32_t ft_app_add_timed_message(
     const char *text,
     int32_t lifetime,

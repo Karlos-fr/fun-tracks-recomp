@@ -48,7 +48,10 @@ static int s_music_channel_count;
 /** Volume de la musique, 0 à 1. */
 static float s_music_gain = 1.0f;
 
-/** Prépare le sous-système audio de SDL ; false s'il n'y a pas de son. */
+/**
+ * @brief Prépare le sous-système audio de SDL.
+ * @return false s'il n'y a pas de son.
+ */
 static bool initialize_audio_subsystem(void)
 {
     if (SDL_WasInit(SDL_INIT_AUDIO) != 0) {
@@ -57,7 +60,12 @@ static bool initialize_audio_subsystem(void)
     return SDL_InitSubSystem(SDL_INIT_AUDIO);
 }
 
-/** Format SDL des échantillons du mélangeur du jeu : 16 bits signés ou 8 bits non signés. */
+/**
+ * @brief Format SDL des échantillons du mélangeur du jeu : 16 bits signés ou 8 bits non signés.
+ * @param sample_bits Bits par échantillon (8 ou 16).
+ * @param format Reçoit le format.
+ * @return false pour une autre taille.
+ */
 static bool select_output_format(int sample_bits, SDL_AudioFormat *format)
 {
     if (sample_bits == 16) {
@@ -130,7 +138,10 @@ void ft_audio_set_virtual_output(long (*clock_ms)(void))
     s_virtual_clock = clock_ms;
 }
 
-/** Trames déjà jouées par la sortie virtuelle, d'après son horloge. */
+/**
+ * @brief Trames déjà jouées par la sortie virtuelle, d'après son horloge.
+ * @return Le nombre de trames.
+ */
 static Uint64 virtual_played_frames(void)
 {
     long elapsed_ms = s_virtual_clock() - s_virtual_origin_ms;
@@ -167,9 +178,11 @@ int ft_audio_get_queued_output_frames(void)
 }
 
 /**
- * @brief Outil de montage (FT_HARNESS_AUDIO=fichier) : écrit les trames de la sortie virtuelle
- *        à leur place sur l'horloge du harnais (PCM brut à partir du tick 0, silence entre deux
- *        blocs) ; le format est noté dans fichier.txt.
+ * @brief Outil de montage (FT_HARNESS_AUDIO=fichier) : écrit les trames de la sortie virtuelle à leur place
+ *        sur l'horloge du harnais (PCM brut à partir du tick 0, silence entre deux blocs) ; le format est
+ *        noté dans fichier.txt.
+ * @param samples Trames.
+ * @param frame_count Nombre de trames.
  */
 static void record_virtual_output(const void *samples, int frame_count)
 {
@@ -233,7 +246,13 @@ void ft_audio_clear_output(void)
     }
 }
 
-/** Fil audio de SDL : demande à la source de quoi couvrir ce que le périphérique réclame. */
+/**
+ * @brief Fil audio de SDL : demande à la source de quoi couvrir ce que le périphérique réclame.
+ * @param user_data Ignoré.
+ * @param stream Flux de la musique.
+ * @param additional_amount Octets demandés en plus.
+ * @param total_amount Octets demandés en tout.
+ */
 static void SDLCALL pull_music(void *user_data, SDL_AudioStream *stream, int additional_amount,
                                int total_amount)
 {

@@ -13,6 +13,7 @@
 
 #include "game/settings/settings_file.h"
 
+/** @brief Banc du fichier de réglages (voir unit_test.h). */
 int ft_unit_test_settings_file(void)
 {
     static const char *const name = "réglages fun_win.btz";

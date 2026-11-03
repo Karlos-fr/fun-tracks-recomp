@@ -7,9 +7,15 @@
 
 #include "game/simulation/update_car_track_collision_state.h"
 
-/** Range dans output les bords de triangles proches du point
- *  (x, y, z), sans les paires inversées ; mode choisit la distance
- *  et les faces. Rend le nombre de bords gardés. */
+/**
+ * @brief Range les bords de triangles proches d'un point, sans les paires inversées.
+ * @param output Reçoit les bords.
+ * @param x Abscisse du point.
+ * @param y Hauteur du point.
+ * @param z Profondeur du point.
+ * @param mode Choix de la distance et des faces.
+ * @return Le nombre de bords gardés.
+ */
 int32_t ft_sim_collect_nearby_track_collision_geometry(double *output,
     int32_t x, int32_t y, int32_t z, int32_t mode);
 

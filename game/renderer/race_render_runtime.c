@@ -14,8 +14,10 @@
 uint8_t g_gfx_blended_palette[768];
 
 /* Origine : 0x00446040 BlendRgbPaletteTowardColor. */
-/** Mélange une palette (768 octets) vers une couleur, sauf les entrées
- *  masquées ; rend la palette de travail. */
+/**
+ * @brief Mélange une palette (768 octets) vers une couleur, sauf les entrées masquées
+ *        (voir race_render_runtime.h).
+ */
 uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     const uint8_t *source_arg,
     int32_t red,
@@ -52,7 +54,10 @@ uint8_t *ft_gfx_blend_rgb_palette_toward_color(
     return g_gfx_blended_palette;
 }
 
-/** Nombre de pixels de l'image (largeur × hauteur). */
+/**
+ * @brief Nombre de pixels de l'image (largeur × hauteur).
+ * @return Le nombre de pixels.
+ */
 static __inline uint32_t count_screenshot_pixels(void)
 {
     uint32_t pixel_count;

@@ -8,8 +8,8 @@
 #include "game/math/fixed_point.h"
 
 /**
- * @brief 2^32 / divisor, sur 32 bits (le quotient complet est tronqué : divisor = 1 rend 0).
- * @param divisor Diviseur non nul. Origine : 0x00458370.
+ * @brief 2^32 / divisor, sur 32 bits (le quotient complet est tronqué : divisor = 1 rend 0)
+ *        (voir fixed_point.h).
  */
 uint32_t ft_math_q32_reciprocal(uint32_t divisor)
 {
@@ -17,19 +17,15 @@ uint32_t ft_math_q32_reciprocal(uint32_t divisor)
 }
 
 /**
- * @brief (numerator × 65 536) / denominator, en entiers signés (dividende sur 64 bits).
- * @param numerator Numérateur.
- * @param denominator Dénominateur non nul ; le quotient doit tenir sur 32 bits. Origine : 0x00412580.
+ * @brief (numerator × 65 536) / denominator, en entiers signés (dividende sur 64 bits)
+ *        (voir fixed_point.h).
  */
 int32_t ft_math_q16_ratio(int32_t numerator, int32_t denominator)
 {
     return (int32_t)(((int64_t)numerator * 65536) / denominator);
 }
 
-/**
- * @brief Moitié haute du produit non signé de deux mots de 32 bits.
- * Origine : 0x00465EF0.
- */
+/** @brief Moitié haute du produit non signé de deux mots de 32 bits (voir fixed_point.h). */
 uint32_t ft_math_multiply_high32(uint32_t left, uint32_t right)
 {
     return (uint32_t)(((uint64_t)left * right) >> 32);

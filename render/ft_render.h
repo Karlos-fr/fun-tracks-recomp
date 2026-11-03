@@ -41,22 +41,30 @@ typedef enum FtRenderEngineKind {
     FT_RENDER_ENGINE_METAL = 3     /**< Scène 3D, WebGPU sur Metal. */
 } FtRenderEngineKind;
 
-/** @brief Nombre de moteurs proposés sur cette plateforme (le logiciel en premier). */
+/**
+ * @brief Nombre de moteurs proposés sur cette plateforme (le logiciel en premier).
+ * @return Le nombre de moteurs.
+ */
 int ft_render_engine_count(void);
 
 /**
  * @brief Moteur proposé de rang index (0 : logiciel).
+ * @param index Rang du moteur.
  * @return Un FtRenderEngineKind ; le logiciel pour un rang hors de la liste.
  */
 int ft_render_engine_at(int index);
 
 /**
  * @brief Rang d'un moteur parmi ceux proposés (inverse de ft_render_engine_at).
+ * @param kind Moteur (FtRenderEngineKind).
  * @return Le rang, ou 0 (logiciel) pour un moteur que la plateforme ne propose pas.
  */
 int ft_render_engine_index(int kind);
 
-/** @brief Moteur demandé (réglage « engine », ou dernier choix), un FtRenderEngineKind. */
+/**
+ * @brief Moteur demandé (réglage « engine » lu au premier appel, ou dernier choix).
+ * @return Un FtRenderEngineKind.
+ */
 int ft_render_get_engine(void);
 
 /**
@@ -66,7 +74,10 @@ int ft_render_get_engine(void);
  */
 void ft_render_set_engine(int kind);
 
-/** @brief Moteur en service : celui demandé, ou le logiciel après un repli. */
+/**
+ * @brief Moteur en service : celui demandé, ou le logiciel après un repli.
+ * @return Un FtRenderEngineKind.
+ */
 int ft_render_active_engine(void);
 
 /**
@@ -111,16 +122,16 @@ void ft_render_get_image_scale(double *scale_x, double *scale_y);
 uint32_t ft_render_random_seed(void);
 
 /**
- * @brief Largeur de l'image élargie où l'interface de course est recomposée en écran large (l'image
- *        du jeu au milieu, une marge de chaque côté) : la largeur de l'image du jeu fois
- *        ft_render_wide_view_factor dans une image de course, sa largeur sinon.
+ * @brief Largeur de l'image élargie où l'interface de course est recomposée en écran large (l'image du jeu au
+ *        milieu, une marge de chaque côté) : la largeur de l'image du jeu fois ft_render_wide_view_factor
+ *        dans une image de course, sa largeur sinon.
+ * @return La largeur, en pixels de l'image du jeu.
  */
 int ft_render_wide_image_width(void);
 
 /**
- * @brief Élargissement des vues de course par l'écran large : largeur de la fenêtre sur sa largeur
- *        en 4:3 (1,33 en 16:9), ou 1 sans élargissement (moteur logiciel, format 4:3, fenêtre
- *        étroite).
+ * @brief Élargissement des vues de course par l'écran large : largeur de la fenêtre sur sa largeur en 4:3.
+ * @return 1,33 en 16:9, ou 1 sans élargissement (moteur logiciel, format 4:3, fenêtre étroite).
  */
 double ft_render_wide_view_factor(void);
 

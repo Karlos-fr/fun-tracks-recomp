@@ -7,8 +7,10 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
-/** Met à jour les objets de la voiture car_index : caisse, quatre roues,
- *  ombre et nom. */
+/**
+ * @brief Place la caisse, les quatre roues, l'ombre et le nom d'une voiture dans le monde.
+ * @param car_index Voiture.
+ */
 extern void ft_sim_update_car_and_wheel_objects(int32_t car_index);
 
 #endif

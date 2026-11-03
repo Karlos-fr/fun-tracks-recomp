@@ -21,31 +21,51 @@ extern "C" {
 /** Taille de l'en-tête d'un bloc (identifiant et taille). */
 #define FT_LI_CHUNK_HEADER_SIZE 8
 
-/** @brief Identifiant d'un bloc (quatre lettres lues en entier petit-boutiste). */
+/**
+ * @brief Identifiant d'un bloc (quatre lettres lues en entier petit-boutiste).
+ * @param chunk Bloc.
+ * @return L'identifiant.
+ */
 static inline uint32_t ft_li_chunk_tag(const void *chunk)
 {
     return ft_le_u32_at(chunk, 0);
 }
 
-/** @brief Taille du contenu d'un bloc, en octets. */
+/**
+ * @brief Taille du contenu d'un bloc.
+ * @param chunk Bloc.
+ * @return La taille, en octets.
+ */
 static inline int32_t ft_li_chunk_payload_size(const void *chunk)
 {
     return (int32_t)ft_le_u32_at(chunk, 4);
 }
 
-/** @brief Premier octet du contenu d'un bloc. */
+/**
+ * @brief Premier octet du contenu d'un bloc.
+ * @param chunk Bloc.
+ * @return Le début du contenu.
+ */
 static inline const uint8_t *ft_li_chunk_payload(const void *chunk)
 {
     return (const uint8_t *)chunk + FT_LI_CHUNK_HEADER_SIZE;
 }
 
-/** @brief Bloc suivant. */
+/**
+ * @brief Bloc suivant.
+ * @param chunk Bloc.
+ * @return Le bloc suivant.
+ */
 static inline const uint8_t *ft_li_chunk_next(const void *chunk)
 {
     return ft_li_chunk_payload(chunk) + ft_li_chunk_payload_size(chunk);
 }
 
-/** @brief Entier de 16 bits signé à un octet donné du contenu. */
+/**
+ * @brief Entier de 16 bits signé à un octet donné du contenu.
+ * @param bytes Premier octet.
+ * @return L'entier.
+ */
 static inline int16_t ft_li_i16_at(const uint8_t *bytes)
 {
     return (int16_t)ft_le_u16_at(bytes, 0);

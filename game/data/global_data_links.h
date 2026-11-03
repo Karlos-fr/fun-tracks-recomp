@@ -92,8 +92,13 @@ extern int32_t g_race_observed_car_index;
 
 /* --- Tables et réglages définis avec le cycle de vie du jeu (game_lifecycle_graphics.c) ---------- */
 
-/** Recopie size octets du bloc des tables de voiture de l'original (poids de surface, effets,
- *  valeurs de son, S_PAN), à offset octets de 0x004972B0 ; zéros hors du bloc. */
+/**
+ * @brief Recopie des octets du bloc des tables de voiture de l'original (poids de surface, effets, valeurs de
+ *        son, S_PAN, à partir de 0x004972B0), d'après leur décalage ; zéros hors du bloc.
+ * @param offset Décalage depuis 0x004972B0, en octets.
+ * @param out Reçoit les octets.
+ * @param size Nombre d'octets.
+ */
 void ft_app_read_car_table_block(int32_t offset, void *out, size_t size);
 
 /* --- État de course, météo et interface (global_data_links.c) ----------------------------------- */

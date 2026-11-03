@@ -17,10 +17,15 @@
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
 
-/*
- * Recomp (étape 10) : en mode 3D, l'interface copiée après le décor (textes, compteurs, jauges)
- * va au moteur GPU, qui la pose sur la scène avec la position, la découpe et la table de mélange
- * du noyau de copie (0x00465CE5, ou 0x00468DA0 pour un sprite tourné).
+/**
+ * @brief Recomp (étape 10) : en mode 3D, l'interface copiée après le décor (textes, compteurs, jauges) va au
+ *        moteur GPU, qui la pose sur la scène avec la position, la découpe et la table de mélange du noyau de
+ *        copie (0x00465CE5, ou 0x00468DA0 pour un sprite tourné).
+ * @param target Image visée et sa découpe.
+ * @param x_fixed8 Abscisse, en 256e de pixel.
+ * @param y_fixed8 Ordonnée, en 256e de pixel.
+ * @param source Image du sprite.
+ * @param matrix Matrice de rotation et d'échelle (16.16), ou NULL pour un sprite droit.
  */
 static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x_fixed8, int32_t y_fixed8,
                                    const FtRenderSpriteSource *source, const int32_t *matrix)
@@ -94,6 +99,10 @@ static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x
 /* Origine : 0x00456F90 RegisterSoftwareRendererCallbacks. */
 /* Recomp (étape 8.3) : la table d'appels du rendu logiciel n'est plus remplie (graphics_dispatch.c
  * appelle les routines directement) ; restent les préparations. */
+/**
+ * @brief Recomp (étape 8.3) : la table d'appels du rendu logiciel n'est plus remplie (graphics_dispatch.c
+ *        appelle les routines directement) (voir software_renderer.h).
+ */
 int32_t ft_render_register_software_renderer_callbacks(void)
 {
     ft_render_initialize_software_renderer_resource_handle_pool();
@@ -101,17 +110,16 @@ int32_t ft_render_register_software_renderer_callbacks(void)
 }
 
 /* Origine : 0x00457050 SoftwareRendererCallback00. */
-/** Rappel vide du rendu logiciel ; rend 1. */
+/** @brief Rappel vide du rendu logiciel (voir software_renderer.h). */
 int32_t ft_render_software_renderer_callback00(void) { return 1; }
 
 /* Origine : 0x00457060 SoftwareRendererCallback04. */
-/** Rappel vide du rendu logiciel ; rend 1. */
+/** @brief Rappel vide du rendu logiciel (voir software_renderer.h). */
 int32_t ft_render_software_renderer_callback04(void) { return 1; }
 
 
 /* Origine : 0x00457090 ConfigureSoftwareRendererState. */
-/** Pose l'image, son pas, ses dimensions et ses bits par pixel ;
- *  la vue couvre toute l'image. Rend 1. */
+/** @brief Pose l'image, son pas, ses dimensions et ses bits par pixel (voir software_renderer.h). */
 int32_t ft_render_configure_software_renderer_state(
     uint8_t *buffer, uint32_t pitch, uint32_t width,
     uint32_t height, uint32_t bits_per_pixel)
@@ -147,7 +155,7 @@ int32_t ft_render_configure_software_renderer_state(
 
 
 /* Origine : 0x00457150 SetSoftwareRendererViewport. */
-/** Pose la vue (bornée à l'image) ; rend 1. */
+/** @brief Pose la vue, bornée à l'image (voir software_renderer.h). */
 int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom)
 {
     if (left < 0 || top < 0 || right <= left || bottom <= top ||
@@ -179,8 +187,10 @@ int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int3
 }
 
 /* Origine : 0x004572E0 SubmitSoftwareRendererResource. */
-/** Trace une ressource à une position, avec une transformation
- *  facultative ; rend 1. */
+/**
+ * @brief Trace une ressource à une position, avec une transformation facultative
+ *        (voir software_renderer.h).
+ */
 int32_t ft_render_submit_software_renderer_resource(
     const FtSoftwareRendererResourceHandle *resource, const int32_t *position,
     const FtSoftwareRendererTransform *transform)

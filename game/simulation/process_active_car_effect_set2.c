@@ -12,7 +12,13 @@
 #include "game/application/world_asset_loading.h"
 #include "game/simulation/active_car_surface_effect.h"
 
-/* process active car effect set2 */
+/**
+ * @brief Décalage latéral d'un effet de surface : perpendiculaire au cap de la voiture, à la distance de la
+ *        table de son modèle.
+ * @param projection_car Voiture.
+ * @param offset_x Reçoit le décalage en x.
+ * @param offset_z Reçoit le décalage en z.
+ */
 
 static __inline void project_surface_effect_offset(
     FtSimCar *projection_car, double *offset_x, double *offset_z)

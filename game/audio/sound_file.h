@@ -72,20 +72,32 @@ typedef struct FtSoundFileWaveLoop {
     uint32_t loop_end;   /**< Fin de la première. */
 } FtSoundFileWaveLoop;
 
-/** @brief Lit les champs utiles des FT_SOUND_FILE_GF1_HEADER_SIZE premiers octets d'un .PAT. */
+/**
+ * @brief Lit les champs utiles des FT_SOUND_FILE_GF1_HEADER_SIZE premiers octets d'un .PAT.
+ * @param bytes En-tête du fichier.
+ * @param header Reçoit les champs.
+ */
 void ft_sound_file_read_gf1(const uint8_t *bytes, FtSoundFileGf1 *header);
 
-/** @brief Lit les champs utiles des FT_SOUND_FILE_XI_HEADER_SIZE octets de l'en-tête d'un .XI. */
+/**
+ * @brief Lit les champs utiles des FT_SOUND_FILE_XI_HEADER_SIZE octets de l'en-tête d'un .XI.
+ * @param bytes En-tête de l'échantillon.
+ * @param header Reçoit les champs.
+ */
 void ft_sound_file_read_xi(const uint8_t *bytes, FtSoundFileXi *header);
 
-/** @brief Lit les FT_SOUND_FILE_WAVE_FORMAT_SIZE premiers octets d'un bloc « fmt ». */
+/**
+ * @brief Lit les FT_SOUND_FILE_WAVE_FORMAT_SIZE premiers octets d'un bloc « fmt ».
+ * @param bytes Début du bloc (sans son en-tête de 8 octets).
+ * @param format Reçoit le format.
+ */
 void ft_sound_file_read_wave_format(const uint8_t *bytes, FtSoundFileWaveFormat *format);
 
 /**
  * @brief Lit la boucle d'un bloc « smpl ».
  * @param bytes Début du bloc (sans son en-tête de 8 octets).
- * @param size Octets lus (au plus FT_SOUND_FILE_WAVE_SAMPLER_SIZE) ; un champ hors de cette
- * taille vaut 0.
+ * @param size Octets lus (au plus FT_SOUND_FILE_WAVE_SAMPLER_SIZE) ; un champ hors de cette taille vaut 0.
+ * @param loop Reçoit la boucle.
  */
 void ft_sound_file_read_wave_loop(const uint8_t *bytes, size_t size, FtSoundFileWaveLoop *loop);
 

@@ -203,8 +203,12 @@ static int32_t s_view_cache_clip_max_x;
 /* Origine : 0x0050DD6C g_FtRasterizerFlagByOffset50DD6C. */
 static int32_t s_command_list_remaining;
 
-/* Genre de la commande suivante (11 mots plus loin), 0 s'il n'en reste pas : l'original lisait
- * cet octet avant de compter les commandes restantes, au-delà du bloc après la dernière. */
+/**
+ * @brief Genre de la commande suivante (11 mots plus loin) : l'original lisait cet octet avant de compter les
+ *        commandes restantes, au-delà du bloc après la dernière.
+ * @param command Commande en cours.
+ * @return Le genre de la suivante, 0 s'il n'en reste pas.
+ */
 static int32_t next_command_tag(const int32_t *command)
 {
     return s_command_list_remaining > 1 ? *((const unsigned char *)command + 44) : 0;
@@ -294,6 +298,11 @@ static int32_t s_texel17_texel_row;
  * (liste terminée par un pointeur nul). Lit aussi au hasard quelques octets des réserves de mémoire
  * (bizarrerie d'origine sans effet). Rend la liste des commandes.
  */
+/**
+ * @brief Fixe les limites du découpage, exécute les étapes activées du rendu du monde, puis range dans
+ *        g_world_record_pool_base les commandes des seaux de profondeur, du plus lointain au plus proche
+ *        (voir world_scene.h).
+ */
 void **ft_scene_render_current_world_scene(void)
 {
     FtRendererBucketNode **bucket_head;
@@ -355,7 +364,11 @@ void **ft_scene_render_current_world_scene(void)
 }
 
 
-/* Inscrit une zone de mémoire parmi celles que la scène lit au hasard (deux mots par zone). */
+/**
+ * @brief Inscrit une zone de mémoire parmi celles que la scène lit au hasard (deux mots par zone).
+ * @param base Début de la zone.
+ * @param size Taille en octets.
+ */
 static void add_memory_region(void *base, int32_t size)
 {
     FtWorldMemoryRegionDescriptor *region = &g_world_memory_region_descriptors[g_world_memory_pool_descriptor_count / 2];
@@ -365,7 +378,10 @@ static void add_memory_region(void *base, int32_t size)
     g_world_memory_pool_descriptor_count += 2;
 }
 
-/* Inscrit une allocation à libérer à l'arrêt du monde. */
+/**
+ * @brief Inscrit une allocation à libérer à l'arrêt du monde.
+ * @param allocation Allocation.
+ */
 static void add_owned_allocation(void *allocation)
 {
     g_world_owned_allocation_table[g_world_owned_allocation_count++] = allocation;
@@ -374,6 +390,10 @@ static void add_owned_allocation(void *allocation)
 /* Origine : 0x00446A00 InitializeWorldMemoryPools. */
 /* Alloue les réserves du monde, les inscrit, règle l'état du rendu par défaut et calcule la table des
  * sinus (8100 valeurs, de -180 à 630 degrés par dixième). Rend l'état du rendu, ou 0. */
+/**
+ * @brief Alloue les réserves du monde, les inscrit, règle l'état du rendu par défaut et calcule la table
+ *        des sinus (8100 valeurs, de -180 à 630 degrés par dixième) (voir world_scene.h).
+ */
 FtWorldRendererState *__cdecl ft_scene_initialize_world_memory_pools(void)
 {
     FtWorldRendererState *state;
@@ -483,6 +503,10 @@ const unsigned char *g_world_scene_palette;
 /* Origine : 0x00446DD0 InitializeWorldSpatialIndex. */
 /* Crée la grille (cellules de 256 unités) et la pile des objets spatiaux libres. Rend 0, ou -1 si une
  * allocation échoue. */
+/**
+ * @brief Crée la grille (cellules de 256 unités) et la pile des objets spatiaux libres
+ *        (voir world_scene.h).
+ */
 int32_t ft_scene_initialize_world_spatial_index(
     int32_t world_width,
     int32_t world_height,
@@ -516,8 +540,12 @@ int32_t ft_scene_initialize_world_spatial_index(
 }
 
 
-/* Plus grande distance d'un sommet au centre (sommets dont |x| + |y| + |z| dépasse le maximum courant),
- * au moins -1000. */
+/**
+ * @brief Plus grande distance d'un sommet au centre (sommets dont |x| + |y| + |z| dépasse le maximum
+ *        courant).
+ * @param mesh Maillage.
+ * @return Le rayon, au moins -1000.
+ */
 static int32_t mesh_radius(const FtWorldMesh *mesh)
 {
     int32_t maximum_radius = -1000;
@@ -542,6 +570,7 @@ static int32_t mesh_radius(const FtWorldMesh *mesh)
 /* Origine : 0x00446EC0 AllocateWorldSpatialObject. */
 /* Prend un objet spatial libre pour le propriétaire owner, de maillage mesh ; un rayon -1 est calculé
  * d'après les sommets. Rend 0, ou -1 si la réserve est vide. */
+/** @brief Prend un objet spatial libre pour un propriétaire (voir world_scene.h). */
 int32_t ft_scene_allocate_world_spatial_object(
     FtAnimatedObjectTransform *owner,
     const FtWorldMesh *mesh,
@@ -581,14 +610,23 @@ int32_t ft_scene_allocate_world_spatial_object(
 }
 
 
-/* Cellule de la grille qui contient la position (x, z). */
+/**
+ * @brief Cellule de la grille qui contient une position.
+ * @param x Abscisse.
+ * @param z Profondeur.
+ * @return La tête de liste de la cellule.
+ */
 static FtSpatialObject **spatial_cell(int32_t x, int32_t z)
 {
     return &g_world_spatial_cell_heads[(z / FT_WORLD_SPATIAL_CELL_UNITS) * g_world_spatial_grid_width +
                                        x / FT_WORLD_SPATIAL_CELL_UNITS];
 }
 
-/* Retire un objet de la liste de sa cellule. */
+/**
+ * @brief Retire un objet de la liste de sa cellule.
+ * @param cell Tête de liste de la cellule.
+ * @param object Objet retiré.
+ */
 static void unlink_spatial_object(FtSpatialObject **cell, FtSpatialObject *object)
 {
     FtSpatialObject *current = *cell;
@@ -606,6 +644,10 @@ static void unlink_spatial_object(FtSpatialObject **cell, FtSpatialObject *objec
 /* Origine : 0x00446FE0 InsertWorldSpatialObject. */
 /* Recopie la position et l'orientation du propriétaire dans son objet spatial, puis l'ajoute en tête
  * de sa cellule, sauf s'il y est déjà (movement_mode à 1). Rend 0. */
+/**
+ * @brief Recopie la position et l'orientation du propriétaire dans son objet spatial, puis l'ajoute en
+ *        tête de sa cellule, sauf s'il y est déjà (movement_mode à 1) (voir world_scene.h).
+ */
 int32_t ft_scene_insert_world_spatial_object(FtAnimatedObjectTransform *owner)
 {
     FtSpatialObject *object;
@@ -631,6 +673,7 @@ int32_t ft_scene_insert_world_spatial_object(FtAnimatedObjectTransform *owner)
 /* Origine : 0x00447060 MoveWorldObject. */
 /* Déplace l'objet spatial du propriétaire à sa position ; s'il est dans la grille et change de cellule,
  * il y est déplacé. Rend 0, ou -1 hors du monde (rien n'est alors changé). */
+/** @brief Déplace l'objet spatial du propriétaire à sa position (voir world_scene.h). */
 int32_t ft_scene_move_world_object(FtAnimatedObjectTransform *transform)
 {
     FtSpatialObject *object = transform->spatial_object;
@@ -667,6 +710,10 @@ int32_t ft_scene_move_world_object(FtAnimatedObjectTransform *transform)
 /* Origine : 0x004471A0 InitializeSpatialObject. */
 /* Remplace le maillage et les champs courts de l'objet spatial du propriétaire ; un rayon -1 est
  * calculé d'après les sommets. Rend 0. */
+/**
+ * @brief Remplace le maillage et les champs courts de l'objet spatial du propriétaire
+ *        (voir world_scene.h).
+ */
 int ft_scene_initialize_spatial_object(
     FtAnimatedObjectTransform *owner,
     const FtWorldMesh *mesh,
@@ -710,6 +757,7 @@ int ft_scene_initialize_spatial_object(
 
 /* Origine : 0x00447280 RemoveWorldSpatialObject. */
 /* Retire de la grille l'objet spatial du propriétaire, s'il y est. Rend 0. */
+/** @brief Retire de la grille l'objet spatial du propriétaire, s'il y est (voir world_scene.h). */
 int32_t __cdecl ft_scene_remove_world_spatial_object(FtAnimatedObjectTransform *owner)
 {
     if (owner->movement_mode == 1) {
@@ -727,6 +775,10 @@ int32_t __cdecl ft_scene_remove_world_spatial_object(FtAnimatedObjectTransform *
 /*
  * Règle les dimensions de la vue : échelles de projection (253 et 207,46 pour 320 × 200), profondeur
  * minimale et centre de l'écran. Rend 0.
+ */
+/**
+ * @brief Règle les dimensions de la vue : échelles de projection (253 et 207,46 pour 320 × 200),
+ *        profondeur minimale et centre de l'écran (voir world_scene.h).
  */
 int32_t ft_scene_configure_world_renderer_dimensions(int32_t width, int32_t height)
 {
@@ -821,6 +873,10 @@ enum FtScenePaletteLimits {
 /* These aliases describe the shared allocation tables, not private storage. */
 
 /* Origine : 0x004473B0 BuildTextureMipmaps. */
+/**
+ * @brief Construit jusqu'à quatre niveaux réduits d'une texture et, au besoin, ses quatre plans
+ *        interpolés par palette (voir world_scene.h).
+ */
 int32_t ft_scene_build_texture_mipmaps(
     uint8_t **texture_slot,
     int32_t scale_seed,
@@ -995,7 +1051,7 @@ int32_t ft_scene_build_texture_mipmaps(
 }
 
 /* Origine : 0x004476F0 BuildPaletteInterpolatedTextureBlocks. */
-/** Construit les plans de texture interpolés par la palette. */
+/** @brief Construit les plans de texture interpolés par la palette (voir world_scene.h). */
 void ft_scene_build_palette_interpolated_texture_blocks(
     const unsigned char *source_indices,
     const unsigned char *palette_rgba,
@@ -1317,8 +1373,10 @@ void ft_scene_build_palette_interpolated_texture_blocks(
 }
 
 /* Origine : 0x004480E0 ConvertIndexedImageWithPaletteDither. */
-/** Convertit une image indexée par quatre échantillons voisins
- *  de palette, avec diffusion de la moitié de l'erreur. */
+/**
+ * @brief Convertit une image indexée par quatre échantillons voisins de palette, avec diffusion de la
+ *        moitié de l'erreur (voir world_scene.h).
+ */
 void ft_scene_convert_indexed_image_with_palette_dither(
     const unsigned char *source,
     unsigned char *destination,
@@ -1434,6 +1492,7 @@ void ft_scene_convert_indexed_image_with_palette_dither(
 
 /* Origine : 0x00448320 ConvertIndexedImageWithRadiusPaletteDither. */
 /* Rayons x et y bornés par des tests > 0 stricts, comme dans l'original. */
+/** @brief Même conversion, avec des échantillons écartés d'un rayon (voir world_scene.h). */
 void ft_scene_convert_indexed_image_with_radius_palette_dither(
     const unsigned char *source,
     unsigned char *destination,
@@ -1629,8 +1688,12 @@ void ft_scene_convert_indexed_image_with_radius_palette_dither(
     }
 }
 
-/** Somme de contrôle d'une palette (addition puis rotation
- *  d'un bit, gardée sur 16 bits par l'appelant). */
+/**
+ * @brief Somme de contrôle d'une palette (addition puis rotation d'un bit, gardée sur 16 bits par
+ *        l'appelant).
+ * @param palette Palette.
+ * @return La somme.
+ */
 static __inline uint32_t compute_palette_checksum(const FtPaletteRgbBytes *palette)
 {
     uint32_t checksum = 0;
@@ -1644,8 +1707,10 @@ static __inline uint32_t compute_palette_checksum(const FtPaletteRgbBytes *palet
 }
 
 /* Origine : 0x00448750 LoadOrBuildPaletteConversionTable. */
-/** Charge ou construit la table de conversion de la palette du
- *  niveau. */
+/**
+ * @brief Charge ou construit la table de conversion de la palette du niveau (LEVELS\<somme>conv.tab)
+ *        (voir world_scene.h).
+ */
 void ft_scene_load_or_build_palette_conversion_table(void *unused_workspace, const unsigned char *palette)
 {
     int32_t table_index;
@@ -2030,7 +2095,7 @@ int32_t g_scene_memory_sample_frame = 1;
 FtWorldRendererState *g_world_renderer_state;
 
 /* Origine : 0x00448AC0 UpdateOrientationAngles. */
-/** Avance les angles d'orientation de la vue. */
+/** @brief Avance les angles d'orientation de la vue (voir world_scene.h). */
 int32_t ft_scene_update_orientation_angles(void)
 {
     FtOrientationState *state;
@@ -2132,7 +2197,7 @@ heading_done:
 #define FT_SPATIAL_ROWS (g_scene_view_window_rows)
 
 /* Origine : 0x00448D60 CollectNearbyWorldSpatialObjects. */
-/** Rassemble les objets spatiaux proches ; rend 0. */
+/** @brief Rassemble les objets spatiaux proches (voir world_scene.h). */
 int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 {
     int32_t direction;
@@ -2252,8 +2317,14 @@ int32_t __cdecl ft_scene_collect_nearby_world_spatial_objects(void)
 /* Recomp : places de la liste des objets visibles (g_world_dword_pool1500). */
 #define FT_VIEW_VISIBLE_CAPACITY 1500
 
-/* Recomp : ajoute à la liste des objets visibles ceux d'une cellule de la grille, comme le parcours
- * d'origine (le premier objet, puis sa chaîne, s'il est actif ; filtre du groupe visible). */
+/**
+ * @brief Recomp : ajoute à la liste des objets visibles ceux d'une cellule de la grille, comme le parcours
+ *        d'origine (le premier objet, puis sa chaîne, s'il est actif ; filtre du groupe visible).
+ * @param state État de la vue.
+ * @param row Rangée de la cellule.
+ * @param column Colonne de la cellule.
+ * @param filter Groupe visible.
+ */
 static void add_wide_view_cell(FtWorldRendererViewTransformState *state, int32_t row, int32_t column,
                                int32_t filter)
 {
@@ -2280,13 +2351,14 @@ static void add_wide_view_cell(FtWorldRendererViewTransformState *state, int32_t
     }
 }
 
-/*
- * Recomp (docs/WIDESCREEN_PLAN.md, étape 2) : en écran large, la vue de course montre plus de décor
- * sur les côtés ; la fenêtre de cellules parcourue autour de la caméra est élargie d'autant (factor :
- * largeur de la vue sur sa largeur en 4:3). Même centre que la fenêtre d'origine : le carré de côté
- * view_cell_span, ou le disque d'environ 10 cellules de rayon avancé dans la direction de la caméra
- * (g_scene_view_window_rows, g_scene_view_direction_cell_offsets), qu'il contient. Le jeu ne rejette
- * ensuite les objets que verticalement (le rejet horizontal de 0x00448FA0 ne se produit jamais).
+/**
+ * @brief Recomp (docs/WIDESCREEN_PLAN.md, étape 2) : en écran large, la vue de course montre plus de décor
+ *        sur les côtés ; la fenêtre de cellules parcourue autour de la caméra est élargie d'autant. Même
+ *        centre que la fenêtre d'origine : le carré de côté view_cell_span, ou le disque d'environ 10
+ *        cellules de rayon avancé dans la direction de la caméra, qu'il contient. Le jeu ne rejette ensuite
+ *        les objets que verticalement (le rejet horizontal de 0x00448FA0 ne se produit jamais).
+ * @param state État de la vue.
+ * @param factor Largeur de la vue sur sa largeur en 4:3.
  */
 static void gather_wide_view_cells(FtWorldRendererViewTransformState *state, double factor)
 {
@@ -2326,8 +2398,7 @@ static void gather_wide_view_cells(FtWorldRendererViewTransformState *state, dou
 
 
 /* Origine : 0x00448FA0 BuildWorldRendererViewTransform. */
-/** Construit la transformation de la vue et rassemble les objets
- *  visibles ; rend 0. */
+/** @brief Construit la transformation de la vue et rassemble les objets visibles (voir world_scene.h). */
 int32_t __cdecl ft_scene_build_world_renderer_view_transform(void)
 {
     FtSpatialObject **cell;
@@ -2816,7 +2887,7 @@ void __cdecl ft_scene_build_world_renderer_polygon_commands(void)
 #define FT_BATCH_SINGLE(value) (value)
 
 /* Origine : 0x0044A500 ProcessWorldRendererPolygonBatch. */
-/** Traite un lot de polygones des objets visibles ; rend 0. */
+/** @brief Traite un lot de polygones des objets visibles (voir world_scene.h). */
 int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
 {
     FtPolygonBatchState *state;
@@ -2934,8 +3005,10 @@ int32_t __cdecl ft_scene_process_world_renderer_polygon_batch(void)
 
 
 /* Origine : 0x0044AA30 TransformWorldRendererPolygonVariantA. */
-/** Transforme le maillage d'un objet (déplacement, angles
- *  ramenés dans 0..3600) ; variante A. Rend 0. */
+/**
+ * @brief Transforme le maillage d'un objet (déplacement, angles ramenés dans 0..3600)
+ *        (voir world_scene.h).
+ */
 int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
     int32_t dx,int32_t dy,int32_t dz,FtSpatialObject *object,int32_t *mesh)
 {
@@ -3067,7 +3140,7 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_a(
 
 
 /* Origine : 0x0044AF50 TransformWorldRendererPolygonVariantB. */
-/** Transforme le maillage d'un objet ; variante B. Rend 0. */
+/** @brief Transforme le maillage d'un objet (voir world_scene.h). */
 int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
     int32_t dx,int32_t dy,int32_t dz,FtSpatialObject *object,int32_t *mesh)
 {
@@ -3201,8 +3274,7 @@ int32_t __cdecl ft_scene_transform_world_renderer_polygon_variant_b(
 
 
 /* Origine : 0x0044B470 BuildWorldRendererFixedRotationMatrix3x3. */
-/** Construit la matrice de rotation de la vue en
- *  virgule fixe (× 16 384). */
+/** @brief Construit la matrice de rotation de la vue en virgule fixe (× 16 384) (voir world_scene.h). */
 void ft_scene_build_world_renderer_fixed_rotation_matrix_3x3(
     FtFixedRotationMatrix3x3 *matrix)
 {
@@ -3835,8 +3907,10 @@ accepted:
 }
 
 /* Origine : 0x0044C320 DispatchWorldRendererCommandLists. */
-/** Passe chaque liste de commandes du monde à ses émetteurs et
- *  compte les nœuds produits ; rend 0. */
+/**
+ * @brief Passe chaque liste de commandes du monde à ses émetteurs et compte les nœuds produits
+ *        (voir world_scene.h).
+ */
 int ft_scene_dispatch_world_renderer_command_lists(void)
 {
     const FtRendererCommandListEntry *entry;
@@ -4238,8 +4312,7 @@ void ft_scene_emit_race_overlay_triangle_nearer(void)
 }
 
 /* Origine : 0x0044CC50 ProcessRenderDataByOffset44CC50. */
-/** Émet un triangle de surimpression avec render_data, dans le seau décalé de
- *  bucket_offset. */
+/** @brief Émet un triangle de surimpression (voir world_scene.h). */
 void __cdecl ft_scene_emit_overlay_triangle(
     const uint8_t *render_data, int32_t bucket_offset)
 {

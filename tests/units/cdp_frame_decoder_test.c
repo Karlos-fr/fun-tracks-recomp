@@ -32,7 +32,11 @@ typedef struct KernelCdpDecoder {
 /** Noyau d'origine (EAX = décodeur ; rend 1 ou 0 dans EAX). */
 extern void ft_gfx_decode_cdp_frame_kernel(void);
 
-/** @brief Appelle le noyau d'origine avec ses registres. */
+/**
+ * @brief Appelle le noyau d'origine avec ses registres.
+ * @param decoder Décodeur du noyau.
+ * @return Le résultat du noyau.
+ */
 static int decode_with_kernel(KernelCdpDecoder *decoder)
 {
     int result;
@@ -54,7 +58,11 @@ static int decode_with_kernel(KernelCdpDecoder *decoder)
 /** Taille maximale d'une vidéo, en octets de codes. */
 #define STREAM_SIZE (4 * 80000)
 
-/** @brief Écrit une image de codes au hasard dont l'écriture reste dans le budget ; rend sa fin. */
+/**
+ * @brief Écrit une image de codes au hasard dont l'écriture reste dans le budget.
+ * @param code Début de l'image.
+ * @return Sa fin.
+ */
 static uint8_t *write_random_frame(uint8_t *code)
 {
     uint32_t written = 0;
@@ -114,6 +122,7 @@ static uint8_t *write_random_frame(uint8_t *code)
     return code;
 }
 
+/** @brief Banc du décodeur vidéo CDP (voir unit_test.h). */
 int ft_unit_test_cdp_frame_decoder(void)
 {
     uint8_t *stream = (uint8_t *)malloc(STREAM_SIZE);

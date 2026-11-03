@@ -32,9 +32,12 @@ static char s_root[FT_FS_PATH_CAPACITY];
 /** Fonction des fichiers manquants (ft_fs_set_missing_file_handler) ; NULL : aucune. */
 static FtFsMissingFileFn s_missing_file_handler;
 
-/* Racine des données : celle de ft_fs_mount, sinon le dossier courant ; sous Android, où un chemin
- * relatif désignerait un fichier du paquet APK, le dossier de l'appli sur la mémoire partagée
- * (Android/data/<paquet>/files), où le joueur copie les données du jeu. */
+/**
+ * @brief Racine des données : celle de ft_fs_mount, sinon le dossier courant ; sous Android, où un chemin
+ *        relatif désignerait un fichier du paquet APK, le dossier de l'appli sur la mémoire partagée
+ *        (Android/data/<paquet>/files), où le joueur copie les données du jeu.
+ * @return La racine, en « / », sans « / » final ; vide pour le dossier courant.
+ */
 static const char *data_root(void)
 {
 #ifdef SDL_PLATFORM_ANDROID
@@ -55,13 +58,21 @@ typedef struct FtFsEntrySearch {
     char found_name[FT_FS_PATH_CAPACITY]; /**< Vrai nom trouvé ; vide si aucun. */
 } FtFsEntrySearch;
 
-/* Ajoute text à destination (capacité FT_FS_PATH_CAPACITY), tronqué si besoin. */
+/**
+ * @brief Ajoute un texte à un chemin (capacité FT_FS_PATH_CAPACITY), tronqué si besoin.
+ * @param destination Chemin.
+ * @param text Texte ajouté.
+ */
 static void append_text(char *destination, const char *text)
 {
     SDL_strlcat(destination, text, FT_FS_PATH_CAPACITY);
 }
 
-/* Vrai pour un chemin absolu : « /… » ou lettre de lecteur « X:… ». */
+/**
+ * @brief Dit si un chemin est absolu : « / » ou lettre de lecteur « X: ».
+ * @param path Chemin.
+ * @return true pour un chemin absolu.
+ */
 static bool is_absolute_path(const char *path)
 {
     if (path[0] == '/') {
@@ -71,7 +82,11 @@ static bool is_absolute_path(const char *path)
            path[1] == ':';
 }
 
-/* Recopie un chemin du jeu en « / », sans éléments vides ni « . ». */
+/**
+ * @brief Recopie un chemin du jeu en « / », sans éléments vides ni « . ».
+ * @param game_path Chemin du jeu.
+ * @param normalized Reçoit le chemin.
+ */
 static void normalize_path(const char *game_path, char *normalized)
 {
     size_t length = 0;
@@ -108,7 +123,14 @@ static void normalize_path(const char *game_path, char *normalized)
     normalized[length] = '\0';
 }
 
-/* Garde le nom de l'entrée s'il égale le nom cherché sans tenir compte de la casse. */
+/**
+ * @brief Garde le nom de l'entrée s'il égale le nom cherché sans tenir compte de la casse (rappel de
+ *        SDL_EnumerateDirectory).
+ * @param user_data Recherche (FtFsEntrySearch).
+ * @param directory Dossier listé.
+ * @param entry_name Nom de l'entrée.
+ * @return SDL_ENUM_SUCCESS quand le nom est trouvé, SDL_ENUM_CONTINUE sinon.
+ */
 static SDL_EnumerationResult SDLCALL find_entry_callback(void *user_data, const char *directory,
                                                          const char *entry_name)
 {
@@ -122,7 +144,13 @@ static SDL_EnumerationResult SDLCALL find_entry_callback(void *user_data, const 
     return SDL_ENUM_CONTINUE;
 }
 
-/* Vrai nom de element dans directory (préfixe déjà construit, avec « / » final ou vide). */
+/**
+ * @brief Vrai nom d'un élément dans un dossier.
+ * @param directory Préfixe déjà construit, avec « / » final ou vide.
+ * @param element Nom cherché.
+ * @param found Reçoit le vrai nom.
+ * @return true si l'élément est trouvé.
+ */
 static bool find_entry_ignoring_case(const char *directory, const char *element, char *found)
 {
     char listed_directory[FT_FS_PATH_CAPACITY];
@@ -146,9 +174,11 @@ static bool find_entry_ignoring_case(const char *directory, const char *element,
     return true;
 }
 
-/*
- * Chemin réel d'un chemin du jeu. Un élément introuvable, même sans la casse, est gardé tel
- * qu'écrit, ainsi que la suite : l'ouverture échoue alors, ou crée le fichier sous ce nom.
+/**
+ * @brief Chemin réel d'un chemin du jeu. Un élément introuvable, même sans la casse, est gardé tel qu'écrit,
+ *        ainsi que la suite : l'ouverture échoue alors, ou crée le fichier sous ce nom.
+ * @param game_path Chemin du jeu.
+ * @param resolved Reçoit le chemin réel.
  */
 static void resolve_path(const char *game_path, char *resolved)
 {
@@ -215,7 +245,12 @@ static void resolve_path(const char *game_path, char *resolved)
     }
 }
 
-/* Ouvre un chemin du jeu avec un mode de SDL_IOFromFile. */
+/**
+ * @brief Ouvre un chemin du jeu avec un mode de SDL_IOFromFile.
+ * @param game_path Chemin du jeu.
+ * @param mode Mode d'ouverture (« rb », « wb »...).
+ * @return Le fichier, ou NULL.
+ */
 static FtFsFile *open_file(const char *game_path, const char *mode)
 {
     char path[FT_FS_PATH_CAPACITY];
@@ -256,7 +291,12 @@ static void report_missing_file(const char *game_path)
     }
 }
 
-/* Informations sur un chemin du jeu ; false s'il n'existe pas. */
+/**
+ * @brief Informations sur un chemin du jeu.
+ * @param game_path Chemin du jeu.
+ * @param info Reçoit les informations.
+ * @return false s'il n'existe pas.
+ */
 static bool get_path_info(const char *game_path, SDL_PathInfo *info)
 {
     char path[FT_FS_PATH_CAPACITY];
@@ -623,7 +663,13 @@ typedef struct FtFsNameList {
     SDL_PathType kind;     /**< Entrées gardées : fichiers ou dossiers. */
 } FtFsNameList;
 
-/* Garde le nom d'une entrée du genre voulu (fichier ou dossier). */
+/**
+ * @brief Garde le nom d'une entrée du genre voulu (fichier ou dossier) (rappel de SDL_EnumerateDirectory).
+ * @param user_data Liste (FtFsNameList).
+ * @param directory Dossier listé.
+ * @param entry_name Nom de l'entrée.
+ * @return SDL_ENUM_CONTINUE, ou SDL_ENUM_FAILURE si la mémoire manque.
+ */
 static SDL_EnumerationResult SDLCALL list_entry_callback(void *user_data, const char *directory,
                                                          const char *entry_name)
 {
@@ -658,7 +704,12 @@ static SDL_EnumerationResult SDLCALL list_entry_callback(void *user_data, const 
     return SDL_ENUM_CONTINUE;
 }
 
-/* Compare deux noms en majuscules ASCII, comme l'ordre des noms de NTFS. */
+/**
+ * @brief Compare deux noms en majuscules ASCII, comme l'ordre des noms de NTFS (rappel de SDL_qsort).
+ * @param left Premier nom (char **).
+ * @param right Second nom (char **).
+ * @return Négatif, nul ou positif selon l'ordre.
+ */
 static int SDLCALL compare_names_upper(const void *left, const void *right)
 {
     const unsigned char *a = *(const unsigned char *const *)left;
@@ -671,7 +722,14 @@ static int SDLCALL compare_names_upper(const void *left, const void *right)
     return SDL_toupper(*a) - SDL_toupper(*b);
 }
 
-/* Liste les entrées d'un genre (fichier ou dossier), dans l'ordre des noms en majuscules. */
+/**
+ * @brief Liste les entrées d'un genre (fichier ou dossier), dans l'ordre des noms en majuscules.
+ * @param game_directory Dossier du jeu.
+ * @param kind Genre des entrées gardées.
+ * @param callback Fonction appelée pour chaque nom ; false arrête la liste.
+ * @param context Valeur passée à callback.
+ * @return true si le dossier a été lu.
+ */
 static bool list_entries(const char *game_directory, SDL_PathType kind, FtFsListFn callback,
                          void *context)
 {

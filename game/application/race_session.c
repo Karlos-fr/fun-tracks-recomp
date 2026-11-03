@@ -49,20 +49,31 @@
 /* Maillages des roues du fantôme (2 080 octets chacun), 8 octets après le début de leur réserve. */
 #define FT_GHOST_WHEEL_MESHES (g_race_ghost_wheel_meshes + 8)
 
-/** Nombre de mots d'un maillage : en-tête, sommets (3 mots) et commandes (11 mots). */
+/**
+ * @brief Nombre de mots d'un maillage : en-tête, sommets (3 mots) et commandes (11 mots).
+ * @param mesh Maillage.
+ * @return Le nombre de mots.
+ */
 static int32_t ghost_mesh_value_count(const FtWorldMesh *mesh)
 {
     return mesh->vertex_count * 3 + mesh->command_count * 11 + 2;
 }
 
-/** Recopie un maillage (en-tête, sommets et commandes) vers la copie du fantôme. */
+/**
+ * @brief Recopie un maillage (en-tête, sommets et commandes) vers la copie du fantôme.
+ * @param mesh Maillage d'origine.
+ * @param destination Copie du fantôme.
+ */
 static void copy_ghost_mesh_values(const FtWorldMesh *mesh, FtWorldMesh *destination)
 {
     memcpy(destination, mesh, (size_t)ghost_mesh_value_count(mesh) * sizeof(int32_t));
 }
 
-/** Réduit sur place chaque commande du maillage (11 mots) à un triangle de 5 mots : type 20,
- *  ses trois sommets, couleur 1 (le fantôme est dessiné d'un seul ton). */
+/**
+ * @brief Réduit sur place chaque commande du maillage (11 mots) à un triangle de 5 mots : type 20, ses trois
+ *        sommets, couleur 1 (le fantôme est dessiné d'un seul ton).
+ * @param mesh Maillage réduit.
+ */
 static void pack_ghost_mesh_triangles(FtWorldMesh *mesh)
 {
     int32_t *commands = &mesh->vertices[mesh->vertex_count][0];
@@ -491,7 +502,10 @@ void ft_app_shutdown_game_core(void)
 #define FT_PREVIOUS_SCALED_FRAME_CLOCK g_app_previous_scaled_frame_clock
 
 /* Origine : 0x00420BF0 ComputeFrameDelta. */
-/** Temps écoulé depuis l'image précédente, en unités de jeu (millisecondes × 0,036). */
+/**
+ * @brief Temps écoulé depuis l'image précédente, en unités de jeu (millisecondes × 0,036)
+ *        (voir race_session.h).
+ */
 double ft_app_compute_frame_delta(void)
 {
     int32_t current_clock;

@@ -21,13 +21,26 @@ extern int32_t g_menu_selector_spin_time;
  * la session réseau et les coins de l'écran.
  */
 void ft_app_update_and_render_main_menu(void);
-/** Dessine une ressource de rendu à la position (x, y) en pixels. */
+/**
+ * @brief Dessine une ressource de rendu à une position en pixels.
+ * @param resource Ressource du rendu logiciel.
+ * @param x Abscisse, en pixels.
+ * @param y Ordonnée, en pixels.
+ * @return Le code de ft_render_draw_software_resource.
+ */
 int32_t ft_app_draw_software_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
     int32_t y);
-/** Dessine une ressource de rendu à la position
- *  (x, y) en pixels, avec une transformation. */
+/**
+ * @brief Dessine une ressource de rendu à une position en pixels, avec une transformation.
+ * @param resource Ressource du rendu logiciel.
+ * @param x Abscisse, en pixels.
+ * @param y Ordonnée, en pixels.
+ * @param scale Échelle.
+ * @param angle Angle de rotation.
+ * @return Le code de ft_render_draw_software_resource.
+ */
 int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,

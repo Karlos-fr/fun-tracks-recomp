@@ -910,6 +910,11 @@ int32_t g_keyboard_cheat_toggle_flags[10];
 /* Pages du menu et réglages : libellés dans la langue courante (l'original écrivait ici les
  * libellés des circuits de chacune des six langues), choix de chaque page, puis fun_win.btz. */
 /* Origine : 0x00404A40 InitializeTrackLabelRecordBanks. */
+/**
+ * @brief Pages du menu et réglages : libellés dans la langue courante (l'original écrivait ici les
+ *        libellés des circuits de chacune des six langues), choix de chaque page, puis fun_win.btz
+ *        (voir process_main_menu_input_and_state.h).
+ */
 FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
 {
     int32_t page_index;
@@ -1017,9 +1022,7 @@ FtMenuObjectRecord *ft_app_initialize_track_label_record_banks(void)
 #define g_menu_available_car_count (*(int *)&g_menu_available_car_count)
 #define g_menu_is_track_picture_refresh_requested (*(int *)&g_menu_is_track_picture_refresh_requested)
 /* Origine : 0x004095F0 ProcessMainMenuInputAndState. */
-/** Traite une entrée dans la page de menu courante : input_code est comparé aux touches des
- *  entrées, command est l'ordre de navigation (-6, -3, 6, 3...). Rend FT_MENU_INPUT_HANDLED quand
- *  le menu a pris l'entrée, sinon 0. */
+/** @brief Traite une entrée dans la page de menu courante (voir process_main_menu_input_and_state.h). */
 int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, signed char command)
 {
     int j;
@@ -1329,7 +1332,11 @@ int __cdecl ft_app_process_main_menu_input_and_state(unsigned char input_code, s
     g_menu_pages[FT_MENU_PAGE_RACE_OPTIONS]
 #define FT_CHEAT_INDEX_COUNT g_menu_available_car_count
 
-/* Première entrée d'une page : les codes secrets changent sa valeur maximale. */
+/**
+ * @brief Première entrée d'une page : les codes secrets changent sa valeur maximale.
+ * @param page Page du menu.
+ * @return Sa première entrée.
+ */
 static __inline FtMenuItem *first_page_item(FtMenuObjectRecord *page)
 {
     return page->items;

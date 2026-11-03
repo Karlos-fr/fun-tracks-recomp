@@ -26,7 +26,12 @@ typedef struct FtRasterSampleEdgeBuffer {
     FtRasterSampleEdgeEntry rows[1]; /**< Tableau ouvert : jusqu'à 700 lignes (0x20D8 octets alloués). */
 } FtRasterSampleEdgeBuffer;
 
-/** Ligne row d'un tampon d'arête. */
+/**
+ * @brief Ligne d'un tampon d'arête.
+ * @param buffer Tampon.
+ * @param row Rang de la ligne.
+ * @return La ligne.
+ */
 static __inline FtRasterSampleEdgeEntry *ft_raster_edge_entry(uint8_t *buffer, int32_t row)
 {
     return ((FtRasterSampleEdgeBuffer *)buffer)->rows + row;
@@ -39,14 +44,29 @@ void ft_raster_configure_sampling_kernel(void);
 
 /* Noyaux à registres : EDI destination, ESI nombre de pixels, ECX accumulateur, EBX coordonnée
  * source (et EAX état de l'arête pour le mélange). */
-/** Noyau assembleur (arguments dans les registres) : ligne échantillonnée mélangée. */
+/**
+ * @brief Noyau assembleur (EDI destination, ESI nombre de pixels, ECX accumulateur, EBX coordonnée source,
+ *        EAX état de l'arête) : ligne échantillonnée mélangée.
+ * @param destination Premier pixel.
+ * @param pixel_count Nombre de pixels.
+ * @param sampling_accumulator Accumulateur d'échantillonnage.
+ * @param source_coordinate Coordonnée dans la texture.
+ * @param blend_edge_state État de l'arête de mélange.
+ */
 extern void ft_raster_draw_blended_sample_span_kernel(
     uint8_t *destination,
     int32_t pixel_count,
     uint32_t sampling_accumulator,
     uint32_t source_coordinate,
     const FtRasterSampleEdgeEntry *blend_edge_state);
-/** Noyau assembleur (arguments dans les registres) : ligne échantillonnée. */
+/**
+ * @brief Noyau assembleur (EDI destination, ESI nombre de pixels, ECX accumulateur, EBX coordonnée source) :
+ *        ligne échantillonnée.
+ * @param destination Premier pixel.
+ * @param pixel_count Nombre de pixels.
+ * @param sampling_accumulator Accumulateur d'échantillonnage.
+ * @param source_coordinate Coordonnée dans la texture.
+ */
 extern void ft_raster_draw_sample_span_kernel(
     uint8_t *destination,
     int32_t pixel_count,

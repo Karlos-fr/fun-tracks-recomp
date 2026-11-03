@@ -65,26 +65,42 @@ static FtDirectorShot s_shot;
 /** Pseudo-hasard du réalisateur : même suite à chaque lancement. */
 static uint32_t s_random;
 
-/** @brief Nombre pseudo-aléatoire suivant (générateur congruentiel), sur 24 bits. */
+/**
+ * @brief Nombre pseudo-aléatoire suivant (générateur congruentiel), sur 24 bits.
+ * @return Le nombre, de 0 à 2^24 - 1.
+ */
 static uint32_t next_random(void)
 {
     s_random = s_random * 1664525u + 1013904223u;
     return s_random >> 8;
 }
 
-/** @brief Nombre au hasard entre minimum et maximum. */
+/**
+ * @brief Nombre au hasard entre minimum et maximum.
+ * @param minimum Plus petite valeur.
+ * @param maximum Plus grande valeur.
+ * @return Le nombre tiré.
+ */
 static double random_between(double minimum, double maximum)
 {
     return minimum + (maximum - minimum) * (double)(next_random() & 0xFFFF) / 65535.0;
 }
 
-/** @brief Voiture de rang index. */
+/**
+ * @brief Voiture de rang index.
+ * @param index Rang de la voiture.
+ * @return La voiture.
+ */
 static const FtSimCar *car_at(int32_t index)
 {
     return &((const FtSimCar *)g_car_state_base)[index];
 }
 
-/** @brief Avancée d'une voiture dans la course, en segments de piste. */
+/**
+ * @brief Avancée d'une voiture dans la course, en segments de piste.
+ * @param car Voiture.
+ * @return Tours faits fois le nombre de segments, plus le segment en cours.
+ */
 static int32_t car_progress(const FtSimCar *car)
 {
     int32_t segment = car->track_segment < 0 ? -car->track_segment : car->track_segment;
@@ -92,8 +108,11 @@ static int32_t car_progress(const FtSimCar *car)
     return car->laps_completed * g_sim_track_segment_count + segment;
 }
 
-/** @brief Point de la route d'un segment de piste : position de son objet de piste, à la hauteur de
- *         la route. */
+/**
+ * @brief Point de la route d'un segment de piste : position de son objet de piste, à la hauteur de la route.
+ * @param segment Segment de piste (ramené au tour).
+ * @param out Reçoit le point (x, y, z).
+ */
 static void segment_position(int32_t segment, double out[3])
 {
     const FtSimPlacement *placement;
@@ -108,8 +127,11 @@ static void segment_position(int32_t segment, double out[3])
     out[2] = placement->z + FT_DIRECTOR_PLACEMENT_OFFSET;
 }
 
-/** @brief Vise target depuis la position de la caméra, sans relever la caméra sous l'inclinaison
- *         minimale. */
+/**
+ * @brief Vise target depuis la position de la caméra, sans relever la caméra sous l'inclinaison minimale.
+ * @param camera Caméra, dont les angles sont changés.
+ * @param target Point visé (x, y, z).
+ */
 static void look_at(FtMenuDemoCamera *camera, const double target[3])
 {
     double dx = target[0] - camera->position[0];
@@ -128,7 +150,10 @@ static void look_at(FtMenuDemoCamera *camera, const double target[3])
     camera->pitch_tenth_degree = pitch < FT_DIRECTOR_MINIMUM_PITCH ? FT_DIRECTOR_MINIMUM_PITCH : pitch;
 }
 
-/** @brief Voiture en tête de la course. */
+/**
+ * @brief Voiture en tête de la course.
+ * @return Son rang.
+ */
 static int32_t leading_car(void)
 {
     int32_t best = 0;
@@ -142,7 +167,10 @@ static int32_t leading_car(void)
     return best;
 }
 
-/** @brief Voiture talonnée par une autre (bagarre), ou -1. */
+/**
+ * @brief Voiture talonnée par une autre (bagarre).
+ * @return Son rang, ou -1 sans bagarre.
+ */
 static int32_t car_in_a_fight(void)
 {
     int32_t index;
@@ -160,7 +188,10 @@ static int32_t car_in_a_fight(void)
     return -1;
 }
 
-/** @brief Choisit la voiture du plan : la tête, une bagarre, ou une voiture au hasard. */
+/**
+ * @brief Choisit la voiture du plan : la tête, une bagarre, ou une voiture au hasard.
+ * @return Le rang de la voiture choisie.
+ */
 static int32_t choose_car(void)
 {
     uint32_t choice = next_random() % 4;
@@ -231,7 +262,10 @@ void ft_menu_demo_director_reset(void)
     start_shot();
 }
 
-/** @brief Le plan en cours est fini : durée passée, ou, pour la grue, voiture éloignée. */
+/**
+ * @brief Le plan en cours est fini : durée passée, ou, pour la grue, voiture éloignée.
+ * @return Non nul si le plan est fini.
+ */
 static int is_shot_over(void)
 {
     double elapsed = g_ghost_frame_time - s_shot.start_time;
@@ -244,7 +278,7 @@ static int is_shot_over(void)
     return elapsed >= s_shot.duration;
 }
 
-/** @brief Avance le réalisateur et donne la caméra de l'image. */
+/** @brief Avance le réalisateur et donne la caméra de l'image (voir menu_demo_director.h). */
 void ft_menu_demo_director_update(FtMenuDemoCamera *camera)
 {
     const FtSimCar *car;

@@ -29,9 +29,7 @@ float g_sim_collision_contact_x;
 float g_sim_collision_contact_z;
 
 /* Origine : 0x004292C0 ComputeCollisionObjectContactResponse. */
-/** Réponse de choc entre deux objets de collision ; rend 1 si
- *  une réponse est appliquée, 0 si les tests de signe la
- *  refusent. */
+/** @brief Réponse de choc entre deux objets de collision (voir dynamic_world_simulation.h). */
 int32_t ft_sim_compute_collision_object_contact_response(
     FtCollisionContact *object_a,
     FtCollisionContact *object_b)
@@ -185,6 +183,10 @@ int32_t ft_sim_compute_collision_object_contact_response(
 /* Croise les segments de deux listes cycliques de points (pas de 8 octets), range les points
  * retenus et leur moyenne, et écrit l'orientation de la paire la plus écartée. Rend 1 quand
  * une orientation est produite, sinon 0. */
+/**
+ * @brief Croise deux contours (listes cycliques de points), range le point de contact moyen et
+ *        l'orientation de la paire la plus écartée (voir dynamic_world_simulation.h).
+ */
 int ft_sim_compute_collision_object_orientation_response(
     FtPoint2f *first_points,
     int first_count,
@@ -427,6 +429,7 @@ compute_angle:
 /* Seul appelant : ft_sim_compute_collision_object_contact_response. Les comparaisons à 0,0f
  * portent sur les bits du float. */
 /* Origine : 0x00429A10 GetFloatSign. */
+/** @brief Signe d'un float (voir dynamic_world_simulation.h). */
 int32_t ft_sim_get_float_sign(float value)
 {
     if (value < 0.0f) {

@@ -103,7 +103,11 @@ static FILE *s_trace;
 static uint32_t s_crc_table[256];
 static uint8_t s_color_row[FT_HARNESS_FRAME_WIDTH_MAX];
 
-/* Arrêt sur une erreur du harnais : le message va sur la sortie d'erreur et dans la trace. */
+/**
+ * @brief Arrêt sur une erreur du harnais : le message va sur la sortie d'erreur et dans la trace.
+ * @param message Message.
+ * @param detail Précision ajoutée au message.
+ */
 static void fail(const char *message, const char *detail)
 {
     fprintf(stderr, "harnais : %s %s\n", message, detail);
@@ -114,6 +118,9 @@ static void fail(const char *message, const char *detail)
     _Exit(2);
 }
 
+/**
+ * @brief Prépare la table du CRC-32 (polynôme de zlib).
+ */
 static void build_crc_table(void)
 {
     for (uint32_t index = 0; index < 256; ++index) {
@@ -125,7 +132,13 @@ static void build_crc_table(void)
     }
 }
 
-/* CRC-32 (polynôme de zlib), comme zlib.crc32 côté Python. */
+/**
+ * @brief CRC-32 (polynôme de zlib), comme zlib.crc32 côté Python.
+ * @param crc CRC précédent.
+ * @param bytes Octets.
+ * @param size Nombre d'octets.
+ * @return Le CRC.
+ */
 static uint32_t update_crc(uint32_t crc, const uint8_t *bytes, size_t size)
 {
     crc = ~crc;
@@ -135,6 +148,12 @@ static uint32_t update_crc(uint32_t crc, const uint8_t *bytes, size_t size)
     return ~crc;
 }
 
+/**
+ * @brief Code d'une touche du scénario d'après son nom.
+ * @param name Nom de la touche (« ESCAPE », « UP »...).
+ * @param key_code Reçoit son code (FtKey).
+ * @return true si le nom est connu.
+ */
 static bool find_key_code(const char *name, uint8_t *key_code)
 {
     for (size_t index = 0; index < sizeof(s_key_names) / sizeof(s_key_names[0]); ++index) {
@@ -146,7 +165,12 @@ static bool find_key_code(const char *name, uint8_t *key_code)
     return false;
 }
 
-/* Insère une touche en gardant l'ordre des ticks (ordre du fichier à tick égal). */
+/**
+ * @brief Insère une touche en gardant l'ordre des ticks (ordre du fichier à tick égal).
+ * @param tick Tick de l'événement.
+ * @param key_code Touche (FtKey).
+ * @param is_pressed true pour un appui.
+ */
 static void add_key_event(long tick, uint8_t key_code, bool is_pressed)
 {
     size_t position = s_key_event_count;
@@ -161,7 +185,13 @@ static void add_key_event(long tick, uint8_t key_code, bool is_pressed)
     ++s_key_event_count;
 }
 
-/* Insère une commande de manette en gardant l'ordre des ticks (ordre du fichier à tick égal). */
+/**
+ * @brief Insère une commande de manette en gardant l'ordre des ticks (ordre du fichier à tick égal).
+ * @param tick Tick de l'événement.
+ * @param gamepad Rang de la manette simulée.
+ * @param control Commande (« button:A », « axis:LEFTX- »).
+ * @param value Valeur, de 0 à 1.
+ */
 static void add_pad_event(long tick, int gamepad, const char *control, float value)
 {
     size_t position = s_pad_event_count;
@@ -180,6 +210,12 @@ static void add_pad_event(long tick, int gamepad, const char *control, float val
     ++s_pad_event_count;
 }
 
+/**
+ * @brief Ordre de deux ticks (rappel de qsort).
+ * @param left Premier tick (long *).
+ * @param right Second tick (long *).
+ * @return Négatif, nul ou positif selon l'ordre.
+ */
 static int compare_ticks(const void *left, const void *right)
 {
     long a = *(const long *)left;
@@ -187,6 +223,10 @@ static int compare_ticks(const void *left, const void *right)
     return (a > b) - (a < b);
 }
 
+/**
+ * @brief Lit le scénario : réglages, touches, commandes de manette, images à capturer et fin.
+ * @param path Chemin du fichier du scénario.
+ */
 static void load_scenario(const char *path)
 {
     FILE *file = fopen(path, "r");
@@ -275,11 +315,18 @@ static void load_scenario(const char *path)
     qsort(s_image_ticks, s_image_tick_count, sizeof(s_image_ticks[0]), compare_ticks);
 }
 
+/**
+ * @brief Chemin d'un fichier du dossier de sortie du harnais.
+ * @param path Reçoit le chemin.
+ * @param size Taille de path.
+ * @param name Nom du fichier.
+ */
 static void build_output_path(char *path, size_t size, const char *name)
 {
     snprintf(path, size, "%s/%s", s_output_directory, name);
 }
 
+/** @brief Dit si le harnais est actif (FT_HARNESS_SCRIPT défini) (voir ft_harness.h). */
 bool ft_harness_is_active(void)
 {
     if (!s_is_initialized) {
@@ -326,6 +373,7 @@ int ft_harness_player_count(void)
     return ft_harness_is_active() ? s_player_count : 0;
 }
 
+/** @brief Commande « unlock » du scénario (voir ft_harness.h). */
 bool ft_harness_is_unlocked(void)
 {
     return ft_harness_is_active() && s_is_unlocked;
@@ -396,6 +444,7 @@ void ft_harness_net_link(int *delay_ms, int *loss_percent)
     *loss_percent = ft_harness_is_active() ? s_net_loss_percent : 0;
 }
 
+/** @brief Horloge virtuelle : avance d'un tick à chaque lecture (voir ft_harness.h). */
 long ft_harness_read_clock_ms(void)
 {
     ++s_tick;
@@ -409,11 +458,13 @@ long ft_harness_read_clock_ms(void)
     return s_tick * FT_HARNESS_TICK_MILLISECONDS;
 }
 
+/** @brief Horloge virtuelle, sans l'avancer (voir ft_harness.h). */
 long ft_harness_peek_clock_ms(void)
 {
     return s_tick < 0 ? 0 : s_tick * FT_HARNESS_TICK_MILLISECONDS;
 }
 
+/** @brief Prochaine commande de manette due (voir ft_harness.h). */
 bool ft_harness_pop_pad_event(int *gamepad, char *control, size_t control_size, float *value)
 {
     const FtHarnessPadEvent *event;
@@ -428,6 +479,7 @@ bool ft_harness_pop_pad_event(int *gamepad, char *control, size_t control_size, 
     return true;
 }
 
+/** @brief Prochaine touche du scénario due à l'heure de l'horloge virtuelle (voir ft_harness.h). */
 bool ft_harness_pop_key_event(int *key_code, bool *is_pressed, unsigned int *timestamp_ms,
                               unsigned int *sequence)
 {
@@ -444,12 +496,17 @@ bool ft_harness_pop_key_event(int *key_code, bool *is_pressed, unsigned int *tim
     return true;
 }
 
+/** @brief Retient la palette affichée, pour la trace et les images (voir ft_harness.h). */
 void ft_harness_record_palette(const unsigned char *rgb)
 {
     memcpy(s_palette, rgb, sizeof(s_palette));
 }
 
-/* Les 8 octets d'un double en hexadécimal, pour une comparaison exacte. */
+/**
+ * @brief Les 8 octets d'un double en hexadécimal, pour une comparaison exacte.
+ * @param file Trace.
+ * @param value Valeur.
+ */
 static void print_double_bits(FILE *file, double value)
 {
     uint64_t bits;
@@ -457,6 +514,11 @@ static void print_double_bits(FILE *file, double value)
     fprintf(file, " %016llx", (unsigned long long)bits);
 }
 
+/**
+ * @brief Écrit un entier de 32 bits en petit-boutiste.
+ * @param file Fichier.
+ * @param value Entier.
+ */
 static void write_le32(FILE *file, uint32_t value)
 {
     const uint8_t bytes[4] = {(uint8_t)value, (uint8_t)(value >> 8), (uint8_t)(value >> 16),
@@ -464,13 +526,24 @@ static void write_le32(FILE *file, uint32_t value)
     fwrite(bytes, 1, sizeof(bytes), file);
 }
 
+/**
+ * @brief Écrit un entier de 16 bits en petit-boutiste.
+ * @param file Fichier.
+ * @param value Entier.
+ */
 static void write_le16(FILE *file, uint16_t value)
 {
     const uint8_t bytes[2] = {(uint8_t)value, (uint8_t)(value >> 8)};
     fwrite(bytes, 1, sizeof(bytes), file);
 }
 
-/* Image BMP 8 bits avec palette, lignes de haut en bas (hauteur négative). */
+/**
+ * @brief Image BMP 8 bits avec palette, lignes de haut en bas (hauteur négative).
+ * @param pixels Pixels.
+ * @param pitch Longueur d'une ligne, en octets.
+ * @param width Largeur.
+ * @param height Hauteur.
+ */
 static void write_bmp(const uint8_t *pixels, int pitch, int width, int height)
 {
     char name[64];
@@ -513,6 +586,10 @@ static void write_bmp(const uint8_t *pixels, int pitch, int width, int height)
     fclose(file);
 }
 
+/**
+ * @brief Image présentée : son CRC dans la trace, et une image BMP si le scénario la demande
+ *        (voir ft_harness.h).
+ */
 void ft_harness_capture_frame(const unsigned char *pixels, int pitch, int width, int height)
 {
     FtHarnessRaceState state;

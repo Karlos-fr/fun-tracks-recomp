@@ -7,8 +7,12 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
-/** Lit le sol sous quatre points de la voiture et met à jour son état de
- *  terrain, de tour et de maillage ; state_value est l'événement en cours. */
+/**
+ * @brief Lit le sol sous quatre points de la voiture et met à jour son état de terrain, de tour et de
+ *        maillage.
+ * @param car_index Voiture.
+ * @param state_value Événement en cours.
+ */
 void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value);
 
 #endif

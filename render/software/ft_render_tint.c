@@ -22,18 +22,31 @@ typedef struct TintEdge {
     int32_t step;
 } TintEdge;
 
-/** Multiplication sur 32 bits qui déborde en boucle (sans comportement indéfini). */
+/**
+ * @brief Multiplication sur 32 bits qui déborde en boucle (sans comportement indéfini).
+ * @param a Premier facteur.
+ * @param b Second facteur.
+ * @return a × b, modulo 2^32.
+ */
 static int32_t mul32(int32_t a, int32_t b) { return (int32_t)((uint32_t)a * (uint32_t)b); }
 
-/** Ligne de la table de teinte : 16 bits hauts de l'adresse, ligne dans l'octet 1. */
+/**
+ * @brief Ligne de la table de teinte : 16 bits hauts de l'adresse, ligne dans l'octet 1.
+ * @param tint_table Table de teinte.
+ * @param tint_row Rang de la ligne.
+ * @return Le début de la ligne.
+ */
 static const uint8_t *tint_row_base(const uint8_t *tint_table, uint32_t tint_row)
 {
     return tint_table - ((uintptr_t)tint_table & 0xFFFFu) + ((tint_row & 0xFFu) << 8);
 }
 
 /**
- * Un bord, de from à to (x, y en 256e de pixel) (0x004549F0, 0x00454A56) : pas en 65536e de
- * pixel par ligne, puis position à la première ligne entière.
+ * @brief Un bord, de from à to (0x004549F0, 0x00454A56) : pas en 65536e de pixel par ligne, puis position à
+ *        la première ligne entière.
+ * @param from Point de départ (x, y en 256e de pixel).
+ * @param to Point d'arrivée.
+ * @return Le bord prêt à parcourir.
  */
 static TintEdge tint_edge(const int32_t from[2], const int32_t to[2])
 {
@@ -55,7 +68,15 @@ static TintEdge tint_edge(const int32_t from[2], const int32_t to[2])
     return edge;
 }
 
-/** Lignes d'une partie (0x004548F8) : count lignes à partir de la ligne row. */
+/**
+ * @brief Lignes d'une partie (0x004548F8).
+ * @param target Image et découpe.
+ * @param table Ligne de la table de teinte.
+ * @param left Bord gauche.
+ * @param right Bord droit.
+ * @param row Première ligne.
+ * @param count Nombre de lignes.
+ */
 static void tint_rows(const FtRenderFlatTarget *target, const uint8_t *table, TintEdge left, TintEdge right,
                       int32_t row, int32_t count)
 {
@@ -130,7 +151,11 @@ void ft_render_tint_pixel(const FtRenderFlatTarget *target, int32_t x_fixed8, in
     *pixel = tint_row_base(tint_table, tint_row)[*pixel];
 }
 
-/** Échange deux sommets (le noyau échange ses pointeurs de sommet). */
+/**
+ * @brief Échange deux sommets (le noyau échange ses pointeurs de sommet).
+ * @param a Premier sommet.
+ * @param b Second sommet.
+ */
 static void swap_points(const int32_t **a, const int32_t **b)
 {
     const int32_t *keep = *a;

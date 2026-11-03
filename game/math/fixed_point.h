@@ -17,21 +17,26 @@ extern "C" {
 #endif
 
 /**
- * @brief 2^32 / divisor, sur 32 bits (le quotient complet est tronqué : divisor = 1 rend 0).
- * @param divisor Diviseur non nul. Origine : 0x00458370.
+ * @brief 2^32 / divisor, sur 32 bits (le quotient complet est tronqué : divisor = 1 rend 0). Origine :
+ *        0x00458370.
+ * @param divisor Diviseur non nul.
+ * @return Le quotient.
  */
 uint32_t ft_math_q32_reciprocal(uint32_t divisor);
 
 /**
- * @brief (numerator × 65 536) / denominator, en entiers signés (dividende sur 64 bits).
+ * @brief (numerator × 65 536) / denominator, en entiers signés (dividende sur 64 bits). Origine : 0x00412580.
  * @param numerator Numérateur.
- * @param denominator Dénominateur non nul ; le quotient doit tenir sur 32 bits. Origine : 0x00412580.
+ * @param denominator Dénominateur non nul ; le quotient doit tenir sur 32 bits.
+ * @return Le quotient.
  */
 int32_t ft_math_q16_ratio(int32_t numerator, int32_t denominator);
 
 /**
- * @brief Moitié haute du produit non signé de deux mots de 32 bits.
- * Origine : 0x00465EF0.
+ * @brief Moitié haute du produit non signé de deux mots de 32 bits. Origine : 0x00465EF0.
+ * @param left Premier facteur.
+ * @param right Second facteur.
+ * @return Les 32 bits hauts du produit.
  */
 uint32_t ft_math_multiply_high32(uint32_t left, uint32_t right);
 

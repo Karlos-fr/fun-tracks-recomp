@@ -13,6 +13,7 @@ extern FtSimCar *g_car_state_base;
 extern int32_t g_sim_active_car_count;
 extern double g_race_elapsed_seconds;
 
+/** @brief Relève l'état de la course pour la trace du harnais (voir ft_harness.h). */
 void ft_harness_probe_read_race_state(FtHarnessRaceState *state)
 {
     int index;

@@ -28,19 +28,26 @@ typedef struct FtRasterUnitConstant {
 /** Prépare les écarts de texture, la perspective et les pentes des
  *  trois bords du triangle trié. */
 void ft_raster_prepare_software_triangle_edges(void);
-/** Trie les sommets du triangle et recopie leurs coordonnées dans l'état
- *  du rastériseur. */
+/**
+ * @brief Trie les sommets du triangle et recopie leurs coordonnées dans l'état du rastériseur.
+ * @param vertex_words Sommets de la commande.
+ */
 void ft_raster_sort_software_triangle_vertices(const int32_t *vertex_words);
 /** Découpe le triangle en lignes visibles et les passe au
  *  noyau de lignes. */
 void ft_raster_prepare_software_triangle_scan_conversion(void);
-/** Trace un triangle par le noyau assembleur d'origine (appelé par le distributeur d'origine). */
+/**
+ * @brief Trace un triangle par le noyau assembleur d'origine (appelé par le distributeur d'origine).
+ * @param primitive Commande du triangle (type 20 ou 21).
+ */
 void ft_raster_rasterize_software_triangle(const FtSoftwareTrianglePrimitive *primitive);
 /**
- * Trace un triangle texturé avec perspective (commandes de type 20 et 21) en C : tri des sommets,
- * bords, découpe en lignes (0x00451820), puis lignes par ft_raster_scan_perspective_rows.
- * vertex_words : x, y, z des trois sommets puis u, v des trois sommets ; blend_table : NULL pour
- * un triangle opaque (type 20).
+ * @brief Trace un triangle texturé avec perspective (commandes de type 20 et 21) en C : tri des sommets,
+ *        bords, découpe en lignes (0x00451820), puis lignes par ft_raster_scan_perspective_rows.
+ * @param target Image et découpe.
+ * @param vertex_words x, y, z des trois sommets puis u, v des trois sommets.
+ * @param texture_page Page de texture.
+ * @param blend_table Table de mélange, ou NULL pour un triangle opaque (type 20).
  */
 void ft_raster_draw_perspective_triangle(const FtRenderFlatTarget *target, const int32_t *vertex_words,
                                          const uint8_t *texture_page, const uint8_t *blend_table);

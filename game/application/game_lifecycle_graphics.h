@@ -53,29 +53,50 @@ enum FtMultiplayerEvent {
     FT_MULTIPLAYER_NOTIFICATION_DISPLAY = 8,
     FT_MULTIPLAYER_PARTICIPANT_COUNT = 8
 };
-/** Démarre le jeu : état 2 (écran « insérez le CD »), menus non lancés, puis initialise le cœur
- *  du jeu et termine l'initialisation. */
+/**
+ * @brief Démarre le jeu : état 2 (écran « insérez le CD »), menus non lancés, puis initialise le cœur du jeu
+ *        et termine l'initialisation.
+ * @return 1.
+ */
 int ft_app_initialize_game_lifecycle(void);
-/** Arrête le jeu (libère le cœur du jeu). Rend 0. */
+/**
+ * @brief Arrête le jeu (libère le cœur du jeu).
+ * @return 0.
+ */
 int ft_app_shutdown_game_lifecycle(void);
-/** Une image du jeu : écran du CD, menus, chargement de la course, puis course (temps,
- *  voitures, monde, entrées, rendu et son). Rend 0. */
+/**
+ * @brief Une image du jeu : écran du CD, menus, chargement de la course, puis course (temps, voitures, monde,
+ *        entrées, rendu et son).
+ * @return 0.
+ */
 int32_t ft_app_run_game_frame(void);
 /** Affiche le message de l'événement réseau en attente (hôte parti, course relancée, joueur
  *  parti) et en tire les conséquences sur la course. */
 void ft_app_process_pending_multiplayer_notification(void);
-/** Initialise le cœur du jeu : arène mémoire, table de couleurs, cibles de rendu, graphismes du
- *  système, manettes et CD audio. Rend 1. */
+/**
+ * @brief Initialise le cœur du jeu : arène mémoire, table de couleurs, cibles de rendu, graphismes du
+ *        système, manettes et CD audio.
+ * @return 1.
+ */
 int ft_app_initialize_game_core(void);
 /** Charge les graphismes du système (n_Sysgfx.pic), leurs couleurs et les polices LFT. */
 void ft_app_load_system_graphics_and_fonts(void);
 /** Écran « insérez le CD » : l'affiche tant que le disque manque, puis termine l'initialisation. */
 void ft_app_update_insert_cd_loading_screen(void);
-/** Fin de l'initialisation : lit les pistes du CD audio s'il est présent et prépare les menus. */
+/**
+ * @brief Fin de l'initialisation : lit les pistes du CD audio s'il est présent et prépare les menus.
+ * @return 1.
+ */
 int32_t ft_app_finalize_game_initialization(void);
-/** Applique le mode graphique choisi (0 : 320 × 200 en 8 bits...) aux dimensions de l'affichage. */
+/**
+ * @brief Applique le mode graphique choisi (0 : 320 × 200 en 8 bits...) aux dimensions de l'affichage.
+ * @return 0.
+ */
 int32_t ft_app_apply_selected_graphics_mode(void);
-/** Cible de rendu par défaut : l'image de 320 × 200 en 8 bits. */
+/**
+ * @brief Cible de rendu par défaut : l'image de 320 × 200 en 8 bits.
+ * @return Le code de ft_render_configure_software_render_target.
+ */
 int32_t ft_app_configure_default_320x200_render_target(void);
 
 /** 1 pendant la pause de la course. */

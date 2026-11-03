@@ -24,8 +24,10 @@
 
 
 /* Origine : 0x00442E90 UpdateActiveCarControlIntensityState. */
-/** Applique l'intensité de commande aux drapeaux de la
- *  voiture active. */
+/**
+ * @brief Applique l'intensité de commande aux drapeaux de la voiture active
+ *        (voir update_active_car_sound_and_particle_effects.h).
+ */
 void ft_sim_update_active_car_control_intensity_state(int32_t intensity)
 {
     FtSimCar *car;

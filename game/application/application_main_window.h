@@ -48,28 +48,43 @@ extern int32_t g_app_fullscreen_graphics_mode_enabled;
 #define FT_DIRECTINPUT_ORIGINAL_REPEAT_DELAY_MS 0x004120BAu
 #define FT_DIRECTINPUT_ORIGINAL_REPEAT_INTERVAL_MS 0x0019FF74u
 
-/** Une itération de la boucle principale hors événements : initialisation au
- *  premier passage, puis une image de jeu. Rend 0 quand le jeu doit s'arrêter. */
+/**
+ * @brief Une itération de la boucle principale hors événements : initialisation au premier passage, puis une
+ *        image de jeu.
+ * @return 1 tant que le jeu tourne, 0 quand il doit s'arrêter.
+ */
 int32_t ft_app_idle_frame_dispatch(void);
 struct FtWindowEvent;
 /**
- * Recomp (étape 5) : traite un événement de ft_window comme la procédure de fenêtre de 1997
- * traitait ses messages. Renvoie 0 quand le jeu doit s'arrêter (WM_DESTROY puis PostQuitMessage).
+ * @brief Recomp (étape 5) : traite un événement de ft_window comme la procédure de fenêtre de 1997 traitait
+ *        ses messages.
+ * @param event Événement de la fenêtre.
+ * @return 0 quand le jeu doit s'arrêter (WM_DESTROY puis PostQuitMessage), 1 sinon.
  */
 int ft_app_handle_window_event(const struct FtWindowEvent *event);
-/** Horloge du jeu en millisecondes, qui n'avance que fenêtre active. */
+/**
+ * @brief Horloge du jeu en millisecondes ; en 1997, elle n'avançait que fenêtre active, la recomp la fait
+ *        toujours avancer.
+ * @return Temps écoulé en millisecondes.
+ */
 int32_t ft_app_read_application_clock_milliseconds(void);
-/** Initialise le graphisme et les entrées (clavier, manettes).
- *  Rend 0 en cas d'échec. */
+/**
+ * @brief Initialise le graphisme et les entrées (clavier, manettes).
+ * @return 1 si tout a démarré, 0 en cas d'échec.
+ */
 int ft_app_initialize_application_subsystems(void);
 /** Demande la fermeture de la fenêtre du jeu. */
 void ft_app_request_main_window_close(void);
-/** Arrête le graphisme et les entrées. */
+/**
+ * @brief Arrête le graphisme et les entrées.
+ * @return Le code de ft_platform_release_direct_input (1).
+ */
 int ft_app_shutdown_graphics_and_input(void);
 /**
- * Recomp : change de moteur d'affichage (ligne MOTEUR des options graphiques, F11) : le choix est
- * gardé (fun_tracks_recomp.ini), puis la fenêtre et l'affichage sont refaits comme par Alt+Entrée.
- * Repli sur le moteur logiciel si le moteur 3D ne démarre pas. kind : un FtRenderEngineKind.
+ * @brief Recomp : change de moteur d'affichage (ligne MOTEUR des options graphiques, F11) ; le choix est
+ *        gardé (fun_tracks_recomp.ini), puis la fenêtre et l'affichage sont refaits comme par Alt+Entrée.
+ *        Repli sur le moteur logiciel si le moteur 3D ne démarre pas.
+ * @param kind Moteur voulu (FtRenderEngineKind).
  */
 void ft_app_change_render_engine(int kind);
 

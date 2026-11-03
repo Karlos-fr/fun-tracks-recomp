@@ -14,7 +14,7 @@
 #include "game/simulation/active_car_surface_effect.h"
 
 /* Origine : 0x004242B0 EmitCarImpactSoundAndParticles. */
-/** Son du choc entre les voitures car_a et car_b et six particules. */
+/** @brief Son du choc entre deux voitures et six particules (voir emit_car_impact_sound_and_particles.h). */
 void ft_sim_emit_car_impact_sound_and_particles(int32_t car_a, int32_t car_b)
 {
     int32_t volume;

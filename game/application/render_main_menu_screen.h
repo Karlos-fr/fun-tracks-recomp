@@ -15,18 +15,32 @@
 void ft_app_render_main_menu_screen(void);
 /** Dessine les résultats de la course dans les menus. */
 void ft_app_render_race_results(void);
-/** Écrit une durée pour les résultats et rend le texte. */
+/**
+ * @brief Écrit une durée pour les résultats.
+ * @param elapsed_seconds Durée en secondes.
+ * @return Le texte, dans un tampon commun réécrit à chaque appel.
+ */
 char *ft_app_format_duration_for_race_results(double elapsed_seconds);
-/** Dessine l'aperçu d'un objet du monde dans les menus (voiture qui
- *  tourne). */
+/**
+ * @brief Dessine l'aperçu d'un objet du monde dans les menus (voiture qui tourne).
+ * @param object_key Clé de l'objet dans menucar.plc.
+ * @param angle_delta Rotation ajoutée à l'objet, en dixièmes de degré.
+ * @param preview_scale Échelle de l'aperçu.
+ * @param x_offset Décalage horizontal dans l'image du menu, en pixels.
+ * @param y_offset Décalage vertical dans l'image du menu, en lignes.
+ */
 void ft_app_render_menu_world_object_preview(
     int32_t object_key,
     int32_t angle_delta,
     double preview_scale,
     int32_t x_offset,
     int32_t y_offset);
-/** Submit a software-render state to the rasterizer dispatcher.
- * Recomp (étape 8.2) : distributeur en C (raster/renderer/software_rasterizer_command_list.c). */
+/**
+ * @brief Passe une liste de commandes de rendu logiciel des menus au distributeur du rastériseur
+ *        (render/software/raster/software_rasterizer_command_list.c).
+ * @param state Liste de commandes.
+ * @return 0, ou -1 sur un type de commande inconnu.
+ */
 int ft_app_submit_menu_software_render_state(const FtSoftwareRenderParameters *state);
 /** Avance la séquence de rendu active et envoie son état au
  *  rendu logiciel. */

@@ -24,8 +24,7 @@
 
 
 /* Origine : 0x00442790 IntegrateActiveCarDynamics. */
-/** Applique la commande command_value au mouvement de la voiture active ;
- *  mode_flag est le mode de conduite de l'appelant. */
+/** @brief Applique une commande au mouvement de la voiture active (voir integrate_active_car_dynamics.h). */
 void ft_sim_integrate_active_car_dynamics(int32_t command_value, int32_t mode_flag)
 {
     /* Local declaration order preserves measured MSVC 4.2 codegen. */

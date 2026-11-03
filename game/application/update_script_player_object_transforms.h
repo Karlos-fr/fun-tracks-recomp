@@ -13,12 +13,11 @@
 #define FT_CAR_PAIR_CONTACT_Z(index) g_app_car_pair_contact_z[index]
 
 /**
- * Cherche les croisements des contours de deux voitures, range le point de contact moyen
- * dans les deux enregistrements, applique l'impulsion du choc puis recalcule les contours.
- *
- * Parameters:
- *   first_record, second_record: mouvement des deux voitures, modifié sur place.
- * Returns: 1 when at least one valid contact span was applied; otherwise 0.
+ * @brief Cherche les croisements des contours de deux voitures, range le point de contact moyen dans les deux
+ *        enregistrements, applique l'impulsion du choc puis recalcule les contours.
+ * @param first_record Mouvement de la première voiture, modifié sur place.
+ * @param second_record Mouvement de la seconde voiture, modifié sur place.
+ * @return 1 si au moins un contact a été appliqué, 0 sinon.
  */
 int32_t ft_app_resolve_car_pair_contact(FtCarContactBody *first_record, FtCarContactBody *second_record);
 /** Fichier des ombres de la scène du Canada. */

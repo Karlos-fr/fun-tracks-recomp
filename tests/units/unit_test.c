@@ -12,6 +12,7 @@
 /** État du tirage (xorshift 32 bits). */
 static uint32_t s_random_state = 0x2545F491u;
 
+/** @brief Nombre pseudo-aléatoire sur 32 bits (voir unit_test.h). */
 uint32_t ft_unit_random(void)
 {
     s_random_state ^= s_random_state << 13;
@@ -20,6 +21,7 @@ uint32_t ft_unit_random(void)
     return s_random_state;
 }
 
+/** @brief Note l'échec d'un essai (voir unit_test.h). */
 void ft_unit_report(const char *test, int trial, const char *format, ...)
 {
     va_list arguments;
@@ -31,6 +33,7 @@ void ft_unit_report(const char *test, int trial, const char *format, ...)
     printf("\n");
 }
 
+/** @brief Bilan d'un banc (voir unit_test.h). */
 int ft_unit_summary(const char *test, int trial_count, int failure_count)
 {
     if (failure_count == 0) {
@@ -41,6 +44,10 @@ int ft_unit_summary(const char *test, int trial_count, int failure_count)
     return 1;
 }
 
+/**
+ * @brief Lance tous les bancs d'essai.
+ * @return 0 si tous réussissent, 1 sinon.
+ */
 int main(void)
 {
     int failures = 0;

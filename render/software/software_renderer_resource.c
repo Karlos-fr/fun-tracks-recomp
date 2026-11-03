@@ -15,6 +15,10 @@
 
 /* Origine : 0x0045C920 InitializeSoftwareRendererResourceHandlePool. */
 /* Met les 2000 poignées dans la pile des poignées libres et prépare le descripteur de travail. */
+/**
+ * @brief Met les 2000 poignées dans la pile des poignées libres et prépare le descripteur de travail
+ *        (voir software_renderer_resource.h).
+ */
 int32_t ft_render_initialize_software_renderer_resource_handle_pool(void)
 {
     int32_t index;
@@ -32,6 +36,10 @@ int32_t ft_render_initialize_software_renderer_resource_handle_pool(void)
 /* Origine : 0x0045C960 ManageSoftwareRendererResourceHandle. */
 /* Crée (handle nul), remplace ou libère (descriptor nul) l'image d'une poignée.
  * Rend la poignée, ou 0 (plus de poignée libre, poignée vide, ou libération). */
+/**
+ * @brief Crée (handle nul), remplace ou libère (descriptor nul) l'image d'une poignée
+ *        (voir software_renderer_resource.h).
+ */
 FtSoftwareRendererResourceHandle *ft_render_manage_software_renderer_resource_handle(
     const FtSpriteDescriptor *descriptor,
     FtSoftwareRendererResourceHandle *handle)

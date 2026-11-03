@@ -39,8 +39,7 @@
 #define CAMERA_AT(offset) ((FtSimCarCamera *)(void *)((unsigned char *)(uintptr_t)g_sim_car_camera_base + (offset)))
 
 /* Origine : 0x00422680 UpdateRaceCars. */
-/** Avance la physique de toutes les voitures du temps delta (unités de jeu), par
- *  demi-pas. */
+/** @brief Avance la physique de toutes les voitures, par demi-pas (voir race_session.h). */
 void ft_app_update_race_cars(double delta)
 {
     /* Local order and adjacent read-only captures retain closer MSVC scheduling. */

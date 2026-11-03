@@ -1014,6 +1014,10 @@ int ft_net_has_session_request(void)
  * Recomp : le salon des menus (ou le harnais) a posé une demande ; elle est exécutée ici, puis
  * effacée.
  */
+/**
+ * @brief Exécute la demande de session posée par le salon des menus (ou le harnais), puis l'efface
+ *        (voir ft_net.h).
+ */
 FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_id,
                                          FtNetPlayerId *local_player_id)
 {
@@ -1055,6 +1059,7 @@ FtNetSessionChoice ft_net_choose_session(const FtNetApplicationId *application_i
  * dans ShutdownDirectPlaySession, 0x00459F40) : DestroyPlayer du joueur local, puis Close et
  * Release de l'interface IDirectPlay2A.
  */
+/** @brief Quitte la session (en 1997 : DestroyPlayer, Close et Release de IDirectPlay2A) (voir ft_net.h). */
 void ft_net_close_session(FtNetPlayerId local_player_id)
 {
     (void)local_player_id;
@@ -1069,6 +1074,7 @@ void ft_net_close_session(FtNetPlayerId local_player_id)
  * (drapeaux 0x10 : joueurs distants), rappel 0x0045AE00 par joueur avec son DPNAME. Ici : les
  * invités connectés pour l'hôte, l'hôte pour un invité.
  */
+/** @brief Joueurs distants : les invités connectés pour l'hôte, l'hôte pour un invité (voir ft_net.h). */
 FtNetResult ft_net_enumerate_players(FtNetPlayerFn callback, void *context)
 {
     int index;
@@ -1086,6 +1092,7 @@ FtNetResult ft_net_enumerate_players(FtNetPlayerFn callback, void *context)
 }
 
 /* En 1997 (0x00459FB0) : GetCaps sur une DPCAPS de 40 octets. */
+/** @brief Capacités de la session (en 1997 : GetCaps sur une DPCAPS de 40 octets) (voir ft_net.h). */
 FtNetResult ft_net_get_session_caps(FtNetCaps *caps)
 {
     clear_caps(caps);
@@ -1099,6 +1106,7 @@ FtNetResult ft_net_get_session_caps(FtNetCaps *caps)
 }
 
 /* En 1997 (0x00459FB0) : GetPlayerCaps du joueur sur une DPCAPS de 40 octets. */
+/** @brief Capacités d'un joueur (en 1997 : GetPlayerCaps sur une DPCAPS de 40 octets) (voir ft_net.h). */
 FtNetResult ft_net_get_player_caps(FtNetPlayerId player_id, FtNetCaps *caps)
 {
     NetPeer *entry;
@@ -1162,6 +1170,7 @@ static int send_game_message(int slot, int32_t message_type, const void *message
 }
 
 /* En 1997 (0x0045A270 SendDirectPlayMessage) : Send du joueur local, drapeaux 8. */
+/** @brief Envoie un message (en 1997 : Send du joueur local, drapeaux 8) (voir ft_net.h). */
 FtNetResult ft_net_send(FtNetPlayerId source_player_id, FtNetPlayerId destination_player_id,
                         const void *message, size_t message_size)
 {
@@ -1218,6 +1227,10 @@ static FtNetResult send_locked(FtNetPlayerId destination_player_id, const void *
  * En 1997 (0x0045A320 ReceiveDirectPlayMessage) : Receive avec DPRECEIVE_ALL (1) ou
  * DPRECEIVE_TOPLAYER (2) ; un message de l'émetteur 0 est un message système DPSYS_*. Tous les
  * messages reçus sont adressés au joueur local : les deux modes prennent le premier en attente.
+ */
+/**
+ * @brief Reçoit le premier message en attente (en 1997 : Receive avec DPRECEIVE_ALL ou
+ *        DPRECEIVE_TOPLAYER) (voir ft_net.h).
  */
 FtNetResult ft_net_receive(FtNetPlayerId *source_player_id, FtNetPlayerId *destination_player_id,
                            bool is_any_message, void *message, size_t *message_size)

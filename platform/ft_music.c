@@ -51,13 +51,21 @@ static SDL_AtomicInt s_decoded_frames;
 /** Volume de la musique, 0 à 1. */
 static float s_volume = 1.0f;
 
-/** Écrit le chemin du fichier d'une piste. */
+/**
+ * @brief Écrit le chemin du fichier d'une piste.
+ * @param track_number Numéro de la piste.
+ * @param path Reçoit le chemin.
+ */
 static void format_track_path(int track_number, char *path)
 {
     SDL_snprintf(path, FT_MUSIC_TRACK_PATH_SIZE, FT_MUSIC_TRACK_PATH_FORMAT, track_number);
 }
 
-/** Ouvre le décodeur d'une piste ; NULL si elle n'a pas de fichier lisible. */
+/**
+ * @brief Ouvre le décodeur d'une piste.
+ * @param track_number Numéro de la piste.
+ * @return Le décodeur, ou NULL si elle n'a pas de fichier lisible.
+ */
 static stb_vorbis *open_track_decoder(int track_number)
 {
     char path[FT_MUSIC_TRACK_PATH_SIZE];
@@ -164,7 +172,13 @@ long ft_music_get_track_length_ms(int track_number)
     return s_track_lengths_ms[track_number];
 }
 
-/** Source de ft_audio, dans le fil audio : décode la suite de la piste, reprend au début en boucle. */
+/**
+ * @brief Source de ft_audio, dans le fil audio : décode la suite de la piste, reprend au début en boucle.
+ * @param user_data Ignoré.
+ * @param samples Reçoit les trames.
+ * @param frame_capacity Trames au plus.
+ * @return Le nombre de trames écrites.
+ */
 static int decode_track_frames(void *user_data, short *samples, int frame_capacity)
 {
     int frame_count;

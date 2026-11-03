@@ -24,7 +24,11 @@
 
 
 
-/** Secondes en minutes. */
+/**
+ * @brief Secondes en minutes.
+ * @param elapsed_seconds Temps en secondes.
+ * @return Le même temps en minutes.
+ */
 static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 {
     return elapsed_seconds * 0.016666666666666666;
@@ -53,8 +57,10 @@ static __inline double scale_race_time_to_minutes(double elapsed_seconds)
 
 
 /* Origine : 0x004408E0 FormatRaceTime. */
-/** Écrit un temps de course en « mm:ss:cc » (minutes plafonnées à 99) dans un
- *  tampon commun et le rend. */
+/**
+ * @brief Écrit un temps de course en « mm:ss:cc » (minutes plafonnées à 99) dans un tampon commun
+ *        (voir race_presentation.h).
+ */
 char *ft_app_format_race_time(double elapsed_seconds)
 {
     int32_t minutes;
@@ -83,8 +89,10 @@ char *ft_app_format_race_time(double elapsed_seconds)
 }
 
 /* Origine : 0x00440960 UpdateRaceHudAndCarViewportEffects. */
-/** Tableau de bord de la voiture car_index (aiguilles, vitesse)
- *  et secousses de sa vue ; le second paramètre est ignoré. */
+/**
+ * @brief Tableau de bord de la voiture (aiguilles, vitesse) et secousses de sa vue
+ *        (voir race_presentation.h).
+ */
 void ft_app_update_race_hud_and_car_viewport_effects(int32_t car_index, void *unused_context)
 {
     int32_t auxiliary_offset;

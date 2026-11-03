@@ -117,8 +117,14 @@ static const char *menu_text(int index)
     return ft_text(FT_TEXT_MENU_FIRST + index, g_menu_language_index);
 }
 
-/* Copie un rectangle de l'image de fond des menus dans l'image affichée, par la table d'ombrage du
- * décor (les pixels nuls de l'image de fond ne sont pas copiés). */
+/**
+ * @brief Copie un rectangle de l'image de fond des menus dans l'image affichée, par la table d'ombrage du
+ *        décor (les pixels nuls de l'image de fond ne sont pas copiés).
+ * @param left Bord gauche.
+ * @param top Bord haut.
+ * @param right Bord droit.
+ * @param bottom Bord bas.
+ */
 static void composite_menu_rect(int32_t left, int32_t top, int32_t right, int32_t bottom)
 {
     /* Recomp (docs/MENU_PLAN.md) : lignes de la longueur des images des menus. */
@@ -128,7 +134,12 @@ static void composite_menu_rect(int32_t left, int32_t top, int32_t right, int32_
                                               left, top, g_gfx_active_level_shadow_data, width, width);
 }
 
-/* Recomp : active ou grise une entrée ; rend non nul si son état change. */
+/**
+ * @brief Recomp : active ou grise une entrée.
+ * @param item Entrée du menu.
+ * @param is_enabled Non nul pour l'activer.
+ * @return Non nul si son état change.
+ */
 static int set_item_enabled(FtMenuItem *item, int is_enabled)
 {
     if ((item->is_enabled != 0) == (is_enabled != 0)) {
@@ -138,12 +149,13 @@ static int set_item_enabled(FtMenuItem *item, int is_enabled)
     return 1;
 }
 
-/*
- * Recomp (docs/WIDESCREEN_PLAN.md) : lignes ajoutées aux options graphiques. Un nouveau choix de
- * moteur refait l'affichage ; F11 change le moteur hors du menu, et la ligne le suit. FORMAT et
- * DEMO EN FOND ne servent qu'en 3D ; RESOLUTION, LISSAGE et POLY. PERSP. ne servent qu'en logiciel (la carte
- * graphique trace la scène à la taille de la fenêtre, avec la texture pleine, en perspective) :
- * les lignes sans effet sont grisées. Rend non nul si une ligne a changé.
+/**
+ * @brief Recomp (docs/WIDESCREEN_PLAN.md) : lignes ajoutées aux options graphiques. Un nouveau choix de
+ *        moteur refait l'affichage ; F11 change le moteur hors du menu, et la ligne le suit. FORMAT et DEMO
+ *        EN FOND ne servent qu'en 3D ; RESOLUTION, LISSAGE et POLY. PERSP. ne servent qu'en logiciel (la
+ *        carte graphique trace la scène à la taille de la fenêtre, avec la texture pleine, en perspective) :
+ *        les lignes sans effet sont grisées.
+ * @return Non nul si une ligne a changé.
  */
 static int update_display_options(void)
 {
@@ -237,7 +249,11 @@ static void apply_menu_image_scale(void)
                               (double)ft_menu_canvas_height() / (double)k_heights[resolution]);
 }
 
-/* Page affichée parmi les pages des rangs donnés (liste terminée par -1). */
+/**
+ * @brief Dit si la page affichée est l'une des pages des rangs donnés.
+ * @param pages Rangs des pages (FtMenuPage), liste terminée par -1.
+ * @return 1 si la page affichée en fait partie, 0 sinon.
+ */
 static int is_snapshot_page(const int32_t *pages)
 {
     for (; *pages >= 0; ++pages) {
@@ -248,21 +264,32 @@ static int is_snapshot_page(const int32_t *pages)
     return 0;
 }
 
-/** 1 si la page copiée est une page de choix de voiture. */
+/**
+ * @brief Dit si la page copiée est une page de choix de voiture.
+ * @return 1 pour une page de choix de voiture, 0 sinon.
+ */
 static int is_car_page(void)
 {
     return g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER1_CAR] ||
            g_menu_snapshot_page == g_menu_pages[FT_MENU_PAGE_PLAYER2_CAR];
 }
 
-/* Mode deux joueurs sur un poste (page principale sur « multijoueur », puis « deux joueurs »). */
+/**
+ * @brief Mode deux joueurs sur un poste (page principale sur « multijoueur », puis « deux joueurs »).
+ * @return Non nul si ce mode est choisi.
+ */
 static int is_split_screen_selected(void)
 {
     return g_menu_pages[FT_MENU_PAGE_MAIN]->selected_item == 1 &&
            g_menu_pages[FT_MENU_PAGE_MULTIPLAYER]->selected_item == 0;
 }
 
-/* Échelle de l'image choisie pendant qu'elle tourne : 1 - rate * temps, en valeur absolue, au plus 1. */
+/**
+ * @brief Échelle de l'image choisie pendant qu'elle tourne : 1 - rate × temps, en valeur absolue, au plus 1.
+ * @param spin_time Temps de rotation écoulé, en images.
+ * @param rate Vitesse de la rotation.
+ * @return L'échelle.
+ */
 static double spin_scale(int32_t spin_time, double rate)
 {
     double scale = (double)spin_time * -rate + 1.0;
@@ -276,7 +303,12 @@ static double spin_scale(int32_t spin_time, double rate)
     return scale;
 }
 
-/* Voiture du carrousel : celle du rang choisi décalé de offset, en boucle sur les voitures permises. */
+/**
+ * @brief Voiture du carrousel : celle du rang choisi décalé de offset, en boucle sur les voitures permises.
+ * @param selected Rang de la voiture choisie.
+ * @param offset Décalage (négatif : voitures précédentes).
+ * @return La voiture du carrousel.
+ */
 static int32_t carousel_car(int32_t selected, int32_t offset)
 {
     int32_t index = selected + offset;
@@ -293,8 +325,11 @@ static int32_t carousel_car(int32_t selected, int32_t offset)
 /* Rotation des voitures de l'aperçu pendant cette image, en dixièmes de degré. */
 #define FT_PREVIEW_TURN(factor) ((int32_t)((g_frame_delta_time * 27.777777777777775) * (factor)))
 
-/* Carrousel des voitures des pages de choix de voiture : trois voitures, ou quatre pendant qu'il tourne
- * vers la voiture suivante ou précédente. */
+/**
+ * @brief Carrousel des voitures des pages de choix de voiture : trois voitures, ou quatre pendant qu'il
+ *        tourne vers la voiture suivante ou précédente.
+ * @param player Joueur (0 ou 1).
+ */
 static void draw_car_carousel(int32_t player)
 {
     int32_t selected = g_settings_menu.player_cars[player];
@@ -342,7 +377,10 @@ static void draw_car_carousel(int32_t player)
 
 #undef FT_PREVIEW_TURN
 
-/* Texte centré en bas de l'écran (y = 174) avec sa région de fond. */
+/**
+ * @brief Texte centré en bas de l'écran (y = 174) avec sa région de fond.
+ * @param text Texte affiché.
+ */
 static void draw_network_status(const char *text)
 {
     int32_t width = ft_render_measure_lft_text_width(text, g_app_system_font_handles[1]);
@@ -798,7 +836,7 @@ void ft_app_update_and_render_main_menu(void)
 }
 
 /* Origine : 0x0040B670 DrawSoftwareResourceAtPixelPosition. */
-/** Dessine une ressource de rendu à la position (x, y) en pixels. */
+/** @brief Dessine une ressource de rendu à une position en pixels (voir update_and_render_main_menu.h). */
 int32_t ft_app_draw_software_resource_at_pixel_position(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,
@@ -814,8 +852,10 @@ int32_t ft_app_draw_software_resource_at_pixel_position(
 #include "game/base_types.h"
 
 /* Origine : 0x0040B6A0 DrawSoftwareResourceAtPixelPositionWithTransform. */
-/** Dessine une ressource de rendu à la position
- *  (x, y) en pixels, avec une transformation. */
+/**
+ * @brief Dessine une ressource de rendu à une position en pixels, avec une transformation
+ *        (voir update_and_render_main_menu.h).
+ */
 int32_t ft_app_draw_software_resource_at_pixel_position_with_transform(
     const FtSoftwareRendererResourceHandle *resource,
     int32_t x,

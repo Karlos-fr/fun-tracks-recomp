@@ -12,8 +12,10 @@
 #include "game/input/set_input_counter_and_rate_a_on_code6.h"
 
 /* Origine : 0x00404590 SetInputCounterAndRateAOnCode6. */
-/** Action « Quitter » (code 6) : bloque les commandes du menu et lance le fondu de sortie
- *  (g_menu_quit_fade_time). Le premier paramètre est ignoré. */
+/**
+ * @brief Action « Quitter » (code 6) : bloque les commandes du menu et lance le fondu de sortie
+ *        (g_menu_quit_fade_time) (voir set_input_counter_and_rate_a_on_code6.h).
+ */
 void ft_sys_set_input_counter_and_rate_a_on_code6(int32_t unused, unsigned char code)
 {
     (void)unused;

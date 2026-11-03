@@ -90,13 +90,9 @@ FtAnimatedObjectTransform *g_menu_world_object_records =
 
 /* Origine : 0x004029A0 InitializeMenuSceneResources. */
 /**
- * Allocates menu scene buffers, loads menu color/table resources, initializes
- * the software framebuffer, draws the initial menu label, then starts menu
- * input/sound/resource state.
- *
- * Parameters: none.
- * Returns: le résultat de ft_gfx_initialize_menu_resources_and_state (1) : l'appelant
- * (RunGameLifecycle) teste EAX, laissé par ce dernier appel dans l'original.
+ * @brief Alloue les tampons de la scène des menus, charge leurs couleurs et tables, prépare l'image
+ *        logicielle, dessine le premier libellé, puis démarre les entrées, les sons et les ressources des
+ *        menus (voir update_frontend_sequence_frame.h).
  */
 int32_t ft_gfx_initialize_menu_scene_resources(void)
 {
@@ -188,6 +184,10 @@ int32_t ft_gfx_initialize_menu_scene_resources(void)
 
 /* Pont vers le noyau : EAX largeur, EBX hauteur, ESI contexte. */
 /* Origine : 0x00402B90 InitializeSoftwareRasterizer. */
+/**
+ * @brief Prépare le rastériseur pour une image : pont vers le noyau (EAX largeur, EBX hauteur, ESI
+ *        contexte) (voir update_frontend_sequence_frame.h).
+ */
 int ft_gfx_initialize_software_rasterizer(
     uint32_t width,
     uint32_t height,
@@ -212,8 +212,10 @@ int ft_gfx_initialize_software_rasterizer(
 }
 
 /* Origine : 0x00402BB0 UpdateFrontendSequenceFrame. */
-/** Avance la séquence des menus d'une image : entrées, transitions, vidéos,
- *  palette et présentation. Rend le code de résultat des menus. */
+/**
+ * @brief Avance la séquence des menus d'une image : entrées, transitions, vidéos, palette et présentation
+ *        (voir update_frontend_sequence_frame.h).
+ */
 int32_t ft_gfx_update_frontend_sequence_frame(void)
 {
     const FtJoystickState *pad;
@@ -616,8 +618,10 @@ finish:
 }
 
 /* Origine : 0x004038C0 ShutdownGameRuntimeResources. */
-/** Arrête le son et le rendu, libère les ressources de rendu puis les
- *  allocations, dans l'ordre de l'original. Rend 1. */
+/**
+ * @brief Arrête le son et le rendu, libère les ressources de rendu puis les allocations, dans l'ordre de
+ *        l'original (voir update_frontend_sequence_frame.h).
+ */
 int ft_gfx_shutdown_game_runtime_resources(void)
 {
     FtSoftwareRendererResourceHandle **resource;

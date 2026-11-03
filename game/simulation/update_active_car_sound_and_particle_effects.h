@@ -7,8 +7,10 @@
 
 #include "game/simulation/car_simulation_runtime.h"
 
-/** Applique l'intensité de commande aux drapeaux de la
- *  voiture active. */
+/**
+ * @brief Applique l'intensité de commande aux drapeaux de la voiture active.
+ * @param intensity Intensité de la commande.
+ */
 void ft_sim_update_active_car_control_intensity_state(int32_t intensity);
 /** Sons, valeurs de mouvement temporaires et particules de
  *  la voiture active. */

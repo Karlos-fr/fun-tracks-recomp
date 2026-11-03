@@ -1302,7 +1302,11 @@ static const char *const s_shader_fragment_source[] = {
     "}\n"
 };
 
-/** @brief Chaîne WebGPU d'une chaîne C. */
+/**
+ * @brief Chaîne WebGPU d'une chaîne C.
+ * @param text Chaîne C.
+ * @return La chaîne WebGPU (sans copie).
+ */
 static WGPUStringView string_view(const char *text)
 {
     WGPUStringView view;
@@ -1312,7 +1316,12 @@ static WGPUStringView string_view(const char *text)
     return view;
 }
 
-/** @brief Tampon de la carte graphique, rempli par la file de commandes. */
+/**
+ * @brief Tampon de la carte graphique, rempli par la file de commandes.
+ * @param size Taille en octets.
+ * @param usage Emplois du tampon.
+ * @return Le tampon.
+ */
 static WGPUBuffer create_buffer(uint64_t size, WGPUBufferUsage usage)
 {
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
@@ -2059,7 +2068,10 @@ int ft_render_webgpu_scene_create(WGPUDevice device, WGPUQueue queue, WGPUTextur
 }
 
 
-/** @brief Libère la texture et la liaison d'un jeu de pages. */
+/**
+ * @brief Libère la texture et la liaison d'un jeu de pages.
+ * @param set Jeu de pages.
+ */
 static void release_texture_set(TextureSet *set)
 {
     ft_render_webgpu_colors_release_pages(&set->colors);
@@ -2078,7 +2090,10 @@ static void release_texture_set(TextureSet *set)
     set->page_count = 0;
 }
 
-/** @brief Libère un tampon de la carte graphique s'il existe. */
+/**
+ * @brief Libère un tampon de la carte graphique s'il existe.
+ * @param buffer Tampon, remis à NULL.
+ */
 static void release_buffer(WGPUBuffer *buffer)
 {
     if (*buffer != NULL) {
@@ -2200,8 +2215,9 @@ static void log_unresolved(const char *what, const void *address)
 }
 
 /**
- * @brief Jeu de pages commençant à la page de base (créé à la première rencontre), ou -1 si ses pages
- * ne sont pas dans une zone de pages de texture déclarée vivante.
+ * @brief Jeu de pages commençant à la page de base (créé à la première rencontre).
+ * @param texture_set Page de base.
+ * @return Son rang, ou -1 si ses pages ne sont pas dans une zone de pages de texture déclarée vivante.
  */
 static int find_texture_set(const uint8_t *texture_set)
 {
@@ -2244,7 +2260,10 @@ static int find_texture_set(const uint8_t *texture_set)
     return slot;
 }
 
-/** @brief Donne à chaque sommet d'une face les positions des deux autres. */
+/**
+ * @brief Donne à chaque sommet d'une face les positions des deux autres.
+ * @param triangle Trois sommets de la face.
+ */
 static void link_triangle(SceneVertex *triangle)
 {
     int corner;
@@ -2743,6 +2762,8 @@ static size_t mesh_extent(const int32_t *mesh, size_t available)
 
 /**
  * @brief Empreinte du contenu d'un maillage (en-tête, sommets, faces jusqu'à l'arrêt de la liste).
+ * @param mesh Maillage.
+ * @return L'empreinte.
  */
 static uint32_t hash_mesh(const int32_t *mesh)
 {
@@ -2772,7 +2793,13 @@ static uint32_t hash_mesh(const int32_t *mesh)
     return hash;
 }
 
-/** @brief Empreinte d'octets (FNV-1a), pour le relevé des vues. */
+/**
+ * @brief Empreinte d'octets (FNV-1a), pour le relevé des vues.
+ * @param bytes Octets.
+ * @param count Nombre d'octets.
+ * @param hash Empreinte de départ.
+ * @return L'empreinte.
+ */
 static uint32_t hash_bytes(const uint8_t *bytes, size_t count, uint32_t hash)
 {
     size_t index;
@@ -2784,11 +2811,12 @@ static uint32_t hash_bytes(const uint8_t *bytes, size_t count, uint32_t hash)
 }
 
 /**
- * @brief Outil d'essai (FT_RENDER_SCENE_DUMP=fichier) : ajoute au fichier, pour chaque image, les vues
- * qui ne sont pas des vues de course (aperçu des voitures des menus) avec le contenu de ce que la
- * carte graphique en trace : caméra, palette, et pour chaque objet sa place et l'empreinte de son
- * maillage et de sa première page de texture. Deux relevés égaux : mêmes voitures tracées
- * (docs/MENU_DEMO_PLAN.md, étape 3 : aperçu avec et sans la course de démo derrière).
+ * @brief Outil d'essai (FT_RENDER_SCENE_DUMP=fichier) : ajoute au fichier, pour chaque image, les vues qui ne
+ *        sont pas des vues de course (aperçu des voitures des menus) avec le contenu de ce que la carte
+ *        graphique en trace : caméra, palette, et pour chaque objet sa place et l'empreinte de son maillage
+ *        et de sa première page de texture.
+ * @param views Vues de l'image.
+ * @param view_count Nombre de vues.
  */
 static void dump_preview_views(const FtRenderSceneView *views, int view_count)
 {
@@ -3697,8 +3725,10 @@ static void check_static_mesh(MeshEntry *entry, int is_dynamic)
 }
 
 /**
- * @brief Maillage converti d'un objet : retrouvé, ou converti depuis sa zone déclarée ; -1 si son
- * maillage n'est dans aucune zone vivante ou en déborde.
+ * @brief Maillage converti d'un objet : retrouvé, ou converti depuis sa zone déclarée.
+ * @param object Objet.
+ * @param view Vue de l'objet.
+ * @return Le rang du maillage, ou -1 si son maillage n'est dans aucune zone vivante ou en déborde.
  */
 static int find_mesh(const FtRenderObject *object, const FtRenderSceneView *view)
 {
@@ -3802,10 +3832,11 @@ static void update_animated_pages(TextureSet *set, int page_count)
 }
 
 /**
- * @brief Charge les pages d'un jeu de textures ; recrée la texture si des pages s'ajoutent.
- * Les pages sont renvoyées à chaque image : les textures animées du jeu (eau) suivent. Seules les
- * pages lues par les objets de l'image le sont (frame_page_count) : un ancien monde rangé à la
- * même adresse pouvait en avoir davantage, au-delà de la mémoire du monde actuel.
+ * @brief Charge les pages d'un jeu de textures ; recrée la texture si des pages s'ajoutent. Les pages sont
+ *        renvoyées à chaque image : les textures animées du jeu (eau) suivent. Seules les pages lues par les
+ *        objets de l'image le sont : un ancien monde rangé à la même adresse pouvait en avoir davantage.
+ * @param set Jeu de pages.
+ * @param frame_page_count Nombre de pages lues par les objets de l'image.
  */
 static void upload_texture_set(TextureSet *set, int frame_page_count)
 {
@@ -3965,9 +3996,13 @@ void ft_render_webgpu_fit_blend_row_weighted(const uint8_t *row, const uint32_t 
 }
 
 /**
- * @brief Poids des couleurs de la palette pour l'ajustement des tables d'une vue : leur part dans
- * les pages de texture de ses objets (ce que ses faces translucides recouvrent surtout), plus un
- * petit plancher pour les autres. Rend l'empreinte des textures prises en compte.
+ * @brief Poids des couleurs de la palette pour l'ajustement des tables d'une vue : leur part dans les pages
+ *        de texture de ses objets (ce que ses faces translucides recouvrent surtout), plus un petit plancher
+ *        pour les autres.
+ * @param mesh_of_object Maillage de chaque objet de la vue.
+ * @param object_count Nombre d'objets.
+ * @param weights Reçoit les 256 poids.
+ * @return L'empreinte des textures prises en compte.
  */
 static uint32_t view_color_weights(const int *mesh_of_object, int object_count, double *weights)
 {
@@ -4022,7 +4057,14 @@ static uint32_t view_color_weights(const int *mesh_of_object, int object_count, 
     return key;
 }
 
-/** @brief Refait les lignes de mélange d'une vue si sa palette, ses tables ou ses textures ont changé. */
+/**
+ * @brief Refait les lignes de mélange d'une vue si sa palette, ses tables ou ses textures ont changé.
+ * @param view Vue.
+ * @param slot Emplacement de la vue.
+ * @param palette Palette de la vue.
+ * @param mesh_of_object Maillage de chaque objet de la vue.
+ * @param object_count Nombre d'objets.
+ */
 static void update_materials(const FtRenderSceneView *view, int slot, const uint32_t *palette,
                              const int *mesh_of_object, int object_count)
 {
@@ -4102,7 +4144,12 @@ static void resolve_view_tables(const FtRenderSceneView *view, FtRenderSceneView
     }
 }
 
-/** @brief Palette d'une vue : la sienne (256 couleurs RVB), sinon la palette affichée. */
+/**
+ * @brief Palette d'une vue : la sienne (256 couleurs RVB), sinon la palette affichée.
+ * @param view Vue.
+ * @param display_palette Palette affichée.
+ * @param out Reçoit la palette, 256 mots 0xAARRGGBB.
+ */
 static void view_palette(const FtRenderSceneView *view, const uint32_t *display_palette, uint32_t *out)
 {
     int index;
@@ -4203,10 +4250,13 @@ WGPUBuffer ft_render_webgpu_scene_viewports(void)
 }
 
 /**
- * @brief Rectangle de la vue sur la surface, en pixels (gauche, haut, largeur, hauteur). Dans
- * l'image 4:3, celui de son rectangle dans l'image du jeu. Une vue de course en écran large garde
- * sa hauteur et prend, dans la largeur offerte (wide_x, wide_width), la même part que dans
- * l'image : une vue pleine remplit l'écran, une vue réduite garde le rapport de la fenêtre.
+ * @brief Rectangle de la vue sur la surface, en pixels (gauche, haut, largeur, hauteur). Dans l'image 4:3,
+ *        celui de son rectangle dans l'image du jeu. Une vue de course en écran large garde sa hauteur et
+ *        prend, dans la largeur offerte, la même part que dans l'image : une vue pleine remplit l'écran, une
+ *        vue réduite garde le rapport de la fenêtre.
+ * @param view Vue.
+ * @param area Zone d'affichage.
+ * @param rect Reçoit le rectangle.
  */
 static void view_rect(const FtRenderSceneView *view, const FtRenderDisplayArea *area, float rect[4])
 {
@@ -4225,13 +4275,15 @@ static void view_rect(const FtRenderSceneView *view, const FtRenderDisplayArea *
 }
 
 /**
- * @brief Caméra du jeu pour le shader : lignes de sa rotation (0x00449FA0, sans les facteurs
- * d'échelle) et projection vers l'image du jeu (x = center_x - scale_x × projection_scale × X / w,
- * y = center_y - scale_y × Y / w, w = Z + depth_bias), en coordonnées normalisées de la fenêtre
- * de tracé viewport (le rectangle de la vue rogné à la surface). Le centre de projection garde sa
- * place relative dans le rectangle de la vue (rect, view_rect) ; la focale reste celle du jeu, en
- * pixels de l'écran : une vue élargie montre plus de décor sur les côtés (« Hor+ »), sans rien
- * étirer.
+ * @brief Caméra du jeu pour le shader : lignes de sa rotation (0x00449FA0, sans les facteurs d'échelle) et
+ *        projection vers l'image du jeu, en coordonnées normalisées de la fenêtre de tracé. Le centre de
+ *        projection garde sa place relative dans le rectangle de la vue ; la focale reste celle du jeu, en
+ *        pixels de l'écran : une vue élargie montre plus de décor sur les côtés (« Hor+ »), sans rien étirer.
+ * @param view Vue.
+ * @param area Zone d'affichage.
+ * @param rect Rectangle de la vue (view_rect).
+ * @param viewport Fenêtre de tracé (le rectangle rogné à la surface).
+ * @param out Reçoit la caméra du shader.
  */
 static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea *area, const float rect[4],
                        const float viewport[4], GpuView *out)
@@ -4321,8 +4373,12 @@ static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea 
 }
 
 /**
- * @brief Objet pour le shader : position relative à la caméra et rotation de l'objet
- * (0x0044AA30 ; sans rotation, y du maillage inversé). Les angles sont en dixièmes de degré.
+ * @brief Objet pour le shader : position relative à la caméra et rotation de l'objet (0x0044AA30 ; sans
+ *        rotation, y du maillage inversé). Les angles sont en dixièmes de degré.
+ * @param object Objet.
+ * @param camera Caméra de la vue.
+ * @param view_index Rang de la vue.
+ * @param out Reçoit l'objet du shader.
  */
 static void build_object(const FtRenderObject *object, const FtRenderCamera *camera, int view_index,
                          GpuObject *out)
@@ -4354,7 +4410,14 @@ static void build_object(const FtRenderObject *object, const FtRenderCamera *cam
     out->columns[2][3] = 0.0f;
 }
 
-/** @brief Rectangle de la vue (view_rect) rogné à la surface, en pixels entiers ; 0 s'il est vide. */
+/**
+ * @brief Rectangle de la vue (view_rect) rogné à la surface, en pixels entiers.
+ * @param view Rectangle de la vue.
+ * @param surface_width Largeur de la surface.
+ * @param surface_height Hauteur de la surface.
+ * @param rect Reçoit le rectangle rogné.
+ * @return Non nul, ou 0 s'il est vide.
+ */
 static int view_scissor(const float view[4], int surface_width, int surface_height, uint32_t rect[4])
 {
     float left = view[0];

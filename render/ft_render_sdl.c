@@ -72,7 +72,12 @@ static void destroy_engine(void)
     }
 }
 
-/** @brief Crée le moteur de rendu de SDL et sa zone d'affichage 4:3. */
+/**
+ * @brief Crée le moteur de rendu de SDL et sa zone d'affichage 4:3.
+ * @param window Fenêtre.
+ * @param is_vsync_enabled Non nul pour attendre le retour vertical de l'écran.
+ * @return 1, ou 0 si le moteur ne se crée pas.
+ */
 static int create_engine(SDL_Window *window, int is_vsync_enabled)
 {
     s_renderer = SDL_CreateRenderer(window, NULL);
@@ -89,7 +94,12 @@ static int create_engine(SDL_Window *window, int is_vsync_enabled)
     return 1;
 }
 
-/** @brief Crée la texture en couleurs vraies de l'image. */
+/**
+ * @brief Crée les textures de l'image et du calque d'interface.
+ * @param width Largeur de l'image.
+ * @param height Hauteur de l'image.
+ * @return 1, ou 0 si une texture ne se crée pas.
+ */
 static int set_image_size(int width, int height)
 {
     release_texture();

@@ -137,7 +137,11 @@ void ft_render_scene_end_race_views(void);
  */
 int ft_render_scene_anchor_view(void);
 
-/** @brief Non nul après ft_render_scene_begin_race_views, jusqu'à la fin de l'image. */
+/**
+ * @brief Dit si l'image en cours est une image de course (après ft_render_scene_begin_race_views, jusqu'à la
+ *        fin de l'image).
+ * @return Non nul dans une image de course.
+ */
 int ft_render_scene_is_race_frame(void);
 
 /**

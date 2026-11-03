@@ -157,7 +157,10 @@ void ft_gfx_reset_region_node_chain(void)
 }
 
 /* Origine : 0x00401120 ReleaseRegionNodeChain. */
-/* Libère une région et toutes celles qui la suivent (node peut être NULL). */
+/**
+ * @brief Libère une région et toutes celles qui la suivent.
+ * @param node Première région, ou NULL.
+ */
 static void ft_gfx_release_region_node_chain(FtRegionNode *node)
 {
     if (node != NULL) {
@@ -167,11 +170,7 @@ static void ft_gfx_release_region_node_chain(FtRegionNode *node)
 }
 
 /* Origine : 0x00401140 AppendRegionNode. */
-/**
- * Ajoute une région rectangulaire à dessiner : bord gauche x, ligne logique du menu, largeur en
- * pixels, décalage vertical en pixels, et remap_mode non nul pour passer les couleurs par la
- * table de correspondance.
- */
+/** @brief Ajoute une région rectangulaire à dessiner (voir region_rendering.h). */
 void ft_gfx_append_region_node(
     int x,
     int logical_row,
@@ -196,8 +195,10 @@ void ft_gfx_append_region_node(
 }
 
 /* Origine : 0x00401190 RenderRegionNodeChainToBuffer. */
-/** Dessine toutes les régions enregistrées dans l'image target_base (row_stride_bytes octets par
- *  ligne), avec leurs coins et leurs bords selon les régions voisines. */
+/**
+ * @brief Dessine toutes les régions enregistrées, avec leurs coins et leurs bords selon les régions
+ *        voisines (voir region_rendering.h).
+ */
 void ft_gfx_render_region_node_chain_to_buffer(
     unsigned char *target_base,
     int row_stride_bytes)
@@ -215,7 +216,10 @@ void ft_gfx_render_region_node_chain_to_buffer(
 }
 
 /* Origine : 0x004011C0 RenderRegionNodeWithNeighborMasks. */
-/* Dessine une région, avec des coins et des bords choisis selon ses régions voisines. */
+/**
+ * @brief Dessine une région, avec des coins et des bords choisis selon ses régions voisines.
+ * @param node Région.
+ */
 static void ft_gfx_render_region_node_with_neighbor_masks(FtRegionNode *node)
 {
     int has_top_right;
@@ -437,8 +441,12 @@ enum FtRegionPixelConvention {
 };
 
 /* Origine : 0x004016D0 FillRegionSpanWithByte. */
-/* Remplit count octets à partir de destination avec la couleur value (passée par la table de
- * correspondance selon le mode). */
+/**
+ * @brief Remplit des octets avec une couleur, passée par la table de correspondance selon le mode.
+ * @param destination Premier octet.
+ * @param count Nombre d'octets.
+ * @param value Couleur.
+ */
 static void ft_gfx_fill_region_span_with_byte(
     unsigned char *destination,
     int count,
@@ -461,7 +469,14 @@ static void ft_gfx_fill_region_span_with_byte(
 }
 
 /* Origine : 0x00401730 BlitVerticallyFlippedMaskedRegionBlock. */
-/* Copie un bloc masqué de bas en haut dans l'image de destination. */
+/**
+ * @brief Copie un bloc masqué de bas en haut dans l'image de destination.
+ * @param source Bloc.
+ * @param source_row_stride Longueur d'une ligne du bloc, en octets.
+ * @param source_row_count Nombre de lignes.
+ * @param destination Image de destination.
+ * @param destination_row_stride Longueur d'une ligne de destination, en octets.
+ */
 static void ft_gfx_blit_vertically_flipped_masked_region_block(
     const unsigned char *source,
     int source_row_stride,

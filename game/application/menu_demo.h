@@ -21,7 +21,10 @@
  */
 int ft_menu_demo_is_wanted(void);
 
-/** @brief Réglage « demo » (oui par défaut), lu au premier appel : ligne DEMO EN FOND des menus. */
+/**
+ * @brief Réglage « menu_demo » (oui par défaut), lu au premier appel : ligne DEMO EN FOND des menus.
+ * @return Non nul si la course de démo est demandée.
+ */
 int ft_menu_demo_is_enabled(void);
 
 /**
@@ -30,7 +33,10 @@ int ft_menu_demo_is_enabled(void);
  */
 void ft_menu_demo_set_enabled(int is_enabled);
 
-/** @brief Non nul quand la course de démo est chargée. */
+/**
+ * @brief Dit si la course de démo est chargée.
+ * @return Non nul quand la course de démo est chargée.
+ */
 int ft_menu_demo_is_running(void);
 
 /**

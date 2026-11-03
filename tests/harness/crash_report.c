@@ -17,7 +17,12 @@
 /** Fichier du rapport (FT_CRASH_LOG). */
 static char s_log_path[MAX_PATH];
 
-/** Écrit une adresse avec sa fonction et sa ligne. */
+/**
+ * @brief Écrit une adresse avec sa fonction et sa ligne.
+ * @param file Rapport.
+ * @param process Processus du jeu.
+ * @param address Adresse de la pile.
+ */
 static void write_frame(FILE *file, HANDLE process, DWORD64 address)
 {
     char buffer[sizeof(SYMBOL_INFO) + 256];
@@ -42,7 +47,11 @@ static void write_frame(FILE *file, HANDLE process, DWORD64 address)
     }
 }
 
-/** Filtre des exceptions non traitées : écrit le rapport puis laisse le programme s'arrêter. */
+/**
+ * @brief Filtre des exceptions non traitées : écrit le rapport puis laisse le programme s'arrêter.
+ * @param exception Exception.
+ * @return EXCEPTION_CONTINUE_SEARCH.
+ */
 static LONG WINAPI report_crash(EXCEPTION_POINTERS *exception)
 {
     HANDLE process = GetCurrentProcess();

@@ -117,22 +117,50 @@ extern FtSoftwareRendererBlitParameters g_software_renderer_blit_parameters;
 /** Commande de copie d'image (genre 4). */
 extern FtSoftwareRendererBlitCommand g_software_renderer_blit_command;
 
-/** Recomp (étape 8.3) : la table d'appels du rendu logiciel n'est plus remplie (graphics_dispatch.c
- * appelle les routines directement) ; restent les préparations. */
+/**
+ * @brief Recomp (étape 8.3) : la table d'appels du rendu logiciel n'est plus remplie (graphics_dispatch.c
+ *        appelle les routines directement) ; restent les préparations.
+ * @return 1.
+ */
 int32_t ft_render_register_software_renderer_callbacks(void);
-/** Rappel vide du rendu logiciel ; rend 1. */
+/**
+ * @brief Rappel vide du rendu logiciel.
+ * @return 1.
+ */
 int32_t ft_render_software_renderer_callback00(void);
-/** Rappel vide du rendu logiciel ; rend 1. */
+/**
+ * @brief Rappel vide du rendu logiciel.
+ * @return 1.
+ */
 int32_t ft_render_software_renderer_callback04(void);
-/** Pose l'image, son pas, ses dimensions et ses bits par pixel ;
- *  la vue couvre toute l'image. Rend 1. */
+/**
+ * @brief Pose l'image, son pas, ses dimensions et ses bits par pixel ; la vue couvre toute l'image.
+ * @param buffer Pixels de l'image.
+ * @param pitch Longueur d'une ligne, en octets.
+ * @param width Largeur, en pixels.
+ * @param height Hauteur, en pixels.
+ * @param bits_per_pixel Profondeur.
+ * @return 1.
+ */
 int32_t ft_render_configure_software_renderer_state(
     uint8_t *buffer, uint32_t pitch, uint32_t width,
     uint32_t height, uint32_t bits_per_pixel);
-/** Pose la vue (bornée à l'image) ; rend 1. */
+/**
+ * @brief Pose la vue, bornée à l'image.
+ * @param left Bord gauche.
+ * @param top Bord haut.
+ * @param right Bord droit.
+ * @param bottom Bord bas.
+ * @return 1.
+ */
 int32_t ft_render_set_software_renderer_viewport(int32_t left, int32_t top, int32_t right, int32_t bottom);
-/** Trace une ressource à une position, avec une transformation
- *  facultative ; rend 1. */
+/**
+ * @brief Trace une ressource à une position, avec une transformation facultative.
+ * @param resource Ressource du rendu logiciel.
+ * @param position Position (x, y en 256e de pixel).
+ * @param transform Transformation, ou NULL.
+ * @return 1, ou 0 si rien n'est tracé.
+ */
 int32_t ft_render_submit_software_renderer_resource(
     const struct FtSoftwareRendererResourceHandle *resource, const int32_t *position,
     const FtSoftwareRendererTransform *transform);

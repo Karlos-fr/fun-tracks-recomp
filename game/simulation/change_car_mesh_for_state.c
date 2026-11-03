@@ -35,6 +35,10 @@
 /* Indexed views preserve the existing owners; their total extents are unknown. */
 
 /* Origine : 0x00426B40 ChangeCarMeshForState. */
+/**
+ * @brief Lit le sol sous quatre points de la voiture et met à jour son état de terrain, de tour et de
+ *        maillage (voir change_car_mesh_for_state.h).
+ */
 void ft_sim_change_car_mesh_for_state(int32_t car_index, int32_t state_value)
 {
     double negative_height_sum;

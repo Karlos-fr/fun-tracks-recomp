@@ -659,8 +659,7 @@ second_cleanup:
 }
 
 /* Origine : 0x0042E2E0 UpdateTransparentSpriteObject. */
-/** Avance un objet sprite (genre 1) et son objet spatial ; amortissement
- *  en virgule fixe (division par 1024). */
+/** @brief Avance un objet sprite (genre 1) et son objet spatial (voir dynamic_world_simulation.h). */
 void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record, int32_t object_index)
 {
     int32_t next_x;
@@ -772,8 +771,10 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
 }
 
 /* Origine : 0x0042E5A0 UpdateTransparentSpriteObjectAlt. */
-/** Avance un objet sprite de la variante alternative et son objet
- *  spatial. */
+/**
+ * @brief Avance un objet sprite de la variante alternative et son objet spatial
+ *        (voir dynamic_world_simulation.h).
+ */
 void ft_sim_update_transparent_sprite_object_alt(
     FtTransparentSpriteMoveStateAlt *state,
     int32_t object_index)

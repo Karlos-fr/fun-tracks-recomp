@@ -8,18 +8,27 @@
 #include "game/base_types.h"
 #include "platform/ft_fs.h"
 
-/** Écrit la bannière de version et le copyright ; rend 0. */
+/**
+ * @brief Écrit la bannière de version et le copyright.
+ * @return 0.
+ */
 int ft_diag_publish_build_information(void);
-/** Active le journal et ouvre son fichier si la sortie fichier est demandée ; rend
- *  0 si le fichier ne s'ouvre pas. */
+/**
+ * @brief Active le journal et ouvre son fichier si la sortie fichier est demandée.
+ * @return 1, ou 0 si le fichier ne s'ouvre pas.
+ */
 int ft_diag_initialize_debug_log(void);
 /**
- * Arrête le journal et ferme son fichier. Renvoie 1, ou 0 si la fermeture a échoué.
- * En 1997, le flux fermé restait noté ; il est oublié ici, car un FtFsFile fermé est libéré.
+ * @brief Arrête le journal et ferme son fichier. En 1997, le flux fermé restait noté ; il est oublié ici, car
+ *        un FtFsFile fermé est libéré.
+ * @return 1, ou 0 si la fermeture a échoué.
  */
 int ft_diag_shutdown_debug_log(void);
-/** Écrit un message (200 octets au plus) dans les sorties actives ; rend 0 si le journal
- *  est éteint. */
+/**
+ * @brief Écrit un message (200 octets au plus) dans les sorties actives.
+ * @param format Format printf du message, suivi de ses valeurs.
+ * @return 1, ou 0 si le journal est éteint ou si son fichier ne s'ouvre pas.
+ */
 int ft_diag_debug_log(const char *format, ...);
 
 #ifndef FT_DEBUG_LOG_SWITCHES_DEFINED

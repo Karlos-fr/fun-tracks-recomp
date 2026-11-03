@@ -24,7 +24,12 @@ typedef struct FtSettingsCodec {
 #define FIELD(name) offsetof(FtSettings, name)
 #define FIELD_SIZE(name) sizeof(((const FtSettings *)0)->name)
 
-/** @brief count entiers de 32 bits à partir du décalage offset de la structure. */
+/**
+ * @brief Lit ou écrit des entiers de 32 bits à partir d'un décalage de la structure.
+ * @param codec Lecture ou écriture en cours, dont la position avance.
+ * @param offset Décalage dans la structure.
+ * @param count Nombre d'entiers.
+ */
 static void codec_i32(FtSettingsCodec *codec, size_t offset, size_t count)
 {
     size_t index;
@@ -51,7 +56,12 @@ static void codec_i32(FtSettingsCodec *codec, size_t offset, size_t count)
     }
 }
 
-/** @brief Octets copiés tels quels (textes, codes de touches). */
+/**
+ * @brief Lit ou écrit des octets tels quels (textes, codes de touches).
+ * @param codec Lecture ou écriture en cours, dont la position avance.
+ * @param offset Décalage dans la structure.
+ * @param count Nombre d'octets.
+ */
 static void codec_bytes(FtSettingsCodec *codec, size_t offset, size_t count)
 {
     if (codec->writing) {
@@ -62,7 +72,11 @@ static void codec_bytes(FtSettingsCodec *codec, size_t offset, size_t count)
     codec->position += count;
 }
 
-/** @brief Double IEEE 754 de 64 bits, petit-boutiste. */
+/**
+ * @brief Lit ou écrit un double IEEE 754 de 64 bits, petit-boutiste.
+ * @param codec Lecture ou écriture en cours, dont la position avance.
+ * @param offset Décalage dans la structure.
+ */
 static void codec_f64(FtSettingsCodec *codec, size_t offset)
 {
     uint8_t *bytes = codec->file + codec->position;
@@ -87,7 +101,11 @@ static void codec_f64(FtSettingsCodec *codec, size_t offset)
     codec->position += 8;
 }
 
-/** @brief Un tableau de meilleurs temps, au décalage offset de la structure. */
+/**
+ * @brief Lit ou écrit un tableau de meilleurs temps.
+ * @param codec Lecture ou écriture en cours, dont la position avance.
+ * @param offset Décalage du tableau dans la structure.
+ */
 static void codec_records(FtSettingsCodec *codec, size_t offset)
 {
     size_t index;
@@ -98,7 +116,10 @@ static void codec_records(FtSettingsCodec *codec, size_t offset)
     }
 }
 
-/** @brief Tous les champs, dans l'ordre du fichier. */
+/**
+ * @brief Lit ou écrit tous les champs, dans l'ordre du fichier.
+ * @param codec Lecture ou écriture en cours.
+ */
 static void codec_settings(FtSettingsCodec *codec)
 {
     size_t track;

@@ -36,15 +36,27 @@ typedef struct FtRasterSpanCursor {
     int32_t minimum_x;
 } FtRasterSpanCursor;
 
-/** Règle l'échantillonnage « lookup » à partir des
- *  écarts. */
+/**
+ * @brief Règle l'échantillonnage « lookup » à partir des écarts (0x0045CAC0).
+ * @param first_delta Premier écart.
+ * @param second_delta Second écart.
+ * @param source Texture.
+ * @param lookup_table Table de correspondance.
+ */
 void ft_render_configure_software_rasterizer_lookup_sampling(
     int32_t first_delta,
     int32_t second_delta,
     const uint8_t *source,
     const uint8_t *lookup_table);
 
-/** Trace une ligne mélangée. */
+/**
+ * @brief Trace une ligne mélangée (0x0045CAE0).
+ * @param destination Premier pixel.
+ * @param pixel_count Nombre de pixels.
+ * @param lookup_accumulator Accumulateur d'échantillonnage.
+ * @param source_coordinate Coordonnée dans la texture.
+ * @param blend_edge_state État de l'arête de mélange.
+ */
 void ft_render_draw_software_rasterizer_blended_span(
     uint8_t *destination,
     int32_t pixel_count,
@@ -52,7 +64,13 @@ void ft_render_draw_software_rasterizer_blended_span(
     uint32_t source_coordinate,
     const struct FtRasterSampleEdgeEntry *blend_edge_state);
 
-/** Trace une ligne échantillonnée par table. */
+/**
+ * @brief Trace une ligne échantillonnée par table (0x0045CB00).
+ * @param destination Premier pixel.
+ * @param pixel_count Nombre de pixels.
+ * @param lookup_accumulator Accumulateur d'échantillonnage.
+ * @param source_coordinate Coordonnée dans la texture.
+ */
 void ft_render_draw_software_rasterizer_lookup_span(
     uint8_t *destination,
     int32_t pixel_count,
@@ -65,7 +83,14 @@ void ft_render_initialize_lookup_edge_buffers(void);
 /** Noyau assembleur (arguments dans les registres) : réglage de l'échantillonnage « lookup ». */
 extern void ft_raster_configure_lookup_sampling_kernel(void);
 
-/** Noyau assembleur (arguments dans les registres) : ligne mélangée. */
+/**
+ * @brief Noyau assembleur (arguments dans les registres) : ligne mélangée.
+ * @param destination Premier pixel.
+ * @param pixel_count Nombre de pixels.
+ * @param lookup_accumulator Accumulateur d'échantillonnage.
+ * @param source_coordinate Coordonnée dans la texture.
+ * @param blend_edge_state État de l'arête de mélange.
+ */
 extern void ft_raster_draw_blended_span_kernel(
     uint8_t *destination,
     int32_t pixel_count,
@@ -73,7 +98,13 @@ extern void ft_raster_draw_blended_span_kernel(
     uint32_t source_coordinate,
     const struct FtRasterSampleEdgeEntry *blend_edge_state);
 
-/** Noyau assembleur (arguments dans les registres) : ligne échantillonnée par table. */
+/**
+ * @brief Noyau assembleur (arguments dans les registres) : ligne échantillonnée par table.
+ * @param destination Premier pixel.
+ * @param pixel_count Nombre de pixels.
+ * @param lookup_accumulator Accumulateur d'échantillonnage.
+ * @param source_coordinate Coordonnée dans la texture.
+ */
 extern void ft_raster_draw_lookup_span_kernel(
     uint8_t *destination,
     int32_t pixel_count,
@@ -104,12 +135,21 @@ typedef struct FtRasterLookupTriangle {
     const uint8_t *lookup_38;
 } FtRasterLookupTriangle;
 
-/** FtRasterSampleEdgeEntry, FtRasterSampleEdgeBuffer et ft_raster_edge_entry :
- * renderer/software_sample_rasterization.h. */
+/**
+ * @brief Trace un triangle « lookup » qui déborde de la découpe (0x0045D2A0).
+ * @param triangle Triangle.
+ */
 
 extern void __cdecl ft_render_rasterize_clipped_software_triangle_lookup(const FtRasterLookupTriangle *triangle);
 
-/** Pente d'une arête en virgule fixe 8 bits. */
+/**
+ * @brief Pente d'une arête en virgule fixe 8 bits (0x0045D8D0).
+ * @param x0 Abscisse du premier point.
+ * @param y0 Ordonnée du premier point.
+ * @param x1 Abscisse du second point.
+ * @param y1 Ordonnée du second point.
+ * @return La pente ; pour une arête horizontale, la plus grande pente du signe de l'écart.
+ */
 extern int32_t __cdecl ft_render_compute_raster_edge_slope_q8(int32_t x0,int32_t y0,int32_t x1,int32_t y1);
 
 
@@ -169,8 +209,11 @@ extern int32_t g_raster_sample_vertex2_x;
 
 
 
-/** Trace un triangle « lookup » : tri des sommets, découpe au
- *  besoin, arêtes puis les deux demi-triangles. */
+/**
+ * @brief Trace un triangle « lookup » : tri des sommets, découpe au besoin, arêtes puis les deux demi-
+ *        triangles.
+ * @param triangle Triangle.
+ */
 void ft_render_rasterize_software_triangle_lookup(
     const FtRasterLookupTriangle *triangle);
 
