@@ -16,6 +16,7 @@
 #include "platform/ft_window.h"
 #include "render/ft_render.h"
 #include "game/application/directplay_session_enumeration.h"
+#include "game/application/game_files_check.h"
 #include "platform/engine/directplay_state_initialization.h"
 
 /* Le fichier de WinMain définissait les GUID DirectX (INITGUID) : l'original les garde dans les
@@ -50,6 +51,11 @@ int main(int argc, char *argv[])
     ft_harness_install();
     g_direct_play_application_guid_pointer = &g_net_direct_play_application_guid;
 
+    /* Recomp (issue 10) : fichiers d'origine manquants nommés dans un message, avant toute fenêtre,
+     * plutôt qu'un plantage après les vidéos d'intro. */
+    if (!ft_app_check_game_files()) {
+        return 0;
+    }
     if (!ft_window_initialize()) {
         return 0;
     }
