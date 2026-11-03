@@ -86,15 +86,17 @@ int ft_unit_test_recomp_settings(void)
             ++setting_count;
         }
     }
-    if (text == NULL || setting_count != 43 ||
+    if (text == NULL || setting_count != 44 ||
         SDL_strcmp(ft_settings_get("weather", "absent"), "original") != 0 ||
         SDL_strcmp(ft_settings_get("fps_counter", "absent"), "no") != 0) {
         ft_unit_report("réglages de la recomp", 1, "fichier par défaut incomplet ou absent");
         ++failures;
     }
     ft_fs_free_file_contents(text);
+    /* Améliorations du rendu inactives par défaut (image d'origine), sauf les images par seconde : au-delà
+     * de 36, elles n'ajoutent que des images entre deux pas du jeu, sans rien changer à l'image. */
     for (option = 0; option < FT_RENDER_OPTION_COUNT; ++option) {
-        if (ft_render_option_get(option) != 0) {
+        if (option != FT_RENDER_OPTION_FRAME_RATE && ft_render_option_get(option) != 0) {
             ft_unit_report("réglages de la recomp", 2, "option graphique %d active par défaut", option);
             ++failures;
         }

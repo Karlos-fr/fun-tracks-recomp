@@ -206,8 +206,10 @@ static uint32_t s_view_first[FT_WEBGPU_PARTICLES_MAX_VIEWS];
 static uint32_t s_view_count[FT_WEBGPU_PARTICLES_MAX_VIEWS];
 /** Teinte de la scène de chaque vue (voir ft_render_webgpu_particles_tint). */
 static float s_view_tints[FT_WEBGPU_PARTICLES_MAX_VIEWS][4];
-/** Images préparées depuis la création : horloge du mouvement. */
+/** Pas du jeu depuis la création : horloge des éclairs. */
 static uint32_t s_frame;
+/** Horloge du mouvement, en pas du jeu (images fluides : la part de pas de chaque image). */
+static double s_motion_frames;
 /** Tirage au hasard des éclairs (le module a le sien : le jeu garde ses tirages). */
 static uint32_t s_random = 0x2545F491u;
 /** Image du prochain éclair, et image où le dernier a commencé. */
@@ -512,14 +514,15 @@ static uint32_t add_splashes(WeatherVertex *out, const double camera[3], uint32_
 void ft_render_webgpu_particles_prepare(int weather, const double (*camera_positions)[3], const int *is_race_views,
                                         int view_count)
 {
-    double time = (double)s_frame / FRAMES_PER_SECOND;
+    double time = s_motion_frames / FRAMES_PER_SECOND;
     float flash = weather == WEATHER_STORM ? storm_flash() : 0.0f;
     uint32_t vertex_total = 0;
     double wind[2];
     double amount = ft_render_lights_rain_amount();
     int view;
 
-    ++s_frame;
+    s_frame += (uint32_t)ft_render_is_step_frame();
+    s_motion_frames += ft_render_frame_steps();
     ft_render_lights_wind(wind);
     for (view = 0; view < FT_WEBGPU_PARTICLES_MAX_VIEWS; ++view) {
         float *tint = s_view_tints[view];

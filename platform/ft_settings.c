@@ -73,6 +73,7 @@ static const FtSettingDefault s_defaults[] = {
     { "clouds", NULL, "original" },
     { "rain_amount", NULL, "original" },
     { "wind", NULL, "no" },
+    { "frame_rate", NULL, "max" },
     { "fps_counter", "compteur_fps", "no" },
     { "check_updates", NULL, "yes" },
     { "3dfx_effects", NULL, "original" },

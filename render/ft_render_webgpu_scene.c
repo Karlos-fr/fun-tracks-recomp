@@ -322,6 +322,9 @@ static uint32_t s_material_weight_keys[FT_RENDER_SCENE_MAX_VIEWS];
 static uint32_t s_view_palettes[FT_RENDER_SCENE_MAX_VIEWS][256];
 /** Images préparées depuis le lancement : horloge des ronds de pluie (le banc d'essai reste reproductible). */
 static uint32_t s_clock;
+/** Horloge des ondes et du scintillement, en pas du jeu (images fluides : la part de pas de chaque
+ *  image, ft_render_frame_steps) ; s_clock compte les images tracées. */
+static double s_step_clock;
 /** Faces rencontrées par code, pour le journal (FT_RENDER_SCENE_LOG). */
 static unsigned long s_face_code_counts[FACE_CODE_COUNT];
 
@@ -4251,8 +4254,8 @@ static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea 
     out->camera[0] = (float)view->camera.position[0];
     out->camera[1] = (float)view->camera.position[1];
     out->camera[2] = (float)view->camera.position[2];
-    out->camera[3] = (float)(s_clock % (uint32_t)(RIPPLE_CLOCK_PERIOD * RIPPLE_FRAMES_PER_SECOND)) /
-                     (float)RIPPLE_FRAMES_PER_SECOND;
+    out->camera[3] = (float)(SDL_fmod(s_step_clock, (double)(RIPPLE_CLOCK_PERIOD * RIPPLE_FRAMES_PER_SECOND)) /
+                             (double)RIPPLE_FRAMES_PER_SECOND);
     {
         /* Les rides les plus proches de la caméra : chaque place garde la plus proche, la plus lointaine
          * des places prises cède la sienne. */
@@ -4451,8 +4454,11 @@ static uint32_t s_brake_clocks[FT_RENDER_SCENE_MAX_CARS];
 static float brake_level(int car, int is_braking)
 {
     if (s_brake_clocks[car] != s_clock) {
+        /* 35 % du chemin par pas du jeu, quelle que soit la part de pas de l'image. */
+        float weight = 1.0f - powf(0.65f, (float)ft_render_frame_steps());
+
         s_brake_clocks[car] = s_clock;
-        s_brake_levels[car] += ((is_braking ? 1.0f : 0.0f) - s_brake_levels[car]) * 0.35f;
+        s_brake_levels[car] += ((is_braking ? 1.0f : 0.0f) - s_brake_levels[car]) * weight;
     }
     return s_brake_levels[car];
 }
@@ -4682,7 +4688,7 @@ static void add_car_lights(int view_lights, int *count, int view_index, const in
     if (is_turbo) {
         /* Étoiles du turbo (sprites lumineux) : elles éclairent la route derrière la voiture, en
          * vacillant. */
-        float flicker = 0.75f + 0.25f * sinf((float)s_clock * 1.7f + (float)gpu->offset[0] * 0.01f);
+        float flicker = 0.75f + 0.25f * sinf((float)SDL_fmod(s_step_clock * 1.7, 6.283185307179586) + (float)gpu->offset[0] * 0.01f);
         float flame[3] = { 2.2f * flicker * fade, 1.1f * flicker * fade, 0.35f * flicker * fade };
         float exhaust_local[3] = { low[0] - 20.0f, high[1] + (low[1] - high[1]) * 0.35f, 0.0f };
         float exhaust[3];
@@ -4886,8 +4892,10 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     /* Horloge partant d'un point tiré au hasard au lancement (ft_render_random_seed). */
     if (s_clock == 0) {
         s_clock = ft_render_random_seed() % (RIPPLE_CLOCK_PERIOD * RIPPLE_FRAMES_PER_SECOND);
+        s_step_clock = (double)s_clock;
     }
     ++s_clock;
+    s_step_clock += ft_render_frame_steps();
     s_frame.view_count = s_opaque_pipelines[0] != NULL ? view_count : 0;
     if (s_frame.view_count == 0) {
         return;
@@ -4904,9 +4912,11 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
         }
         /* Éclaboussures (docs/SKY_PLAN.md, étape 5) : là où les flaques sont tracées (bit 8, avec
          * les reflets, sous la pluie et l'orage ajoutés). */
-        ft_render_splashes_update(ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0 &&
-                                  (ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 1 ||
-                                   ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 2));
+        if (ft_render_is_step_frame()) {
+            ft_render_splashes_update(ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0 &&
+                                      (ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 1 ||
+                                       ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 2));
+        }
         ft_render_webgpu_particles_prepare(ft_render_option_get(FT_RENDER_OPTION_WEATHER),
                                          (const double (*)[3])camera_positions, is_race_views, weather_views);
     }

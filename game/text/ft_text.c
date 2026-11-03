@@ -2551,6 +2551,19 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "RUNDA HJUL",
         "ROUES RONDES"
     },
+    [FT_TEXT_MENU_FRAME_RATE] = {
+        "FRAME RATE",
+        "BILDRATE",
+        "FOTOGRAMMI/SEC",
+        "IMAGENES/SEG",
+        "BILDER/SEK",
+        "IMAGES/SECONDE"
+    },
+    [FT_TEXT_MENU_FPS_36] = { "36", "36", "36", "36", "36", "36" },
+    [FT_TEXT_MENU_FPS_60] = { "60", "60", "60", "60", "60", "60" },
+    [FT_TEXT_MENU_FPS_120] = { "120", "120", "120", "120", "120", "120" },
+    [FT_TEXT_MENU_FPS_144] = { "144", "144", "144", "144", "144", "144" },
+    [FT_TEXT_MENU_FPS_MAX] = { "MAX", "MAX", "MAX", "MAX", "MAX", "MAX" },
     [FT_TEXT_MENU_TIME_OF_DAY] = {
         "TIME OF DAY",
         "TAGESZEIT",

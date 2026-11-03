@@ -695,3 +695,319 @@ void ft_render_scene_clear(void)
     s_anchor = FT_RENDER_ANCHOR_NONE;
     ++s_frame_number;
 }
+
+/* Images fluides (docs/SMOOTH_FRAMES_PLAN.md) : le jeu calcule 36 pas par seconde ; entre deux pas,
+ * le moteur 3D retrace la scène déjà présentée, caméras et objets mobiles avancés vers la scène que le
+ * jeu a finie pour son image suivante. */
+
+/** Une scène entière, telle que les moteurs la lisent. */
+typedef struct SceneFrame {
+    int view_count;                                                           /**< Vues. */
+    FtRenderSceneView views[FT_RENDER_SCENE_MAX_VIEWS];                       /**< Vues (objets à part). */
+    FtRenderObject objects[FT_RENDER_SCENE_MAX_VIEWS][FT_RENDER_SCENE_MAX_OBJECTS]; /**< Objets des vues. */
+    int car_count;                                                            /**< Voitures déclarées. */
+    FtRenderObject cars[FT_RENDER_SCENE_MAX_CARS];                            /**< Carrosseries. */
+    unsigned char car_braking[FT_RENDER_SCENE_MAX_CARS];                      /**< Freinage. */
+    unsigned char car_turbo[FT_RENDER_SCENE_MAX_CARS];                        /**< Turbo. */
+    unsigned char car_declared[FT_RENDER_SCENE_MAX_CARS];                     /**< Déclarée. */
+    int beacon_count;                                                         /**< Gyrophares. */
+    int beacons[FT_RENDER_SCENE_MAX_BEACONS][3];                              /**< Leurs positions. */
+    float beacon_flashes[FT_RENDER_SCENE_MAX_BEACONS];                        /**< Leurs éclats. */
+    int sprite_count;                                                         /**< Sprites. */
+    FtRenderSceneSprite sprites[FT_RENDER_SCENE_MAX_SPRITES];                 /**< Sprites d'interface. */
+    int is_race_frame;                                                        /**< Image de course. */
+} SceneFrame;
+
+/** Scène de la dernière image présentée (ft_render_scene_keep_shown). */
+static SceneFrame s_shown;
+/** Scène en cours, mise de côté pendant le tracé d'une scène mélangée. */
+static SceneFrame s_held;
+/** Non nul : s_shown tient une scène. */
+static int s_has_shown;
+
+/** Déplacement entre deux pas au-delà duquel un objet ou une caméra a sauté (voiture replacée,
+ *  autre caméra) : pas de mélange, en unités du monde (une voiture mesure environ 70 unités). */
+#define BETWEEN_JUMP 400.0
+/** Rotation entre deux pas au-delà de laquelle la caméra a sauté (vue arrière), en dixièmes de degré. */
+#define BETWEEN_TURN 900.0
+
+/**
+ * @brief Copie la scène en cours dans une scène gardée.
+ * @param frame Scène qui la reçoit.
+ */
+static void save_frame(SceneFrame *frame)
+{
+    int view;
+
+    frame->view_count = s_view_count;
+    for (view = 0; view < s_view_count; ++view) {
+        frame->views[view] = s_views[view];
+        SDL_memcpy(frame->objects[view], s_objects[view], (size_t)s_views[view].object_count * sizeof(FtRenderObject));
+    }
+    frame->car_count = s_car_count;
+    SDL_memcpy(frame->cars, s_cars, sizeof(s_cars));
+    SDL_memcpy(frame->car_braking, s_car_braking, sizeof(s_car_braking));
+    SDL_memcpy(frame->car_turbo, s_car_turbo, sizeof(s_car_turbo));
+    SDL_memcpy(frame->car_declared, s_car_declared, sizeof(s_car_declared));
+    frame->beacon_count = s_beacon_count;
+    SDL_memcpy(frame->beacons, s_beacons, (size_t)s_beacon_count * sizeof(s_beacons[0]));
+    SDL_memcpy(frame->beacon_flashes, s_beacon_flashes, (size_t)s_beacon_count * sizeof(s_beacon_flashes[0]));
+    frame->sprite_count = s_sprite_count;
+    SDL_memcpy(frame->sprites, s_sprites, (size_t)s_sprite_count * sizeof(s_sprites[0]));
+    frame->is_race_frame = s_is_race_frame;
+}
+
+/**
+ * @brief Met une scène gardée à la place de la scène en cours.
+ * @param frame Scène gardée.
+ */
+static void load_frame(const SceneFrame *frame)
+{
+    int view;
+
+    s_view_count = frame->view_count;
+    for (view = 0; view < frame->view_count; ++view) {
+        s_views[view] = frame->views[view];
+        s_views[view].objects = s_objects[view];
+        SDL_memcpy(s_objects[view], frame->objects[view],
+                   (size_t)frame->views[view].object_count * sizeof(FtRenderObject));
+    }
+    s_car_count = frame->car_count;
+    SDL_memcpy(s_cars, frame->cars, sizeof(s_cars));
+    SDL_memcpy(s_car_braking, frame->car_braking, sizeof(s_car_braking));
+    SDL_memcpy(s_car_turbo, frame->car_turbo, sizeof(s_car_turbo));
+    SDL_memcpy(s_car_declared, frame->car_declared, sizeof(s_car_declared));
+    s_beacon_count = frame->beacon_count;
+    SDL_memcpy(s_beacons, frame->beacons, (size_t)frame->beacon_count * sizeof(s_beacons[0]));
+    SDL_memcpy(s_beacon_flashes, frame->beacon_flashes, (size_t)frame->beacon_count * sizeof(s_beacon_flashes[0]));
+    s_sprite_count = frame->sprite_count;
+    SDL_memcpy(s_sprites, frame->sprites, (size_t)frame->sprite_count * sizeof(s_sprites[0]));
+    s_is_race_frame = frame->is_race_frame;
+}
+
+/**
+ * @brief Angle entre deux angles, par le plus court chemin.
+ * @param from Angle de départ, en dixièmes de degré.
+ * @param to Angle d'arrivée.
+ * @return Écart signé, entre -1800 et 1800.
+ */
+static double angle_gap(double from, double to)
+{
+    double gap = SDL_fmod(to - from, 3600.0);
+
+    if (gap > 1800.0) {
+        gap -= 3600.0;
+    } else if (gap < -1800.0) {
+        gap += 3600.0;
+    }
+    return gap;
+}
+
+/**
+ * @brief Place un objet entre ses positions de deux pas, sauf s'il a sauté.
+ * @param object Objet du premier pas, avancé sur place.
+ * @param target Le même objet au pas suivant.
+ * @param t Avancée de 0 à 1.
+ */
+static void blend_object(FtRenderObject *object, const FtRenderObject *target, double t)
+{
+    double distance = 0.0;
+    int axis;
+
+    for (axis = 0; axis < 3; ++axis) {
+        distance += SDL_fabs((double)(target->position[axis] - object->position[axis]));
+    }
+    if (distance > BETWEEN_JUMP) {
+        return;
+    }
+    for (axis = 0; axis < 3; ++axis) {
+        object->position[axis] += (int)SDL_lround((double)(target->position[axis] - object->position[axis]) * t);
+        object->angles[axis] = (short)SDL_lround(
+            SDL_fmod((double)object->angles[axis] + angle_gap(object->angles[axis], target->angles[axis]) * t + 3600.0,
+                     3600.0));
+    }
+}
+
+/**
+ * @brief Place la caméra d'une vue entre ses positions de deux pas, sauf si elle a sauté.
+ * @param camera Caméra du premier pas, avancée sur place.
+ * @param target Caméra du pas suivant.
+ * @param t Avancée de 0 à 1.
+ */
+static void blend_camera(FtRenderCamera *camera, const FtRenderCamera *target, double t)
+{
+    double distance = 0.0;
+    int axis;
+
+    for (axis = 0; axis < 3; ++axis) {
+        distance += SDL_fabs(target->position[axis] - camera->position[axis]);
+        if (SDL_fabs(angle_gap(camera->angles_tenth_degree[axis], target->angles_tenth_degree[axis])) > BETWEEN_TURN) {
+            return;
+        }
+    }
+    if (distance > BETWEEN_JUMP || camera->projection_scale != target->projection_scale) {
+        return;
+    }
+    for (axis = 0; axis < 3; ++axis) {
+        camera->position[axis] += (target->position[axis] - camera->position[axis]) * t;
+        camera->angles_tenth_degree[axis] +=
+            angle_gap(camera->angles_tenth_degree[axis], target->angles_tenth_degree[axis]) * t;
+    }
+}
+
+/**
+ * @brief Retrouve au pas suivant un objet mobile d'une vue : même étiquette et même maillage, et le
+ *        même rang parmi ceux qui les partagent (une voiture a son étiquette, ses roues leur maillage).
+ * @param target Vue du pas suivant.
+ * @param object Objet cherché.
+ * @param rank Rang de l'objet parmi ceux de même étiquette et de même maillage de sa vue.
+ * @return L'objet au pas suivant, ou NULL.
+ */
+static const FtRenderObject *find_moving_object(const FtRenderSceneView *target, const FtRenderObject *object,
+                                                int rank)
+{
+    int index;
+
+    for (index = 0; index < target->object_count; ++index) {
+        const FtRenderObject *candidate = &target->objects[index];
+
+        if (candidate->tag == object->tag && candidate->mesh == object->mesh && rank-- == 0) {
+            return candidate;
+        }
+    }
+    return NULL;
+}
+
+/** @brief Garde la scène de l'image présentée (voir ft_render_scene.h). */
+void ft_render_scene_keep_shown(void)
+{
+    save_frame(&s_shown);
+    s_has_shown = 1;
+}
+
+/** @brief Scène mélangée à la place de la scène en cours (voir ft_render_scene.h). */
+int ft_render_scene_begin_between(double t)
+{
+    int view;
+    int car;
+
+    if (!s_has_shown || !s_shown.is_race_frame || !s_is_race_frame || s_view_count != s_shown.view_count) {
+        return 0;
+    }
+    for (view = 0; view < s_view_count; ++view) {
+        if (SDL_memcmp(&s_views[view].viewport, &s_shown.views[view].viewport, sizeof(FtRenderViewport)) != 0) {
+            return 0;
+        }
+    }
+    save_frame(&s_held);
+    load_frame(&s_shown);
+    t = SDL_clamp(t, 0.0, 1.0);
+    for (view = 0; view < s_view_count; ++view) {
+        FtRenderSceneView *shown = &s_views[view];
+        const FtRenderSceneView *target = &s_held.views[view];
+        FtRenderSceneView target_view = *target;
+        int index;
+
+        target_view.objects = s_held.objects[view];
+        blend_camera(&shown->camera, &target->camera, t);
+        for (index = 0; index < shown->object_count; ++index) {
+            FtRenderObject *object = &s_objects[view][index];
+            const FtRenderObject *match;
+            int rank = 0;
+            int before;
+
+            if (object->tag < 100) {
+                continue;
+            }
+            for (before = 0; before < index; ++before) {
+                rank += s_objects[view][before].tag == object->tag && s_objects[view][before].mesh == object->mesh;
+            }
+            match = find_moving_object(&target_view, object, rank);
+            if (match != NULL) {
+                blend_object(object, match, t);
+            }
+        }
+    }
+    for (car = 0; car < s_car_count && car < s_held.car_count; ++car) {
+        if (s_car_declared[car] && s_held.car_declared[car]) {
+            blend_object(&s_cars[car], &s_held.cars[car], t);
+        }
+    }
+    return 1;
+}
+
+/** @brief Remet la scène en cours (voir ft_render_scene.h). */
+void ft_render_scene_end_between(void)
+{
+    load_frame(&s_held);
+}
+
+/** Scènes des deux derniers pas de la course de démo des menus (ft_render_scene_smooth_race_views). */
+static SceneFrame s_step_previous;
+static SceneFrame s_step_current;
+/** Non nul : s_step_previous et s_step_current tiennent des scènes. */
+static int s_has_steps;
+
+/** @brief Course de démo des menus fluide (voir ft_render_scene.h). */
+void ft_render_scene_smooth_race_views(int is_new_step, double t)
+{
+    int view;
+    int car;
+
+    if (is_new_step || !s_has_steps) {
+        save_frame(&s_step_previous);
+        if (s_has_steps) {
+            s_step_previous = s_step_current;
+        }
+        save_frame(&s_step_current);
+        s_has_steps = 1;
+    }
+    t = SDL_clamp(t, 0.0, 1.0);
+    for (view = 0; view < s_view_count && view < s_step_previous.view_count; ++view) {
+        FtRenderSceneView *live = &s_views[view];
+        const FtRenderSceneView *previous = &s_step_previous.views[view];
+        FtRenderSceneView previous_view = *previous;
+        FtRenderCamera camera = previous->camera;
+        int index;
+
+        if (!live->is_race_view || !previous->is_race_view ||
+            SDL_memcmp(&live->viewport, &previous->viewport, sizeof(FtRenderViewport)) != 0) {
+            continue;
+        }
+        previous_view.objects = s_step_previous.objects[view];
+        blend_camera(&camera, &live->camera, t);
+        SDL_memcpy(live->camera.position, camera.position, sizeof(camera.position));
+        SDL_memcpy(live->camera.angles_tenth_degree, camera.angles_tenth_degree, sizeof(camera.angles_tenth_degree));
+        for (index = 0; index < live->object_count; ++index) {
+            FtRenderObject *object = &s_objects[view][index];
+            const FtRenderObject *match;
+            FtRenderObject blended;
+            int rank = 0;
+            int before;
+
+            if (object->tag < 100) {
+                continue;
+            }
+            for (before = 0; before < index; ++before) {
+                rank += s_objects[view][before].tag == object->tag && s_objects[view][before].mesh == object->mesh;
+            }
+            match = find_moving_object(&previous_view, object, rank);
+            if (match == NULL) {
+                continue;
+            }
+            blended = *match;
+            blend_object(&blended, object, t);
+            SDL_memcpy(object->position, blended.position, sizeof(object->position));
+            SDL_memcpy(object->angles, blended.angles, sizeof(object->angles));
+        }
+    }
+    for (car = 0; car < s_car_count && car < s_step_previous.car_count; ++car) {
+        if (s_car_declared[car] && s_step_previous.car_declared[car]) {
+            FtRenderObject blended = s_step_previous.cars[car];
+
+            blend_object(&blended, &s_cars[car], t);
+            SDL_memcpy(s_cars[car].position, blended.position, sizeof(blended.position));
+            SDL_memcpy(s_cars[car].angles, blended.angles, sizeof(blended.angles));
+        }
+    }
+}

@@ -443,6 +443,34 @@ const FtRenderSceneSprite *ft_render_scene_get_sprites(int *sprite_count);
 /** @brief Vide la scène : appelé après chaque présentation d'une image. */
 void ft_render_scene_clear(void);
 
+/**
+ * @brief Images fluides (docs/SMOOTH_FRAMES_PLAN.md) : garde la scène de l'image qui vient d'être
+ *        présentée, point de départ des images tracées avant la suivante (à appeler avant
+ *        ft_render_scene_clear).
+ */
+void ft_render_scene_keep_shown(void);
+
+/**
+ * @brief Images fluides : met à la place de la scène en cours, le temps d'un tracé, la scène gardée
+ *        (ft_render_scene_keep_shown) avec ses caméras et ses objets mobiles (voitures, roues, objets
+ *        mobiles) placés vers ceux de la scène en cours, que le jeu a finie pour son image suivante.
+ * @param t Avancée de 0 (scène gardée) à 1 (scène en cours).
+ * @return 1 si la scène mélangée est en place (ft_render_scene_end_between la retire), 0 s'il n'y a
+ *         rien à tracer : pas de scène gardée d'une course, ou vues différentes entre les deux.
+ */
+int ft_render_scene_begin_between(double t);
+
+/** @brief Images fluides : remet la scène en cours après le tracé d'une scène mélangée. */
+void ft_render_scene_end_between(void);
+
+/**
+ * @brief Images fluides de la course de démo des menus : les vues de course de la scène en cours
+ *        montrent caméra et objets mobiles entre leurs positions des deux derniers pas (sauts exceptés).
+ * @param is_new_step Non nul si la scène en cours est celle d'un nouveau pas.
+ * @param t Temps écoulé depuis le dernier pas, en pas du jeu (de 0 à 1).
+ */
+void ft_render_scene_smooth_race_views(int is_new_step, double t);
+
 #ifdef __cplusplus
 }
 #endif

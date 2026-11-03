@@ -1157,6 +1157,10 @@ int32_t ft_app_run_game_frame(void)
                 if (g_game_paused == 1 && FT_SIM_PARTICIPANT(0)->control_device > 0)
                     ft_sim_update_active_car_input_and_audio();
             }
+            /* Recomp (docs/SMOOTH_FRAMES_PLAN.md) : en attendant le pas suivant, le moteur 3D trace
+             * des images entre l'image présentée et celle que le jeu vient de finir. */
+            if (frame_delta < 1.0 && g_game_paused == 0 && g_race_session_stage == 4)
+                ft_render_present_between(frame_delta);
         }
         now = (int32_t)g_race_elapsed_seconds;
         if (g_game_last_cd_music_check_s+5 < now && g_settings_race.is_cd_music_enabled != 0) {

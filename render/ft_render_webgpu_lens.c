@@ -453,19 +453,22 @@ void ft_render_webgpu_lens_prepare(int weather, const float (*viewports)[4], con
             continue;
         }
         rect = viewports[view];
-        if (s_has_previous_camera[view]) {
-            double square = 0.0;
+        /* Images fluides : les gouttes avancent avec les pas du jeu, pas avec les images entre deux. */
+        if (ft_render_is_step_frame()) {
+            if (s_has_previous_camera[view]) {
+                double square = 0.0;
 
-            for (axis = 0; axis < 3; ++axis) {
-                double step = camera_positions[view][axis] - s_previous_cameras[view][axis];
+                for (axis = 0; axis < 3; ++axis) {
+                    double step = camera_positions[view][axis] - s_previous_cameras[view][axis];
 
-                square += step * step;
+                    square += step * step;
+                }
+                camera_step = sqrt(square);
             }
-            camera_step = sqrt(square);
+            SDL_memcpy(s_previous_cameras[view], camera_positions[view], sizeof(s_previous_cameras[view]));
+            s_has_previous_camera[view] = 1;
+            update_view(view, weather, camera_step, rect[2] / rect[3]);
         }
-        SDL_memcpy(s_previous_cameras[view], camera_positions[view], sizeof(s_previous_cameras[view]));
-        s_has_previous_camera[view] = 1;
-        update_view(view, weather, camera_step, rect[2] / rect[3]);
         for (index = 0; index < s_drop_counts[view]; ++index) {
             const LensDrop *drop = &s_drops[view][index];
             LensInstance *instance;

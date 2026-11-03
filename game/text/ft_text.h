@@ -274,6 +274,12 @@ typedef enum FtTextId {
     FT_TEXT_MENU_SKY,     /**< Ligne CIEL des options graphiques (docs/SKY_PLAN.md). */
     FT_TEXT_MENU_RELIEF, /**< Ligne RELIEF des options graphiques. */
     FT_TEXT_MENU_ROUND_WHEELS, /**< Ligne ROUES RONDES des options graphiques. */
+    FT_TEXT_MENU_FRAME_RATE, /**< Ligne IMAGES/SECONDE des options graphiques (docs/SMOOTH_FRAMES_PLAN.md). */
+    FT_TEXT_MENU_FPS_36, /**< Valeur « 36 » (images par seconde du jeu de 1997). */
+    FT_TEXT_MENU_FPS_60, /**< Valeur « 60 ». */
+    FT_TEXT_MENU_FPS_120, /**< Valeur « 120 ». */
+    FT_TEXT_MENU_FPS_144, /**< Valeur « 144 ». */
+    FT_TEXT_MENU_FPS_MAX, /**< Valeur « MAX » : le rythme de l'écran. */
     FT_TEXT_MENU_TIME_OF_DAY, /**< Ligne MOMENT des options graphiques. */
     FT_TEXT_MENU_DAY, /**< Moment : jour. */
     FT_TEXT_MENU_DUSK, /**< Moment : crépuscule. */

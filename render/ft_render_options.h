@@ -32,6 +32,9 @@ typedef enum FtRenderOption {
                                       marqué, aussi sur le décor, docs/ATMOSPHERE_PLAN.md. */
     FT_RENDER_OPTION_ROUND_WHEELS, /**< Roues des voitures : 0 d'origine (prismes à cinq pans), 1 rondes, qui
                                         tournent en roulant. */
+    FT_RENDER_OPTION_FRAME_RATE, /**< Images par seconde (docs/SMOOTH_FRAMES_PLAN.md) : 0 36 (une image par pas
+                                      du jeu, comme en 1997), puis au plus 1 60, 2 120, 3 144, 4 le rythme de
+                                      l'écran, avec des images entre deux pas. */
     FT_RENDER_OPTION_FPS_COUNTER, /**< Compteur d'images par seconde dans un coin de l'écran : 0 non, 1 oui. */
     /* Sous-menu ATMOSPHÈRE (docs/SKY_PLAN.md, étape 4) : météo, moment et ciel. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */

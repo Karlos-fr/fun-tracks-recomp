@@ -924,20 +924,17 @@ static Uint64 s_stats_last;
  *        présentation précédente selon le nombre de vues de course de l'image, et réécrit le fichier
  *        toutes les 120 images (une ligne par nombre de vues : images, millisecondes par image, images
  *        par seconde). Sous le harnais, la présentation n'attend pas l'écran : c'est le débit du rendu.
+ * @param views Nombre de vues de course de l'image.
  */
-static void record_frame_stats(void)
+static void record_frame_stats(int views)
 {
     const char *path = SDL_getenv("FT_RENDER_STATS");
     Uint64 now;
     unsigned total = 0;
-    int views = 0;
     int index;
 
     if (path == NULL) {
         return;
-    }
-    for (index = 0; index < s_world_rect_count; ++index) {
-        views += s_world_rect_is_race[index];
     }
     now = SDL_GetPerformanceCounter();
     if (s_stats_last != 0) {
@@ -1192,6 +1189,141 @@ int ft_render_pending_3d_progress(void)
     return percent;
 }
 
+/* Images fluides (docs/SMOOTH_FRAMES_PLAN.md) : entre deux pas du jeu, le moteur 3D retrace la
+ * dernière image présentée, scène avancée vers la suivante (ft_render_scene_begin_between) ; l'image
+ * du jeu et son interface restent celles de l'image présentée. */
+
+/** Ce que la dernière image présentée a donné au moteur, repris par les images entre deux pas. */
+typedef struct PresentedImage {
+    int is_kept;                /**< Non nul : image de course en 3D gardée (scène comprise). */
+    uint32_t *overlay;          /**< Calque d'interface, ou NULL. */
+    int overlay_width;          /**< Sa largeur. */
+    const uint32_t *effect;     /**< Effet sur toute la zone d'affichage, ou NULL. */
+    int effect_width;           /**< Sa largeur. */
+    int effect_height;          /**< Sa hauteur. */
+    double scale_x;             /**< Échelle de l'image (ft_render_set_image_scale). */
+    double scale_y;             /**< Échelle verticale. */
+    int race_views;             /**< Vues de course (mesure FT_RENDER_STATS). */
+} PresentedImage;
+
+static PresentedImage s_presented;
+/** Avancée, de 0 à 1, de la dernière image tracée depuis l'image présentée. */
+static double s_between_t;
+/** Pas du jeu que couvre l'image en cours de tracé (ft_render_frame_steps). */
+static double s_frame_steps = 1.0;
+/** Moment de la dernière présentation (cadence sans synchronisation verticale). */
+static Uint64 s_last_present_ns;
+/** Non nul pendant le tracé de l'image d'un pas du jeu, nul pendant une image entre deux pas. */
+static int s_is_step_frame = 1;
+/** Temps de jeu de la prochaine image, donné par le jeu (ft_render_set_frame_time), et s'il l'est. */
+static double s_given_frame_steps;
+static int s_given_is_step;
+static int s_has_given_frame_time;
+
+/**
+ * @brief Dit si les images entre deux pas sont demandées : moteur 3D, ligne IMAGES/SECONDE au-delà de
+ *        36, hors harnais (images fixes d'un essai à l'autre).
+ * @return Non nul si oui.
+ */
+static int is_frame_blending_on(void)
+{
+    return s_is_scene_3d && s_engine == &g_render_engine_webgpu &&
+           ft_render_option_effective(FT_RENDER_OPTION_FRAME_RATE) != 0 && SDL_getenv("FT_HARNESS_SCRIPT") == NULL;
+}
+
+/**
+ * @brief Dit si l'image en cours peut être suivie d'images entre deux pas : images entre deux pas
+ *        demandées, image de course.
+ * @return Non nul si oui.
+ */
+static int is_smooth_frame_possible(void)
+{
+    return is_frame_blending_on() && ft_render_scene_is_race_frame();
+}
+
+/**
+ * @brief Écart minimal entre deux images, d'après la ligne IMAGES/SECONDE (60, 120, 144) ; avec MAX,
+ *        le rythme de l'écran, qu'impose déjà la synchronisation verticale quand elle est active.
+ * @return L'écart en nanosecondes, ou 0 sans limite.
+ */
+static Uint64 minimal_frame_interval_ns(void)
+{
+    static const double k_rates[] = { 36.0, 60.0, 120.0, 144.0 };
+    int value = ft_render_option_get(FT_RENDER_OPTION_FRAME_RATE);
+
+    if (value > 0 && value < (int)SDL_arraysize(k_rates)) {
+        return (Uint64)(1e9 / k_rates[value]);
+    }
+    if (!s_waits_for_vblank) {
+        SDL_Window *window = ft_window_sdl_window();
+        const SDL_DisplayMode *mode = window != NULL ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : NULL;
+
+        return (Uint64)(1e9 / (mode != NULL && mode->refresh_rate > 0.0f ? (double)mode->refresh_rate : 60.0));
+    }
+    return 0;
+}
+
+/** @brief Temps de jeu de la prochaine image (voir ft_render.h). */
+void ft_render_set_frame_time(double steps, int is_step)
+{
+    s_given_frame_steps = SDL_clamp(steps, 0.0, 10.8);
+    s_given_is_step = is_step != 0;
+    s_has_given_frame_time = 1;
+}
+
+/** @brief Course de démo des menus fluide (voir ft_render.h). */
+void ft_render_smooth_race_views(int is_new_step, double t)
+{
+    if (is_frame_blending_on()) {
+        ft_render_scene_smooth_race_views(is_new_step, t);
+    }
+}
+
+/** @brief Pas du jeu couverts par l'image en cours de tracé (voir ft_render.h). */
+double ft_render_frame_steps(void)
+{
+    return s_frame_steps;
+}
+
+/** @brief Dit si l'image en cours de tracé est celle d'un pas du jeu (voir ft_render.h). */
+int ft_render_is_step_frame(void)
+{
+    return s_is_step_frame;
+}
+
+/** @brief Trace une image entre deux pas du jeu (voir ft_render.h). */
+int ft_render_present_between(double t)
+{
+    Uint64 now = SDL_GetTicksNS();
+
+    if (!s_presented.is_kept || !is_smooth_frame_possible() || t <= s_between_t + 0.01) {
+        return 0;
+    }
+    /* Pas plus d'images que la ligne IMAGES/SECONDE, ou que l'écran n'en montre. */
+    if (now - s_last_present_ns < minimal_frame_interval_ns()) {
+        return 0;
+    }
+    t = SDL_min(t, 1.0);
+    if (!ft_render_scene_begin_between(t)) {
+        return 0;
+    }
+    s_frame_steps = t - s_between_t;
+    s_between_t = t;
+    s_image_scale_x = s_presented.scale_x;
+    s_image_scale_y = s_presented.scale_y;
+    draw_fps_counter(s_presented.overlay, s_presented.overlay_width);
+    s_is_step_frame = 0;
+    s_engine->present(s_color_image, s_palette, s_presented.overlay, s_presented.overlay_width, s_presented.effect,
+                      s_presented.effect_width, s_presented.effect_height);
+    s_is_step_frame = 1;
+    s_image_scale_x = 1.0;
+    s_image_scale_y = 1.0;
+    ft_render_scene_end_between();
+    s_last_present_ns = SDL_GetTicksNS();
+    record_frame_stats(s_presented.race_views);
+    return 1;
+}
+
 /**
  * @brief Affiche l'image du jeu avec la palette courante.
  * @note Attend le retour de balayage de l'écran, comme la bascule de DirectDraw, sauf sous le
@@ -1201,11 +1333,22 @@ void ft_render_present(void)
 {
     size_t index;
     size_t count;
+    int race_views = 0;
 
     finish_pending_3d();
     if (s_engine == NULL || s_image == NULL) {
         return;
     }
+    /* Images fluides : l'image du pas couvre ce qui reste du pas après les images tracées avant ; dans
+     * les menus, le jeu donne lui-même le temps de jeu de chaque image (ft_render_set_frame_time). */
+    if (s_has_given_frame_time) {
+        s_frame_steps = s_given_frame_steps;
+        s_is_step_frame = s_given_is_step;
+        s_has_given_frame_time = 0;
+    } else {
+        s_frame_steps = 1.0 - s_between_t;
+    }
+    s_between_t = 0.0;
     /* Conversion par la palette : ce que faisait la carte graphique en mode 8 bits. */
     count = (size_t)s_width * (size_t)s_height;
     for (index = 0; index < count; ++index) {
@@ -1234,11 +1377,30 @@ void ft_render_present(void)
         effect_width = (int)((double)overlay_width / s_image_scale_x + 0.5);
         effect_height = (int)((double)s_height / s_image_scale_y + 0.5);
 
-        s_engine->present(s_color_image, s_palette, overlay, overlay_width,
-                          s_has_side_bands ? build_effect(effect_width, effect_height) : NULL, effect_width,
-                          effect_height);
+        {
+            const uint32_t *effect = s_has_side_bands ? build_effect(effect_width, effect_height) : NULL;
+
+            s_engine->present(s_color_image, s_palette, overlay, overlay_width, effect, effect_width, effect_height);
+            for (index = 0; index < (size_t)s_world_rect_count; ++index) {
+                race_views += s_world_rect_is_race[index];
+            }
+            s_presented.is_kept = is_smooth_frame_possible();
+            s_presented.overlay = (uint32_t *)overlay;
+            s_presented.overlay_width = overlay_width;
+            s_presented.effect = effect;
+            s_presented.effect_width = effect_width;
+            s_presented.effect_height = effect_height;
+            s_presented.scale_x = s_image_scale_x;
+            s_presented.scale_y = s_image_scale_y;
+            s_presented.race_views = race_views;
+            if (s_presented.is_kept) {
+                ft_render_scene_keep_shown();
+            }
+        }
     }
-    record_frame_stats();
+    s_last_present_ns = SDL_GetTicksNS();
+    s_is_step_frame = 1;
+    record_frame_stats(race_views);
     s_world_rect_count = 0;
     s_world_source = NULL;
     if (s_has_coverage) {

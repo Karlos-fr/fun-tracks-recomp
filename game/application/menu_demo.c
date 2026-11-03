@@ -218,15 +218,19 @@ void ft_menu_demo_stop(void)
 /**
  * @brief Un pas de la course, comme ft_app_run_game_frame (game_lifecycle_graphics.c) sans ce qui
  *        ne sert qu'au joueur : entrées, réseau, son, fantôme, présentation de l'image.
+ * @param since_step Reçoit le temps écoulé depuis le dernier pas, en pas du jeu (0 après un pas).
+ * @return 1 si un pas a eu lieu, 0 si la course attend le suivant.
  */
-static void step_race(void)
+static int step_race(double *since_step)
 {
     double frame_delta = ft_app_compute_frame_delta();
     int32_t car_index;
 
     if (frame_delta < 1.0) {
-        return;
+        *since_step = frame_delta;
+        return 0;
     }
+    *since_step = 0.0;
     g_app_simulation_frame_delta = frame_delta;
     g_ghost_frame_time += frame_delta;
     ft_app_update_frame_and_race_timers();
@@ -273,6 +277,7 @@ static void step_race(void)
         g_race_animated_object_step_accumulator -= 1.0;
     }
     g_race_animated_object_clock = (double)(g_application_clock_milliseconds - g_race_clock_baseline_milliseconds) * 0.036;
+    return 1;
 }
 
 /** @brief Course finie : toutes les voitures arrivées, ou la première depuis plus de dix secondes. */
@@ -299,6 +304,8 @@ void ft_menu_demo_draw_background(uint8_t *framebuffer, int32_t width, int32_t h
 {
     FtMenuDemoCamera camera;
     const FtSimCarCamera *car_camera;
+    double since_step;
+    int is_new_step;
 
     if (!s_is_running) {
         return;
@@ -309,7 +316,7 @@ void ft_menu_demo_draw_background(uint8_t *framebuffer, int32_t width, int32_t h
         ft_menu_demo_start();
     }
     enter_demo_world();
-    step_race();
+    is_new_step = step_race(&since_step);
     ft_menu_demo_director_update(&camera);
 
     /* Caméra du réalisateur, avec la projection des caméras des voitures (image de 320 × 200). */
@@ -348,6 +355,11 @@ void ft_menu_demo_draw_background(uint8_t *framebuffer, int32_t width, int32_t h
     ft_render_scene_begin_race_views();
     ft_scene_render_current_world_scene();
     ft_render_scene_end_race_views();
+    /* Images fluides (docs/SMOOTH_FRAMES_PLAN.md) : les menus suivent le rythme de l'écran, la course
+     * avance par pas ; entre deux pas, caméra et voitures entre leurs positions des deux derniers pas,
+     * et les effets du moteur 3D avancent du temps de jeu de l'image. */
+    ft_render_smooth_race_views(is_new_step, since_step);
+    ft_render_set_frame_time(g_frame_delta_time, is_new_step);
     /* Le moteur 3D trace la scène ; seul le fond est tracé ici : là où le décor du circuit s'arrête
      * (au-delà des falaises), une couleur de forêt lointaine, puis les commandes de remplissage. */
     memset(framebuffer, FT_MENU_DEMO_GROUND_COLOUR, (size_t)width * (size_t)height);

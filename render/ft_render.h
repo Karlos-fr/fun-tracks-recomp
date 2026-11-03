@@ -303,6 +303,50 @@ void ft_render_set_progress_label(const uint32_t *pixels, int width, int height)
  */
 void ft_render_present(void);
 
+/**
+ * @brief Images fluides (docs/SMOOTH_FRAMES_PLAN.md) : pendant que le jeu attend son pas suivant, trace
+ *        la dernière image présentée avec ses caméras et ses objets mobiles avancés vers la scène que
+ *        le jeu a finie pour son image suivante (moteur 3D, image de course, ligne IMAGES FLUIDES,
+ *        hors harnais) ; sans synchronisation verticale, pas plus souvent que l'écran.
+ * @param t Temps écoulé depuis le dernier pas, en pas du jeu (de 0 à 1).
+ * @return 1 si une image a été tracée, 0 sinon.
+ */
+int ft_render_present_between(double t);
+
+/**
+ * @brief Pas du jeu que couvre l'image en cours de tracé, pour les effets du moteur 3D qui avancent à
+ *        chaque image (ondes, pluie, feux) : 1 sans images fluides ; avec elles, la part du pas depuis
+ *        l'image précédente (leur somme fait 1 par pas).
+ * @return Part de pas, de 0 à 1.
+ */
+double ft_render_frame_steps(void);
+
+/**
+ * @brief Dit si l'image en cours de tracé est celle d'un pas du jeu, et non une image entre deux pas :
+ *        les effets du moteur 3D qui suivent le jeu pas à pas (éclaboussures, gouttes sur l'objectif)
+ *        n'avancent qu'avec elle.
+ * @return 1 pour l'image d'un pas, 0 entre deux pas.
+ */
+int ft_render_is_step_frame(void);
+
+/**
+ * @brief Temps de jeu que couvre la prochaine image présentée, quand le jeu ne la présente pas à chaque
+ *        pas : les menus, qui suivent le rythme de l'écran (effets du moteur 3D de la course de démo).
+ * @param steps Pas du jeu écoulés depuis l'image précédente.
+ * @param is_step Non nul si un pas du jeu a eu lieu depuis l'image précédente.
+ */
+void ft_render_set_frame_time(double steps, int is_step);
+
+/**
+ * @brief Images fluides de la course de démo des menus (docs/SMOOTH_FRAMES_PLAN.md) : les menus suivent
+ *        le rythme de l'écran, la course avance par pas ; ses vues (vues de course de la scène en
+ *        cours) montrent caméra et objets mobiles entre leurs positions des deux derniers pas (moteur
+ *        3D, ligne IMAGES/SECONDE au-delà de 36). À appeler après avoir tracé ces vues.
+ * @param is_new_step Non nul si un pas a eu lieu depuis l'image précédente.
+ * @param t Temps écoulé depuis le dernier pas, en pas du jeu (0 juste après un pas).
+ */
+void ft_render_smooth_race_views(int is_new_step, double t);
+
 #ifdef __cplusplus
 }
 #endif

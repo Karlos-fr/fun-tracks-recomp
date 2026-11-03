@@ -46,6 +46,7 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `clouds` | identique | `original` | curseur de `0` à `100` : couverture nuageuse ; `0` ou `original` celle de la météo ; les nuages épais voilent le soleil |
 | `rain_amount` | identique | `original` | curseur de `0` à `100` : quantité de pluie ajoutée, de la bruine (`10`) au déluge (`100`) ; `0` ou `original` celle d'origine |
 | `wind` | identique | `no` | curseur de `0` à `100` : pluie inclinée, gerbes poussées, nuages qui dérivent |
+| `frame_rate` | identique | `max` | `36`, `60`, `120`, `144`, `max` : en 3D, images par seconde au plus ; au-delà de 36 (le rythme du jeu de 1997), images entre deux pas du jeu, en course et dans la course de démo des menus, course inchangée ([plan](SMOOTH_FRAMES_PLAN.md)) ; `max` : le rythme de l'écran ; ligne IMAGES/SECONDE des options graphiques |
 | `fps_counter` | `compteur_fps` | `no` | `no`, `yes` |
 | `3dfx_effects` | identique | `original` | `original`, `3dfx` : atlas d'effets de l'édition 3dfx (`.TFX`), fumée et étincelles en vraies couleurs ([plan](3DFX_PLAN.md)) |
 | `3dfx_scenery` | identique | `original` | `original`, `3dfx` : cases redessinées des circuits (`.TFX`), faces translucides tracées comme le 3dfx |
