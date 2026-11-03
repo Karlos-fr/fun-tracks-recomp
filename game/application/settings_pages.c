@@ -19,6 +19,7 @@
 #include "platform/ft_input.h"
 #include "render/ft_render.h"
 #include "render/ft_render_options.h"
+#include "render/ft_render_texture_pack.h"
 
 /** Lignes d'une page, au plus. */
 #define MAX_LINES 32
@@ -29,6 +30,7 @@ typedef enum LineKind {
     LINE_OPTION, /**< Amélioration du rendu (FtRenderOption), libellés de menu_captions.h. */
     LINE_3DFX,   /**< Réglage du sous-menu 3DFX : valeurs ORIGINE / 3DFX (ou 24 / 16 BITS). */
     LINE_PRESET, /**< Préréglage du sous-menu 3DFX : toutes les lignes du jeu, ou du 3dfx. */
+    LINE_PACK,   /**< Pack de textures : ORIGINE, puis les packs du dossier packs (docs/TEXTURE_PACKS_PLAN.md). */
     LINE_PAGE    /**< Sous-page à ouvrir. */
 } LineKind;
 
@@ -81,6 +83,11 @@ static int page_lines(int page, Line *lines)
         for (index = 0; index < FT_RENDER_OPTION_GRAPHICS_COUNT; ++index) {
             lines[count].kind = LINE_OPTION;
             lines[count++].index = index;
+            /* La ligne TEXTURES suit l'interface lissée, à la place de l'ancien réglage HD 2X / HD 4X. */
+            if (index == FT_RENDER_OPTION_SMOOTH_INTERFACE) {
+                lines[count].kind = LINE_PACK;
+                lines[count++].index = -1;
+            }
         }
         lines[count].kind = LINE_PAGE;
         lines[count++].index = FT_SETTINGS_PAGE_ATMOSPHERE;
@@ -179,6 +186,9 @@ static int is_available(const FtSettingsView *view, const Line *line)
     case LINE_OPTION:
     case LINE_3DFX:
         return ft_render_option_is_available(line->index);
+    case LINE_PACK:
+        /* Les packs ne servent qu'au moteur 3D. */
+        return ft_render_get_engine() != FT_RENDER_ENGINE_SOFTWARE && ft_render_texture_pack_count() > 0;
     default:
         return 1;
     }
@@ -202,6 +212,8 @@ static int value_count(const Line *line)
         return ft_render_option_value_count(line->index);
     case LINE_PRESET:
         return 2;
+    case LINE_PACK:
+        return 1 + ft_render_texture_pack_count();
     default:
         return 0;
     }
@@ -235,6 +247,8 @@ static int line_value(const Line *line)
         return ft_render_option_get(line->index);
     case LINE_PRESET:
         return current_preset() == PRESET_3DFX;
+    case LINE_PACK:
+        return ft_render_texture_pack_selected() + 1;
     default:
         return 0;
     }
@@ -262,6 +276,9 @@ static void set_line_value(const Line *line, int value)
     case LINE_PRESET:
         apply_preset(value != 0 ? PRESET_3DFX : PRESET_ORIGINAL);
         break;
+    case LINE_PACK:
+        ft_render_texture_pack_select(value - 1);
+        break;
     default:
         break;
     }
@@ -287,6 +304,8 @@ static const char *label_text(const Line *line, int language)
         return ft_text(k_3dfx_labels[line->index - FT_RENDER_OPTION_FIRST_3DFX], language);
     case LINE_PRESET:
         return ft_text(FT_TEXT_3DFX_PRESET, language);
+    case LINE_PACK:
+        return ft_text(FT_TEXT_MENU_TEXTURES, language);
     default:
         return ft_text(line->index == FT_SETTINGS_PAGE_ATMOSPHERE ? FT_TEXT_MENU_OPTIONS_ATMOSPHERE :
                                                                   FT_TEXT_MENU_OPTIONS_3DFX, language);
@@ -329,6 +348,21 @@ static const char *value_text(const Line *line, int value, int language)
             return ft_text(FT_TEXT_3DFX_CUSTOM, language);
         }
         return ft_text(shown ? FT_TEXT_3DFX_3DFX : FT_TEXT_3DFX_ORIGINAL, language);
+    case LINE_PACK:
+        if (shown > 0) {
+            /* Nom du dossier du pack, en majuscules comme les autres valeurs, raccourci s'il est long. */
+            static char name[24];
+            int character;
+
+            snprintf(name, sizeof(name), "%s", ft_render_texture_pack_name(shown - 1));
+            for (character = 0; name[character] != 0; ++character) {
+                if (name[character] >= 'a' && name[character] <= 'z') {
+                    name[character] = (char)(name[character] - 'a' + 'A');
+                }
+            }
+            return name;
+        }
+        return ft_text(FT_TEXT_MENU_TEXTURES_ORIGINAL, language);
     default:
         return "";
     }

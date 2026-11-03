@@ -19,6 +19,7 @@
 #include "platform/ft_time.h"
 #include "render/ft_render.h"
 #include "render/ft_render_options.h"
+#include "render/ft_render_texture_pack.h"
 #include "render/ft_render_webgpu.h"
 
 #include "game/players/local_players.h"
@@ -107,6 +108,12 @@ void ft_harness_install(void)
         ft_harness_option_at(index, &key, &value);
         if (SDL_strcasecmp(ft_settings_canonical_name(key), "aspect_ratio") == 0) {
             ft_render_set_wide_format(SDL_strcmp(value, "4:3") != 0);
+        } else if (SDL_strcasecmp(ft_settings_canonical_name(key), "texture_pack") == 0) {
+            /* Pack de textures du dossier packs (docs/TEXTURE_PACKS_PLAN.md), par son nom. */
+            if (ft_render_texture_pack_find(value) < 0) {
+                SDL_Log("harnais : pack de textures absent %s", value);
+            }
+            ft_render_texture_pack_select(ft_render_texture_pack_find(value));
         } else if (!ft_render_option_set_by_name(key, value)) {
             SDL_Log("harnais : réglage inconnu %s = %s", key, value);
         }

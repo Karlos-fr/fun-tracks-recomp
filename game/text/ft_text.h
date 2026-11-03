@@ -251,10 +251,8 @@ typedef enum FtTextId {
     FT_TEXT_MENU_ANTIALIASING, /**< Ligne ANTICRENELAGE des options graphiques. */
     FT_TEXT_MENU_FXAA, /**< Anticrénelage : FXAA. */
     FT_TEXT_MENU_MSAA_4, /**< Anticrénelage : MSAA 4X. */
-    FT_TEXT_MENU_TEXTURES, /**< Ligne TEXTURES des options graphiques. */
-    FT_TEXT_MENU_TEXTURES_ORIGINAL, /**< Textures : d'origine. */
-    FT_TEXT_MENU_TEXTURES_HD2, /**< Textures : pack HD ×2. */
-    FT_TEXT_MENU_TEXTURES_HD4, /**< Textures : pack HD ×4. */
+    FT_TEXT_MENU_TEXTURES, /**< Ligne TEXTURES des options graphiques : le pack de textures. */
+    FT_TEXT_MENU_TEXTURES_ORIGINAL, /**< Textures : d'origine (aucun pack). */
     FT_TEXT_MENU_WEATHER, /**< Ligne METEO des options graphiques. */
     FT_TEXT_MENU_WEATHER_ORIGINAL, /**< Météo : celle du circuit. */
     FT_TEXT_MENU_WEATHER_RAIN, /**< Météo : pluie. */

@@ -55,7 +55,7 @@ static const FtSettingDefault s_defaults[] = {
     { "sharpness", "nettete", "no" },
     { "antialiasing", "anticrenelage", "no" },
     { "smooth_interface", "lissage_interface", "no" },
-    { "textures", NULL, "original" },
+    { "texture_pack", "textures", "none" },
     { "weather", "meteo", "original" },
     { "weather_camera", "meteo_camera", "no" },
     { "lighting", "eclairage", "original" },

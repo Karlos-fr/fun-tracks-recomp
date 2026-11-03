@@ -123,7 +123,9 @@ comme avant. Force : faible 0,5, moyenne 1. Ligne NETTETE grisée sans le lissag
 
 ## Étape 4 — Remplacement des textures
 
-Ligne **TEXTURES : ORIGINE / HD** (`textures`).
+Ligne **TEXTURES : ORIGINE / HD** (`textures`). Remplacée le 2026-11-03 par les packs de
+[TEXTURE_PACKS_PLAN.md](TEXTURE_PACKS_PLAN.md) (dossier `packs`, toute taille, interface comprise) ;
+les étapes 4 et 5 ci-dessous restent comme historique.
 
 - Chaque image d'une page a une empreinte (son contenu). Un dossier `textures_hd/` à côté des données du
   jeu donne, pour une empreinte, une image en couleurs vraies plus grande (PNG, deux ou quatre fois la

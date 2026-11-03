@@ -23,7 +23,7 @@ sans changer les réglages choisis, la langue du jeu ou les libellés des menus.
 | `sharpness` | `nettete` | `no` | `no`, `low`, `medium` |
 | `antialiasing` | `anticrenelage` | `no` | `no`, `fxaa`, `msaa4` |
 | `smooth_interface` | `lissage_interface` | `no` | `no`, `yes` |
-| `textures` | identique | `original` | `original`, `hd2`, `hd4` |
+| `texture_pack` | `textures` | `none` | `none`, ou le nom d'un sous-dossier de `packs` : pack de textures du moteur 3D ([plan](TEXTURE_PACKS_PLAN.md)) ; les anciennes valeurs `original`, `hd2` et `hd4` valent `none` |
 | `weather` | `meteo` | `original` | `original`, `rain`, `storm`, `snow` |
 | `weather_camera` | `meteo_camera` | `no` | `no`, `yes` |
 | `lighting` | `eclairage` | `original` | `original`, `dynamic` |
@@ -92,7 +92,7 @@ automatique et leur voiture sont recopiées dans `fun_win.btz` au format d'origi
 en moteur logiciel reste celui de 1997.
 
 Les options graphiques gardent leurs dépendances (par exemple les ombres demandent l'éclairage
-dynamique, les textures HD demandent un pack présent et les mipmaps).
+dynamique ; la ligne TEXTURES demande le moteur 3D et un pack dans `packs`).
 
 À la lecture d'un ancien fichier, les clés et les valeurs connues sont traduites automatiquement
 et les espaces autour de `=` sont supprimés. Les commentaires, les fins de ligne et le texte des

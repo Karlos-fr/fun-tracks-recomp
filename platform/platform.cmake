@@ -103,8 +103,8 @@ if(WIN32)
     target_link_libraries(ft_platform PRIVATE winhttp)
 endif()
 
-# stb_image (domaine public), lecture des images PNG et BMP des packs de textures HD
-# (render/ft_render_texture_pack, docs/GRAPHICS_PLAN.md) : stb_image.h v2.30 du même commit de stb,
+# stb_image (domaine public), lecture des images PNG et BMP des packs de textures
+# (render/ft_render_texture_pack, docs/TEXTURE_PACKS_PLAN.md) : stb_image.h v2.30 du même commit de stb,
 # vérifié par son empreinte ; son implémentation est compilée dans un fichier généré.
 FetchContent_Declare(stb_image
     URL https://raw.githubusercontent.com/nothings/stb/${FT_STB_VORBIS_COMMIT}/stb_image.h

@@ -1,0 +1,202 @@
+# Plan des packs de textures
+
+But : un seul mécanisme de pack qui remplace **toutes** les images du jeu (textures 3D du décor, des
+voitures et des effets, HUD, polices, capsules et fonds des menus, logos), à n'importe quelle
+résolution, choisi dans le menu. Il remplace le pack HD actuel (`textures_hd\x2`, `textures_hd\x4`) et
+sa fabrication automatique.
+
+## Ce qui existe aujourd'hui
+
+- `render/ft_render_texture_pack.c` : pages de texture 3D remplacées par une image nommée d'après
+  l'empreinte de la page d'origine (FNV-1a, `1a2b3c4d.png`), dans `textures_hd\x2` (512 × 512) ou
+  `textures_hd\x4` (1024 × 1024) ; images décodées gardées en mémoire (128 Mio).
+- Le jeu fabrique lui-même ces deux packs au premier lancement (Scale2x, fil d'arrière-plan).
+- Ligne **TEXTURES : ORIGINE / HD 2X / HD 4X**, moteur 3D seulement.
+- L'interface n'est pas couverte. Toutes ses images passent par le même noyau de copie de sprite
+  (`ft_render_draw_software_resource`), polices LFT comprises. Ce noyau lit des pages de 256 × 256,
+  comme les textures 3D. En course, en 3D, ces sprites sont déjà tracés par la carte graphique
+  (`ft_render_scene_add_sprite`). Les menus restent une image 8 bits agrandie.
+- Codex a préparé des images HD (voitures, et des essais pour le HUD, les polices et les capsules)
+  dans `assets/`. Le jeu ne les lit pas.
+
+## Principes
+
+1. **Une seule règle de nommage.** Toute image remplaçable est une page de 256 × 256 du jeu : page de
+   texture 3D ou page d'images de l'interface. Son image HD porte l'empreinte de la page d'origine.
+   C'est ce qui existe déjà pour le décor, étendu à l'interface. Les images plein écran (logos, fonds)
+   qui ne passent pas par une page suivent la même règle, avec l'empreinte de l'image entière.
+2. **Toute taille à l'échelle.** Une image est acceptée si elle a les proportions de l'original
+   (carrée pour une page), quelle que soit sa taille : 512, 1024, 1254, 2048… Une image aux mauvaises
+   proportions est ignorée, avec une ligne dans le journal.
+3. **Pack incomplet permis.** Une image absente, ou une page que le jeu a réécrite (eau animée), garde
+   l'original, comme aujourd'hui.
+4. **Transparence.** Dans l'interface, le canal alpha de l'image fait foi ; une image sans pixel
+   transparent reprend la transparence (et la translucidité) de la page d'origine. Les faces 3D gardent
+   la transparence de la page d'origine.
+5. **Rien n'est modifié** dans les fichiers du jeu. Les packs ne sont pas versionnés : ils
+   contiennent des images dérivées du jeu.
+6. Les packs ne servent qu'avec le moteur 3D (WebGPU). Le moteur logiciel garde son image 8 bits, et
+   la ligne du menu y est grisée. Jamais sous le harnais.
+
+## Dossiers
+
+```
+<dossier des données du jeu>/packs/
+  VOITURES HD/
+    textures/677c1b26.png     page de texture 3D (décor, voitures, effets)
+    interface/9f3e0a12.png    page d'images de l'interface (HUD, polices, capsules), ou image plein écran
+  MON PACK/
+    ...
+```
+
+- Un sous-dossier par pack ; son nom est celui qu'affiche le menu (en majuscules, les caractères
+  absents de la police du menu remplacés par une espace).
+- PNG ou BMP, comme aujourd'hui.
+- Le dossier `packs/` est dans le dossier des données, donc au même endroit sur Windows, Android et
+  Linux (`gamedata/` de PortMaster). L'ancien dossier `textures_hd` est ignoré.
+
+## Étapes
+
+### 1. Retirer la fabrication automatique
+
+- Supprimer `ft_render_texture_pack_build_start` et tout ce qui la sert (Scale2x, écriture des PNG,
+  palettes, fil d'arrière-plan), ses deux appels dans `application_main_window.c`, et
+  `tools/upscale_textures.py`.
+- Garder `tools/dump_textures.py` : il extrait les pages d'origine, base de travail d'un artiste.
+- Une page sans image HD reste agrandie au plus proche par la carte graphique, comme aujourd'hui.
+
+Fini quand : le jeu ne fabrique plus rien au lancement et la course reste identique, au bit près, sur
+les références du harnais.
+
+Résultat (2026-11-03) : fait. Références du harnais égales (single_race, menus_tour, menus_input,
+menus_display_options) ; rendu 3D sans pack égal au bit près au rendu d'avant (mipmaps, tokyo, même
+architecture).
+
+### 2. Lecture d'un pack, toute taille
+
+- `ft_render_texture_pack.c` lit le pack choisi : liste des sous-dossiers de `packs/`, recherche d'une
+  image par empreinte dans `textures/` ou `interface/`, contrôle des proportions, mémoire des images
+  décodées (inchangée).
+- Côté carte graphique, les pages HD d'un pack ont une seule taille : celle de la plus grande image du
+  pack, bornée par la limite de la carte (et 4096). Chaque image est mise à cette taille au chargement
+  par la carte graphique, avec le tracé qui agrandit déjà les pages (`cover_level`) en filtrage lissé.
+  Pas de redimensionnement par le processeur, pas de nouvelle bibliothèque.
+- Les niveaux réduits (mipmaps) des pages HD restent calculés comme aujourd'hui.
+
+Fini quand : un pack d'essai mélangeant 512, 1254 et 2048 s'affiche correctement, les pages absentes
+restent d'origine et une image aux mauvaises proportions est refusée avec une ligne dans le journal.
+
+Résultat (2026-11-03) : fait. `render/ft_render_texture_pack.c` liste les packs et les images de chacun
+(taille lue dans l'en-tête PNG ou BMP : stb_image lit un PNG jusqu'à ses pixels pour la donner, et les
+images de Codex ont 22 Ko de métadonnées avant). Sur la carte graphique, `FtWebgpuPackPages`
+(`ft_render_webgpu_colors.c`) ne tient que les pages remplacées, une couche chacune, toutes au côté de
+la plus grande image du pack ; une table donne au tracé la couche de chaque page. Le pack sert aussi
+sans mipmaps. Sous le harnais, `0 option texture_pack <nom>` choisit un pack.
+
+### 3. Choix du pack dans le menu
+
+- La ligne **TEXTURES : ORIGINE / HD 2X / HD 4X** devient **PACK : AUCUN / <nom> / <nom>…**, dans la
+  même page des réglages graphiques.
+- Les valeurs sont les sous-dossiers de `packs/`, triés par nom. C'est le seul réglage à valeurs
+  variables : un nouveau genre de ligne dans `settings_pages.c` (`LINE_PACK`), sans toucher au
+  tableau fixe des réglages.
+- Réglage enregistré par le nom du dossier (`texture_pack = VOITURES HD` dans
+  `fun_tracks_recomp.ini`). Un dossier disparu revient à AUCUN.
+- Changer de pack prend effet tout de suite : images oubliées, pages marquées à refaire.
+- Textes PACK et AUCUN dans les six langues ; anciens textes HD 2X et HD 4X supprimés.
+- Ligne grisée avec le moteur logiciel, ou s'il n'y a aucun pack.
+
+Fini quand : depuis le menu, on passe d'AUCUN à un pack et retour, en course et dans les menus, et le
+choix est retrouvé au lancement suivant.
+
+Résultat (2026-11-03) : fait (`LINE_PACK` de `settings_pages.c`). La ligne garde le libellé TEXTURES
+et la valeur ORIGINE des six langues ; un pack s'affiche sous le nom de son dossier, en majuscules.
+Réglage `texture_pack` (ancienne clé `textures`).
+
+### 4. Premier pack : les voitures de Codex
+
+- Les douze atlas de `assets/cars_png/png/textures` (1254 × 1254, RGB) :
+  - `main` : `CARS/Cars.tex`, voitures de course et voitures tournantes du menu ;
+  - `scene` : `Baltazar/data/textures/Cars.tex`, voitures de la scène animée des menus.
+- Leur empreinte est déjà dans `assets/cars_png/texture_pack_mapping.json`. Un petit outil,
+  `tools/make_pack.py <correspondances> <dossier du pack>`, copie chaque PNG sous son empreinte dans
+  `packs/VOITURES HD/textures/`. Le même outil servira aux packs suivants.
+- Contrôle visuel contre l'original : course, voitures tournantes, scène des menus. Les images ont été
+  générées par une IA : les coordonnées de texture (UV) peuvent avoir bougé et seul l'œil peut le
+  dire. Toute image fautive est signalée à refaire, sans retouche dans le jeu.
+
+Fini quand : les voitures HD s'affichent dans les trois cas, captures avant / après jointes.
+
+Résultat (2026-11-03) : pack `voitures-hd` (12 images de 1254 × 1254) ; les voitures de la course et
+de la scène des menus prennent leurs images, sans décalage visible des coordonnées de texture. Le choix
+de la voiture (voitures tournantes) reste à regarder à l'œil.
+
+### 5. L'interface par la carte graphique, partout
+
+- Étendre à toute l'interface, en mode 3D, le chemin qui trace déjà les sprites de la course par la
+  carte graphique : menus, polices, capsules, HUD, menu pause, logos. Chaque sprite lit sa page HD
+  si le pack en a une, aux mêmes coordonnées relatives, découpé à son rectangle pour ne pas déborder
+  sur ses voisins de page.
+- Les images plein écran (logos, fonds de menus) sont reconnues par l'empreinte de l'image entière
+  et tracées de la même façon.
+- Ce qui n'est pas un sprite (remplissages, assombrissement) reste dans l'image 8 bits posée en
+  dessous, comme aujourd'hui en course (`ft_render_mark_interface_pixels`).
+- Commencer par la liste des genres de tracé 2D du jeu, pour confirmer que chaque élément visible
+  passe par une page stable. Un tracé qui n'y passe pas est ajouté à cette liste avec sa solution,
+  avant d'écrire le code.
+- Les vidéos (intro) ne sont pas couvertes.
+
+Fini quand : sans pack, menus et course sont identiques à aujourd'hui (banc `render_check`), et un
+pack d'essai aux pages d'interface colorées change tout le HUD, les textes et les capsules à la
+résolution de l'écran.
+
+Résultat (2026-11-03), course : fait. Les sprites de l'interface de la course (`ft_render_webgpu_sprites.c`)
+lisent les pages d'interface du pack ; un pack d'essai aux couleurs inversées change TOTAL TIME, LAP
+TIME, POS, les chiffres et le compteur. Restent dans l'image 8 bits : l'aiguille et la jauge du turbo
+(à vérifier), et tout ce qui n'est pas un sprite.
+
+Inventaire des menus (reste à faire) :
+
+- Les textes passent tous par le noyau de copie (`ft_render_lft_text`, puis
+  `ft_render_draw_software_resource`), comme en course.
+- Mais les capsules des pages de réglages (`menu_pills.c`) et leurs textes sont composés dans une image
+  à part, puis recopiés dans l'image des menus ; les capsules du menu principal viennent de
+  `region_rendering.c` (blocs de `MenuBkg.dat`), les fonds et logos d'images copiées en entier, et
+  l'ondulation des menus déforme l'image composée.
+- Solution retenue pour la suite : les sprites tracés dans une image à part sont notés avec leur image
+  cible ; chaque recopie d'une image dans une autre (capsules, régions) déplace les sprites notés qu'elle
+  contient. Les sprites qui arrivent dans l'image affichée et dont la page a une image dans le pack sont
+  tracés par la carte graphique au lieu du logiciel, comme en course. Les blocs de capsules et les images
+  plein écran suivent la même règle avec l'empreinte de leur bloc ou de leur image. L'ondulation reste
+  à traiter à part (pages HD ondulées comme l'image).
+
+### 6. Pages d'interface pour les artistes
+
+- `tools/dump_textures.py` extrait aussi les pages d'interface et les images plein écran, chacune
+  sous son empreinte, avec la liste des rectangles qu'elle contient (glyphes, éléments du HUD).
+- `tools/make_pack.py` sait aussi assembler des éléments séparés (un PNG par glyphe ou par élément
+  du HUD, comme ceux de Codex) en pages, à leur place. C'est le lien avec la production de
+  `docs/HD_UI_PLAN.md`, dont l'étape 5 renvoie ici.
+
+Fini quand : un pack d'interface fait à partir des images de Codex s'affiche dans le jeu.
+
+Résultat (2026-11-03), course : fait. Avec `FT_PACK_DUMP=<dossier>`, le jeu écrit chaque page
+d'interface qu'il trace (`interface/<empreinte>.png`, couleur 0 transparente) : c'est plus sûr qu'un
+outil, car ces pages sont composées en mémoire à partir de plusieurs fichiers. `tools/make_pack.py
+--elements` retrouve chaque élément d'origine de Codex (`assets/hud_png/manifest.json`) dans ces pages,
+pose sa version HD à sa place (pages agrandies 8 fois) : 45 éléments sur 47 dans 3 pages, pack
+`hud-hd`. TOTAL TIME et LAP TIME sont refusés : leurs images n'ont pas les proportions de l'original
+(13,5 × 30 fois), à refaire.
+
+### 7. Documentation
+
+- README de la recomp et des versions (six langues) : où mettre un pack, sa forme, les tailles
+  acceptées, les images manquantes.
+- CHANGELOG.
+- `docs/GRAPHICS_PLAN.md` (étapes 4 et 5) et `docs/HD_UI_PLAN.md` (étape 5) renvoient à ce plan.
+
+## Hors du plan
+
+- Packs avec le moteur logiciel.
+- Remplacement des vidéos.
+- Fabrication d'images HD par le jeu ou par un outil d'agrandissement automatique.

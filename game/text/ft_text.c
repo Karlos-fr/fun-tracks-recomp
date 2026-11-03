@@ -2383,22 +2383,6 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "ORIGINAL",
         "ORIGINE"
     },
-    [FT_TEXT_MENU_TEXTURES_HD2] = {
-        "HD 2X",
-        "HD 2X",
-        "HD 2X",
-        "HD 2X",
-        "HD 2X",
-        "HD 2X"
-    },
-    [FT_TEXT_MENU_TEXTURES_HD4] = {
-        "HD 4X",
-        "HD 4X",
-        "HD 4X",
-        "HD 4X",
-        "HD 4X",
-        "HD 4X"
-    },
     [FT_TEXT_MENU_WEATHER] = {
         "WEATHER",
         "WETTER",

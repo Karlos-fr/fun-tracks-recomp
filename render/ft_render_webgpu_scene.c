@@ -32,6 +32,7 @@
 
 #include "render/ft_render.h"
 #include "render/ft_render_options.h"
+#include "render/ft_render_texture_pack.h"
 #include "render/ft_render_webgpu_colors.h"
 #include "render/ft_render_webgpu_lens.h"
 #include "render/ft_render_splashes.h"
@@ -122,6 +123,8 @@ typedef struct TextureSet {
     uint32_t page_hashes[MAX_PAGES]; /* Empreinte de chaque page à son dernier envoi. */
     uint32_t animated[MAX_PAGES / 32]; /* Pages qui ont changé d'une image à l'autre (eau), bit par page. */
     WGPUBuffer animated_buffer;        /* animated pour le shader (groupe 1, liaison 3). */
+    WGPUBuffer pack_layer_buffer;      /* Couche du pack de chaque page (colors.pack.layers, liaison 4). */
+    unsigned bound_pack_serial;        /* colors.pack.texture_serial de la texture du pack liée. */
 } TextureSet;
 
 /** Maillage converti : les faces opaques, puis les faces mélangées, dans un seul tampon. */
@@ -153,7 +156,7 @@ typedef struct GpuView {
     float misc[4];       /* depth_bias, plan proche, unités de découpe par pixel de l'image du jeu
                             (largeur, hauteur). */
     float fill[4];       /* Couleur de palette du fond de la vue (x), ou -1 ; filtrage lissé (y : 1)
-                            ou net (0), mipmaps (z : 1) et textures HD (w : 1), docs/GRAPHICS_PLAN.md. */
+                            ou net (0), mipmaps (z : 1), docs/GRAPHICS_PLAN.md ; w inutilisé. */
     float tint[4];       /* Teinte de la météo ajoutée : multiplicateur des couleurs (rgb), voile blanc (a). */
     float sun[4];        /* Éclairage dynamique (étape 7) : vers le soleil (xyz), force (w ; 0 : éclairage
                             peint seul). */
@@ -272,8 +275,9 @@ static WGPUBindGroupLayout s_pages_layout;
 static WGPUSampler s_color_sampler;
 /** Anisotrope de s_color_sampler (1 : aucun), pour le refaire quand le réglage change. */
 static int s_color_sampler_anisotropy;
-/** Agrandissement des pages HD des jeux de textures (0 : sans), pour les refaire quand il change. */
-static int s_texture_scale;
+/** Numéro du choix du pack de textures (ft_render_texture_pack_serial) des jeux de textures, pour les
+ *  refaire quand il change. */
+static unsigned s_texture_pack_serial;
 /** Cartes d'ombre du soleil (étape 7) : couches partagées en tuiles entre les vues de course ombrées
  *  (shadow_tile), leurs vues, la comparaison de profondeur et le tracé de la profondeur vue du soleil. */
 static WGPUTexture s_shadow_texture;
@@ -355,8 +359,9 @@ static const char *const s_shader_vertex_source[] = {
     "@group(0) @binding(7) var<storage, read> lights: array<Light>;\n"
     "@group(1) @binding(0) var pages: texture_2d_array<u32>;\n"
     "@group(1) @binding(1) var colors: texture_2d_array<f32>;\n"
-    "@group(1) @binding(2) var hd_colors: texture_2d_array<f32>;\n"
+    "@group(1) @binding(2) var pack_colors: texture_2d_array<f32>;\n"
     "@group(1) @binding(3) var<uniform> animated_pages: array<vec4u, 2>;\n"
+    "@group(1) @binding(4) var<uniform> pack_layers: array<vec4u, 64>;\n"
     "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32,\n"
     "    @location(3) corner: vec2f, @location(4) other0: vec3f, @location(5) other1: vec3f,\n"
     "    @location(6) bounds: vec4f, @location(7) puddle_depth: f32 };\n"
@@ -417,11 +422,11 @@ static const char *const s_shader_vertex_source[] = {
     "    output.view = u32(object.offset.w);\n"
     /* Faces des maillages (coin nul : ni sprite ni point) : éliminées vues de dos, comme le jeu
      * (aire signée à l'écran) ; bit 1 : vue en miroir (rétroviseur, échelle de projection négative),
-     * où le jeu inverse le signe ; bit 2 : filtrage lissé de la vue, bit 3 : mipmaps, bit 4 :
-     * textures HD (docs/GRAPHICS_PLAN.md). */
+     * où le jeu inverse le signe ; bit 2 : filtrage lissé de la vue, bit 3 : mipmaps
+     * (docs/GRAPHICS_PLAN.md). */
     "    output.cull = select(0u, 1u, input.corner.x == 0.0 && input.corner.y == 0.0)\n"
     "        | select(0u, 2u, view.projection.y > 0.0) | select(0u, 4u, view.fill.y > 0.5)\n"
-    "        | select(0u, 8u, view.fill.z > 0.5) | select(0u, 16u, view.fill.w > 0.5);\n"
+    "        | select(0u, 8u, view.fill.z > 0.5);\n"
     /* Sprites et points (coin non nul) : le jeu ne les trace que si leur profondeur, en quarts
      * d'unité, dépasse 200 (0x0044D220, 0x0044D360, 0x0044DCE0) ; sinon une lueur frôlée par la
      * caméra couvrirait l'écran. */
@@ -531,14 +536,21 @@ static const char *const s_shader_fragment_source[] = {
     "fn to_srgb(value: vec3f) -> vec3f {\n"
     "    return select(1.055 * pow(value, vec3f(1.0 / 2.4)) - 0.055, value * 12.92, value <= vec3f(0.0031308));\n"
     "}\n"
+    /* Pack de textures (docs/TEXTURE_PACKS_PLAN.md) : couche de l'image qui remplace la page, plus un ;
+     * 0 pour la page d'origine (la transparence des faces reste celle de la page d'origine). */
+    "fn pack_layer(input: VertexOutput) -> u32 {\n"
+    "    let page = input.page & 0xffu;\n"
+    "    return pack_layers[page >> 2u][page & 3u] & 0xffffu;\n"
+    "}\n"
     "fn sample_colors(input: VertexOutput, ddx: vec2f, ddy: vec2f) -> vec4f {\n"
     "    let low = floor(input.bounds.xy) + vec2f(0.5);\n"
     "    let high = max(low, ceil(input.bounds.zw) - vec2f(0.5));\n"
     "    let texel = clamp(input.texel, low, high);\n"
     "    var color: vec4f;\n"
-    /* Textures HD (étape 4) : la même page, deux ou quatre fois plus fine ; mêmes coordonnées. */
-    "    if ((input.cull & 16u) != 0u) {\n"
-    "        color = textureSampleGrad(hd_colors, color_sampler, texel / 256.0, i32(input.page & 0xffffu),\n"
+    /* Image du pack : la même page à sa taille ; mêmes coordonnées relatives. */
+    "    let layer = pack_layer(input);\n"
+    "    if (layer != 0u) {\n"
+    "        color = textureSampleGrad(pack_colors, color_sampler, texel / 256.0, i32(layer - 1u),\n"
     "                                  ddx / 256.0, ddy / 256.0);\n"
     "    } else {\n"
     "        color = textureSampleGrad(colors, color_sampler, texel / 256.0, i32(input.page & 0xffffu),\n"
@@ -1164,7 +1176,7 @@ static const char *const s_shader_fragment_source[] = {
     "    if (((input.page >> 16u) & 0xffu) == 8u && texel_index(input) == 0u) {\n"
     "        discard;\n"
     "    }\n"
-    "    if ((input.cull & 8u) != 0u) {\n"
+    "    if ((input.cull & 8u) != 0u || pack_layer(input) != 0u) {\n"
     "        return sample_colors(input, ddx, ddy);\n"
     "    }\n"
     "    if (is_smooth(input)) {\n"
@@ -1474,8 +1486,9 @@ static int create_pipelines(WGPUTextureFormat color_format)
         WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
         WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
         WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
-    WGPUBindGroupLayoutEntry page_entries[4] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
-        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
+    WGPUBindGroupLayoutEntry page_entries[5] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
     WGPUBindGroupLayoutDescriptor layout_descriptor = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
     WGPUBindGroupLayout layouts[2];
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
@@ -1535,14 +1548,17 @@ static int create_pipelines(WGPUTextureFormat color_format)
     page_entries[1].visibility = WGPUShaderStage_Fragment;
     page_entries[1].texture.sampleType = WGPUTextureSampleType_Float;
     page_entries[1].texture.viewDimension = WGPUTextureViewDimension_2DArray;
-    /* Pages HD du pack de textures (les pages en couleurs vraies sans pack). */
+    /* Images du pack de textures (les pages en couleurs vraies sans pack). */
     page_entries[2] = page_entries[1];
     page_entries[2].binding = 2;
     /* Pages animées (eau), bit par page (docs/MATERIALS_PLAN.md). */
     page_entries[3].binding = 3;
     page_entries[3].visibility = WGPUShaderStage_Fragment;
     page_entries[3].buffer.type = WGPUBufferBindingType_Uniform;
-    layout_descriptor.entryCount = 4;
+    /* Couche du pack de chaque page (docs/TEXTURE_PACKS_PLAN.md). */
+    page_entries[4] = page_entries[3];
+    page_entries[4].binding = 4;
+    layout_descriptor.entryCount = 5;
     layout_descriptor.entries = page_entries;
     s_pages_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
     layouts[0] = s_frame_layout;
@@ -2085,6 +2101,10 @@ static void release_texture_set(TextureSet *set)
     if (set->animated_buffer != NULL) {
         wgpuBufferRelease(set->animated_buffer);
         set->animated_buffer = NULL;
+    }
+    if (set->pack_layer_buffer != NULL) {
+        wgpuBufferRelease(set->pack_layer_buffer);
+        set->pack_layer_buffer = NULL;
     }
     if (set->bind_group != NULL) {
         wgpuBindGroupRelease(set->bind_group);
@@ -3855,6 +3875,73 @@ static void update_animated_pages(TextureSet *set, int page_count)
 }
 
 /**
+ * @brief Lie les textures et les tables d'un jeu de pages pour le tracé (groupe 1) : pages du jeu, en
+ *        couleurs vraies, images du pack, pages animées et couches du pack.
+ * @param set Jeu de pages, texture et tampons créés.
+ */
+static void bind_texture_set(TextureSet *set)
+{
+    WGPUTextureViewDescriptor view_descriptor = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
+    WGPUBindGroupEntry entries[5] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+                                      WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
+    WGPUBindGroupDescriptor group_descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+    int entry;
+
+    if (set->bind_group != NULL) {
+        wgpuBindGroupRelease(set->bind_group);
+        set->bind_group = NULL;
+    }
+    view_descriptor.dimension = WGPUTextureViewDimension_2DArray;
+    view_descriptor.arrayLayerCount = (uint32_t)set->page_count;
+    entries[0].textureView = wgpuTextureCreateView(set->texture, &view_descriptor);
+    entries[1].textureView = ft_render_webgpu_colors_create_view(&set->colors);
+    entries[2].textureView = ft_render_webgpu_pack_pages_create_view(&set->colors.pack);
+    if (entries[2].textureView == NULL && entries[1].textureView != NULL) {
+        /* Sans pack : la liaison des images du pack reçoit les pages en couleurs vraies (jamais lue). */
+        entries[2].textureView = ft_render_webgpu_colors_create_view(&set->colors);
+    }
+    entries[3].buffer = set->animated_buffer;
+    entries[3].size = sizeof(set->animated);
+    entries[4].buffer = set->pack_layer_buffer;
+    entries[4].size = sizeof(set->colors.pack.layers);
+    for (entry = 0; entry < 5; ++entry) {
+        entries[entry].binding = (uint32_t)entry;
+    }
+    group_descriptor.layout = s_pages_layout;
+    group_descriptor.entryCount = 5;
+    group_descriptor.entries = entries;
+    if (entries[0].textureView != NULL && entries[1].textureView != NULL && entries[2].textureView != NULL) {
+        set->bind_group = wgpuDeviceCreateBindGroup(s_device, &group_descriptor);
+    }
+    for (entry = 0; entry < 3; ++entry) {
+        if (entries[entry].textureView != NULL) {
+            wgpuTextureViewRelease(entries[entry].textureView);
+        }
+    }
+    set->bound_pack_serial = set->colors.pack.texture_serial;
+}
+
+/**
+ * @brief Relie un jeu de pages dont la texture du pack a été refaite, et renvoie la table des couches du
+ *        pack si elle a changé (après ft_render_webgpu_colors_refresh, avant le tracé).
+ * @param set Jeu de pages.
+ */
+static void update_pack_layers(TextureSet *set)
+{
+    if (set->texture == NULL) {
+        return;
+    }
+    if (set->colors.pack.texture_serial != set->bound_pack_serial) {
+        bind_texture_set(set);
+    }
+    if (set->colors.pack.are_layers_changed && set->pack_layer_buffer != NULL) {
+        set->colors.pack.are_layers_changed = 0;
+        wgpuQueueWriteBuffer(s_queue, set->pack_layer_buffer, 0, set->colors.pack.layers,
+                             sizeof(set->colors.pack.layers));
+    }
+}
+
+/**
  * @brief Charge les pages d'un jeu de textures ; recrée la texture si des pages s'ajoutent. Les pages sont
  *        renvoyées à chaque image : les textures animées du jeu (eau) suivent. Seules les pages lues par les
  *        objets de l'image le sont : un ancien monde rangé à la même adresse pouvait en avoir davantage.
@@ -3864,14 +3951,9 @@ static void update_animated_pages(TextureSet *set, int page_count)
 static void upload_texture_set(TextureSet *set, int frame_page_count)
 {
     WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    WGPUTextureViewDescriptor view_descriptor = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-    WGPUBindGroupEntry entries[4] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
-                                      WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
-    WGPUBindGroupDescriptor group_descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
     WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
     WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
-    WGPUTextureView view;
 
     if (set->needed_page_count == 0) {
         return;
@@ -3885,41 +3967,18 @@ static void upload_texture_set(TextureSet *set, int frame_page_count)
         descriptor.size.depthOrArrayLayers = (uint32_t)set->needed_page_count;
         descriptor.format = WGPUTextureFormat_R8Uint;
         set->texture = wgpuDeviceCreateTexture(s_device, &descriptor);
-        view_descriptor.dimension = WGPUTextureViewDimension_2DArray;
-        view_descriptor.arrayLayerCount = (uint32_t)set->needed_page_count;
-        view = wgpuTextureCreateView(set->texture, &view_descriptor);
         /* Les mêmes pages en couleurs vraies (mipmaps), remplies sur la carte graphique. */
-        ft_render_webgpu_colors_create_pages(&set->colors, set->texture, set->needed_page_count, s_texture_scale);
-        entries[0].binding = 0;
-        entries[0].textureView = view;
-        entries[1].binding = 1;
-        entries[1].textureView = ft_render_webgpu_colors_create_view(&set->colors);
-        entries[2].binding = 2;
-        entries[2].textureView = ft_render_webgpu_colors_create_hd_view(&set->colors);
-        if (entries[2].textureView == NULL && entries[1].textureView != NULL) {
-            /* Sans pack : la liaison des pages HD reçoit les pages en couleurs vraies. */
-            entries[2].textureView = ft_render_webgpu_colors_create_view(&set->colors);
-        }
+        ft_render_webgpu_colors_create_pages(&set->colors, set->texture, set->needed_page_count);
         SDL_zeroa(set->page_hashes);
         SDL_zeroa(set->animated);
         set->animated_buffer = create_buffer(sizeof(set->animated), WGPUBufferUsage_Uniform);
         wgpuQueueWriteBuffer(s_queue, set->animated_buffer, 0, set->animated, sizeof(set->animated));
-        entries[3].binding = 3;
-        entries[3].buffer = set->animated_buffer;
-        entries[3].size = sizeof(set->animated);
-        group_descriptor.layout = s_pages_layout;
-        group_descriptor.entryCount = 4;
-        group_descriptor.entries = entries;
-        set->bind_group = entries[1].textureView != NULL ? wgpuDeviceCreateBindGroup(s_device, &group_descriptor)
-                                                         : NULL;
-        if (entries[1].textureView != NULL) {
-            wgpuTextureViewRelease(entries[1].textureView);
-        }
-        if (entries[2].textureView != NULL) {
-            wgpuTextureViewRelease(entries[2].textureView);
-        }
-        wgpuTextureViewRelease(view);
+        set->pack_layer_buffer = create_buffer(sizeof(set->colors.pack.layers), WGPUBufferUsage_Uniform);
+        wgpuQueueWriteBuffer(s_queue, set->pack_layer_buffer, 0, set->colors.pack.layers,
+                             sizeof(set->colors.pack.layers));
+        set->colors.pack.are_layers_changed = 0;
         set->page_count = set->needed_page_count;
+        bind_texture_set(set);
     }
     destination.texture = set->texture;
     layout.bytesPerRow = 256;
@@ -4397,7 +4456,6 @@ static void build_view(const FtRenderSceneView *view, const FtRenderDisplayArea 
     out->fill[0] = (float)view->background;
     out->fill[1] = (float)ft_render_option_effective(FT_RENDER_OPTION_FILTERING);
     out->fill[2] = (float)ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS);
-    out->fill[3] = s_texture_scale > 0 ? 1.0f : 0.0f;
 }
 
 /**
@@ -5110,13 +5168,14 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
      * (course finie, course de démo des menus arrêtée) ne doit plus être lue. */
     {
         int palette_views[MAX_TEXTURE_SETS];
-        int is_mipmapped = ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0;
+        /* Les pages en couleurs vraies servent aux mipmaps ; leurs empreintes, au pack de textures. */
+        int is_mipmapped = ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0 ||
+                           ft_render_texture_pack_page_size(FT_TEXTURE_PACK_TEXTURES) > 0;
         int anisotropy = 1 << ft_render_option_effective(FT_RENDER_OPTION_ANISOTROPY);
 
-        /* Textures HD : un autre agrandissement refait les jeux de pages (créés à la bonne taille au
-         * prochain envoi). */
-        if (ft_render_option_texture_scale() != s_texture_scale) {
-            s_texture_scale = ft_render_option_texture_scale();
+        /* Pack de textures : un autre choix refait les jeux de pages (au prochain envoi). */
+        if (ft_render_texture_pack_serial() != s_texture_pack_serial) {
+            s_texture_pack_serial = ft_render_texture_pack_serial();
             for (index = 0; index < s_texture_set_count; ++index) {
                 if (s_texture_sets[index].base != 0) {
                     release_texture_set(&s_texture_sets[index]);
@@ -5346,6 +5405,7 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
         for (index = 0; index < s_texture_set_count; ++index) {
             if (s_frame.page_counts[index] > 0) {
                 ft_render_webgpu_colors_refresh(encoder, s_frame_group, &s_texture_sets[index].colors);
+                update_pack_layers(&s_texture_sets[index]);
             }
         }
     }

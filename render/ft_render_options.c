@@ -8,7 +8,6 @@
 #include "render/ft_render_options.h"
 
 #include "platform/ft_settings.h"
-#include "render/ft_render_texture_pack.h"
 
 #include <SDL3/SDL.h>
 
@@ -34,7 +33,6 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "sharpness", { "no", "low", "medium" }, 3, 0, { 0 } },
     { "antialiasing", { "no", "fxaa", "msaa4" }, 3, 0, { 0 } },
     { "smooth_interface", { "no", "yes" }, 2, 0, { 0 } },
-    { "textures", { "original", "hd2", "hd4" }, 3, 0, { 0 } },
     { "lighting", { "original", "dynamic" }, 2, 0, { 0 } },
     { "shadows", { "original", "simple", "detailed" }, 3, 0, { 0 } },
     { "reflections", { "no", "yes", "full" }, 3, 0, { 0 } },
@@ -219,9 +217,6 @@ int ft_render_option_is_available(int option)
         return s_has_effect_atlases;
     case FT_RENDER_OPTION_3DFX_SCENERY:
         return s_has_scenery_atlases;
-    case FT_RENDER_OPTION_TEXTURES:
-        return ft_render_option_effective(FT_RENDER_OPTION_MIPMAPS) != 0 &&
-               (ft_render_texture_pack_is_present(2) || ft_render_texture_pack_is_present(4));
     default:
         return option >= 0 && option < FT_RENDER_OPTION_COUNT;
     }
@@ -238,14 +233,6 @@ void ft_render_options_set_3dfx_atlases(int has_effect_atlases, int has_scenery_
 int ft_render_option_effective(int option)
 {
     return ft_render_option_is_available(option) ? ft_render_option_get(option) : 0;
-}
-
-/** @brief Agrandissement des textures HD en service (voir ft_render_options.h). */
-int ft_render_option_texture_scale(void)
-{
-    int scale = 2 * ft_render_option_effective(FT_RENDER_OPTION_TEXTURES);
-
-    return scale > 0 && ft_render_texture_pack_is_present(scale) ? scale : 0;
 }
 
 /** @brief Nombre de valeurs d'un réglage (voir ft_render_options.h). */

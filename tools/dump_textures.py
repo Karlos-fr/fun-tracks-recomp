@@ -1,12 +1,12 @@
-"""Extraction des pages de texture du jeu, base de travail d'un pack de textures HD (docs/GRAPHICS_PLAN.md,
-étape 4).
+"""Extraction des pages de texture du jeu, base de travail d'un pack de textures (docs/TEXTURE_PACKS_PLAN.md).
 
 Lit les fichiers .TEX d'une installation de Fun Tracks (circuits, voitures, effets, voiture des menus) et
 écrit chaque page de 256 × 256 en image BMP indexée (palette du circuit ; pour les fichiers communs,
 celle du Canada), nommée par l'empreinte de son contenu, la même que celle que le jeu calcule
 (render/ft_render_texture_pack.c) : <empreinte>.bmp. Un index.csv donne pour chaque image son fichier,
-son rang de page et la palette employée. Une image retouchée ou agrandie (2 ou 4 fois) et enregistrée
-en PNG ou BMP sous textures_hd\\x2 ou textures_hd\\x4, avec le même nom, remplace la page dans le jeu.
+son rang de page et la palette employée. Une image retouchée ou agrandie, carrée, de toute taille, et
+enregistrée en PNG ou BMP sous packs\\<nom du pack>\\textures avec le même nom, remplace la page dans
+le jeu (docs/TEXTURE_PACKS_PLAN.md).
 
 usage : python tools/dump_textures.py --game <dossier du jeu> --output <dossier> [--palette <fichier .COL>]
 """

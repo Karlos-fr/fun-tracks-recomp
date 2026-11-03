@@ -9,9 +9,17 @@
  * table est ajustée en une couleur c et une transparence a, posées en c + (1 - a) × écran.
  * Chaque sprite est un rectangle (deux triangles) texturé par sa page, découpé au rectangle de
  * découpe du jeu par un ciseau.
+ *
+ * Pack de textures (docs/TEXTURE_PACKS_PLAN.md) : une page d'images que le pack remplace est lue dans
+ * son image, à la résolution de l'écran ; l'image remplace la couleur, et sa transparence celle de la
+ * page d'origine si elle en a une (sinon le sprite garde la transparence et la translucidité d'origine).
+ * Avec FT_PACK_DUMP=<dossier>, chaque page d'images tracée y est écrite une fois, en PNG sous
+ * interface/<empreinte>.png (couleur 0 transparente) : la base de travail d'un pack d'interface.
  */
 #include "render/ft_render_webgpu_sprites.h"
 #include "render/ft_render_resources.h"
+#include "render/ft_render_texture_pack.h"
+#include "render/ft_render_webgpu_colors.h"
 
 #include "render/ft_render_scene.h"
 
@@ -68,6 +76,18 @@ static unsigned s_table_palette_serials[MAX_SPRITE_TABLES];
 static unsigned s_palette_serial;
 static float s_materials[MAX_SPRITE_TABLES * 256][4];
 static SpriteVertex s_vertices[FT_RENDER_SCENE_MAX_SPRITES * 6];
+/** Pages d'images remplacées par le pack de textures, rangées comme les couches de s_page_texture. */
+static FtWebgpuPackPages s_pack;
+/** Table des couches du pack (s_pack.layers) pour le shader. */
+static WGPUBuffer s_pack_layer_buffer;
+/** Filtrage lissé des images du pack. */
+static WGPUSampler s_pack_sampler;
+/** Texture d'une couche, liée à la place des images du pack sans pack (jamais lue). */
+static WGPUTexture s_no_pack_texture;
+/** Pages du jeu (pour la liaison) et s_pack.texture_serial du groupe lié. */
+static WGPUTextureView s_page_view;
+static unsigned s_bound_pack_serial;
+static unsigned s_pack_choice_serial;
 
 /** Shader WGSL : position dans l'image du jeu, texel de la page, ligne ajustée de la table. */
 static const char s_shader_source[] =
@@ -75,6 +95,9 @@ static const char s_shader_source[] =
     "@group(0) @binding(0) var<uniform> frame: Frame;\n"
     "@group(0) @binding(1) var<storage, read> materials: array<vec4f>;\n"
     "@group(0) @binding(2) var pages: texture_2d_array<u32>;\n"
+    "@group(0) @binding(3) var pack_images: texture_2d_array<f32>;\n"
+    "@group(0) @binding(4) var pack_sampler: sampler;\n"
+    "@group(0) @binding(5) var<uniform> pack_layers: array<vec4u, 64>;\n"
     "struct VertexInput { @location(0) position: vec2f, @location(1) texel: vec2f,\n"
     "    @location(2) page_table: u32, @location(3) bounds: vec4f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
@@ -91,10 +114,30 @@ static const char s_shader_source[] =
     /* Le texel lu reste dans le rectangle source du sprite, comme dans le noyau de copie : un
      * pixel du bord, agrandi à l'écran, lisait sinon la rangée voisine de la page (trait au-dessus
      * de « TOTAL TIME »). */
+    "fn to_srgb(value: vec3f) -> vec3f {\n"
+    "    return select(1.055 * pow(value, vec3f(1.0 / 2.4)) - 0.055, value * 12.92, value <= vec3f(0.0031308));\n"
+    "}\n"
     "@fragment fn fragment_main(input: VertexOutput) -> @location(0) vec4f {\n"
+    "    let ddx = dpdx(input.texel);\n"
+    "    let ddy = dpdy(input.texel);\n"
+    "    let page = input.page_table & 0xffffu;\n"
     "    let texel = vec2i(clamp(floor(input.texel), input.bounds.xy, input.bounds.zw)) & vec2i(255);\n"
-    "    let index = textureLoad(pages, texel, i32(input.page_table & 0xffffu), 0).r;\n"
-    "    return materials[(input.page_table >> 16u) * 256u + index];\n"
+    "    let index = textureLoad(pages, texel, i32(page), 0).r;\n"
+    "    let material = materials[(input.page_table >> 16u) * 256u + index];\n"
+    "    let pack = pack_layers[page >> 2u][page & 3u];\n"
+    "    if ((pack & 0xffffu) == 0u) {\n"
+    "        return material;\n"
+    "    }\n"
+    /* Image du pack : lue dans le rectangle source du sprite (à un demi-texel de l'image près), sans
+     * déborder sur ses voisins de page. */
+    "    let half = vec2f(128.0 / f32(textureDimensions(pack_images).x));\n"
+    "    let point = clamp(input.texel, input.bounds.xy + half, input.bounds.zw + vec2f(1.0) - half);\n"
+    "    let image = textureSampleGrad(pack_images, pack_sampler, point / 256.0, i32((pack & 0xffffu) - 1u),\n"
+    "                                  ddx / 256.0, ddy / 256.0);\n"
+    "    if ((pack & 0x10000u) != 0u) {\n"
+    "        return vec4f(to_srgb(image.rgb) * image.a, image.a);\n"
+    "    }\n"
+    "    return vec4f(to_srgb(image.rgb) * material.a, material.a);\n"
     "}\n";
 
 /**
@@ -136,8 +179,9 @@ static int create_pipeline(WGPUTextureFormat color_format)
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
     WGPUShaderModuleDescriptor module_descriptor = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     WGPUShaderModule module;
-    WGPUBindGroupLayoutEntry entries[3] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
-        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
+    WGPUBindGroupLayoutEntry entries[6] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
     WGPUBindGroupLayoutDescriptor layout_descriptor = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
@@ -165,7 +209,17 @@ static int create_pipeline(WGPUTextureFormat color_format)
     entries[2].visibility = WGPUShaderStage_Fragment;
     entries[2].texture.sampleType = WGPUTextureSampleType_Uint;
     entries[2].texture.viewDimension = WGPUTextureViewDimension_2DArray;
-    layout_descriptor.entryCount = 3;
+    entries[3].binding = 3;
+    entries[3].visibility = WGPUShaderStage_Fragment;
+    entries[3].texture.sampleType = WGPUTextureSampleType_Float;
+    entries[3].texture.viewDimension = WGPUTextureViewDimension_2DArray;
+    entries[4].binding = 4;
+    entries[4].visibility = WGPUShaderStage_Fragment;
+    entries[4].sampler.type = WGPUSamplerBindingType_Filtering;
+    entries[5].binding = 5;
+    entries[5].visibility = WGPUShaderStage_Fragment;
+    entries[5].buffer.type = WGPUBufferBindingType_Uniform;
+    layout_descriptor.entryCount = 6;
     layout_descriptor.entries = entries;
     s_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
     pipeline_layout_descriptor.bindGroupLayoutCount = 1;
@@ -215,6 +269,48 @@ static int create_pipeline(WGPUTextureFormat color_format)
 }
 
 /**
+ * @brief Lie les tampons et les textures du tracé : refait quand la texture des images du pack change.
+ * @return Non nul si la liaison est faite.
+ */
+static int bind_group(void)
+{
+    WGPUTextureViewDescriptor view_descriptor = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
+    WGPUBindGroupEntry entries[6] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+                                      WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
+    WGPUBindGroupDescriptor descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+    WGPUTextureView pack_view = ft_render_webgpu_pack_pages_create_view(&s_pack);
+    int entry;
+
+    if (pack_view == NULL) {
+        view_descriptor.dimension = WGPUTextureViewDimension_2DArray;
+        view_descriptor.arrayLayerCount = 1;
+        pack_view = wgpuTextureCreateView(s_no_pack_texture, &view_descriptor);
+    }
+    if (s_bind_group != NULL) {
+        wgpuBindGroupRelease(s_bind_group);
+    }
+    entries[0].buffer = s_frame_buffer;
+    entries[0].size = sizeof(SpriteFrame);
+    entries[1].buffer = s_material_buffer;
+    entries[1].size = sizeof(s_materials);
+    entries[2].textureView = s_page_view;
+    entries[3].textureView = pack_view;
+    entries[4].sampler = s_pack_sampler;
+    entries[5].buffer = s_pack_layer_buffer;
+    entries[5].size = sizeof(s_pack.layers);
+    for (entry = 0; entry < 6; ++entry) {
+        entries[entry].binding = (uint32_t)entry;
+    }
+    descriptor.layout = s_layout;
+    descriptor.entryCount = 6;
+    descriptor.entries = entries;
+    s_bind_group = wgpuDeviceCreateBindGroup(s_device, &descriptor);
+    wgpuTextureViewRelease(pack_view);
+    s_bound_pack_serial = s_pack.texture_serial;
+    return s_bind_group != NULL;
+}
+
+/**
  * @brief Prépare le tracé des sprites (pipeline, pages, tables).
  * @param device Périphérique WebGPU.
  * @param queue File de commandes.
@@ -225,10 +321,7 @@ int ft_render_webgpu_sprites_create(WGPUDevice device, WGPUQueue queue, WGPUText
 {
     WGPUTextureDescriptor texture_descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
     WGPUTextureViewDescriptor view_descriptor = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-    WGPUBindGroupEntry entries[3] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
-                                      WGPU_BIND_GROUP_ENTRY_INIT };
-    WGPUBindGroupDescriptor descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    WGPUTextureView page_view;
+    WGPUSamplerDescriptor sampler_descriptor = WGPU_SAMPLER_DESCRIPTOR_INIT;
 
     s_device = device;
     s_queue = queue;
@@ -249,23 +342,25 @@ int ft_render_webgpu_sprites_create(WGPUDevice device, WGPUQueue queue, WGPUText
     s_page_texture = wgpuDeviceCreateTexture(s_device, &texture_descriptor);
     view_descriptor.dimension = WGPUTextureViewDimension_2DArray;
     view_descriptor.arrayLayerCount = MAX_SPRITE_PAGES;
-    page_view = wgpuTextureCreateView(s_page_texture, &view_descriptor);
-
-    entries[0].binding = 0;
-    entries[0].buffer = s_frame_buffer;
-    entries[0].size = sizeof(SpriteFrame);
-    entries[1].binding = 1;
-    entries[1].buffer = s_material_buffer;
-    entries[1].size = sizeof(s_materials);
-    entries[2].binding = 2;
-    entries[2].textureView = page_view;
-    descriptor.layout = s_layout;
-    descriptor.entryCount = 3;
-    descriptor.entries = entries;
-    s_bind_group = wgpuDeviceCreateBindGroup(s_device, &descriptor);
-    wgpuTextureViewRelease(page_view);
-    return s_bind_group != NULL && s_frame_buffer != NULL && s_material_buffer != NULL &&
-           s_vertex_buffer != NULL && s_page_texture != NULL;
+    s_page_view = wgpuTextureCreateView(s_page_texture, &view_descriptor);
+    texture_descriptor.usage = WGPUTextureUsage_TextureBinding;
+    texture_descriptor.size.width = 1;
+    texture_descriptor.size.height = 1;
+    texture_descriptor.size.depthOrArrayLayers = 1;
+    texture_descriptor.format = WGPUTextureFormat_RGBA8UnormSrgb;
+    s_no_pack_texture = wgpuDeviceCreateTexture(s_device, &texture_descriptor);
+    sampler_descriptor.magFilter = WGPUFilterMode_Linear;
+    sampler_descriptor.minFilter = WGPUFilterMode_Linear;
+    sampler_descriptor.mipmapFilter = WGPUMipmapFilterMode_Linear;
+    s_pack_sampler = wgpuDeviceCreateSampler(s_device, &sampler_descriptor);
+    ft_render_webgpu_pack_pages_init(&s_pack, FT_TEXTURE_PACK_INTERFACE);
+    s_pack_layer_buffer = create_buffer(sizeof(s_pack.layers), WGPUBufferUsage_Uniform);
+    wgpuQueueWriteBuffer(s_queue, s_pack_layer_buffer, 0, s_pack.layers, sizeof(s_pack.layers));
+    s_pack.are_layers_changed = 0;
+    s_pack_choice_serial = ft_render_texture_pack_serial();
+    return s_frame_buffer != NULL && s_material_buffer != NULL && s_vertex_buffer != NULL &&
+           s_page_texture != NULL && s_no_pack_texture != NULL && s_pack_sampler != NULL &&
+           s_pack_layer_buffer != NULL && bind_group();
 }
 
 /** @brief Libère le pipeline, les pages et les tables. */
@@ -274,6 +369,23 @@ void ft_render_webgpu_sprites_destroy(void)
     if (s_bind_group != NULL) {
         wgpuBindGroupRelease(s_bind_group);
         s_bind_group = NULL;
+    }
+    ft_render_webgpu_pack_pages_release(&s_pack);
+    if (s_page_view != NULL) {
+        wgpuTextureViewRelease(s_page_view);
+        s_page_view = NULL;
+    }
+    if (s_no_pack_texture != NULL) {
+        wgpuTextureRelease(s_no_pack_texture);
+        s_no_pack_texture = NULL;
+    }
+    if (s_pack_sampler != NULL) {
+        wgpuSamplerRelease(s_pack_sampler);
+        s_pack_sampler = NULL;
+    }
+    if (s_pack_layer_buffer != NULL) {
+        wgpuBufferRelease(s_pack_layer_buffer);
+        s_pack_layer_buffer = NULL;
     }
     if (s_page_texture != NULL) {
         wgpuTextureRelease(s_page_texture);
@@ -360,11 +472,54 @@ void ft_render_webgpu_sprites_forget_resource(int resource)
 }
 
 /**
+ * @brief Écrit une page d'images en PNG sous FT_PACK_DUMP, une fois par empreinte : couleurs de la palette
+ *        de l'image, couleur 0 transparente (docs/TEXTURE_PACKS_PLAN.md).
+ * @param page Page d'images.
+ * @param hash Son empreinte (ft_render_texture_pack_hash).
+ */
+static void dump_page(const unsigned char *page, uint32_t hash)
+{
+    static uint32_t s_dumped[512];
+    static int s_dumped_count;
+    const char *directory = SDL_getenv("FT_PACK_DUMP");
+    char path[1024];
+    SDL_Surface *surface;
+    int index;
+
+    if (directory == NULL || s_dumped_count == (int)SDL_arraysize(s_dumped)) {
+        return;
+    }
+    for (index = 0; index < s_dumped_count; ++index) {
+        if (s_dumped[index] == hash) {
+            return;
+        }
+    }
+    s_dumped[s_dumped_count++] = hash;
+    SDL_snprintf(path, sizeof(path), "%s/interface", directory);
+    SDL_CreateDirectory(path);
+    SDL_snprintf(path, sizeof(path), "%s/interface/%08x.png", directory, (unsigned)hash);
+    surface = SDL_CreateSurface(256, 256, SDL_PIXELFORMAT_ARGB8888);
+    if (surface == NULL) {
+        return;
+    }
+    for (index = 0; index < 256 * 256; ++index) {
+        uint32_t color = s_material_palette[page[index]] & 0x00ffffffu;
+
+        ((uint32_t *)((uint8_t *)surface->pixels + (size_t)(index / 256) * (size_t)surface->pitch))[index % 256] =
+            page[index] != 0 ? color | 0xff000000u : 0u;
+    }
+    SDL_SavePNG(surface, path);
+    SDL_DestroySurface(surface);
+}
+
+/**
  * @brief Envoie une page à la carte graphique (son contenu peut changer d'une image à l'autre).
  * @param layer Rang de la couche.
  */
 static void upload_page(int layer)
 {
+    uint32_t hash = ft_render_texture_pack_hash(s_pages[layer], SPRITE_PAGE_BYTES);
+
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
     WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
     WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
@@ -377,6 +532,8 @@ static void upload_page(int layer)
     size.height = 256;
     size.depthOrArrayLayers = 1;
     wgpuQueueWriteTexture(s_queue, &destination, (const void *)s_pages[layer], SPRITE_PAGE_BYTES, &layout, &size);
+    ft_render_webgpu_pack_pages_note(&s_pack, layer, hash);
+    dump_page(s_pages[layer], hash);
 }
 
 /**
@@ -582,6 +739,25 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
     }
     if (drawn == 0) {
         return;
+    }
+    /* Pack de textures : un autre choix vide les couches ; les pages notées prennent leur image. */
+    if (ft_render_texture_pack_serial() != s_pack_choice_serial) {
+        s_pack_choice_serial = ft_render_texture_pack_serial();
+        ft_render_webgpu_pack_pages_init(&s_pack, FT_TEXTURE_PACK_INTERFACE);
+        for (index = 0; index < s_page_count; ++index) {
+            if (s_pages[index] != NULL) {
+                ft_render_webgpu_pack_pages_note(&s_pack, index,
+                                                 ft_render_texture_pack_hash(s_pages[index], SPRITE_PAGE_BYTES));
+            }
+        }
+    }
+    ft_render_webgpu_pack_pages_refresh(encoder, &s_pack);
+    if (s_pack.texture_serial != s_bound_pack_serial && !bind_group()) {
+        return;
+    }
+    if (s_pack.are_layers_changed) {
+        s_pack.are_layers_changed = 0;
+        wgpuQueueWriteBuffer(s_queue, s_pack_layer_buffer, 0, s_pack.layers, sizeof(s_pack.layers));
     }
     frame.image_size[0] = (float)area->image_width;
     frame.image_size[1] = (float)area->image_height;

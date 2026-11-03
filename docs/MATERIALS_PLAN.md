@@ -149,7 +149,7 @@ Suite (2026-10-29) :
 
 Ligne **RELIEF : NON / OUI** (`relief`).
 
-- Le jeu n'a pas d'information de relief : l'outil des packs (`tools/upscale_textures.py`) fabrique une
+- Le jeu n'a pas d'information de relief : l'outil des packs (`tools/upscale_textures.py`, retiré depuis) fabriquait une
   carte de relief par page, à partir de la clarté de la texture (clair : en saillie, sombre : en creux),
   à la taille d'origine et à celle des packs HD.
 - Seulement pour les matières rugueuses de l'étape 0 (roche, terre, asphalte, murs) : pas de faux relief
