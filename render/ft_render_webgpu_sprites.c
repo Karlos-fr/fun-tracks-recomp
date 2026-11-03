@@ -13,8 +13,6 @@
  * Pack de textures (docs/TEXTURE_PACKS_PLAN.md) : une page d'images que le pack remplace est lue dans
  * son image, à la résolution de l'écran ; l'image remplace la couleur, et sa transparence celle de la
  * page d'origine si elle en a une (sinon le sprite garde la transparence et la translucidité d'origine).
- * Avec FT_PACK_DUMP=<dossier>, chaque page d'images tracée y est écrite une fois, en PNG sous
- * interface/<empreinte>.png (couleur 0 transparente) : la base de travail d'un pack d'interface.
  */
 #include "render/ft_render_webgpu_sprites.h"
 #include "render/ft_render_resources.h"
@@ -472,54 +470,11 @@ void ft_render_webgpu_sprites_forget_resource(int resource)
 }
 
 /**
- * @brief Écrit une page d'images en PNG sous FT_PACK_DUMP, une fois par empreinte : couleurs de la palette
- *        de l'image, couleur 0 transparente (docs/TEXTURE_PACKS_PLAN.md).
- * @param page Page d'images.
- * @param hash Son empreinte (ft_render_texture_pack_hash).
- */
-static void dump_page(const unsigned char *page, uint32_t hash)
-{
-    static uint32_t s_dumped[512];
-    static int s_dumped_count;
-    const char *directory = SDL_getenv("FT_PACK_DUMP");
-    char path[1024];
-    SDL_Surface *surface;
-    int index;
-
-    if (directory == NULL || s_dumped_count == (int)SDL_arraysize(s_dumped)) {
-        return;
-    }
-    for (index = 0; index < s_dumped_count; ++index) {
-        if (s_dumped[index] == hash) {
-            return;
-        }
-    }
-    s_dumped[s_dumped_count++] = hash;
-    SDL_snprintf(path, sizeof(path), "%s/interface", directory);
-    SDL_CreateDirectory(path);
-    SDL_snprintf(path, sizeof(path), "%s/interface/%08x.png", directory, (unsigned)hash);
-    surface = SDL_CreateSurface(256, 256, SDL_PIXELFORMAT_ARGB8888);
-    if (surface == NULL) {
-        return;
-    }
-    for (index = 0; index < 256 * 256; ++index) {
-        uint32_t color = s_material_palette[page[index]] & 0x00ffffffu;
-
-        ((uint32_t *)((uint8_t *)surface->pixels + (size_t)(index / 256) * (size_t)surface->pitch))[index % 256] =
-            page[index] != 0 ? color | 0xff000000u : 0u;
-    }
-    SDL_SavePNG(surface, path);
-    SDL_DestroySurface(surface);
-}
-
-/**
  * @brief Envoie une page à la carte graphique (son contenu peut changer d'une image à l'autre).
  * @param layer Rang de la couche.
  */
 static void upload_page(int layer)
 {
-    uint32_t hash = ft_render_texture_pack_hash(s_pages[layer], SPRITE_PAGE_BYTES);
-
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
     WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
     WGPUExtent3D size = WGPU_EXTENT_3D_INIT;
@@ -532,8 +487,7 @@ static void upload_page(int layer)
     size.height = 256;
     size.depthOrArrayLayers = 1;
     wgpuQueueWriteTexture(s_queue, &destination, (const void *)s_pages[layer], SPRITE_PAGE_BYTES, &layout, &size);
-    ft_render_webgpu_pack_pages_note(&s_pack, layer, hash);
-    dump_page(s_pages[layer], hash);
+    ft_render_webgpu_pack_pages_note(&s_pack, layer, ft_render_texture_pack_page_image(s_pages[layer]));
 }
 
 /**
@@ -746,8 +700,7 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
         ft_render_webgpu_pack_pages_init(&s_pack, FT_TEXTURE_PACK_INTERFACE);
         for (index = 0; index < s_page_count; ++index) {
             if (s_pages[index] != NULL) {
-                ft_render_webgpu_pack_pages_note(&s_pack, index,
-                                                 ft_render_texture_pack_hash(s_pages[index], SPRITE_PAGE_BYTES));
+                ft_render_webgpu_pack_pages_note(&s_pack, index, ft_render_texture_pack_page_image(s_pages[index]));
             }
         }
     }

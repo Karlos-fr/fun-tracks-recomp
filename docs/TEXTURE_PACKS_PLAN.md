@@ -21,15 +21,18 @@ sa fabrication automatique.
 
 ## Principes
 
-1. **Une seule règle de nommage.** Toute image remplaçable est une page de 256 × 256 du jeu : page de
-   texture 3D ou page d'images de l'interface. Son image HD porte l'empreinte de la page d'origine.
-   C'est ce qui existe déjà pour le décor, étendu à l'interface. Les images plein écran (logos, fonds)
-   qui ne passent pas par une page suivent la même règle, avec l'empreinte de l'image entière.
+1. **Une seule règle de nommage : le nom du fichier du jeu.** Le pack reprend les chemins des fichiers
+   du jeu, avec une image par image contenue dans le fichier (voir Dossiers). Le chargeur dit, quand il
+   lit un fichier, où il le range en mémoire (`ft_render_texture_pack_note_file`) : le moteur 3D retrouve
+   ainsi le fichier d'origine de chaque page qu'il trace. Décision du 2026-11-03, à la place des
+   empreintes de pages : les pages d'images de l'interface se remplissent au fil des chargements, dans
+   un ordre qui change d'un menu à l'autre, et leur empreinte n'était pas stable ; les noms de fichiers
+   sont stables et lisibles pour un artiste.
 2. **Toute taille à l'échelle.** Une image est acceptée si elle a les proportions de l'original
    (carrée pour une page), quelle que soit sa taille : 512, 1024, 1254, 2048… Une image aux mauvaises
    proportions est ignorée, avec une ligne dans le journal.
-3. **Pack incomplet permis.** Une image absente, ou une page que le jeu a réécrite (eau animée), garde
-   l'original, comme aujourd'hui.
+3. **Pack incomplet permis.** Une image absente, ou une page que le jeu a réécrite depuis sa lecture
+   (eau animée, cases du décor 3dfx : le chargeur garde l'empreinte de chaque page lue), garde l'original.
 4. **Transparence.** Dans l'interface, le canal alpha de l'image fait foi ; une image sans pixel
    transparent reprend la transparence (et la translucidité) de la page d'origine. Les faces 3D gardent
    la transparence de la page d'origine.
@@ -42,16 +45,19 @@ sa fabrication automatique.
 
 ```
 <dossier des données du jeu>/packs/
-  VOITURES HD/
-    textures/677c1b26.png     page de texture 3D (décor, voitures, effets)
-    interface/9f3e0a12.png    page d'images de l'interface (HUD, polices, capsules), ou image plein écran
+  fun-tracks-hd/
+    CARS/Cars.tex/00.png                  page 0 de CARS/Cars.tex (une image par atlas de 256 × 256)
+    Baltazar/data/textures/Cars.tex/00.png
+    h_pan1.pic.png                        toute la planche h_pan1.pic (étape 3)
+    fonts/small.LFT/0041.png              la lettre A de fonts/small.LFT (étape 3)
   MON PACK/
     ...
 ```
 
-- Un sous-dossier par pack ; son nom est celui qu'affiche le menu (en majuscules, les caractères
-  absents de la police du menu remplacés par une espace).
-- PNG ou BMP, comme aujourd'hui.
+- Un sous-dossier par pack ; son nom est celui qu'affiche le menu (en majuscules).
+- Dans un pack, les chemins sont ceux des fichiers du jeu, majuscules indifférentes : une image par
+  image contenue dans le fichier (un atlas d'un .TEX, la planche d'un .pic, une lettre d'un .LFT, un
+  bloc de MenuBkg.dat). PNG ou BMP.
 - Le dossier `packs/` est dans le dossier des données, donc au même endroit sur Windows, Android et
   Linux (`gamedata/` de PortMaster). L'ancien dossier `textures_hd` est ignoré.
 
@@ -150,7 +156,8 @@ Fini quand : sans pack, menus et course sont identiques à aujourd'hui (banc `re
 pack d'essai aux pages d'interface colorées change tout le HUD, les textes et les capsules à la
 résolution de l'écran.
 
-Résultat (2026-11-03), course : fait. Les sprites de l'interface de la course (`ft_render_webgpu_sprites.c`)
+Résultat (2026-11-03), course, par empreintes de pages (à refaire par noms de fichiers, étape 3 du
+nouveau rangement) : les sprites de l'interface de la course (`ft_render_webgpu_sprites.c`)
 lisent les pages d'interface du pack ; un pack d'essai aux couleurs inversées change TOTAL TIME, LAP
 TIME, POS, les chiffres et le compteur. Restent dans l'image 8 bits : l'aiguille et la jauge du turbo
 (à vérifier), et tout ce qui n'est pas un sprite.
@@ -180,7 +187,7 @@ Inventaire des menus (reste à faire) :
 
 Fini quand : un pack d'interface fait à partir des images de Codex s'affiche dans le jeu.
 
-Résultat (2026-11-03), course : fait. Avec `FT_PACK_DUMP=<dossier>`, le jeu écrit chaque page
+Résultat (2026-11-03), course, remplacé ensuite par les noms de fichiers : avec `FT_PACK_DUMP=<dossier>`, le jeu écrit chaque page
 d'interface qu'il trace (`interface/<empreinte>.png`, couleur 0 transparente) : c'est plus sûr qu'un
 outil, car ces pages sont composées en mémoire à partir de plusieurs fichiers. `tools/make_pack.py
 --elements` retrouve chaque élément d'origine de Codex (`assets/hud_png/manifest.json`) dans ces pages,
@@ -200,3 +207,15 @@ pose sa version HD à sa place (pages agrandies 8 fois) : 45 éléments sur 47 d
 - Packs avec le moteur logiciel.
 - Remplacement des vidéos.
 - Fabrication d'images HD par le jeu ou par un outil d'agrandissement automatique.
+
+## Nouveau rangement par noms de fichiers (2026-11-03)
+
+1. Textures 3D : fait. Chaque chargeur de .TEX note le fichier lu (course : circuit, voitures, effets ;
+   menus : voitures de l'aperçu, scène animée). `tools/dump_textures.py` écrit les pages sous
+   `<fichier>/<rang>.bmp` ; `tools/make_pack.py` copie les images sous `<fichier>/<rang>.png`, aussi pour
+   les fichiers de même contenu (`aliases`). Pack `fun-tracks-hd` : voitures remplacées en course et dans
+   les menus ; sans pack, rendu 3D et références du harnais égaux.
+2. HUD de course (planches .pic, lettres des polices) : à faire. Le chargeur note chaque .pic et chaque
+   lettre ; le registre d'images retrouve, en rangeant une image dans ses pages, de quel fichier elle vient ;
+   un atlas sur la carte graphique range les images du pack de tailles variées.
+3. Menus (capsules de MenuBkg.dat, textes) : à faire, tracés par la carte graphique comme le HUD.

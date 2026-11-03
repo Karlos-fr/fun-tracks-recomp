@@ -40,9 +40,10 @@ typedef struct FtWebgpuPackPages {
     uint32_t layers[FT_WEBGPU_COLOR_MAX_PAGES];       /**< Table du tracé : couche de chaque page plus un
                                                            (16 bits bas, 0 : page d'origine), bit 16 si
                                                            l'image a des pixels transparents. */
-    uint32_t hashes[FT_WEBGPU_COLOR_MAX_PAGES];       /**< Empreinte de chaque page notée. */
-    uint32_t filled[FT_WEBGPU_COLOR_MAX_PAGES];       /**< Empreinte dont l'image remplit la couche de la page. */
-    uint8_t is_filled[FT_WEBGPU_COLOR_MAX_PAGES];     /**< Non nul : la couche tient l'image de filled. */
+    int32_t images[FT_WEBGPU_COLOR_MAX_PAGES];        /**< Image du pack de chaque page notée, -1 : aucune. */
+    int32_t filled[FT_WEBGPU_COLOR_MAX_PAGES];        /**< Image qui remplit la couche de la page. */
+    uint8_t is_filled[FT_WEBGPU_COLOR_MAX_PAGES];     /**< 1 : la couche tient l'image de filled ; 2 : cette
+                                                           image est illisible. */
     unsigned texture_serial;                          /**< Change quand la texture est refaite (vue à relier). */
     int are_layers_changed;                           /**< Non nul : la table layers est à renvoyer. */
 } FtWebgpuPackPages;
@@ -109,12 +110,12 @@ void ft_render_webgpu_pack_pages_init(FtWebgpuPackPages *pack, int kind);
 void ft_render_webgpu_pack_pages_release(FtWebgpuPackPages *pack);
 
 /**
- * @brief Note le contenu d'une page : remplacée si le pack en service a son image, sinon d'origine.
+ * @brief Note l'image du pack d'une page : remplacée par cette image, ou d'origine.
  * @param pack Pages du pack.
  * @param page Rang de la page.
- * @param hash Empreinte de son contenu (ft_render_texture_pack_hash).
+ * @param image Rang de l'image dans le pack (ft_render_texture_pack_page_image), ou -1.
  */
-void ft_render_webgpu_pack_pages_note(FtWebgpuPackPages *pack, int page, uint32_t hash);
+void ft_render_webgpu_pack_pages_note(FtWebgpuPackPages *pack, int page, int image);
 
 /**
  * @brief Donne une couche à chaque page remplacée (texture refaite, plus grande, s'il en manque) et y met

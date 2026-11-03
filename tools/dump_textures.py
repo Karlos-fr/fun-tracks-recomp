@@ -1,12 +1,10 @@
 """Extraction des pages de texture du jeu, base de travail d'un pack de textures (docs/TEXTURE_PACKS_PLAN.md).
 
-Lit les fichiers .TEX d'une installation de Fun Tracks (circuits, voitures, effets, voiture des menus) et
-écrit chaque page de 256 × 256 en image BMP indexée (palette du circuit ; pour les fichiers communs,
-celle du Canada), nommée par l'empreinte de son contenu, la même que celle que le jeu calcule
-(render/ft_render_texture_pack.c) : <empreinte>.bmp. Un index.csv donne pour chaque image son fichier,
-son rang de page et la palette employée. Une image retouchée ou agrandie, carrée, de toute taille, et
-enregistrée en PNG ou BMP sous packs\\<nom du pack>\\textures avec le même nom, remplace la page dans
-le jeu (docs/TEXTURE_PACKS_PLAN.md).
+Lit les fichiers .TEX d'une installation de Fun Tracks (circuits, voitures, effets, voiture et scène des
+menus) et écrit chaque page de 256 × 256 en image BMP indexée (palette du circuit ; pour les fichiers
+communs, celle du Canada), sous le chemin qu'elle a dans un pack : <chemin du fichier>/<rang de la page sur
+deux chiffres>.bmp, par exemple CARS/Cars.tex/00.bmp. Une image retouchée ou agrandie, carrée, de toute
+taille, enregistrée en PNG ou BMP au même chemin dans packs/<nom du pack>/, remplace la page dans le jeu.
 
 usage : python tools/dump_textures.py --game <dossier du jeu> --output <dossier> [--palette <fichier .COL>]
 """
@@ -19,17 +17,11 @@ PAGE_SIZE = 256
 PAGE_BYTES = PAGE_SIZE * PAGE_SIZE
 # Fichiers communs à tous les circuits (chemins relatifs au dossier du jeu, sans tenir compte de la casse).
 COMMON_FILES = ["CARS/Cars.tex", "GENERAL/BOOM.TEX", "GENERAL/DARKSMOK.TEX", "GENERAL/DIVSPR.TEX",
-                "GENERAL/EXSMOKE.TEX", "GENERAL/LIGHT.TEX", "GENERAL/SMOKE.TEX", "Baltazar/data/Menucar.tex"]
-
-
-def page_hash(page: bytes) -> int:
-    """Empreinte d'une page : FNV-1a 32 bits sur ses mots de 32 bits petit-boutistes, page complétée de
-    zéros jusqu'à 64 Ko (comme ft_render_texture_pack_hash)."""
-    page = page.ljust(PAGE_BYTES, b"\0")
-    value = 2166136261
-    for (word,) in struct.iter_unpack("<I", page):
-        value = ((value ^ word) * 16777619) & 0xFFFFFFFF
-    return value
+                "GENERAL/EXSMOKE.TEX", "GENERAL/LIGHT.TEX", "GENERAL/SMOKE.TEX", "Baltazar/data/Menucar.tex",
+                "Baltazar/data/textures/CANADA.TEX", "Baltazar/data/textures/CARS.TEX",
+                "Baltazar/data/textures/DIVSPR.TEX", "Baltazar/data/textures/LIGHT.TEX",
+                "Baltazar/data/textures/SMOKE.TEX", "Baltazar/data/textures/DARKSMOK.TEX",
+                "Baltazar/data/textures/BOOM.TEX", "Baltazar/data/textures/EXSMOKE.TEX"]
 
 
 def read_palette(path: pathlib.Path) -> bytes:
@@ -83,21 +75,18 @@ def main() -> int:
         path = find(args.game, relative)
         if path is not None:
             sources.append((path, common_palette_path))
-    seen = set()
-    lines = ["empreinte;fichier;page;palette"]
+    written = 0
     for texture, palette_path in sources:
         data = texture.read_bytes()
         palette = read_palette(palette_path)
+        directory = args.output / texture.relative_to(args.game)
+        directory.mkdir(parents=True, exist_ok=True)
         for page_index in range((len(data) + PAGE_BYTES - 1) // PAGE_BYTES):
             page = data[page_index * PAGE_BYTES:(page_index + 1) * PAGE_BYTES]
-            name = f"{page_hash(page):08x}"
-            lines.append(f"{name};{texture.relative_to(args.game).as_posix()};{page_index};{palette_path.name}")
-            if name not in seen:
-                seen.add(name)
-                write_indexed_bmp(args.output / f"{name}.bmp", page, palette)
-    (args.output / "index.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(seen)} pages écrites dans {args.output}")
-    return 0 if seen else 1
+            write_indexed_bmp(directory / f"{page_index:02d}.bmp", page, palette)
+            written += 1
+    print(f"{written} pages écrites dans {args.output}")
+    return 0 if written else 1
 
 
 if __name__ == "__main__":

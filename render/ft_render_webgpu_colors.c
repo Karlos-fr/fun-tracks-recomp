@@ -338,6 +338,7 @@ void ft_render_webgpu_pack_pages_init(FtWebgpuPackPages *pack, int kind)
     ft_render_webgpu_pack_pages_release(pack);
     SDL_memset(pack, 0, sizeof(*pack));
     pack->kind = kind;
+    SDL_memset(pack->images, 0xff, sizeof(pack->images));
     pack->texture_serial = serial + 1u;
     pack->are_layers_changed = 1;
 }
@@ -360,14 +361,14 @@ void ft_render_webgpu_pack_pages_release(FtWebgpuPackPages *pack)
 }
 
 /** @brief Note le contenu d'une page (voir ft_render_webgpu_colors.h). */
-void ft_render_webgpu_pack_pages_note(FtWebgpuPackPages *pack, int page, uint32_t hash)
+void ft_render_webgpu_pack_pages_note(FtWebgpuPackPages *pack, int page, int image)
 {
     if (page < 0 || page >= FT_WEBGPU_COLOR_MAX_PAGES) {
         return;
     }
-    pack->hashes[page] = hash;
+    pack->images[page] = image;
     /* Une page que le pack ne remplace plus (contenu changé : eau animée) rend sa couche. */
-    if (pack->layers[page] != 0u && !ft_render_texture_pack_has(pack->kind, hash)) {
+    if (pack->layers[page] != 0u && image < 0) {
         pack->layers[page] = 0u;
         pack->is_filled[page] = 0;
         pack->are_layers_changed = 1;
@@ -434,8 +435,9 @@ void ft_render_webgpu_colors_note_pages(FtWebgpuColorPages *pages, const uint8_t
         if (hash != pages->page_hashes[page]) {
             pages->page_hashes[page] = hash;
             pages->is_dirty[page] = 1;
+            /* Contenu changé : l'image du pack de la page est à retrouver (fichier et rang). */
+            ft_render_webgpu_pack_pages_note(&pages->pack, page, ft_render_texture_pack_page_image(base + start));
         }
-        ft_render_webgpu_pack_pages_note(&pages->pack, page, hash);
     }
 }
 
@@ -602,8 +604,7 @@ static void draw_pack_image(WGPUCommandEncoder encoder, FtWebgpuPackPages *pack,
  */
 static int wants_layer(const FtWebgpuPackPages *pack, int page)
 {
-    return !(pack->is_filled[page] == 2 && pack->filled[page] == pack->hashes[page]) &&
-           ft_render_texture_pack_has(pack->kind, pack->hashes[page]);
+    return pack->images[page] >= 0 && !(pack->is_filled[page] == 2 && pack->filled[page] == pack->images[page]);
 }
 
 /**
@@ -692,12 +693,12 @@ void ft_render_webgpu_pack_pages_refresh(WGPUCommandEncoder encoder, FtWebgpuPac
         }
         /* L'image du pack ne dépend pas de la palette : une page dont seule la palette a changé (course
          * de démo des menus, éclairs) la garde, sans relire ni décoder le fichier à chaque image. */
-        if (pack->is_filled[page] == 1 && pack->filled[page] == pack->hashes[page]) {
+        if (pack->is_filled[page] == 1 && pack->filled[page] == pack->images[page]) {
             continue;
         }
         layer = (int)(pack->layers[page] & 0xffffu) - 1;
-        pixels = ft_render_texture_pack_load(pack->kind, pack->hashes[page], &image_size, &has_alpha);
-        pack->filled[page] = pack->hashes[page];
+        pixels = ft_render_texture_pack_load(pack->images[page], &image_size, &has_alpha);
+        pack->filled[page] = pack->images[page];
         if (pixels == NULL) {
             /* Image illisible : la page reste d'origine, sans relire le fichier à chaque image. */
             pack->is_filled[page] = 2;

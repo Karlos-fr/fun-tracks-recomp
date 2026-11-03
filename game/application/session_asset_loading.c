@@ -8,6 +8,7 @@
 #include "game/application/session_asset_loading.h"
 #include "game/application/race_load_profile.h"
 #include "render/ft_render_resources.h"
+#include "render/ft_render_texture_pack.h"
 #include "game/simulation/car.h"
 #include "game/world/world.h"
 #include "render/software/lft_font.h"
@@ -384,6 +385,8 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_LEVEL_BASE, workspace.level_texture_size);
     ft_fs_close(texture_file);
+    /* Recomp : pages de chaque fichier de textures, pour le pack de textures (docs/TEXTURE_PACKS_PLAN.md). */
+    ft_render_texture_pack_note_file(workspace.texture_path, (const void *)FT_TEXTURE_LEVEL_BASE, (size_t)workspace.level_texture_size);
     /* Recomp (docs/3DFX_PLAN.md) : cases redessinées de l'édition 3dfx, avec le réglage DÉCOR. */
     ft_tfx_apply_track_supplement(workspace.texture_path, FT_TEXTURE_LEVEL_BASE, workspace.level_texture_size);
 
@@ -395,6 +398,7 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_CARS_BASE, workspace.cars_texture_size);
     ft_fs_close(texture_file);
+    ft_render_texture_pack_note_file(workspace.texture_path, (const void *)FT_TEXTURE_CARS_BASE, (size_t)workspace.cars_texture_size);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_LIGHT_NAME);
@@ -407,6 +411,7 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_LIGHT_BASE, light_texture_size);
     ft_fs_close(texture_file);
+    ft_render_texture_pack_note_file(workspace.texture_path, (const void *)FT_TEXTURE_LIGHT_BASE, (size_t)light_texture_size);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_SMOKE_NAME);
@@ -419,6 +424,7 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_SMOKE_BASE, workspace.smoke_texture_size);
     ft_fs_close(texture_file);
+    ft_render_texture_pack_note_file(workspace.texture_path, (const void *)FT_TEXTURE_SMOKE_BASE, (size_t)workspace.smoke_texture_size);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_DARKSMOK_NAME);
@@ -431,6 +437,7 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_DARKSMOK_BASE, workspace.darksmok_texture_size);
     ft_fs_close(texture_file);
+    ft_render_texture_pack_note_file(workspace.texture_path, (const void *)FT_TEXTURE_DARKSMOK_BASE, (size_t)workspace.darksmok_texture_size);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_BOOM_NAME);
@@ -443,6 +450,7 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_BOOM_BASE, workspace.boom_texture_size);
     ft_fs_close(texture_file);
+    ft_render_texture_pack_note_file(workspace.texture_path, (const void *)FT_TEXTURE_BOOM_BASE, (size_t)workspace.boom_texture_size);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_EXSMOKE_NAME);
@@ -455,6 +463,7 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_EXSMOKE_BASE, workspace.exsmoke_texture_size);
     ft_fs_close(texture_file);
+    ft_render_texture_pack_note_file(workspace.texture_path, (const void *)FT_TEXTURE_EXSMOKE_BASE, (size_t)workspace.exsmoke_texture_size);
 
     strcpy(workspace.texture_path, FT_GENERAL_TEXTURE_DIRECTORY);
     strcpy(workspace.texture_name, FT_GENERAL_DIVSPR_NAME);
@@ -467,6 +476,7 @@ void ft_app_load_texture_data(void)
     }
     ft_fs_read(texture_file, (void *)FT_TEXTURE_DIVSPR_BASE, workspace.divspr_texture_size);
     ft_fs_close(texture_file);
+    ft_render_texture_pack_note_file(workspace.texture_path, (const void *)FT_TEXTURE_DIVSPR_BASE, (size_t)workspace.divspr_texture_size);
     /* Recomp (docs/3DFX_PLAN.md) : atlas d'effets de l'édition 3dfx, avec le réglage EFFETS. */
     ft_tfx_apply_effect_atlases(FT_GENERAL_TEXTURE_DIRECTORY, g_race_level_texture_addresses);
 }

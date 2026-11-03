@@ -8,6 +8,7 @@
 extern "C" {
 
 #include "render/ft_render_resources.h"
+#include "render/ft_render_texture_pack.h"
 #include "game/io/le_reader.h"
 #include "game/text/ft_text.h"
 #include "game/renderer/display_modes.h"
@@ -115,6 +116,8 @@ void ft_app_initialize_menu_canada_scene_resources(void)
     g_world_dword_pool1000[0] = ft_align_address(g_menu_car_texture_allocation, 65536u);
     ft_file_read_exact_file_slice_at_offset("baltazar\\data\\menucar.tex", g_world_dword_pool1000[0],
                                             (uint32_t)(g_menu_car_texture_size), 0);
+    ft_render_texture_pack_note_file("baltazar\\data\\menucar.tex", g_world_dword_pool1000[0],
+                                     (size_t)g_menu_car_texture_size);
     ft_render_resource_declare(FT_RENDER_RESOURCE_TEXTURE_PAGES, g_world_dword_pool1000[0],
                                (size_t)g_menu_car_texture_size, FT_RENDER_OWNER_MENUS, 0);
     ft_scene_build_texture_mipmaps(g_world_dword_pool1000, 500, 0, 0, 64, 64, 100, g_gfx_active_level_shadow_data,
@@ -180,6 +183,8 @@ int32_t ft_app_load_canada_texture_files_into_page_table(void)
             (void *)destination,
             (uint32_t)file_size,
             0);
+        /* Recomp : pages du fichier, pour le pack de textures (docs/TEXTURE_PACKS_PLAN.md). */
+        ft_render_texture_pack_note_file(file_name, destination, (size_t)file_size);
 
         if (file_size > 0) {
             page_entry = g_app_canada_texture_page_table_anchor + page_count;

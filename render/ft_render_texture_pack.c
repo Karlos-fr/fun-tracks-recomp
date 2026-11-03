@@ -1,7 +1,7 @@
 /**
  * @file ft_render_texture_pack.c
- * @brief Packs de textures : liste des packs, images de chaque pack et leur lecture (voir
- *        ft_render_texture_pack.h).
+ * @brief Packs de textures : liste des packs, images de chaque pack, lien des pages avec leur fichier et
+ *        lecture des images (voir ft_render_texture_pack.h).
  *
  * Origine : aucune ; ajout de la recomp (docs/TEXTURE_PACKS_PLAN.md).
  */
@@ -25,30 +25,40 @@
 /** Packs listés, au plus, et longueur de leur nom. */
 #define MAX_PACKS 64
 #define MAX_NAME 64
+/** Longueur d'un chemin (clé ou chemin du jeu d'une image). */
+#define MAX_PATH 256
+/** Sous-dossiers parcourus, au plus, dans un dossier d'un pack. */
+#define MAX_SUBDIRECTORIES 64
+/** Fichiers lus notés, au plus (ft_render_texture_pack_note_file). */
+#define MAX_FILES 64
 
-/** Une image d'un pack : la page qu'elle remplace et sa taille. */
+/** Une image d'un pack. */
 typedef struct PackImage {
-    uint32_t hash;   /**< Empreinte de la page d'origine (nom du fichier). */
-    int size;        /**< Côté de l'image en pixels. */
-    int is_bmp;      /**< Non nul pour un fichier .bmp, sinon .png. */
+    char key[MAX_PATH];  /**< Chemin dans le pack, en minuscules, séparé par « / », sans .png ni .bmp. */
+    char path[MAX_PATH]; /**< Chemin du jeu du fichier de l'image. */
+    int size;            /**< Côté de l'image en pixels (pages : image carrée). */
+    int kind;            /**< Un FtTexturePackKind. */
 } PackImage;
 
-/** Images du pack en service, d'une sorte, triées par empreinte. */
-typedef struct PackImages {
-    PackImage *images; /**< Les images (SDL_malloc). */
-    int count;         /**< Leur nombre. */
-    int page_size;     /**< Côté des pages de cette sorte (ft_render_texture_pack_page_size). */
-} PackImages;
-
-/** Dossier de chaque sorte de page, dans un pack. */
-static const char *const k_kind_directories[FT_TEXTURE_PACK_KIND_COUNT] = { "textures", "interface" };
+/** Un fichier lu par le jeu : sa zone en mémoire et l'empreinte de chaque page à la lecture. */
+typedef struct LoadedFile {
+    char key[MAX_PATH];  /**< Chemin du fichier, en minuscules, séparé par « / ». */
+    const uint8_t *data; /**< Premier octet lu (NULL : place libre). */
+    size_t size;         /**< Octets lus. */
+    uint32_t *hashes;    /**< Empreinte de chaque page à la lecture (SDL_malloc). */
+} LoadedFile;
 
 static char s_names[MAX_PACKS][MAX_NAME];
 static int s_pack_count = -1;
 /** Pack en service : -2 pas encore lu dans les réglages, -1 aucun. */
 static int s_selected = -2;
 static unsigned s_serial;
-static PackImages s_images[FT_TEXTURE_PACK_KIND_COUNT];
+/** Images du pack en service, triées par clé. */
+static PackImage *s_images;
+static int s_image_count;
+static int s_image_capacity;
+static int s_page_sizes[FT_TEXTURE_PACK_KIND_COUNT];
+static LoadedFile s_files[MAX_FILES];
 
 /** @brief Empreinte d'une page de texture (voir ft_render_texture_pack.h). */
 uint32_t ft_render_texture_pack_hash(const uint8_t *page, size_t available)
@@ -70,6 +80,23 @@ uint32_t ft_render_texture_pack_hash(const uint8_t *page, size_t available)
         hash = (hash ^ word) * 16777619u;
     }
     return hash;
+}
+
+/**
+ * @brief Clé d'un chemin : en minuscules, « / » pour séparer les dossiers.
+ * @param path Chemin (« \ » ou « / »).
+ * @param key Reçoit la clé (MAX_PATH octets).
+ */
+static void make_key(const char *path, char *key)
+{
+    size_t index;
+
+    for (index = 0; path[index] != '\0' && index + 1 < MAX_PATH; ++index) {
+        char character = path[index] == '\\' ? '/' : path[index];
+
+        key[index] = (char)SDL_tolower((unsigned char)character);
+    }
+    key[index] = '\0';
 }
 
 /**
@@ -115,13 +142,6 @@ const char *ft_render_texture_pack_name(int index)
     return index >= 0 && index < ft_render_texture_pack_count() ? s_names[index] : "";
 }
 
-/** Contexte de la liste des images d'un dossier de pack. */
-typedef struct ImageListing {
-    const char *directory; /**< Chemin du jeu du dossier. */
-    PackImages *images;    /**< Images notées. */
-    int capacity;          /**< Places de images->images. */
-} ImageListing;
-
 /**
  * @brief Taille d'une image PNG ou BMP d'après son en-tête : à une place fixe dans les deux formats
  *        (stb_image lit un PNG jusqu'à ses pixels pour la donner, après des métadonnées parfois longues).
@@ -134,7 +154,6 @@ typedef struct ImageListing {
 static int read_image_size(const unsigned char *header, long length, int *width, int *height)
 {
     static const unsigned char k_png_signature[8] = { 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n' };
-
     Uint32 words[2];
 
     if (length >= 24 && SDL_memcmp(header, k_png_signature, sizeof(k_png_signature)) == 0 &&
@@ -156,103 +175,135 @@ static int read_image_size(const unsigned char *header, long length, int *width,
     return 0;
 }
 
+/** Dossier d'un pack en cours de lecture. */
+typedef struct Listing {
+    char directory[MAX_PATH]; /**< Chemin du jeu du dossier. */
+    char relative[MAX_PATH];  /**< Chemin du dossier dans le pack (vide à sa racine). */
+    char subdirectories[MAX_SUBDIRECTORIES][MAX_NAME]; /**< Ses sous-dossiers. */
+    int subdirectory_count;   /**< Leur nombre. */
+} Listing;
+
 /**
- * @brief Note une image d'un dossier de pack : nom en empreinte, image carrée (seul son en-tête est lu).
+ * @brief Note une image d'un dossier de pack (seul son en-tête est lu) ; une page de textures doit être
+ *        carrée.
  * @param name Nom du fichier.
- * @param context Le contexte (ImageListing).
+ * @param context Le dossier (Listing).
  * @return true pour continuer.
  */
 static bool note_image(const char *name, void *context)
 {
-    ImageListing *listing = (ImageListing *)context;
-    PackImages *images = listing->images;
+    const Listing *listing = (const Listing *)context;
+    size_t length = SDL_strlen(name);
     unsigned char header[32];
-    char path[256];
-    char *end = NULL;
-    uint32_t hash;
+    char relative[MAX_PATH];
+    PackImage *image;
     int width = 0;
     int height = 0;
-    long read;
 
-    if (SDL_strlen(name) != 12 || (SDL_strcasecmp(name + 8, ".png") != 0 && SDL_strcasecmp(name + 8, ".bmp") != 0)) {
+    if (length <= 4 || (SDL_strcasecmp(name + length - 4, ".png") != 0 && SDL_strcasecmp(name + length - 4, ".bmp") != 0)) {
         return true;
     }
-    hash = (uint32_t)SDL_strtoul(name, &end, 16);
-    if (end != name + 8) {
-        return true;
-    }
-    SDL_snprintf(path, sizeof(path), "%s\\%s", listing->directory, name);
-    read = ft_fs_read_slice(path, 0, header, sizeof(header));
-    if (!read_image_size(header, read, &width, &height)) {
-        SDL_Log("pack de textures : %s illisible", path);
-        return true;
-    }
-    if (width != height || width <= 0) {
-        SDL_Log("pack de textures : %s ignorée (%d × %d, une page est carrée)", path, width, height);
-        return true;
-    }
-    if (images->count == listing->capacity) {
-        int capacity = listing->capacity > 0 ? 2 * listing->capacity : 64;
-        PackImage *grown = (PackImage *)SDL_realloc(images->images, (size_t)capacity * sizeof(PackImage));
+    if (s_image_count == s_image_capacity) {
+        int capacity = s_image_capacity > 0 ? 2 * s_image_capacity : 64;
+        PackImage *grown = (PackImage *)SDL_realloc(s_images, (size_t)capacity * sizeof(PackImage));
 
         if (grown == NULL) {
             return false;
         }
-        images->images = grown;
-        listing->capacity = capacity;
+        s_images = grown;
+        s_image_capacity = capacity;
     }
-    images->images[images->count].hash = hash;
-    images->images[images->count].size = width;
-    images->images[images->count].is_bmp = SDL_strcasecmp(name + 8, ".bmp") == 0;
-    images->count++;
-    images->page_size = SDL_max(images->page_size, SDL_min(width, FT_TEXTURE_PACK_MAX_SIZE));
+    image = &s_images[s_image_count];
+    SDL_snprintf(image->path, sizeof(image->path), "%s\\%s", listing->directory, name);
+    if (!read_image_size(header, ft_fs_read_slice(image->path, 0, header, sizeof(header)), &width, &height)) {
+        SDL_Log("pack de textures : %s illisible", image->path);
+        return true;
+    }
+    SDL_snprintf(relative, sizeof(relative), "%s%.*s", listing->relative, (int)(length - 4), name);
+    make_key(relative, image->key);
+    image->kind = SDL_strstr(image->key, ".tex/") != NULL ? FT_TEXTURE_PACK_TEXTURES : FT_TEXTURE_PACK_INTERFACE;
+    if (image->kind == FT_TEXTURE_PACK_TEXTURES && (width != height || width <= 0)) {
+        SDL_Log("pack de textures : %s ignorée (%d × %d, une page est carrée)", image->path, width, height);
+        return true;
+    }
+    image->size = width;
+    s_page_sizes[image->kind] = SDL_max(s_page_sizes[image->kind], SDL_min(width, FT_TEXTURE_PACK_MAX_SIZE));
+    ++s_image_count;
     return true;
 }
 
 /**
- * @brief Compare deux images par empreinte (tri, puis recherche par dichotomie).
+ * @brief Garde le nom d'un sous-dossier d'un dossier de pack, à parcourir ensuite.
+ * @param name Nom du sous-dossier.
+ * @param context Le dossier (Listing).
+ * @return true pour continuer.
+ */
+static bool note_subdirectory(const char *name, void *context)
+{
+    Listing *listing = (Listing *)context;
+
+    if (listing->subdirectory_count < MAX_SUBDIRECTORIES && name[0] != '.' && SDL_strlen(name) < MAX_NAME) {
+        SDL_strlcpy(listing->subdirectories[listing->subdirectory_count++], name, MAX_NAME);
+    }
+    return true;
+}
+
+/**
+ * @brief Note les images d'un dossier de pack et de ses sous-dossiers.
+ * @param directory Chemin du jeu du dossier.
+ * @param relative Chemin du dossier dans le pack, terminé par « / » (vide à sa racine).
+ */
+static void list_tree(const char *directory, const char *relative)
+{
+    Listing *listing = (Listing *)SDL_calloc(1, sizeof(Listing));
+    int index;
+
+    if (listing == NULL) {
+        return;
+    }
+    SDL_strlcpy(listing->directory, directory, sizeof(listing->directory));
+    SDL_strlcpy(listing->relative, relative, sizeof(listing->relative));
+    ft_fs_list_directory(directory, note_image, listing);
+    ft_fs_list_subdirectories(directory, note_subdirectory, listing);
+    for (index = 0; index < listing->subdirectory_count; ++index) {
+        char child_directory[MAX_PATH];
+        char child_relative[MAX_PATH];
+
+        SDL_snprintf(child_directory, sizeof(child_directory), "%s\\%s", directory, listing->subdirectories[index]);
+        SDL_snprintf(child_relative, sizeof(child_relative), "%s%s/", relative, listing->subdirectories[index]);
+        list_tree(child_directory, child_relative);
+    }
+    SDL_free(listing);
+}
+
+/**
+ * @brief Compare deux images par clé (tri, puis recherche par dichotomie).
  * @param left Première image.
  * @param right Seconde image.
  * @return Négatif, nul ou positif.
  */
 static int SDLCALL compare_images(const void *left, const void *right)
 {
-    uint32_t a = ((const PackImage *)left)->hash;
-    uint32_t b = ((const PackImage *)right)->hash;
-
-    return a < b ? -1 : a > b ? 1 : 0;
+    return SDL_strcmp(((const PackImage *)left)->key, ((const PackImage *)right)->key);
 }
 
-/**
- * @brief Relit les images du pack en service (aucune sans pack).
- */
+/** @brief Relit les images du pack en service (aucune sans pack). */
 static void list_images(void)
 {
-    int kind;
-
-    for (kind = 0; kind < FT_TEXTURE_PACK_KIND_COUNT; ++kind) {
-        PackImages *images = &s_images[kind];
-
-        SDL_free(images->images);
-        SDL_zerop(images);
-        if (s_selected >= 0) {
-            ImageListing listing;
-            char directory[160];
-
-            SDL_snprintf(directory, sizeof(directory), "%s\\%s\\%s", PACKS_DIRECTORY, s_names[s_selected],
-                         k_kind_directories[kind]);
-            listing.directory = directory;
-            listing.images = images;
-            listing.capacity = 0;
-            ft_fs_list_directory(directory, note_image, &listing);
-            SDL_qsort(images->images, (size_t)images->count, sizeof(PackImage), compare_images);
-        }
+    s_image_count = 0;
+    SDL_zeroa(s_page_sizes);
+    if (s_selected < 0) {
+        return;
     }
-    if (s_selected >= 0) {
-        SDL_Log("pack de textures : %s, %d pages de texture (%d pixels), %d pages d'interface (%d pixels)",
-                s_names[s_selected], s_images[0].count, s_images[0].page_size, s_images[1].count,
-                s_images[1].page_size);
+    {
+        char directory[MAX_PATH];
+
+        SDL_snprintf(directory, sizeof(directory), "%s\\%s", PACKS_DIRECTORY, s_names[s_selected]);
+        list_tree(directory, "");
     }
+    SDL_qsort(s_images, (size_t)s_image_count, sizeof(PackImage), compare_images);
+    SDL_Log("pack de textures : %s, %d images (pages de textures jusqu'à %d pixels)", s_names[s_selected],
+            s_image_count, s_page_sizes[FT_TEXTURE_PACK_TEXTURES]);
 }
 
 /** @brief Rang d'un pack d'après son nom (voir ft_render_texture_pack.h). */
@@ -303,32 +354,83 @@ unsigned ft_render_texture_pack_serial(void)
 int ft_render_texture_pack_page_size(int kind)
 {
     ft_render_texture_pack_selected();
-    return kind >= 0 && kind < FT_TEXTURE_PACK_KIND_COUNT ? s_images[kind].page_size : 0;
+    return kind >= 0 && kind < FT_TEXTURE_PACK_KIND_COUNT ? s_page_sizes[kind] : 0;
 }
 
-/**
- * @brief Image du pack en service pour une page.
- * @param kind Un FtTexturePackKind.
- * @param hash Empreinte de la page d'origine.
- * @return L'image, ou NULL.
- */
-static const PackImage *find_image(int kind, uint32_t hash)
+/** @brief Note qu'une zone de mémoire vient d'un fichier du jeu (voir ft_render_texture_pack.h). */
+void ft_render_texture_pack_note_file(const char *game_path, const void *data, size_t size)
 {
-    PackImage key;
+    const uint8_t *bytes = (const uint8_t *)data;
+    size_t page_count = (size + PAGE_BYTES - 1u) / PAGE_BYTES;
+    LoadedFile *slot = NULL;
+    size_t page;
+    int index;
 
-    if (kind < 0 || kind >= FT_TEXTURE_PACK_KIND_COUNT || ft_render_texture_pack_selected() < 0 ||
-        s_images[kind].count == 0) {
-        return NULL;
+    if (bytes == NULL || size == 0) {
+        return;
     }
-    key.hash = hash;
-    return (const PackImage *)SDL_bsearch(&key, s_images[kind].images, (size_t)s_images[kind].count,
-                                          sizeof(PackImage), compare_images);
+    /* La mémoire d'un fichier oublié peut servir à un autre : les zones recouvertes sont oubliées. */
+    for (index = 0; index < MAX_FILES; ++index) {
+        LoadedFile *file = &s_files[index];
+
+        if (file->data != NULL && file->data < bytes + size && bytes < file->data + file->size) {
+            SDL_free(file->hashes);
+            SDL_zerop(file);
+        }
+        if (file->data == NULL && slot == NULL) {
+            slot = file;
+        }
+    }
+    if (slot == NULL) {
+        slot = &s_files[0];
+        SDL_free(slot->hashes);
+    }
+    slot->hashes = (uint32_t *)SDL_malloc(page_count * sizeof(uint32_t));
+    if (slot->hashes == NULL) {
+        SDL_zerop(slot);
+        return;
+    }
+    make_key(game_path, slot->key);
+    slot->data = bytes;
+    slot->size = size;
+    for (page = 0; page < page_count; ++page) {
+        slot->hashes[page] = ft_render_texture_pack_hash(bytes + page * PAGE_BYTES, size - page * PAGE_BYTES);
+    }
 }
 
-/** @brief Dit si le pack a une image pour une page (voir ft_render_texture_pack.h). */
-int ft_render_texture_pack_has(int kind, uint32_t hash)
+/** @brief Image du pack pour une page en mémoire (voir ft_render_texture_pack.h). */
+int ft_render_texture_pack_page_image(const uint8_t *page)
 {
-    return find_image(kind, hash) != NULL;
+    int index;
+
+    if (ft_render_texture_pack_selected() < 0 || s_image_count == 0) {
+        return -1;
+    }
+    for (index = 0; index < MAX_FILES; ++index) {
+        const LoadedFile *file = &s_files[index];
+        size_t offset;
+        size_t number;
+        PackImage key;
+        const PackImage *image;
+
+        if (file->data == NULL || page < file->data || page >= file->data + file->size) {
+            continue;
+        }
+        offset = (size_t)(page - file->data);
+        number = offset / PAGE_BYTES;
+        if (offset % PAGE_BYTES != 0) {
+            return -1;
+        }
+        SDL_snprintf(key.key, sizeof(key.key), "%s/%02u", file->key, (unsigned)number);
+        image = (const PackImage *)SDL_bsearch(&key, s_images, (size_t)s_image_count, sizeof(PackImage),
+                                               compare_images);
+        /* Une page réécrite depuis la lecture (eau animée, décor 3dfx) garde son image d'origine. */
+        if (image == NULL || ft_render_texture_pack_hash(page, file->size - offset) != file->hashes[number]) {
+            return -1;
+        }
+        return (int)(image - s_images);
+    }
+    return -1;
 }
 
 /** Images décodées gardées, au plus, et leur taille totale la plus grande. */
@@ -337,8 +439,7 @@ int ft_render_texture_pack_has(int kind, uint32_t hash)
 
 /** Une image décodée gardée. */
 typedef struct KeptImage {
-    uint32_t hash;      /**< Empreinte de la page d'origine. */
-    int kind;           /**< Sorte de la page. */
+    int image;          /**< Rang de l'image dans le pack. */
     int size;           /**< Côté de l'image (0 : place libre). */
     int has_alpha;      /**< Non nul si un pixel n'est pas opaque. */
     uint8_t *pixels;    /**< Pixels RGBA (stb_image). */
@@ -361,14 +462,13 @@ static size_t image_bytes(int size)
 
 /**
  * @brief Garde une image décodée ; les moins récemment servies partent pour rester sous la borne.
- * @param kind Sorte de la page.
- * @param hash Empreinte de la page d'origine.
+ * @param image Rang de l'image dans le pack.
  * @param size Côté de l'image.
  * @param has_alpha Non nul si un pixel n'est pas opaque.
  * @param pixels Pixels, confiés au pack.
  * @return Non nul si l'image est gardée ; sinon elle est libérée (plus grande que la borne).
  */
-static int keep_image(int kind, uint32_t hash, int size, int has_alpha, uint8_t *pixels)
+static int keep_image(int image, int size, int has_alpha, uint8_t *pixels)
 {
     size_t bytes = image_bytes(size);
     int free_slot;
@@ -396,8 +496,7 @@ static int keep_image(int kind, uint32_t hash, int size, int has_alpha, uint8_t 
         stbi_image_free(s_kept[oldest].pixels);
         SDL_zero(s_kept[oldest]);
     }
-    s_kept[free_slot].hash = hash;
-    s_kept[free_slot].kind = kind;
+    s_kept[free_slot].image = image;
     s_kept[free_slot].size = size;
     s_kept[free_slot].has_alpha = has_alpha;
     s_kept[free_slot].pixels = pixels;
@@ -418,12 +517,10 @@ void ft_render_texture_pack_release_images(void)
     s_kept_bytes = 0;
 }
 
-/** @brief Image du pack qui remplace une page (voir ft_render_texture_pack.h). */
-const uint8_t *ft_render_texture_pack_load(int kind, uint32_t hash, int *size, int *has_alpha)
+/** @brief Lit une image du pack (voir ft_render_texture_pack.h). */
+const uint8_t *ft_render_texture_pack_load(int image, int *size, int *has_alpha)
 {
-    const PackImage *image = find_image(kind, hash);
     uint64_t start = ft_render_count_start();
-    char path[256];
     size_t file_size = 0;
     void *file;
     int width = 0;
@@ -434,25 +531,23 @@ const uint8_t *ft_render_texture_pack_load(int kind, uint32_t hash, int *size, i
     int is_transparent = 0;
     int kept;
 
-    if (image == NULL) {
+    if (image < 0 || image >= s_image_count) {
         return NULL;
     }
     for (kept = 0; kept < MAX_KEPT_IMAGES; ++kept) {
-        if (s_kept[kept].size != 0 && s_kept[kept].kind == kind && s_kept[kept].hash == hash) {
+        if (s_kept[kept].size != 0 && s_kept[kept].image == image) {
             s_kept[kept].last_use = ++s_use_clock;
             *size = s_kept[kept].size;
             *has_alpha = s_kept[kept].has_alpha;
             return s_kept[kept].pixels;
         }
     }
-    SDL_snprintf(path, sizeof(path), "%s\\%s\\%s\\%08x.%s", PACKS_DIRECTORY, s_names[s_selected],
-                 k_kind_directories[kind], (unsigned)hash, image->is_bmp ? "bmp" : "png");
-    file = ft_fs_load_file(path, &file_size);
+    file = ft_fs_load_file(s_images[image].path, &file_size);
     pixels = file != NULL ? stbi_load_from_memory((const stbi_uc *)file, (int)file_size, &width, &height, &channels, 4)
                           : NULL;
     ft_fs_free_file_contents(file);
     if (pixels == NULL || width != height) {
-        SDL_Log("pack de textures : %s illisible", path);
+        SDL_Log("pack de textures : %s illisible", s_images[image].path);
         stbi_image_free(pixels);
         return NULL;
     }
@@ -461,7 +556,7 @@ const uint8_t *ft_render_texture_pack_load(int kind, uint32_t hash, int *size, i
     }
     ft_render_count(FT_RENDER_COUNTER_HD_LOADS, 1.0);
     ft_render_count_since(FT_RENDER_COUNTER_HD_MS, start);
-    if (!keep_image(kind, hash, width, is_transparent, pixels)) {
+    if (!keep_image(image, width, is_transparent, pixels)) {
         return NULL;
     }
     *size = width;
