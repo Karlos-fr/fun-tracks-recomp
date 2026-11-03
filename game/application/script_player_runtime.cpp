@@ -18,6 +18,7 @@ extern "C" {
 #include "game/application/race_session_loading.h"
 #include "game/application/script_player_initialization.h"
 #include "platform/ft_input.h"
+#include "platform/engine/directinput_backend.h"
 #include "render/ft_render_primitives.h"
 #include "game/application/script_player_memory.h"
 #include "game/application/script_player_runtime.h"
@@ -597,6 +598,37 @@ int32_t ft_app_initialize_renderer_interaction_state(void)
 
 
 
+/** Répétition des flèches tenues dans les menus (recomp) : premier appui répété après 15 pas (0,4 s),
+ *  puis tous les 4 pas (9 par seconde). */
+#define MENU_REPEAT_DELAY_STEPS 15
+#define MENU_REPEAT_INTERVAL_STEPS 4
+
+/**
+ * @brief Recomp : une flèche tenue se répète, comme un nouvel appui. Le jeu de 1997 ne prenait que
+ *        l'appui (octet de la touche posé par le clavier, effacé par le menu) ; ici l'octet est reposé
+ *        à intervalles tant que la flèche reste enfoncée. Compté en pas du menu : le harnais rejoue
+ *        les mêmes répétitions.
+ */
+static void repeat_held_arrows(void)
+{
+    static const unsigned char k_arrows[4] = { FT_KEY_UP, FT_KEY_DOWN, FT_KEY_LEFT, FT_KEY_RIGHT };
+    static int32_t s_held_steps[4];
+    int arrow;
+
+    for (arrow = 0; arrow < 4; ++arrow) {
+        int32_t steps;
+
+        if (ft_platform_get_keyboard_key_state(k_arrows[arrow]) == 0) {
+            s_held_steps[arrow] = 0;
+            continue;
+        }
+        steps = ++s_held_steps[arrow];
+        if (steps >= MENU_REPEAT_DELAY_STEPS && (steps - MENU_REPEAT_DELAY_STEPS) % MENU_REPEAT_INTERVAL_STEPS == 0) {
+            g_input_state_byte_table_base[k_arrows[arrow]] = 1;
+        }
+    }
+}
+
 /* Origine : 0x00410910 AdvanceScriptPlayerFrame. */
 /*
  * Avance le menu d'autant de pas que la partie entière du temps écoulé (un pas de plus pour la
@@ -630,6 +662,7 @@ int ft_app_advance_script_player_frame(void)
         if (g_menu_input_lock_time > 0) {
             g_menu_input_lock_time -= 27;
         } else {
+            repeat_held_arrows();
             ft_app_update_and_render_script_player();
         }
         if (g_menu_input_lock_time < 0) {
