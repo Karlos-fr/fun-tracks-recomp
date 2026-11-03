@@ -72,7 +72,8 @@ add_library(ft_render STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_light.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_lens.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_particles.c
-    ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_sprites.c)
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_sprites.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render_webgpu_atlas.c)
 target_include_directories(ft_render PUBLIC ${PROJECT_SOURCE_DIR})
 target_link_libraries(ft_render PUBLIC ft_platform PRIVATE ft_harness ft_wgpu_native ft_stb_image)
 set_property(TARGET ft_render PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")

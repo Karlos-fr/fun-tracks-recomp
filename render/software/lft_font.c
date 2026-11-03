@@ -6,6 +6,9 @@
 #include <string.h>
 
 #include "render/software/lft_font.h"
+#include "render/ft_render_texture_pack.h"
+
+#include <stdio.h>
 #include "game/data/global_data_links.h"
 #include "game/renderer/font_shutdown.h"
 #include "platform/engine/application_diagnostics.h"
@@ -117,6 +120,9 @@ int32_t ft_render_shutdown_lft_font_system(void)
 }
 
 
+/** Recomp : chemin du fichier de la police en cours de chargement (ft_render_load_lft_font), ou NULL. */
+static const char *s_loading_font_path;
+
 /* Origine : 0x004563A0 RegisterLftFontData. */
 /** @brief Enregistre une police LFT en mémoire et crée les images de ses caractères (voir lft_font.h). */
 int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_size, int32_t option)
@@ -186,8 +192,18 @@ int32_t ft_render_register_lft_font_data(const uint8_t *font_data, size_t font_s
             descriptor.pitch = (int16_t)font.glyph_widths[glyph_index];
             descriptor.origin_x = 0;
             descriptor.origin_y = 0;
+            /* Recomp : la lettre est une image du pack de textures, <police>/<code> (docs/TEXTURE_PACKS_PLAN.md). */
+            if (s_loading_font_path != NULL) {
+                char pack_path[160];
+
+                snprintf(pack_path, sizeof(pack_path), "%s/%04x", s_loading_font_path,
+                         (unsigned)(glyph_index + FT_LFT_SPACE_CHARACTER));
+                ft_render_texture_pack_note_image(pack_path, descriptor.pixels, descriptor.pitch, descriptor.width,
+                                                  descriptor.height);
+            }
             FT_LFT_SLOT_AT_OFFSET->glyph_resources[glyph_index] =
                 ft_render_manage_software_resource_handle(&descriptor, 0);
+            ft_render_texture_pack_forget_image(descriptor.pixels);
         }
         ++glyph_index;
     } while (glyph_index < FT_LFT_FONT_GLYPH_COUNT);
@@ -209,8 +225,10 @@ int32_t ft_render_load_lft_font(const char *file_name, int32_t option)
         return -1;
     }
 
+    s_loading_font_path = file_name;
     font_handle = ft_render_register_lft_font_data(font_data, (size_t)ft_file_get_file_size_by_path(file_name),
                                                    option);
+    s_loading_font_path = NULL;
     ft_platform_release_tracked_allocation(0u, font_data);
     return font_handle;
 }

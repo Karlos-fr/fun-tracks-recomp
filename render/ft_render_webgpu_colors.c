@@ -81,24 +81,23 @@ static const char s_reduce_shader_source[] =
     "}\n";
 
 /*
- * Mise à taille d'une image d'un pack dans sa couche : chaque texel lit l'image au même endroit relatif,
- * en filtrage lissé (lumière linéaire) ; l'instance porte le côté de la couche.
+ * Mise à taille d'une image d'un pack dans un rectangle d'une couche (la fenêtre du tracé) : chaque texel
+ * lit l'image au même endroit relatif, en filtrage lissé (lumière linéaire).
  */
 /** Shader WGSL de la mise à taille d'une image d'un pack. */
 static const char s_resize_shader_source[] =
     "@group(0) @binding(0) var source: texture_2d<f32>;\n"
     "@group(0) @binding(1) var image_sampler: sampler;\n"
-    "struct ResizeOutput { @builtin(position) position: vec4f, @location(0) @interpolate(flat) size: u32 };\n"
-    "@vertex fn vertex_resize(@builtin(vertex_index) index: u32, @builtin(instance_index) size: u32)\n"
-    "    -> ResizeOutput {\n"
+    "struct ResizeOutput { @builtin(position) position: vec4f, @location(0) place: vec2f };\n"
+    "@vertex fn vertex_resize(@builtin(vertex_index) index: u32) -> ResizeOutput {\n"
     "    let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
     "    var output: ResizeOutput;\n"
-    "    output.position = vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
-    "    output.size = size;\n"
+    "    output.position = vec4f(corner.x * 2.0 - 1.0, corner.y * 2.0 - 1.0, 0.0, 1.0);\n"
+    "    output.place = vec2f(corner.x, 1.0 - corner.y);\n"
     "    return output;\n"
     "}\n"
     "@fragment fn fragment_resize(input: ResizeOutput) -> @location(0) vec4f {\n"
-    "    return textureSampleLevel(source, image_sampler, input.position.xy / f32(input.size), 0.0);\n"
+    "    return textureSampleLevel(source, image_sampler, input.place, 0.0);\n"
     "}\n";
 
 static WGPUDevice s_device;
@@ -531,17 +530,22 @@ static void reduce_levels(WGPUCommandEncoder encoder, WGPUTexture texture, int p
     }
 }
 
-/**
- * @brief Met une image d'un pack dans le niveau 0 d'une couche, à la taille de la couche (filtrage
- *        lissé) : l'image passe par une texture le temps de l'envoi.
- * @param encoder Encodeur de commandes.
- * @param pack Pages du pack.
- * @param layer Couche écrite.
- * @param pixels Pixels RGBA sRGB de l'image.
- * @param size Côté de l'image.
- */
-static void draw_pack_image(WGPUCommandEncoder encoder, FtWebgpuPackPages *pack, int layer, const uint8_t *pixels,
-                            int size)
+/** @brief Niveaux d'une couche d'un côté donné (voir ft_render_webgpu_colors.h). */
+int ft_render_webgpu_colors_level_count(int size)
+{
+    return level_count(size);
+}
+
+/** @brief Calcule les niveaux réduits d'une couche (voir ft_render_webgpu_colors.h). */
+void ft_render_webgpu_colors_reduce(WGPUCommandEncoder encoder, WGPUTexture texture, int layer, int levels)
+{
+    reduce_levels(encoder, texture, layer, levels);
+}
+
+/** @brief Met une image dans un rectangle d'une couche (voir ft_render_webgpu_colors.h). */
+void ft_render_webgpu_colors_draw_image(WGPUCommandEncoder encoder, WGPUTexture texture, int layer, int x, int y,
+                                        int width, int height, const uint8_t *pixels, int image_width,
+                                        int image_height)
 {
     WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
@@ -549,16 +553,21 @@ static void draw_pack_image(WGPUCommandEncoder encoder, FtWebgpuPackPages *pack,
     WGPUExtent3D extent = WGPU_EXTENT_3D_INIT;
     WGPUBindGroupEntry entries[2] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
     WGPUBindGroupDescriptor group_descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
     WGPUTexture image;
     WGPUTextureView source;
     WGPUTextureView target;
     WGPUBindGroup group;
     WGPURenderPassEncoder pass;
 
+    if (s_resize_pipeline == NULL || texture == NULL || width <= 0 || height <= 0) {
+        return;
+    }
     descriptor.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
     descriptor.dimension = WGPUTextureDimension_2D;
-    descriptor.size.width = (uint32_t)size;
-    descriptor.size.height = (uint32_t)size;
+    descriptor.size.width = (uint32_t)image_width;
+    descriptor.size.height = (uint32_t)image_height;
     descriptor.size.depthOrArrayLayers = 1;
     descriptor.format = COLOR_FORMAT;
     image = wgpuDeviceCreateTexture(s_device, &descriptor);
@@ -566,12 +575,13 @@ static void draw_pack_image(WGPUCommandEncoder encoder, FtWebgpuPackPages *pack,
         return;
     }
     destination.texture = image;
-    layout.bytesPerRow = (uint32_t)size * 4u;
-    layout.rowsPerImage = (uint32_t)size;
-    extent.width = (uint32_t)size;
-    extent.height = (uint32_t)size;
+    layout.bytesPerRow = (uint32_t)image_width * 4u;
+    layout.rowsPerImage = (uint32_t)image_height;
+    extent.width = (uint32_t)image_width;
+    extent.height = (uint32_t)image_height;
     extent.depthOrArrayLayers = 1;
-    wgpuQueueWriteTexture(s_queue, &destination, pixels, (size_t)size * (size_t)size * 4u, &layout, &extent);
+    wgpuQueueWriteTexture(s_queue, &destination, pixels, (size_t)image_width * (size_t)image_height * 4u, &layout,
+                          &extent);
     source = wgpuTextureCreateView(image, NULL);
     entries[0].binding = 0;
     entries[0].textureView = source;
@@ -581,11 +591,18 @@ static void draw_pack_image(WGPUCommandEncoder encoder, FtWebgpuPackPages *pack,
     group_descriptor.entryCount = 2;
     group_descriptor.entries = entries;
     group = wgpuDeviceCreateBindGroup(s_device, &group_descriptor);
-    target = level_view(pack->texture, layer, 0);
-    pass = begin_level_pass(encoder, target);
+    target = level_view(texture, layer, 0);
+    /* Le reste de la couche (autres images d'un atlas) est gardé. */
+    attachment.view = target;
+    attachment.loadOp = WGPULoadOp_Load;
+    attachment.storeOp = WGPUStoreOp_Store;
+    pass_descriptor.colorAttachmentCount = 1;
+    pass_descriptor.colorAttachments = &attachment;
+    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+    wgpuRenderPassEncoderSetViewport(pass, (float)x, (float)y, (float)width, (float)height, 0.0f, 1.0f);
     wgpuRenderPassEncoderSetPipeline(pass, s_resize_pipeline);
     wgpuRenderPassEncoderSetBindGroup(pass, 0, group, 0, NULL);
-    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, (uint32_t)pack->size);
+    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
     wgpuTextureViewRelease(target);
@@ -674,6 +691,7 @@ void ft_render_webgpu_pack_pages_refresh(WGPUCommandEncoder encoder, FtWebgpuPac
     for (page = 0; page < FT_WEBGPU_COLOR_MAX_PAGES; ++page) {
         const uint8_t *pixels;
         int image_size = 0;
+        int image_height = 0;
         int has_alpha = 0;
         int layer;
 
@@ -697,7 +715,7 @@ void ft_render_webgpu_pack_pages_refresh(WGPUCommandEncoder encoder, FtWebgpuPac
             continue;
         }
         layer = (int)(pack->layers[page] & 0xffffu) - 1;
-        pixels = ft_render_texture_pack_load(pack->images[page], &image_size, &has_alpha);
+        pixels = ft_render_texture_pack_load(pack->images[page], &image_size, &image_height, &has_alpha);
         pack->filled[page] = pack->images[page];
         if (pixels == NULL) {
             /* Image illisible : la page reste d'origine, sans relire le fichier à chaque image. */
@@ -707,7 +725,8 @@ void ft_render_webgpu_pack_pages_refresh(WGPUCommandEncoder encoder, FtWebgpuPac
             pack->are_layers_changed = 1;
             continue;
         }
-        draw_pack_image(encoder, pack, layer, pixels, image_size);
+        ft_render_webgpu_colors_draw_image(encoder, pack->texture, layer, 0, 0, pack->size, pack->size, pixels,
+                                           image_size, image_height);
         reduce_levels(encoder, pack->texture, layer, level_count(pack->size));
         pack->is_filled[page] = 1;
         pack->layers[page] = (uint32_t)(layer + 1) | (has_alpha ? 0x10000u : 0u);

@@ -7,6 +7,7 @@
  * Ses routines partagent des constantes que seul un fichier peut tenir (0x0047AEF8, 0x0047AF04...).
  */
 #include "render/ft_render_resources.h"
+#include "render/ft_render_texture_pack.h"
 #include "render/software/resource_memory.h"
 #include "platform/ft_math.h"
 #include <math.h>
@@ -399,6 +400,9 @@ void ft_render_allocate_renderer_descriptor_storage(FtRendererResourceDescriptor
                 descriptor->data = block->aligned_storage;
                 descriptor->row_stride = 256;
                 ft_render_copy_renderer_resource_descriptor_data(&source, descriptor);
+                /* Recomp : origine de la copie, pour le pack de textures (docs/TEXTURE_PACKS_PLAN.md). */
+                ft_render_texture_pack_note_copy(source.data, source.row_stride, source.row_bytes, source.row_count,
+                                                 descriptor->data);
                 return;
             }
             bucket = bucket->next;
@@ -568,6 +572,7 @@ void ft_render_release_renderer_registry_allocation(FtRendererResourceDescriptor
     int32_t bucket_index;
     int32_t range_width;
 
+    ft_render_texture_pack_forget_copy(allocation->data);
     bucket_index = allocation->row_count;
     if (bucket_index <= 0 || bucket_index > 256) {
         return;

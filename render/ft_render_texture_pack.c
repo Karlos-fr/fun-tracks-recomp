@@ -31,6 +31,11 @@
 #define MAX_SUBDIRECTORIES 64
 /** Fichiers lus notés, au plus (ft_render_texture_pack_note_file). */
 #define MAX_FILES 64
+/** Images de l'interface annoncées, au plus, et copies notées dans les pages du registre. */
+#define MAX_NOTED_IMAGES 512
+#define MAX_COPIES 4096
+/** Octets de l'en-tête d'un fichier .pic, avant ses pixels. */
+#define PICTURE_HEADER_BYTES 846
 
 /** Une image d'un pack. */
 typedef struct PackImage {
@@ -59,6 +64,31 @@ static int s_image_count;
 static int s_image_capacity;
 static int s_page_sizes[FT_TEXTURE_PACK_KIND_COUNT];
 static LoadedFile s_files[MAX_FILES];
+
+/** Une image de l'interface annoncée par le chargeur. */
+typedef struct NotedImage {
+    char key[MAX_PATH];    /**< Chemin dans un pack, en minuscules, sans .png. */
+    const uint8_t *pixels; /**< Premier pixel (NULL : place libre). */
+    int pitch;             /**< Octets d'une ligne. */
+    int width;             /**< Taille. */
+    int height;
+    uint32_t hash;         /**< Empreinte de ses pixels à l'annonce. */
+} NotedImage;
+
+/** Une copie d'un rectangle d'une image annoncée dans une page du registre. */
+typedef struct NotedCopy {
+    const uint8_t *destination; /**< Place dans la page (NULL : place libre). */
+    int width;                  /**< Taille du rectangle. */
+    int height;
+    int image_x;                /**< Place du rectangle dans l'image d'origine. */
+    int image_y;
+    int image_width;            /**< Taille de l'image d'origine. */
+    int image_height;
+    char key[MAX_PATH];         /**< Chemin de l'image d'origine dans un pack. */
+} NotedCopy;
+
+static NotedImage s_noted_images[MAX_NOTED_IMAGES];
+static NotedCopy *s_copies;
 
 /** @brief Empreinte d'une page de texture (voir ft_render_texture_pack.h). */
 uint32_t ft_render_texture_pack_hash(const uint8_t *page, size_t available)
@@ -398,6 +428,214 @@ void ft_render_texture_pack_note_file(const char *game_path, const void *data, s
     }
 }
 
+/**
+ * @brief Empreinte des pixels d'un rectangle (FNV-1a sur ses octets, ligne après ligne).
+ * @param pixels Premier pixel.
+ * @param pitch Octets d'une ligne.
+ * @param width Largeur.
+ * @param height Hauteur.
+ * @return L'empreinte.
+ */
+static uint32_t hash_rect(const uint8_t *pixels, int pitch, int width, int height)
+{
+    uint32_t hash = 2166136261u;
+    int row;
+    int column;
+
+    for (row = 0; row < height; ++row) {
+        const uint8_t *line = pixels + (size_t)row * (size_t)pitch;
+
+        for (column = 0; column < width; ++column) {
+            hash = (hash ^ line[column]) * 16777619u;
+        }
+    }
+    return hash;
+}
+
+/** @brief Annonce une image lue en mémoire (voir ft_render_texture_pack.h). */
+void ft_render_texture_pack_note_image(const char *pack_path, const void *pixels, int pitch, int width, int height)
+{
+    NotedImage *slot = NULL;
+    int index;
+
+    if (pixels == NULL || width <= 0 || height <= 0 || pitch < width) {
+        return;
+    }
+    for (index = 0; index < MAX_NOTED_IMAGES; ++index) {
+        if (s_noted_images[index].pixels == pixels || (slot == NULL && s_noted_images[index].pixels == NULL)) {
+            slot = &s_noted_images[index];
+            if (s_noted_images[index].pixels == pixels) {
+                break;
+            }
+        }
+    }
+    if (slot == NULL) {
+        return;
+    }
+    make_key(pack_path, slot->key);
+    slot->pixels = (const uint8_t *)pixels;
+    slot->pitch = pitch;
+    slot->width = width;
+    slot->height = height;
+    slot->hash = hash_rect(slot->pixels, pitch, width, height);
+}
+
+/** @brief Annonce une planche d'un fichier .pic (voir ft_render_texture_pack.h). */
+void ft_render_texture_pack_note_picture(const char *game_path, const void *pixels)
+{
+    uint8_t header[10];
+
+    if (ft_fs_read_slice(game_path, 0, header, sizeof(header)) == (long)sizeof(header)) {
+        int width = header[6] | (header[7] << 8);
+        int height = header[8] | (header[9] << 8);
+
+        ft_render_texture_pack_note_image(game_path, pixels, width, width, height);
+    }
+}
+
+/** @brief Oublie une image annoncée (voir ft_render_texture_pack.h). */
+void ft_render_texture_pack_forget_image(const void *pixels)
+{
+    int index;
+
+    for (index = 0; index < MAX_NOTED_IMAGES; ++index) {
+        if (s_noted_images[index].pixels == pixels) {
+            SDL_zero(s_noted_images[index]);
+        }
+    }
+}
+
+/** @brief Note une copie dans une page du registre (voir ft_render_texture_pack.h). */
+void ft_render_texture_pack_note_copy(const uint8_t *source, int source_pitch, int width, int height,
+                                      const uint8_t *destination)
+{
+    int index;
+
+    ft_render_texture_pack_forget_copy(destination);
+    for (index = 0; index < MAX_NOTED_IMAGES; ++index) {
+        const NotedImage *image = &s_noted_images[index];
+        NotedCopy *copy;
+        size_t offset;
+        int slot;
+
+        if (image->pixels == NULL || source < image->pixels || source_pitch != image->pitch) {
+            continue;
+        }
+        offset = (size_t)(source - image->pixels);
+        if ((int)(offset % (size_t)image->pitch) + width > image->width ||
+            (int)(offset / (size_t)image->pitch) + height > image->height) {
+            continue;
+        }
+        /* La mémoire d'une image annoncée peut servir ensuite à autre chose : son contenu fait foi. */
+        if (hash_rect(image->pixels, image->pitch, image->width, image->height) != image->hash) {
+            continue;
+        }
+        if (s_copies == NULL) {
+            s_copies = (NotedCopy *)SDL_calloc(MAX_COPIES, sizeof(NotedCopy));
+            if (s_copies == NULL) {
+                return;
+            }
+        }
+        for (slot = 0; slot < MAX_COPIES && s_copies[slot].destination != NULL; ++slot) {
+        }
+        if (slot == MAX_COPIES) {
+            return;
+        }
+        copy = &s_copies[slot];
+        copy->destination = destination;
+        copy->width = width;
+        copy->height = height;
+        copy->image_x = (int)(offset % (size_t)image->pitch);
+        copy->image_y = (int)(offset / (size_t)image->pitch);
+        copy->image_width = image->width;
+        copy->image_height = image->height;
+        SDL_strlcpy(copy->key, image->key, sizeof(copy->key));
+        return;
+    }
+}
+
+/** @brief Oublie la copie notée à une place d'une page (voir ft_render_texture_pack.h). */
+void ft_render_texture_pack_forget_copy(const uint8_t *destination)
+{
+    int index;
+
+    for (index = 0; s_copies != NULL && index < MAX_COPIES; ++index) {
+        if (s_copies[index].destination == destination) {
+            SDL_zero(s_copies[index]);
+        }
+    }
+}
+
+/**
+ * @brief Rang de l'image du pack en service qui a une clé.
+ * @param key Clé (chemin dans un pack, en minuscules, sans .png).
+ * @return Son rang, ou -1.
+ */
+static int find_image(const char *key)
+{
+    PackImage wanted;
+    const PackImage *image;
+
+    if (ft_render_texture_pack_selected() < 0 || s_image_count == 0) {
+        return -1;
+    }
+    SDL_strlcpy(wanted.key, key, sizeof(wanted.key));
+    image = (const PackImage *)SDL_bsearch(&wanted, s_images, (size_t)s_image_count, sizeof(PackImage),
+                                           compare_images);
+    return image != NULL ? (int)(image - s_images) : -1;
+}
+
+/** @brief Image du pack d'un pixel d'une page du registre (voir ft_render_texture_pack.h). */
+int ft_render_texture_pack_region(const uint8_t *page, int column, int row, FtTexturePackRegion *region)
+{
+    int index;
+
+    if (s_copies == NULL || ft_render_texture_pack_selected() < 0 || s_image_count == 0) {
+        return 0;
+    }
+    for (index = 0; index < MAX_COPIES; ++index) {
+        const NotedCopy *copy = &s_copies[index];
+        int copy_column;
+        int copy_row;
+
+        if (copy->destination == NULL || copy->destination < page || copy->destination >= page + PAGE_BYTES) {
+            continue;
+        }
+        copy_column = (int)((copy->destination - page) % 256);
+        copy_row = (int)((copy->destination - page) / 256);
+        if (column < copy_column || column >= copy_column + copy->width || row < copy_row ||
+            row >= copy_row + copy->height) {
+            continue;
+        }
+        region->column = copy_column;
+        region->row = copy_row;
+        region->width = copy->width;
+        region->height = copy->height;
+        /* L'image du bloc d'abord (les blocs d'une planche se chevauchent), sinon celle de la planche. */
+        {
+            char block_key[MAX_PATH];
+
+            SDL_snprintf(block_key, sizeof(block_key), "%s/%d_%d_%d_%d", copy->key, copy->image_x, copy->image_y,
+                         copy->width, copy->height);
+            region->image = find_image(block_key);
+        }
+        if (region->image >= 0) {
+            region->image_x = 0;
+            region->image_y = 0;
+            region->image_width = copy->width;
+            region->image_height = copy->height;
+            return 1;
+        }
+        region->image = find_image(copy->key);
+        region->image_x = copy->image_x;
+        region->image_y = copy->image_y;
+        region->image_width = copy->image_width;
+        region->image_height = copy->image_height;
+        return region->image >= 0;
+    }
+    return 0;
+}
+
 /** @brief Image du pack pour une page en mémoire (voir ft_render_texture_pack.h). */
 int ft_render_texture_pack_page_image(const uint8_t *page)
 {
@@ -440,7 +678,9 @@ int ft_render_texture_pack_page_image(const uint8_t *page)
 /** Une image décodée gardée. */
 typedef struct KeptImage {
     int image;          /**< Rang de l'image dans le pack. */
-    int size;           /**< Côté de l'image (0 : place libre). */
+    int size;           /**< Octets de ses pixels (0 : place libre). */
+    int width;          /**< Taille de l'image. */
+    int height;
     int has_alpha;      /**< Non nul si un pixel n'est pas opaque. */
     uint8_t *pixels;    /**< Pixels RGBA (stb_image). */
     uint64_t last_use;  /**< Rang du dernier service. */
@@ -451,26 +691,17 @@ static size_t s_kept_bytes;
 static uint64_t s_use_clock;
 
 /**
- * @brief Octets d'une image.
- * @param size Côté de l'image.
- * @return Taille des pixels RGBA.
- */
-static size_t image_bytes(int size)
-{
-    return (size_t)size * (size_t)size * 4u;
-}
-
-/**
  * @brief Garde une image décodée ; les moins récemment servies partent pour rester sous la borne.
  * @param image Rang de l'image dans le pack.
- * @param size Côté de l'image.
+ * @param width Largeur de l'image.
+ * @param height Hauteur de l'image.
  * @param has_alpha Non nul si un pixel n'est pas opaque.
  * @param pixels Pixels, confiés au pack.
  * @return Non nul si l'image est gardée ; sinon elle est libérée (plus grande que la borne).
  */
-static int keep_image(int image, int size, int has_alpha, uint8_t *pixels)
+static int keep_image(int image, int width, int height, int has_alpha, uint8_t *pixels)
 {
-    size_t bytes = image_bytes(size);
+    size_t bytes = (size_t)width * (size_t)height * 4u;
     int free_slot;
     int index;
 
@@ -492,12 +723,14 @@ static int keep_image(int image, int size, int has_alpha, uint8_t *pixels)
             stbi_image_free(pixels);
             return 0;
         }
-        s_kept_bytes -= image_bytes(s_kept[oldest].size);
+        s_kept_bytes -= (size_t)s_kept[oldest].size;
         stbi_image_free(s_kept[oldest].pixels);
         SDL_zero(s_kept[oldest]);
     }
     s_kept[free_slot].image = image;
-    s_kept[free_slot].size = size;
+    s_kept[free_slot].size = (int)bytes;
+    s_kept[free_slot].width = width;
+    s_kept[free_slot].height = height;
     s_kept[free_slot].has_alpha = has_alpha;
     s_kept[free_slot].pixels = pixels;
     s_kept[free_slot].last_use = ++s_use_clock;
@@ -518,13 +751,13 @@ void ft_render_texture_pack_release_images(void)
 }
 
 /** @brief Lit une image du pack (voir ft_render_texture_pack.h). */
-const uint8_t *ft_render_texture_pack_load(int image, int *size, int *has_alpha)
+const uint8_t *ft_render_texture_pack_load(int image, int *width, int *height, int *has_alpha)
 {
     uint64_t start = ft_render_count_start();
     size_t file_size = 0;
     void *file;
-    int width = 0;
-    int height = 0;
+    int image_width = 0;
+    int image_height = 0;
     int channels;
     uint8_t *pixels;
     size_t index;
@@ -537,29 +770,32 @@ const uint8_t *ft_render_texture_pack_load(int image, int *size, int *has_alpha)
     for (kept = 0; kept < MAX_KEPT_IMAGES; ++kept) {
         if (s_kept[kept].size != 0 && s_kept[kept].image == image) {
             s_kept[kept].last_use = ++s_use_clock;
-            *size = s_kept[kept].size;
+            *width = s_kept[kept].width;
+            *height = s_kept[kept].height;
             *has_alpha = s_kept[kept].has_alpha;
             return s_kept[kept].pixels;
         }
     }
     file = ft_fs_load_file(s_images[image].path, &file_size);
-    pixels = file != NULL ? stbi_load_from_memory((const stbi_uc *)file, (int)file_size, &width, &height, &channels, 4)
+    pixels = file != NULL ? stbi_load_from_memory((const stbi_uc *)file, (int)file_size, &image_width, &image_height,
+                                                  &channels, 4)
                           : NULL;
     ft_fs_free_file_contents(file);
-    if (pixels == NULL || width != height) {
+    if (pixels == NULL || (s_images[image].kind == FT_TEXTURE_PACK_TEXTURES && image_width != image_height)) {
         SDL_Log("pack de textures : %s illisible", s_images[image].path);
         stbi_image_free(pixels);
         return NULL;
     }
-    for (index = 3; index < (size_t)width * (size_t)height * 4u && !is_transparent; index += 4) {
+    for (index = 3; index < (size_t)image_width * (size_t)image_height * 4u && !is_transparent; index += 4) {
         is_transparent = pixels[index] != 255;
     }
     ft_render_count(FT_RENDER_COUNTER_HD_LOADS, 1.0);
     ft_render_count_since(FT_RENDER_COUNTER_HD_MS, start);
-    if (!keep_image(image, width, is_transparent, pixels)) {
+    if (!keep_image(image, image_width, image_height, is_transparent, pixels)) {
         return NULL;
     }
-    *size = width;
+    *width = image_width;
+    *height = image_height;
     *has_alpha = is_transparent;
     return pixels;
 }

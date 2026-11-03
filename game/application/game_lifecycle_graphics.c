@@ -9,6 +9,7 @@
  * ft_app_update_insert_cd_loading_screen (0x00418270), dont la réserve répète 0,45 et 0,5.
  */
 #include "render/ft_render_resources.h"
+#include "render/ft_render_texture_pack.h"
 #include "game/application/timed_messages.h"
 #include "game/application/remote_car_smoothing.h"
 #include "game/application/game_lifecycle_graphics.h"
@@ -1519,6 +1520,9 @@ void ft_app_load_system_graphics_and_fonts(void)
         ft_diag_debug_log("Error while loading N_SYSG_2.PIC\n");
         exit(1);
     }
+    /* Recomp : planches de l'interface, pour le pack de textures (docs/TEXTURE_PACKS_PLAN.md). */
+    ft_render_texture_pack_note_picture("n_Sysgfx.pic", (const uint8_t *)g_app_system_graphics_data + 846);
+    ft_render_texture_pack_note_picture("n_Sysg_2.pic", (const uint8_t *)g_app_system_graphics2_data + 846);
 
     sprintf(color_file_name, "SYS.COL");
     g_app_system_color_data = ft_file_load_file_into_tracked_allocation(color_file_name);

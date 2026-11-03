@@ -97,6 +97,40 @@ void ft_render_webgpu_colors_release_pages(FtWebgpuColorPages *pages);
 WGPUTextureView ft_render_webgpu_colors_create_view(const FtWebgpuColorPages *pages);
 
 /**
+ * @brief Met une image RGBA (sRGB) dans un rectangle du niveau 0 d'une couche, à la taille du rectangle
+ *        (filtrage lissé) ; le reste de la couche est gardé.
+ * @param encoder Encodeur de commandes.
+ * @param texture Texture de couches au format sRGB.
+ * @param layer Couche écrite.
+ * @param x Coin haut gauche du rectangle.
+ * @param y Coin haut gauche du rectangle.
+ * @param width Taille du rectangle.
+ * @param height Taille du rectangle.
+ * @param pixels Pixels de l'image.
+ * @param image_width Largeur de l'image.
+ * @param image_height Hauteur de l'image.
+ */
+void ft_render_webgpu_colors_draw_image(WGPUCommandEncoder encoder, WGPUTexture texture, int layer, int x, int y,
+                                        int width, int height, const uint8_t *pixels, int image_width,
+                                        int image_height);
+
+/**
+ * @brief Calcule les niveaux réduits d'une couche, du niveau 1 au dernier.
+ * @param encoder Encodeur de commandes.
+ * @param texture Texture de couches, niveau 0 rempli.
+ * @param layer Rang de la couche.
+ * @param levels Nombre de niveaux de la texture.
+ */
+void ft_render_webgpu_colors_reduce(WGPUCommandEncoder encoder, WGPUTexture texture, int layer, int levels);
+
+/**
+ * @brief Niveaux d'une couche d'un côté donné, chacun moitié du précédent, jusqu'à un texel.
+ * @param size Côté en texels.
+ * @return Nombre de niveaux.
+ */
+int ft_render_webgpu_colors_level_count(int size);
+
+/**
  * @brief Prépare des pages d'un pack, vides : pages d'origine partout.
  * @param pack Pages à préparer ; libérées d'abord si besoin.
  * @param kind Sorte des pages (FtTexturePackKind).

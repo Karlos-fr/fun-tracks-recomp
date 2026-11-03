@@ -8,6 +8,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "render/ft_render_texture_pack.h"
 
 /* Compilé en C++ pour les opérateurs new et delete (0x004695E0, 0x004695F0,
  * appelés par les routines d'origine) ; tous les noms gardent l'édition de liens C. */
@@ -88,6 +89,12 @@ int32_t ft_gfx_initialize_menu_resources_and_state(void)
     ft_file_read_exact_file_slice_at_offset("baltazar\\data\\ign_logo.pic", (void *)g_menu_ign_logo_picture, 9861, 846);
     ft_file_read_exact_file_slice_at_offset("baltazar\\data\\car_sel.pic", (void *)g_menu_car_select_pictures, 18870, 846);
     ft_file_read_exact_file_slice_at_offset("baltazar\\data\\flaggor.pic", (void *)g_menu_flags_picture, 38796, 846);
+    /* Recomp : planches des menus, pour le pack de textures (docs/TEXTURE_PACKS_PLAN.md). */
+    ft_render_texture_pack_note_picture("baltazar\\data\\bilar.pic", g_menu_car_pictures);
+    ft_render_texture_pack_note_picture("baltazar\\data\\trk_spr.pic", g_menu_track_sprites);
+    ft_render_texture_pack_note_picture("baltazar\\data\\ign_logo.pic", g_menu_ign_logo_picture);
+    ft_render_texture_pack_note_picture("baltazar\\data\\car_sel.pic", g_menu_car_select_pictures);
+    ft_render_texture_pack_note_picture("baltazar\\data\\flaggor.pic", g_menu_flags_picture);
 
     ft_render_restore_graphics_surfaces();
     ft_app_initialize_track_label_record_banks();

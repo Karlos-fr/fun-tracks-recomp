@@ -10,18 +10,20 @@
  * Chaque sprite est un rectangle (deux triangles) texturé par sa page, découpé au rectangle de
  * découpe du jeu par un ciseau.
  *
- * Pack de textures (docs/TEXTURE_PACKS_PLAN.md) : une page d'images que le pack remplace est lue dans
- * son image, à la résolution de l'écran ; l'image remplace la couleur, et sa transparence celle de la
- * page d'origine si elle en a une (sinon le sprite garde la transparence et la translucidité d'origine).
+ * Pack de textures (docs/TEXTURE_PACKS_PLAN.md) : un sprite dont l'image d'origine est remplacée par le
+ * pack est lu dans l'atlas de ces images, à la résolution de l'écran ; l'image remplace la couleur et
+ * garde la translucidité d'origine (sa propre transparence s'y ajoute, et sert seule là où l'original
+ * est transparent).
  */
 #include "render/ft_render_webgpu_sprites.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_texture_pack.h"
-#include "render/ft_render_webgpu_colors.h"
+#include "render/ft_render_webgpu_atlas.h"
 
 #include "render/ft_render_scene.h"
 
 #include <SDL3/SDL.h>
+#include <stddef.h>
 #include <string.h>
 
 /** Nombre de pages (256 × 256) gardées sur la carte graphique pour les sprites. */
@@ -38,6 +40,9 @@ typedef struct SpriteVertex {
     float texel[2];
     uint32_t page_table;
     float bounds[4];
+    float atlas[2];        /* Place dans l'atlas des images du pack (0 à 1), si atlas_info. */
+    float atlas_bounds[4]; /* Rectangle de l'image du sprite dans l'atlas (0 à 1), à lire sans en sortir. */
+    uint32_t atlas_info;   /* Couche de l'atlas plus un (0 : image d'origine), bit 16 : image transparente. */
 } SpriteVertex;
 
 /** Taille de l'image du jeu pour le shader. */
@@ -74,18 +79,13 @@ static unsigned s_table_palette_serials[MAX_SPRITE_TABLES];
 static unsigned s_palette_serial;
 static float s_materials[MAX_SPRITE_TABLES * 256][4];
 static SpriteVertex s_vertices[FT_RENDER_SCENE_MAX_SPRITES * 6];
-/** Pages d'images remplacées par le pack de textures, rangées comme les couches de s_page_texture. */
-static FtWebgpuPackPages s_pack;
-/** Table des couches du pack (s_pack.layers) pour le shader. */
-static WGPUBuffer s_pack_layer_buffer;
 /** Filtrage lissé des images du pack. */
 static WGPUSampler s_pack_sampler;
-/** Texture d'une couche, liée à la place des images du pack sans pack (jamais lue). */
+/** Texture d'une couche, liée à la place de l'atlas des images du pack tant qu'il n'existe pas. */
 static WGPUTexture s_no_pack_texture;
-/** Pages du jeu (pour la liaison) et s_pack.texture_serial du groupe lié. */
+/** Pages du jeu (pour la liaison) et numéro de la texture de l'atlas du groupe lié. */
 static WGPUTextureView s_page_view;
-static unsigned s_bound_pack_serial;
-static unsigned s_pack_choice_serial;
+static unsigned s_bound_atlas_serial;
 
 /** Shader WGSL : position dans l'image du jeu, texel de la page, ligne ajustée de la table. */
 static const char s_shader_source[] =
@@ -93,13 +93,15 @@ static const char s_shader_source[] =
     "@group(0) @binding(0) var<uniform> frame: Frame;\n"
     "@group(0) @binding(1) var<storage, read> materials: array<vec4f>;\n"
     "@group(0) @binding(2) var pages: texture_2d_array<u32>;\n"
-    "@group(0) @binding(3) var pack_images: texture_2d_array<f32>;\n"
-    "@group(0) @binding(4) var pack_sampler: sampler;\n"
-    "@group(0) @binding(5) var<uniform> pack_layers: array<vec4u, 64>;\n"
+    "@group(0) @binding(3) var atlas: texture_2d_array<f32>;\n"
+    "@group(0) @binding(4) var atlas_sampler: sampler;\n"
     "struct VertexInput { @location(0) position: vec2f, @location(1) texel: vec2f,\n"
-    "    @location(2) page_table: u32, @location(3) bounds: vec4f };\n"
+    "    @location(2) page_table: u32, @location(3) bounds: vec4f, @location(4) atlas_place: vec2f,\n"
+    "    @location(5) atlas_bounds: vec4f, @location(6) atlas_info: u32 };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
-    "    @location(1) @interpolate(flat) page_table: u32, @location(2) @interpolate(flat) bounds: vec4f };\n"
+    "    @location(1) @interpolate(flat) page_table: u32, @location(2) @interpolate(flat) bounds: vec4f,\n"
+    "    @location(3) atlas_place: vec2f, @location(4) @interpolate(flat) atlas_bounds: vec4f,\n"
+    "    @location(5) @interpolate(flat) atlas_info: u32 };\n"
     "@vertex fn vertex_main(input: VertexInput) -> VertexOutput {\n"
     "    var output: VertexOutput;\n"
     "    output.position = vec4f(input.position.x / frame.image_size.x * 2.0 - 1.0,\n"
@@ -107,6 +109,9 @@ static const char s_shader_source[] =
     "    output.texel = input.texel;\n"
     "    output.page_table = input.page_table;\n"
     "    output.bounds = input.bounds;\n"
+    "    output.atlas_place = input.atlas_place;\n"
+    "    output.atlas_bounds = input.atlas_bounds;\n"
+    "    output.atlas_info = input.atlas_info;\n"
     "    return output;\n"
     "}\n"
     /* Le texel lu reste dans le rectangle source du sprite, comme dans le noyau de copie : un
@@ -116,26 +121,26 @@ static const char s_shader_source[] =
     "    return select(1.055 * pow(value, vec3f(1.0 / 2.4)) - 0.055, value * 12.92, value <= vec3f(0.0031308));\n"
     "}\n"
     "@fragment fn fragment_main(input: VertexOutput) -> @location(0) vec4f {\n"
-    "    let ddx = dpdx(input.texel);\n"
-    "    let ddy = dpdy(input.texel);\n"
+    "    let ddx = dpdx(input.atlas_place);\n"
+    "    let ddy = dpdy(input.atlas_place);\n"
     "    let page = input.page_table & 0xffffu;\n"
     "    let texel = vec2i(clamp(floor(input.texel), input.bounds.xy, input.bounds.zw)) & vec2i(255);\n"
     "    let index = textureLoad(pages, texel, i32(page), 0).r;\n"
     "    let material = materials[(input.page_table >> 16u) * 256u + index];\n"
-    "    let pack = pack_layers[page >> 2u][page & 3u];\n"
-    "    if ((pack & 0xffffu) == 0u) {\n"
+    "    if ((input.atlas_info & 0xffffu) == 0u) {\n"
     "        return material;\n"
     "    }\n"
-    /* Image du pack : lue dans le rectangle source du sprite (à un demi-texel de l'image près), sans
-     * déborder sur ses voisins de page. */
-    "    let half = vec2f(128.0 / f32(textureDimensions(pack_images).x));\n"
-    "    let point = clamp(input.texel, input.bounds.xy + half, input.bounds.zw + vec2f(1.0) - half);\n"
-    "    let image = textureSampleGrad(pack_images, pack_sampler, point / 256.0, i32((pack & 0xffffu) - 1u),\n"
-    "                                  ddx / 256.0, ddy / 256.0);\n"
-    "    if ((pack & 0x10000u) != 0u) {\n"
-    "        return vec4f(to_srgb(image.rgb) * image.a, image.a);\n"
+    /* Image du pack : lue dans l'atlas, dans le rectangle du sprite, sans déborder sur ses voisines. */
+    "    let point = clamp(input.atlas_place, input.atlas_bounds.xy, input.atlas_bounds.zw);\n"
+    "    let image = textureSampleGrad(atlas, atlas_sampler, point, i32((input.atlas_info & 0xffffu) - 1u), ddx, ddy);\n"
+    /* Opacité : celle du texel d'origine (vitres translucides des compteurs, sous lesquelles passent
+     * l'aiguille et la jauge), multipliée par celle de l'image si elle en a une ; là où l'original est
+     * transparent, celle de l'image seule (bords adoucis d'une lettre HD). */
+    "    var alpha = material.a;\n"
+    "    if ((input.atlas_info & 0x10000u) != 0u) {\n"
+    "        alpha = image.a * select(material.a, 1.0, material.a <= 0.0);\n"
     "    }\n"
-    "    return vec4f(to_srgb(image.rgb) * material.a, material.a);\n"
+    "    return vec4f(to_srgb(image.rgb) * alpha, alpha);\n"
     "}\n";
 
 /**
@@ -177,14 +182,15 @@ static int create_pipeline(WGPUTextureFormat color_format)
     WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
     WGPUShaderModuleDescriptor module_descriptor = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
     WGPUShaderModule module;
-    WGPUBindGroupLayoutEntry entries[6] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
-        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
-        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
+    WGPUBindGroupLayoutEntry entries[5] = { WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT,
+        WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT, WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT };
     WGPUBindGroupLayoutDescriptor layout_descriptor = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
-    WGPUVertexAttribute attributes[4] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
+    WGPUVertexAttribute attributes[7] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+                                          WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
     WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
@@ -214,10 +220,7 @@ static int create_pipeline(WGPUTextureFormat color_format)
     entries[4].binding = 4;
     entries[4].visibility = WGPUShaderStage_Fragment;
     entries[4].sampler.type = WGPUSamplerBindingType_Filtering;
-    entries[5].binding = 5;
-    entries[5].visibility = WGPUShaderStage_Fragment;
-    entries[5].buffer.type = WGPUBufferBindingType_Uniform;
-    layout_descriptor.entryCount = 6;
+    layout_descriptor.entryCount = 5;
     layout_descriptor.entries = entries;
     s_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
     pipeline_layout_descriptor.bindGroupLayoutCount = 1;
@@ -236,9 +239,18 @@ static int create_pipeline(WGPUTextureFormat color_format)
     attributes[3].format = WGPUVertexFormat_Float32x4;
     attributes[3].offset = 20;
     attributes[3].shaderLocation = 3;
+    attributes[4].format = WGPUVertexFormat_Float32x2;
+    attributes[4].offset = offsetof(SpriteVertex, atlas);
+    attributes[4].shaderLocation = 4;
+    attributes[5].format = WGPUVertexFormat_Float32x4;
+    attributes[5].offset = offsetof(SpriteVertex, atlas_bounds);
+    attributes[5].shaderLocation = 5;
+    attributes[6].format = WGPUVertexFormat_Uint32;
+    attributes[6].offset = offsetof(SpriteVertex, atlas_info);
+    attributes[6].shaderLocation = 6;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SpriteVertex);
-    vertex_layout.attributeCount = 4;
+    vertex_layout.attributeCount = 7;
     vertex_layout.attributes = attributes;
 
     blend.color.operation = WGPUBlendOperation_Add;
@@ -273,10 +285,10 @@ static int create_pipeline(WGPUTextureFormat color_format)
 static int bind_group(void)
 {
     WGPUTextureViewDescriptor view_descriptor = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
-    WGPUBindGroupEntry entries[6] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
-                                      WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
+    WGPUBindGroupEntry entries[5] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT,
+                                      WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
     WGPUBindGroupDescriptor descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    WGPUTextureView pack_view = ft_render_webgpu_pack_pages_create_view(&s_pack);
+    WGPUTextureView pack_view = ft_render_webgpu_atlas_create_view();
     int entry;
 
     if (pack_view == NULL) {
@@ -294,17 +306,15 @@ static int bind_group(void)
     entries[2].textureView = s_page_view;
     entries[3].textureView = pack_view;
     entries[4].sampler = s_pack_sampler;
-    entries[5].buffer = s_pack_layer_buffer;
-    entries[5].size = sizeof(s_pack.layers);
-    for (entry = 0; entry < 6; ++entry) {
+    for (entry = 0; entry < 5; ++entry) {
         entries[entry].binding = (uint32_t)entry;
     }
     descriptor.layout = s_layout;
-    descriptor.entryCount = 6;
+    descriptor.entryCount = 5;
     descriptor.entries = entries;
     s_bind_group = wgpuDeviceCreateBindGroup(s_device, &descriptor);
     wgpuTextureViewRelease(pack_view);
-    s_bound_pack_serial = s_pack.texture_serial;
+    s_bound_atlas_serial = ft_render_webgpu_atlas_serial();
     return s_bind_group != NULL;
 }
 
@@ -351,14 +361,9 @@ int ft_render_webgpu_sprites_create(WGPUDevice device, WGPUQueue queue, WGPUText
     sampler_descriptor.minFilter = WGPUFilterMode_Linear;
     sampler_descriptor.mipmapFilter = WGPUMipmapFilterMode_Linear;
     s_pack_sampler = wgpuDeviceCreateSampler(s_device, &sampler_descriptor);
-    ft_render_webgpu_pack_pages_init(&s_pack, FT_TEXTURE_PACK_INTERFACE);
-    s_pack_layer_buffer = create_buffer(sizeof(s_pack.layers), WGPUBufferUsage_Uniform);
-    wgpuQueueWriteBuffer(s_queue, s_pack_layer_buffer, 0, s_pack.layers, sizeof(s_pack.layers));
-    s_pack.are_layers_changed = 0;
-    s_pack_choice_serial = ft_render_texture_pack_serial();
-    return s_frame_buffer != NULL && s_material_buffer != NULL && s_vertex_buffer != NULL &&
-           s_page_texture != NULL && s_no_pack_texture != NULL && s_pack_sampler != NULL &&
-           s_pack_layer_buffer != NULL && bind_group();
+    return ft_render_webgpu_atlas_create(s_device, s_queue) && s_frame_buffer != NULL &&
+           s_material_buffer != NULL && s_vertex_buffer != NULL && s_page_texture != NULL &&
+           s_no_pack_texture != NULL && s_pack_sampler != NULL && bind_group();
 }
 
 /** @brief Libère le pipeline, les pages et les tables. */
@@ -368,7 +373,7 @@ void ft_render_webgpu_sprites_destroy(void)
         wgpuBindGroupRelease(s_bind_group);
         s_bind_group = NULL;
     }
-    ft_render_webgpu_pack_pages_release(&s_pack);
+    ft_render_webgpu_atlas_destroy();
     if (s_page_view != NULL) {
         wgpuTextureViewRelease(s_page_view);
         s_page_view = NULL;
@@ -380,10 +385,6 @@ void ft_render_webgpu_sprites_destroy(void)
     if (s_pack_sampler != NULL) {
         wgpuSamplerRelease(s_pack_sampler);
         s_pack_sampler = NULL;
-    }
-    if (s_pack_layer_buffer != NULL) {
-        wgpuBufferRelease(s_pack_layer_buffer);
-        s_pack_layer_buffer = NULL;
     }
     if (s_page_texture != NULL) {
         wgpuTextureRelease(s_page_texture);
@@ -487,7 +488,6 @@ static void upload_page(int layer)
     size.height = 256;
     size.depthOrArrayLayers = 1;
     wgpuQueueWriteTexture(s_queue, &destination, (const void *)s_pages[layer], SPRITE_PAGE_BYTES, &layout, &size);
-    ft_render_webgpu_pack_pages_note(&s_pack, layer, ft_render_texture_pack_page_image(s_pages[layer]));
 }
 
 /**
@@ -631,6 +631,9 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
     int index;
     int corner;
     int layers[FT_RENDER_SCENE_MAX_SPRITES];
+    FtTexturePackRegion region;
+    FtWebgpuAtlasPlace place = { 0 };
+    int has_image;
 
     sprites = ft_render_scene_get_sprites(&sprite_count);
     if (s_pipeline == NULL || sprite_count == 0) {
@@ -675,6 +678,11 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
         float u_max = SDL_max(SDL_max(sprite->u[0], sprite->u[1]), SDL_max(sprite->u[2], sprite->u[3]));
         float v_min = SDL_min(SDL_min(sprite->v[0], sprite->v[1]), SDL_min(sprite->v[2], sprite->v[3]));
         float v_max = SDL_max(SDL_max(sprite->v[0], sprite->v[1]), SDL_max(sprite->v[2], sprite->v[3]));
+        /* Image du pack : celle d'où vient le rectangle du sprite, à sa place dans l'atlas. */
+        has_image = ft_render_texture_pack_region(sprite->page, (int)SDL_floorf(u_min) & 255,
+                                                  (int)SDL_floorf(v_min) & 255, &region) &&
+                    ft_render_webgpu_atlas_place(encoder, region.image, region.image_width, region.image_height,
+                                                 &place);
         for (corner = 0; corner < 6; ++corner) {
             SpriteVertex *vertex = &s_vertices[drawn * 6 + corner];
             int k = corners[corner];
@@ -688,29 +696,35 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
             vertex->bounds[1] = SDL_floorf(v_min);
             vertex->bounds[2] = SDL_max(SDL_ceilf(u_max) - 1.0f, SDL_floorf(u_min));
             vertex->bounds[3] = SDL_max(SDL_ceilf(v_max) - 1.0f, SDL_floorf(v_min));
+            if (has_image) {
+                /* Pixels de l'atlas par pixel de l'image d'origine, et place d'un texel de la page. */
+                float scale_x = place.width / (float)region.image_width;
+                float scale_y = place.height / (float)region.image_height;
+                float origin_x = place.x + (float)(region.image_x - region.column) * scale_x;
+                float origin_y = place.y + (float)(region.image_y - region.row) * scale_y;
+
+                vertex->atlas[0] = (origin_x + sprite->u[k] * scale_x) / FT_WEBGPU_ATLAS_SIZE;
+                vertex->atlas[1] = (origin_y + sprite->v[k] * scale_y) / FT_WEBGPU_ATLAS_SIZE;
+                vertex->atlas_bounds[0] = (origin_x + SDL_floorf(u_min) * scale_x + 0.5f) / FT_WEBGPU_ATLAS_SIZE;
+                vertex->atlas_bounds[1] = (origin_y + SDL_floorf(v_min) * scale_y + 0.5f) / FT_WEBGPU_ATLAS_SIZE;
+                vertex->atlas_bounds[2] = (origin_x + SDL_ceilf(u_max) * scale_x - 0.5f) / FT_WEBGPU_ATLAS_SIZE;
+                vertex->atlas_bounds[3] = (origin_y + SDL_ceilf(v_max) * scale_y - 0.5f) / FT_WEBGPU_ATLAS_SIZE;
+                vertex->atlas_info = (uint32_t)(place.layer + 1) | (place.has_alpha ? 0x10000u : 0u);
+            } else {
+                SDL_zeroa(vertex->atlas);
+                SDL_zeroa(vertex->atlas_bounds);
+                vertex->atlas_info = 0u;
+            }
         }
         ++drawn;
     }
     if (drawn == 0) {
         return;
     }
-    /* Pack de textures : un autre choix vide les couches ; les pages notées prennent leur image. */
-    if (ft_render_texture_pack_serial() != s_pack_choice_serial) {
-        s_pack_choice_serial = ft_render_texture_pack_serial();
-        ft_render_webgpu_pack_pages_init(&s_pack, FT_TEXTURE_PACK_INTERFACE);
-        for (index = 0; index < s_page_count; ++index) {
-            if (s_pages[index] != NULL) {
-                ft_render_webgpu_pack_pages_note(&s_pack, index, ft_render_texture_pack_page_image(s_pages[index]));
-            }
-        }
-    }
-    ft_render_webgpu_pack_pages_refresh(encoder, &s_pack);
-    if (s_pack.texture_serial != s_bound_pack_serial && !bind_group()) {
+    /* Atlas des images du pack : niveaux des couches remplies, liaison refaite avec sa texture. */
+    ft_render_webgpu_atlas_finish(encoder);
+    if (ft_render_webgpu_atlas_serial() != s_bound_atlas_serial && !bind_group()) {
         return;
-    }
-    if (s_pack.are_layers_changed) {
-        s_pack.are_layers_changed = 0;
-        wgpuQueueWriteBuffer(s_queue, s_pack_layer_buffer, 0, s_pack.layers, sizeof(s_pack.layers));
     }
     frame.image_size[0] = (float)area->image_width;
     frame.image_size[1] = (float)area->image_height;

@@ -609,6 +609,7 @@ void ft_app_load_fonts(void)
         (destination) = allocation; \
         (void)ft_fs_read(file_handle, (void *)allocation, file_size); \
         (void)ft_fs_close(file_handle); \
+        ft_render_texture_pack_note_picture((file_name), (const uint8_t *)allocation + 846); \
     } while (0)
 
 /* Origine : 0x0041AF60 LoadUiPictureAssets. */
@@ -653,6 +654,8 @@ void ft_app_load_ui_picture_assets(void)
     FT_POKAL_DATA = allocation;
     (void)ft_fs_read(pokal_file_handle, (void *)allocation, pokal_file_size);
     (void)ft_fs_close(pokal_file_handle);
+    /* Recomp : planches de l'interface, pour le pack de textures (docs/TEXTURE_PACKS_PLAN.md). */
+    ft_render_texture_pack_note_picture(FT_POKAL_FILE, (const uint8_t *)allocation + 846);
 }
 
 

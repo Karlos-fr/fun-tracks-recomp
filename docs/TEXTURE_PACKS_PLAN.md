@@ -48,16 +48,17 @@ sa fabrication automatique.
   fun-tracks-hd/
     CARS/Cars.tex/00.png                  page 0 de CARS/Cars.tex (une image par atlas de 256 × 256)
     Baltazar/data/textures/Cars.tex/00.png
-    h_pan1.pic.png                        toute la planche h_pan1.pic (étape 3)
-    fonts/small.LFT/0041.png              la lettre A de fonts/small.LFT (étape 3)
+    H_pan1.pic/0_72_157_130.png           bloc de h_pan1.pic en (0, 72), 157 × 130 : le cadran
+    H_pan1.pic.png                        toute la planche, pour les blocs sans image
+    fonts/POS_H.LFT/0036.png              le chiffre 6 (code 0x36) de fonts/POS_H.LFT
   MON PACK/
     ...
 ```
 
 - Un sous-dossier par pack ; son nom est celui qu'affiche le menu (en majuscules).
 - Dans un pack, les chemins sont ceux des fichiers du jeu, majuscules indifférentes : une image par
-  image contenue dans le fichier (un atlas d'un .TEX, la planche d'un .pic, une lettre d'un .LFT, un
-  bloc de MenuBkg.dat). PNG ou BMP.
+  image contenue dans le fichier (un atlas d'un .TEX, un bloc d'une planche .pic — le rectangle que le
+  jeu y découpe —, une lettre d'un .LFT, un bloc de MenuBkg.dat). PNG ou BMP.
 - Le dossier `packs/` est dans le dossier des données, donc au même endroit sur Windows, Android et
   Linux (`gamedata/` de PortMaster). L'ancien dossier `textures_hd` est ignoré.
 
@@ -215,7 +216,15 @@ pose sa version HD à sa place (pages agrandies 8 fois) : 45 éléments sur 47 d
    `<fichier>/<rang>.bmp` ; `tools/make_pack.py` copie les images sous `<fichier>/<rang>.png`, aussi pour
    les fichiers de même contenu (`aliases`). Pack `fun-tracks-hd` : voitures remplacées en course et dans
    les menus ; sans pack, rendu 3D et références du harnais égaux.
-2. HUD de course (planches .pic, lettres des polices) : à faire. Le chargeur note chaque .pic et chaque
-   lettre ; le registre d'images retrouve, en rangeant une image dans ses pages, de quel fichier elle vient ;
-   un atlas sur la carte graphique range les images du pack de tailles variées.
+2. HUD de course (planches .pic, lettres des polices) : fait. Le chargeur annonce chaque planche .pic
+   (`ft_render_texture_pack_note_picture`) et chaque lettre d'une police
+   (`ft_render_texture_pack_note_image`) ; le registre d'images note, en copiant une image dans ses
+   pages, de quel fichier et de quelle place elle vient (`ft_render_texture_pack_note_copy`). Les
+   sprites prennent l'image de leur bloc (les blocs d'une planche se chevauchent : le cadran recouvre
+   la place de l'aiguille), sinon celle de la planche, dans un atlas de la carte graphique
+   (`ft_render_webgpu_atlas.c`, rangement par rangées dans des couches de 2048). L'image remplace la
+   couleur et garde la translucidité d'origine (vitres du compteur et de la jauge du turbo, sous
+   lesquelles passent l'aiguille et le remplissage). `tools/dump_interface.py` extrait les planches et
+   les lettres ; `tools/make_pack.py --interface` range les éléments de Codex (`assets/hud_png`) sous les
+   noms de leurs blocs : 45 sur 47, TOTAL TIME et LAP TIME refusés (pas à l'échelle, 13,5 × 30 fois).
 3. Menus (capsules de MenuBkg.dat, textes) : à faire, tracés par la carte graphique comme le HUD.

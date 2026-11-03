@@ -13,6 +13,17 @@
  * Le lien entre une page en mémoire et son fichier est donné par le chargeur, au moment où il lit le
  * fichier (ft_render_texture_pack_note_file).
  *
+ * Interface : un bloc d'une planche d'un fichier .pic (un rectangle que le jeu y découpe) est
+ * <chemin du fichier>\<x>_<y>_<largeur>_<hauteur>.png (h_pan1.pic\0_72_157_130.png : le cadran
+ * du compteur) ; la planche entière, <chemin du fichier>.png (h_pan1.pic.png), sert aux blocs qui n'ont
+ * pas leur image. Une lettre
+ * d'une police .LFT est <chemin de la police>\<code du caractère en 4 chiffres hexadécimaux>.png
+ * (fonts\small.LFT\0041.png pour « A ») ; toute taille aux proportions de l'original. Le chargeur
+ * annonce chaque image lue (ft_render_texture_pack_note_picture, ft_render_texture_pack_note_image) ;
+ * quand le registre d'images du jeu en copie un rectangle dans ses pages, il note d'où il vient
+ * (ft_render_texture_pack_note_copy) ; le tracé de l'interface retrouve ainsi l'image du pack de chaque
+ * sprite (ft_render_texture_pack_region).
+ *
  * Le pack choisi est gardé dans fun_tracks_recomp.ini (texture_pack).
  *
  * Origine : aucune ; ajout de la recomp.
@@ -66,6 +77,71 @@ void ft_render_texture_pack_note_file(const char *game_path, const void *data, s
 int ft_render_texture_pack_page_image(const uint8_t *page);
 
 /**
+ * @brief Annonce une planche d'un fichier .pic, lue en mémoire : sa largeur et sa hauteur sont lues dans
+ *        l'en-tête du fichier (octets 6 et 8), ses pixels sont ceux qui suivent l'en-tête de 846 octets.
+ * @param game_path Chemin du jeu du fichier.
+ * @param pixels Premier pixel de la planche en mémoire (lignes de sa largeur).
+ */
+void ft_render_texture_pack_note_picture(const char *game_path, const void *pixels);
+
+/**
+ * @brief Annonce une image lue en mémoire et le nom qu'elle a dans un pack (sans .png).
+ * @param pack_path Chemin de l'image dans un pack (fonts\small.LFT\0041).
+ * @param pixels Premier pixel.
+ * @param pitch Octets d'une ligne.
+ * @param width Largeur.
+ * @param height Hauteur.
+ */
+void ft_render_texture_pack_note_image(const char *pack_path, const void *pixels, int pitch, int width, int height);
+
+/**
+ * @brief Oublie une image annoncée (sa mémoire va être libérée).
+ * @param pixels Premier pixel de l'image, tel qu'annoncé.
+ */
+void ft_render_texture_pack_forget_image(const void *pixels);
+
+/**
+ * @brief Note une copie d'un rectangle dans une page d'images du registre : si le rectangle vient d'une
+ *        image annoncée (et inchangée), la place de la page prend son nom et sa position dans l'image.
+ * @param source Premier pixel copié.
+ * @param source_pitch Octets d'une ligne de la source.
+ * @param width Largeur.
+ * @param height Hauteur.
+ * @param destination Place dans la page (lignes de 256 octets).
+ */
+void ft_render_texture_pack_note_copy(const uint8_t *source, int source_pitch, int width, int height,
+                                      const uint8_t *destination);
+
+/**
+ * @brief Oublie la copie notée à une place d'une page (place libérée par le registre).
+ * @param destination Place dans la page, telle que notée.
+ */
+void ft_render_texture_pack_forget_copy(const uint8_t *destination);
+
+/** Origine d'un pixel d'une page d'images du registre (ft_render_texture_pack_region). */
+typedef struct FtTexturePackRegion {
+    int image;         /**< Rang de l'image du pack. */
+    int column;        /**< Colonne de la page du coin haut gauche de la copie. */
+    int row;           /**< Ligne de la page de ce coin. */
+    int width;         /**< Taille de la copie. */
+    int height;
+    int image_x;       /**< Place de ce coin dans l'image d'origine. */
+    int image_y;
+    int image_width;   /**< Taille de l'image d'origine. */
+    int image_height;
+} FtTexturePackRegion;
+
+/**
+ * @brief Image du pack d'un pixel d'une page d'images du registre.
+ * @param page Premier octet de la page (aligné sur 64 Ko).
+ * @param column Colonne du pixel.
+ * @param row Ligne du pixel.
+ * @param region Reçoit la copie qui le contient et son image.
+ * @return Non nul si le pixel vient d'une image annoncée que le pack remplace.
+ */
+int ft_render_texture_pack_region(const uint8_t *page, int column, int row, FtTexturePackRegion *region);
+
+/**
  * @brief Nombre de packs : les sous-dossiers de packs\, lus au premier appel et triés par nom.
  * @return Le nombre.
  */
@@ -117,13 +193,14 @@ int ft_render_texture_pack_page_size(int kind);
  * @brief Lit une image du pack. Les dernières images décodées sont gardées (128 Mio au plus, la moins
  *        récemment servie part la première) : le jeu libère puis recharge les mêmes pages d'un écran à
  *        l'autre (menus, course), et une grande image coûte une dizaine de millisecondes à lire et décoder.
- * @param image Rang de l'image (ft_render_texture_pack_page_image).
- * @param size Reçoit le côté de l'image en pixels.
+ * @param image Rang de l'image (ft_render_texture_pack_page_image, ft_render_texture_pack_region).
+ * @param width Reçoit la largeur de l'image en pixels.
+ * @param height Reçoit sa hauteur.
  * @param has_alpha Reçoit 1 si l'image a des pixels transparents, 0 sinon.
  * @return Pixels RGBA 8 bits sRGB ligne après ligne, gardés par le pack et valides jusqu'au prochain
  *         appel ; NULL si l'image est illisible.
  */
-const uint8_t *ft_render_texture_pack_load(int image, int *size, int *has_alpha);
+const uint8_t *ft_render_texture_pack_load(int image, int *width, int *height, int *has_alpha);
 
 /** @brief Oublie les images décodées gardées par ft_render_texture_pack_load (moteur 3D arrêté). */
 void ft_render_texture_pack_release_images(void);
