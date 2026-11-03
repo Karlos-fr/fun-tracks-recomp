@@ -15,7 +15,8 @@
 /** Longueur maximale d'un nom ou d'une valeur. */
 #define FT_SETTINGS_TEXT_CAPACITY 64
 
-/** Un réglage lu : nom et valeur, en minuscules, sans blancs autour. */
+/** Un réglage lu : nom en minuscules et valeur, sans blancs autour. Les valeurs des réglages de la
+ *  recomp (choix fermés) sont en minuscules ; les autres (noms des joueurs...) gardent leur casse. */
 typedef struct FtSetting {
     char name[FT_SETTINGS_TEXT_CAPACITY];  /**< Clé canonique du réglage. */
     char value[FT_SETTINGS_TEXT_CAPACITY]; /**< Valeur lue ou choisie pour la session. */
@@ -25,6 +26,10 @@ typedef struct FtSetting {
 static FtSetting s_settings[FT_SETTINGS_MAX_COUNT];
 /** Nombre de réglages lus. */
 static int s_setting_count;
+/** Réglages changés depuis la dernière écriture du fichier (ft_settings_begin_changes). */
+static unsigned char s_is_pending[FT_SETTINGS_MAX_COUNT];
+/** Profondeur des groupes de changements ouverts ; le fichier est écrit quand elle revient à 0. */
+static int s_change_depth;
 /** Non nul une fois le fichier lu (ou absent). */
 static int s_is_loaded;
 /** Non nul : le fichier n'est ni lu ni écrit (harnais). */
@@ -173,12 +178,13 @@ void ft_settings_detach(void)
 }
 
 /**
- * @brief Copie un morceau de texte sans les blancs autour, en minuscules.
+ * @brief Copie un morceau de texte sans les blancs autour, en minuscules ou tel quel.
  * @param destination Reçoit le texte.
  * @param start Début du morceau.
  * @param end Fin du morceau (exclue).
+ * @param is_lowered Non nul : en minuscules (clés, choix fermés).
  */
-static void copy_trimmed(char *destination, const char *start, const char *end)
+static void copy_text(char *destination, const char *start, const char *end, int is_lowered)
 {
     size_t length = 0;
 
@@ -189,9 +195,39 @@ static void copy_trimmed(char *destination, const char *start, const char *end)
         --end;
     }
     while (start < end && length + 1 < FT_SETTINGS_TEXT_CAPACITY) {
-        destination[length++] = (char)SDL_tolower((unsigned char)*start++);
+        unsigned char c = (unsigned char)*start++;
+
+        destination[length++] = (char)(is_lowered ? SDL_tolower(c) : c);
     }
     destination[length] = '\0';
+}
+
+/**
+ * @brief Dit si une clé est un réglage de la recomp (s_defaults) : ses valeurs sont des choix fermés,
+ *        rangés en minuscules ; les valeurs des autres clés (noms des joueurs...) gardent leur casse.
+ * @param name Clé canonique.
+ * @return Non nul pour un réglage de la recomp.
+ */
+static int is_recomp_setting(const char *name)
+{
+    size_t index;
+
+    for (index = 0; index < SDL_arraysize(s_defaults); ++index) {
+        if (SDL_strcasecmp(name, s_defaults[index].name) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @brief Range la valeur d'un réglage en mémoire.
+ * @param setting Réglage (nom déjà rangé).
+ * @param value Valeur.
+ */
+static void store_value(FtSetting *setting, const char *value)
+{
+    copy_text(setting->value, value, value + SDL_strlen(value), is_recomp_setting(setting->name));
 }
 
 /**
@@ -265,41 +301,43 @@ static FtSettingLine parse_line(const char *line, const char *end)
             parsed.value_end[-1] == '\r')) {
         --parsed.value_end;
     }
-    copy_trimmed(parsed.name, parsed.name_start, parsed.name_end);
+    copy_text(parsed.name, parsed.name_start, parsed.name_end, 1);
     return parsed;
 }
 
 /**
- * @brief Réécrit les anciennes clés et, si demandé, la valeur d'un réglage ; garde le reste du texte.
+ * @brief Réécrit les anciennes clés et les valeurs des réglages changés (s_is_pending) ; garde le reste
+ *        du texte, commentaires compris. Le fichier est remplacé sans risquer l'ancien.
  * @param text Contenu lu, ou NULL pour un fichier absent.
  * @param size Taille du contenu.
- * @param name Clé à changer, ou NULL pour une migration seule.
- * @param value Nouvelle valeur, ou NULL pour une migration seule.
- * @return 1 si le fichier entier a été écrit, 0 sinon.
+ * @return 1 si le fichier entier a été écrit (ou n'avait pas à changer), 0 sinon.
  */
-static int rewrite_settings(const char *text, size_t size, const char *name, const char *value)
+static int rewrite_settings(const char *text, size_t size)
 {
     const char *start = text != NULL ? text : "";
     const char *end = start + size;
     const char *line;
     size_t capacity = size + 1;
     size_t length = 0;
+    size_t changed_length = 0;
     char *output;
-    int is_found = 0;
-    long written;
+    unsigned char is_found[FT_SETTINGS_MAX_COUNT] = { 0 };
+    int index;
+    int is_written;
 
-    if (name != NULL) {
-        capacity += SDL_strlen(name) + SDL_strlen(value) + 4;
+    for (index = 0; index < s_setting_count; ++index) {
+        if (s_is_pending[index]) {
+            changed_length += SDL_strlen(s_settings[index].value);
+            capacity += SDL_strlen(s_settings[index].name) + SDL_strlen(s_settings[index].value) + 4;
+        }
     }
     /* Majoration avant allocation, y compris pour les clés répétées dans un fichier manuel. */
     for (line = start; line < end;) {
         FtSettingLine parsed = parse_line(line, end);
 
         if (parsed.name[0] != '\0') {
-            capacity += SDL_strlen(ft_settings_canonical_name(parsed.name)) + FT_SETTINGS_TEXT_CAPACITY;
-            if (name != NULL) {
-                capacity += SDL_strlen(value);
-            }
+            capacity += SDL_strlen(ft_settings_canonical_name(parsed.name)) + FT_SETTINGS_TEXT_CAPACITY +
+                        changed_length;
         }
         line = parsed.next;
     }
@@ -328,11 +366,16 @@ static int rewrite_settings(const char *text, size_t size, const char *name, con
                 length += key_length;
             }
             output[length++] = '=';
-            copy_trimmed(word, parsed.value_start, parsed.value_end);
+            copy_text(word, parsed.value_start, parsed.value_end, 0);
             translated = ft_settings_canonical_value(canonical, word);
-            if (name != NULL && SDL_strcasecmp(canonical, name) == 0) {
-                length += SDL_strlcpy(output + length, value, capacity - length);
-                is_found = 1;
+            for (index = 0; index < s_setting_count; ++index) {
+                if (s_is_pending[index] && SDL_strcasecmp(canonical, s_settings[index].name) == 0) {
+                    break;
+                }
+            }
+            if (index < s_setting_count) {
+                length += SDL_strlcpy(output + length, s_settings[index].value, capacity - length);
+                is_found[index] = 1;
             } else if (translated != word) {
                 length += SDL_strlcpy(output + length, translated, capacity - length);
             } else {
@@ -346,19 +389,22 @@ static int rewrite_settings(const char *text, size_t size, const char *name, con
         length += (size_t)(parsed.next - remaining);
         line = parsed.next;
     }
-    if (name != NULL && !is_found) {
-        if (length > 0 && output[length - 1] != '\n') {
-            output[length++] = '\n';
+    for (index = 0; index < s_setting_count; ++index) {
+        if (s_is_pending[index] && !is_found[index]) {
+            if (length > 0 && output[length - 1] != '\n') {
+                output[length++] = '\n';
+            }
+            length += (size_t)SDL_snprintf(output + length, capacity - length, "%s=%s\n", s_settings[index].name,
+                                           s_settings[index].value);
         }
-        length += (size_t)SDL_snprintf(output + length, capacity - length, "%s=%s\n", name, value);
     }
     if (text != NULL && length == size && SDL_memcmp(text, output, size) == 0) {
         SDL_free(output);
         return 1;
     }
-    written = ft_fs_write_file(FT_SETTINGS_FILE_NAME, output, length);
+    is_written = ft_fs_replace_file(FT_SETTINGS_FILE_NAME, output, length);
     SDL_free(output);
-    return written == (long)length;
+    return is_written;
 }
 
 /** @brief Crée le fichier absent avec toutes les valeurs par défaut. */
@@ -410,14 +456,14 @@ static void load_settings(void)
             char word[FT_SETTINGS_TEXT_CAPACITY];
             const char *translated;
 
-            copy_trimmed(setting->name, canonical, canonical + SDL_strlen(canonical));
-            copy_trimmed(word, parsed.value_start, parsed.value_end);
+            copy_text(setting->name, canonical, canonical + SDL_strlen(canonical), 1);
+            copy_text(word, parsed.value_start, parsed.value_end, 0);
             translated = ft_settings_canonical_value(canonical, word);
-            copy_trimmed(setting->value, translated, translated + SDL_strlen(translated));
+            store_value(setting, translated);
         }
         line = parsed.next;
     }
-    rewrite_settings(text, size, NULL, NULL);
+    rewrite_settings(text, size);
     ft_fs_free_file_contents(text);
 }
 
@@ -454,17 +500,59 @@ const char *ft_settings_get(const char *name, const char *default_value)
 }
 
 /**
- * @brief Change un réglage et l'écrit dans le fichier : la ligne du réglage est remplacée (ou
- *        ajoutée à la fin) ; les autres lignes et les commentaires sont gardés.
- * @param name Nom du réglage.
- * @param value Nouvelle valeur.
- * @return 1 si le fichier est écrit, 0 sinon (la valeur reste changée pour cette partie).
+ * @brief Écrit dans le fichier les réglages changés : leurs lignes sont remplacées (ou ajoutées à la
+ *        fin) ; les autres lignes et les commentaires sont gardés.
+ * @return 1 si le fichier est écrit, 0 sinon (les valeurs restent changées pour cette partie).
  */
-int ft_settings_set(const char *name, const char *value)
+static int save_pending(void)
 {
     size_t size = 0;
     char *text;
-    int is_written = 0;
+    int is_written;
+
+    if (s_is_detached) {
+        SDL_memset(s_is_pending, 0, sizeof(s_is_pending));
+        return 0;
+    }
+    text = ft_fs_exists(FT_SETTINGS_FILE_NAME) ? (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size) : NULL;
+    is_written = rewrite_settings(text, size);
+    ft_fs_free_file_contents(text);
+    SDL_memset(s_is_pending, 0, sizeof(s_is_pending));
+    return is_written;
+}
+
+/** @brief Ouvre un groupe de changements écrits ensemble (voir ft_settings.h). */
+void ft_settings_begin_changes(void)
+{
+    ++s_change_depth;
+}
+
+/** @brief Ferme un groupe de changements et écrit le fichier une fois (voir ft_settings.h). */
+int ft_settings_end_changes(void)
+{
+    int index;
+
+    if (s_change_depth > 0 && --s_change_depth > 0) {
+        return 1;
+    }
+    for (index = 0; index < s_setting_count; ++index) {
+        if (s_is_pending[index]) {
+            return save_pending();
+        }
+    }
+    return 1;
+}
+
+/**
+ * @brief Change un réglage et l'écrit dans le fichier, tout de suite ou à la fin du groupe de
+ *        changements ouvert (ft_settings_begin_changes).
+ * @param name Nom du réglage.
+ * @param value Nouvelle valeur.
+ * @return 1 si le fichier est écrit (ou le sera avec le groupe), 0 sinon (la valeur reste changée pour
+ *         cette partie).
+ */
+int ft_settings_set(const char *name, const char *value)
+{
     int index;
 
     name = ft_settings_canonical_name(name);
@@ -479,19 +567,17 @@ int ft_settings_set(const char *name, const char *value)
         }
     }
     if (index == s_setting_count && s_setting_count < FT_SETTINGS_MAX_COUNT) {
-        copy_trimmed(s_settings[index].name, name, name + SDL_strlen(name));
+        copy_text(s_settings[index].name, name, name + SDL_strlen(name), 1);
         ++s_setting_count;
     }
-    if (index < s_setting_count) {
-        copy_trimmed(s_settings[index].value, value, value + SDL_strlen(value));
-    }
-
-    if (s_is_detached) {
+    if (index == s_setting_count) {
         return 0;
     }
-    /* Le fichier est réécrit sans perdre les commentaires, même en fin de ligne. */
-    text = ft_fs_exists(FT_SETTINGS_FILE_NAME) ? (char *)ft_fs_load_file(FT_SETTINGS_FILE_NAME, &size) : NULL;
-    is_written = rewrite_settings(text, size, name, value);
-    ft_fs_free_file_contents(text);
-    return is_written;
+    store_value(&s_settings[index], value);
+    s_is_pending[index] = 1;
+    if (s_is_detached) {
+        s_is_pending[index] = 0;
+        return 0;
+    }
+    return s_change_depth > 0 ? 1 : save_pending();
 }

@@ -69,7 +69,8 @@ int ft_srf_parse(const void *data, size_t size, FtSrfLevel *level)
     level->lower_list_count = ft_le_read_i32(&reader);
     if (reader.failed || level->column_count <= 0 || level->row_count <= 0 || level->bound_count < 0 ||
         level->upper_list_count < 0 || level->lower_list_count < 0 ||
-        (size_t)level->column_count * (size_t)level->row_count > size / SRF_CELL_SIZE ||
+        /* Par division : le produit des dimensions déborderait en 32 bits avant d'être comparé. */
+        (size_t)level->column_count > size / SRF_CELL_SIZE / (size_t)level->row_count ||
         (size_t)level->bound_count > size / SRF_BOUND_SIZE ||
         (size_t)level->upper_list_count + (size_t)level->lower_list_count > size / SRF_LIST_ENTRY_SIZE) {
         memset(level, 0, sizeof(*level));

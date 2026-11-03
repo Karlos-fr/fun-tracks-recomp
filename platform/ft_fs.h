@@ -203,6 +203,17 @@ void ft_fs_free_file_contents(void *contents);
 long ft_fs_write_file(const char *game_path, const void *source, size_t byte_count);
 
 /**
+ * @brief Remplace un fichier entier sans risquer l'ancien : le contenu est d'abord écrit en entier dans
+ *        un fichier voisin (nom suivi de « .new »), qui prend ensuite la place de l'ancien d'un seul coup.
+ *        Si l'écriture échoue, l'ancien fichier reste intact.
+ * @param game_path Chemin du jeu.
+ * @param source Contenu.
+ * @param byte_count Taille du contenu.
+ * @return true si le fichier a été remplacé.
+ */
+bool ft_fs_replace_file(const char *game_path, const void *source, size_t byte_count);
+
+/**
  * @brief Supprime un fichier (fantômes de course).
  * @param game_path Chemin du jeu.
  * @return true si le fichier a été supprimé ; false s'il n'existait pas, comme remove() en 1997.

@@ -267,6 +267,8 @@ void ft_local_players_save(int player)
     if (entry == NULL) {
         return;
     }
+    /* Toutes les clés du joueur, écrites en une fois. */
+    ft_settings_begin_changes();
     player_key(player, "device", key, sizeof(key));
     ft_settings_set(key, entry->device_identity);
     for (action = 0; action < FT_PLAYER_ACTION_COUNT; ++action) {
@@ -288,6 +290,7 @@ void ft_local_players_save(int player)
     ft_settings_set(key, entry->gearbox == 0 ? "manual" : "automatic");
     player_key(player, "auto_accelerate", key, sizeof(key));
     ft_settings_set(key, entry->auto_accelerate ? "yes" : "no");
+    ft_settings_end_changes();
     /* Touches du clavier des joueurs 1 et 2 : aussi dans les pages des touches du jeu. */
     if (player < 2 && ft_input_device_kind(entry->device) == FT_INPUT_DEVICE_KIND_KEYBOARD) {
         for (action = 0; action < 8; ++action) {

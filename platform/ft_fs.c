@@ -617,6 +617,31 @@ long ft_fs_write_file(const char *game_path, const void *source, size_t byte_cou
     return (long)transferred;
 }
 
+/** @brief Remplace un fichier entier sans risquer l'ancien (voir ft_fs.h). */
+bool ft_fs_replace_file(const char *game_path, const void *source, size_t byte_count)
+{
+    char temporary[FT_FS_PATH_CAPACITY];
+    char temporary_path[FT_FS_PATH_CAPACITY];
+    char path[FT_FS_PATH_CAPACITY];
+
+    if (SDL_strlcpy(temporary, game_path, sizeof(temporary)) + 4 >= sizeof(temporary)) {
+        return false;
+    }
+    SDL_strlcat(temporary, ".new", sizeof(temporary));
+    if (ft_fs_write_file(temporary, source, byte_count) != (long)byte_count) {
+        ft_fs_delete(temporary);
+        return false;
+    }
+    /* SDL_RenamePath remplace la destination existante, d'un seul coup (Windows comme POSIX). */
+    resolve_path(temporary, temporary_path);
+    resolve_path(game_path, path);
+    if (!SDL_RenamePath(temporary_path, path)) {
+        ft_fs_delete(temporary);
+        return false;
+    }
+    return true;
+}
+
 /**
  * @brief Supprime un fichier (fantômes de course).
  * @param game_path Chemin du jeu.

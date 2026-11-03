@@ -61,6 +61,7 @@ int main(void)
     failures += ft_unit_test_flat();
     failures += ft_unit_test_settings_file();
     failures += ft_unit_test_ghost_file();
+    failures += ft_unit_test_srf_file();
     failures += ft_unit_test_math();
     failures += ft_unit_test_recomp_settings();
     return failures != 0;

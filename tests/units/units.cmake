@@ -12,6 +12,7 @@ add_executable(ft_unit_tests
     ${PROJECT_SOURCE_DIR}/tests/units/flat_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/settings_file_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/ghost_file_test.c
+    ${PROJECT_SOURCE_DIR}/tests/units/srf_file_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/math_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/recomp_settings_test.c
     ${PROJECT_SOURCE_DIR}/tests/units/flat_kernels_reference_asm.asm

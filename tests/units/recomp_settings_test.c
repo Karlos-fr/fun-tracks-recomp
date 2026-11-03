@@ -1,6 +1,7 @@
 /**
  * @file recomp_settings_test.c
- * @brief Banc des réglages : création, migration des clés, conservation du texte et détachement.
+ * @brief Banc des réglages : création, migration des clés, conservation du texte, casse des valeurs
+ * libres, écriture groupée et détachement.
  *
  * Origine : aucune ; ajout de la recomp.
  */
@@ -86,7 +87,7 @@ int ft_unit_test_recomp_settings(void)
             ++setting_count;
         }
     }
-    if (text == NULL || setting_count != 44 ||
+    if (text == NULL || setting_count != 46 ||
         SDL_strcmp(ft_settings_get("weather", "absent"), "original") != 0 ||
         SDL_strcmp(ft_settings_get("fps_counter", "absent"), "no") != 0) {
         ft_unit_report("réglages de la recomp", 1, "fichier par défaut incomplet ou absent");
@@ -138,6 +139,31 @@ int ft_unit_test_recomp_settings(void)
         ++failures;
     }
     failures += check_contents("weather=snow\nengine=software\n", 14);
+    /* Un texte libre (nom de joueur) garde sa casse ; un choix fermé est rangé en minuscules. */
+    if (!ft_settings_set("player1_name", "JeanDupont") || !ft_settings_set("weather", "STORM") ||
+        SDL_strcmp(ft_settings_get("player1_name", ""), "JeanDupont") != 0 ||
+        SDL_strcmp(ft_settings_get("weather", ""), "storm") != 0) {
+        ft_unit_report("réglages de la recomp", 15, "casse des valeurs mal gardée");
+        ++failures;
+    }
+    ft_settings_reload();
+    if (SDL_strcmp(ft_settings_get("player1_name", ""), "JeanDupont") != 0) {
+        ft_unit_report("réglages de la recomp", 16, "nom de joueur changé à la relecture");
+        ++failures;
+    }
+    /* Un groupe de changements n'écrit le fichier qu'à sa fin, en une fois. */
+    ft_settings_begin_changes();
+    ft_settings_set("weather", "rain");
+    ft_settings_set("player1_name", "Ana");
+    failures += check_contents("weather=storm\nengine=software\nplayer1_name=JeanDupont\n", 17);
+    if (!ft_settings_end_changes()) {
+        ++failures;
+    }
+    failures += check_contents("weather=rain\nengine=software\nplayer1_name=Ana\n", 18);
+    if (ft_fs_exists(FT_SETTINGS_FILE_NAME ".new")) {
+        ft_unit_report("réglages de la recomp", 19, "fichier temporaire laissé");
+        ++failures;
+    }
     /* Un fichier existant vide reste vide : aucune remise à zéro des choix du joueur. */
     ft_fs_write_file(FT_SETTINGS_FILE_NAME, "", 0);
     ft_settings_reload();
@@ -166,5 +192,5 @@ int ft_unit_test_recomp_settings(void)
     }
     ft_fs_mount(FT_FS_SOURCE_DIRECTORY, "");
     SDL_RemovePath(directory);
-    return ft_unit_summary("réglages de la recomp", 15, failures);
+    return ft_unit_summary("réglages de la recomp", 20, failures);
 }

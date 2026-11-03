@@ -57,12 +57,27 @@ const char *ft_settings_get(const char *name, const char *default_value);
 
 /**
  * @brief Change un réglage et l'écrit dans le fichier : la ligne du réglage est remplacée (ou
- *        ajoutée à la fin) ; les autres lignes et les commentaires sont gardés.
+ *        ajoutée à la fin) ; les autres lignes et les commentaires sont gardés. Dans un groupe de
+ *        changements (ft_settings_begin_changes), l'écriture attend la fin du groupe. Le fichier est
+ *        remplacé d'un coup : une écriture qui échoue laisse l'ancien intact.
  * @param name Nom du réglage.
  * @param value Nouvelle valeur.
- * @return 1 si le fichier est écrit, 0 sinon (la valeur reste changée pour cette partie).
+ * @return 1 si le fichier est écrit (ou le sera avec le groupe), 0 sinon (la valeur reste changée pour
+ *         cette partie).
  */
 int ft_settings_set(const char *name, const char *value);
+
+/**
+ * @brief Ouvre un groupe de changements : les ft_settings_set suivants ne changent que la mémoire,
+ *        jusqu'à ft_settings_end_changes, qui écrit le fichier une seule fois. Les groupes s'emboîtent.
+ */
+void ft_settings_begin_changes(void);
+
+/**
+ * @brief Ferme un groupe de changements ; à la fin du dernier, écrit les réglages changés en une fois.
+ * @return 1 si le fichier est écrit (ou n'avait pas à l'être), 0 sinon.
+ */
+int ft_settings_end_changes(void);
 
 /**
  * @brief Détache les réglages de leur fichier (harnais) : il n'est ni lu ni écrit ; chaque réglage
