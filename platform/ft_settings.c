@@ -84,6 +84,7 @@ static const FtSettingDefault s_defaults[] = {
     { "suspension", NULL, "no" },
     { "smooth_surfaces", NULL, "no" },
     { "rounded_shapes", NULL, "no" },
+    { "camera_shake", NULL, "no" },
     { "check_updates", NULL, "yes" },
     { "3dfx_effects", NULL, "original" },
     { "3dfx_scenery", NULL, "original" },

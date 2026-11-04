@@ -41,6 +41,7 @@
 #include "render/ft_render_lights.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
+#include "render/ft_render_camera_shake.h"
 #include "render/ft_render_suspension.h"
 #include "render/ft_render_smooth_normals.h"
 
@@ -5684,6 +5685,32 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
     s_view_forward = NULL;
 }
 
+/** Vues de l'image telles que tracées : celles de la scène, caméras secouées (ft_render_camera_shake.h). */
+static FtRenderSceneView s_shown_views[FT_RENDER_SCENE_MAX_VIEWS];
+static int s_shown_view_count;
+
+/**
+ * @brief Vues de l'image telles que tracées : copies de celles de la scène, avec les secousses de la caméra.
+ * @param view_count Reçoit le nombre de vues.
+ * @param is_new_frame Non nul au début de la préparation d'une image : les copies sont refaites ; sinon,
+ *        celles de la préparation sont rendues.
+ * @return Les vues.
+ */
+static const FtRenderSceneView *shown_views(int *view_count, int is_new_frame)
+{
+    if (is_new_frame) {
+        const FtRenderSceneView *views = ft_render_scene_get_views(&s_shown_view_count);
+
+        if (s_shown_view_count > FT_RENDER_SCENE_MAX_VIEWS) {
+            s_shown_view_count = FT_RENDER_SCENE_MAX_VIEWS;
+        }
+        SDL_memcpy(s_shown_views, views, (size_t)s_shown_view_count * sizeof(FtRenderSceneView));
+        ft_render_camera_shake_apply(s_shown_views, s_shown_view_count);
+    }
+    *view_count = s_shown_view_count;
+    return s_shown_views;
+}
+
 /**
  * @brief Prépare les vues de la scène de l'image (ft_render_scene) : caméras, objets, maillages
  * convertis, pages de texture et palettes envoyées à la carte graphique.
@@ -5707,8 +5734,9 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
 
     ft_render_scene_apply_car_viewer();
     ft_render_suspension_update();
+    ft_render_camera_shake_update();
     update_track_shapes();
-    views = ft_render_scene_get_views(&view_count);
+    views = shown_views(&view_count, 1);
     /* Horloge partant d'un point tiré au hasard au lancement (ft_render_random_seed). */
     if (s_clock == 0) {
         s_clock = ft_render_random_seed() % (RIPPLE_CLOCK_PERIOD * RIPPLE_FRAMES_PER_SECOND);
@@ -6065,7 +6093,7 @@ void ft_render_webgpu_scene_draw(WGPUCommandEncoder encoder, WGPUTextureView col
     int msaa = resolve_view != NULL;
     int variant;
 
-    views = ft_render_scene_get_views(&view_count);
+    views = shown_views(&view_count, 0);
     if (view_count > s_frame.view_count) {
         view_count = s_frame.view_count;
     }

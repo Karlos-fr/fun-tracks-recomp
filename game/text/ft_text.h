@@ -285,6 +285,7 @@ typedef enum FtTextId {
     FT_TEXT_MENU_SUSPENSION, /**< Ligne SUSPENSION des options graphiques. */
     FT_TEXT_MENU_SMOOTH_SURFACES, /**< Ligne SURFACES LISSES des options graphiques. */
     FT_TEXT_MENU_ROUNDED_SHAPES, /**< Ligne FORMES ARRONDIES des options graphiques. */
+    FT_TEXT_MENU_CAMERA_SHAKE, /**< Ligne SECOUSSES CAMERA des options graphiques. */
     FT_TEXT_MENU_TIME_OF_DAY, /**< Ligne MOMENT des options graphiques. */
     FT_TEXT_MENU_DAY, /**< Moment : jour. */
     FT_TEXT_MENU_DUSK, /**< Moment : crépuscule. */

@@ -28,6 +28,8 @@
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 
+#include <SDL3/SDL.h>
+
 /* Nombre d'objets de placement 354 (reflets du soleil) comptés par ft_sim_create_world_objects.
  * Origine : 0x0054F9B8 g_FtObservedAbsoluteData_0054F9B8. */
 int32_t g_sim_lens_flare_count;

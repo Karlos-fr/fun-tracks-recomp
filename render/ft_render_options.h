@@ -46,6 +46,9 @@ typedef enum FtRenderOption {
                                           du décor (hors route) sont découpées et bombées, les arêtes plus vives
                                           que 25° + 5° par position restent droites (4 : 45°, 10 : 75°) ; normales
                                           calculées sur tout le circuit (ft_render_scene_set_track_objects). */
+    FT_RENDER_OPTION_CAMERA_SHAKE, /**< Secousses de la caméra (en 3D, image seule), curseur de 0 à 10 : 0 non ;
+                                        sinon leur force (5 : moyenne) ; chocs, réceptions, bosses, un peu la
+                                        vitesse et le turbo (ft_render_camera_shake.h). */
     /* Sous-menu ATMOSPHÈRE (docs/SKY_PLAN.md, étape 4) : météo, moment et ciel. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */
     FT_RENDER_OPTION_LENS,       /**< Météo sur la caméra (avec une météo ajoutée) : 0 non, 1 gouttes et flocons sur l'objectif. */
@@ -76,7 +79,7 @@ typedef enum FtRenderOption {
 
 /** Réglages des lignes des options graphiques (les premiers) ; les suivants sont ceux des sous-menus
  *  ATMOSPHÈRE puis 3DFX. */
-#define FT_RENDER_OPTION_GRAPHICS_COUNT (FT_RENDER_OPTION_ROUNDED_SHAPES + 1)
+#define FT_RENDER_OPTION_GRAPHICS_COUNT (FT_RENDER_OPTION_CAMERA_SHAKE + 1)
 /** Premier réglage du sous-menu ATMOSPHÈRE. */
 #define FT_RENDER_OPTION_FIRST_ATMOSPHERE FT_RENDER_OPTION_WEATHER
 /** Premier réglage du sous-menu 3DFX. */

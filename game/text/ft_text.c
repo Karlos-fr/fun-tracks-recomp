@@ -2604,6 +2604,14 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "RUNDADE FORMER",
         "FORMES ARRONDIES"
     },
+    [FT_TEXT_MENU_CAMERA_SHAKE] = {
+        "CAMERA SHAKE",
+        "KAMERAWACKELN",
+        "SCOSSE CAMERA",
+        "TEMBLOR DE CAMARA",
+        "KAMERASKAKNING",
+        "SECOUSSES CAMERA"
+    },
     [FT_TEXT_MENU_TIME_OF_DAY] = {
         "TIME OF DAY",
         "TAGESZEIT",
