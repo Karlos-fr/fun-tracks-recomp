@@ -40,12 +40,29 @@ fi
 
 export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 
+# Diagnostic dans log.txt (issue 9 : le jeu s'arrêtait sans rien dire) : système, exécutable, glibc et
+# bibliothèques manquantes. Le droit d'exécution peut se perdre en décompressant le zip : on le remet.
+BINARY="$GAMEDIR/funtracks.${DEVICE_ARCH}"
+echo "Fun Tracks: CFW=${CFW_NAME} ${CFW_VERSION} DEVICE=${DEVICE_NAME} ARCH=${DEVICE_ARCH} $(uname -srm)"
+echo "Fun Tracks: $(ldd --version 2>&1 | head -n 1)"
+if [ ! -f "$BINARY" ]; then
+  echo "Fun Tracks: $BINARY is missing (architecture ${DEVICE_ARCH} not provided)."
+  pm_message "This device (${DEVICE_ARCH}) is not supported yet."
+  sleep 8
+  pm_finish
+  exit 1
+fi
+chmod +x "$BINARY"
+ls -l "$BINARY"
+ldd "$BINARY" 2>&1 | grep -i "not found\|version" || echo "Fun Tracks: libraries found."
+
 # gptokeyb : seulement la combinaison de sortie ; la manette est lue par le jeu (SDL3).
 $GPTOKEYB "funtracks.${DEVICE_ARCH}" &
-pm_platform_helper "$GAMEDIR/funtracks.${DEVICE_ARCH}"
+pm_platform_helper "$BINARY"
 
 # Le jeu lit ses fichiers et ses réglages dans le dossier courant.
 cd "$DATADIR"
-"$GAMEDIR/funtracks.${DEVICE_ARCH}"
+"$BINARY"
+echo "Fun Tracks: the game exited with code $?."
 
 pm_finish

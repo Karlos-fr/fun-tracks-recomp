@@ -71,6 +71,8 @@ int ft_window_initialize(void)
     /* Le jeu garde son propre point d'entrée (WinMain) : SDL n'y installe pas le sien. */
     SDL_SetMainReady();
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+        /* Sans affichage (console sans pilote vidéo reconnu), dire pourquoi dans la sortie d'erreur. */
+        SDL_Log("Video initialization failed: %s", SDL_GetError());
         return 0;
     }
     s_close_event_type = SDL_RegisterEvents(2);
@@ -114,10 +116,12 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
         /* Fenêtre sans bord sur tout l'écran (WS_POPUP en 1997) ; l'écran garde sa résolution,
          * ft_render agrandit l'image du jeu (DirectDraw changeait le mode de l'écran). */
         if (!SDL_GetDisplayBounds(display, &bounds)) {
+            SDL_Log("Screen size unavailable: %s", SDL_GetError());
             return 0;
         }
         s_window = SDL_CreateWindow(title, bounds.w, bounds.h, SDL_WINDOW_HIDDEN | SDL_WINDOW_BORDERLESS);
         if (s_window == NULL) {
+            SDL_Log("Window creation failed: %s", SDL_GetError());
             return 0;
         }
         SDL_SetWindowPosition(s_window, bounds.x, bounds.y);
@@ -140,6 +144,7 @@ int ft_window_create(const char *title, int is_fullscreen, int client_width, int
          * l'image suit la taille de la fenêtre. */
         s_window = SDL_CreateWindow(title, client_width, client_height, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
         if (s_window == NULL) {
+            SDL_Log("Window creation failed: %s", SDL_GetError());
             return 0;
         }
         SDL_SetWindowPosition(s_window, SDL_WINDOWPOS_CENTERED_DISPLAY(display), SDL_WINDOWPOS_CENTERED_DISPLAY(display));
