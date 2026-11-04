@@ -333,6 +333,20 @@ def build_menu_font(font_directory: pathlib.Path, output_scale: int, pack: pathl
     native_baseline = 13
     metrics = json.loads((font_directory / "metrics.json").read_text(encoding="utf-8"))
     scale = metrics["outline_px"]
+    # Les lettres de l'original touchent le haut de leur case (son contour), et donc le haut des capsules :
+    # toutes descendent d'autant que le permet la plus basse des lettres sans jambage (les rondes, C, O, S,
+    # passent un peu sous la ligne de base).
+    def ink_rows(path: pathlib.Path) -> tuple[int, int]:
+        """Première et dernière rangées (+ 1) où la lettre a de l'encre."""
+        rows = Image.open(path).getchannel("A").point(lambda value: 255 if value > 16 else 0).getbbox()
+        return (rows[1], rows[3]) if rows else (0, 0)
+
+    descent = scale * 2
+    lowering = min(glyph["native_source_size"][1] * scale - native_baseline * scale - (bottom - glyph["baseline_from_top_px"])
+                   for glyph in metrics["glyphs"] if "bright" in glyph["png"]
+                   for _, bottom in [ink_rows(font_directory / glyph["png"]["bright"])]
+                   if bottom - glyph["baseline_from_top_px"] < descent)
+    line = native_baseline * scale + lowering
     written = 0
     for glyph in metrics["glyphs"]:
         native_width, native_height = glyph["native_source_size"]
@@ -346,9 +360,21 @@ def build_menu_font(font_directory: pathlib.Path, output_scale: int, pack: pathl
                 # Plus large que la case (H, M, N… : au plus un cinquième) : resserrée en largeur seulement,
                 # pour garder la hauteur de toutes les lettres d'un mot.
                 image = image.resize((canvas_size[0], image.height), Image.LANCZOS)
-            top = min(max(native_baseline * scale - baseline, 0), canvas_size[1] - image.height)
+            # Ce qui dépasse la case au-dessus de la ligne de base (accent d'une majuscule) ou en dessous
+            # (queue du Q, virgule, parenthèse) est tassé en hauteur, chaque partie à part : la lettre garde sa
+            # ligne de base et son corps, au lieu d'être déplacée ou coupée.
+            ink_top, ink_bottom = ink_rows(font_directory / glyph["png"][color])
+            parts = []
+            for start, end, room in ((ink_top, baseline, line), (baseline, ink_bottom, canvas_size[1] - line)):
+                part = image.crop((0, start, image.width, end)) if end > start else None
+                if part is not None and part.height > room:
+                    part = part.resize((part.width, room), Image.LANCZOS)
+                parts.append(part)
             canvas = Image.new("RGBA", canvas_size, (0, 0, 0, 0))
-            canvas.alpha_composite(image, (0, top))
+            if parts[0] is not None:
+                canvas.alpha_composite(parts[0], (0, line - parts[0].height))
+            if parts[1] is not None:
+                canvas.alpha_composite(parts[1], (0, line))
             canvas = canvas.resize((native_width * output_scale, native_height * output_scale), Image.LANCZOS)
             for font_name in font_names:
                 target = pack / "Baltazar" / "data" / f"{font_name}.lft" / f"{glyph['id']}.png"
