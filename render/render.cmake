@@ -55,6 +55,7 @@ add_library(ft_render STATIC
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_lights.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_splashes.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_suspension.c
+    ${CMAKE_CURRENT_LIST_DIR}/ft_render_smooth_normals.c
     ${CMAKE_CURRENT_LIST_DIR}/ft_render_texture_pack.c
     ${CMAKE_CURRENT_LIST_DIR}/software/ft_render_sprite.c
     ${CMAKE_CURRENT_LIST_DIR}/software/ft_render_rotated_sprite.c

@@ -42,6 +42,8 @@ static const OptionInfo s_options[FT_RENDER_OPTION_COUNT] = {
     { "fps_counter", { "no", "yes" }, 2, 0, { 0 } },
     { "menu_size", { "normal", "large", "larger" }, 3, 0, { 0 } },
     { "suspension", { "no", "yes" }, 2, 0, { 0 } },
+    { "smooth_surfaces", { "no", "yes" }, 2, 0, { 0 } },
+    { "rounded_shapes", { "no", "yes" }, 2, 0, { 0 } },
     { "weather", { "original", "rain", "storm", "snow" }, 4, 0, { 0 } },
     { "weather_camera", { "no", "yes" }, 2, 0, { 0 } },
     { "rain_ripples", { "no", "yes" }, 2, 0, { 0 } },
@@ -197,6 +199,7 @@ int ft_render_option_is_available(int option)
     case FT_RENDER_OPTION_SUN_DIRECTION:
     case FT_RENDER_OPTION_FILM_LOOK:
     case FT_RENDER_OPTION_AMBIENT_OCCLUSION:
+    case FT_RENDER_OPTION_SMOOTH_SURFACES:
         return ft_render_option_get(FT_RENDER_OPTION_LIGHTING) != 0;
     case FT_RENDER_OPTION_RIPPLES:
         return ft_render_option_effective(FT_RENDER_OPTION_REFLECTIONS) != 0 &&

@@ -82,6 +82,8 @@ static const FtSettingDefault s_defaults[] = {
     { "fps_counter", "compteur_fps", "no" },
     { "menu_size", NULL, "normal" },
     { "suspension", NULL, "no" },
+    { "smooth_surfaces", NULL, "no" },
+    { "rounded_shapes", NULL, "no" },
     { "check_updates", NULL, "yes" },
     { "3dfx_effects", NULL, "original" },
     { "3dfx_scenery", NULL, "original" },

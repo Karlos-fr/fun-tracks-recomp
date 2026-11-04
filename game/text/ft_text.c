@@ -2588,6 +2588,22 @@ static const char *const s_texts[FT_TEXT_COUNT][FT_LANGUAGE_COUNT] = {
         "FJÄDRING",
         "SUSPENSION"
     },
+    [FT_TEXT_MENU_SMOOTH_SURFACES] = {
+        "SMOOTH SURFACES",
+        "GLATTE FLAECHEN",
+        "SUPERFICI LISCE",
+        "SUPERFICIES SUAVES",
+        "MJUKA YTOR",
+        "SURFACES LISSES"
+    },
+    [FT_TEXT_MENU_ROUNDED_SHAPES] = {
+        "ROUNDED SHAPES",
+        "RUNDE FORMEN",
+        "FORME ARROTONDATE",
+        "FORMAS REDONDEADAS",
+        "RUNDADE FORMER",
+        "FORMES ARRONDIES"
+    },
     [FT_TEXT_MENU_TIME_OF_DAY] = {
         "TIME OF DAY",
         "TAGESZEIT",

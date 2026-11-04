@@ -42,6 +42,7 @@
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
 #include "render/ft_render_suspension.h"
+#include "render/ft_render_smooth_normals.h"
 
 #include <SDL3/SDL.h>
 #include <math.h>
@@ -93,6 +94,8 @@ typedef struct SceneVertex {
     float bounds[4];    /* Rectangle de texture de la face ou du sprite, en texels (u et v mini, u et
                            v maxi) : le filtrage lissé ne lit pas au-delà ; nul sans texture. */
     float puddle_depth; /* Démo : profondeur verticale entre eau et fond, en unités du jeu. */
+    float normal[3];    /* Faces : normale lissée du coin (ft_render_smooth_normals.h), dans le repère du
+                           maillage ; nulle sinon. */
 } SceneVertex;
 
 /** Matières des faces (docs/MATERIALS_PLAN.md, étape 0), dans les bits 24 à 31 de leur champ page.
@@ -257,7 +260,7 @@ typedef struct PipelineRecipe {
 /** Recettes des faces opaques, des faces mélangées et du fond des vues. */
 static PipelineRecipe s_recipes[3];
 /** Format des sommets de la scène, gardé pour les recettes. */
-static WGPUVertexAttribute s_vertex_attributes[8];
+static WGPUVertexAttribute s_vertex_attributes[9];
 static WGPUVertexBufferLayout s_vertex_layout;
 static WGPURenderPipeline s_opaque_pipelines[4];
 static WGPURenderPipeline s_blended_pipelines[4];
@@ -366,11 +369,12 @@ static const char *const s_shader_vertex_source[] = {
     "@group(1) @binding(4) var<uniform> pack_layers: array<vec4u, 64>;\n"
     "struct VertexInput { @location(0) position: vec3f, @location(1) texel: vec2f, @location(2) page: u32,\n"
     "    @location(3) corner: vec2f, @location(4) other0: vec3f, @location(5) other1: vec3f,\n"
-    "    @location(6) bounds: vec4f, @location(7) puddle_depth: f32 };\n"
+    "    @location(6) bounds: vec4f, @location(7) puddle_depth: f32, @location(8) normal: vec3f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
     "    @location(1) @interpolate(flat) page: u32, @location(2) @interpolate(flat) cull: u32,\n"
     "    @location(3) @interpolate(flat) view: u32, @location(4) @interpolate(flat) bounds: vec4f,\n"
-    "    @location(5) @interpolate(flat) tint: vec4f, @location(6) world: vec3f, @location(7) puddle_depth: f32 };\n"
+    "    @location(5) @interpolate(flat) tint: vec4f, @location(6) world: vec3f, @location(7) puddle_depth: f32,\n"
+    "    @location(8) smooth_normal: vec3f };\n"
     ,
     /* Profondeur d'un sommet avant la borne du jeu (Z + depth_bias). */
     "fn vertex_depth(view: View, object: Object, position: vec3f) -> f32 {\n"
@@ -420,6 +424,9 @@ static const char *const s_shader_vertex_source[] = {
     "    output.bounds = input.bounds;\n"
     "    output.tint = view.tint;\n"
     "    output.world = world;\n"
+    /* Normale lissée du coin, tournée comme l'objet (nulle : la face n'en a pas). */
+    "    output.smooth_normal = object.c0.xyz * input.normal.x + object.c1.xyz * input.normal.y +\n"
+    "                           object.c2.xyz * input.normal.z;\n"
     "    output.page = input.page;\n"
     "    output.view = u32(object.offset.w);\n"
     /* Faces des maillages (coin nul : ni sprite ni point) : éliminées vues de dos, comme le jeu
@@ -767,6 +774,15 @@ static const char *const s_shader_fragment_source[] = {
     "        normal = -normal;\n"
     "    }\n"
     "    let face_normal = normal;\n"
+    /* Surfaces lisses : la normale lissée du coin, du côté de la face, pour la lumière (soleil, ambiance,
+     * relief, lampes) ; l'orientation de la face reste celle qui reconnaît le sol plat. */
+    "    if ((u32(view.shadow_info.w) & 32u) != 0u && dot(input.smooth_normal, input.smooth_normal) > 0.0) {\n"
+    "        normal = normalize(input.smooth_normal);\n"
+    "        if (dot(normal, face_normal) < 0.0) {\n"
+    "            normal = -normal;\n"
+    "        }\n"
+    "    }\n"
+    "    let shade_normal = normal;\n"
     "    let material = input.page >> 24u;\n"
     /* Eau (rivières, mer ; faces animées par le jeu ou pages qui changent) : un miroir à plat, avec ou
      * sans pluie. */
@@ -813,7 +829,7 @@ static const char *const s_shader_fragment_source[] = {
     "    if (view.shadow_info.x > 0.5) {\n"
     "        shadow = sun_shadow(view, input.world);\n"
     "    }\n"
-    "    let direct = max(dot(face_normal, view.sun.xyz), 0.0) * shadow;\n"
+    "    let direct = max(dot(shade_normal, view.sun.xyz), 0.0) * shadow;\n"
     /* Flaques en volume : le miroir là où le contour le dit, sur le sol plat et mouillé ; autour, une
      * frange d'asphalte trempé, plus sombre. */
     "    var soaked = 1.0;\n"
@@ -864,7 +880,7 @@ static const char *const s_shader_fragment_source[] = {
     "    if (has_relief) {\n"
     "        let base = 0.3 - 0.15 * strong;\n"
     "        let bumped_light = base + (1.0 - base) * max(dot(normal, view.sun.xyz), 0.0) * shadow;\n"
-    "        let flat_light = base + (1.0 - base) * max(dot(face_normal, view.sun.xyz), 0.0) * shadow;\n"
+    "        let flat_light = base + (1.0 - base) * max(dot(shade_normal, view.sun.xyz), 0.0) * shadow;\n"
     "        lit *= clamp(bumped_light / flat_light, 0.5 - 0.15 * strong, 1.5 + 0.4 * strong);\n"
     "        let half_way = normalize(view.sun.xyz - normalize(input.world));\n"
     "        lit += view.sun_color.rgb * shadow * pow(max(dot(normal, half_way), 0.0), 18.0) * 0.12 * strong * view.sun.w;\n"
@@ -1231,6 +1247,9 @@ static const char *const s_shader_fragment_source[] = {
     "        var normal = normalize(cross(wx, wy));\n"
     "        if (dot(normal, input.world) > 0.0) {\n"
     "            normal = -normal;\n"
+    "        }\n"
+    "        if ((u32(views[input.view].shadow_info.w) & 32u) != 0u && dot(input.smooth_normal, input.smooth_normal) > 0.0) {\n"
+    "            normal = normalize(input.smooth_normal) * sign(dot(input.smooth_normal, normal));\n"
     "        }\n"
     "        var shine = vec3f(0.0);\n"
     "        rgb += color.rgb * point_lights(views[input.view], input.world, normal, vec3f(0.0), 1.0, &shine);\n"
@@ -1645,6 +1664,9 @@ static int create_pipelines(WGPUTextureFormat color_format)
     attributes[7].format = WGPUVertexFormat_Float32;
     attributes[7].offset = offsetof(SceneVertex, puddle_depth);
     attributes[7].shaderLocation = 7;
+    attributes[8].format = WGPUVertexFormat_Float32x3;
+    attributes[8].offset = offsetof(SceneVertex, normal);
+    attributes[8].shaderLocation = 8;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SceneVertex);
     vertex_layout.attributeCount = SDL_arraysize(s_vertex_attributes);
@@ -1981,6 +2003,10 @@ static void build_light(const FtRenderSceneView *view, const ShadowTile *tile, G
     }
     if (ft_render_option_effective(FT_RENDER_OPTION_RIPPLES) != 0) {
         out->shadow_info[3] += 4.0f;
+    }
+    /* Surfaces lisses (bit 32) : la lumière suit les normales lissées des coins. */
+    if (ft_render_option_effective(FT_RENDER_OPTION_SMOOTH_SURFACES) != 0) {
+        out->shadow_info[3] += 32.0f;
     }
     if (shadows == 0 || tile->layer < 0) {
         return;
@@ -2752,18 +2778,21 @@ static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t 
 #define FACES_3DFX_SHADOWS 4
 /** Météo d'origine (pas de météo ajoutée) : les gouttes du jeu (face 13) sont tracées. */
 #define FACES_GAME_RAIN 8
+/** Formes arrondies (FT_RENDER_OPTION_ROUNDED_SHAPES) : faces du décor découpées et bombées. */
+#define FACES_ROUNDED 16
 
 /**
- * @brief Réglages en service qui changent la conversion des faces d'un maillage : ceux du 3DFX, et la
- *        météo (une météo ajoutée remplace les gouttes du jeu).
- * @return Bits FACES_3DFX_* et FACES_GAME_RAIN.
+ * @brief Réglages en service qui changent la conversion des faces d'un maillage : ceux du 3DFX, la
+ *        météo (une météo ajoutée remplace les gouttes du jeu) et les formes arrondies.
+ * @return Bits FACES_3DFX_*, FACES_GAME_RAIN et FACES_ROUNDED.
  */
 static int faces_3dfx_mask(void)
 {
     return (ft_render_option_get(FT_RENDER_OPTION_WEATHER) == 0 ? FACES_GAME_RAIN : 0) |
            (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY) != 0 ? FACES_3DFX_SCENERY : 0) |
            (ft_render_option_effective(FT_RENDER_OPTION_3DFX_RAIN) != 0 ? FACES_3DFX_RAIN : 0) |
-           (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SHADOWS) != 0 ? FACES_3DFX_SHADOWS : 0);
+           (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SHADOWS) != 0 ? FACES_3DFX_SHADOWS : 0) |
+           (ft_render_option_get(FT_RENDER_OPTION_ROUNDED_SHAPES) != 0 ? FACES_ROUNDED : 0);
 }
 
 /**
@@ -3497,6 +3526,236 @@ static uint32_t face_material(int object_tag, uint32_t genre)
     return genre == 0u ? MATERIAL_ROAD : genre == 79u ? MATERIAL_DECOR : MATERIAL_GROUND;
 }
 
+/** Découpages successifs d'une face arrondie : chacun en fait quatre (deux : seize faces). */
+#define ROUND_LEVELS 2
+
+/** Coin d'une face pendant l'arrondi (FORMES ARRONDIES). */
+typedef struct RoundCorner {
+    double position[3];
+    float texel[2];
+    double normal[3];
+    int is_free; /* Sommet libre (ft_render_smooth_normals.h) : ses arêtes vers un autre sommet libre se
+                    bombent. */
+} RoundCorner;
+
+/**
+ * @brief Milieu d'une arête d'une face arrondie. Entre deux sommets libres, le milieu de la courbe
+ *        d'un triangle PN (Vlachos et al., 2001) : (P0 + P1) / 2 - (w01 N0 + w10 N1) / 8, avec
+ *        w01 = (P1 - P0) . N0 et w10 = (P0 - P1) . N1 ; sinon (arête vive, bord vers la route) le
+ *        milieu du segment, que la face voisine partage sans fente. Le calcul ne dépend que des deux
+ *        bouts, dans un ordre fixe : les deux faces d'une arête trouvent le même point.
+ * @param a Premier bout.
+ * @param b Second bout.
+ * @return Le milieu.
+ */
+static RoundCorner round_midpoint(const RoundCorner *a, const RoundCorner *b)
+{
+    const RoundCorner *p = a;
+    const RoundCorner *q = b;
+    RoundCorner middle;
+    double length;
+    int axis;
+
+    for (axis = 0; axis < 3; ++axis) {
+        if (a->position[axis] != b->position[axis]) {
+            if (b->position[axis] < a->position[axis]) {
+                p = b;
+                q = a;
+            }
+            break;
+        }
+    }
+    middle.is_free = p->is_free && q->is_free;
+    middle.texel[0] = (p->texel[0] + q->texel[0]) * 0.5f;
+    middle.texel[1] = (p->texel[1] + q->texel[1]) * 0.5f;
+    for (axis = 0; axis < 3; ++axis) {
+        middle.position[axis] = (p->position[axis] + q->position[axis]) * 0.5;
+        middle.normal[axis] = p->normal[axis] + q->normal[axis];
+    }
+    if (middle.is_free) {
+        double w01 = 0.0;
+        double w10 = 0.0;
+
+        for (axis = 0; axis < 3; ++axis) {
+            w01 += (q->position[axis] - p->position[axis]) * p->normal[axis];
+            w10 += (p->position[axis] - q->position[axis]) * q->normal[axis];
+        }
+        for (axis = 0; axis < 3; ++axis) {
+            middle.position[axis] -= (w01 * p->normal[axis] + w10 * q->normal[axis]) / 8.0;
+        }
+    }
+    length = SDL_sqrt(middle.normal[0] * middle.normal[0] + middle.normal[1] * middle.normal[1] +
+                      middle.normal[2] * middle.normal[2]);
+    for (axis = 0; axis < 3; ++axis) {
+        middle.normal[axis] = length > 0.0 ? middle.normal[axis] / length : p->normal[axis];
+    }
+    return middle;
+}
+
+/**
+ * @brief Découpe une face arrondie en quatre, autant de fois que demandé, et écrit les faces obtenues.
+ * @param cursor Prochaine place libre ; avancée des sommets écrits.
+ * @param model Sommet d'origine de la face (page, rectangle de texture, matière).
+ * @param corners Les trois coins, dans l'ordre de la face.
+ * @param levels Découpages encore à faire.
+ */
+static void round_triangle(SceneVertex **cursor, const SceneVertex *model, const RoundCorner corners[3], int levels)
+{
+    if (levels == 0) {
+        SceneVertex *out = *cursor;
+        int corner;
+        int axis;
+
+        for (corner = 0; corner < 3; ++corner) {
+            out[corner] = *model;
+            for (axis = 0; axis < 3; ++axis) {
+                out[corner].position[axis] = (float)corners[corner].position[axis];
+                out[corner].normal[axis] = (float)corners[corner].normal[axis];
+            }
+            out[corner].texel[0] = corners[corner].texel[0];
+            out[corner].texel[1] = corners[corner].texel[1];
+        }
+        link_triangle(out);
+        *cursor += 3;
+        return;
+    }
+    {
+        RoundCorner ab = round_midpoint(&corners[0], &corners[1]);
+        RoundCorner bc = round_midpoint(&corners[1], &corners[2]);
+        RoundCorner ca = round_midpoint(&corners[2], &corners[0]);
+        RoundCorner part[3];
+
+        part[0] = corners[0], part[1] = ab, part[2] = ca;
+        round_triangle(cursor, model, part, levels - 1);
+        part[0] = ab, part[1] = corners[1], part[2] = bc;
+        round_triangle(cursor, model, part, levels - 1);
+        part[0] = ca, part[1] = bc, part[2] = corners[2];
+        round_triangle(cursor, model, part, levels - 1);
+        part[0] = ab, part[1] = bc, part[2] = ca;
+        round_triangle(cursor, model, part, levels - 1);
+    }
+}
+
+/**
+ * @brief Formes arrondies (FT_RENDER_OPTION_ROUNDED_SHAPES) : remplace chaque face opaque arrondissable
+ *        par seize faces bombées selon les normales lissées de ses coins ; les autres sont gardées.
+ * @param vertices Faces opaques (trois sommets chacune) ; remplacées par le nouveau tableau.
+ * @param count Nombre de sommets ; mis à jour.
+ * @param is_roundable Par face : non nul si elle s'arrondit.
+ * @param is_free Par sommet : non nul si son coin est libre (ft_render_smooth_normals.h).
+ */
+static void round_faces(SceneVertex **vertices, uint32_t *count, const unsigned char *is_roundable,
+                        const unsigned char *is_free)
+{
+    uint32_t pieces = 1u << (2 * ROUND_LEVELS);
+    uint32_t total = 0;
+    uint32_t face;
+    SceneVertex *result;
+    SceneVertex *cursor;
+
+    for (face = 0; face < *count / 3; ++face) {
+        total += is_roundable[face] ? pieces * 3 : 3;
+    }
+    if (total == *count) {
+        return;
+    }
+    result = (SceneVertex *)SDL_malloc((size_t)total * sizeof(SceneVertex));
+    if (result == NULL) {
+        return;
+    }
+    cursor = result;
+    for (face = 0; face < *count / 3; ++face) {
+        const SceneVertex *source = *vertices + face * 3;
+
+        if (is_roundable[face]) {
+            RoundCorner corners[3];
+            int corner;
+            int axis;
+
+            for (corner = 0; corner < 3; ++corner) {
+                for (axis = 0; axis < 3; ++axis) {
+                    corners[corner].position[axis] = source[corner].position[axis];
+                    corners[corner].normal[axis] = source[corner].normal[axis];
+                }
+                corners[corner].texel[0] = source[corner].texel[0];
+                corners[corner].texel[1] = source[corner].texel[1];
+                corners[corner].is_free = is_free[face * 3 + (uint32_t)corner];
+            }
+            round_triangle(&cursor, source, corners, ROUND_LEVELS);
+        } else {
+            SDL_memcpy(cursor, source, sizeof(SceneVertex) * 3);
+            cursor += 3;
+        }
+    }
+    SDL_free(*vertices);
+    *vertices = result;
+    *count = total;
+}
+
+/**
+ * @brief Écrit les normales lissées des coins d'une face texturée qui vient d'être ajoutée.
+ * @param out Ses trois sommets.
+ * @param corners Ses coins (ft_render_smooth_normals).
+ */
+static void set_corner_normals(SceneVertex *out, const FtSmoothCorners *corners)
+{
+    int corner;
+
+    for (corner = 0; corner < 3; ++corner) {
+        SDL_memcpy(out[corner].normal, corners->normals[corner], sizeof(out[corner].normal));
+    }
+}
+
+/**
+ * @brief Faces texturées d'un maillage pour le lissage (ft_render_smooth_normals) : leurs coins, et
+ *        celles qui s'arrondissent (FORMES ARRONDIES : faces opaques du décor fixe, ni route, ni eau, ni
+ *        lueur, ni objet mobile).
+ * @param mesh Maillage.
+ * @param object_tag Étiquette de l'objet.
+ * @param is_rounded Non nul si les formes arrondies sont en service.
+ * @param is_glowing Non nul pour un maillage lumineux.
+ * @param faces Reçoit les faces texturées (mesh[1] places au plus).
+ * @return Nombre de faces texturées, dans l'ordre du maillage.
+ */
+static int collect_smooth_faces(const int32_t *mesh, int object_tag, int is_rounded, int is_glowing,
+                                FtSmoothFace *faces)
+{
+    const int32_t *vertices = mesh + 2;
+    const int32_t *face = mesh + 2 + mesh[0] * 3;
+    int count = 0;
+    int32_t index;
+
+    for (index = 0; index < mesh[1]; ++index) {
+        int code = (signed char)(face[0] & 0xff);
+
+        if (code < 0 || code >= FACE_CODE_COUNT || s_face_code_dwords[code] == 0) {
+            break;
+        }
+        if (s_face_code_dwords[code] == 11) {
+            FtSmoothFace *out = &faces[count++];
+            int corner;
+
+            SDL_zerop(out);
+            out->is_used = 1;
+            for (corner = 0; corner < 3; ++corner) {
+                if (face[1 + corner] < 0 || face[1 + corner] >= mesh[0]) {
+                    out->is_used = 0;
+                } else {
+                    SDL_memcpy(out->corners[corner], vertices + face[1 + corner] * 3, sizeof(out->corners[corner]));
+                }
+            }
+            if (out->is_used && is_rounded && !is_glowing && object_tag < 100 && (code == 17 || code == 21) &&
+                !ft_render_scene_is_water_face(face)) {
+                uint32_t material = face_material(object_tag, (uint32_t)face[0] >> 16);
+
+                out->is_roundable = material == MATERIAL_DECOR || material == MATERIAL_GROUND;
+            }
+        }
+        face += s_face_code_dwords[code];
+    }
+    return count;
+}
+
 /**
  * @brief Convertit un maillage du jeu : faces opaques (17, 21), translucides (18, 19, 22, 23)
  * et ombres (20) ; les autres codes sont comptés mais pas tracés.
@@ -3535,6 +3794,12 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     /* Réglages 3DFX : faces tracées comme la commande du même code de fun_3dfx.exe. */
     int faces_3dfx = faces_3dfx_mask();
     WGPUBufferDescriptor descriptor = WGPU_BUFFER_DESCRIPTOR_INIT;
+    FtSmoothFace *smooth_faces;
+    FtSmoothCorners *smooth_corners;
+    unsigned char *opaque_roundable;
+    unsigned char *opaque_free;
+    int textured_count;
+    int textured_index = 0;
 
     if (slot >= MAX_MESHES || mesh[0] < 0 || face_count < 0) {
         return -1;
@@ -3547,20 +3812,36 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
     }
     opaque = (SceneVertex *)SDL_calloc((size_t)(face_count > 0 ? face_count : 1) * 3, sizeof(SceneVertex));
     blended = (SceneVertex *)SDL_calloc((size_t)(face_count > 0 ? face_count : 1) * 6, sizeof(SceneVertex));
-    if (opaque == NULL || blended == NULL) {
+    /* Normales lissées des faces texturées (SURFACES LISSES, FORMES ARRONDIES), et pour l'arrondi, par
+     * face opaque et par sommet : arrondissable, libre. */
+    smooth_faces = (FtSmoothFace *)SDL_malloc((size_t)(face_count > 0 ? face_count : 1) * sizeof(FtSmoothFace));
+    smooth_corners = (FtSmoothCorners *)SDL_malloc((size_t)(face_count > 0 ? face_count : 1) * sizeof(FtSmoothCorners));
+    opaque_roundable = (unsigned char *)SDL_calloc((size_t)(face_count > 0 ? face_count : 1), 1);
+    opaque_free = (unsigned char *)SDL_calloc((size_t)(face_count > 0 ? face_count : 1) * 3, 1);
+    if (opaque == NULL || blended == NULL || smooth_faces == NULL || smooth_corners == NULL ||
+        opaque_roundable == NULL || opaque_free == NULL) {
         SDL_free(opaque);
         SDL_free(blended);
+        SDL_free(smooth_faces);
+        SDL_free(smooth_corners);
+        SDL_free(opaque_roundable);
+        SDL_free(opaque_free);
         return -1;
     }
+    textured_count = collect_smooth_faces(mesh, object_tag, (faces_3dfx & FACES_ROUNDED) != 0, is_glowing, smooth_faces);
+    ft_render_smooth_normals(smooth_faces, textured_count, smooth_corners);
     for (face_index = 0; face_index < face_count; ++face_index) {
         int code = (signed char)(face[0] & 0xff);
         uint32_t first_opaque = opaque_count;
         uint32_t first_blended = blended_count;
         uint32_t material;
+        int textured;
 
         if (code < 0 || code >= FACE_CODE_COUNT || s_face_code_dwords[code] == 0) {
             break; /* Le jeu arrête la liste. */
         }
+        /* Rang de la face parmi les faces texturées (collect_smooth_faces suit le même ordre). */
+        textured = s_face_code_dwords[code] == 11 && textured_index < textured_count ? textured_index++ : -1;
         if (++s_face_code_counts[code] == 1 && SDL_getenv("FT_RENDER_SCENE_LOG") != NULL) {
             SDL_Log("tracé 3D : première face de code %d", code);
         }
@@ -3708,6 +3989,11 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                 }
                 if (code == 17 || code == 21) {
                     add_textured_face(&opaque[opaque_count], vertices, face, page);
+                    if (textured >= 0) {
+                        set_corner_normals(&opaque[opaque_count], &smooth_corners[textured]);
+                        opaque_roundable[opaque_count / 3] = (unsigned char)smooth_faces[textured].is_roundable;
+                        SDL_memcpy(&opaque_free[opaque_count], smooth_corners[textured].is_free, 3);
+                    }
                     opaque_count += 3;
                 } else if ((faces_3dfx & FACES_3DFX_SCENERY) != 0 && (code == 19 || code == 23)) {
                     /* 3dfx : les cases redessinées des circuits (mer de Snake Island, feuillage de Lost
@@ -3715,11 +4001,17 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
                      * découpée (comparée à l'original en course ; la table de mélange du jeu les
                      * brunissait). Les faces 18 (lueurs des lampadaires) gardent le mélange du jeu. */
                     add_textured_face(&opaque[opaque_count], vertices, face, ((uint32_t)SCENE_BLEND_CUTOUT << 16) | page);
+                    if (textured >= 0) {
+                        set_corner_normals(&opaque[opaque_count], &smooth_corners[textured]);
+                    }
                     opaque_count += 3;
                 } else {
                     uint32_t kind = (code == 18 || code == 22) ? SCENE_BLEND_TRANSLUCENT : SCENE_BLEND_OVERLAY;
 
                     add_textured_face(&blended[blended_count], vertices, face, (kind << 16) | page);
+                    if (textured >= 0) {
+                        set_corner_normals(&blended[blended_count], &smooth_corners[textured]);
+                    }
                     blended_count += 3;
                 }
             }
@@ -3741,6 +4033,13 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
         }
         face += s_face_code_dwords[code];
     }
+    if ((faces_3dfx & FACES_ROUNDED) != 0) {
+        round_faces(&opaque, &opaque_count, opaque_roundable, opaque_free);
+    }
+    SDL_free(smooth_faces);
+    SDL_free(smooth_corners);
+    SDL_free(opaque_roundable);
+    SDL_free(opaque_free);
     if (s_puddle_demo != FT_PUDDLE_DEMO_OFF && s_puddle_demo != FT_PUDDLE_DEMO_VOLUME && object_tag < 100 && is_level_object) {
         build_puddle_demo_mesh(&opaque, &opaque_count, puddle_seed);
     }
