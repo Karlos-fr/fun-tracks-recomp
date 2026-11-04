@@ -191,6 +191,21 @@ static PostTexture s_before_dither;
 static WGPURenderPipeline s_dither_pipeline;
 /** Scène à quatre échantillons par pixel (MSAA). */
 static PostTexture s_multisampled;
+/** Aperçus des voitures des menus, ramenés de leurs quatre échantillons (transparents autour). */
+static PostTexture s_overlay;
+/** Pose de s_overlay sur l'image, alpha prémultiplié. */
+static WGPURenderPipeline s_overlay_pipeline;
+
+/** Shader WGSL de la pose des aperçus : la texture telle quelle (couleur déjà multipliée par l'alpha). */
+static const char s_overlay_shader_source[] =
+    "@group(0) @binding(0) var source: texture_2d<f32>;\n"
+    "@vertex fn vertex_cover(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {\n"
+    "    let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));\n"
+    "    return vec4f(corner * 2.0 - 1.0, 0.0, 1.0);\n"
+    "}\n"
+    "@fragment fn fragment_overlay(@builtin(position) position: vec4f) -> @location(0) vec4f {\n"
+    "    return textureLoad(source, vec2i(position.xy), 0);\n"
+    "}\n";
 
 /**
  * @brief Chaîne WebGPU d'une chaîne C.
@@ -285,21 +300,24 @@ static WGPUTextureView ensure_texture(PostTexture *texture, int width, int heigh
 }
 
 /**
- * @brief Pipeline d'une passe plein écran du shader.
- * @param module Shader des passes.
- * @param layout Disposition des liaisons (groupe 0).
- * @param entry_point Point d'entrée du fragment.
+ * @brief Pipeline d'une passe plein écran, avec un mélange.
+ * @param module Module des shaders.
+ * @param layout Disposition des liaisons.
+ * @param entry_point Point d'entrée du traitement des pixels.
  * @param sample_count Échantillons par pixel de la cible.
- * @return Pipeline, ou NULL en cas d'échec.
+ * @param blend Mélange avec l'image, ou NULL pour la remplacer.
+ * @return Le pipeline, ou NULL.
  */
-static WGPURenderPipeline create_pipeline(WGPUShaderModule module, WGPUPipelineLayout layout,
-                                          const char *entry_point, uint32_t sample_count)
+static WGPURenderPipeline create_blended_pipeline(WGPUShaderModule module, WGPUPipelineLayout layout,
+                                                  const char *entry_point, uint32_t sample_count,
+                                                  const WGPUBlendState *blend)
 {
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
     WGPUFragmentState fragment = WGPU_FRAGMENT_STATE_INIT;
     WGPURenderPipelineDescriptor descriptor = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
 
     target.format = s_format;
+    target.blend = blend;
     fragment.module = module;
     fragment.entryPoint = string_view(entry_point);
     fragment.targetCount = 1;
@@ -311,6 +329,20 @@ static WGPURenderPipeline create_pipeline(WGPUShaderModule module, WGPUPipelineL
     descriptor.multisample.count = sample_count;
     descriptor.fragment = &fragment;
     return wgpuDeviceCreateRenderPipeline(s_device, &descriptor);
+}
+
+/**
+ * @brief Pipeline d'une passe plein écran qui remplace l'image.
+ * @param module Module des shaders.
+ * @param layout Disposition des liaisons.
+ * @param entry_point Point d'entrée du traitement des pixels.
+ * @param sample_count Échantillons par pixel de la cible.
+ * @return Le pipeline, ou NULL.
+ */
+static WGPURenderPipeline create_pipeline(WGPUShaderModule module, WGPUPipelineLayout layout,
+                                          const char *entry_point, uint32_t sample_count)
+{
+    return create_blended_pipeline(module, layout, entry_point, sample_count, NULL);
 }
 
 /** @brief Prépare les passes sur l'image de la scène (voir ft_render_webgpu_post.h). */
@@ -371,6 +403,20 @@ int ft_render_webgpu_post_create(WGPUDevice device, WGPUQueue queue, WGPUTexture
         s_dither_pipeline = create_pipeline(module, pipeline_layout, "fragment_dither", 1);
         wgpuShaderModuleRelease(module);
     }
+    wgsl.code = string_view(s_overlay_shader_source);
+    module = wgpuDeviceCreateShaderModule(s_device, &module_descriptor);
+    if (module != NULL) {
+        WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
+
+        /* Alpha prémultiplié : la couleur ramenée des quatre échantillons est déjà multipliée par la
+         * part couverte du pixel. */
+        blend.color.operation = WGPUBlendOperation_Add;
+        blend.color.srcFactor = WGPUBlendFactor_One;
+        blend.color.dstFactor = WGPUBlendFactor_OneMinusSrcAlpha;
+        blend.alpha = blend.color;
+        s_overlay_pipeline = create_blended_pipeline(module, pipeline_layout, "fragment_overlay", 1, &blend);
+        wgpuShaderModuleRelease(module);
+    }
     wgpuPipelineLayoutRelease(pipeline_layout);
     sampler_descriptor.magFilter = WGPUFilterMode_Linear;
     sampler_descriptor.minFilter = WGPUFilterMode_Linear;
@@ -411,6 +457,8 @@ void ft_render_webgpu_post_destroy(void)
     release_texture(&s_between);
     release_texture(&s_reflected);
     release_texture(&s_multisampled);
+    release_texture(&s_overlay);
+    release_pipeline(&s_overlay_pipeline);
     release_pipeline(&s_copy_pipeline);
     release_pipeline(&s_fxaa_pipeline);
     release_pipeline(&s_sharpen_pipeline);
@@ -480,6 +528,59 @@ WGPUTextureView ft_render_webgpu_post_multisampled(WGPUCommandEncoder encoder)
         draw_pass(encoder, s_multisampled_copy_pipeline, &s_scene, view);
     }
     return view;
+}
+
+/** @brief Texture à quatre échantillons vidée pour les aperçus (voir ft_render_webgpu_post.h). */
+WGPUTextureView ft_render_webgpu_post_overlay_begin(WGPUCommandEncoder encoder, WGPUTextureView *resolve_view)
+{
+    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    WGPURenderPassEncoder pass;
+    WGPUTextureView view;
+
+    if (s_scene.group == NULL || s_overlay_pipeline == NULL ||
+        ensure_texture(&s_overlay, s_scene.width, s_scene.height, 1) == NULL) {
+        return NULL;
+    }
+    view = ensure_texture(&s_multisampled, s_scene.width, s_scene.height, FT_RENDER_WEBGPU_POST_SAMPLES);
+    if (view == NULL) {
+        return NULL;
+    }
+    /* Vidée, transparente, et ramenée vide : sans aperçu tracé, la pose n'ajoute rien. */
+    attachment.view = view;
+    attachment.resolveTarget = s_overlay.view;
+    attachment.loadOp = WGPULoadOp_Clear;
+    attachment.storeOp = WGPUStoreOp_Store;
+    pass_descriptor.colorAttachmentCount = 1;
+    pass_descriptor.colorAttachments = &attachment;
+    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
+    *resolve_view = s_overlay.view;
+    return view;
+}
+
+/** @brief Pose les aperçus sur l'image (voir ft_render_webgpu_post.h). */
+void ft_render_webgpu_post_overlay_end(WGPUCommandEncoder encoder, WGPUTextureView surface_view)
+{
+    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    WGPURenderPassEncoder pass;
+
+    if (s_overlay.group == NULL || s_overlay_pipeline == NULL) {
+        return;
+    }
+    attachment.view = surface_view;
+    attachment.loadOp = WGPULoadOp_Load;
+    attachment.storeOp = WGPUStoreOp_Store;
+    pass_descriptor.colorAttachmentCount = 1;
+    pass_descriptor.colorAttachments = &attachment;
+    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+    wgpuRenderPassEncoderSetPipeline(pass, s_overlay_pipeline);
+    wgpuRenderPassEncoderSetBindGroup(pass, 0, s_overlay.group, 0, NULL);
+    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
 }
 
 /** @brief Recopie la texture intermédiaire, lissée puis renforcée (voir ft_render_webgpu_post.h). */

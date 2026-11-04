@@ -1454,7 +1454,21 @@ static void present(const uint32_t *pixels, const uint32_t *palette, const uint3
         draw_layer(encoder, view, image_pipeline(1), s_overlay_bind_group, &interface_area);
         ft_render_webgpu_sprites_draw(encoder, view, s_surface_width, s_surface_height, &image_area, palette,
                                       interface_area.width > image_area.width ? overlay_width : s_image_width);
-        ft_render_webgpu_scene_draw(encoder, view, NULL, 0, 0);
+        /* Aperçus des voitures des menus, posés sur l'interface : avec l'anticrénelage, tracés à quatre
+         * échantillons dans une texture transparente, puis posés bords adoucis. */
+        {
+            WGPUTextureView resolved = NULL;
+            WGPUTextureView preview = antialiasing != FT_RENDER_ANTIALIASING_NONE && scene_view != view
+                                          ? ft_render_webgpu_post_overlay_begin(encoder, &resolved)
+                                          : NULL;
+
+            if (preview != NULL) {
+                ft_render_webgpu_scene_draw(encoder, preview, resolved, 0, 0);
+                ft_render_webgpu_post_overlay_end(encoder, view);
+            } else {
+                ft_render_webgpu_scene_draw(encoder, view, NULL, 0, 0);
+            }
+        }
     }
     /* Effet : toute la zone 4:3, ou toute la largeur pour un calque plus large que 4:3. */
     if (effect != NULL) {

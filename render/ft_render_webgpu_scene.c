@@ -619,13 +619,22 @@ static const char *const s_shader_fragment_source[] = {
     "    let uv = view.shadow_tile.xy + inner * view.shadow_tile.z;\n"
     "    let depth = p.z - bias;\n"
     "    let soft = view.effects.y;\n"
+    /* Ombre nette : neuf comparaisons lissées, un texel d'écart (filtre en tente de trois texels) : le bord
+     * de l'ombre est une rampe, sans les marches des texels de la carte. */
     "    if (soft <= 0.0) {\n"
-    "        return textureSampleCompareLevel(shadow_map, shadow_sampler, uv, layer, depth);\n"
+    "        var hard = 0.0;\n"
+    "        for (var y = -1; y <= 1; y++) {\n"
+    "            for (var x = -1; x <= 1; x++) {\n"
+    "                hard += textureSampleCompareLevel(shadow_map, shadow_sampler, uv + vec2f(f32(x), f32(y)) / size, layer, depth);\n"
+    "            }\n"
+    "        }\n"
+    "        return hard / 9.0;\n"
     "    }\n"
     /* Ombres douces (docs/ATMOSPHERE_PLAN.md, étape 2) : profondeur moyenne des obstacles autour du
      * point (8 lectures en spirale), puis pénombre d'autant plus large que l'obstacle est loin au-dessus
      * (effects.w : profondeur de la carte en unités du monde), filtrée par 12 comparaisons lissées en
-     * spirale. Nette au pied des objets, floue plus loin ; mêmes largeurs dans le monde aux deux cascades. */
+     * spirale. Nette au pied des objets (pénombre de deux texels au moins : pas de marches), floue plus
+     * loin ; mêmes largeurs dans le monde aux deux cascades. */
     "    let search = max((3.0 + 9.0 * soft) * view.effects.z / texel, 1.0);\n"
     "    var blockers = 0.0;\n"
     "    var sum = 0.0;\n"
@@ -643,7 +652,7 @@ static const char *const s_shader_fragment_source[] = {
     "        return 1.0;\n"
     "    }\n"
     "    let gap = (depth - sum / blockers) * view.effects.w;\n"
-    "    let radius = clamp((0.5 + gap * 0.05) * soft / texel, 1.0, 14.0);\n"
+    "    let radius = clamp((0.5 + gap * 0.05) * soft / texel, 2.0, 14.0);\n"
     "    var lit = 0.0;\n"
     "    for (var i = 0; i < 12; i++) {\n"
     "        let a = f32(i) * 2.39996 + 0.7;\n"
@@ -5254,7 +5263,9 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
     }
     wgpuQueueWriteBuffer(s_queue, s_viewport_buffer, 0, s_frame.viewports,
                          sizeof(s_frame.viewports[0]) * (size_t)s_frame.view_count);
-    if (ft_render_option_effective(FT_RENDER_OPTION_ANTIALIASING) == FT_RENDER_ANTIALIASING_MSAA) {
+    /* Quatre échantillons : scène de course en MSAA, et aperçus des voitures des menus avec tout
+     * anticrénelage (ft_render_webgpu_post_overlay_begin). */
+    if (ft_render_option_effective(FT_RENDER_OPTION_ANTIALIASING) != FT_RENDER_ANTIALIASING_NONE) {
         ensure_depth_texture(1, surface_width, surface_height);
     }
 

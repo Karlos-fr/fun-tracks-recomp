@@ -55,6 +55,24 @@ WGPUTextureView ft_render_webgpu_post_target(int width, int height);
 WGPUTextureView ft_render_webgpu_post_multisampled(WGPUCommandEncoder encoder);
 
 /**
+ * @brief Prépare le tracé anticrénelé des aperçus des voitures des menus, posés sur l'interface : une
+ *        texture à quatre échantillons vidée (transparente) où les tracer, ramenée dans une texture
+ *        transparente autour d'eux (ft_render_webgpu_post_target appelée avant).
+ * @param encoder Encodeur de commandes de l'image.
+ * @param resolve_view Reçoit la texture où ramener les quatre échantillons.
+ * @return Vue de la texture à quatre échantillons, ou NULL (aperçus tracés sans anticrénelage).
+ */
+WGPUTextureView ft_render_webgpu_post_overlay_begin(WGPUCommandEncoder encoder, WGPUTextureView *resolve_view);
+
+/**
+ * @brief Pose sur l'image les aperçus tracés depuis ft_render_webgpu_post_overlay_begin, leurs bords
+ *        adoucis (alpha prémultiplié).
+ * @param encoder Encodeur de commandes de l'image.
+ * @param surface_view Image de la surface (son contenu est gardé).
+ */
+void ft_render_webgpu_post_overlay_end(WGPUCommandEncoder encoder, WGPUTextureView surface_view);
+
+/**
  * @brief Recopie la texture intermédiaire sur la surface, lissée puis renforcée selon les réglages.
  * @param encoder Encodeur de commandes de l'image.
  * @param surface_view Image de la surface, entièrement réécrite.
