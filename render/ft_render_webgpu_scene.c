@@ -1197,7 +1197,7 @@ static const char *const s_shader_fragment_source[] = {
     ,
     "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
-    "    let color = blended_color(input, front_facing);\n"
+    "    let color = blended_color(input, front_facing, dpdx(input.texel), dpdy(input.texel));\n"
     /* Sprites de taille fixe (flèche du joueur, noms, éclats des lampadaires) et sprites lumineux
      * (étoiles du turbo) : repères et lueurs, ni assombris par le moment ni teintés par la météo. */
     "    if (((input.page >> 16u) & 0xffu) == 5u || (input.page >> 24u) == 6u) {\n"
@@ -1205,7 +1205,7 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    return weather_tint(input, vec4f(color.rgb * views[input.view].sky.rgb, color.a));\n"
     "}\n"
-    "fn blended_color(input: VertexOutput, front_facing: bool) -> vec4f {\n"
+    "fn blended_color(input: VertexOutput, front_facing: bool, ddx: vec2f, ddy: vec2f) -> vec4f {\n"
     /* Ombres dynamiques actives : les ombres d'origine (faces sombres posées au sol, tracées à la
      * façon du jeu logiciel ou de la version 3dfx) disparaissent. */
     "    let original_shadow = ((input.page >> 16u) & 0xffu) == 2u || ((input.page >> 16u) & 0xffu) == 11u;\n"
@@ -1249,10 +1249,17 @@ static const char *const s_shader_fragment_source[] = {
     "        }\n"
     "        row = 512u + texel_index(input);\n"
     "    } else {\n"
+    /* Faces translucides ou en surimpression texturées (drapeau de la ligne de départ, couleur 0
+     * découpée) : l'image du pack donne la couleur ; la transparence reste celle du texel d'origine
+     * (couleur prémultipliée, comme les lignes de mélange). */
+    "        var material = materials[input.view * 768u + kind * 256u + texel_index(input)];\n"
     "        if (is_smooth(input)) {\n"
-    "            return smooth_material(input, kind * 256u);\n"
+    "            material = smooth_material(input, kind * 256u);\n"
     "        }\n"
-    "        row = kind * 256u + texel_index(input);\n"
+    "        if (pack_layer(input) != 0u && material.a > 0.0) {\n"
+    "            return vec4f(sample_colors(input, ddx, ddy).rgb * material.a, material.a);\n"
+    "        }\n"
+    "        return material;\n"
     "    }\n"
     "    return materials[input.view * 768u + row];\n"
     "}\n"
