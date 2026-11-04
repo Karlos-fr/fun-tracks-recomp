@@ -418,8 +418,13 @@ float ft_render_scene_anchor_shift(int view, int anchor, int image_width, int wi
  * table[texel × 256 + pixel à l'écran].
  */
 typedef struct FtRenderSceneSprite {
-    const unsigned char *page;  /**< Page de texture du jeu (256 × 256, alignée sur 64 Ko). */
+    const unsigned char *page;  /**< Page de texture du jeu (256 × 256, alignée sur 64 Ko), ou NULL pour
+                                     une image du pack (image). */
     const unsigned char *table; /**< Table de mélange (64 Ko). */
+    int image;                  /**< Sans page : rang de l'image du pack posée, u et v en pixels de son
+                                     original de image_width × image_height. */
+    float image_width;
+    float image_height;
     float x[4];                 /**< Coins dans l'image du jeu, en pixels : haut gauche, haut droit,
                                      bas gauche, bas droit. */
     float y[4];                 /**< Ordonnées des coins. */

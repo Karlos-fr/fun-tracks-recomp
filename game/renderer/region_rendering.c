@@ -14,6 +14,9 @@
 
 #include "game/base_types.h"
 #include "game/renderer/region_rendering.h"
+#include "render/ft_render.h"
+#include "render/ft_render_scene.h"
+#include "render/ft_render_texture_pack.h"
 
 /* Contenu de MenuBkg.dat, chargé d'un bloc : quatre coins de 16 × 19 pixels, 27 bords gauches et
  * 31 bords droits de 32 × 19 pixels (un par décalage horizontal vers une région voisine), quatre
@@ -194,6 +197,91 @@ void ft_gfx_append_region_node(
         &node->next;
 }
 
+/*
+ * Recomp : menus tracés par la carte graphique avec un pack de textures (docs/TEXTURE_PACKS_PLAN.md).
+ * Une capsule y est l'image MenuBkg.dat\capsule.png (capsule_bleu.png pour la couleur des menus bleus),
+ * à l'échelle d'une capsule de 160 × 38 : ses 16 premières colonnes font le bout gauche, ses 16
+ * dernières le bout droit, son milieu s'étire sur la largeur de la région. Les capsules voisines ne
+ * se soudent plus : chacune est entière.
+ */
+
+/** Taille d'une capsule de l'image du pack, et largeur de chacun de ses bouts, en pixels d'origine. */
+enum FtRegionCapsuleImage {
+    FT_REGION_CAPSULE_WIDTH = 160,
+    FT_REGION_CAPSULE_HEIGHT = 38,
+    FT_REGION_CAPSULE_END = 16
+};
+
+/**
+ * @brief Met en attente une part d'une capsule : un rectangle de l'image du pack posé à une place.
+ * @param image Rang de l'image du pack.
+ * @param anchor Pixel de l'image visée où va le coin haut gauche de la capsule.
+ * @param x Abscisse de la part dans la capsule à l'écran.
+ * @param width Largeur de la part à l'écran.
+ * @param u Abscisse de la part dans l'image d'origine.
+ * @param image_part Largeur de la part dans l'image d'origine.
+ * @param capsule_width Largeur de la capsule à l'écran (découpe).
+ */
+static void queue_capsule_part(int image, const unsigned char *anchor, int x, int width, int u, int image_part,
+                               int capsule_width)
+{
+    FtRenderSceneSprite sprite;
+    int corner;
+
+    memset(&sprite, 0, sizeof(sprite));
+    sprite.image = image;
+    sprite.image_width = (float)FT_REGION_CAPSULE_WIDTH;
+    sprite.image_height = (float)FT_REGION_CAPSULE_HEIGHT;
+    for (corner = 0; corner < 4; ++corner) {
+        int right = corner & 1;
+        int bottom = corner >> 1;
+
+        sprite.x[corner] = (float)(x + (right ? width : 0));
+        sprite.y[corner] = (float)(bottom ? FT_REGION_CAPSULE_HEIGHT : 0);
+        sprite.u[corner] = (float)(u + (right ? image_part : 0));
+        sprite.v[corner] = (float)(bottom ? FT_REGION_CAPSULE_HEIGHT : 0);
+    }
+    sprite.clip.left = 0;
+    sprite.clip.top = 0;
+    sprite.clip.right = capsule_width - 1;
+    sprite.clip.bottom = FT_REGION_CAPSULE_HEIGHT - 1;
+    ft_render_add_menu_sprite(&sprite, anchor, g_gfx_region_render_target_row_stride_bytes);
+}
+
+/**
+ * @brief Met en attente une région en capsule du pack, si les menus sont tracés par la carte graphique et
+ *        que le pack a l'image de sa couleur.
+ * @param node Région.
+ * @return Non nul si la capsule attend la carte graphique (ses blocs ne sont pas tracés).
+ */
+static int queue_capsule_sprites(const FtRegionNode *node)
+{
+    const unsigned char *anchor = g_gfx_region_render_target +
+                                  (node->row * FT_REGION_ROW_HEIGHT + node->vertical_offset) *
+                                      g_gfx_region_render_target_row_stride_bytes +
+                                  node->left - 3;
+    int middle = node->right - node->left;
+    int image;
+
+    if (!ft_render_takes_menu_sprite(anchor, g_gfx_region_render_target_row_stride_bytes)) {
+        return 0;
+    }
+    /* Mode 1 : couleurs passées par la table (menus bleus, FT_REGION_REMAP_CHARACTERS). */
+    image = ft_render_texture_pack_image(node->remap_mode == 1 ? "MenuBkg.dat\\capsule_bleu"
+                                                                                       : "MenuBkg.dat\\capsule");
+    if (image < 0) {
+        return 0;
+    }
+    queue_capsule_part(image, anchor, 0, FT_REGION_CAPSULE_END, 0, FT_REGION_CAPSULE_END,
+                       middle + 2 * FT_REGION_CAPSULE_END);
+    queue_capsule_part(image, anchor, FT_REGION_CAPSULE_END, middle, FT_REGION_CAPSULE_END,
+                       FT_REGION_CAPSULE_WIDTH - 2 * FT_REGION_CAPSULE_END, middle + 2 * FT_REGION_CAPSULE_END);
+    queue_capsule_part(image, anchor, FT_REGION_CAPSULE_END + middle, FT_REGION_CAPSULE_END,
+                       FT_REGION_CAPSULE_WIDTH - FT_REGION_CAPSULE_END, FT_REGION_CAPSULE_END,
+                       middle + 2 * FT_REGION_CAPSULE_END);
+    return 1;
+}
+
 /* Origine : 0x00401190 RenderRegionNodeChainToBuffer. */
 /**
  * @brief Dessine toutes les régions enregistrées, avec leurs coins et leurs bords selon les régions
@@ -210,7 +298,9 @@ void ft_gfx_render_region_node_chain_to_buffer(
 
     node = g_gfx_region_node_chain_head;
     while (node != NULL) {
-        ft_gfx_render_region_node_with_neighbor_masks(node);
+        if (!queue_capsule_sprites(node)) {
+            ft_gfx_render_region_node_with_neighbor_masks(node);
+        }
         node = node->next;
     }
 }

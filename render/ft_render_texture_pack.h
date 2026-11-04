@@ -142,6 +142,13 @@ typedef struct FtTexturePackRegion {
 int ft_render_texture_pack_region(const uint8_t *page, int column, int row, FtTexturePackRegion *region);
 
 /**
+ * @brief Rang de l'image du pack en service qui a un chemin.
+ * @param pack_path Chemin dans un pack, sans .png (MenuBkg.dat\capsule), majuscules indifférentes.
+ * @return Son rang, ou -1 (aucune, ou sans pack).
+ */
+int ft_render_texture_pack_image(const char *pack_path);
+
+/**
  * @brief Nombre de packs : les sous-dossiers de packs\, lus au premier appel et triés par nom.
  * @return Le nombre.
  */

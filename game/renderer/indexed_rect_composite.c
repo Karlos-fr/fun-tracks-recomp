@@ -36,6 +36,11 @@ void ft_gfx_composite_indexed_rect_with_lookup(
         ft_render_mark_interface_pixels(destination + destination_y * destination_stride + destination_x,
                                         destination_stride, source + source_y * source_stride + source_x,
                                         source_stride, source_right - source_x, source_bottom - source_y);
+        /* Recomp : les sprites des menus en attente suivent la copie (docs/TEXTURE_PACKS_PLAN.md). */
+        ft_render_copy_menu_sprites(source + source_y * source_stride + source_x, source_stride,
+                                    source_right - source_x, source_bottom - source_y,
+                                    destination + destination_y * destination_stride + destination_x,
+                                    destination_stride);
     }
     if (source_bottom > source_y) {
         source_row = (const unsigned char *)(uintptr_t)source + source_y * source_stride;

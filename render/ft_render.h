@@ -311,6 +311,65 @@ int ft_render_effect_shade_row(int y, const unsigned char *band_row, int first_c
 int ft_render_takes_interface_sprite(const unsigned char *pixels);
 
 /**
+ * @brief Dit si les menus sont tracés par la carte graphique (docs/TEXTURE_PACKS_PLAN.md) : scène 3D
+ *        des menus et pack de textures avec des images d'interface. Les sprites tracés dans une image des
+ *        menus attendent alors d'arriver dans l'image affichée (ft_render_add_menu_sprite).
+ * @return Non nul dans ce cas.
+ */
+int ft_render_is_menu_hd(void);
+
+/**
+ * @brief Fait suivre une image où le jeu compose ses menus (images des menus, capsules des pages de
+ *        réglages) : les sprites qu'il y trace attendent leur recopie dans l'image affichée.
+ * @param pixels Premier pixel de l'image.
+ * @param pitch Octets d'une ligne.
+ * @param height Nombre de lignes.
+ */
+void ft_render_track_menu_image(const unsigned char *pixels, int pitch, int height);
+
+/**
+ * @brief Dit si un sprite copié dans cette image attend la carte graphique (ft_render_is_menu_hd et une
+ *        image des menus suivie) plutôt que d'être tracé en logiciel.
+ * @param pixels Premier pixel de l'image où le jeu copie le sprite.
+ * @param pitch Octets d'une ligne de cette image.
+ * @return Non nul si le sprite attend (ft_render_add_menu_sprite).
+ */
+int ft_render_takes_menu_sprite(const unsigned char *pixels, int pitch);
+
+/** Sprite d'interface (render/ft_render_scene.h). */
+struct FtRenderSceneSprite;
+
+/**
+ * @brief Met en attente un sprite tracé dans une image des menus.
+ * @param sprite Sprite, coins et découpe en pixels depuis anchor.
+ * @param anchor Pixel de l'image d'où ses coordonnées partent.
+ * @param pitch Octets d'une ligne de cette image.
+ */
+void ft_render_add_menu_sprite(const struct FtRenderSceneSprite *sprite, const unsigned char *anchor, int pitch);
+
+/**
+ * @brief Les sprites en attente dans un rectangle recopié le sont avec lui (ils restent aussi dans la
+ *        source, comme ses pixels).
+ * @param source Premier pixel du rectangle source.
+ * @param source_pitch Octets d'une ligne de la source.
+ * @param width Largeur.
+ * @param height Hauteur.
+ * @param destination Premier pixel du rectangle de destination.
+ * @param destination_pitch Octets d'une ligne de la destination.
+ */
+void ft_render_copy_menu_sprites(const unsigned char *source, int source_pitch, int width, int height,
+                                 const unsigned char *destination, int destination_pitch);
+
+/**
+ * @brief Oublie les sprites en attente dans un rectangle effacé.
+ * @param pixels Premier pixel du rectangle.
+ * @param pitch Octets d'une ligne.
+ * @param width Largeur.
+ * @param height Hauteur.
+ */
+void ft_render_drop_menu_sprites(const unsigned char *pixels, int pitch, int width, int height);
+
+/**
  * @brief Place dans l'image du monde du premier pixel de l'image visée par un sprite d'interface.
  * @param pixels Premier pixel de l'image visée.
  * @param column Reçoit sa colonne.

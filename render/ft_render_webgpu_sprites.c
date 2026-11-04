@@ -137,7 +137,10 @@ static const char s_shader_source[] =
      * l'aiguille et la jauge), multipliée par celle de l'image si elle en a une ; là où l'original est
      * transparent, celle de l'image seule (bords adoucis d'une lettre HD). */
     "    var alpha = material.a;\n"
-    "    if ((input.atlas_info & 0x10000u) != 0u) {\n"
+    /* Sprite d'image (capsule des menus) : l'image seule. */
+    "    if ((input.atlas_info & 0x20000u) != 0u) {\n"
+    "        alpha = image.a;\n"
+    "    } else if ((input.atlas_info & 0x10000u) != 0u) {\n"
     "        alpha = image.a * select(material.a, 1.0, material.a <= 0.0);\n"
     "    }\n"
     "    return vec4f(to_srgb(image.rgb) * alpha, alpha);\n"
@@ -661,14 +664,18 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
     memset(s_table_checked, 0, sizeof(s_table_checked));
     for (index = 0; index < sprite_count; ++index) {
         const FtRenderSceneSprite *sprite = &sprites[index];
-        int layer = find_page(sprite->page);
-        int table = find_table(sprite->table, palette, s_table_checked);
+        /* Sprite d'image : une image du pack posée telle quelle (capsules des menus), sans page du jeu. */
+        int is_image = sprite->page == NULL;
+        int layer = is_image ? 0 : find_page(sprite->page);
+        int table = is_image ? 0 : find_table(sprite->table, palette, s_table_checked);
 
         layers[index] = -1;
-        if (layer < 0 || table < 0) {
+        if (layer < 0 || table < 0 ||
+            (is_image && !ft_render_webgpu_atlas_place(encoder, sprite->image, (int)sprite->image_width,
+                                                       (int)sprite->image_height, &place))) {
             continue;
         }
-        if (!s_page_uploaded[layer]) {
+        if (!is_image && !s_page_uploaded[layer]) {
             upload_page(layer);
             s_page_uploaded[layer] = 1;
         }
@@ -679,10 +686,19 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
         float v_min = SDL_min(SDL_min(sprite->v[0], sprite->v[1]), SDL_min(sprite->v[2], sprite->v[3]));
         float v_max = SDL_max(SDL_max(sprite->v[0], sprite->v[1]), SDL_max(sprite->v[2], sprite->v[3]));
         /* Image du pack : celle d'où vient le rectangle du sprite, à sa place dans l'atlas. */
-        has_image = ft_render_texture_pack_region(sprite->page, (int)SDL_floorf(u_min) & 255,
-                                                  (int)SDL_floorf(v_min) & 255, &region) &&
-                    ft_render_webgpu_atlas_place(encoder, region.image, region.image_width, region.image_height,
-                                                 &place);
+        if (is_image) {
+            /* u et v sont déjà en pixels de l'image d'origine. */
+            SDL_zero(region);
+            region.image = sprite->image;
+            region.image_width = (int)sprite->image_width;
+            region.image_height = (int)sprite->image_height;
+            has_image = 1;
+        } else {
+            has_image = ft_render_texture_pack_region(sprite->page, (int)SDL_floorf(u_min) & 255,
+                                                      (int)SDL_floorf(v_min) & 255, &region) &&
+                        ft_render_webgpu_atlas_place(encoder, region.image, region.image_width,
+                                                     region.image_height, &place);
+        }
         for (corner = 0; corner < 6; ++corner) {
             SpriteVertex *vertex = &s_vertices[drawn * 6 + corner];
             int k = corners[corner];
@@ -709,7 +725,8 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
                 vertex->atlas_bounds[1] = (origin_y + SDL_floorf(v_min) * scale_y + 0.5f) / FT_WEBGPU_ATLAS_SIZE;
                 vertex->atlas_bounds[2] = (origin_x + SDL_ceilf(u_max) * scale_x - 0.5f) / FT_WEBGPU_ATLAS_SIZE;
                 vertex->atlas_bounds[3] = (origin_y + SDL_ceilf(v_max) * scale_y - 0.5f) / FT_WEBGPU_ATLAS_SIZE;
-                vertex->atlas_info = (uint32_t)(place.layer + 1) | (place.has_alpha ? 0x10000u : 0u);
+                vertex->atlas_info = (uint32_t)(place.layer + 1) | (place.has_alpha ? 0x10000u : 0u) |
+                                     (is_image ? 0x20000u : 0u);
             } else {
                 SDL_zeroa(vertex->atlas);
                 SDL_zeroa(vertex->atlas_bounds);

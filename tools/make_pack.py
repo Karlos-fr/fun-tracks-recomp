@@ -28,6 +28,14 @@ caractère) et « native_size ». Un bloc est copié sous <planche>/<x>_<y>_<lar
 lettre sous <police>/<code en 4 chiffres hexadécimaux>.png. Une version HD qui n'a pas les proportions de
 son original est refusée.
 
+Capsules des menus (solution 2 : une capsule complète par couleur, que le jeu découpe et étire) :
+
+    python tools/make_pack.py --capsules <manifeste.json> <dossier du pack> [--scale 8]
+
+Le manifeste donne les capsules complètes rouge et bleue (« red_capsule », « blue_capsule ») avec leur
+calage sur l'original (« native_to_png ») ; chacune est remise aux proportions de la capsule d'origine de
+160 × 38, --scale fois plus grande, sous MenuBkg.dat/capsule.png et MenuBkg.dat/capsule_bleu.png.
+
 Le dossier du pack va dans packs/ des données du jeu ; son nom est celui que montre le menu (ligne
 TEXTURES des options graphiques). Toute image peut avoir la taille voulue, aux proportions de l'original.
 """
@@ -98,13 +106,40 @@ def build_interface(manifest_path: pathlib.Path, pack: pathlib.Path) -> int:
     return errors
 
 
+def build_capsules(manifest_path: pathlib.Path, scale: int, pack: pathlib.Path) -> int:
+    """Remet aux proportions d'une capsule de 160 × 38 les capsules complètes du manifeste (rouge et
+    bleue), d'après leur calage sur l'original (« native_to_png » : échelle et décalage), et les écrit
+    sous MenuBkg.dat/capsule.png et MenuBkg.dat/capsule_bleu.png ; rend le nombre de refus."""
+    names = {"red_capsule": "capsule.png", "blue_capsule": "capsule_bleu.png"}
+    written = 0
+    for element in json.loads(manifest_path.read_text(encoding="utf-8"))["resources"]:
+        if element["id"] not in names:
+            continue
+        width, height = element["native_size"]
+        (scale_x, scale_y) = element["native_to_png"]["scale"]
+        (offset_x, offset_y) = element["native_to_png"]["translation"]
+        hd = Image.open(manifest_path.parent / element["png"]).convert("RGBA")
+        box = (round(offset_x), round(offset_y), round(offset_x + width * scale_x), round(offset_y + height * scale_y))
+        target = pack / "MenuBkg.dat" / names[element["id"]]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        hd.crop(box).resize((width * scale, height * scale), Image.LANCZOS).save(target)
+        written += 1
+    print(f"{pack} : {written} capsules écrites")
+    return 0 if written == len(names) else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("source", type=pathlib.Path, help="correspondances des pages, ou manifeste avec --interface")
+    parser.add_argument("source", type=pathlib.Path,
+                        help="correspondances des pages, ou manifeste avec --interface ou --capsules")
     parser.add_argument("pack", type=pathlib.Path)
     parser.add_argument("--interface", action="store_true")
+    parser.add_argument("--capsules", action="store_true")
+    parser.add_argument("--scale", type=int, default=8)
     options = parser.parse_args()
-    if options.interface:
+    if options.capsules:
+        errors = build_capsules(options.source, options.scale, options.pack)
+    elif options.interface:
         errors = build_interface(options.source, options.pack)
     else:
         errors = copy_pages(options.source, options.pack)

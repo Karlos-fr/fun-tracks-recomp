@@ -26,9 +26,11 @@
  * @param y_fixed8 Ordonnée, en 256e de pixel.
  * @param source Image du sprite.
  * @param matrix Matrice de rotation et d'échelle (16.16), ou NULL pour un sprite droit.
+ * @param is_menu Non nul pour un sprite tracé dans une image des menus : il attend sa recopie dans
+ *        l'image affichée (ft_render_add_menu_sprite), ses coordonnées partant de son coin haut gauche.
  */
 static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x_fixed8, int32_t y_fixed8,
-                                   const FtRenderSpriteSource *source, const int32_t *matrix)
+                                   const FtRenderSpriteSource *source, const int32_t *matrix, int is_menu)
 {
     FtRenderSceneSprite sprite;
     /* L'image visée peut commencer plus bas et plus à droite que l'image du monde (bande du jeu dans la
@@ -39,7 +41,12 @@ static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x
 
     sprite.page = (const unsigned char *)((uintptr_t)source->page & ~(uintptr_t)0xFFFF);
     sprite.table = (const unsigned char *)((uintptr_t)source->blend_table & ~(uintptr_t)0xFFFF);
-    ft_render_interface_sprite_origin(target->pixels, &column, &row);
+    sprite.image = -1;
+    sprite.image_width = 0.0f;
+    sprite.image_height = 0.0f;
+    if (!is_menu) {
+        ft_render_interface_sprite_origin(target->pixels, &column, &row);
+    }
     sprite.clip.left = target->left + column;
     sprite.clip.top = target->top + row;
     sprite.clip.right = target->right - 1 + column;
@@ -88,6 +95,24 @@ static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x
             sprite.u[corner] = (float)((double)source->left_fixed8 / 256.0 + right * width);
             sprite.v[corner] = (float)((double)source->top_fixed8 / 256.0 + bottom * height);
         }
+    }
+    if (is_menu) {
+        /* Point de départ : le coin haut gauche du sprite, qui suit les recopies de l'image. */
+        int left = (int)floorf(fminf(fminf(sprite.x[0], sprite.x[1]), fminf(sprite.x[2], sprite.x[3])));
+        int top = (int)floorf(fminf(fminf(sprite.y[0], sprite.y[1]), fminf(sprite.y[2], sprite.y[3])));
+
+        column = -left;
+        row = -top;
+        sprite.clip.left += column;
+        sprite.clip.right += column;
+        sprite.clip.top += row;
+        sprite.clip.bottom += row;
+        for (corner = 0; corner < 4; ++corner) {
+            sprite.x[corner] += (float)column;
+            sprite.y[corner] += (float)row;
+        }
+        ft_render_add_menu_sprite(&sprite, target->pixels + (ptrdiff_t)top * target->pitch + left, target->pitch);
+        return;
     }
     for (corner = 0; corner < 4; ++corner) {
         sprite.x[corner] += (float)column;
@@ -277,7 +302,12 @@ void ft_render_rasterize_current_software_renderer_resource(void)
         source.page = g_software_renderer_blit_parameters.source_page_18;
         source.blend_table = g_software_renderer_blit_parameters.color_lookup_1c;
         if (ft_render_takes_interface_sprite(target.pixels)) {
-            queue_interface_sprite(&target, sprite_position[0], sprite_position[1], &source, matrix);
+            queue_interface_sprite(&target, sprite_position[0], sprite_position[1], &source, matrix, 0);
+            return;
+        }
+        /* Recomp : menus tracés par la carte graphique avec un pack de textures (docs/TEXTURE_PACKS_PLAN.md). */
+        if (ft_render_takes_menu_sprite(target.pixels, target.pitch)) {
+            queue_interface_sprite(&target, sprite_position[0], sprite_position[1], &source, matrix, 1);
             return;
         }
         if (matrix == 0) {

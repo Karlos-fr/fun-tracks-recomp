@@ -227,4 +227,16 @@ pose sa version HD à sa place (pages agrandies 8 fois) : 45 éléments sur 47 d
    lesquelles passent l'aiguille et le remplissage). `tools/dump_interface.py` extrait les planches et
    les lettres ; `tools/make_pack.py --interface` range les éléments de Codex (`assets/hud_png`) sous les
    noms de leurs blocs : 45 sur 47, TOTAL TIME et LAP TIME refusés (pas à l'échelle, 13,5 × 30 fois).
-3. Menus (capsules de MenuBkg.dat, textes) : à faire, tracés par la carte graphique comme le HUD.
+3. Menus : capsules et textes faits (2026-11-04), avec la course de démo en fond. Avec un pack qui a des
+   images d'interface, les sprites tracés dans une image des menus (`ft_render_track_menu_image`) n'y
+   sont plus copiés : ils y restent attachés jusqu'à son effacement, la suivent dans ses recopies
+   (bandes de la page vers l'image affichée, capsules des réglages vers la page), découpés comme ses
+   pixels, puis rejoignent les sprites d'interface de la carte graphique (`ft_render.c`). Capsules
+   (solution 2, décidée le 2026-11-04) : chaque région de la liste du jeu est une pastille entière,
+   `MenuBkg.dat\capsule.png` (rouge) ou `capsule_bleu.png`, aux proportions d'une capsule de 160 × 38,
+   découpée en bout gauche (16 colonnes), milieu étiré et bout droit ; les 66 blocs ne sont plus tracés et
+   les capsules voisines ne se soudent plus. `tools/make_pack.py --capsules` remet les capsules de Codex
+   aux bonnes proportions d'après leur calage. Sans pack, menus et références du harnais égaux.
+   Reste : pages de réglages (curseurs qui lisent leurs couleurs dans les capsules), menus sans course de
+   démo, polices des menus (leurs lettres ont un fond rouge plein, visible sur une pastille HD), logo et
+   images des menus.

@@ -146,6 +146,11 @@ int32_t ft_menu_canvas_height(void)
 void ft_menu_canvas_clear(uint8_t *band)
 {
     memset(ft_menu_canvas_top(band), 0, (size_t)ft_menu_canvas_pitch() * (size_t)ft_menu_canvas_height());
+    /* Recomp : menus tracés par la carte graphique (docs/TEXTURE_PACKS_PLAN.md) : l'image est suivie, et
+     * ses sprites en attente sont effacés avec elle. */
+    ft_render_track_menu_image(ft_menu_canvas_top(band), ft_menu_canvas_pitch(), ft_menu_canvas_height());
+    ft_render_drop_menu_sprites(ft_menu_canvas_top(band), ft_menu_canvas_pitch(), ft_menu_canvas_pitch(),
+                                ft_menu_canvas_height());
 }
 
 /** @brief Coin haut gauche de l'image affichée (voir menu_canvas.h). */

@@ -18,6 +18,7 @@
 #include "render/ft_render_engine.h"
 #include "render/ft_render_resources.h"
 #include "render/ft_render_scene.h"
+#include "render/ft_render_texture_pack.h"
 #include "render/ft_render_webgpu_scene.h"
 
 #include <SDL3/SDL.h>
@@ -746,6 +747,225 @@ int ft_render_takes_interface_sprite(const unsigned char *pixels)
     return ft_render_interface_sprite_origin(pixels, &column, &row) && ft_render_is_scene_3d();
 }
 
+/** Sprites des menus en attente, au plus, et images des menus suivies. */
+#define MAX_MENU_SPRITES 1024
+#define MAX_MENU_IMAGES 8
+
+/** Un sprite des menus en attente : le sprite et le pixel d'où partent ses coordonnées. */
+typedef struct MenuSprite {
+    FtRenderSceneSprite sprite;  /**< Coins et découpe en pixels depuis anchor. */
+    const unsigned char *anchor; /**< Pixel d'une image des menus, ou de l'image du monde. */
+    int pitch;                   /**< Octets d'une ligne de cette image. */
+} MenuSprite;
+
+/** Une image des menus suivie. */
+typedef struct MenuImage {
+    const unsigned char *pixels; /**< Premier pixel (NULL : place libre). */
+    int pitch;                   /**< Octets d'une ligne. */
+    int height;                  /**< Nombre de lignes. */
+} MenuImage;
+
+static MenuSprite s_menu_sprites[MAX_MENU_SPRITES];
+static int s_menu_sprite_count;
+static MenuImage s_menu_images[MAX_MENU_IMAGES];
+
+/** @brief Dit si les menus sont tracés par la carte graphique (voir ft_render.h). */
+int ft_render_is_menu_hd(void)
+{
+    return ft_render_is_scene_3d() && ft_render_texture_pack_page_size(FT_TEXTURE_PACK_INTERFACE) > 0;
+}
+
+/** @brief Fait suivre une image des menus (voir ft_render.h). */
+void ft_render_track_menu_image(const unsigned char *pixels, int pitch, int height)
+{
+    int free_slot = -1;
+    int index;
+
+    for (index = 0; index < MAX_MENU_IMAGES; ++index) {
+        if (s_menu_images[index].pixels == pixels) {
+            free_slot = index;
+            break;
+        }
+        if (s_menu_images[index].pixels == NULL && free_slot < 0) {
+            free_slot = index;
+        }
+    }
+    if (free_slot >= 0) {
+        s_menu_images[free_slot].pixels = pixels;
+        s_menu_images[free_slot].pitch = pitch;
+        s_menu_images[free_slot].height = height;
+    }
+}
+
+/** @brief Dit si un sprite attend la carte graphique (voir ft_render.h). */
+int ft_render_takes_menu_sprite(const unsigned char *pixels, int pitch)
+{
+    int index;
+
+    if (!ft_render_is_menu_hd()) {
+        return 0;
+    }
+    for (index = 0; index < MAX_MENU_IMAGES; ++index) {
+        const MenuImage *image = &s_menu_images[index];
+
+        if (image->pixels != NULL && image->pitch == pitch && pixels >= image->pixels &&
+            pixels < image->pixels + (size_t)image->pitch * (size_t)image->height) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/** @brief Met en attente un sprite tracé dans une image des menus (voir ft_render.h). */
+void ft_render_add_menu_sprite(const FtRenderSceneSprite *sprite, const unsigned char *anchor, int pitch)
+{
+    int index;
+
+    /* Le même sprite tracé de nouveau à la même place (image redessinée sans être effacée) le remplace. */
+    for (index = 0; index < s_menu_sprite_count; ++index) {
+        MenuSprite *kept = &s_menu_sprites[index];
+
+        if (kept->anchor == anchor && kept->pitch == pitch && kept->sprite.page == sprite->page &&
+            kept->sprite.image == sprite->image && memcmp(kept->sprite.u, sprite->u, sizeof(sprite->u)) == 0 &&
+            memcmp(kept->sprite.v, sprite->v, sizeof(sprite->v)) == 0 &&
+            memcmp(kept->sprite.x, sprite->x, sizeof(sprite->x)) == 0) {
+            /* Recopié par morceaux (bandes d'une page) : sa découpe couvre tous les morceaux. */
+            kept->sprite.clip.left = SDL_min(kept->sprite.clip.left, sprite->clip.left);
+            kept->sprite.clip.top = SDL_min(kept->sprite.clip.top, sprite->clip.top);
+            kept->sprite.clip.right = SDL_max(kept->sprite.clip.right, sprite->clip.right);
+            kept->sprite.clip.bottom = SDL_max(kept->sprite.clip.bottom, sprite->clip.bottom);
+            return;
+        }
+    }
+    if (s_menu_sprite_count < MAX_MENU_SPRITES) {
+        s_menu_sprites[s_menu_sprite_count].sprite = *sprite;
+        s_menu_sprites[s_menu_sprite_count].anchor = anchor;
+        s_menu_sprites[s_menu_sprite_count].pitch = pitch;
+        ++s_menu_sprite_count;
+    }
+}
+
+/**
+ * @brief Place d'un sprite en attente dans un rectangle d'une image.
+ * @param sprite Sprite en attente.
+ * @param pixels Premier pixel du rectangle.
+ * @param pitch Octets d'une ligne de l'image.
+ * @param width Largeur.
+ * @param height Hauteur.
+ * @param column Reçoit la colonne de son point de départ dans le rectangle.
+ * @param row Reçoit la ligne.
+ * @return Non nul si son point de départ est dans le rectangle.
+ */
+static int menu_sprite_place(const MenuSprite *sprite, const unsigned char *pixels, int pitch, int width, int height,
+                             int *column, int *row)
+{
+    ptrdiff_t offset;
+
+    if (sprite->pitch != pitch || sprite->anchor < pixels) {
+        return 0;
+    }
+    offset = sprite->anchor - pixels;
+    *row = (int)(offset / pitch);
+    *column = (int)(offset % pitch);
+    return *row < height && *column < width;
+}
+
+/** @brief Les sprites en attente sont recopiés avec leur image (voir ft_render.h). */
+void ft_render_copy_menu_sprites(const unsigned char *source, int source_pitch, int width, int height,
+                                 const unsigned char *destination, int destination_pitch)
+{
+    int count = s_menu_sprite_count;
+    int index;
+
+    for (index = 0; index < count; ++index) {
+        MenuSprite sprite = s_menu_sprites[index];
+        const float *x = sprite.sprite.x;
+        const float *y = sprite.sprite.y;
+        FtRenderViewport *clip = &sprite.sprite.clip;
+        ptrdiff_t offset = sprite.anchor - source;
+        int row;
+        int column;
+
+        if (sprite.pitch != source_pitch) {
+            continue;
+        }
+        /* Place de son point de départ par rapport au rectangle (au-dessus ou à gauche : négative). */
+        row = (int)(offset / source_pitch);
+        column = (int)(offset % source_pitch);
+        if (column < 0) {
+            column += source_pitch;
+            --row;
+        }
+        /* Découpe du sprite au rectangle copié, en coordonnées depuis son point de départ ; un sprite qui
+         * n'en touche aucun pixel ne passe pas. */
+        clip->left = SDL_max(clip->left, -column);
+        clip->top = SDL_max(clip->top, -row);
+        clip->right = SDL_min(clip->right, width - 1 - column);
+        clip->bottom = SDL_min(clip->bottom, height - 1 - row);
+        if (clip->right < clip->left || clip->bottom < clip->top ||
+            SDL_max(SDL_max(x[0], x[1]), SDL_max(x[2], x[3])) <= (float)clip->left ||
+            SDL_min(SDL_min(x[0], x[1]), SDL_min(x[2], x[3])) > (float)clip->right ||
+            SDL_max(SDL_max(y[0], y[1]), SDL_max(y[2], y[3])) <= (float)clip->top ||
+            SDL_min(SDL_min(y[0], y[1]), SDL_min(y[2], y[3])) > (float)clip->bottom) {
+            continue;
+        }
+        ft_render_add_menu_sprite(&sprite.sprite, destination + (ptrdiff_t)row * destination_pitch + column,
+                                  destination_pitch);
+    }
+}
+
+/** @brief Oublie les sprites en attente d'un rectangle effacé (voir ft_render.h). */
+void ft_render_drop_menu_sprites(const unsigned char *pixels, int pitch, int width, int height)
+{
+    int kept = 0;
+    int index;
+
+    for (index = 0; index < s_menu_sprite_count; ++index) {
+        int column;
+        int row;
+
+        if (!menu_sprite_place(&s_menu_sprites[index], pixels, pitch, width, height, &column, &row)) {
+            s_menu_sprites[kept++] = s_menu_sprites[index];
+        }
+    }
+    s_menu_sprite_count = kept;
+}
+
+/**
+ * @brief Les sprites des menus arrivés dans l'image du monde (l'image affichée des menus, recomposée à
+ *        chaque image) rejoignent les sprites d'interface de l'image et la quittent ; ceux des images des
+ *        menus y restent, comme leurs pixels, jusqu'à leur effacement.
+ */
+static void flush_menu_sprites(void)
+{
+    int kept = 0;
+    int index;
+
+    for (index = 0; index < s_menu_sprite_count; ++index) {
+        MenuSprite *pending = &s_menu_sprites[index];
+        FtRenderSceneSprite sprite = pending->sprite;
+        int column;
+        int row;
+        int corner;
+
+        if (pending->pitch != s_world_pitch ||
+            !ft_render_interface_sprite_origin(pending->anchor, &column, &row)) {
+            s_menu_sprites[kept++] = *pending;
+            continue;
+        }
+        for (corner = 0; corner < 4; ++corner) {
+            sprite.x[corner] += (float)column;
+            sprite.y[corner] += (float)row;
+        }
+        sprite.clip.left += column;
+        sprite.clip.right += column;
+        sprite.clip.top += row;
+        sprite.clip.bottom += row;
+        ft_render_scene_add_sprite(&sprite);
+    }
+    s_menu_sprite_count = kept;
+}
+
 /** @brief Place dans l'image du monde de l'image visée par un sprite (voir ft_render.h). */
 int ft_render_interface_sprite_origin(const unsigned char *pixels, int *column, int *row)
 {
@@ -1433,6 +1653,8 @@ void ft_render_present(void)
         s_frame_steps = 1.0 - s_between_t;
     }
     s_between_t = 0.0;
+    /* Menus tracés par la carte graphique : les sprites arrivés dans l'image affichée. */
+    flush_menu_sprites();
     /* Conversion par la palette : ce que faisait la carte graphique en mode 8 bits. */
     count = (size_t)s_width * (size_t)s_height;
     for (index = 0; index < count; ++index) {

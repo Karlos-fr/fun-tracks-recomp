@@ -31,6 +31,9 @@ void ft_menu_pills_begin(FtMenuPills *pills, uint8_t *pixels, uint8_t *surface, 
     pills->count = 0;
     pills->slider_count = 0;
     memset(pixels, 0, (size_t)pitch * (size_t)height);
+    /* Menus tracés par la carte graphique (docs/TEXTURE_PACKS_PLAN.md) : image suivie, sprites effacés. */
+    ft_render_track_menu_image(pixels, pitch, height);
+    ft_render_drop_menu_sprites(pixels, pitch, pitch, height);
     ft_gfx_reset_region_node_chain();
     ft_render_configure_software_render_target(pixels, (uint32_t)pitch, (uint32_t)pitch, (uint32_t)height, 8);
 }
@@ -189,6 +192,7 @@ void ft_menu_pills_copy(const FtMenuPills *pills, int height, uint8_t *destinati
         height = pills->height;
     }
     ft_render_mark_interface_pixels(destination, destination_pitch, pills->surface, pills->pitch, pills->pitch, height);
+    ft_render_copy_menu_sprites(pills->pixels, pills->pitch, pills->pitch, height, destination, destination_pitch);
     for (y = 0; y < height; ++y) {
         const uint8_t *source_row = pills->pixels + (size_t)y * (size_t)pills->pitch;
         const uint8_t *surface_row = pills->surface + (size_t)y * (size_t)pills->pitch;

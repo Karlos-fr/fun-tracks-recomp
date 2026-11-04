@@ -585,6 +585,15 @@ static int find_image(const char *key)
     return image != NULL ? (int)(image - s_images) : -1;
 }
 
+/** @brief Rang de l'image du pack qui a un chemin (voir ft_render_texture_pack.h). */
+int ft_render_texture_pack_image(const char *pack_path)
+{
+    char key[MAX_PATH];
+
+    make_key(pack_path, key);
+    return find_image(key);
+}
+
 /** @brief Image du pack d'un pixel d'une page du registre (voir ft_render_texture_pack.h). */
 int ft_render_texture_pack_region(const uint8_t *page, int column, int row, FtTexturePackRegion *region)
 {
