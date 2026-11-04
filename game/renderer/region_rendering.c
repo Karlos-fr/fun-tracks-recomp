@@ -230,6 +230,7 @@ static void queue_capsule_part(int image, const unsigned char *anchor, int x, in
 
     memset(&sprite, 0, sizeof(sprite));
     sprite.image = image;
+    sprite.color = -1;
     sprite.image_width = (float)FT_REGION_CAPSULE_WIDTH;
     sprite.image_height = (float)FT_REGION_CAPSULE_HEIGHT;
     for (corner = 0; corner < 4; ++corner) {

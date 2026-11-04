@@ -425,6 +425,8 @@ typedef struct FtRenderSceneSprite {
                                      original de image_width × image_height. */
     float image_width;
     float image_height;
+    int color;                  /**< Sans page ni image (image < 0) : rectangle plein de cette couleur de
+                                     la palette (barres des curseurs des menus). */
     float x[4];                 /**< Coins dans l'image du jeu, en pixels : haut gauche, haut droit,
                                      bas gauche, bas droit. */
     float y[4];                 /**< Ordonnées des coins. */

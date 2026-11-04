@@ -237,6 +237,8 @@ pose sa version HD à sa place (pages agrandies 8 fois) : 45 éléments sur 47 d
    découpée en bout gauche (16 colonnes), milieu étiré et bout droit ; les 66 blocs ne sont plus tracés et
    les capsules voisines ne se soudent plus. `tools/make_pack.py --capsules` remet les capsules de Codex
    aux bonnes proportions d'après leur calage. Sans pack, menus et références du harnais égaux.
-   Reste : pages de réglages (curseurs qui lisent leurs couleurs dans les capsules), menus sans course de
-   démo, polices des menus (leurs lettres ont un fond rouge plein, visible sur une pastille HD), logo et
+   Pages de réglages faites aussi : leurs curseurs prennent leurs couleurs sur une capsule d'échantillon
+   (tracée par le jeu dans une petite image, sous une autre capsule comme dans une page) et leurs
+   rectangles deviennent des rectangles pleins de la carte graphique, au-dessus des pastilles.
+   Reste : menus sans course de démo, polices des menus (leurs lettres ont un fond rouge plein, visible sur une pastille HD), logo et
    images des menus.

@@ -42,7 +42,9 @@ typedef struct SpriteVertex {
     float bounds[4];
     float atlas[2];        /* Place dans l'atlas des images du pack (0 à 1), si atlas_info. */
     float atlas_bounds[4]; /* Rectangle de l'image du sprite dans l'atlas (0 à 1), à lire sans en sortir. */
-    uint32_t atlas_info;   /* Couche de l'atlas plus un (0 : image d'origine), bit 16 : image transparente. */
+    uint32_t atlas_info;   /* Couche de l'atlas plus un (0 : image d'origine), bit 16 : image transparente,
+                              bit 17 : image du pack seule, bit 18 : rectangle plein de couleur color. */
+    float color[4];        /* Couleur d'un rectangle plein (bit 18 de atlas_info). */
 } SpriteVertex;
 
 /** Taille de l'image du jeu pour le shader. */
@@ -97,11 +99,11 @@ static const char s_shader_source[] =
     "@group(0) @binding(4) var atlas_sampler: sampler;\n"
     "struct VertexInput { @location(0) position: vec2f, @location(1) texel: vec2f,\n"
     "    @location(2) page_table: u32, @location(3) bounds: vec4f, @location(4) atlas_place: vec2f,\n"
-    "    @location(5) atlas_bounds: vec4f, @location(6) atlas_info: u32 };\n"
+    "    @location(5) atlas_bounds: vec4f, @location(6) atlas_info: u32, @location(7) color: vec4f };\n"
     "struct VertexOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
     "    @location(1) @interpolate(flat) page_table: u32, @location(2) @interpolate(flat) bounds: vec4f,\n"
     "    @location(3) atlas_place: vec2f, @location(4) @interpolate(flat) atlas_bounds: vec4f,\n"
-    "    @location(5) @interpolate(flat) atlas_info: u32 };\n"
+    "    @location(5) @interpolate(flat) atlas_info: u32, @location(6) @interpolate(flat) color: vec4f };\n"
     "@vertex fn vertex_main(input: VertexInput) -> VertexOutput {\n"
     "    var output: VertexOutput;\n"
     "    output.position = vec4f(input.position.x / frame.image_size.x * 2.0 - 1.0,\n"
@@ -112,6 +114,7 @@ static const char s_shader_source[] =
     "    output.atlas_place = input.atlas_place;\n"
     "    output.atlas_bounds = input.atlas_bounds;\n"
     "    output.atlas_info = input.atlas_info;\n"
+    "    output.color = input.color;\n"
     "    return output;\n"
     "}\n"
     /* Le texel lu reste dans le rectangle source du sprite, comme dans le noyau de copie : un
@@ -123,6 +126,9 @@ static const char s_shader_source[] =
     "@fragment fn fragment_main(input: VertexOutput) -> @location(0) vec4f {\n"
     "    let ddx = dpdx(input.atlas_place);\n"
     "    let ddy = dpdy(input.atlas_place);\n"
+    "    if ((input.atlas_info & 0x40000u) != 0u) {\n"
+    "        return input.color;\n"
+    "    }\n"
     "    let page = input.page_table & 0xffffu;\n"
     "    let texel = vec2i(clamp(floor(input.texel), input.bounds.xy, input.bounds.zw)) & vec2i(255);\n"
     "    let index = textureLoad(pages, texel, i32(page), 0).r;\n"
@@ -190,10 +196,10 @@ static int create_pipeline(WGPUTextureFormat color_format)
     WGPUBindGroupLayoutDescriptor layout_descriptor = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayoutDescriptor pipeline_layout_descriptor = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
     WGPUPipelineLayout pipeline_layout;
-    WGPUVertexAttribute attributes[7] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
+    WGPUVertexAttribute attributes[8] = { WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
                                           WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT,
-                                          WGPU_VERTEX_ATTRIBUTE_INIT };
+                                          WGPU_VERTEX_ATTRIBUTE_INIT, WGPU_VERTEX_ATTRIBUTE_INIT };
     WGPUVertexBufferLayout vertex_layout = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
     WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
     WGPUBlendState blend = WGPU_BLEND_STATE_INIT;
@@ -251,9 +257,12 @@ static int create_pipeline(WGPUTextureFormat color_format)
     attributes[6].format = WGPUVertexFormat_Uint32;
     attributes[6].offset = offsetof(SpriteVertex, atlas_info);
     attributes[6].shaderLocation = 6;
+    attributes[7].format = WGPUVertexFormat_Float32x4;
+    attributes[7].offset = offsetof(SpriteVertex, color);
+    attributes[7].shaderLocation = 7;
     vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
     vertex_layout.arrayStride = sizeof(SpriteVertex);
-    vertex_layout.attributeCount = 7;
+    vertex_layout.attributeCount = 8;
     vertex_layout.attributes = attributes;
 
     blend.color.operation = WGPUBlendOperation_Add;
@@ -634,7 +643,7 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
     int index;
     int corner;
     int layers[FT_RENDER_SCENE_MAX_SPRITES];
-    FtTexturePackRegion region;
+    FtTexturePackRegion region = { 0 };
     FtWebgpuAtlasPlace place = { 0 };
     int has_image;
 
@@ -664,10 +673,12 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
     memset(s_table_checked, 0, sizeof(s_table_checked));
     for (index = 0; index < sprite_count; ++index) {
         const FtRenderSceneSprite *sprite = &sprites[index];
-        /* Sprite d'image : une image du pack posée telle quelle (capsules des menus), sans page du jeu. */
-        int is_image = sprite->page == NULL;
-        int layer = is_image ? 0 : find_page(sprite->page);
-        int table = is_image ? 0 : find_table(sprite->table, palette, s_table_checked);
+        /* Sprite d'image : une image du pack posée telle quelle (capsules des menus), sans page du jeu ;
+         * sans image non plus, un rectangle plein d'une couleur (barres des curseurs des menus). */
+        int is_solid = sprite->page == NULL && sprite->image < 0;
+        int is_image = sprite->page == NULL && !is_solid;
+        int layer = sprite->page == NULL ? 0 : find_page(sprite->page);
+        int table = sprite->page == NULL ? 0 : find_table(sprite->table, palette, s_table_checked);
 
         layers[index] = -1;
         if (layer < 0 || table < 0 ||
@@ -675,7 +686,7 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
                                                        (int)sprite->image_height, &place))) {
             continue;
         }
-        if (!is_image && !s_page_uploaded[layer]) {
+        if (sprite->page != NULL && !s_page_uploaded[layer]) {
             upload_page(layer);
             s_page_uploaded[layer] = 1;
         }
@@ -686,7 +697,9 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
         float v_min = SDL_min(SDL_min(sprite->v[0], sprite->v[1]), SDL_min(sprite->v[2], sprite->v[3]));
         float v_max = SDL_max(SDL_max(sprite->v[0], sprite->v[1]), SDL_max(sprite->v[2], sprite->v[3]));
         /* Image du pack : celle d'où vient le rectangle du sprite, à sa place dans l'atlas. */
-        if (is_image) {
+        if (is_solid) {
+            has_image = 0;
+        } else if (is_image) {
             /* u et v sont déjà en pixels de l'image d'origine. */
             SDL_zero(region);
             region.image = sprite->image;
@@ -730,7 +743,17 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
             } else {
                 SDL_zeroa(vertex->atlas);
                 SDL_zeroa(vertex->atlas_bounds);
-                vertex->atlas_info = 0u;
+                vertex->atlas_info = is_solid ? 0x40000u : 0u;
+            }
+            if (is_solid) {
+                uint32_t rgb = s_material_palette[sprite->color & 255];
+
+                vertex->color[0] = (float)((rgb >> 16) & 255u) / 255.0f;
+                vertex->color[1] = (float)((rgb >> 8) & 255u) / 255.0f;
+                vertex->color[2] = (float)(rgb & 255u) / 255.0f;
+                vertex->color[3] = 1.0f;
+            } else {
+                SDL_zeroa(vertex->color);
             }
         }
         ++drawn;

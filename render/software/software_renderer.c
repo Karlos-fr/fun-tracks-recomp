@@ -44,6 +44,7 @@ static void queue_interface_sprite(const FtRenderSpriteTarget *target, int32_t x
     sprite.image = -1;
     sprite.image_width = 0.0f;
     sprite.image_height = 0.0f;
+    sprite.color = -1;
     if (!is_menu) {
         ft_render_interface_sprite_origin(target->pixels, &column, &row);
     }

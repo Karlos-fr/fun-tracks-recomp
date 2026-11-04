@@ -9,6 +9,7 @@
 #include "game/application/system_graphics_loading.h"
 #include "game/renderer/region_rendering.h"
 #include "render/ft_render.h"
+#include "render/ft_render_scene.h"
 #include "render/software/lft_font.h"
 
 #include <stddef.h>
@@ -103,6 +104,26 @@ static void fill_rect(FtMenuPills *pills, int left, int top, int width, int heig
     int y;
     int x;
 
+    /* Menus tracés par la carte graphique (pack de textures) : rectangle plein au-dessus de la capsule HD. */
+    if (width > 0 && height > 0 && left >= 0 && top >= 0 &&
+        ft_render_takes_menu_sprite(pills->pixels, pills->pitch)) {
+        FtRenderSceneSprite sprite;
+        int corner;
+
+        memset(&sprite, 0, sizeof(sprite));
+        sprite.image = -1;
+        sprite.color = color;
+        for (corner = 0; corner < 4; ++corner) {
+            sprite.x[corner] = (float)((corner & 1) ? width : 0);
+            sprite.y[corner] = (float)((corner >> 1) ? height : 0);
+        }
+        sprite.clip.right = width - 1;
+        sprite.clip.bottom = height - 1;
+        ft_render_add_menu_sprite(&sprite, pills->pixels + (size_t)top * (size_t)pills->pitch + (size_t)left,
+                                  pills->pitch);
+        return;
+    }
+
     for (y = top; y < top + height; ++y) {
         for (x = left; x < left + width; ++x) {
             if (x >= 0 && x < pills->pitch && y >= 0 && y < pills->height) {
@@ -113,9 +134,71 @@ static void fill_rect(FtMenuPills *pills, int left, int top, int width, int heig
 }
 
 /**
- * @brief Dessine la barre d'un curseur sur sa capsule déjà tracée, dans les couleurs de son bord
- *        (lues sur la capsule : le fond au milieu, puis en remontant le liseré clair et le trait
- *        sombre) : rainure sombre, part remplie claire jusqu'au repère, repère clair cerclé de sombre.
+ * @brief Couleurs d'une capsule de valeur lues dans une image : le fond au milieu, puis en remontant le
+ *        liseré clair et le trait sombre de son bord.
+ * @param pixels Image.
+ * @param pitch Octets d'une ligne de l'image.
+ * @param height Hauteur de l'image.
+ * @param middle Ligne du milieu de la capsule.
+ * @param column Colonne lue.
+ * @param fill Reçoit le fond.
+ * @param light Reçoit le liseré clair.
+ * @param dark Reçoit le trait sombre.
+ * @return Non nul si la capsule est dans l'image (bord trouvé).
+ */
+static int read_pill_colors(const uint8_t *pixels, int pitch, int height, int middle, int column, uint8_t *fill,
+                            uint8_t *light, uint8_t *dark)
+{
+    int y;
+
+    if (middle < 0 || middle >= height || column < 0 || column >= pitch) {
+        return 0;
+    }
+    *fill = pixels[(size_t)middle * (size_t)pitch + (size_t)column];
+    *light = 0;
+    *dark = 0;
+    for (y = middle - FT_MENU_PILL_ROW_HEIGHT < 0 ? 0 : middle - FT_MENU_PILL_ROW_HEIGHT; y < middle; ++y) {
+        uint8_t color = pixels[(size_t)y * (size_t)pitch + (size_t)column];
+
+        if (*light == 0) {
+            *light = color;
+        } else if (color != *light) {
+            *dark = color;
+            return *dark != 0;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @brief Couleurs d'une capsule de valeur quand la capsule n'est pas dans l'image (tracée par la carte
+ *        graphique avec un pack de textures) : lues sur une capsule d'échantillon, tracée par le jeu dans
+ *        une petite image à part, sous une autre capsule comme dans une page (le bord lu est celui qu'elles
+ *        partagent).
+ * @param fill Reçoit le fond.
+ * @param light Reçoit le liseré clair.
+ * @param dark Reçoit le trait sombre.
+ * @return Non nul si les couleurs sont lues.
+ */
+static int sample_pill_colors(uint8_t *fill, uint8_t *light, uint8_t *dark)
+{
+    enum { SAMPLE_WIDTH = 96 };
+    static uint8_t sample[SAMPLE_WIDTH * FT_MENU_PILL_ROW_HEIGHT * 4];
+
+    memset(sample, 0, sizeof(sample));
+    ft_gfx_reset_region_node_chain();
+    ft_gfx_append_region_node(FT_MENU_PILL_MARGIN, 0, 32, 0, 1);
+    ft_gfx_append_region_node(FT_MENU_PILL_MARGIN, 1, 32, 0, 1);
+    ft_gfx_render_region_node_chain_to_buffer(sample, SAMPLE_WIDTH);
+    ft_gfx_reset_region_node_chain();
+    return read_pill_colors(sample, SAMPLE_WIDTH, FT_MENU_PILL_ROW_HEIGHT * 4, FT_MENU_PILL_TEXT_Y(1) + 7,
+                            FT_MENU_PILL_MARGIN + 16, fill, light, dark);
+}
+
+/**
+ * @brief Dessine la barre d'un curseur sur sa capsule déjà tracée, dans les couleurs de son bord (lues
+ *        sur la capsule, ou sur une capsule d'échantillon si elle est tracée par la carte graphique) :
+ *        rainure sombre, part remplie claire jusqu'au repère, repère clair cerclé de sombre.
  * @param pills Image, capsules tracées.
  * @param slider Curseur.
  */
@@ -127,26 +210,11 @@ static void draw_slider(FtMenuPills *pills, const FtMenuPillSlider *slider)
     uint8_t fill;
     uint8_t light;
     uint8_t dark;
-    int y;
 
-    if (middle < 0 || middle >= pills->height || column < 0 || column >= pills->pitch) {
-        return;
-    }
-    fill = pills->pixels[(size_t)middle * (size_t)pills->pitch + (size_t)column];
-    light = 0;
-    dark = 0;
-    /* Bord de la capsule, de haut en bas : liseré clair puis trait sombre. */
-    for (y = middle - FT_MENU_PILL_ROW_HEIGHT < 0 ? 0 : middle - FT_MENU_PILL_ROW_HEIGHT; y < middle; ++y) {
-        uint8_t color = pills->pixels[(size_t)y * (size_t)pills->pitch + (size_t)column];
-
-        if (light == 0) {
-            light = color;
-        } else if (color != light) {
-            dark = color;
-            break;
-        }
-    }
-    if (light == 0 || dark == 0) {
+    /* Capsule d'échantillon seulement si les capsules sont tracées par la carte graphique : sans pack, le
+     * curseur reste comme avant (absent là où son bord ne se lit pas). */
+    if (!read_pill_colors(pills->pixels, pills->pitch, pills->height, middle, column, &fill, &light, &dark) &&
+        !(ft_render_takes_menu_sprite(pills->pixels, pills->pitch) && sample_pill_colors(&fill, &light, &dark))) {
         return;
     }
     fill_rect(pills, slider->x, middle - 2, FT_MENU_PILL_SLIDER_WIDTH, 4, dark);
