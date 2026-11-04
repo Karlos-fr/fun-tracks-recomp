@@ -188,6 +188,8 @@ typedef struct GpuView {
                                 profondeur (w), en unités du monde. */
     float grade[4];          /* Rendu film (docs/ATMOSPHERE_PLAN.md, étape 3) : en service (x : 1) ; dérive
                                 des nuages avec le vent (yz, unités du plan des nuages par seconde). */
+    float palette_shift[4];  /* Écart de la palette affichée sur celle des textures (flash d'un éclair,
+                                fondu), reporté sur les images du pack : couleur = couleur × w + rgb. */
     float wakes[VIEW_WAKES][4]; /* Rides des roues dans les flaques (ft_render_splashes.h), les plus
                                 proches de la caméra : point de passage par rapport à elle (x, z), âge
                                 en secondes, force (0 : aucune). */
@@ -346,7 +348,7 @@ static const char *const s_shader_vertex_source[] = {
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "    sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
     "    lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f,\n"
-    "    ambient_sky: vec4f, ambient_ground: vec4f, effects: vec4f, grade: vec4f, wakes: array<vec4f, 48> };\n"
+    "    ambient_sky: vec4f, ambient_ground: vec4f, effects: vec4f, grade: vec4f, palette_shift: vec4f, wakes: array<vec4f, 48> };\n"
     "struct Object { offset: vec4f, c0: vec4f, c1: vec4f, c2: vec4f };\n"
     "@group(0) @binding(0) var<storage, read> views: array<View>;\n"
     "@group(0) @binding(1) var<storage, read> objects: array<Object>;\n"
@@ -555,9 +557,18 @@ static const char *const s_shader_fragment_source[] = {
     "    if (layer != 0u) {\n"
     "        let pack = textureSampleGrad(pack_colors, color_sampler, texel / 256.0, i32(layer - 1u),\n"
     "                                     ddx / 256.0, ddy / 256.0);\n"
-    "        color = vec4f(mix(color.rgb, pack.rgb, pack.a), 1.0);\n"
+    /* L'écart de la palette affichée (flash d'un éclair, fondu), que l'image du pack ne suit pas. */
+    "        let shift = views[input.view].palette_shift;\n"
+    "        var hd = pack.rgb;\n"
+    "        if (shift.w != 1.0 || any(shift.rgb != vec3f(0.0))) {\n"
+    "            hd = to_linear(clamp(to_srgb(hd) * shift.w + shift.rgb, vec3f(0.0), vec3f(1.0)));\n"
+    "        }\n"
+    "        color = vec4f(mix(color.rgb, hd, pack.a), 1.0);\n"
     "    }\n"
     "    return vec4f(to_srgb(color.rgb), 1.0);\n"
+    "}\n"
+    "fn to_linear(value: vec3f) -> vec3f {\n"
+    "    return select(pow((value + 0.055) / 1.055, vec3f(2.4)), value / 12.92, value <= vec3f(0.04045));\n"
     "}\n"
     ,
     /* Météo ajoutée (étape 6) : couleur multipliée par la teinte de la vue, plus un voile blanc. */
@@ -4270,6 +4281,51 @@ static void view_palette(const FtRenderSceneView *view, const uint32_t *display_
 }
 
 /**
+ * @brief Écart de la palette d'une vue sur la palette de ses textures, pour les images du pack (en vraies
+ *        couleurs, elles ne suivent pas la palette) : le jeu éclaircit toute la palette vers le blanc pour
+ *        le flash d'un éclair, l'assombrit pour un fondu. Droite des moindres carrés, pente commune aux
+ *        trois canaux : couleur affichée ≈ couleur de la texture × pente + décalage du canal.
+ * @param base Palette des textures (256 couleurs RVB), ou NULL (aucun écart).
+ * @param palette Palette de la vue (256 mots 0xAARRGGBB).
+ * @param shift Reçoit le décalage de chaque canal (rgb, de 0 à 1) et la pente (w).
+ */
+static void palette_shift(const unsigned char *base, const uint32_t *palette, float shift[4])
+{
+    double mean_base[3] = { 0.0, 0.0, 0.0 };
+    double mean_view[3] = { 0.0, 0.0, 0.0 };
+    double covariance = 0.0;
+    double variance = 0.0;
+    double slope;
+    int channel;
+    int index;
+
+    shift[0] = shift[1] = shift[2] = 0.0f;
+    shift[3] = 1.0f;
+    if (base == NULL) {
+        return;
+    }
+    for (index = 0; index < 256; ++index) {
+        for (channel = 0; channel < 3; ++channel) {
+            mean_base[channel] += base[3 * index + channel] / 256.0;
+            mean_view[channel] += (palette[index] >> (16 - 8 * channel) & 0xffu) / 256.0;
+        }
+    }
+    for (index = 0; index < 256; ++index) {
+        for (channel = 0; channel < 3; ++channel) {
+            double from = base[3 * index + channel] - mean_base[channel];
+
+            covariance += from * ((palette[index] >> (16 - 8 * channel) & 0xffu) - mean_view[channel]);
+            variance += from * from;
+        }
+    }
+    slope = variance > 0.0 ? covariance / variance : 1.0;
+    for (channel = 0; channel < 3; ++channel) {
+        shift[channel] = (float)((mean_view[channel] - slope * mean_base[channel]) / 255.0);
+    }
+    shift[3] = (float)slope;
+}
+
+/**
  * @brief Texture de profondeur des vues à la taille de la surface.
  * @param variant 0 pour un échantillon par pixel, 1 pour quatre (MSAA).
  * @param width Largeur de la surface en pixels.
@@ -5159,6 +5215,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
                 (s_puddle_demo == FT_PUDDLE_DEMO_DEPTH ? 16u : 0u));
         }
         view_palette(view, palette, s_view_palettes[view_index]);
+        palette_shift(view->tables.base_palette, s_view_palettes[view_index], gpu_views[view_index].palette_shift);
         s_frame.first_object[view_index] = object_total;
         for (index = 0; index < view->object_count && object_total < MAX_FRAME_OBJECTS; ++index) {
             build_object(&view->objects[index], &view->camera, view_index, &s_frame_objects[object_total]);

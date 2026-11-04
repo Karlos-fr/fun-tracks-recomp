@@ -2722,6 +2722,10 @@ static void submit_render_scene_view(void)
     tables.color_blend = (const unsigned char *)(uintptr_t)g_world_color_blend_table;
     tables.shade = (const unsigned char *)(uintptr_t)g_software_render_parameters.level_shadow_data;
     tables.palette = g_world_scene_palette;
+    /* Recomp (docs/TEXTURE_PACKS_PLAN.md) : palette du circuit, pour reporter le flash des éclairs et les
+     * fondus de la palette affichée sur les images du pack. */
+    tables.base_palette = g_world_scene_palette != NULL ? g_world_scene_palette :
+                          g_level_color_file_buffer != NULL ? g_level_color_file_buffer + 8 : NULL;
     objects = ft_render_scene_add_view(&viewport, &camera, &tables);
     if (objects == NULL) {
         return;

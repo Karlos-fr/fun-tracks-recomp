@@ -33,7 +33,7 @@ static const char *const s_shader_source[] = {
     "struct View { r0: vec4f, r1: vec4f, r2: vec4f, projection: vec4f, misc: vec4f, fill: vec4f, tint: vec4f,\n"
     "  sun: vec4f, sun_color: vec4f, shadow0: vec4f, shadow1: vec4f, shadow2: vec4f, shadow_info: vec4f,\n"
     "  lights: vec4f, sky: vec4f, camera: vec4f, shadow_tile: vec4f, sky_zenith: vec4f, sky_horizon: vec4f,\n"
-    "  ambient_sky: vec4f, ambient_ground: vec4f, effects: vec4f, grade: vec4f, wakes: array<vec4f, 48> };\n"
+    "  ambient_sky: vec4f, ambient_ground: vec4f, effects: vec4f, grade: vec4f, palette_shift: vec4f, wakes: array<vec4f, 48> };\n"
     "@group(0) @binding(0) var scene: texture_2d<f32>;\n"
     "@group(0) @binding(1) var positions: texture_2d<f32>;\n"
     "@group(0) @binding(2) var<storage, read> views: array<View>;\n"

@@ -70,6 +70,9 @@ typedef struct FtRenderSceneTables {
     const unsigned char *shade;       /**< Table d'ombrage du circuit : couleur des faces de code 15. */
     const unsigned char *palette;     /**< Palette de la vue (256 couleurs RVB), ou NULL pour la palette
                                      affichée (course de démo des menus : celle du circuit). */
+    const unsigned char *base_palette; /**< Palette des textures sans effet passager (256 couleurs RVB : celle
+                                     du fichier .COL du circuit), ou NULL : un écart de la palette de la
+                                     vue (flash d'un éclair, fondu) est reporté sur les images du pack. */
 } FtRenderSceneTables;
 
 /** Vue d'une image : rectangle d'écran, caméra et objets visibles. */

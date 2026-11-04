@@ -497,6 +497,9 @@ void ft_sim_create_world_objects(void)
                                FT_RENDER_OWNER_PERMANENT, 1);
     ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_world_lens_flare_object_descriptor,
                                sizeof(g_world_lens_flare_object_descriptor), FT_RENDER_OWNER_PERMANENT, 0);
+    /* Éclair de l'orage (ft_sim_update_lightning_object) : tableau fixe du programme. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_sim_lightning_mesh, sizeof(g_sim_lightning_mesh),
+                               FT_RENDER_OWNER_PERMANENT, 0);
     /* Recomp (docs/GRAPHICS_PLAN.md, étape 8) : la nuit, les lampadaires (éclats) éclairent. */
     ft_render_scene_set_lamp_mesh(g_world_lens_flare_object_descriptor);
 
