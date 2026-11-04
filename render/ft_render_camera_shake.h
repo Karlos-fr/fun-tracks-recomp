@@ -1,8 +1,8 @@
 /**
  * @file ft_render_camera_shake.h
  * @brief Secousses de la caméra en 3D (réglage SECOUSSES CAMÉRA, curseur de force) : la caméra tremble
- *        aux chocs, aux réceptions de saut et sur les bosses, un peu avec la vitesse et le turbo. Image
- *        seule : la course ne change pas.
+ *        quand la voiture du joueur subit un choc (collision, réception de saut, grosse bosse), d'autant
+ *        plus que le choc est fort. Image seule : la course ne change pas.
  *
  * Origine : aucune ; ajout de la recomp.
  */
@@ -16,13 +16,15 @@ extern "C" {
 #endif
 
 /**
- * @brief Fait avancer les secousses selon le mouvement de chaque voiture déclarée
- *        (ft_render_scene_set_car) depuis l'image précédente ; une fois par image présentée.
+ * @brief Fait avancer les secousses selon le mouvement des voitures des joueurs du poste
+ *        (ft_render_scene_set_car, ft_render_scene_is_player_car) depuis l'image précédente ; une fois
+ *        par image présentée.
  */
 void ft_render_camera_shake_update(void);
 
 /**
- * @brief Secoue la caméra des vues de course : chacune suit la voiture la plus proche de sa caméra.
+ * @brief Secoue la caméra des vues de course : chacune suit la voiture de joueur la plus proche de sa
+ *        caméra (la sienne, aussi en écran partagé) ; sans voiture de joueur, rien ne bouge.
  * @param views Vues de l'image (copies : celles de la scène ne changent pas).
  * @param view_count Nombre de vues.
  */

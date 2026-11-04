@@ -188,6 +188,20 @@ const void *ft_render_scene_lamp_mesh(void);
 void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking, int is_turbo);
 
 /**
+ * @brief Voitures conduites par les joueurs du poste pour la course en cours : les premières (joueur n,
+ *        voiture n). Gardé jusqu'à la déclaration suivante.
+ * @param count Nombre de joueurs du poste.
+ */
+void ft_render_scene_set_player_car_count(int count);
+
+/**
+ * @brief Dit si une voiture est conduite par un joueur du poste (ft_render_scene_set_player_car_count).
+ * @param car Rang de la voiture.
+ * @return 1 pour une voiture d'un joueur du poste, 0 sinon.
+ */
+int ft_render_scene_is_player_car(int car);
+
+/**
  * @brief Bascule les phares d'une voiture : allumés de nuit et éteints de jour au départ, chaque appel
  *        les inverse ; ft_render_scene_set_track les remet à l'heure.
  * @param car Rang de la voiture.

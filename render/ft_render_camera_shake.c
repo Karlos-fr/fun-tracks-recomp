@@ -4,13 +4,13 @@
  *
  * Origine : aucune ; ajout de la recomp.
  *
- * Chaque image, la vitesse de chaque voiture est tirée de sa position affichée, puis son accélération.
- * Seule la part brusque de l'accélération compte (l'accélération moins sa moyenne lente) : un virage
- * tenu ou la chute d'un saut ne secouent pas, un choc, une réception ou une bosse si. Cette part nourrit
- * une « charge » de secousse, de 0 à 1, qui retombe en quelques pas ; l'amplitude suit le carré de la
- * charge (les petits chocs restent discrets, les gros se sentent). La vitesse et le turbo ajoutent un
- * léger tremblement de fond. La caméra tourne alors d'un bruit doux (tangage, lacet, roulis), à la
- * force du curseur ; sa position ne bouge pas. Le temps se compte en pas du jeu (36 par seconde) :
+ * Seules les voitures des joueurs du poste comptent. Chaque image, la vitesse de chacune est tirée de
+ * sa position affichée, puis son accélération. Seule la part brusque de l'accélération compte
+ * (l'accélération moins sa moyenne lente) : un virage tenu ou la chute d'un saut ne secouent pas, un
+ * choc, une réception ou une grosse bosse si. Au-delà du roulis ordinaire du jeu, cette part nourrit
+ * une « charge » de secousse, de 0 à 1, qui retombe en quelques pas ; l'amplitude la suit (un choc
+ * moyen secoue un peu, un gros beaucoup). La caméra tourne alors d'un bruit doux (tangage, lacet,
+ * roulis), à la force du curseur ; sa position ne bouge pas. Le temps se compte en pas du jeu (36 par seconde) :
  * le rendu ne dépend pas du nombre d'images par seconde.
  */
 #include "render/ft_render_camera_shake.h"
@@ -30,12 +30,6 @@
 #define JOLT_GAIN 0.08
 /** Constante de temps de la retombée de la charge, en pas du jeu. */
 #define CHARGE_DECAY_STEPS 7.0
-/** Vitesse (unités du monde par pas) donnant tout le tremblement de fond (même mesure : 32 pour 95 % des
- *  pas, 62 au plus vite). */
-#define FULL_SPEED 60.0
-/** Tremblement de fond à pleine vitesse, et en plus pendant le turbo (part de l'amplitude d'un choc). */
-#define SPEED_RUMBLE 0.1
-#define TURBO_RUMBLE 0.1
 /** Plus grandes rotations à la force 5 (curseur au milieu), en degrés : tangage, lacet, roulis. */
 #define MAX_PITCH_DEGREES 1.6
 #define MAX_YAW_DEGREES 0.8
@@ -53,8 +47,6 @@ typedef struct CarShake {
     double velocity[3];       /**< Vitesse de l'image précédente, par pas. */
     double slow[3];           /**< Moyenne lente de l'accélération. */
     double charge;            /**< Charge de secousse, de 0 à 1. */
-    double speed;             /**< Vitesse au sol, par pas. */
-    int is_turbo;             /**< Non nul pendant le turbo. */
 } CarShake;
 
 static CarShake s_cars[FT_RENDER_SCENE_MAX_CARS];
@@ -96,8 +88,8 @@ void ft_render_camera_shake_update(void)
     s_time += steps;
     for (car = 0; car < FT_RENDER_SCENE_MAX_CARS; ++car) {
         CarShake *state = &s_cars[car];
-        int is_turbo = 0;
-        const FtRenderObject *body = is_enabled ? ft_render_scene_car(car, NULL, &is_turbo) : NULL;
+        const FtRenderObject *body = is_enabled && ft_render_scene_is_player_car(car) ?
+                                     ft_render_scene_car(car, NULL, NULL) : NULL;
         double position[3];
         double velocity[3];
         double distance;
@@ -147,8 +139,6 @@ void ft_render_camera_shake_update(void)
                 state->charge = 1.0;
             }
         }
-        state->speed = SDL_sqrt(velocity[0] * velocity[0] + velocity[2] * velocity[2]);
-        state->is_turbo = is_turbo;
         SDL_memcpy(state->position, position, sizeof(position));
         SDL_memcpy(state->velocity, velocity, sizeof(velocity));
         state->has_velocity = 1;
@@ -170,15 +160,13 @@ void ft_render_camera_shake_apply(FtRenderSceneView *views, int view_count)
         FtRenderCamera *camera = &views[view].camera;
         const CarShake *nearest = NULL;
         double best = TELEPORT_DISTANCE * TELEPORT_DISTANCE;
-        double amplitude;
-        double speed;
         int car;
         int axis;
 
         if (!views[view].is_race_view) {
             continue;
         }
-        /* La voiture suivie : la plus proche de la caméra, au sol. */
+        /* La voiture du joueur de la vue : la voiture de joueur la plus proche de la caméra, au sol. */
         for (car = 0; car < FT_RENDER_SCENE_MAX_CARS; ++car) {
             const CarShake *state = &s_cars[car];
             double dx = state->position[0] - camera->position[0];
@@ -192,12 +180,9 @@ void ft_render_camera_shake_apply(FtRenderSceneView *views, int view_count)
         if (nearest == NULL) {
             continue;
         }
-        speed = nearest->speed < FULL_SPEED ? nearest->speed / FULL_SPEED : 1.0;
-        amplitude = nearest->charge * nearest->charge + SPEED_RUMBLE * speed +
-                    (nearest->is_turbo ? TURBO_RUMBLE : 0.0);
         for (axis = 0; axis < 3; ++axis) {
             /* Une graine par axe et par vue : les axes et les vues ne tremblent pas ensemble. */
-            camera->angles_tenth_degree[axis] += s_max_tenths[axis] * strength * amplitude *
+            camera->angles_tenth_degree[axis] += s_max_tenths[axis] * strength * nearest->charge *
                                                   smooth_noise(s_time * NOISE_FREQUENCY, (uint32_t)(view * 3 + axis + 1));
         }
     }

@@ -172,6 +172,8 @@ static unsigned char s_car_turbo[FT_RENDER_SCENE_MAX_CARS];
 static unsigned char s_car_declared[FT_RENDER_SCENE_MAX_CARS];
 /** Plus grand rang déclaré plus un. */
 static int s_car_count;
+/** Voitures des joueurs du poste : les premières (ft_render_scene_set_player_car_count). */
+static int s_player_car_count;
 
 /** Feux déclarés des voitures (ft_render_scene_set_car_lamps) : maillage, table et nombre de feux. */
 static const void *s_car_lamp_meshes[FT_RENDER_SCENE_MAX_CAR_MODELS];
@@ -477,6 +479,18 @@ void ft_render_scene_set_car(int car, const FtRenderObject *body, int is_braking
     s_car_turbo[car] = (unsigned char)(is_turbo != 0);
     s_car_declared[car] = 1;
     s_car_count = SDL_max(s_car_count, car + 1);
+}
+
+/** @brief Voitures des joueurs du poste (voir ft_render_scene.h). */
+void ft_render_scene_set_player_car_count(int count)
+{
+    s_player_car_count = count;
+}
+
+/** @brief Voiture d'un joueur du poste (voir ft_render_scene.h). */
+int ft_render_scene_is_player_car(int car)
+{
+    return car >= 0 && car < s_player_car_count;
 }
 
 /** @brief Nombre de voitures déclarées (voir ft_render_scene.h). */

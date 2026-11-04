@@ -873,6 +873,8 @@ void ft_app_render_race_frame(double delta)
     /* Recomp (docs/WIDESCREEN_PLAN.md, étape 2) : vues de course, élargies par le moteur 3D en
      * écran large. */
     ft_render_scene_begin_race_views();
+    /* Recomp : voitures des joueurs du poste (secousses de la caméra, ft_render_camera_shake.h). */
+    ft_render_scene_set_player_car_count(ft_race_human_count());
     /* Recomp (docs/GRAPHICS_PLAN.md, étape 8) : toutes les voitures, vues ou non (leurs phares
      * éclairent la route même hors de l'écran), et leurs feux stop quand elles freinent (poussée
      * négative). */
