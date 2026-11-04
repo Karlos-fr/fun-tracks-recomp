@@ -283,6 +283,9 @@ chacune), sans atlas.
 - Sans pack, captures égales au pixel près à la version d'avant (menus, réglages, choix de voiture,
   course, course avec le décor 3dfx).
 
+Le pack `fun-tracks-hd` est versionné dans `packs/` (images dans Git LFS, `.cache` ignoré), pour être
+livré plus tard avec les versions publiées.
+
 Constaté dans les images de Codex, à leur reprendre : traits noirs au bord des routes, surtout
 `base_p01_c08` (bande utile de 8 pixels sur 64 au lieu de 12 dans l'original), et des bandes d'étendue
 différente dans `p01_c12`, `p01_c13`, `p02_c01`, `p05_c09` à `c11`, `p05_c13`, `p05_c14`, `p06_c04`,

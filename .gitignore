@@ -33,3 +33,8 @@ android/build/
 android/app/build/
 android/app/.cxx/
 android/local.properties
+
+# Packs de textures : leurs dossiers portent les noms des fichiers du jeu (CANADA.TEX, H_pan1.pic) mais
+# ne tiennent que des images ; le cache des pages compressées, refait par le jeu, reste ignoré.
+!packs/**
+.cache/
