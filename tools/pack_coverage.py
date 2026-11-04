@@ -1,5 +1,5 @@
-"""Tableau de ce que couvre un pack de textures : chaque image que le jeu découpe dans ses fichiers (hors
-textures des circuits), avec son image HD dans le pack, ou « manque » (docs/TEXTURE_PACKS_PLAN.md).
+"""Tableau de ce que couvre un pack de textures : chaque image que le jeu découpe dans ses fichiers (textures
+des circuits comprises), avec son image HD dans le pack, ou « manque » (docs/TEXTURE_PACKS_PLAN.md).
 
     python tools/pack_coverage.py --game <dossier du jeu> [--pack packs/fun-tracks-hd] [--assets assets]
                                   [--output docs/TEXTURE_PACK_COVERAGE.md]
@@ -161,26 +161,23 @@ def main() -> int:
         digest = hashlib.md5((options.pack / found).read_bytes()).hexdigest()
         return f"`{found}`", f"`{sources[digest]}`" if digest in sources else ""
 
-    lines = ["# Couverture du pack fun-tracks-hd", "",
-             "Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque image que le jeu découpe "
-             "dans ses fichiers, hors textures des circuits, et son image HD dans le pack. Les rectangles sont "
-             "x, y, largeur, hauteur dans la planche d'origine.", ""]
-    body = []
-    current = None
-    group_counts: dict[str, list[int]] = {}
+    rows: list[str] = []
+    used: set[str] = set()
+    counts = [0, 0]
 
-    def add(group: str, source: str, element: str, piece: str, key: str, cells: str | None = None) -> None:
-        """Ajoute la ligne d'une découpe ; cells décrit les cases du pack d'une page qui n'a pas d'image entière."""
-        nonlocal current
-        hd, origin = (cells, "") if cells is not None else hd_of(key)
-        counts = group_counts.setdefault(group, [0, 0])
+    def add(group: str, source: str, element: str, piece: str, key: str, cells: int = 0) -> None:
+        """Ajoute la ligne d'une découpe ; cells : cases du pack d'une page qui n'a pas d'image entière."""
+        if cells > 0:
+            prefix = key[:-len(".png")].lower() + "/"
+            used.update(k for k in pack if k.startswith(prefix))
+            hd, origin = f"{cells} cases dans `{key[:-len('.png')]}/`", ""
+        else:
+            hd, origin = hd_of(key)
+            used.add(key.lower())
         counts[0] += 1
         counts[1] += hd != "manque"
-        if group != current:
-            body.extend(["", f"## {group}", "", "| Fichier source | Élément | Découpe | Image HD du pack | Source HD |",
-                         "|---|---|---|---|---|"])
-            current = group
-        body.append(f"| `{source}` | {element} | {piece} | {'**manque**' if hd == 'manque' else hd} | {origin} |")
+        rows.append(f"| {group} | `{source}` | {element} | {piece} | {'**manque**' if hd == 'manque' else hd} "
+                    f"| {origin} |")
 
     for group, source, element, rect in picture_rows():
         if rect is None:
@@ -201,21 +198,45 @@ def main() -> int:
             key = f"{source}/{page:02d}.png"
             cells = sum(k.startswith(f"{source}/{page:02d}/".lower()) for k in pack)
             if key.lower() not in pack and cells > 0:
-                add(group, source, f"page {page}", "cases de 64 × 64", key, f"{cells} cases dans `{source}/{page:02d}/`")
+                add(group, source, f"page {page}", "cases de 64 × 64", key, cells)
             else:
                 add(group, source, f"page {page}", "page de 256 × 256", key)
     capsules = "Capsules des menus (menu_pills.c)"
     add(capsules, "menubkg.dat", "capsule rouge", "capsule entière, étirée par le jeu", "MenuBkg.dat/capsule.png")
     add(capsules, "menubkg.dat", "capsule bleue", "capsule entière, étirée par le jeu", "MenuBkg.dat/capsule_bleu.png")
+    # Textures des circuits : cases de 64 × 64 de chaque page de 256 × 256 (race_loading.c), puis cases du
+    # décor 3dfx (.TFX, une ligne de quatre cases par bande de 64 lignes, recopiées par tfx_atlases.c).
+    for texture in sorted(options.game.glob("LEVELS/*/*.[Tt][Ee][Xx]")):
+        source = texture.relative_to(options.game).as_posix()
+        size = texture.stat().st_size
+        for page in range((size + 65535) // 65536):
+            for cell in range(16):
+                x, y = cell % 4 * 64, cell // 4 * 64
+                if page * 65536 + (y + 64) * 256 <= size:
+                    add(f"Textures du circuit {texture.parent.name}", source, f"page {page}, case {cell}",
+                        f"{x}, {y}, 64, 64", f"{source}/{page:02d}/{x}_{y}_64_64.png")
+        tfx = next(texture.parent.glob("*.[Tt][Ff][Xx]"), None)
+        if tfx is not None:
+            source = tfx.relative_to(options.game).as_posix()
+            for cell in range(tfx.stat().st_size // (64 * 256) * 4):
+                offset = cell // 4 * 64 * 256
+                x, y = cell % 4 * 64, offset % 65536 // 256
+                add(f"Décor 3dfx du circuit {texture.parent.name}", source, f"case {cell}", f"{x}, {y}, 64, 64",
+                    f"{source}/{offset // 65536:02d}/{x}_{y}_64_64.png")
+    for key in sorted(set(pack) - used):
+        rows.append(f"| Images du pack hors découpes | | image sans découpe relevée dans le code | | `{pack[key]}` | |")
+    for name, reason in UNUSED:
+        rows.append(f"| Inutile | `{name}` | {reason} | | sans objet | |")
 
-    summary = ["| Groupe | Images HD | Découpes | Manquent |", "|---|---|---|---|"]
-    for group, (total, done) in group_counts.items():
-        summary.append(f"| {group} | {done} | {total} | {total - done} |")
-    unused = ["", "## Fichiers sans image à faire", "", "| Fichier | Raison |", "|---|---|"] + \
-             [f"| `{name}` | {reason} |" for name, reason in UNUSED]
-    options.output.write_text("\n".join(lines + ["## Résumé", ""] + summary + body + unused) + "\n", encoding="utf-8")
-    print(f"{options.output} : {sum(c[0] for c in group_counts.values())} découpes, "
-          f"{sum(c[1] for c in group_counts.values())} en HD")
+    header = ["# Couverture du pack fun-tracks-hd", "",
+              "Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque image que le jeu découpe "
+              "dans ses fichiers, relevée dans le code, et son image HD dans le pack. Les découpes sont x, y, "
+              f"largeur, hauteur dans le fichier d'origine. {counts[1]} images HD sur {counts[0]} découpes ; "
+              f"{len(pack)} images dans le pack.", "",
+              "| Groupe | Fichier source | Élément | Découpe | Image HD du pack | Source HD |",
+              "|---|---|---|---|---|---|"]
+    options.output.write_text("\n".join(header + rows) + "\n", encoding="utf-8")
+    print(f"{options.output} : {counts[0]} découpes, {counts[1]} en HD, {len(set(pack) - used)} images hors découpes")
     return 0
 
 

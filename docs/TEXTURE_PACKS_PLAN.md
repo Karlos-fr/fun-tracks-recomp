@@ -322,6 +322,7 @@ turbo du HUD.
 
 ## Couverture du pack
 
-`python tools/pack_coverage.py --game <dossier du jeu>` récrit `docs/TEXTURE_PACK_COVERAGE.md` : chaque image
-que le jeu découpe dans ses fichiers (hors textures des circuits), relevée dans le code, avec son image HD
-dans le pack, ou « manque ».
+`python tools/pack_coverage.py --game <dossier du jeu>` récrit `docs/TEXTURE_PACK_COVERAGE.md`, un seul tableau :
+chaque image que le jeu découpe dans ses fichiers (interface, polices, textures des voitures, des effets et
+des circuits case par case), relevée dans le code, avec son image HD dans le pack, ou « manque » ; puis
+les images du pack sans découpe et les fichiers inutiles.
