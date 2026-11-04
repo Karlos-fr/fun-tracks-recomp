@@ -361,7 +361,7 @@ void ft_menu_demo_draw_background(uint8_t *framebuffer, int32_t width, int32_t h
     /* Images fluides (docs/SMOOTH_FRAMES_PLAN.md) : les menus suivent le rythme de l'écran, la course
      * avance par pas ; entre deux pas, caméra et voitures entre leurs positions des deux derniers pas,
      * et les effets du moteur 3D avancent du temps de jeu de l'image. */
-    ft_render_smooth_race_views(is_new_step, since_step);
+    ft_render_smooth_race_views(is_new_step, since_step, g_app_simulation_frame_delta);
     ft_render_set_frame_time(g_frame_delta_time, is_new_step);
     /* Le moteur 3D trace la scène ; seul le fond est tracé ici : là où le décor du circuit s'arrête
      * (au-delà des falaises), une couleur de forêt lointaine, puis les commandes de remplissage. */

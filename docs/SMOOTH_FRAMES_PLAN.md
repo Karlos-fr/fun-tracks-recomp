@@ -106,3 +106,18 @@ faut alléger les options.
     (`ft_render_set_frame_time`) ;
   - essai sur la carte graphique de l'utilisateur : la démo à plus de 36 images par seconde, chaque
     image différente de la précédente, caméra et voitures avancées entre deux pas.
+- 5 novembre 2026, saccade signalée (issue 8 : compteur à 60, image qui semble à 40) :
+  - le jeu ne fait un pas qu'à une image de l'écran, au moins 1/36 s après le précédent : sur un écran
+    à 60 Hz, toutes les deux images (1,2 pas). L'image intermédiaire était placée d'après 1/36 s (60 %
+    du trajet, puis 40 % pour l'image du pas) ; elle l'est maintenant d'après la durée moyenne des
+    derniers pas (`step_fraction`, course et démo des menus) ;
+  - avec la synchronisation verticale, le limiteur de la ligne IMAGES/SECONDE exigeait l'écart exact
+    depuis l'image précédente : réglé à 60 sur un écran à 60 Hz, l'image intermédiaire passait juste
+    après le rafraîchissement visé et attendait le suivant (environ 45 images par seconde, saccadées).
+    L'écart se compte maintenant en rafraîchissements entiers, l'image tracée dès le rafraîchissement
+    venu ;
+  - modèle de la boucle (pas, limiteur, synchronisation), irrégularité de l'avance par image : écran
+    60 Hz réglé à 60, de 78 % (45 images par seconde) à 3 % (60) ; MAX, de 20 % à 3 % ; écran 144 Hz
+    réglé à 60, de 21 % à 12 % (une image tous les deux rafraîchissements : 72 au plus) ;
+  - reste : un réglage sous le rythme de l'écran (60 sur un écran à 120 Hz) garde des images de pas
+    hors de la cadence du limiteur ; MAX est le bon choix sur un écran rapide.

@@ -457,10 +457,13 @@ void ft_render_present(void);
  *        la dernière image présentée avec ses caméras et ses objets mobiles avancés vers la scène que
  *        le jeu a finie pour son image suivante (moteur 3D, image de course, ligne IMAGES FLUIDES,
  *        hors harnais) ; sans synchronisation verticale, pas plus souvent que l'écran.
- * @param t Temps écoulé depuis le dernier pas, en pas du jeu (de 0 à 1).
+ * @param since_step Temps écoulé depuis le dernier pas, en pas du jeu.
+ * @param step_delta Durée du dernier pas, en pas du jeu (1 ou plus : le jeu ne fait un pas qu'à une image
+ *        de l'écran, au moins 1/36 s après le précédent ; sur un écran à 60 Hz, toutes les deux images,
+ *        soit 1,2 pas).
  * @return 1 si une image a été tracée, 0 sinon.
  */
-int ft_render_present_between(double t);
+int ft_render_present_between(double since_step, double step_delta);
 
 /**
  * @brief Pas du jeu que couvre l'image en cours de tracé, pour les effets du moteur 3D qui avancent à
@@ -492,9 +495,10 @@ void ft_render_set_frame_time(double steps, int is_step);
  *        cours) montrent caméra et objets mobiles entre leurs positions des deux derniers pas (moteur
  *        3D, ligne IMAGES/SECONDE au-delà de 36). À appeler après avoir tracé ces vues.
  * @param is_new_step Non nul si un pas a eu lieu depuis l'image précédente.
- * @param t Temps écoulé depuis le dernier pas, en pas du jeu (0 juste après un pas).
+ * @param since_step Temps écoulé depuis le dernier pas, en pas du jeu (0 juste après un pas).
+ * @param step_delta Durée du dernier pas, en pas du jeu (voir ft_render_present_between).
  */
-void ft_render_smooth_race_views(int is_new_step, double t);
+void ft_render_smooth_race_views(int is_new_step, double since_step, double step_delta);
 
 #ifdef __cplusplus
 }

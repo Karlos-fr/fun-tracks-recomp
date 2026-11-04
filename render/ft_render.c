@@ -1698,23 +1698,34 @@ static int is_smooth_frame_possible(void)
 /**
  * @brief Écart minimal entre deux images, d'après la ligne IMAGES/SECONDE (60, 120, 144) ; avec MAX,
  *        le rythme de l'écran, qu'impose déjà la synchronisation verticale quand elle est active.
+ *        Avec la synchronisation verticale, une image se termine au rafraîchissement de l'écran : un
+ *        écart exact ferait rater à l'image suivante le rafraîchissement visé (sur un écran à 60 Hz réglé
+ *        à 60, elle passerait juste après lui et attendrait le suivant : environ 45 images par seconde,
+ *        saccadées), et une image tracée tard dans la période montrerait une scène plus avancée que son
+ *        heure d'affichage. L'écart s'y compte donc en rafraîchissements entiers : une image tous les n
+ *        rafraîchissements (n, l'écran divisé par le réglage, arrondi ; au moins 1 : 60 sur un écran à
+ *        144 Hz, une image sur deux), tracée dès le rafraîchissement venu (un quart de période d'avance).
  * @return L'écart en nanosecondes, ou 0 sans limite.
  */
 static Uint64 minimal_frame_interval_ns(void)
 {
     static const double k_rates[] = { 36.0, 60.0, 120.0, 144.0 };
     int value = ft_render_option_get(FT_RENDER_OPTION_FRAME_RATE);
+    SDL_Window *window = ft_window_sdl_window();
+    const SDL_DisplayMode *mode = window != NULL ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : NULL;
+    double refresh_ns = 1e9 / (mode != NULL && mode->refresh_rate > 0.0f ? (double)mode->refresh_rate : 60.0);
 
     if (value > 0 && value < (int)SDL_arraysize(k_rates)) {
-        return (Uint64)(1e9 / k_rates[value]);
-    }
-    if (!s_waits_for_vblank) {
-        SDL_Window *window = ft_window_sdl_window();
-        const SDL_DisplayMode *mode = window != NULL ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : NULL;
+        double interval_ns = 1e9 / k_rates[value];
 
-        return (Uint64)(1e9 / (mode != NULL && mode->refresh_rate > 0.0f ? (double)mode->refresh_rate : 60.0));
+        if (s_waits_for_vblank) {
+            double periods = SDL_max(1.0, SDL_round(interval_ns / refresh_ns));
+
+            interval_ns = (periods - 1.0) * refresh_ns - refresh_ns * 0.25;
+        }
+        return interval_ns > 0.0 ? (Uint64)interval_ns : 0;
     }
-    return 0;
+    return s_waits_for_vblank ? 0 : (Uint64)refresh_ns;
 }
 
 /** @brief Temps de jeu de la prochaine image (voir ft_render.h). */
@@ -1725,11 +1736,36 @@ void ft_render_set_frame_time(double steps, int is_step)
     s_has_given_frame_time = 1;
 }
 
+/** Durée moyenne des derniers pas, en pas du jeu (step_fraction). */
+static double s_step_length = 1.0;
+/** Non nul quand le pas en cours a déjà été compté dans s_step_length (images de course). */
+static int s_has_step_length_sample;
+
+/**
+ * @brief Part de l'intervalle entre deux pas écoulée, pour placer une image entre deux pas. Le jeu ne
+ *        fait un pas qu'à une image de l'écran, au moins 1/36 s après le précédent : sur un écran à
+ *        60 Hz, toutes les deux images (1,2 pas). Rapporté à 1/36 s, le temps placerait l'image du milieu
+ *        à 60 % du trajet, puis l'image du pas les 40 % restants : une saccade. Il est donc rapporté à
+ *        la durée moyenne des derniers pas.
+ * @param since_step Temps écoulé depuis le dernier pas, en pas du jeu.
+ * @param step_delta Durée du dernier pas, en pas du jeu.
+ * @param is_new_step Non nul pour la première image après un pas : la moyenne prend ce pas.
+ * @return La part, de 0 à 1.
+ */
+static double step_fraction(double since_step, double step_delta, int is_new_step)
+{
+    if (is_new_step) {
+        /* Après une pause ou un chargement, un pas très long ne compte que pour 3. */
+        s_step_length += (SDL_clamp(step_delta, 1.0, 3.0) - s_step_length) * 0.3;
+    }
+    return SDL_clamp(since_step / s_step_length, 0.0, 1.0);
+}
+
 /** @brief Course de démo des menus fluide (voir ft_render.h). */
-void ft_render_smooth_race_views(int is_new_step, double t)
+void ft_render_smooth_race_views(int is_new_step, double since_step, double step_delta)
 {
     if (is_frame_blending_on()) {
-        ft_render_scene_smooth_race_views(is_new_step, t);
+        ft_render_scene_smooth_race_views(is_new_step, step_fraction(since_step, step_delta, is_new_step));
     }
 }
 
@@ -1746,11 +1782,18 @@ int ft_render_is_step_frame(void)
 }
 
 /** @brief Trace une image entre deux pas du jeu (voir ft_render.h). */
-int ft_render_present_between(double t)
+int ft_render_present_between(double since_step, double step_delta)
 {
     Uint64 now = SDL_GetTicksNS();
+    double t;
 
-    if (!s_presented.is_kept || !is_smooth_frame_possible() || t <= s_between_t + 0.01) {
+    if (!s_presented.is_kept || !is_smooth_frame_possible()) {
+        return 0;
+    }
+    /* Première image tracée depuis le pas : la moyenne de la durée des pas prend ce pas. */
+    t = step_fraction(since_step, step_delta, s_between_t == 0.0 && !s_has_step_length_sample);
+    s_has_step_length_sample = 1;
+    if (t <= s_between_t + 0.01) {
         return 0;
     }
     /* Pas plus d'images que la ligne IMAGES/SECONDE, ou que l'écran n'en montre. */
@@ -1805,6 +1848,7 @@ void ft_render_present(void)
         s_frame_steps = 1.0 - s_between_t;
     }
     s_between_t = 0.0;
+    s_has_step_length_sample = 0;
     /* Image d'écran (écran de chargement) : elle est l'image du jeu, et ses sprites passent par la carte. */
     if (s_screen_image.pixels != NULL && s_world_rect_count == 0 && ft_render_is_menu_hd()) {
         ft_render_mark_world_image(s_screen_image.pixels, s_screen_image.pitch, 0, 0, s_width - 1,
