@@ -148,6 +148,34 @@ typedef struct MeshEntry {
     unsigned int water_generation; /* Déclaration des faces d'eau connue à sa conversion. */
 } MeshEntry;
 
+/** Coins des faces texturées d'un tronçon du circuit, calculés sur tout le circuit. */
+typedef struct TrackShape {
+    const int32_t *mesh;      /* Maillage du tronçon (posé une seule fois sur le circuit). */
+    int face_count;           /* Faces texturées (collect_smooth_faces). */
+    FtSmoothCorners *corners; /* Leurs coins : normales dans le repère du maillage, sommets libres. */
+} TrackShape;
+
+/** Tronçons du circuit et numéro de la déclaration d'après laquelle ils ont été calculés. */
+static TrackShape *s_track_shapes;
+static int s_track_shape_count;
+static unsigned int s_track_shape_generation;
+static int s_has_track_shapes;
+
+/**
+ * @brief Oublie les coins calculés des tronçons du circuit.
+ */
+static void free_track_shapes(void)
+{
+    int index;
+
+    for (index = 0; index < s_track_shape_count; ++index) {
+        SDL_free(s_track_shapes[index].corners);
+    }
+    SDL_free(s_track_shapes);
+    s_track_shapes = NULL;
+    s_track_shape_count = 0;
+}
+
 /** Rides tracées par vue (taille écrite en dur dans les shaders : 48). */
 #define VIEW_WAKES 48
 
@@ -2241,6 +2269,8 @@ void ft_render_webgpu_scene_destroy(void)
     int index;
 
     ft_render_webgpu_scene_forget_resource(-1);
+    free_track_shapes();
+    s_has_track_shapes = 0;
     for (index = 0; index < 2; ++index) {
         if (s_depth_views[index] != NULL) {
             wgpuTextureViewRelease(s_depth_views[index]);
@@ -3757,6 +3787,134 @@ static int collect_smooth_faces(const int32_t *mesh, int object_tag, int is_roun
 }
 
 /**
+ * @brief Coins calculés sur tout le circuit d'un maillage de tronçon, s'il en a.
+ * @param mesh Maillage.
+ * @param face_count Nombre de ses faces texturées (collect_smooth_faces).
+ * @return Ses coins, ou NULL (maillage hors du circuit, ou posé plusieurs fois).
+ */
+static const FtSmoothCorners *track_corners(const int32_t *mesh, int face_count)
+{
+    int index;
+
+    for (index = 0; index < s_track_shape_count; ++index) {
+        if (s_track_shapes[index].mesh == mesh) {
+            return s_track_shapes[index].face_count == face_count ? s_track_shapes[index].corners : NULL;
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Recalcule, après une nouvelle déclaration des tronçons du circuit (ft_render_scene_set_track_objects),
+ *        les normales lissées et les sommets libres de toutes leurs faces d'un coup, dans le repère du
+ *        monde : un sommet partagé par deux tronçons y est un seul sommet. Les tronçons ne sont pas
+ *        tournés (position + x, position - y, position + z, comme build_object sans angle) ; un maillage
+ *        posé plusieurs fois garde son calcul à lui. Les maillages déjà convertis sont à reconvertir.
+ */
+static void update_track_shapes(void)
+{
+    int count;
+    unsigned int generation;
+    const FtRenderObject *objects = ft_render_scene_track_objects(&count, &generation);
+    unsigned char *is_unique;
+    int *first_face;
+    int *face_counts;
+    FtSmoothFace *faces;
+    FtSmoothCorners *corners;
+    int total = 0;
+    int object;
+    int other;
+    int index;
+
+    if (s_has_track_shapes && generation == s_track_shape_generation) {
+        return;
+    }
+    s_has_track_shapes = 1;
+    s_track_shape_generation = generation;
+    free_track_shapes();
+    for (index = 0; index < s_mesh_count; ++index) {
+        s_meshes[index].faces_3dfx = -1; /* reconversion */
+    }
+    is_unique = (unsigned char *)SDL_calloc((size_t)(count > 0 ? count : 1), 1);
+    first_face = (int *)SDL_calloc((size_t)(count > 0 ? count : 1), sizeof(int));
+    face_counts = (int *)SDL_calloc((size_t)(count > 0 ? count : 1), sizeof(int));
+    if (is_unique == NULL || first_face == NULL || face_counts == NULL) {
+        SDL_free(is_unique);
+        SDL_free(first_face);
+        SDL_free(face_counts);
+        return;
+    }
+    for (object = 0; object < count; ++object) {
+        const int32_t *mesh = (const int32_t *)objects[object].mesh;
+
+        is_unique[object] = mesh != NULL && mesh[0] > 0 && mesh[1] > 0;
+        for (other = 0; other < count && is_unique[object]; ++other) {
+            is_unique[object] = other == object || objects[other].mesh != objects[object].mesh;
+        }
+        if (is_unique[object]) {
+            first_face[object] = total;
+            total += mesh[1];
+        }
+    }
+    faces = (FtSmoothFace *)SDL_malloc((size_t)(total > 0 ? total : 1) * sizeof(FtSmoothFace));
+    corners = (FtSmoothCorners *)SDL_malloc((size_t)(total > 0 ? total : 1) * sizeof(FtSmoothCorners));
+    s_track_shapes = (TrackShape *)SDL_calloc((size_t)(count > 0 ? count : 1), sizeof(TrackShape));
+    if (faces != NULL && corners != NULL && s_track_shapes != NULL) {
+        int used = 0;
+
+        for (object = 0; object < count; ++object) {
+            int face;
+            int corner;
+
+            if (!is_unique[object]) {
+                continue;
+            }
+            first_face[object] = used;
+            face_counts[object] = collect_smooth_faces((const int32_t *)objects[object].mesh, objects[object].tag, 1, 0,
+                                                       faces + used);
+            for (face = used; face < used + face_counts[object]; ++face) {
+                for (corner = 0; corner < 3; ++corner) {
+                    faces[face].corners[corner][0] += objects[object].position[0];
+                    faces[face].corners[corner][1] = objects[object].position[1] - faces[face].corners[corner][1];
+                    faces[face].corners[corner][2] += objects[object].position[2];
+                }
+            }
+            used += face_counts[object];
+        }
+        ft_render_smooth_normals(faces, used, corners);
+        for (object = 0; object < count; ++object) {
+            TrackShape *shape = &s_track_shapes[s_track_shape_count];
+            int face;
+            int corner;
+
+            if (!is_unique[object]) {
+                continue;
+            }
+            shape->mesh = (const int32_t *)objects[object].mesh;
+            shape->face_count = face_counts[object];
+            shape->corners = (FtSmoothCorners *)SDL_malloc((size_t)(face_counts[object] > 0 ? face_counts[object] : 1) *
+                                                           sizeof(FtSmoothCorners));
+            if (shape->corners == NULL) {
+                continue;
+            }
+            SDL_memcpy(shape->corners, corners + first_face[object], (size_t)face_counts[object] * sizeof(FtSmoothCorners));
+            /* Retour au repère du maillage : y inversé. */
+            for (face = 0; face < face_counts[object]; ++face) {
+                for (corner = 0; corner < 3; ++corner) {
+                    shape->corners[face].normals[corner][1] = -shape->corners[face].normals[corner][1];
+                }
+            }
+            ++s_track_shape_count;
+        }
+    }
+    SDL_free(faces);
+    SDL_free(corners);
+    SDL_free(is_unique);
+    SDL_free(first_face);
+    SDL_free(face_counts);
+}
+
+/**
  * @brief Convertit un maillage du jeu : faces opaques (17, 21), translucides (18, 19, 22, 23)
  * et ombres (20) ; les autres codes sont comptés mais pas tracés.
  * @param mesh Maillage, dont la taille a été vérifiée (mesh_extent).
@@ -3829,7 +3987,16 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
         return -1;
     }
     textured_count = collect_smooth_faces(mesh, object_tag, (faces_3dfx & FACES_ROUNDED) != 0, is_glowing, smooth_faces);
-    ft_render_smooth_normals(smooth_faces, textured_count, smooth_corners);
+    /* Tronçon du circuit : ses coins calculés sur tout le circuit ; sinon, sur le maillage seul. */
+    {
+        const FtSmoothCorners *track = object_tag < 100 ? track_corners(mesh, textured_count) : NULL;
+
+        if (track != NULL) {
+            SDL_memcpy(smooth_corners, track, (size_t)textured_count * sizeof(FtSmoothCorners));
+        } else {
+            ft_render_smooth_normals(smooth_faces, textured_count, smooth_corners);
+        }
+    }
     for (face_index = 0; face_index < face_count; ++face_index) {
         int code = (signed char)(face[0] & 0xff);
         uint32_t first_opaque = opaque_count;
@@ -5480,6 +5647,7 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
 
     ft_render_scene_apply_car_viewer();
     ft_render_suspension_update();
+    update_track_shapes();
     views = ft_render_scene_get_views(&view_count);
     /* Horloge partant d'un point tiré au hasard au lancement (ft_render_random_seed). */
     if (s_clock == 0) {

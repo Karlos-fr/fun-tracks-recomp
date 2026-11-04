@@ -43,10 +43,8 @@ typedef enum FtRenderOption {
                                            doucement d'une face à l'autre (normales lissées), les arêtes vives
                                            restent franches (ft_render_smooth_normals.h). */
     FT_RENDER_OPTION_ROUNDED_SHAPES, /**< Formes arrondies (image seule) : 0 non, 1 les faces du décor (hors route)
-                                          sont découpées et bombées, les arêtes vives restent droites. Pas encore
-                                          dans le menu (hors de FT_RENDER_OPTION_GRAPHICS_COUNT) : le circuit est
-                                          fait de tronçons dont les bords restent droits, il faut d'abord ses
-                                          normales sur tout le circuit. */
+                                          sont découpées et bombées, les arêtes vives restent droites ; normales
+                                          calculées sur tout le circuit (ft_render_scene_set_track_objects). */
     /* Sous-menu ATMOSPHÈRE (docs/SKY_PLAN.md, étape 4) : météo, moment et ciel. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */
     FT_RENDER_OPTION_LENS,       /**< Météo sur la caméra (avec une météo ajoutée) : 0 non, 1 gouttes et flocons sur l'objectif. */
@@ -77,7 +75,7 @@ typedef enum FtRenderOption {
 
 /** Réglages des lignes des options graphiques (les premiers) ; les suivants sont ceux des sous-menus
  *  ATMOSPHÈRE puis 3DFX. */
-#define FT_RENDER_OPTION_GRAPHICS_COUNT (FT_RENDER_OPTION_SMOOTH_SURFACES + 1)
+#define FT_RENDER_OPTION_GRAPHICS_COUNT (FT_RENDER_OPTION_ROUNDED_SHAPES + 1)
 /** Premier réglage du sous-menu ATMOSPHÈRE. */
 #define FT_RENDER_OPTION_FIRST_ATMOSPHERE FT_RENDER_OPTION_WEATHER
 /** Premier réglage du sous-menu 3DFX. */

@@ -155,6 +155,40 @@ static void set_lft_font_alignment(int32_t font_handle, int32_t alignment)
     g_render_lft_font_slots[font_handle].horizontal_alignment = alignment;
 }
 
+/**
+ * @brief Recomp : déclare au rendu 3D les tronçons du circuit qui viennent d'être posés (genres inférieurs
+ *        à 100), pour ses normales lissées et ses formes arrondies calculées sur tout le circuit
+ *        (ft_render_scene_set_track_objects).
+ * @param placements Table de placement du niveau.
+ * @param transforms Positions des objets posés, dans l'ordre de la table.
+ */
+static void declare_track_objects(const FtSimPlacementTable *placements, const FtAnimatedObjectTransform *transforms)
+{
+    FtRenderObject *objects = (FtRenderObject *)SDL_calloc((size_t)(placements->count > 0 ? placements->count : 1),
+                                                           sizeof(FtRenderObject));
+    int count = 0;
+    int32_t index;
+
+    if (objects == NULL) {
+        return;
+    }
+    for (index = 0; index < placements->count; ++index) {
+        const FtSimPlacement *placement = &placements->records[index];
+
+        if (placement->kind >= 100) {
+            continue;
+        }
+        objects[count].mesh = (const int *)(const void *)(g_level_mesh_data + placement->mesh_index * 4);
+        objects[count].position[0] = transforms[index].position_x;
+        objects[count].position[1] = transforms[index].position_y;
+        objects[count].position[2] = transforms[index].position_z;
+        objects[count].tag = (short)placement->kind;
+        ++count;
+    }
+    ft_render_scene_set_track_objects(objects, count);
+    SDL_free(objects);
+}
+
 /* Origine : 0x0041B460 CreateWorldObjects. */
 /* Crée les objets spatiaux du décor d'après la table de placement du niveau, les tables des objets
  * de collision, des sons, des objets animés et des émetteurs, puis les objets des voitures (caisse,
@@ -276,6 +310,7 @@ void ft_sim_create_world_objects(void)
             ft_scene_insert_world_spatial_object(&transforms[object_index]);
         }
     }
+    declare_track_objects(placements, transforms);
     sprintf(path,"LEVELS\\%s%s.SRF",g_track_directory_prefix,g_track_region_name);
     /* Deuxième passe : objets du décor, comptés par famille. Sans obstacles (g_race_has_obstacles),
      * les objets spéciaux, de collision et 357 sont omis, ainsi que 350 et 351 animés. */

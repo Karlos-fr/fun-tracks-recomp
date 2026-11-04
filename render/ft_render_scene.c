@@ -210,6 +210,29 @@ void ft_render_scene_set_water_faces(const void *const *faces, int count)
     }
 }
 
+/** Tronçons du circuit déclarés (ft_render_scene_set_track_objects) et numéro de leur déclaration. */
+static FtRenderObject s_track_objects[FT_RENDER_SCENE_MAX_TRACK_OBJECTS];
+static int s_track_object_count;
+static unsigned int s_track_generation;
+
+/** @brief Tronçons du circuit, déclarés par le jeu (voir ft_render_scene.h). */
+void ft_render_scene_set_track_objects(const FtRenderObject *objects, int count)
+{
+    ++s_track_generation;
+    s_track_object_count = SDL_clamp(count, 0, FT_RENDER_SCENE_MAX_TRACK_OBJECTS);
+    if (s_track_object_count > 0) {
+        SDL_memcpy(s_track_objects, objects, sizeof(s_track_objects[0]) * (size_t)s_track_object_count);
+    }
+}
+
+/** @brief Tronçons du circuit déclarés (voir ft_render_scene.h). */
+const FtRenderObject *ft_render_scene_track_objects(int *count, unsigned int *generation)
+{
+    *count = s_track_object_count;
+    *generation = s_track_generation;
+    return s_track_objects;
+}
+
 /** @brief Numéro de la déclaration des faces d'eau (voir ft_render_scene.h). */
 unsigned int ft_render_scene_water_generation(void)
 {

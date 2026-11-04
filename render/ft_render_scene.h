@@ -359,6 +359,27 @@ const int *ft_render_scene_beacon(int index, float *flash);
  */
 void ft_render_scene_set_water_faces(const void *const *faces, int count);
 
+/** Plus grand nombre de tronçons du circuit déclarés (ft_render_scene_set_track_objects). */
+#define FT_RENDER_SCENE_MAX_TRACK_OBJECTS 4096
+
+/**
+ * @brief Tronçons du circuit (objets de genre inférieur à 100), déclarés par le jeu une fois posés :
+ *        les normales lissées (SURFACES LISSES) et les formes arrondies se calculent sur tout le circuit
+ *        d'un coup, les sommets partagés par deux tronçons ont la même normale des deux côtés.
+ *        Remplace la liste précédente.
+ * @param objects Tronçons : maillage, position et étiquette (angles nuls).
+ * @param count Nombre de tronçons (au plus FT_RENDER_SCENE_MAX_TRACK_OBJECTS ; le reste est ignoré).
+ */
+void ft_render_scene_set_track_objects(const FtRenderObject *objects, int count);
+
+/**
+ * @brief Tronçons du circuit déclarés (ft_render_scene_set_track_objects).
+ * @param count Reçoit leur nombre.
+ * @param generation Reçoit le numéro de la déclaration : il change à chaque déclaration.
+ * @return Les tronçons.
+ */
+const FtRenderObject *ft_render_scene_track_objects(int *count, unsigned int *generation);
+
 /**
  * @brief Numéro de la déclaration des faces d'eau : il change à chaque ft_render_scene_set_water_faces
  *        (les maillages convertis avant sont à reconvertir).

@@ -6,7 +6,8 @@
  *        voisines vont ensemble, seuls à pouvoir être bombés sans ouvrir de fente.
  *
  * Les sommets sont reconnus par leur position (un maillage du jeu répète souvent un sommet d'une face
- * à l'autre).
+ * à l'autre). Le rendu 3D l'applique à tout le circuit d'un coup, dans le repère du monde (les tronçons
+ * sont des maillages étroits : presque tous leurs sommets sont au bord), sinon à un maillage seul.
  *
  * Origine : aucune ; ajout de la recomp.
  */
