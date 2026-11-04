@@ -319,3 +319,9 @@ Constaté dans les images de Codex, à leur reprendre : traits noirs au bord des
 différente dans `p01_c12`, `p01_c13`, `p02_c01`, `p05_c09` à `c11`, `p05_c13`, `p05_c14`, `p06_c04`,
 `p06_c05`, `p06_c07` à `c09`, `p13_c04`, `p13_c08`, `p14_c10` ; reflets bruns de la boule et du tube du
 turbo du HUD.
+
+## Couverture du pack
+
+`python tools/pack_coverage.py --game <dossier du jeu>` récrit `docs/TEXTURE_PACK_COVERAGE.md` : chaque image
+que le jeu découpe dans ses fichiers (hors textures des circuits), relevée dans le code, avec son image HD
+dans le pack, ou « manque ».
