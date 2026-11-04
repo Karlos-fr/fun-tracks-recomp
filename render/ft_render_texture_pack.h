@@ -174,6 +174,17 @@ typedef struct FtTexturePackRegion {
 int ft_render_texture_pack_region(const uint8_t *page, int column, int row, FtTexturePackRegion *region);
 
 /**
+ * @brief Image du pack d'un rectangle d'une image annoncée (planche .pic lue en mémoire, inchangée) : celle
+ *        du bloc, sinon la planche entière.
+ * @param pixels Premier pixel du rectangle, dans l'image annoncée.
+ * @param width Largeur.
+ * @param height Hauteur.
+ * @param region Reçoit l'image et la place du rectangle dans l'image d'origine (column et row nuls).
+ * @return Non nul si le pack a une image pour ce rectangle.
+ */
+int ft_render_texture_pack_picture_region(const void *pixels, int width, int height, FtTexturePackRegion *region);
+
+/**
  * @brief Rang de l'image du pack en service qui a un chemin.
  * @param pack_path Chemin dans un pack, sans .png (MenuBkg.dat\capsule), majuscules indifférentes.
  * @return Son rang, ou -1 (aucune, ou sans pack).

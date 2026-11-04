@@ -662,6 +662,52 @@ int ft_render_texture_pack_image(const char *pack_path)
     return find_image(key);
 }
 
+/** @brief Image du pack d'un rectangle d'une image annoncée (voir ft_render_texture_pack.h). */
+int ft_render_texture_pack_picture_region(const void *pixels, int width, int height, FtTexturePackRegion *region)
+{
+    const uint8_t *start = (const uint8_t *)pixels;
+    int index;
+
+    if (ft_render_texture_pack_selected() < 0 || s_image_count == 0) {
+        return 0;
+    }
+    for (index = 0; index < MAX_NOTED_IMAGES; ++index) {
+        const NotedImage *image = &s_noted_images[index];
+        char block_key[MAX_PATH];
+        size_t offset;
+        int x;
+        int y;
+
+        if (image->pixels == NULL || start < image->pixels) {
+            continue;
+        }
+        offset = (size_t)(start - image->pixels);
+        x = (int)(offset % (size_t)image->pitch);
+        y = (int)(offset / (size_t)image->pitch);
+        if (x + width > image->width || y + height > image->height ||
+            hash_rect(image->pixels, image->pitch, image->width, image->height) != image->hash) {
+            continue;
+        }
+        SDL_zerop(region);
+        SDL_snprintf(block_key, sizeof(block_key), "%s/%d_%d_%d_%d", image->key, x, y, width, height);
+        region->width = width;
+        region->height = height;
+        region->image = find_image(block_key);
+        if (region->image >= 0) {
+            region->image_width = width;
+            region->image_height = height;
+            return 1;
+        }
+        region->image = find_image(image->key);
+        region->image_x = x;
+        region->image_y = y;
+        region->image_width = image->width;
+        region->image_height = image->height;
+        return region->image >= 0;
+    }
+    return 0;
+}
+
 /** @brief Image du pack d'un pixel d'une page du registre (voir ft_render_texture_pack.h). */
 int ft_render_texture_pack_region(const uint8_t *page, int column, int row, FtTexturePackRegion *region)
 {

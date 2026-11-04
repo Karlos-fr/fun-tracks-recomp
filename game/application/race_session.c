@@ -10,6 +10,7 @@
 #include "game/race/ghost_file.h"
 #include "game/application/race_session.h"
 #include "render/ft_render_resources.h"
+#include "render/ft_render_texture_pack.h"
 #include "render/world/world_context.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/data/global_data_links.h"
@@ -287,6 +288,10 @@ void ft_app_reload_session_resources(void)
     ft_audio_shutdown_sound_system();
     ft_app_save_fun_win_btz_state();
 
+    /* Recomp : l'image de l'écran de chargement quitte le pack de textures avec sa mémoire. */
+    if (FT_SESSION_TRACKED_ALLOCATION != 0) {
+        ft_render_texture_pack_forget_image((const uint8_t *)FT_SESSION_TRACKED_ALLOCATION + 846);
+    }
     ft_platform_release_tracked_allocation(0, FT_SESSION_TRACKED_ALLOCATION);
     ft_render_release_lft_font(g_race_font_handles.yellow[0]);
     ft_render_release_lft_font(g_race_font_handles.position[0]);

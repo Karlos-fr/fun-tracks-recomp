@@ -283,6 +283,16 @@ chacune), sans atlas.
 - Sans pack, captures égales au pixel près à la version d'avant (menus, réglages, choix de voiture,
   course, course avec le décor 3dfx).
 
+Écran de chargement (2026-11-04) : tracé par la carte graphique comme les menus. Le fond du circuit
+(`LEVELS/<pays>/<PAYS>.PIC/0_0_320_200.png`, la planche étant annoncée à sa lecture) est une image du
+pack posée sous les sprites (`ft_render_add_menu_picture`) ; coins et éclair (`N_sysgfx.pic/...`), titres et
+capsules suivent les recopies de l'écran. L'écran est une « image d'écran »
+(`ft_render_show_screen_image`) : présentée telle quelle d'une mise à jour à l'autre, ses sprites y restent
+jusqu'à la fin du chargement. La barre de progression repeint une bande : les copies qui y tiennent
+entièrement sont oubliées (`ft_render_drop_menu_copies`), puis recopiées à leur nouvelle découpe. Une
+copie dont le coin déborde à gauche d'une bande recopiée garde sa vraie place. `--interface` range les
+images de Codex (`assets/loading_png`, 7 fonds de 2560 × 1600, coins, éclair). Sans pack, captures égales.
+
 Le pack `fun-tracks-hd` est versionné dans `packs/` (images dans Git LFS, `.cache` ignoré), pour être
 livré plus tard avec les versions publiées.
 

@@ -19,6 +19,7 @@
 #include "render/ft_render.h"
 #include "render/ft_render_scene.h"
 #include "render/ft_render_resources.h"
+#include "render/ft_render_texture_pack.h"
 #include "render/software/sprite_descriptor.h"
 #include "game/world/world_geometry_pipeline.h"
 #include "game/simulation/world_object_pools.h"
@@ -126,6 +127,13 @@ void ft_app_draw_track_loading_screen(void)
 
     ft_gfx_upload_level_palette_and_sync_render_state();
 
+    /* Recomp : avec un pack de textures, l'écran est tracé par la carte graphique, comme les menus
+     * (docs/TEXTURE_PACKS_PLAN.md) : fond du pack sous les sprites, qui suivent les recopies. */
+    ft_render_show_screen_image(FT_UCHAR_PTR(FT_FRAME_BUFFER), FT_FRAME_WIDTH, FT_FRAME_HEIGHT);
+    ft_render_track_menu_image(FT_UCHAR_PTR(FT_RACE_LARGE_WORK_BUFFER), 320, 480000 / 320);
+    ft_render_add_menu_picture(FT_UCHAR_PTR(FT_FRAME_BUFFER), FT_FRAME_WIDTH, FT_UCHAR_PTR(FT_SOURCE_PICTURE) + 846,
+                               FT_FRAME_WIDTH, FT_FRAME_HEIGHT);
+
     FT_ACTIVE_COLOR_LOOKUP = FT_RENDERER_STATE;
     ft_render_configure_software_render_target(
         FT_FRAME_BUFFER,
@@ -155,6 +163,7 @@ void ft_app_draw_track_loading_screen(void)
     for (index = 0; index < 480000; ++index) {
         FT_UCHAR_PTR(FT_RACE_LARGE_WORK_BUFFER)[index] = 0;
     }
+    ft_render_drop_menu_sprites(FT_UCHAR_PTR(FT_RACE_LARGE_WORK_BUFFER), 320, 320, 480000 / 320);
 
     FT_ACTIVE_COLOR_LOOKUP = FT_COLOR_LOOKUP;
 
@@ -188,6 +197,8 @@ void ft_app_draw_track_loading_screen(void)
             count = FT_FRAME_WIDTH * FT_FRAME_HEIGHT;
         } while (count > index);
     }
+    ft_render_copy_menu_sprites(FT_UCHAR_PTR(FT_RACE_LARGE_WORK_BUFFER), 320, FT_FRAME_WIDTH, FT_FRAME_HEIGHT,
+                                FT_UCHAR_PTR(FT_FRAME_BUFFER), FT_FRAME_WIDTH);
 
     index = 0;
     count = FT_FRAME_WIDTH * FT_FRAME_HEIGHT;
@@ -198,6 +209,7 @@ void ft_app_draw_track_loading_screen(void)
             count = FT_FRAME_WIDTH * FT_FRAME_HEIGHT;
         } while (count > index);
     }
+    ft_render_drop_menu_sprites(FT_UCHAR_PTR(FT_RACE_LARGE_WORK_BUFFER), 320, 320, FT_FRAME_HEIGHT);
 
     loading_text = ft_text(FT_TEXT_LOADING, FT_LANGUAGE_INDEX);
     text = (char *)&locals[3];
@@ -267,6 +279,9 @@ void ft_app_update_loading_progress(int32_t scale)
         } while (x < 295);
         ++row;
     } while (row < 27);
+    /* Recomp : la bande repeinte (lignes 0 à 29, que les deux recopies ci-dessous reprennent) perd les
+     * capsules et lettres qu'y avaient posées les recopies précédentes, avec la carte graphique. */
+    ft_render_drop_menu_copies((const unsigned char *)g_frame_buffer, FT_LOADING_FRAME_WIDTH, FT_LOADING_FRAME_WIDTH, 30);
 
     offset = (int32_t)((double)((ft_render_measure_lft_text_width(ft_text(FT_TEXT_LOADING, g_settings_race.language), g_app_system_font_handles[1]) + 20) * scale) *
         0.011899999999999999);
@@ -517,6 +532,7 @@ void ft_app_load_level_surface(void)
     ft_track_load_srf_level_data(surface_path, FT_WORLD_SPATIAL_OBJECT_POOL);
 
     ft_app_update_loading_progress(100);
+    ft_render_show_screen_image(NULL, 0, 0);
     /* Recomp : la course de démo des menus garde l'affichage des menus. */
     if (ft_race_load_profile()->sets_race_display) {
         ft_gfx_configure_race_graphics_mode();
@@ -647,6 +663,8 @@ void ft_app_load_level_data_bundle(void)
             ft_diag_debug_log(FT_LEVEL_LOADING_ERROR_FORMAT, picture_path);
             exit(1);
         }
+        /* Recomp : image du circuit de l'écran de chargement, pour le pack de textures. */
+        ft_render_texture_pack_note_picture(picture_path, (const uint8_t *)FT_SESSION_TRACKED_ALLOCATION + 846);
 
         ft_app_configure_default_320x200_render_target();
         FT_GRAPHICS_WIDTH = FT_GRAPHICS_WIDTH_320;

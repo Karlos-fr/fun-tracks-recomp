@@ -361,6 +361,39 @@ void ft_render_copy_menu_sprites(const unsigned char *source, int source_pitch, 
                                  const unsigned char *destination, int destination_pitch);
 
 /**
+ * @brief Montre une image que le jeu trace une fois puis présente telle quelle, d'une mise à jour à l'autre
+ *        (écran de chargement) : suivie comme une image des menus, elle est l'image du jeu à chaque
+ *        présentation, et ses sprites y restent jusqu'à son effacement. Ses sprites d'avant sont oubliés.
+ * @param pixels Premier pixel de l'image, ou NULL pour ne plus la montrer (ses sprites sont oubliés).
+ * @param pitch Octets d'une ligne.
+ * @param height Nombre de lignes.
+ */
+void ft_render_show_screen_image(const unsigned char *pixels, int pitch, int height);
+
+/**
+ * @brief Met en attente, dans une image des menus, l'image du pack d'un rectangle d'une planche annoncée
+ *        (ft_render_texture_pack_note_picture), à la place où le jeu en recopie les pixels.
+ * @param anchor Pixel de l'image où le jeu pose le coin haut gauche du rectangle.
+ * @param pitch Octets d'une ligne de cette image.
+ * @param picture Premier pixel du rectangle dans la planche.
+ * @param width Largeur.
+ * @param height Hauteur.
+ * @return Non nul si l'image est en attente (le pack l'a et les menus sont tracés par la carte graphique).
+ */
+int ft_render_add_menu_picture(const unsigned char *anchor, int pitch, const void *picture, int width, int height);
+
+/**
+ * @brief Oublie les sprites recopiés (ft_render_copy_menu_sprites) dont toute la partie visible est dans
+ *        un rectangle que le jeu repeint (bande de la barre de progression) ; les sprites tracés, et les
+ *        copies qui en débordent, restent.
+ * @param pixels Premier pixel du rectangle.
+ * @param pitch Octets d'une ligne.
+ * @param width Largeur.
+ * @param height Hauteur.
+ */
+void ft_render_drop_menu_copies(const unsigned char *pixels, int pitch, int width, int height);
+
+/**
  * @brief Oublie les sprites en attente dans un rectangle effacé.
  * @param pixels Premier pixel du rectangle.
  * @param pitch Octets d'une ligne.
