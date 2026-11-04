@@ -304,6 +304,13 @@ l'interface range chaque image à l'agrandissement de l'interface à l'écran (h
 de l'image du jeu, arrondie au-dessus, refait si l'écran grandit) au lieu de 16 fois l'original, sans quoi
 les grandes polices le remplissaient. Sans pack, captures égales.
 
+Transparence des sprites (2026-11-04) : une image du pack qui a sa propre transparence en décide seule ;
+une image opaque garde la forme du sprite d'origine. L'ancienne règle (opacité de l'image fois celle du
+texel d'origine, pour les vitres des compteurs que Codex a dessinées opaques) effaçait à moitié les
+contours HD posés sur une ombre translucide de l'original (POS). Les vitres du compte-tours, du tube et de
+la boule du turbo sont donc à refaire translucides par Codex : opaques, elles cachent l'aiguille et le
+remplissage.
+
 Le pack `fun-tracks-hd` est versionné dans `packs/` (images dans Git LFS, `.cache` ignoré), pour être
 livré plus tard avec les versions publiées.
 

@@ -139,15 +139,12 @@ static const char s_shader_source[] =
     /* Image du pack : lue dans l'atlas, dans le rectangle du sprite, sans déborder sur ses voisines. */
     "    let point = clamp(input.atlas_place, input.atlas_bounds.xy, input.atlas_bounds.zw);\n"
     "    let image = textureSampleGrad(atlas, atlas_sampler, point, i32((input.atlas_info & 0xffffu) - 1u), ddx, ddy);\n"
-    /* Opacité : celle du texel d'origine (vitres translucides des compteurs, sous lesquelles passent
-     * l'aiguille et la jauge), multipliée par celle de l'image si elle en a une ; là où l'original est
-     * transparent, celle de l'image seule (bords adoucis d'une lettre HD). */
+    /* Opacité : une image du pack qui a sa propre transparence en décide seule (contours et ombres
+     * redessinés, vitres translucides des compteurs) ; une image opaque garde la forme et la
+     * transparence du texel d'origine. Sprite d'image (capsule des menus) : l'image seule. */
     "    var alpha = material.a;\n"
-    /* Sprite d'image (capsule des menus) : l'image seule. */
-    "    if ((input.atlas_info & 0x20000u) != 0u) {\n"
+    "    if ((input.atlas_info & 0x30000u) != 0u) {\n"
     "        alpha = image.a;\n"
-    "    } else if ((input.atlas_info & 0x10000u) != 0u) {\n"
-    "        alpha = image.a * select(material.a, 1.0, material.a <= 0.0);\n"
     "    }\n"
     "    return vec4f(to_srgb(image.rgb) * alpha, alpha);\n"
     "}\n";
