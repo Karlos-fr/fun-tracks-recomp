@@ -651,6 +651,9 @@ void ft_render_webgpu_sprites_draw(WGPUCommandEncoder encoder, WGPUTextureView c
     if (s_pipeline == NULL || sprite_count == 0) {
         return;
     }
+    if (game_area->image_height > 0) {
+        ft_render_webgpu_atlas_set_screen_scale(game_area->height / (float)game_area->image_height);
+    }
     /* Écran large : l'image élargie couvre la place des vues élargies ; chaque sprite y prend la
      * marge de l'image, plus le déplacement du bord de sa vue auquel il est accroché. */
     if (wide_image_width > game_area->image_width) {

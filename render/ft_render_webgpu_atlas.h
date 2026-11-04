@@ -40,6 +40,14 @@ int ft_render_webgpu_atlas_create(WGPUDevice device, WGPUQueue queue);
 void ft_render_webgpu_atlas_destroy(void);
 
 /**
+ * @brief Note l'agrandissement de l'interface à l'écran (pixels de la fenêtre par pixel de l'image du jeu) :
+ *        chaque image est rangée à l'original fois cet agrandissement (arrondi au-dessus), au plus ; s'il
+ *        grandit, les images sont rangées de nouveau.
+ * @param scale L'agrandissement.
+ */
+void ft_render_webgpu_atlas_set_screen_scale(float scale);
+
+/**
  * @brief Place d'une image du pack dans l'atlas, rangée à sa première demande (lue, mise à taille).
  *        Une image qui n'a pas les proportions de l'original est refusée, avec une ligne dans le journal.
  * @param encoder Encodeur de commandes de l'image (avant le tracé).

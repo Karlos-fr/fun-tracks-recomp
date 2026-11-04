@@ -1,8 +1,8 @@
 # Texture packs
 
 `fun-tracks-hd` is the HD texture pack of the recomp, made from the images generated with Codex
-(cars, car cards and selection controls, race HUD, menu capsules and font, loading screens, textures of
-Moosejaw Falls).
+(cars, car cards and selection controls, race HUD and its fonts, signs and start lights, menu logo,
+capsules and font, loading screens, textures of Moosejaw Falls).
 The images are stored with Git LFS (`git lfs install`, then clone or `git lfs pull`).
 
 To use it, copy the `fun-tracks-hd` folder into the `packs` folder of the game files and choose it in

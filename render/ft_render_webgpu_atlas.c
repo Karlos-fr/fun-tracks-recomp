@@ -19,10 +19,6 @@
 #define MARGIN 8
 /** Plus grand côté d'une image rangée : une image plus grande y est réduite. */
 #define MAX_IMAGE_SIDE 1024
-/** Plus grand agrandissement d'une image rangée par rapport à l'original : 16 fois, plus que l'écran le
- *  plus grand n'agrandit l'interface de 320 × 200 (12 fois en 4K) ; une lettre de 13 × 15 rendue en 1024
- *  pixels de haut y prend 208 × 240 pixels au lieu de remplir à elle seule un quart de couche. */
-#define MAX_IMAGE_SCALE 16
 /** Images du pack suivies, au plus. */
 #define MAX_IMAGES 8192
 /** Écart des proportions toléré entre une image du pack et l'original. */
@@ -45,6 +41,8 @@ static int s_cursor_x[ATLAS_LAYERS];
 static int s_cursor_y[ATLAS_LAYERS];
 static int s_row_height[ATLAS_LAYERS];
 static int s_is_layer_changed[ATLAS_LAYERS];
+/** Agrandissement de l'interface à l'écran (entier, arrondi au-dessus) pour lequel les images sont rangées. */
+static int s_screen_scale = 1;
 
 /** @brief Prépare l'atlas (voir ft_render_webgpu_atlas.h). */
 int ft_render_webgpu_atlas_create(WGPUDevice device, WGPUQueue queue)
@@ -133,6 +131,18 @@ static int allocate(int width, int height, int *layer, int *x, int *y)
     return 0;
 }
 
+/** @brief Agrandissement de l'interface à l'écran (voir ft_render_webgpu_atlas.h). */
+void ft_render_webgpu_atlas_set_screen_scale(float scale)
+{
+    int wanted = SDL_max(1, (int)SDL_ceilf(scale - 0.01f));
+
+    /* Écran plus grand : les images sont rangées de nouveau, plus grandes ; plus petit, elles restent. */
+    if (wanted > s_screen_scale) {
+        s_screen_scale = wanted;
+        clear_places();
+    }
+}
+
 /** @brief Place d'une image du pack dans l'atlas (voir ft_render_webgpu_atlas.h). */
 int ft_render_webgpu_atlas_place(WGPUCommandEncoder encoder, int image, int original_width, int original_height,
                                  FtWebgpuAtlasPlace *place)
@@ -183,8 +193,11 @@ int ft_render_webgpu_atlas_place(WGPUCommandEncoder encoder, int image, int orig
     }
     target_width = width;
     target_height = height;
-    if (SDL_max(target_width, target_height) > SDL_min(MAX_IMAGE_SIDE, MAX_IMAGE_SCALE * SDL_max(original_width, original_height))) {
-        float scale = (float)SDL_min(MAX_IMAGE_SIDE, MAX_IMAGE_SCALE * SDL_max(original_width, original_height)) /
+    /* Rangée à la taille où l'écran la montre, pas plus : une lettre rendue en 1000 pixels de haut ne
+     * remplit pas l'atlas pour 150 pixels à l'écran. */
+    if (SDL_max(target_width, target_height) >
+        SDL_min(MAX_IMAGE_SIDE, s_screen_scale * SDL_max(original_width, original_height))) {
+        float scale = (float)SDL_min(MAX_IMAGE_SIDE, s_screen_scale * SDL_max(original_width, original_height)) /
                       (float)SDL_max(target_width, target_height);
 
         target_width = SDL_max(1, (int)((float)target_width * scale + 0.5f));

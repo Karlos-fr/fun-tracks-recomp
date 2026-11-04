@@ -134,14 +134,19 @@ uint32_t ft_render_texture_pack_hash(const uint8_t *page, size_t available)
  */
 static void make_key(const char *path, char *key)
 {
+    size_t length = 0;
     size_t index;
 
-    for (index = 0; path[index] != '\0' && index + 1 < MAX_PATH; ++index) {
+    for (index = 0; path[index] != '\0' && length + 1 < MAX_PATH; ++index) {
         char character = path[index] == '\\' ? '/' : path[index];
 
-        key[index] = (char)SDL_tolower((unsigned char)character);
+        /* Séparateurs répétés (le jeu forme « fonts\ » suivi de « \pos_h.lft ») : un seul. */
+        if (character == '/' && length > 0 && key[length - 1] == '/') {
+            continue;
+        }
+        key[length++] = (char)SDL_tolower((unsigned char)character);
     }
-    key[index] = '\0';
+    key[length] = '\0';
 }
 
 /**

@@ -293,6 +293,17 @@ entièrement sont oubliées (`ft_render_drop_menu_copies`), puis recopiées à l
 copie dont le coin déborde à gauche d'une bande recopiée garde sa vraie place. `--interface` range les
 images de Codex (`assets/loading_png`, 7 fonds de 2560 × 1600, coins, éclair). Sans pack, captures égales.
 
+Compléments du HUD et logo (2026-11-04) : `--interface` range les 51 sprites de Codex
+(`assets/hud_additions_png` : logo des menus, 16 panneaux, feux de départ, petites voitures, explosion,
+poursuite, fin de course, pause) ; `--hud-font` pose les lettres de ses polices TrueType (position et
+temps en Segoe UI Black, vitesse en DSEG7, petits textes) dans des images aux proportions des cases des
+11 polices du HUD (S, normale, H), 12 fois plus grandes, à la hauteur et à la place de l'encre de chaque
+lettre d'origine. Deux corrections du moteur : la clé d'un chemin fusionne les séparateurs répétés (le jeu
+lit `fonts\` suivi de `\pos_h.lft` : les polices du HUD n'étaient jamais trouvées) ; l'atlas de
+l'interface range chaque image à l'agrandissement de l'interface à l'écran (hauteur affichée sur hauteur
+de l'image du jeu, arrondie au-dessus, refait si l'écran grandit) au lieu de 16 fois l'original, sans quoi
+les grandes polices le remplissaient. Sans pack, captures égales.
+
 Le pack `fun-tracks-hd` est versionné dans `packs/` (images dans Git LFS, `.cache` ignoré), pour être
 livré plus tard avec les versions publiées.
 

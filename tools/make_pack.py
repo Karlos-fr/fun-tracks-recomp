@@ -67,6 +67,16 @@ circuit (cases de 64 × 64, quatre par ligne de 256 pixels) : elle va sous le no
 fichier, <fichier .TFX>/<page>/<x>_<y>_64_64.png, retrouvée en comparant l'original de la case
 (« reference ») aux cases du .TFX passées par la palette du circuit (.COL).
 
+Polices du HUD (lettres rendues de polices TrueType, une famille pour les trois tailles S, normale et H) :
+
+    python tools/make_pack.py --hud-font <dossier des polices> --game <dossier du jeu> <dossier du pack> [--scale 12]
+
+Le dossier a un metrics.json (familles et image de chaque lettre) et un native_variants.json (fichier .LFT
+de chaque taille et sa famille). Chaque lettre est posée dans une image aux proportions de sa case dans le
+.LFT, --scale fois plus grande : réduite ou agrandie d'un bloc à la hauteur de l'encre de la lettre
+d'origine, posée sur sa ligne du bas et centrée sur elle (plus étroite si elle déborde de la case), sous
+<police>/<code en 4 chiffres hexadécimaux>.png.
+
 Le dossier du pack va dans packs/ des données du jeu ; son nom est celui que montre le menu (ligne
 TEXTURES des options graphiques). Toute image peut avoir la taille voulue, aux proportions de l'original.
 """
@@ -249,6 +259,65 @@ def build_track(manifest_path: pathlib.Path, game: pathlib.Path, pack: pathlib.P
     return errors
 
 
+def lft_glyphs(path: pathlib.Path) -> dict[int, tuple[int, int, bytes]]:
+    """Lettres d'une police .LFT : code -> (largeur, hauteur, pixels) (format de tools/dump_interface.py)."""
+    data = path.read_bytes()
+    height = int.from_bytes(data[10:12], "little")
+    glyphs = {}
+    for glyph in range(224):
+        offset = int.from_bytes(data[0x0C + 4 * glyph:0x10 + 4 * glyph], "little", signed=True)
+        width = int.from_bytes(data[0x68C + 2 * glyph:0x68E + 2 * glyph], "little", signed=True)
+        if offset >= 0 and width > 0 and height > 0:
+            glyphs[0x20 + glyph] = (width, height, data[0x84C + offset:0x84C + offset + width * height])
+    return glyphs
+
+
+def build_hud_font(font_directory: pathlib.Path, game: pathlib.Path, output_scale: int, pack: pathlib.Path) -> int:
+    """Pose les lettres des polices du HUD dans des images aux proportions de leurs cases d'origine ; rend
+    le nombre de refus."""
+    metrics = json.loads((font_directory / "metrics.json").read_text(encoding="utf-8"))
+    bindings = json.loads((font_directory / "native_variants.json").read_text(encoding="utf-8"))["bindings"]
+    families = {family["family"]: {glyph["native_code"]: glyph for glyph in family["glyphs"]}
+                for family in metrics["families"]}
+    errors = 0
+    written = 0
+    for binding in bindings:
+        lft = find_game_file(game, pathlib.PurePath(binding["source"]).name)
+        if lft is None:
+            print(f"{binding['source']} absent du jeu")
+            errors += 1
+            continue
+        native = lft_glyphs(lft)
+        for code, glyph in families[binding["family"]].items():
+            if code not in native:
+                continue
+            width, height, pixels = native[code]
+            ink = Image.frombytes("L", (width, height), bytes(255 if value else 0 for value in pixels)).getbbox()
+            image = Image.open(font_directory.parent / glyph["png"]).convert("RGBA")
+            image = image.crop(image.getchannel("A").getbbox())
+            if ink is None:
+                continue
+            canvas_size = (width * output_scale, height * output_scale)
+            ink_width = (ink[2] - ink[0]) * output_scale
+            ink_height = (ink[3] - ink[1]) * output_scale
+            factor = ink_height / image.height
+            size = (max(1, round(image.width * factor)), ink_height)
+            if size[0] > canvas_size[0]:
+                # Plus large que la case : resserrée en largeur seulement, comme la police des menus.
+                size = (canvas_size[0], ink_height)
+            image = image.resize(size, Image.LANCZOS)
+            left = round(ink[0] * output_scale + (ink_width - size[0]) / 2)
+            left = min(max(left, 0), canvas_size[0] - size[0])
+            canvas = Image.new("RGBA", canvas_size, (0, 0, 0, 0))
+            canvas.alpha_composite(image, (left, ink[1] * output_scale))
+            target = pack / lft.relative_to(game) / f"{code:04x}.png"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            canvas.save(target)
+            written += 1
+    print(f"{pack} : {written} lettres écrites, {errors} polices absentes")
+    return errors
+
+
 def build_menu_font(font_directory: pathlib.Path, output_scale: int, pack: pathlib.Path) -> int:
     """Pose les lettres d'une police de remplacement dans des images aux proportions des cases d'origine,
     pour les six polices des menus ; rend le nombre de refus.
@@ -293,17 +362,20 @@ def build_menu_font(font_directory: pathlib.Path, output_scale: int, pack: pathl
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("source", type=pathlib.Path,
-                        help="correspondances des pages, manifeste (--interface, --capsules, --cards, --track) ou dossier de police (--menu-font)")
+                        help="correspondances des pages, manifeste (--interface, --capsules, --cards, --track) ou dossier de police (--menu-font, --hud-font)")
     parser.add_argument("pack", type=pathlib.Path)
     parser.add_argument("--interface", action="store_true")
     parser.add_argument("--capsules", action="store_true")
     parser.add_argument("--cards", action="store_true")
     parser.add_argument("--track", action="store_true")
     parser.add_argument("--menu-font", action="store_true")
-    parser.add_argument("--game", type=pathlib.Path, help="dossier du jeu (avec --cards et --track)")
+    parser.add_argument("--hud-font", action="store_true")
+    parser.add_argument("--game", type=pathlib.Path, help="dossier du jeu (avec --cards, --track et --hud-font)")
     parser.add_argument("--scale", type=int, help="agrandissement : 8 pour les capsules, 16 pour la police")
     options = parser.parse_args()
-    if options.track:
+    if options.hud_font:
+        errors = build_hud_font(options.source, options.game, options.scale or 12, options.pack)
+    elif options.track:
         errors = build_track(options.source, options.game, options.pack)
     elif options.menu_font:
         errors = build_menu_font(options.source, options.scale or 16, options.pack)
