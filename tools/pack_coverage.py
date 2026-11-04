@@ -123,8 +123,13 @@ FONTS = [("Polices des menus (initialize_menu_resources_and_state.cpp)", f"Balta
 TEXTURES = [("Textures des voitures (session_asset_loading.c)", "CARS/Cars.tex"),
             ("Textures des voitures des menus (initialize_menu_resources_and_state.cpp)", "Baltazar/data/Menucar.tex")] + \
            [("Effets de course (session_asset_loading.c)", f"GENERAL/{name}.TEX")
-            for name in ("SMOKE", "DARKSMOK", "EXSMOKE", "BOOM", "LIGHT", "DIVSPR")]
+            for name in ("SMOKE", "DARKSMOK", "EXSMOKE", "BOOM", "LIGHT", "DIVSPR")] + \
+           [("Effets de course, version 3dfx (tfx_atlases.c ; page non annoncée au pack, code à ajouter)",
+             f"GENERAL/{name}.tfx") for name in ("Smoke", "Darksmok", "Exsmoke", "Boom", "Light", "Divspr")]
 UNUSED = [
+    ("Baltazar/data/*.cdp", "vidéos d'introduction (6) : images animées, qu'un pack ne remplace pas"),
+    ("Jeu.ico, *.pdf", "icône de l'installation et manuel, jamais affichés par le jeu"),
+    ("menubkg.dat, coins et bords", "morceaux des capsules des menus, remplacés par les capsules entières"),
     ("Baltazar/data/flaggor.pic", "chargée et annoncée au pack, jamais affichée"),
     ("Baltazar/data/Ign_logo.pic", "chargée et annoncée au pack, jamais affichée"),
     ("N_sysg_2.pic, médaillons de drapeaux (0, 0, 155, 90)", "aucune découpe dans le code"),

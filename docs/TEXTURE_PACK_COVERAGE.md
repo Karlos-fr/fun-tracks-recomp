@@ -1,6 +1,6 @@
 # Couverture du pack fun-tracks-hd
 
-Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque image que le jeu découpe dans ses fichiers, relevée dans le code, et son image HD dans le pack. Les découpes sont x, y, largeur, hauteur dans le fichier d'origine. 975 images HD sur 2702 découpes ; 982 images dans le pack.
+Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque image que le jeu découpe dans ses fichiers, relevée dans le code, et son image HD dans le pack. Les découpes sont x, y, largeur, hauteur dans le fichier d'origine. 975 images HD sur 2708 découpes ; 982 images dans le pack.
 
 | Groupe | Fichier source | Élément | Découpe | Image HD du pack | Source HD |
 |---|---|---|---|---|---|
@@ -828,6 +828,12 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Effets de course (session_asset_loading.c) | `GENERAL/BOOM.TEX` | page 0 | page de 256 × 256 | **manque** |  |
 | Effets de course (session_asset_loading.c) | `GENERAL/LIGHT.TEX` | page 0 | page de 256 × 256 | **manque** |  |
 | Effets de course (session_asset_loading.c) | `GENERAL/DIVSPR.TEX` | page 0 | page de 256 × 256 | **manque** |  |
+| Effets de course, version 3dfx (tfx_atlases.c ; page non annoncée au pack, code à ajouter) | `GENERAL/Smoke.tfx` | page 0 | page de 256 × 256 | **manque** |  |
+| Effets de course, version 3dfx (tfx_atlases.c ; page non annoncée au pack, code à ajouter) | `GENERAL/Darksmok.tfx` | page 0 | page de 256 × 256 | **manque** |  |
+| Effets de course, version 3dfx (tfx_atlases.c ; page non annoncée au pack, code à ajouter) | `GENERAL/Exsmoke.tfx` | page 0 | page de 256 × 256 | **manque** |  |
+| Effets de course, version 3dfx (tfx_atlases.c ; page non annoncée au pack, code à ajouter) | `GENERAL/Boom.tfx` | page 0 | page de 256 × 256 | **manque** |  |
+| Effets de course, version 3dfx (tfx_atlases.c ; page non annoncée au pack, code à ajouter) | `GENERAL/Light.tfx` | page 0 | page de 256 × 256 | **manque** |  |
+| Effets de course, version 3dfx (tfx_atlases.c ; page non annoncée au pack, code à ajouter) | `GENERAL/Divspr.tfx` | page 0 | page de 256 × 256 | **manque** |  |
 | Capsules des menus (menu_pills.c) | `menubkg.dat` | capsule rouge | capsule entière, étirée par le jeu | `MenuBkg.dat/capsule.png` |  |
 | Capsules des menus (menu_pills.c) | `menubkg.dat` | capsule bleue | capsule entière, étirée par le jeu | `MenuBkg.dat/capsule_bleu.png` |  |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 0 | 0, 0, 64, 64 | **manque** |  |
@@ -2713,6 +2719,9 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Images du pack hors découpes | | image sans découpe relevée dans le code | | `Baltazar/data/textures/Cars.tex/03.png` | |
 | Images du pack hors découpes | | image sans découpe relevée dans le code | | `Baltazar/data/textures/Cars.tex/04.png` | |
 | Images du pack hors découpes | | image sans découpe relevée dans le code | | `Baltazar/data/textures/Cars.tex/05.png` | |
+| Inutile | `Baltazar/data/*.cdp` | vidéos d'introduction (6) : images animées, qu'un pack ne remplace pas | | sans objet | |
+| Inutile | `Jeu.ico, *.pdf` | icône de l'installation et manuel, jamais affichés par le jeu | | sans objet | |
+| Inutile | `menubkg.dat, coins et bords` | morceaux des capsules des menus, remplacés par les capsules entières | | sans objet | |
 | Inutile | `Baltazar/data/flaggor.pic` | chargée et annoncée au pack, jamais affichée | | sans objet | |
 | Inutile | `Baltazar/data/Ign_logo.pic` | chargée et annoncée au pack, jamais affichée | | sans objet | |
 | Inutile | `N_sysg_2.pic, médaillons de drapeaux (0, 0, 155, 90)` | aucune découpe dans le code | | sans objet | |
