@@ -31,11 +31,19 @@ set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr
 gradlew assembleRelease
 ```
 
-Linux ARM64, dans l'Ubuntu 22.04 du WSL préparé par `tools/linux/setup_ubuntu.sh`
-(docs/LINUX_HANDHELD_PLAN.md) ; l'exécutable arrive dans `build/linux-release/funtracks.aarch64` :
+Linux PC (x86_64) et ARM64, dans l'Ubuntu 22.04 du WSL préparé par `tools/linux/setup_ubuntu.sh`
+(docs/LINUX_HANDHELD_PLAN.md) ; les exécutables arrivent dans `build/linux-release/funtracks.x86_64`
+et `funtracks.aarch64` :
 
 ```
-wsl -d Ubuntu-22.04 -- sh -c "cd /mnt/d/VibeCoding/fun-tracks-recomp && sh tools/linux/build_release.sh linux-arm64"
+wsl -d Ubuntu-22.04 -- sh -c "cd /mnt/d/VibeCoding/fun-tracks-recomp && sh tools/linux/build_release.sh linux-x64 linux-arm64"
+```
+
+Contrôle du PC sous WSL (données du jeu dans `/root/ftdata`) : le harnais rejoue la course simple
+(1 618 images identiques sur 1 620 le 2 novembre 2026, docs/LINUX_HANDHELD_PLAN.md).
+
+```
+wsl -d Ubuntu-22.04 -- sh -c "cd /mnt/d/VibeCoding/fun-tracks-recomp && python3 tests/harness/run_scenario.py tests/harness/scenarios/single_race.txt --game /root/ftdata --output /root/pc_single --recomp build/linux-release/funtracks.x86_64 --baseline tests/harness/baselines/single_race.txt"
 ```
 
 Contrôle sous émulation ARM (qemu, `/root/arm_run.sh`, données du jeu dans `/root/ftdata`) : le
@@ -67,6 +75,11 @@ Puis, dans un dossier de travail :
   `FunTracks.exe` à sa racine.
 - `FunTracks-X.Y.Z-alpha-android-arm64.apk` : copie de
   `android/app/build/outputs/apk/release/app-release.apk`.
+- `FunTracks-X.Y.Z-alpha-linux-x64.tar.gz` : la version Linux pour PC, faite par
+  `python tools/linux/package_pc.py` (copie de `build/linux-release/FunTracks-X.Y.Z-alpha-linux-x64.tar.gz`) :
+  `FunTracks.x86_64`, le lanceur `FunTracks.sh` (le jeu lit ses fichiers dans le dossier courant : le
+  lanceur s'y place) et le `.ini` de départ (moteur 3D, Vulkan ; sans pilote Vulkan, le jeu se replie
+  sur le moteur logiciel). Il demande la glibc 2.35 ou plus récente ; pas de mise à jour par le jeu.
 - `FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip` : le paquet PortMaster, fait par
   `python tools/linux/package_portmaster.py <capture d'une course>` (une image de course du harnais,
   mise en 640 × 480) : copie de `build/portmaster/funtracks.zip`. Le même zip remplace
@@ -83,7 +96,8 @@ Puis, dans un dossier de travail :
    qu'à relire et renommer.
 2. README : `README.md` et ses traductions `doc/README.{fr,de,es,it,sv}.md`. Ils décrivent la
    dernière version publiée : ne les changer qu'à la publication (section des ajouts majeurs,
-   manette, limites connues), les six de la même façon.
+   manette, limites connues, installation sous Linux PC : décompresser l'archive dans le dossier des
+   fichiers du jeu et lancer `FunTracks.sh`), les six de la même façon.
 3. Commit `X.Y.Z-alpha: changelog section and READMEs (…)`, puis push.
 
 ## 4. Publication
@@ -95,12 +109,14 @@ téléchargements, les limites connues. Puis :
 
 ```
 gh release create vX.Y.Z-alpha -R Karlos-fr/fun-tracks-recomp-releases --target main --prerelease \
-  --title "Fun Tracks recomp X.Y.Z-alpha (Windows 64-bit, Android, Linux ARM64)" --notes-file notes.md \
+  --title "Fun Tracks recomp X.Y.Z-alpha (Windows 64-bit, Android, Linux x86_64 and ARM64)" --notes-file notes.md \
   FunTracks-X.Y.Z-alpha-windows-x64.zip FunTracks-X.Y.Z-alpha-android-arm64.apk \
-  FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip
+  FunTracks-X.Y.Z-alpha-linux-x64.tar.gz FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip
 ```
 
-Vérifier la page de la version (trois fichiers joints, pré-version). Dans les notes, la version Linux
-reste marquée « test build » tant qu'elle n'a pas été essayée sur de vraies consoles (issue 9). Les notes (`notes.md`) sont aussi
+Vérifier la page de la version (quatre fichiers joints, pré-version). Dans les notes, la version Linux
+ARM reste marquée « test build » tant qu'elle n'a pas été essayée sur de vraies consoles (issue 9) ;
+la version Linux PC n'a été essayée que sous WSL : la marquer aussi « test build » jusqu'aux premiers
+retours. Les notes (`notes.md`) sont aussi
 celles que le jeu montre en proposant la mise à jour : titres, puces, gras et liens y sont ramenés
 au texte, en majuscules.
