@@ -323,8 +323,9 @@ static WGPUTextureView s_shadow_array_view;
 #define SHADOW_CASCADES 2
 static WGPUTextureView s_shadow_layer_views[SHADOW_LAYERS * SHADOW_CASCADES];
 static WGPUSampler s_shadow_sampler;
-/** Tracé de la profondeur vue du soleil, pour chaque cascade (vertex_shadow, vertex_shadow_far). */
-static WGPURenderPipeline s_shadow_pipelines[SHADOW_CASCADES];
+/** Tracé de la profondeur vue du soleil, pour les faces opaques (0 : fragment_shadow_opaque) puis les
+ *  faces mélangées découpées (1 : fragment_shadow_blended), et chaque cascade (vertex_shadow, vertex_shadow_far). */
+static WGPURenderPipeline s_shadow_pipelines[2][SHADOW_CASCADES];
 /** Sources de lumière de l'image, vue après vue (étape 8), et leur tampon (groupe 0, liaison 7). */
 static GpuLight s_lights[FT_RENDER_SCENE_MAX_VIEWS * MAX_VIEW_LIGHTS];
 static WGPUBuffer s_light_buffer;
@@ -501,14 +502,43 @@ static const char *const s_shader_vertex_source[] = {
     "    return vec3f(dot(view.shadow0.xyz, world) + view.shadow0.w, dot(view.shadow1.xyz, world) + view.shadow1.w,\n"
     "                 dot(view.shadow2.xyz, world) + view.shadow2.w);\n"
     "}\n"
-    "@vertex fn vertex_shadow(input: VertexInput, @builtin(instance_index) object_index: u32)\n"
-    "    -> @builtin(position) vec4f {\n"
-    "    return vec4f(shadow_position(input, object_index), 1.0);\n"
+    /* Le texel et la page suivent : les faces découpées (couleur 0) ne font de l'ombre que là où elles
+     * ont de la matière. */
+    "struct ShadowOutput { @builtin(position) position: vec4f, @location(0) texel: vec2f,\n"
+    "    @location(1) @interpolate(flat) page: u32 };\n"
+    "@vertex fn vertex_shadow(input: VertexInput, @builtin(instance_index) object_index: u32) -> ShadowOutput {\n"
+    "    var output: ShadowOutput;\n"
+    "    output.position = vec4f(shadow_position(input, object_index), 1.0);\n"
+    "    output.texel = input.texel;\n"
+    "    output.page = input.page;\n"
+    "    return output;\n"
     "}\n"
-    "@vertex fn vertex_shadow_far(input: VertexInput, @builtin(instance_index) object_index: u32)\n"
-    "    -> @builtin(position) vec4f {\n"
+    "@vertex fn vertex_shadow_far(input: VertexInput, @builtin(instance_index) object_index: u32) -> ShadowOutput {\n"
+    "    var output: ShadowOutput;\n"
     "    let p = shadow_position(input, object_index);\n"
-    "    return vec4f(p.xy * SHADOW_FAR_SCALE, p.z, 1.0);\n"
+    "    output.position = vec4f(p.xy * SHADOW_FAR_SCALE, p.z, 1.0);\n"
+    "    output.texel = input.texel;\n"
+    "    output.page = input.page;\n"
+    "    return output;\n"
+    "}\n"
+    "fn shadow_texel(input: ShadowOutput) -> u32 {\n"
+    "    let texel = vec2i(floor(input.texel)) & vec2i(255);\n"
+    "    return textureLoad(pages, texel, i32(input.page & 0xffffu), 0).r;\n"
+    "}\n"
+    /* Faces opaques : toutes, sauf les trous des faces découpées du décor 3dfx (sorte 8). */
+    "@fragment fn fragment_shadow_opaque(input: ShadowOutput) {\n"
+    "    if (((input.page >> 16u) & 0xffu) == 8u && shadow_texel(input) == 0u) {\n"
+    "        discard;\n"
+    "    }\n"
+    "}\n"
+    /* Faces mélangées texturées (sortes 0 et 1, codes 18, 19, 22 et 23 : sapins, bandeau de départ,
+     * grilles ; le jeu s'en sert surtout comme découpes, couleur 0 transparente), là où elles ont de la
+     * matière ; ni les ombres peintes du jeu, ni les gouttes. Les sprites (fumée, lueurs), sans leur
+     * décalage à l'écran, n'ont pas d'aire ici. */
+    "@fragment fn fragment_shadow_blended(input: ShadowOutput) {\n"
+    "    if (((input.page >> 16u) & 0xffu) > 1u || shadow_texel(input) == 0u) {\n"
+    "        discard;\n"
+    "    }\n"
     "}\n"
 };
 
@@ -1758,26 +1788,36 @@ static int create_pipelines(WGPUTextureFormat color_format)
     layout_descriptor.entryCount = 2;
     layout_descriptor.entries = frame_entries;
     s_shadow_frame_layout = wgpuDeviceCreateBindGroupLayout(s_device, &layout_descriptor);
-    pipeline_layout_descriptor.bindGroupLayoutCount = 1;
-    pipeline_layout_descriptor.bindGroupLayouts = &s_shadow_frame_layout;
+    /* Groupe 1 : les pages du jeu de textures, pour le test des faces découpées. */
+    layouts[0] = s_shadow_frame_layout;
+    layouts[1] = s_pages_layout;
+    pipeline_layout_descriptor.bindGroupLayoutCount = 2;
+    pipeline_layout_descriptor.bindGroupLayouts = layouts;
     pipeline_layout = wgpuDeviceCreatePipelineLayout(s_device, &pipeline_layout_descriptor);
     pipeline_descriptor.layout = pipeline_layout;
-    pipeline_descriptor.vertex.entryPoint = string_view("vertex_shadow");
     pipeline_descriptor.vertex.bufferCount = 1;
     pipeline_descriptor.vertex.buffers = &vertex_layout;
-    pipeline_descriptor.fragment = NULL;
+    pipeline_descriptor.fragment = &fragment;
+    fragment.targetCount = 0;
+    fragment.targets = NULL;
     depth.depthWriteEnabled = WGPUOptionalBool_True;
     depth.depthCompare = WGPUCompareFunction_Less;
-    s_shadow_pipelines[0] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
-    pipeline_descriptor.vertex.entryPoint = string_view("vertex_shadow_far");
-    s_shadow_pipelines[1] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    for (index = 0; index < 2; ++index) {
+        fragment.entryPoint = string_view(index == 0 ? "fragment_shadow_opaque" : "fragment_shadow_blended");
+        pipeline_descriptor.vertex.entryPoint = string_view("vertex_shadow");
+        s_shadow_pipelines[index][0] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+        pipeline_descriptor.vertex.entryPoint = string_view("vertex_shadow_far");
+        s_shadow_pipelines[index][1] = wgpuDeviceCreateRenderPipeline(s_device, &pipeline_descriptor);
+    }
+    pipeline_descriptor.fragment = NULL;
     wgpuPipelineLayoutRelease(pipeline_layout);
     wgpuShaderModuleRelease(module);
     /* La variante la plus simple tout de suite : elle vérifie que le shader se compile. */
     if (pipeline_variant(&s_recipes[0], 0) == NULL) {
         return 0;
     }
-    return s_shadow_pipelines[0] != NULL && s_shadow_pipelines[1] != NULL;
+    return s_shadow_pipelines[0][0] != NULL && s_shadow_pipelines[0][1] != NULL && s_shadow_pipelines[1][0] != NULL &&
+           s_shadow_pipelines[1][1] != NULL;
 }
 
 /** Côté d'une couche de la carte d'ombre, en texels. */
@@ -1890,10 +1930,10 @@ static void release_shadow_resources(void)
         wgpuSamplerRelease(s_shadow_sampler);
         s_shadow_sampler = NULL;
     }
-    for (layer = 0; layer < SHADOW_CASCADES; ++layer) {
-        if (s_shadow_pipelines[layer] != NULL) {
-            wgpuRenderPipelineRelease(s_shadow_pipelines[layer]);
-            s_shadow_pipelines[layer] = NULL;
+    for (layer = 0; layer < SHADOW_CASCADES * 2; ++layer) {
+        if (s_shadow_pipelines[layer / SHADOW_CASCADES][layer % SHADOW_CASCADES] != NULL) {
+            wgpuRenderPipelineRelease(s_shadow_pipelines[layer / SHADOW_CASCADES][layer % SHADOW_CASCADES]);
+            s_shadow_pipelines[layer / SHADOW_CASCADES][layer % SHADOW_CASCADES] = NULL;
         }
     }
     if (s_shadow_frame_group != NULL) {
@@ -5909,6 +5949,7 @@ static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView 
     WGPURenderPassEncoder pass;
     int is_detailed = ft_render_option_effective(FT_RENDER_OPTION_SHADOWS) == 2;
     int first_object = s_frame.first_object[view_index];
+    int pass_index;
     int index;
 
     float left = tile->x * SHADOW_MAP_SIZE;
@@ -5922,19 +5963,29 @@ static void draw_shadow_map(WGPUCommandEncoder encoder, const FtRenderSceneView 
     depth.depthClearValue = 1.0f;
     pass_descriptor.depthStencilAttachment = &depth;
     pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
-    wgpuRenderPassEncoderSetPipeline(pass, s_shadow_pipelines[cascade]);
     wgpuRenderPassEncoderSetBindGroup(pass, 0, s_shadow_frame_group, 0, NULL);
     wgpuRenderPassEncoderSetViewport(pass, left, top, side, side, 0.0f, 1.0f);
     wgpuRenderPassEncoderSetScissorRect(pass, (uint32_t)left, (uint32_t)top, (uint32_t)side, (uint32_t)side);
-    for (index = first_object; index < first_object + view->object_count && index < MAX_FRAME_OBJECTS; ++index) {
-        int mesh_index = s_frame.mesh_of_object[index];
+    /* Faces opaques, puis faces mélangées (découpées : sapins, bandeau de départ, grilles). */
+    for (pass_index = 0; pass_index < 2; ++pass_index) {
+        wgpuRenderPassEncoderSetPipeline(pass, s_shadow_pipelines[pass_index][cascade]);
+        for (index = first_object; index < first_object + view->object_count && index < MAX_FRAME_OBJECTS; ++index) {
+            int mesh_index = s_frame.mesh_of_object[index];
+            const MeshEntry *mesh;
+            uint32_t count;
 
-        if (mesh_index < 0 || s_meshes[mesh_index].opaque_count == 0 ||
-            (!is_detailed && view->objects[index - first_object].tag < 100)) {
-            continue;
+            if (mesh_index < 0 || (!is_detailed && view->objects[index - first_object].tag < 100)) {
+                continue;
+            }
+            mesh = &s_meshes[mesh_index];
+            count = pass_index == 0 ? mesh->opaque_count : mesh->blended_count;
+            if (count == 0 || mesh->texture_set < 0 || s_texture_sets[mesh->texture_set].bind_group == NULL) {
+                continue;
+            }
+            wgpuRenderPassEncoderSetBindGroup(pass, 1, s_texture_sets[mesh->texture_set].bind_group, 0, NULL);
+            wgpuRenderPassEncoderSetVertexBuffer(pass, 0, mesh->vertices, 0, WGPU_WHOLE_SIZE);
+            wgpuRenderPassEncoderDraw(pass, count, 1, pass_index == 0 ? 0u : mesh->opaque_count, (uint32_t)index);
         }
-        wgpuRenderPassEncoderSetVertexBuffer(pass, 0, s_meshes[mesh_index].vertices, 0, WGPU_WHOLE_SIZE);
-        wgpuRenderPassEncoderDraw(pass, s_meshes[mesh_index].opaque_count, 1, 0, (uint32_t)index);
     }
     wgpuRenderPassEncoderEnd(pass);
     wgpuRenderPassEncoderRelease(pass);
