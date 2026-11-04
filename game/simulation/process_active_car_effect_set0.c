@@ -691,13 +691,16 @@ void ft_sim_update_transparent_sprite_object(FtSimSpriteParticle *object_record,
             &g_sim_dynamic_world_owner_slots[object_index],
             (const FtWorldMesh *)&FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index], state->resource_index, 200, 0, 20, 0);
         /* Recomp (docs/GRAPHICS_PLAN.md, étape 8) : les étoiles du turbo (leurs animations, voir
-         * emit_active_car_particle_effects.c) brillent d'elles-mêmes, la nuit aussi ; un autre effet
-         * repris dans la même place ne brille pas. */
+         * emit_active_car_particle_effects.c) et l'éclat des plots lumineux (update_collision_object.c)
+         * brillent d'eux-mêmes, la nuit aussi ; un autre effet repris dans la même place ne brille pas. */
         ft_render_scene_set_glowing_mesh(
             &FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index],
             (const void *)state->animation_frames == (const void *)g_sim_single_particle_frame ||
             ((const uint8_t *)state->animation_frames >= (const uint8_t *)g_sim_car_particle_frames &&
-             (const uint8_t *)state->animation_frames < (const uint8_t *)g_sim_car_particle_frames + sizeof(g_sim_car_particle_frames)));
+             (const uint8_t *)state->animation_frames < (const uint8_t *)g_sim_car_particle_frames + sizeof(g_sim_car_particle_frames)) ||
+            ((const uint8_t *)state->animation_frames >= (const uint8_t *)g_sim_collision_object_sprite_frames &&
+             (const uint8_t *)state->animation_frames <
+                 (const uint8_t *)g_sim_collision_object_sprite_frames + sizeof(g_sim_collision_object_sprite_frames)));
     }
 
     FT_UPDATE_TRANSPARENT_SPRITE_OBJECT_TRANSPARENT_SPRITE_BOUNDS[object_index].frame_value_0_1c =

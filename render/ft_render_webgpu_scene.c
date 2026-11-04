@@ -1208,13 +1208,34 @@ static const char *const s_shader_fragment_source[] = {
     ,
     "@fragment fn fragment_blended(input: VertexOutput, @builtin(front_facing) front_facing: bool)\n"
     "    -> @location(0) vec4f {\n"
+    "    let wx = dpdx(input.world);\n"
+    "    let wy = dpdy(input.world);\n"
     "    let color = blended_color(input, front_facing, dpdx(input.texel), dpdy(input.texel));\n"
     /* Sprites de taille fixe (flèche du joueur, noms, éclats des lampadaires) et sprites lumineux
-     * (étoiles du turbo) : repères et lueurs, ni assombris par le moment ni teintés par la météo. */
-    "    if (((input.page >> 16u) & 0xffu) == 5u || (input.page >> 24u) == 6u) {\n"
+     * (étoiles du turbo, éclats des plots) : repères et lueurs, ni assombris par le moment ni teintés
+     * par la météo. */
+    "    let kind = (input.page >> 16u) & 0xffu;\n"
+    "    if (kind == 5u) {\n"
     "        return color;\n"
     "    }\n"
-    "    return weather_tint(input, vec4f(color.rgb * views[input.view].sky.rgb, color.a));\n"
+    /* Lueur : la nuit, elle s'ajoute à la lumière au lieu de la masquer (son fond gris assombrissait la
+     * route éclairée par les phares), d'autant plus que la nuit est sombre ; de jour, inchangée. */
+    "    if ((input.page >> 24u) == 6u) {\n"
+    "        let daylight = clamp(dot(views[input.view].sky.rgb, vec3f(0.299, 0.587, 0.114)), 0.0, 1.0);\n"
+    "        return vec4f(color.rgb * mix(0.6, 1.0, daylight), color.a * daylight);\n"
+    "    }\n"
+    "    var rgb = color.rgb * views[input.view].sky.rgb;\n"
+    /* Faces translucides ou en surimpression texturées (corps des plots, drapeau de départ) et sprites de
+     * fumée : éclairés aussi par les lumières de la scène (phares, lampes, plots), la nuit. */
+    "    if (kind <= 1u && color.a > 0.0) {\n"
+    "        var normal = normalize(cross(wx, wy));\n"
+    "        if (dot(normal, input.world) > 0.0) {\n"
+    "            normal = -normal;\n"
+    "        }\n"
+    "        var shine = vec3f(0.0);\n"
+    "        rgb += color.rgb * point_lights(views[input.view], input.world, normal, vec3f(0.0), 1.0, &shine);\n"
+    "    }\n"
+    "    return weather_tint(input, vec4f(rgb, color.a));\n"
     "}\n"
     "fn blended_color(input: VertexOutput, front_facing: bool, ddx: vec2f, ddy: vec2f) -> vec4f {\n"
     /* Ombres dynamiques actives : les ombres d'origine (faces sombres posées au sol, tracées à la
@@ -4977,6 +4998,36 @@ static int any_headlights_flipped(void)
 }
 
 /**
+ * @brief Halo d'un plot lumineux pendant son éclat (clignotement), de jour comme de nuit.
+ * @param view Vue de la scène.
+ * @param view_index Rang de la vue.
+ * @param beacon Rang du plot (moins que ft_render_scene_beacon_count).
+ * @param offset Reçoit la place de la lampe par rapport à la caméra.
+ * @param flash Reçoit la force de l'éclat (de 0 à 1).
+ * @return 1 si le plot brille (halo posé), 0 sinon.
+ */
+static int beacon_halo(const FtRenderSceneView *view, int view_index, int beacon, float offset[3], float *flash)
+{
+    const int *position = ft_render_scene_beacon(beacon, flash);
+    FtRenderObject lamp;
+    GpuObject gpu;
+    float halo[3];
+
+    if (position == NULL || *flash <= 0.0f) {
+        return 0;
+    }
+    halo[0] = 1.8f * *flash;
+    halo[1] = 1.2f * *flash;
+    halo[2] = 0.3f * *flash;
+    SDL_zero(lamp);
+    SDL_memcpy(lamp.position, position, sizeof(lamp.position));
+    build_object(&lamp, &view->camera, view_index, &gpu);
+    ft_render_webgpu_particles_add_halo(view_index, gpu.offset, 36.0f, halo, 0.0f);
+    SDL_memcpy(offset, gpu.offset, 3 * sizeof(float));
+    return 1;
+}
+
+/**
  * @brief Sources de lumière d'une vue de course (étape 8) : feux des voitures, puis lampadaires du
  *        circuit. En course, les voitures sont celles que le jeu déclare, vues ou non (une voiture
  *        derrière la caméra éclaire la route devant), de la plus proche à la plus lointaine, leurs
@@ -5092,20 +5143,15 @@ static void build_scene_lights(const FtRenderSceneView *view, int view_index, in
     /* Plots lumineux déclarés par le jeu : ils n'éclairent que pendant leur éclat (clignotement). */
     for (index = 0; index < ft_render_scene_beacon_count() && lights_on >= 2; ++index) {
         float flash = 0.0f;
-        const int *position = ft_render_scene_beacon(index, &flash);
-        FtRenderObject lamp;
-        GpuObject gpu;
-        float color[3] = { 3.4f * flash, 2.3f * flash, 0.7f * flash };
-        float halo[3] = { 1.8f * flash, 1.2f * flash, 0.3f * flash };
+        float offset[3];
+        float color[3];
 
-        if (flash <= 0.0f) {
-            continue;
+        if (beacon_halo(view, view_index, index, offset, &flash)) {
+            color[0] = 3.4f * flash;
+            color[1] = 2.3f * flash;
+            color[2] = 0.7f * flash;
+            add_light(view_lights, &count, offset, 700.0f, color, NULL, 0.0f);
         }
-        SDL_zero(lamp);
-        SDL_memcpy(lamp.position, position, sizeof(lamp.position));
-        build_object(&lamp, &view->camera, view_index, &gpu);
-        add_light(view_lights, &count, gpu.offset, 700.0f, color, NULL, 0.0f);
-        ft_render_webgpu_particles_add_halo(view_index, gpu.offset, 36.0f, halo, 0.0f);
     }
     out->lights[0] = (float)view_lights;
     out->lights[1] = (float)count;
@@ -5229,6 +5275,16 @@ void ft_render_webgpu_scene_prepare(int surface_width, int surface_height, const
             ft_render_lights_sun(&sun);
             if (sun.lights_on > 0 || any_headlights_flipped()) {
                 build_scene_lights(view, view_index, sun.lights_on, &gpu_views[view_index]);
+            }
+            /* De jour, les plots lumineux gardent le halo de leur éclat (sans éclairer la route). */
+            if (sun.lights_on < 2) {
+                int beacon;
+                float offset[3];
+                float flash;
+
+                for (beacon = 0; beacon < ft_render_scene_beacon_count(); ++beacon) {
+                    beacon_halo(view, view_index, beacon, offset, &flash);
+                }
             }
         }
         if (view->is_world_drawn) {
