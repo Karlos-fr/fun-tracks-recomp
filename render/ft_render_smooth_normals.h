@@ -38,10 +38,12 @@ typedef struct FtSmoothCorners {
  * @brief Calcule les normales lissées et les sommets libres des faces d'un maillage.
  * @param faces Faces.
  * @param count Nombre de faces.
+ * @param cosine Deux faces vont ensemble si le cosinus de l'angle de leurs normales atteint cette valeur
+ *        (0,7071 : 45°) ; au-delà, l'arête est franche.
  * @param corners Reçoit, pour chaque face, ses coins (count places).
  * @return 1 en cas de succès, 0 si la mémoire manque (corners reçoit alors les normales des faces).
  */
-int ft_render_smooth_normals(const FtSmoothFace *faces, int count, FtSmoothCorners *corners);
+int ft_render_smooth_normals(const FtSmoothFace *faces, int count, double cosine, FtSmoothCorners *corners);
 
 #ifdef __cplusplus
 }

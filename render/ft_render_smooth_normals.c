@@ -8,9 +8,6 @@
 
 #include <SDL3/SDL.h>
 
-/** Deux faces vont ensemble si leurs normales font moins de 45° (cosinus). */
-#define SMOOTH_COSINE 0.7071
-
 /** Normale d'une face, de la longueur du double de son aire (les grandes faces pèsent plus). */
 typedef struct FaceNormal {
     double vector[3];
@@ -61,7 +58,7 @@ static uint32_t hash_position(const int32_t position[3])
 }
 
 /** @brief Calcule les normales lissées et les sommets libres (voir ft_render_smooth_normals.h). */
-int ft_render_smooth_normals(const FtSmoothFace *faces, int count, FtSmoothCorners *corners)
+int ft_render_smooth_normals(const FtSmoothFace *faces, int count, double cosine, FtSmoothCorners *corners)
 {
     FaceNormal *normals = (FaceNormal *)SDL_calloc((size_t)(count > 0 ? count : 1), sizeof(FaceNormal));
     uint32_t capacity = 1;
@@ -166,7 +163,7 @@ int ft_render_smooth_normals(const FtSmoothFace *faces, int count, FtSmoothCorne
             for (j = i + 1; j < first[vertex + 1] && is_free; ++j) {
                 const FaceNormal *b = &normals[members[j] / 3];
 
-                is_free = a->unit[0] * b->unit[0] + a->unit[1] * b->unit[1] + a->unit[2] * b->unit[2] >= SMOOTH_COSINE;
+                is_free = a->unit[0] * b->unit[0] + a->unit[1] * b->unit[1] + a->unit[2] * b->unit[2] >= cosine;
             }
             /* Arêtes de cette face partant du sommet : chacune doit être partagée par une autre face. */
             for (side = 1; side < 3 && is_free; ++side) {
@@ -202,7 +199,7 @@ int ft_render_smooth_normals(const FtSmoothFace *faces, int count, FtSmoothCorne
                 const FaceNormal *other = &normals[members[i] / 3];
 
                 if (members[i] / 3 == face ||
-                    own->unit[0] * other->unit[0] + own->unit[1] * other->unit[1] + own->unit[2] * other->unit[2] < SMOOTH_COSINE) {
+                    own->unit[0] * other->unit[0] + own->unit[1] * other->unit[1] + own->unit[2] * other->unit[2] < cosine) {
                     continue;
                 }
                 sum[0] += other->vector[0];

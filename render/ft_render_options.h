@@ -42,8 +42,9 @@ typedef enum FtRenderOption {
     FT_RENDER_OPTION_SMOOTH_SURFACES, /**< Surfaces lisses (avec l'éclairage dynamique) : 0 non, 1 la lumière varie
                                            doucement d'une face à l'autre (normales lissées), les arêtes vives
                                            restent franches (ft_render_smooth_normals.h). */
-    FT_RENDER_OPTION_ROUNDED_SHAPES, /**< Formes arrondies (image seule) : 0 non, 1 les faces du décor (hors route)
-                                          sont découpées et bombées, les arêtes vives restent droites ; normales
+    FT_RENDER_OPTION_ROUNDED_SHAPES, /**< Formes arrondies (image seule), curseur de 0 à 10 : 0 non ; sinon les faces
+                                          du décor (hors route) sont découpées et bombées, les arêtes plus vives
+                                          que 25° + 5° par position restent droites (4 : 45°, 10 : 75°) ; normales
                                           calculées sur tout le circuit (ft_render_scene_set_track_objects). */
     /* Sous-menu ATMOSPHÈRE (docs/SKY_PLAN.md, étape 4) : météo, moment et ciel. */
     FT_RENDER_OPTION_WEATHER,    /**< Météo ajoutée (décor) : 0 celle du circuit seule, 1 pluie, 2 orage, 3 neige. */

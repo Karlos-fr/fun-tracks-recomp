@@ -159,6 +159,7 @@ typedef struct TrackShape {
 static TrackShape *s_track_shapes;
 static int s_track_shape_count;
 static unsigned int s_track_shape_generation;
+static double s_track_shape_cosine;
 static int s_has_track_shapes;
 
 /**
@@ -2808,8 +2809,23 @@ static void add_sprite(SceneVertex *out, const int32_t *vertices, const int32_t 
 #define FACES_3DFX_SHADOWS 4
 /** Météo d'origine (pas de météo ajoutée) : les gouttes du jeu (face 13) sont tracées. */
 #define FACES_GAME_RAIN 8
-/** Formes arrondies (FT_RENDER_OPTION_ROUNDED_SHAPES) : faces du décor découpées et bombées. */
+/** Formes arrondies (FT_RENDER_OPTION_ROUNDED_SHAPES) : faces du décor découpées et bombées ; la position du
+ *  curseur (son seuil d'angle) suit, à partir du bit FACES_ROUNDED_SHIFT. */
 #define FACES_ROUNDED 16
+#define FACES_ROUNDED_SHIFT 5
+
+/**
+ * @brief Seuil des normales lissées : deux faces vont ensemble si leur angle est plus petit. Formes
+ *        arrondies : 25° + 5° par position du curseur (4 : 45°, 10 : 75°) ; sinon 45°.
+ * @return Le cosinus du seuil.
+ */
+static double smooth_cosine(void)
+{
+    int position = ft_render_option_get(FT_RENDER_OPTION_ROUNDED_SHAPES);
+    double degrees = position > 0 ? 25.0 + 5.0 * position : 45.0;
+
+    return ft_cos(degrees * 0.017453292519943295);
+}
 
 /**
  * @brief Réglages en service qui changent la conversion des faces d'un maillage : ceux du 3DFX, la
@@ -2822,7 +2838,8 @@ static int faces_3dfx_mask(void)
            (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SCENERY) != 0 ? FACES_3DFX_SCENERY : 0) |
            (ft_render_option_effective(FT_RENDER_OPTION_3DFX_RAIN) != 0 ? FACES_3DFX_RAIN : 0) |
            (ft_render_option_effective(FT_RENDER_OPTION_3DFX_SHADOWS) != 0 ? FACES_3DFX_SHADOWS : 0) |
-           (ft_render_option_get(FT_RENDER_OPTION_ROUNDED_SHAPES) != 0 ? FACES_ROUNDED : 0);
+           (ft_render_option_get(FT_RENDER_OPTION_ROUNDED_SHAPES) != 0 ?
+                FACES_ROUNDED | ft_render_option_get(FT_RENDER_OPTION_ROUNDED_SHAPES) << FACES_ROUNDED_SHIFT : 0);
 }
 
 /**
@@ -3826,11 +3843,14 @@ static void update_track_shapes(void)
     int other;
     int index;
 
-    if (s_has_track_shapes && generation == s_track_shape_generation) {
+    double cosine = smooth_cosine();
+
+    if (s_has_track_shapes && generation == s_track_shape_generation && cosine == s_track_shape_cosine) {
         return;
     }
     s_has_track_shapes = 1;
     s_track_shape_generation = generation;
+    s_track_shape_cosine = cosine;
     free_track_shapes();
     for (index = 0; index < s_mesh_count; ++index) {
         s_meshes[index].faces_3dfx = -1; /* reconversion */
@@ -3881,7 +3901,7 @@ static void update_track_shapes(void)
             }
             used += face_counts[object];
         }
-        ft_render_smooth_normals(faces, used, corners);
+        ft_render_smooth_normals(faces, used, cosine, corners);
         for (object = 0; object < count; ++object) {
             TrackShape *shape = &s_track_shapes[s_track_shape_count];
             int face;
@@ -3994,7 +4014,7 @@ static int convert_mesh(const int32_t *mesh, const uint8_t *texture_set, int slo
         if (track != NULL) {
             SDL_memcpy(smooth_corners, track, (size_t)textured_count * sizeof(FtSmoothCorners));
         } else {
-            ft_render_smooth_normals(smooth_faces, textured_count, smooth_corners);
+            ft_render_smooth_normals(smooth_faces, textured_count, smooth_cosine(), smooth_corners);
         }
     }
     for (face_index = 0; face_index < face_count; ++face_index) {
