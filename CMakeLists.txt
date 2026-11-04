@@ -6,7 +6,7 @@
 # Les presets de CMakePresets.json fixent les combinaisons utilisées (Windows 32 et 64 bits,
 # contrôle du cœur portable, cœur Linux).
 cmake_minimum_required(VERSION 3.28)
-project(FunTracks VERSION 0.8.0 LANGUAGES C)
+project(FunTracks VERSION 0.9.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)

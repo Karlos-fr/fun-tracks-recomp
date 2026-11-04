@@ -82,9 +82,14 @@ Puis, dans un dossier de travail :
   sur le moteur logiciel). Il demande la glibc 2.35 ou plus récente ; pas de mise à jour par le jeu.
 - `FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip` : le paquet PortMaster, fait par
   `python tools/linux/package_portmaster.py <capture d'une course>` (une image de course du harnais,
-  mise en 640 × 480) : copie de `build/portmaster/funtracks.zip`. Le même zip remplace
-  `testing/linux-portmaster/funtracks.zip` dans le dépôt des versions, tant que la version Linux reste
-  une version d'essai.
+  mise en 640 × 480) : copie de `build/portmaster/funtracks.zip`. (Le dossier `testing` du dépôt des
+  versions a été supprimé à la 0.9.0 : les versions d'essai sont jointes aux versions publiées.)
+- `FunTracks-hd-pack-A.B.C-alpha.zip` : le pack de textures HD, fait par
+  `python tools/package_hd_pack.py` (dossier `packs/fun-tracks-hd/` du dépôt, sans `.cache`, à
+  décompresser dans le dossier du jeu). Le pack a sa propre version alpha (0.1.0-alpha à la 0.9.0 du
+  jeu), écrite dans `packs/fun-tracks-hd/README.md` : l'avancer quand le pack change, sinon joindre
+  le même zip ; mettre aussi à jour `docs/TEXTURE_PACK_COVERAGE.md`
+  (`python tools/pack_coverage.py --game <dossier du jeu>`).
 
 ## 3. Dépôt des versions
 
@@ -111,10 +116,11 @@ téléchargements, les limites connues. Puis :
 gh release create vX.Y.Z-alpha -R Karlos-fr/fun-tracks-recomp-releases --target main --prerelease \
   --title "Fun Tracks recomp X.Y.Z-alpha (Windows 64-bit, Android, Linux x86_64 and ARM64)" --notes-file notes.md \
   FunTracks-X.Y.Z-alpha-windows-x64.zip FunTracks-X.Y.Z-alpha-android-arm64.apk \
-  FunTracks-X.Y.Z-alpha-linux-x64.tar.gz FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip
+  FunTracks-X.Y.Z-alpha-linux-x64.tar.gz FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip \
+  FunTracks-hd-pack-A.B.C-alpha.zip
 ```
 
-Vérifier la page de la version (quatre fichiers joints, pré-version). Dans les notes, la version Linux
+Vérifier la page de la version (cinq fichiers joints, pré-version). Dans les notes, la version Linux
 ARM reste marquée « test build » tant qu'elle n'a pas été essayée sur de vraies consoles (issue 9) ;
 la version Linux PC n'a été essayée que sous WSL : la marquer aussi « test build » jusqu'aux premiers
 retours. Les notes (`notes.md`) sont aussi

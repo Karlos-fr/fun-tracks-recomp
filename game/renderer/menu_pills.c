@@ -170,6 +170,9 @@ static int read_pill_colors(const uint8_t *pixels, int pitch, int height, int mi
     return 0;
 }
 
+/** Largeur en pixels de l'image où est tracée la capsule d'échantillon (sample_pill_colors). */
+#define PILL_SAMPLE_WIDTH 96
+
 /**
  * @brief Couleurs d'une capsule de valeur quand la capsule n'est pas dans l'image (tracée par la carte
  *        graphique avec un pack de textures) : lues sur une capsule d'échantillon, tracée par le jeu dans
@@ -182,16 +185,15 @@ static int read_pill_colors(const uint8_t *pixels, int pitch, int height, int mi
  */
 static int sample_pill_colors(uint8_t *fill, uint8_t *light, uint8_t *dark)
 {
-    enum { SAMPLE_WIDTH = 96 };
-    static uint8_t sample[SAMPLE_WIDTH * FT_MENU_PILL_ROW_HEIGHT * 4];
+    static uint8_t sample[PILL_SAMPLE_WIDTH * FT_MENU_PILL_ROW_HEIGHT * 4];
 
     memset(sample, 0, sizeof(sample));
     ft_gfx_reset_region_node_chain();
     ft_gfx_append_region_node(FT_MENU_PILL_MARGIN, 0, 32, 0, 1);
     ft_gfx_append_region_node(FT_MENU_PILL_MARGIN, 1, 32, 0, 1);
-    ft_gfx_render_region_node_chain_to_buffer(sample, SAMPLE_WIDTH);
+    ft_gfx_render_region_node_chain_to_buffer(sample, PILL_SAMPLE_WIDTH);
     ft_gfx_reset_region_node_chain();
-    return read_pill_colors(sample, SAMPLE_WIDTH, FT_MENU_PILL_ROW_HEIGHT * 4, FT_MENU_PILL_TEXT_Y(1) + 7,
+    return read_pill_colors(sample, PILL_SAMPLE_WIDTH, FT_MENU_PILL_ROW_HEIGHT * 4, FT_MENU_PILL_TEXT_Y(1) + 7,
                             FT_MENU_PILL_MARGIN + 16, fill, light, dark);
 }
 
