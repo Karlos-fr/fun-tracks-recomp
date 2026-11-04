@@ -497,6 +497,10 @@ void ft_sim_create_world_objects(void)
                                FT_RENDER_OWNER_PERMANENT, 1);
     ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_world_lens_flare_object_descriptor,
                                sizeof(g_world_lens_flare_object_descriptor), FT_RENDER_OWNER_PERMANENT, 0);
+    /* Voitures écrasées (change_car_mesh_for_state.c, update_car_race_state.c) : copie aplatie du
+     * maillage de la voiture, écrite quand elle est écrasée. */
+    ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_sim_car_mesh_buffers, sizeof(g_sim_car_mesh_buffers),
+                               FT_RENDER_OWNER_PERMANENT, 1);
     /* Éclair de l'orage (ft_sim_update_lightning_object) : tableau fixe du programme. */
     ft_render_resource_declare(FT_RENDER_RESOURCE_MESHES, g_sim_lightning_mesh, sizeof(g_sim_lightning_mesh),
                                FT_RENDER_OWNER_PERMANENT, 0);
