@@ -6,9 +6,14 @@
  * les chemins des fichiers du jeu : une page d'un fichier de textures y est <chemin du fichier>\<rang de
  * la page sur deux chiffres>.png, par exemple CARS\Cars.tex\00.png pour la première page de CARS\Cars.tex
  * (PNG ou BMP ; majuscules indifférentes). Une page est acceptée à toute taille pourvu qu'elle soit
- * carrée, comme la page de 256 × 256 qu'elle remplace. Une page absente du pack, ou que le jeu a
- * réécrite depuis sa lecture (eau animée, cases du décor 3dfx), garde son image d'origine. Les fichiers
- * du jeu ne sont jamais modifiés ; tools/dump_textures.py extrait les pages d'origine sous les mêmes noms.
+ * carrée, comme la page de 256 × 256 qu'elle remplace. Une page peut aussi être donnée texture par
+ * texture : <chemin du fichier>\<rang de la page>\<x>_<y>_<largeur>_<hauteur>.png pour le rectangle de la
+ * page qu'occupe la texture (LEVELS\Canada\CANADA.TEX\05\0_128_64_64.png), à toute taille aux proportions
+ * du rectangle. Une page ou une texture absente du pack, ou que le jeu a réécrite depuis sa lecture (eau
+ * animée), garde son image d'origine. Une texture que le jeu recopie d'un autre fichier (case du décor 3dfx,
+ * lue dans le .TFX du circuit) prend le nom de son rectangle dans ce fichier, lu comme une suite de pages
+ * de 256 pixels de large (LEVELS\Canada\CANADA.TFX\00\64_0_64_64.png). Les fichiers du jeu ne sont jamais modifiés ;
+ * tools/dump_textures.py extrait les pages d'origine sous les mêmes noms.
  *
  * Le lien entre une page en mémoire et son fichier est donné par le chargeur, au moment où il lit le
  * fichier (ft_render_texture_pack_note_file).
@@ -60,8 +65,8 @@ uint32_t ft_render_texture_pack_hash(const uint8_t *page, size_t available);
 /**
  * @brief Note qu'une zone de mémoire vient d'un fichier du jeu, lu en entier depuis son début : ses pages
  *        de 64 Ko prennent le nom du fichier et leur rang. Le chargeur l'appelle juste après la lecture ;
- *        le contenu de chaque page à cet instant est gardé (son empreinte) pour reconnaître une page que le
- *        jeu réécrit ensuite.
+ *        une copie du contenu à cet instant est gardée pour reconnaître une page ou une texture que le jeu
+ *        réécrit ensuite.
  * @param game_path Chemin du jeu du fichier (CARS\Cars.tex).
  * @param data Premier octet lu, aligné sur 64 Ko.
  * @param size Octets lus.
@@ -69,12 +74,39 @@ uint32_t ft_render_texture_pack_hash(const uint8_t *page, size_t available);
 void ft_render_texture_pack_note_file(const char *game_path, const void *data, size_t size);
 
 /**
- * @brief Image du pack en service pour une page en mémoire : celle de son fichier et de son rang, si la
- *        page n'a pas changé depuis la lecture du fichier.
- * @param page Premier octet de la page.
- * @return Rang de l'image dans le pack, ou -1 (page d'origine).
+ * @brief Note qu'un rectangle d'une page de textures vient d'être recopié d'un autre fichier du jeu (case du
+ *        décor 3dfx lue dans le .TFX du circuit) : il prend l'image de son rectangle dans ce fichier, tant que
+ *        son contenu ne change pas.
+ * @param destination Coin haut gauche du rectangle dans la page (lignes de 256 octets).
+ * @param width Largeur.
+ * @param height Hauteur.
+ * @param game_path Chemin du jeu du fichier d'où il vient.
+ * @param source_offset Place de son coin haut gauche dans ce fichier (lignes de 256 octets).
  */
-int ft_render_texture_pack_page_image(const uint8_t *page);
+void ft_render_texture_pack_note_page_rect(const uint8_t *destination, int width, int height, const char *game_path,
+                                           size_t source_offset);
+
+/** Textures d'une page, au plus (ft_render_texture_pack_page_blocks). */
+#define FT_TEXTURE_PACK_MAX_PAGE_BLOCKS 64
+
+/** Image du pack d'un rectangle d'une page de textures. */
+typedef struct FtTexturePackBlock {
+    int image;  /**< Rang de l'image dans le pack. */
+    int x;      /**< Rectangle dans la page de 256 × 256. */
+    int y;
+    int width;
+    int height;
+} FtTexturePackBlock;
+
+/**
+ * @brief Images du pack en service pour une page en mémoire : celle de la page entière (un rectangle de
+ *        256 × 256), ou celles de ses textures, si leur contenu n'a pas changé depuis la lecture du fichier.
+ * @param page Premier octet de la page.
+ * @param blocks Reçoit les images et leurs rectangles.
+ * @param max Places de blocks.
+ * @return Nombre d'images (0 : page d'origine).
+ */
+int ft_render_texture_pack_page_blocks(const uint8_t *page, FtTexturePackBlock *blocks, int max);
 
 /**
  * @brief Annonce une planche d'un fichier .pic, lue en mémoire : sa largeur et sa hauteur sont lues dans
@@ -189,7 +221,8 @@ void ft_render_texture_pack_select(int index);
 unsigned ft_render_texture_pack_serial(void);
 
 /**
- * @brief Côté des pages d'une sorte dans le pack en service : celui de sa plus grande image, borné par
+ * @brief Côté des pages d'une sorte dans le pack en service : celui de sa plus grande image (pour une
+ *        texture d'une page, celui de la page à l'échelle de cette image), borné par
  *        FT_TEXTURE_PACK_MAX_SIZE.
  * @param kind Un FtTexturePackKind.
  * @return Le côté en pixels, 0 si le pack n'a aucune image de cette sorte (ou sans pack).
@@ -200,7 +233,7 @@ int ft_render_texture_pack_page_size(int kind);
  * @brief Lit une image du pack. Les dernières images décodées sont gardées (128 Mio au plus, la moins
  *        récemment servie part la première) : le jeu libère puis recharge les mêmes pages d'un écran à
  *        l'autre (menus, course), et une grande image coûte une dizaine de millisecondes à lire et décoder.
- * @param image Rang de l'image (ft_render_texture_pack_page_image, ft_render_texture_pack_region).
+ * @param image Rang de l'image (ft_render_texture_pack_page_blocks, ft_render_texture_pack_region).
  * @param width Reçoit la largeur de l'image en pixels.
  * @param height Reçoit sa hauteur.
  * @param has_alpha Reçoit 1 si l'image a des pixels transparents, 0 sinon.
@@ -208,6 +241,47 @@ int ft_render_texture_pack_page_size(int kind);
  *         appel ; NULL si l'image est illisible.
  */
 const uint8_t *ft_render_texture_pack_load(int image, int *width, int *height, int *has_alpha);
+
+/**
+ * @brief Décode d'un coup des images du pack, en parallèle sur les cœurs du processeur, et les garde pour
+ *        ft_render_texture_pack_load (les textures d'une page : une image PNG de 1024 × 1024 coûte une
+ *        trentaine de millisecondes à décoder). Les images déjà gardées ne sont pas relues.
+ * @param images Rangs des images (64 au plus sont décodées).
+ * @param count Nombre de rangs.
+ */
+void ft_render_texture_pack_preload(const int *images, int count);
+
+/**
+ * @brief Empreinte d'une image du pack : son chemin, la taille et la date de son fichier ; elle change quand
+ *        l'image est remplacée (nom des pages du cache).
+ * @param image Rang de l'image.
+ * @return L'empreinte (0 sans image).
+ */
+uint64_t ft_render_texture_pack_image_stamp(int image);
+
+/**
+ * @brief Lit un fichier du cache du pack en service (packs\<nom>\.cache\<name>) : pages déjà
+ *        assemblées et compressées, que le moteur relit au lieu de décoder leurs images.
+ * @param name Nom du fichier.
+ * @param size Reçoit sa taille.
+ * @return Son contenu (ft_render_texture_pack_free_cache), ou NULL s'il n'existe pas.
+ */
+void *ft_render_texture_pack_read_cache(const char *name, size_t *size);
+
+/**
+ * @brief Libère un contenu lu par ft_render_texture_pack_read_cache.
+ * @param data Contenu, ou NULL.
+ */
+void ft_render_texture_pack_free_cache(void *data);
+
+/**
+ * @brief Écrit un fichier du cache du pack en service (dossier .cache créé au besoin ; ignoré par la
+ *        liste des images du pack). Le supprimer ne perd rien : il est refait au besoin.
+ * @param name Nom du fichier.
+ * @param data Contenu.
+ * @param size Taille.
+ */
+void ft_render_texture_pack_write_cache(const char *name, const void *data, size_t size);
 
 /** @brief Oublie les images décodées gardées par ft_render_texture_pack_load (moteur 3D arrêté). */
 void ft_render_texture_pack_release_images(void);

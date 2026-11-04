@@ -537,7 +537,9 @@ static const char *const s_shader_fragment_source[] = {
     "    return select(1.055 * pow(value, vec3f(1.0 / 2.4)) - 0.055, value * 12.92, value <= vec3f(0.0031308));\n"
     "}\n"
     /* Pack de textures (docs/TEXTURE_PACKS_PLAN.md) : couche de l'image qui remplace la page, plus un ;
-     * 0 pour la page d'origine (la transparence des faces reste celle de la page d'origine). */
+     * 0 pour la page d'origine (la transparence des faces reste celle de la page d'origine). Là où la
+     * couche est transparente (texture absente du pack, ou réécrite par le jeu : eau animée), la page
+     * d'origine se voit. */
     "fn pack_layer(input: VertexOutput) -> u32 {\n"
     "    let page = input.page & 0xffu;\n"
     "    return pack_layers[page >> 2u][page & 3u] & 0xffffu;\n"
@@ -546,15 +548,14 @@ static const char *const s_shader_fragment_source[] = {
     "    let low = floor(input.bounds.xy) + vec2f(0.5);\n"
     "    let high = max(low, ceil(input.bounds.zw) - vec2f(0.5));\n"
     "    let texel = clamp(input.texel, low, high);\n"
-    "    var color: vec4f;\n"
+    "    var color = textureSampleGrad(colors, color_sampler, texel / 256.0, i32(input.page & 0xffffu),\n"
+    "                                  ddx / 256.0, ddy / 256.0);\n"
     /* Image du pack : la même page à sa taille ; mêmes coordonnées relatives. */
     "    let layer = pack_layer(input);\n"
     "    if (layer != 0u) {\n"
-    "        color = textureSampleGrad(pack_colors, color_sampler, texel / 256.0, i32(layer - 1u),\n"
-    "                                  ddx / 256.0, ddy / 256.0);\n"
-    "    } else {\n"
-    "        color = textureSampleGrad(colors, color_sampler, texel / 256.0, i32(input.page & 0xffffu),\n"
-    "                                  ddx / 256.0, ddy / 256.0);\n"
+    "        let pack = textureSampleGrad(pack_colors, color_sampler, texel / 256.0, i32(layer - 1u),\n"
+    "                                     ddx / 256.0, ddy / 256.0);\n"
+    "        color = vec4f(mix(color.rgb, pack.rgb, pack.a), 1.0);\n"
     "    }\n"
     "    return vec4f(to_srgb(color.rgb), 1.0);\n"
     "}\n"

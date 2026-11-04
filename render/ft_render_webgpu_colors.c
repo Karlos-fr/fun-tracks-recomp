@@ -6,6 +6,7 @@
  */
 #include "render/ft_render_webgpu_colors.h"
 #include "render/ft_render_texture_pack.h"
+#include "render/ft_render_webgpu_compress.h"
 
 #include <SDL3/SDL.h>
 #include <string.h>
@@ -18,6 +19,8 @@
 #define LEVEL_COUNT 9
 /** Format de la texture en couleurs vraies : sRGB, que la carte graphique décode pour filtrer. */
 #define COLOR_FORMAT WGPUTextureFormat_RGBA8UnormSrgb
+/** Plus grand côté des pages d'un pack gardées en couleurs (carte sans BC) : 22 Mio par page. */
+#define MAX_COLOR_PACK_SIZE 2048
 
 /**
  * @brief Niveaux d'une page d'un côté donné, chacun moitié du précédent, jusqu'à un texel.
@@ -65,7 +68,8 @@ static const char s_page_shader_source[] =
 
 /*
  * Réduction : chaque texel d'un niveau est la moyenne des quatre texels du niveau précédent, lus en
- * lumière linéaire (décodés du sRGB).
+ * lumière linéaire (décodés du sRGB), pondérée par leur opacité : un texel transparent (place d'une page
+ * d'un pack sans image) n'assombrit pas ses voisins. Pour des texels opaques, c'est la moyenne simple.
  */
 /** Shader WGSL de la réduction d'un niveau. */
 static const char s_reduce_shader_source[] =
@@ -76,8 +80,15 @@ static const char s_reduce_shader_source[] =
     "}\n"
     "@fragment fn fragment_reduce(@builtin(position) position: vec4f) -> @location(0) vec4f {\n"
     "    let texel = vec2i(position.xy) * 2;\n"
-    "    return (textureLoad(source, texel, 0) + textureLoad(source, texel + vec2i(1, 0), 0)\n"
-    "        + textureLoad(source, texel + vec2i(0, 1), 0) + textureLoad(source, texel + vec2i(1, 1), 0)) * 0.25;\n"
+    "    let a = textureLoad(source, texel, 0);\n"
+    "    let b = textureLoad(source, texel + vec2i(1, 0), 0);\n"
+    "    let c = textureLoad(source, texel + vec2i(0, 1), 0);\n"
+    "    let d = textureLoad(source, texel + vec2i(1, 1), 0);\n"
+    "    let weight = a.a + b.a + c.a + d.a;\n"
+    "    if (weight <= 0.0) {\n"
+    "        return vec4f(0.0);\n"
+    "    }\n"
+    "    return vec4f((a.rgb * a.a + b.rgb * b.a + c.rgb * c.a + d.rgb * d.a) / weight, weight * 0.25);\n"
     "}\n";
 
 /*
@@ -96,8 +107,24 @@ static const char s_resize_shader_source[] =
     "    output.place = vec2f(corner.x, 1.0 - corner.y);\n"
     "    return output;\n"
     "}\n"
+    /* Image réduite : moyenne de la zone qu'un texel couvre (au plus 8 × 8 lectures lissées), pondérée par
+     * l'opacité pour que le fond transparent n'assombrisse pas les bords. */
     "@fragment fn fragment_resize(input: ResizeOutput) -> @location(0) vec4f {\n"
-    "    return textureSampleLevel(source, image_sampler, input.place, 0.0);\n"
+    "    let size = vec2f(textureDimensions(source));\n"
+    "    let footprint = (abs(dpdx(input.place)) + abs(dpdy(input.place))) * size;\n"
+    "    let steps = vec2i(clamp(ceil(footprint), vec2f(1.0), vec2f(8.0)));\n"
+    "    var sum = vec4f(0.0);\n"
+    "    for (var y = 0; y < steps.y; y++) {\n"
+    "        for (var x = 0; x < steps.x; x++) {\n"
+    "            let offset = (vec2f(f32(x), f32(y)) + 0.5) / vec2f(steps) - 0.5;\n"
+    "            let color = textureSampleLevel(source, image_sampler, input.place + offset * footprint / size, 0.0);\n"
+    "            sum += vec4f(color.rgb * color.a, color.a);\n"
+    "        }\n"
+    "    }\n"
+    "    if (sum.a <= 0.0) {\n"
+    "        return vec4f(0.0);\n"
+    "    }\n"
+    "    return vec4f(sum.rgb / sum.a, sum.a / f32(steps.x * steps.y));\n"
     "}\n";
 
 static WGPUDevice s_device;
@@ -222,6 +249,7 @@ int ft_render_webgpu_colors_create(WGPUDevice device, WGPUQueue queue, WGPUBindG
     sampler_descriptor.magFilter = WGPUFilterMode_Linear;
     sampler_descriptor.minFilter = WGPUFilterMode_Linear;
     s_smooth_sampler = wgpuDeviceCreateSampler(s_device, &sampler_descriptor);
+    ft_render_webgpu_compress_create(s_device);
     return s_page_pipeline != NULL && s_reduce_pipeline != NULL && s_resize_pipeline != NULL &&
            s_smooth_sampler != NULL;
 }
@@ -230,6 +258,7 @@ int ft_render_webgpu_colors_create(WGPUDevice device, WGPUQueue queue, WGPUBindG
 void ft_render_webgpu_colors_destroy(void)
 {
     ft_render_texture_pack_release_images();
+    ft_render_webgpu_compress_destroy();
     if (s_page_pipeline != NULL) {
         wgpuRenderPipelineRelease(s_page_pipeline);
         s_page_pipeline = NULL;
@@ -329,6 +358,8 @@ WGPUTextureView ft_render_webgpu_colors_create_view(const FtWebgpuColorPages *pa
     return wgpuTextureCreateView(pages->texture, &view_descriptor);
 }
 
+static uint32_t hash_words(const uint8_t *bytes, size_t size, uint32_t hash);
+
 /** @brief Prépare des pages d'un pack, vides (voir ft_render_webgpu_colors.h). */
 void ft_render_webgpu_pack_pages_init(FtWebgpuPackPages *pack, int kind)
 {
@@ -337,13 +368,15 @@ void ft_render_webgpu_pack_pages_init(FtWebgpuPackPages *pack, int kind)
     ft_render_webgpu_pack_pages_release(pack);
     SDL_memset(pack, 0, sizeof(*pack));
     pack->kind = kind;
-    SDL_memset(pack->images, 0xff, sizeof(pack->images));
     pack->texture_serial = serial + 1u;
     pack->are_layers_changed = 1;
 }
 
-/** @brief Libère la texture des pages d'un pack (voir ft_render_webgpu_colors.h). */
-void ft_render_webgpu_pack_pages_release(FtWebgpuPackPages *pack)
+/**
+ * @brief Libère la texture des pages d'un pack ; les images notées sont gardées.
+ * @param pack Pages du pack.
+ */
+static void release_pack_texture(FtWebgpuPackPages *pack)
 {
     if (pack->texture != NULL) {
         wgpuTextureRelease(pack->texture);
@@ -351,25 +384,57 @@ void ft_render_webgpu_pack_pages_release(FtWebgpuPackPages *pack)
         pack->capacity = 0;
         ++pack->texture_serial;
     }
+    if (pack->assembly != NULL) {
+        wgpuTextureRelease(pack->assembly);
+        pack->assembly = NULL;
+    }
     if (pack->size != 0) {
         SDL_memset(pack->layers, 0, sizeof(pack->layers));
-        SDL_memset(pack->is_filled, 0, sizeof(pack->is_filled));
+        SDL_memset(pack->filled, 0, sizeof(pack->filled));
         pack->size = 0;
         pack->are_layers_changed = 1;
     }
 }
 
-/** @brief Note le contenu d'une page (voir ft_render_webgpu_colors.h). */
-void ft_render_webgpu_pack_pages_note(FtWebgpuPackPages *pack, int page, int image)
+/** @brief Libère la texture des pages d'un pack et ses images notées (voir ft_render_webgpu_colors.h). */
+void ft_render_webgpu_pack_pages_release(FtWebgpuPackPages *pack)
 {
+    release_pack_texture(pack);
+    SDL_free(pack->blocks);
+    pack->blocks = NULL;
+    SDL_memset(pack->block_counts, 0, sizeof(pack->block_counts));
+    SDL_memset(pack->wanted, 0, sizeof(pack->wanted));
+}
+
+/** @brief Note les images du pack d'une page (voir ft_render_webgpu_colors.h). */
+void ft_render_webgpu_pack_pages_note(FtWebgpuPackPages *pack, int page, const FtTexturePackBlock *blocks, int count)
+{
+    uint32_t wanted = 0u;
+
     if (page < 0 || page >= FT_WEBGPU_COLOR_MAX_PAGES) {
         return;
     }
-    pack->images[page] = image;
+    count = SDL_min(count, FT_TEXTURE_PACK_MAX_PAGE_BLOCKS);
+    if (count > 0 && pack->blocks == NULL) {
+        pack->blocks = (FtTexturePackBlock *)SDL_malloc(FT_WEBGPU_COLOR_MAX_PAGES * FT_TEXTURE_PACK_MAX_PAGE_BLOCKS *
+                                                        sizeof(FtTexturePackBlock));
+        if (pack->blocks == NULL) {
+            count = 0;
+        }
+    }
+    if (count > 0) {
+        SDL_memcpy(pack->blocks + page * FT_TEXTURE_PACK_MAX_PAGE_BLOCKS, blocks,
+                   (size_t)count * sizeof(FtTexturePackBlock));
+        /* Empreinte des images et de leurs rectangles, jamais nulle : la couche est refaite quand elle change
+         * (texture réécrite par le jeu, autre fichier à la même place). */
+        wanted = hash_words((const uint8_t *)blocks, (size_t)count * sizeof(FtTexturePackBlock), 2166136261u) | 1u;
+    }
+    pack->block_counts[page] = (uint8_t)count;
+    pack->wanted[page] = wanted;
     /* Une page que le pack ne remplace plus (contenu changé : eau animée) rend sa couche. */
-    if (pack->layers[page] != 0u && image < 0) {
+    if (pack->layers[page] != 0u && wanted == 0u) {
         pack->layers[page] = 0u;
-        pack->is_filled[page] = 0;
+        pack->filled[page] = 0u;
         pack->are_layers_changed = 1;
     }
 }
@@ -432,10 +497,13 @@ void ft_render_webgpu_colors_note_pages(FtWebgpuColorPages *pages, const uint8_t
         uint32_t hash = ft_render_texture_pack_hash(base + start, size);
 
         if (hash != pages->page_hashes[page]) {
+            FtTexturePackBlock blocks[FT_TEXTURE_PACK_MAX_PAGE_BLOCKS];
+            int count = ft_render_texture_pack_page_blocks(base + start, blocks, FT_TEXTURE_PACK_MAX_PAGE_BLOCKS);
+
             pages->page_hashes[page] = hash;
             pages->is_dirty[page] = 1;
-            /* Contenu changé : l'image du pack de la page est à retrouver (fichier et rang). */
-            ft_render_webgpu_pack_pages_note(&pages->pack, page, ft_render_texture_pack_page_image(base + start));
+            /* Contenu changé : les images du pack de la page sont à retrouver (fichier, rang, textures). */
+            ft_render_webgpu_pack_pages_note(&pages->pack, page, blocks, count);
         }
     }
 }
@@ -542,6 +610,55 @@ void ft_render_webgpu_colors_reduce(WGPUCommandEncoder encoder, WGPUTexture text
     reduce_levels(encoder, texture, layer, levels);
 }
 
+/**
+ * @brief Met une image (vue 2D d'une texture sRGB) dans un rectangle du niveau 0 d'une couche, à la taille
+ *        du rectangle (filtrage lissé) ; le reste de la couche est gardé.
+ * @param encoder Encodeur de commandes.
+ * @param texture Texture de couches au format sRGB.
+ * @param layer Couche écrite.
+ * @param x Coin haut gauche du rectangle.
+ * @param y Coin haut gauche du rectangle.
+ * @param width Taille du rectangle.
+ * @param height Taille du rectangle.
+ * @param source Vue de l'image.
+ */
+static void draw_view(WGPUCommandEncoder encoder, WGPUTexture texture, int layer, int x, int y, int width, int height,
+                      WGPUTextureView source)
+{
+    WGPUBindGroupEntry entries[2] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
+    WGPUBindGroupDescriptor group_descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
+    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+    WGPUTextureView target;
+    WGPUBindGroup group;
+    WGPURenderPassEncoder pass;
+
+    entries[0].binding = 0;
+    entries[0].textureView = source;
+    entries[1].binding = 1;
+    entries[1].sampler = s_smooth_sampler;
+    group_descriptor.layout = s_resize_layout;
+    group_descriptor.entryCount = 2;
+    group_descriptor.entries = entries;
+    group = wgpuDeviceCreateBindGroup(s_device, &group_descriptor);
+    target = level_view(texture, layer, 0);
+    /* Le reste de la couche (autres images d'un atlas, autres textures d'une page) est gardé. */
+    attachment.view = target;
+    attachment.loadOp = WGPULoadOp_Load;
+    attachment.storeOp = WGPUStoreOp_Store;
+    pass_descriptor.colorAttachmentCount = 1;
+    pass_descriptor.colorAttachments = &attachment;
+    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
+    wgpuRenderPassEncoderSetViewport(pass, (float)x, (float)y, (float)width, (float)height, 0.0f, 1.0f);
+    wgpuRenderPassEncoderSetPipeline(pass, s_resize_pipeline);
+    wgpuRenderPassEncoderSetBindGroup(pass, 0, group, 0, NULL);
+    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
+    wgpuTextureViewRelease(target);
+    wgpuBindGroupRelease(group);
+}
+
 /** @brief Met une image dans un rectangle d'une couche (voir ft_render_webgpu_colors.h). */
 void ft_render_webgpu_colors_draw_image(WGPUCommandEncoder encoder, WGPUTexture texture, int layer, int x, int y,
                                         int width, int height, const uint8_t *pixels, int image_width,
@@ -551,15 +668,8 @@ void ft_render_webgpu_colors_draw_image(WGPUCommandEncoder encoder, WGPUTexture 
     WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
     WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
     WGPUExtent3D extent = WGPU_EXTENT_3D_INIT;
-    WGPUBindGroupEntry entries[2] = { WGPU_BIND_GROUP_ENTRY_INIT, WGPU_BIND_GROUP_ENTRY_INIT };
-    WGPUBindGroupDescriptor group_descriptor = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-    WGPURenderPassColorAttachment attachment = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
-    WGPURenderPassDescriptor pass_descriptor = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
     WGPUTexture image;
     WGPUTextureView source;
-    WGPUTextureView target;
-    WGPUBindGroup group;
-    WGPURenderPassEncoder pass;
 
     if (s_resize_pipeline == NULL || texture == NULL || width <= 0 || height <= 0) {
         return;
@@ -583,45 +693,10 @@ void ft_render_webgpu_colors_draw_image(WGPUCommandEncoder encoder, WGPUTexture 
     wgpuQueueWriteTexture(s_queue, &destination, pixels, (size_t)image_width * (size_t)image_height * 4u, &layout,
                           &extent);
     source = wgpuTextureCreateView(image, NULL);
-    entries[0].binding = 0;
-    entries[0].textureView = source;
-    entries[1].binding = 1;
-    entries[1].sampler = s_smooth_sampler;
-    group_descriptor.layout = s_resize_layout;
-    group_descriptor.entryCount = 2;
-    group_descriptor.entries = entries;
-    group = wgpuDeviceCreateBindGroup(s_device, &group_descriptor);
-    target = level_view(texture, layer, 0);
-    /* Le reste de la couche (autres images d'un atlas) est gardé. */
-    attachment.view = target;
-    attachment.loadOp = WGPULoadOp_Load;
-    attachment.storeOp = WGPUStoreOp_Store;
-    pass_descriptor.colorAttachmentCount = 1;
-    pass_descriptor.colorAttachments = &attachment;
-    pass = wgpuCommandEncoderBeginRenderPass(encoder, &pass_descriptor);
-    wgpuRenderPassEncoderSetViewport(pass, (float)x, (float)y, (float)width, (float)height, 0.0f, 1.0f);
-    wgpuRenderPassEncoderSetPipeline(pass, s_resize_pipeline);
-    wgpuRenderPassEncoderSetBindGroup(pass, 0, group, 0, NULL);
-    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
-    wgpuRenderPassEncoderEnd(pass);
-    wgpuRenderPassEncoderRelease(pass);
-    wgpuTextureViewRelease(target);
-    wgpuBindGroupRelease(group);
+    draw_view(encoder, texture, layer, x, y, width, height, source);
     wgpuTextureViewRelease(source);
     /* La carte graphique garde l'image jusqu'à la fin des commandes qui la lisent. */
     wgpuTextureRelease(image);
-}
-
-/**
- * @brief Dit si une page veut une couche : le pack a son image, et elle n'a pas déjà été trouvée
- *        illisible.
- * @param pack Pages du pack.
- * @param page Rang de la page.
- * @return Non nul si elle en veut une.
- */
-static int wants_layer(const FtWebgpuPackPages *pack, int page)
-{
-    return pack->images[page] >= 0 && !(pack->is_filled[page] == 2 && pack->filled[page] == pack->images[page]);
 }
 
 /**
@@ -636,24 +711,207 @@ static void grow_pack_texture(FtWebgpuPackPages *pack, int capacity)
     if (pack->texture != NULL) {
         wgpuTextureRelease(pack->texture);
     }
-    descriptor.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_RenderAttachment;
+    /* Compressées, les pages sont assemblées en couleurs dans une autre texture, puis copiées bloc à bloc. */
+    descriptor.usage = WGPUTextureUsage_TextureBinding |
+                       (pack->is_compressed ? WGPUTextureUsage_CopyDst | WGPUTextureUsage_CopySrc
+                                            : WGPUTextureUsage_RenderAttachment);
     descriptor.dimension = WGPUTextureDimension_2D;
     descriptor.size.width = (uint32_t)pack->size;
     descriptor.size.height = (uint32_t)pack->size;
     descriptor.size.depthOrArrayLayers = (uint32_t)capacity;
     descriptor.mipLevelCount = (uint32_t)level_count(pack->size);
-    descriptor.format = COLOR_FORMAT;
+    descriptor.format = pack->is_compressed ? FT_WEBGPU_COMPRESSED_FORMAT : COLOR_FORMAT;
     pack->texture = wgpuDeviceCreateTexture(s_device, &descriptor);
     pack->capacity = pack->texture != NULL ? capacity : 0;
     SDL_memset(pack->layers, 0, sizeof(pack->layers));
-    SDL_memset(pack->is_filled, 0, sizeof(pack->is_filled));
+    SDL_memset(pack->filled, 0, sizeof(pack->filled));
     pack->are_layers_changed = 1;
     ++pack->texture_serial;
+}
+
+/**
+ * @brief Texture d'assemblage des pages compressées : une couche en couleurs, au côté des pages.
+ * @param pack Pages du pack.
+ * @return Non nul si elle existe.
+ */
+static int ensure_assembly(FtWebgpuPackPages *pack)
+{
+    WGPUTextureDescriptor descriptor = WGPU_TEXTURE_DESCRIPTOR_INIT;
+
+    if (pack->assembly != NULL) {
+        return 1;
+    }
+    descriptor.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_RenderAttachment;
+    descriptor.dimension = WGPUTextureDimension_2D;
+    descriptor.size.width = (uint32_t)pack->size;
+    descriptor.size.height = (uint32_t)pack->size;
+    descriptor.size.depthOrArrayLayers = 1;
+    descriptor.mipLevelCount = (uint32_t)level_count(pack->size);
+    descriptor.format = COLOR_FORMAT;
+    pack->assembly = wgpuDeviceCreateTexture(s_device, &descriptor);
+    return pack->assembly != NULL;
+}
+
+/**
+ * @brief Vide le niveau 0 d'une couche : transparent partout.
+ * @param encoder Encodeur de commandes.
+ * @param texture Texture de couches.
+ * @param layer Couche vidée.
+ */
+static void clear_layer(WGPUCommandEncoder encoder, WGPUTexture texture, int layer)
+{
+    WGPUTextureView target = level_view(texture, layer, 0);
+    WGPURenderPassEncoder pass = begin_level_pass(encoder, target);
+
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
+    wgpuTextureViewRelease(target);
+}
+
+/**
+ * @brief Met les images du pack d'une page dans une couche, chacune dans son rectangle, transparent
+ *        ailleurs (le tracé y lit la page d'origine), puis calcule ses niveaux réduits.
+ * @param encoder Encodeur de commandes.
+ * @param pack Pages du pack.
+ * @param page Rang de la page.
+ * @param target Texture écrite (pages en couleurs, ou assemblage d'une page compressée).
+ * @param target_layer Couche écrite.
+ * @return Non nul si une image du pack a des pixels transparents.
+ */
+static int assemble_pack_layer(WGPUCommandEncoder encoder, FtWebgpuPackPages *pack, int page, WGPUTexture target,
+                               int target_layer)
+{
+    const FtTexturePackBlock *blocks = pack->blocks + page * FT_TEXTURE_PACK_MAX_PAGE_BLOCKS;
+    int images[FT_TEXTURE_PACK_MAX_PAGE_BLOCKS];
+    int has_alpha = 0;
+    int index;
+
+    /* Les images de la page sont décodées d'un coup, en parallèle. */
+    for (index = 0; index < pack->block_counts[page]; ++index) {
+        images[index] = blocks[index].image;
+    }
+    ft_render_texture_pack_preload(images, pack->block_counts[page]);
+    clear_layer(encoder, target, target_layer);
+    for (index = 0; index < pack->block_counts[page]; ++index) {
+        const FtTexturePackBlock *block = &blocks[index];
+        int image_width = 0;
+        int image_height = 0;
+        int image_alpha = 0;
+        const uint8_t *pixels = ft_render_texture_pack_load(block->image, &image_width, &image_height, &image_alpha);
+
+        /* Image illisible : son rectangle reste transparent, d'origine au tracé. */
+        if (pixels == NULL) {
+            continue;
+        }
+        ft_render_webgpu_colors_draw_image(encoder, target, target_layer, block->x * pack->size / 256,
+                                           block->y * pack->size / 256, block->width * pack->size / 256,
+                                           block->height * pack->size / 256, pixels, image_width, image_height);
+        has_alpha |= image_alpha;
+    }
+    reduce_levels(encoder, target, target_layer, level_count(pack->size));
+    return has_alpha;
+}
+
+/**
+ * @brief Nom du fichier du cache d'une page compressée : empreinte de son côté, de ses images (chemin,
+ *        taille et date des fichiers) et de leurs rectangles.
+ * @param pack Pages du pack.
+ * @param page Rang de la page.
+ * @param name Reçoit le nom (32 octets).
+ */
+static void cache_name(const FtWebgpuPackPages *pack, int page, char *name)
+{
+    const FtTexturePackBlock *blocks = pack->blocks + page * FT_TEXTURE_PACK_MAX_PAGE_BLOCKS;
+    uint64_t hash = 14695981039346656037u ^ (uint64_t)pack->size;
+    int index;
+
+    for (index = 0; index < pack->block_counts[page]; ++index) {
+        uint64_t parts[3];
+        int part;
+
+        parts[0] = ft_render_texture_pack_image_stamp(blocks[index].image);
+        parts[1] = ((uint64_t)(uint32_t)blocks[index].x << 32) | (uint32_t)blocks[index].y;
+        parts[2] = ((uint64_t)(uint32_t)blocks[index].width << 32) | (uint32_t)blocks[index].height;
+        for (part = 0; part < 3; ++part) {
+            hash = (hash ^ parts[part]) * 1099511628211u;
+        }
+    }
+    SDL_snprintf(name, 32, "%016llx.bc3", (unsigned long long)hash);
+}
+
+/**
+ * @brief Remplit une couche compressée : relue du cache du pack si la page y est, sinon assemblée,
+ *        compressée, puis relue et gardée dans le cache (une fois : les chargements suivants ne décodent
+ *        plus aucune image). Le dernier octet du fichier dit si la page a des pixels transparents.
+ * Ses commandes partent tout de suite, dans leur propre envoi : la couche est relue aussitôt.
+ * @param pack Pages du pack.
+ * @param page Rang de la page.
+ * @param layer Couche de la page.
+ * @return Non nul si une image du pack a des pixels transparents.
+ */
+static int fill_compressed_layer(FtWebgpuPackPages *pack, int page, int layer)
+{
+    WGPUCommandEncoder encoder;
+    WGPUCommandBuffer commands;
+    int levels = level_count(pack->size);
+    size_t bytes = ft_render_webgpu_compress_layer_bytes(pack->size, levels);
+    char name[32];
+    size_t cached_size = 0;
+    uint8_t *cached;
+    int has_alpha;
+    int level;
+
+    cache_name(pack, page, name);
+    cached = (uint8_t *)ft_render_texture_pack_read_cache(name, &cached_size);
+    if (cached != NULL && cached_size == bytes + 1) {
+        ft_render_webgpu_compress_write_layer(s_queue, pack->texture, layer, pack->size, levels, cached);
+        has_alpha = cached[bytes];
+        ft_render_texture_pack_free_cache(cached);
+        return has_alpha;
+    }
+    ft_render_texture_pack_free_cache(cached);
+    if (!ensure_assembly(pack)) {
+        return 0;
+    }
+    encoder = wgpuDeviceCreateCommandEncoder(s_device, NULL);
+    has_alpha = assemble_pack_layer(encoder, pack, page, pack->assembly, 0);
+    for (level = 0; level < levels; ++level) {
+        ft_render_webgpu_compress_level(encoder, pack->assembly, pack->texture, layer, level, pack->size);
+    }
+    commands = wgpuCommandEncoderFinish(encoder, NULL);
+    wgpuQueueSubmit(s_queue, 1, &commands);
+    wgpuCommandBufferRelease(commands);
+    wgpuCommandEncoderRelease(encoder);
+    cached = (uint8_t *)SDL_malloc(bytes + 1);
+    if (cached != NULL) {
+        if (ft_render_webgpu_compress_read_layer(s_queue, pack->texture, layer, pack->size, levels, cached)) {
+            cached[bytes] = (uint8_t)has_alpha;
+            ft_render_texture_pack_write_cache(name, cached, bytes + 1);
+        }
+        SDL_free(cached);
+    }
+    return has_alpha;
+}
+
+/**
+ * @brief Remplit la couche d'une page : ses images du pack, transparent ailleurs, et ses niveaux réduits ;
+ *        compressés si la carte lit le BC.
+ * @param encoder Encodeur de commandes.
+ * @param pack Pages du pack.
+ * @param page Rang de la page.
+ * @param layer Couche de la page.
+ * @return Non nul si une image du pack a des pixels transparents.
+ */
+static int fill_pack_layer(WGPUCommandEncoder encoder, FtWebgpuPackPages *pack, int page, int layer)
+{
+    return pack->is_compressed ? fill_compressed_layer(pack, page, layer)
+                               : assemble_pack_layer(encoder, pack, page, pack->texture, layer);
 }
 
 /** @brief Met à jour les pages d'un pack (voir ft_render_webgpu_colors.h). */
 void ft_render_webgpu_pack_pages_refresh(WGPUCommandEncoder encoder, FtWebgpuPackPages *pack)
 {
+    int is_compressed = ft_render_webgpu_compress_is_available();
     int size = ft_render_texture_pack_page_size(pack->kind);
     uint8_t is_used[FT_WEBGPU_COLOR_MAX_PAGES];
     int needed = 0;
@@ -662,15 +920,19 @@ void ft_render_webgpu_pack_pages_refresh(WGPUCommandEncoder encoder, FtWebgpuPac
     if (s_resize_pipeline == NULL) {
         return;
     }
-    if (size != pack->size) {
-        ft_render_webgpu_pack_pages_release(pack);
+    /* En couleurs, quatre fois plus lourdes, les pages restent plus petites. Compressées, le côté est un
+     * multiple de 4 (blocs BC). */
+    size = is_compressed ? size & ~3 : SDL_min(size, MAX_COLOR_PACK_SIZE);
+    if (size != pack->size || is_compressed != pack->is_compressed) {
+        release_pack_texture(pack);
         pack->size = size;
+        pack->is_compressed = is_compressed;
     }
     if (size == 0) {
         return;
     }
     for (page = 0; page < FT_WEBGPU_COLOR_MAX_PAGES; ++page) {
-        needed += pack->layers[page] != 0u || wants_layer(pack, page);
+        needed += pack->layers[page] != 0u || pack->wanted[page] != 0u;
     }
     if (needed == 0) {
         return;
@@ -689,14 +951,10 @@ void ft_render_webgpu_pack_pages_refresh(WGPUCommandEncoder encoder, FtWebgpuPac
         }
     }
     for (page = 0; page < FT_WEBGPU_COLOR_MAX_PAGES; ++page) {
-        const uint8_t *pixels;
-        int image_size = 0;
-        int image_height = 0;
-        int has_alpha = 0;
         int layer;
 
         if (pack->layers[page] == 0u) {
-            if (!wants_layer(pack, page)) {
+            if (pack->wanted[page] == 0u) {
                 continue;
             }
             for (layer = 0; layer < pack->capacity && is_used[layer]; ++layer) {
@@ -706,30 +964,18 @@ void ft_render_webgpu_pack_pages_refresh(WGPUCommandEncoder encoder, FtWebgpuPac
             }
             is_used[layer] = 1;
             pack->layers[page] = (uint32_t)layer + 1u;
-            pack->is_filled[page] = 0;
+            pack->filled[page] = 0u;
             pack->are_layers_changed = 1;
         }
-        /* L'image du pack ne dépend pas de la palette : une page dont seule la palette a changé (course
-         * de démo des menus, éclairs) la garde, sans relire ni décoder le fichier à chaque image. */
-        if (pack->is_filled[page] == 1 && pack->filled[page] == pack->images[page]) {
+        /* Les images du pack ne dépendent pas de la palette : une page dont seule la palette a changé (course
+         * de démo des menus, éclairs) les garde, sans relire ni décoder les fichiers à chaque image. */
+        if (pack->filled[page] == pack->wanted[page]) {
             continue;
         }
         layer = (int)(pack->layers[page] & 0xffffu) - 1;
-        pixels = ft_render_texture_pack_load(pack->images[page], &image_size, &image_height, &has_alpha);
-        pack->filled[page] = pack->images[page];
-        if (pixels == NULL) {
-            /* Image illisible : la page reste d'origine, sans relire le fichier à chaque image. */
-            pack->is_filled[page] = 2;
-            pack->layers[page] = 0u;
-            is_used[layer] = 0;
-            pack->are_layers_changed = 1;
-            continue;
-        }
-        ft_render_webgpu_colors_draw_image(encoder, pack->texture, layer, 0, 0, pack->size, pack->size, pixels,
-                                           image_size, image_height);
-        reduce_levels(encoder, pack->texture, layer, level_count(pack->size));
-        pack->is_filled[page] = 1;
-        pack->layers[page] = (uint32_t)(layer + 1) | (has_alpha ? 0x10000u : 0u);
+        pack->layers[page] = (uint32_t)(layer + 1) |
+                             (fill_pack_layer(encoder, pack, page, layer) ? 0x10000u : 0u);
+        pack->filled[page] = pack->wanted[page];
         pack->are_layers_changed = 1;
     }
 }

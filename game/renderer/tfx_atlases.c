@@ -10,6 +10,7 @@
 #include "render/ft_render.h"
 #include "render/ft_render_options.h"
 #include "render/ft_render_scene.h"
+#include "render/ft_render_texture_pack.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -93,6 +94,17 @@ static int read_exact(const char *path, void *destination, size_t bytes)
 }
 
 /**
+ * @brief Place d'une case dans un atlas : une case n est en ligne (n / 4) × 64 et colonne (n % 4) × 64 d'un
+ *        atlas de 256 pixels de large.
+ * @param cell Rang de la case.
+ * @return Octets depuis le début de l'atlas.
+ */
+static size_t cell_offset(int cell)
+{
+    return (size_t)(cell / 4) * CELL_SIZE * ATLAS_WIDTH + (size_t)(cell % 4) * CELL_SIZE;
+}
+
+/**
  * @brief Recopie une case de 64 × 64 d'un atlas dans un autre (`0x00415460`) : une case n est en
  *        ligne (n / 4) × 64 et colonne (n % 4) × 64 d'un atlas de 256 pixels de large.
  * @param destination Atlas qui reçoit la case.
@@ -102,8 +114,8 @@ static int read_exact(const char *path, void *destination, size_t bytes)
  */
 static void copy_cell(uint8_t *destination, int destination_cell, const uint8_t *source, int source_cell)
 {
-    uint8_t *to = destination + (size_t)(destination_cell / 4) * CELL_SIZE * ATLAS_WIDTH + (destination_cell % 4) * CELL_SIZE;
-    const uint8_t *from = source + (size_t)(source_cell / 4) * CELL_SIZE * ATLAS_WIDTH + (source_cell % 4) * CELL_SIZE;
+    uint8_t *to = destination + cell_offset(destination_cell);
+    const uint8_t *from = source + cell_offset(source_cell);
     int row;
 
     for (row = 0; row < CELL_SIZE; ++row) {
@@ -146,6 +158,9 @@ void ft_tfx_apply_track_supplement(const char *texture_path, uint8_t *atlas, siz
         for (cell = 0; cell < supplement->cell_count; ++cell) {
             if ((size_t)(supplement->cells[cell] / 4 + 1) * CELL_SIZE * ATLAS_WIDTH <= atlas_bytes) {
                 copy_cell(atlas, supplement->cells[cell], s_supplement, cell);
+                /* Recomp : la case prend l'image de sa place dans le .TFX dans un pack de textures. */
+                ft_render_texture_pack_note_page_rect(atlas + cell_offset(supplement->cells[cell]), CELL_SIZE,
+                                                      CELL_SIZE, path, cell_offset(cell));
             }
         }
         return;

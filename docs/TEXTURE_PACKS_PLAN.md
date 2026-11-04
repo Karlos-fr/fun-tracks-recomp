@@ -240,5 +240,51 @@ pose sa version HD à sa place (pages agrandies 8 fois) : 45 éléments sur 47 d
    Pages de réglages faites aussi : leurs curseurs prennent leurs couleurs sur une capsule d'échantillon
    (tracée par le jeu dans une petite image, sous une autre capsule comme dans une page) et leurs
    rectangles deviennent des rectangles pleins de la carte graphique, au-dessus des pastilles.
-   Reste : menus sans course de démo, polices des menus (leurs lettres ont un fond rouge plein, visible sur une pastille HD), logo et
-   images des menus.
+   Police des menus faite (2026-11-04) : `tools/make_pack.py --menu-font` pose les lettres de Codex
+   (Leelawadee Bold, couleurs bright, dark et grey) dans des images aux proportions des cases des six
+   polices `*_lite`, `*_dark` et `*_grey` ; un pixel d'origine vaut la largeur de leur contour (80 px),
+   chaque lettre est posée sur la ligne de base de l'original (sous la 13e rangée) et resserrée en
+   largeur si elle dépasse sa case (au plus d'un cinquième : H, I, M, N, W). Fond transparent : plus de
+   rouge plein sur les pastilles HD. Fiches des voitures faites : `--cards` copie les fiches de Codex
+   sous les blocs de `bilar.pic` (`0_<61 × rang>_186_61.png`) et la planche entière des commandes
+   (`Car_sel.pic.png`, régénérée par Codex aux proportions de 255 × 74). Fiches « indisponibles » de
+   Codex (`democar.pic`) sans usage : le jeu ne lit pas ce fichier. Lettres rangées à 16 fois leur case
+   (`--scale`), ce que l'atlas en garde : rendues en 1 200 pixels de haut, elles remplissaient l'atlas
+   de l'interface (4 couches de 2048) et les suivantes retombaient sur l'original ; l'atlas borne aussi
+   chaque image à 16 fois son original.
+   Reste : menus sans course de démo, logo, images des menus.
+
+## Une image par texture (2026-11-04)
+
+Un circuit est donné texture par texture : `<fichier>/<page>/<x>_<y>_<largeur>_<hauteur>.png`, le
+rectangle de la page qu'occupe la texture (`LEVELS/Canada/CANADA.TEX/05/0_128_64_64.png`), à toute taille
+aux proportions du rectangle ; une page entière (`<fichier>/<page>.png`) reste possible.
+`tools/make_pack.py --track` range ainsi les 256 textures de Moosejaw Falls faites par Codex (1024 × 1024
+chacune), sans atlas.
+
+- Assemblage : la carte graphique pose chaque image dans son rectangle d'une couche de la page,
+  transparente ailleurs ; le tracé 3D y mêle la page d'origine selon l'opacité. Une texture absente du
+  pack, ou réécrite par le jeu depuis la lecture (eau animée), garde son image d'origine, case par case :
+  le chargeur garde une copie du fichier lu et compare chaque rectangle.
+- Décor 3dfx : le jeu recopie des cases du `.TFX` du circuit dans ses pages ; il le dit au pack
+  (`ft_render_texture_pack_note_page_rect`), et la case prend l'image de sa place dans ce fichier
+  (`LEVELS/Canada/CANADA.TFX/00/64_0_64_64.png`). `--track` retrouve cette place en comparant l'original
+  de la case aux cases du `.TFX`.
+- Mémoire : pages de 4096 × 4096 compressées en BC3 par la carte graphique
+  (`ft_render_webgpu_compress.c`, un bloc de 4 × 4 texels par fil de calcul), comme les jeux du commerce
+  : 21 Mio par page au lieu de 85, environ 340 Mio pour le circuit. Sans BC (certaines cartes Android),
+  pages en couleurs bornées à 2048.
+- Chargement : les images d'une page sont décodées en parallèle, sur tous les cœurs ; chaque page
+  compressée est gardée dans `packs/<nom>/.cache` (nommée d'après ses images, leur taille et leur date)
+  et relue telle quelle aux lancements suivants. Course de Moosejaw Falls : 571 images décodées en 4,6 s
+  avant, 41 en 0,7 s avec le cache. Le dossier peut être supprimé : il est refait au besoin.
+- Les niveaux réduits sont des moyennes pondérées par l'opacité (identiques pour une page opaque) ; une
+  image réduite fait la moyenne de toute la zone qu'un texel couvre.
+- Sans pack, captures égales au pixel près à la version d'avant (menus, réglages, choix de voiture,
+  course, course avec le décor 3dfx).
+
+Constaté dans les images de Codex, à leur reprendre : traits noirs au bord des routes, surtout
+`base_p01_c08` (bande utile de 8 pixels sur 64 au lieu de 12 dans l'original), et des bandes d'étendue
+différente dans `p01_c12`, `p01_c13`, `p02_c01`, `p05_c09` à `c11`, `p05_c13`, `p05_c14`, `p06_c04`,
+`p06_c05`, `p06_c07` à `c09`, `p13_c04`, `p13_c08`, `p14_c10` ; reflets bruns de la boule et du tube du
+turbo du HUD.

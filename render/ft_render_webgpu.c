@@ -659,6 +659,13 @@ static int build_engine(SDL_Window *window, int is_vsync_enabled)
         }
     }
 
+    /* Textures compressées BC, si la carte les lit : pages des packs de textures (ft_render_webgpu_compress.h). */
+    if (wgpuAdapterHasFeature(s_adapter, WGPUFeatureName_TextureCompressionBC)) {
+        static const WGPUFeatureName k_features[] = { WGPUFeatureName_TextureCompressionBC };
+
+        device_descriptor.requiredFeatureCount = 1;
+        device_descriptor.requiredFeatures = k_features;
+    }
     device_descriptor.uncapturedErrorCallbackInfo.callback = on_device_error;
     device_callback.mode = WGPUCallbackMode_AllowSpontaneous;
     device_callback.callback = on_device;

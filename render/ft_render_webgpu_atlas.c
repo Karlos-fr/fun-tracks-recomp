@@ -19,6 +19,10 @@
 #define MARGIN 8
 /** Plus grand côté d'une image rangée : une image plus grande y est réduite. */
 #define MAX_IMAGE_SIDE 1024
+/** Plus grand agrandissement d'une image rangée par rapport à l'original : 16 fois, plus que l'écran le
+ *  plus grand n'agrandit l'interface de 320 × 200 (12 fois en 4K) ; une lettre de 13 × 15 rendue en 1024
+ *  pixels de haut y prend 208 × 240 pixels au lieu de remplir à elle seule un quart de couche. */
+#define MAX_IMAGE_SCALE 16
 /** Images du pack suivies, au plus. */
 #define MAX_IMAGES 8192
 /** Écart des proportions toléré entre une image du pack et l'original. */
@@ -179,8 +183,9 @@ int ft_render_webgpu_atlas_place(WGPUCommandEncoder encoder, int image, int orig
     }
     target_width = width;
     target_height = height;
-    if (SDL_max(target_width, target_height) > MAX_IMAGE_SIDE) {
-        float scale = (float)MAX_IMAGE_SIDE / (float)SDL_max(target_width, target_height);
+    if (SDL_max(target_width, target_height) > SDL_min(MAX_IMAGE_SIDE, MAX_IMAGE_SCALE * SDL_max(original_width, original_height))) {
+        float scale = (float)SDL_min(MAX_IMAGE_SIDE, MAX_IMAGE_SCALE * SDL_max(original_width, original_height)) /
+                      (float)SDL_max(target_width, target_height);
 
         target_width = SDL_max(1, (int)((float)target_width * scale + 0.5f));
         target_height = SDL_max(1, (int)((float)target_height * scale + 0.5f));

@@ -11,8 +11,10 @@
  *
  * Pages d'un pack de textures (docs/TEXTURE_PACKS_PLAN.md) : une autre texture ne tient que les pages
  * que le pack remplace, une couche par page, toutes au côté des pages du pack (chaque image y est mise
- * par la carte graphique, en filtrage lissé), avec leurs niveaux réduits. Une table donne au tracé la
- * couche de chaque page (FtWebgpuPackPages.layers). Le même outil sert aux pages de l'interface.
+ * par la carte graphique, en filtrage lissé ; une page donnée texture par texture y est assemblée), avec
+ * leurs niveaux réduits, en BC3 si la carte le lit (ft_render_webgpu_compress.h). Là où le pack n'a pas
+ * d'image, la couche est transparente et le tracé lit la page d'origine. Une table donne au tracé la
+ * couche de chaque page (FtWebgpuPackPages.layers).
  *
  * Origine : aucune ; ajout de la recomp.
  */
@@ -22,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <webgpu/webgpu.h>
+
+#include "render/ft_render_texture_pack.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -36,14 +40,18 @@ typedef struct FtWebgpuPackPages {
     WGPUTexture texture;                              /**< Images du pack, une couche par page remplacée, et
                                                            leurs niveaux réduits ; NULL : aucune. */
     int size;                                         /**< Côté des couches (ft_render_texture_pack_page_size). */
+    int is_compressed;                                /**< Non nul : couches en BC3 (ft_render_webgpu_compress.h). */
+    WGPUTexture assembly;                             /**< Couche en couleurs où une page compressée est
+                                                           assemblée avant sa compression ; NULL : aucune. */
     int capacity;                                     /**< Couches de la texture. */
     uint32_t layers[FT_WEBGPU_COLOR_MAX_PAGES];       /**< Table du tracé : couche de chaque page plus un
                                                            (16 bits bas, 0 : page d'origine), bit 16 si
                                                            l'image a des pixels transparents. */
-    int32_t images[FT_WEBGPU_COLOR_MAX_PAGES];        /**< Image du pack de chaque page notée, -1 : aucune. */
-    int32_t filled[FT_WEBGPU_COLOR_MAX_PAGES];        /**< Image qui remplit la couche de la page. */
-    uint8_t is_filled[FT_WEBGPU_COLOR_MAX_PAGES];     /**< 1 : la couche tient l'image de filled ; 2 : cette
-                                                           image est illisible. */
+    FtTexturePackBlock *blocks;                       /**< Images du pack de chaque page notée (SDL_malloc,
+                                                           FT_TEXTURE_PACK_MAX_PAGE_BLOCKS par page). */
+    uint8_t block_counts[FT_WEBGPU_COLOR_MAX_PAGES];  /**< Nombre d'images de chaque page (0 : d'origine). */
+    uint32_t wanted[FT_WEBGPU_COLOR_MAX_PAGES];       /**< Empreinte des images notées de chaque page (0 : aucune). */
+    uint32_t filled[FT_WEBGPU_COLOR_MAX_PAGES];       /**< Empreinte des images qui remplissent sa couche. */
     unsigned texture_serial;                          /**< Change quand la texture est refaite (vue à relier). */
     int are_layers_changed;                           /**< Non nul : la table layers est à renvoyer. */
 } FtWebgpuPackPages;
@@ -138,22 +146,24 @@ int ft_render_webgpu_colors_level_count(int size);
 void ft_render_webgpu_pack_pages_init(FtWebgpuPackPages *pack, int kind);
 
 /**
- * @brief Libère la texture des pages d'un pack (pages d'origine partout).
+ * @brief Libère la texture des pages d'un pack et ses images notées (pages d'origine partout).
  * @param pack Pages à libérer.
  */
 void ft_render_webgpu_pack_pages_release(FtWebgpuPackPages *pack);
 
 /**
- * @brief Note l'image du pack d'une page : remplacée par cette image, ou d'origine.
+ * @brief Note les images du pack d'une page : la page entière ou certaines de ses textures, ou aucune.
  * @param pack Pages du pack.
  * @param page Rang de la page.
- * @param image Rang de l'image dans le pack (ft_render_texture_pack_page_image), ou -1.
+ * @param blocks Images et leurs rectangles (ft_render_texture_pack_page_blocks).
+ * @param count Nombre d'images (0 : page d'origine).
  */
-void ft_render_webgpu_pack_pages_note(FtWebgpuPackPages *pack, int page, int image);
+void ft_render_webgpu_pack_pages_note(FtWebgpuPackPages *pack, int page, const FtTexturePackBlock *blocks, int count);
 
 /**
  * @brief Donne une couche à chaque page remplacée (texture refaite, plus grande, s'il en manque) et y met
- *        l'image du pack, puis ses niveaux réduits.
+ *        les images du pack, chacune dans son rectangle, transparent ailleurs (le tracé y lit la page
+ *        d'origine), puis ses niveaux réduits, compressés en BC3 si la carte le permet.
  * @param encoder Encodeur de commandes de l'image (avant le tracé).
  * @param pack Pages du pack.
  */
