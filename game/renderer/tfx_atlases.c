@@ -209,6 +209,10 @@ void ft_tfx_apply_effect_atlases(const char *general_directory, uint8_t *const *
                     memcpy(atlas + (size_t)(ARROW_TOP + row) * ATLAS_WIDTH + ARROW_LEFT, s_arrows[row], sizeof(s_arrows[row]));
                 }
             }
+            /* Le contenu n'est plus celui du TEX lu au chargement. Annoncer
+             * l'atlas final permet au pack de retrouver sa variante TFX,
+             * y compris les flèches DIVSPR conservées ci-dessus. */
+            ft_render_texture_pack_note_file(path, atlas, (size_t)ATLAS_WIDTH * ATLAS_WIDTH);
             ft_render_scene_set_sprite_atlas(index, atlas, (size_t)ATLAS_WIDTH * ATLAS_WIDTH, k_effect_atlases[index].blend);
         } else {
             ft_render_scene_set_sprite_atlas(index, NULL, 0, FT_RENDER_SPRITE_BLEND_GAME);

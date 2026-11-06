@@ -619,20 +619,27 @@ static const char *const s_shader_fragment_source[] = {
     "    let texel = clamp(input.texel, low, high);\n"
     "    var color = textureSampleGrad(colors, color_sampler, texel / 256.0, i32(input.page & 0xffffu),\n"
     "                                  ddx / 256.0, ddy / 256.0);\n"
-    /* Image du pack : la même page à sa taille ; mêmes coordonnées relatives. */
-    "    let layer = pack_layer(input);\n"
-    "    if (layer != 0u) {\n"
-    "        let pack = textureSampleGrad(pack_colors, color_sampler, texel / 256.0, i32(layer - 1u),\n"
-    "                                     ddx / 256.0, ddy / 256.0);\n"
-    /* L'écart de la palette affichée (flash d'un éclair, fondu), que l'image du pack ne suit pas. */
-    "        let shift = views[input.view].palette_shift;\n"
-    "        var hd = pack.rgb;\n"
-    "        if (shift.w != 1.0 || any(shift.rgb != vec3f(0.0))) {\n"
-    "            hd = to_linear(clamp(to_srgb(hd) * shift.w + shift.rgb, vec3f(0.0), vec3f(1.0)));\n"
-    "        }\n"
-    "        color = vec4f(mix(color.rgb, hd, pack.a), 1.0);\n"
+    "    if (pack_layer(input) != 0u) {\n"
+    "        let pack = sample_pack(input, ddx, ddy);\n"
+    "        color = vec4f(mix(color.rgb, pack.rgb, pack.a), 1.0);\n"
     "    }\n"
     "    return vec4f(to_srgb(color.rgb), 1.0);\n"
+    "}\n"
+    /* Image du pack seule (couleurs linéaires, alpha 0 là où le pack n'a pas d'image) : la même page à sa
+     * taille, mêmes coordonnées relatives, avec l'écart de la palette affichée (flash d'un éclair, fondu)
+     * que l'image du pack ne suit pas. */
+    "fn sample_pack(input: VertexOutput, ddx: vec2f, ddy: vec2f) -> vec4f {\n"
+    "    let low = floor(input.bounds.xy) + vec2f(0.5);\n"
+    "    let high = max(low, ceil(input.bounds.zw) - vec2f(0.5));\n"
+    "    let texel = clamp(input.texel, low, high);\n"
+    "    let pack = textureSampleGrad(pack_colors, color_sampler, texel / 256.0, i32(pack_layer(input) - 1u),\n"
+    "                                 ddx / 256.0, ddy / 256.0);\n"
+    "    let shift = views[input.view].palette_shift;\n"
+    "    var hd = pack.rgb;\n"
+    "    if (shift.w != 1.0 || any(shift.rgb != vec3f(0.0))) {\n"
+    "        hd = to_linear(clamp(to_srgb(hd) * shift.w + shift.rgb, vec3f(0.0), vec3f(1.0)));\n"
+    "    }\n"
+    "    return vec4f(hd, pack.a);\n"
     "}\n"
     "fn to_linear(value: vec3f) -> vec3f {\n"
     "    return select(pow((value + 0.055) / 1.055, vec3f(2.4)), value / 12.92, value <= vec3f(0.04045));\n"
@@ -1316,6 +1323,12 @@ static const char *const s_shader_fragment_source[] = {
     "    }\n"
     "    return weather_tint(input, vec4f(rgb, color.a));\n"
     "}\n"
+    /** @brief Calcule la contribution premultipliee et l'opacite du fragment.
+     * @param input Fragment et coordonnees de texture.
+     * @param front_facing Orientation de la face.
+     * @param ddx Derivee horizontale de la texture.
+     * @param ddy Derivee verticale de la texture.
+     * @return RGB emis et alpha d'absorption, conserves sans pack. */
     "fn blended_color(input: VertexOutput, front_facing: bool, ddx: vec2f, ddy: vec2f) -> vec4f {\n"
     /* Ombres dynamiques actives : les ombres d'origine (faces sombres posées au sol, tracées à la
      * façon du jeu logiciel ou de la version 3dfx) disparaissent. */
@@ -1341,6 +1354,12 @@ static const char *const s_shader_fragment_source[] = {
     "        if (texel_index(input) == 0u) { discard; }\n"
     "        var texel = palette_color(input.view, texel_index(input));\n"
     "        if (is_smooth(input)) { texel = smooth_palette(input); }\n"
+    /* Le pack fournit aussi la couleur des effets 3dfx, avec le meme melange
+     * et la meme decoupe ; un alpha HD nul garde la couleur du jeu. */
+    "        if (pack_layer(input) != 0u) {\n"
+    "            let pack = sample_pack(input, ddx, ddy);\n"
+    "            texel = vec4f(mix(texel.rgb, to_srgb(pack.rgb), pack.a), texel.a);\n"
+    "        }\n"
     "        if (kind == 6u) { return vec4f(texel.rgb, 0.0); }\n"
     "        return vec4f(0.0, 0.0, 0.0, dot(texel.rgb, vec3f(0.299, 0.587, 0.114)));\n"
     "    }\n"
@@ -1362,13 +1381,21 @@ static const char *const s_shader_fragment_source[] = {
     "    } else {\n"
     /* Faces translucides ou en surimpression texturées (drapeau de la ligne de départ, couleur 0
      * découpée) : l'image du pack donne la couleur ; la transparence reste celle du texel d'origine
-     * (couleur prémultipliée, comme les lignes de mélange). */
+     * (couleur prémultipliée, comme les lignes de mélange). Une case sans image dans le pack garde la
+     * couleur du mélange du jeu, pas celle de son texel : le feuillage de Lost Ruins, aux texels dorés,
+     * est vert une fois mélangé. */
     "        var material = materials[input.view * 768u + kind * 256u + texel_index(input)];\n"
     "        if (is_smooth(input)) {\n"
     "            material = smooth_material(input, kind * 256u);\n"
     "        }\n"
-    "        if (pack_layer(input) != 0u && material.a > 0.0) {\n"
-    "            return vec4f(sample_colors(input, ddx, ddy).rgb * material.a, material.a);\n"
+    /* Les sprites peuvent emettre plus que leur alpha, voire avec un alpha nul.
+     * Separer force lumineuse et opacite conserve cette composante additive.
+     * Les faces de maillage gardent leur convention premultipliee. */
+    "        let sprite = (input.cull & 1u) == 0u;\n"
+    "        if (pack_layer(input) != 0u && (material.a > 0.0 || sprite)) {\n"
+    "            let pack = sample_pack(input, ddx, ddy);\n"
+    "            let strength = select(material.a, max(material.a, max(material.r, max(material.g, material.b))), sprite);\n"
+    "            return vec4f(mix(material.rgb, to_srgb(pack.rgb) * strength, pack.a), material.a);\n"
     "        }\n"
     "        return material;\n"
     "    }\n"
