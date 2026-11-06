@@ -124,7 +124,7 @@ TEXTURES = [("Textures des voitures (session_asset_loading.c)", "CARS/Cars.tex")
             ("Textures des voitures des menus (initialize_menu_resources_and_state.cpp)", "Baltazar/data/Menucar.tex")] + \
            [("Effets de course (session_asset_loading.c)", f"GENERAL/{name}.TEX")
             for name in ("SMOKE", "DARKSMOK", "EXSMOKE", "BOOM", "LIGHT", "DIVSPR")] + \
-           [("Effets de course, version 3dfx (tfx_atlases.c ; page non annoncée au pack, code à ajouter)",
+           [("Effets de course, version 3dfx (tfx_atlases.c ; atlas final annoncé au pack)",
              f"GENERAL/{name}.tfx") for name in ("Smoke", "Darksmok", "Exsmoke", "Boom", "Light", "Divspr")]
 UNUSED = [
     ("Baltazar/data/*.cdp", "vidéos d'introduction (6) : images animées, qu'un pack ne remplace pas"),
