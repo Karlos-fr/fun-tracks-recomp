@@ -374,6 +374,20 @@ double g_race_editor_camera_offset_z;
 
 
 
+/**
+ * @brief Recomp (docs/TEXTURE_PACKS_PLAN.md) : oublie les images HD des menus posées dans une zone que le
+ *        jeu vient d'effacer. Le code d'origine vide ses tampons sans rien dire : sans cet oubli, les
+ *        capsules et les lettres d'avant restaient affichées sous les nouvelles avec un pack de textures.
+ * @param pixels Premier octet effacé.
+ * @param pitch Octets d'une ligne.
+ * @param rows Lignes effacées.
+ * @return Rien.
+ */
+static void forget_cleared_menu_sprites(const void *pixels, int pitch, int rows)
+{
+    ft_render_drop_menu_sprites((const unsigned char *)pixels, pitch, pitch, rows);
+}
+
 /* Recomp (étape 8.2) : liste du décor d'une vue. En mode 3D, la carte graphique trace la scène :
  * seul le fond (commandes de remplissage) est tracé en logiciel, sur la vue d'abord vidée (l'image
  * garde la vue précédente, que le décor recouvrait ; l'interface d'avant passerait sinon pour du
@@ -1410,6 +1424,7 @@ void ft_app_render_pause_menu_overlay(void)
     for (i = 0; i < 320 * FT_PAUSE_PANEL_HEIGHT / 4; ++i) {
         temporary[i] = 0;
     }
+    forget_cleared_menu_sprites(temporary, 320, FT_PAUSE_PANEL_HEIGHT);
 
     /* Recomp : réglages d'un joueur ouverts, à la place des lignes du menu pause. */
     if (ft_players_menu_is_settings_open()) {
@@ -1585,6 +1600,7 @@ void ft_app_render_confirmation_prompt_overlay(void)
 
     FT_PROMPT_ACTIVE_COLOR_LOOKUP_TABLE = FT_PROMPT_COLOR_LOOKUP_TABLE;
     memset((void *)overlay_buffer, 0, FT_PROMPT_OVERLAY_WIDTH * FT_PROMPT_OVERLAY_HEIGHT);
+    forget_cleared_menu_sprites(overlay_buffer, FT_PROMPT_OVERLAY_WIDTH, FT_PROMPT_OVERLAY_HEIGHT);
 
     prompt_mode = FT_PROMPT_CONFIRMATION_PROMPT_MODE;
     if (prompt_mode == FT_PROMPT_PROMPT_RESTART) {
@@ -1714,6 +1730,8 @@ void ft_app_update_race_results_presentation(void)
         for (i = 0; i < 153600; ++i)
             ((unsigned char *)g_race_large_work_buffer)[i] = 0;
 
+        forget_cleared_menu_sprites(g_race_large_work_buffer, 320, 153600 / 320);
+
         ft_render_configure_software_render_target(g_race_large_work_buffer, 320, 320, 480, 8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
 
@@ -1831,6 +1849,7 @@ void ft_app_update_race_results_presentation(void)
         text_width = ft_render_measure_lft_text_width(ft_text(FT_TEXT_TRACK_SCORE, g_settings_race.language), g_app_system_font_handles[1]);
         for (i = 0; i < 153600; ++i)
             ((unsigned char *)g_race_large_work_buffer)[i] = 0;
+        forget_cleared_menu_sprites(g_race_large_work_buffer, 320, 153600 / 320);
 
         ft_render_configure_software_render_target(g_race_large_work_buffer, 320, 320, 480, 8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
@@ -1895,6 +1914,7 @@ void ft_app_update_race_results_presentation(void)
         text_width = ft_render_measure_lft_text_width(ft_text(FT_TEXT_TOTAL_SCORE, g_settings_race.language), g_app_system_font_handles[1]);
         for (i = 0; i < 153600; ++i)
             ((unsigned char *)g_race_large_work_buffer)[i] = 0;
+        forget_cleared_menu_sprites(g_race_large_work_buffer, 320, 153600 / 320);
         ft_render_configure_software_render_target(g_race_large_work_buffer, 320, 320, 480, 8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
         ft_gfx_append_region_node(147 - text_width / 2, 0, text_width, 1, 0);
@@ -1991,6 +2011,8 @@ void ft_app_update_race_results_presentation(void)
 
         for (i = 0; i < 153600; ++i)
             ((unsigned char *)g_race_large_work_buffer)[i] = 0;
+
+        forget_cleared_menu_sprites(g_race_large_work_buffer, 320, 153600 / 320);
 
         g_race_results_screen_step = 7;
         g_game_mode7_confirm_enabled = 1;
@@ -2398,6 +2420,7 @@ void ft_app_update_race_results_presentation(void)
                     }
                     i += 320;
                 }
+                forget_cleared_menu_sprites((unsigned char *)g_race_large_work_buffer + 9600, 320, (44800 - 9600) / 320);
 
                 ft_render_configure_software_render_target(
                     g_race_large_work_buffer, 320, 320, (*(int32_t *)(unsigned char *)&g_frame_height), 8);
@@ -2610,6 +2633,7 @@ void ft_app_update_race_results_presentation(void)
         /* Autre présentation du SCORE TOTAL, pour deux joueurs. */
         for (i = 0; i < 153600; ++i)
             ((unsigned char *)g_race_large_work_buffer)[i] = 0;
+        forget_cleared_menu_sprites(g_race_large_work_buffer, 320, 153600 / 320);
 
         ft_render_configure_software_render_target(g_race_large_work_buffer, 320, 320, 480, 8);
         g_render_active_color_lookup_table = g_race_color_lookup_table;
