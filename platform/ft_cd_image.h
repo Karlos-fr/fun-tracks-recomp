@@ -76,6 +76,24 @@ bool ft_cd_image_audio_track(int number, FtCdAudioTrack *track);
  */
 void *ft_cd_image_load(const char *game_path, size_t *size);
 
+/**
+ * @brief Rappel d'une entrée listée par ft_cd_image_list().
+ * @param name Nom de l'entrée, sans le « ;1 » de version ni le point final des noms sans extension.
+ * @param context Valeur passée à ft_cd_image_list().
+ * @return false pour arrêter la liste.
+ */
+typedef bool (*FtCdImageListFn)(const char *name, void *context);
+
+/**
+ * @brief Liste les fichiers ou les sous-dossiers d'un dossier de l'image, dans l'ordre du volume.
+ * @param game_directory Chemin du jeu du dossier (« \ » ou « / »).
+ * @param directories true : les sous-dossiers ; false : les fichiers.
+ * @param callback Appelée une fois par entrée du genre voulu.
+ * @param context Passé tel quel à callback.
+ * @return true si le dossier existe dans l'image et a été lu.
+ */
+bool ft_cd_image_list(const char *game_directory, bool directories, FtCdImageListFn callback, void *context);
+
 #ifdef __cplusplus
 }
 #endif

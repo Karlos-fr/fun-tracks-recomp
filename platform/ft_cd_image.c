@@ -143,13 +143,15 @@ static bool find_entry(uint32_t extent, uint32_t size, const char *wanted, uint3
 }
 
 /**
- * @brief Cherche un fichier du volume par son chemin.
+ * @brief Cherche une entrée du volume (fichier ou dossier) par son chemin ; un chemin vide est le
+ *        dossier racine.
  * @param game_path Chemin du jeu.
  * @param extent Reçoit son premier secteur.
  * @param size Reçoit sa taille.
- * @return true pour un fichier (pas un dossier) existant.
+ * @param is_directory_out Reçoit true pour un dossier.
+ * @return true si l'entrée existe.
  */
-static bool locate(const char *game_path, uint32_t *extent, uint32_t *size)
+static bool locate_entry(const char *game_path, uint32_t *extent, uint32_t *size, bool *is_directory_out)
 {
     char element[256];
     uint32_t current_extent = s_image.root_extent;
@@ -187,7 +189,22 @@ static bool locate(const char *game_path, uint32_t *extent, uint32_t *size)
     }
     *extent = current_extent;
     *size = current_size;
-    return !is_directory;
+    *is_directory_out = is_directory;
+    return true;
+}
+
+/**
+ * @brief Cherche un fichier du volume par son chemin.
+ * @param game_path Chemin du jeu.
+ * @param extent Reçoit son premier secteur.
+ * @param size Reçoit sa taille.
+ * @return true pour un fichier (pas un dossier) existant.
+ */
+static bool locate(const char *game_path, uint32_t *extent, uint32_t *size)
+{
+    bool is_directory;
+
+    return locate_entry(game_path, extent, size, &is_directory) && !is_directory;
 }
 
 /**
@@ -507,4 +524,64 @@ void *ft_cd_image_load(const char *game_path, size_t *size)
         *size = file_size;
     }
     return contents;
+}
+
+/** @brief Liste les fichiers ou les sous-dossiers d'un dossier de l'image (voir ft_cd_image.h). */
+bool ft_cd_image_list(const char *game_directory, bool directories, FtCdImageListFn callback, void *context)
+{
+    uint8_t sector[DATA_BYTES];
+    uint32_t extent;
+    uint32_t size;
+    uint32_t sector_index;
+    uint32_t sector_count;
+    bool is_directory = false;
+    bool is_continuing = true;
+    bool is_read = true;
+
+    if (s_lock == NULL || s_image.stream == NULL) {
+        return false;
+    }
+    SDL_LockMutex(s_lock);
+    if (!locate_entry(game_directory, &extent, &size, &is_directory) || !is_directory) {
+        SDL_UnlockMutex(s_lock);
+        return false;
+    }
+    sector_count = (size + DATA_BYTES - 1) / DATA_BYTES;
+    for (sector_index = 0; sector_index < sector_count && is_continuing; ++sector_index) {
+        uint32_t offset = 0;
+
+        if (!read_sector(extent + sector_index, sector)) {
+            is_read = false;
+            break;
+        }
+        while (offset + 34 <= DATA_BYTES && is_continuing) {
+            uint32_t record_length = sector[offset];
+            uint32_t name_length;
+            char name[256];
+            size_t length;
+
+            if (record_length < 34 || offset + record_length > DATA_BYTES) {
+                break; /* Fin des entrées de ce secteur. */
+            }
+            name_length = sector[offset + 32];
+            /* Entrées « . » et « .. » du dossier : un seul octet, 0 ou 1. */
+            if (33 + name_length <= record_length &&
+                !(name_length == 1 && sector[offset + 33] <= 1u) &&
+                ((sector[offset + 25] & 2u) != 0) == directories) {
+                for (length = 0; length < name_length && sector[offset + 33 + length] != ';'; ++length) {
+                    name[length] = (char)sector[offset + 33 + length];
+                }
+                if (length > 0 && name[length - 1] == '.') {
+                    --length;
+                }
+                name[length] = '\0';
+                if (length > 0) {
+                    is_continuing = callback(name, context);
+                }
+            }
+            offset += record_length;
+        }
+    }
+    SDL_UnlockMutex(s_lock);
+    return is_read;
 }

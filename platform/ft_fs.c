@@ -793,6 +793,34 @@ typedef struct FtFsNameList {
 } FtFsNameList;
 
 /**
+ * @brief Ajoute un nom à une liste.
+ * @param list Liste.
+ * @param entry_name Nom recopié.
+ * @return false si la mémoire manque (has_failed est alors mis).
+ */
+static bool add_name(FtFsNameList *list, const char *entry_name)
+{
+    if (list->count == list->capacity) {
+        size_t capacity = list->capacity != 0 ? list->capacity * 2 : 64;
+        char **names = (char **)SDL_realloc(list->names, capacity * sizeof(*names));
+
+        if (names == NULL) {
+            list->has_failed = true;
+            return false;
+        }
+        list->names = names;
+        list->capacity = capacity;
+    }
+    list->names[list->count] = SDL_strdup(entry_name);
+    if (list->names[list->count] == NULL) {
+        list->has_failed = true;
+        return false;
+    }
+    ++list->count;
+    return true;
+}
+
+/**
  * @brief Garde le nom d'une entrée du genre voulu (fichier ou dossier) (rappel de SDL_EnumerateDirectory).
  * @param user_data Liste (FtFsNameList).
  * @param directory Dossier listé.
@@ -813,24 +841,27 @@ static SDL_EnumerationResult SDLCALL list_entry_callback(void *user_data, const 
     if (!SDL_GetPathInfo(path, &info) || info.type != list->kind) {
         return SDL_ENUM_CONTINUE;
     }
-    if (list->count == list->capacity) {
-        size_t capacity = list->capacity != 0 ? list->capacity * 2 : 64;
-        char **names = (char **)SDL_realloc(list->names, capacity * sizeof(*names));
+    return add_name(list, entry_name) ? SDL_ENUM_CONTINUE : SDL_ENUM_FAILURE;
+}
 
-        if (names == NULL) {
-            list->has_failed = true;
-            return SDL_ENUM_FAILURE;
+/**
+ * @brief Garde le nom d'une entrée de l'image du CD, sauf si le dossier a déjà une entrée de ce nom
+ *        (rappel de ft_cd_image_list).
+ * @param entry_name Nom de l'entrée.
+ * @param context Liste (FtFsNameList).
+ * @return false si la mémoire manque.
+ */
+static bool list_image_entry(const char *entry_name, void *context)
+{
+    FtFsNameList *list = (FtFsNameList *)context;
+    size_t index;
+
+    for (index = 0; index < list->count; ++index) {
+        if (SDL_strcasecmp(list->names[index], entry_name) == 0) {
+            return true;
         }
-        list->names = names;
-        list->capacity = capacity;
     }
-    list->names[list->count] = SDL_strdup(entry_name);
-    if (list->names[list->count] == NULL) {
-        list->has_failed = true;
-        return SDL_ENUM_FAILURE;
-    }
-    ++list->count;
-    return SDL_ENUM_CONTINUE;
+    return add_name(list, entry_name);
 }
 
 /**
@@ -876,6 +907,13 @@ static bool list_entries(const char *game_directory, SDL_PathType kind, FtFsList
     list.directory = path;
     list.kind = kind;
     is_listed = SDL_EnumerateDirectory(path, list_entry_callback, &list) && !list.has_failed;
+    /* Le même dossier dans l'image du CD : jeu lancé depuis une image (.cue et .bin, .iso), dont les
+     * dossiers de sons ne sont que là (issue 12 des releases). Ses entrées s'ajoutent à celles du
+     * dossier du jeu. */
+    if (!list.has_failed && image_ready() &&
+        ft_cd_image_list(game_directory, kind == SDL_PATHTYPE_DIRECTORY, list_image_entry, &list)) {
+        is_listed = !list.has_failed;
+    }
     if (is_listed) {
         SDL_qsort(list.names, list.count, sizeof(*list.names), compare_names_upper);
         for (index = 0; index < list.count && is_continuing; ++index) {
