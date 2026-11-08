@@ -84,9 +84,10 @@ Puis, dans un dossier de travail :
   `python tools/linux/package_portmaster.py <capture d'une course>` (une image de course du harnais,
   mise en 640 × 480) : copie de `build/portmaster/funtracks.zip`. (Le dossier `testing` du dépôt des
   versions a été supprimé à la 0.9.0 : les versions d'essai sont jointes aux versions publiées.)
-- `FunTracks-hd-pack-A.B.C-alpha.zip` : le pack de textures HD, fait par
+- `FunTracks-hd-pack-A.B.C-alpha-part1.zip` et `-part2.zip` : le pack de textures HD, fait par
   `python tools/package_hd_pack.py` (dossier `packs/fun-tracks-hd/` du dépôt, sans `.cache`, à
-  décompresser dans le dossier du jeu). Le pack a sa propre version alpha (0.1.0-alpha à la 0.9.0 du
+  décompresser dans le dossier du jeu). GitHub refuse un fichier joint de plus de 2 Gio : depuis la
+  0.2.0 du pack (2,8 Go), l'outil le coupe en parties sans séparer un circuit. Le pack a sa propre version alpha (0.1.0-alpha à la 0.9.0 du
   jeu), écrite dans `packs/fun-tracks-hd/README.md` : l'avancer quand le pack change, sinon joindre
   le même zip ; mettre aussi à jour `docs/TEXTURE_PACK_COVERAGE.md`
   (`python tools/pack_coverage.py --game <dossier du jeu>`).
@@ -117,10 +118,10 @@ gh release create vX.Y.Z-alpha -R Karlos-fr/fun-tracks-recomp-releases --target 
   --title "Fun Tracks recomp X.Y.Z-alpha (Windows 64-bit, Android, Linux x86_64 and ARM64)" --notes-file notes.md \
   FunTracks-X.Y.Z-alpha-windows-x64.zip FunTracks-X.Y.Z-alpha-android-arm64.apk \
   FunTracks-X.Y.Z-alpha-linux-x64.tar.gz FunTracks-X.Y.Z-alpha-linux-arm64-portmaster.zip \
-  FunTracks-hd-pack-A.B.C-alpha.zip
+  FunTracks-hd-pack-A.B.C-alpha-part1.zip FunTracks-hd-pack-A.B.C-alpha-part2.zip
 ```
 
-Vérifier la page de la version (cinq fichiers joints, pré-version). Dans les notes, la version Linux
+Vérifier la page de la version (six fichiers joints, pré-version). Dans les notes, la version Linux
 ARM reste marquée « test build » tant qu'elle n'a pas été essayée sur de vraies consoles (issue 9) ;
 la version Linux PC n'a été essayée que sous WSL : la marquer aussi « test build » jusqu'aux premiers
 retours. Les notes (`notes.md`) sont aussi

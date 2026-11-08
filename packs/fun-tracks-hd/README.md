@@ -6,8 +6,9 @@ original on purpose.
 
 ## Install
 
-1. Unzip the archive into the folder of the game files (where `FunTracks.exe`, `FunTracks.sh` or the
-   Android data are): you get `packs/fun-tracks-hd/`.
+1. Unzip both archives (`…-part1.zip` and `…-part2.zip`) into the folder of the game files (where
+   `FunTracks.exe`, `FunTracks.sh` or the Android data are): you get `packs/fun-tracks-hd/`. Part 1
+   holds the interface, the cars and the first four tracks, part 2 the last three tracks.
 2. Start the game, choose the 3D renderer (F11), then GRAPHICS OPTIONS → TEXTURES → FUN-TRACKS-HD.
 
 The first launch with the pack builds compressed pages in `packs/fun-tracks-hd/.cache` (a few seconds,
