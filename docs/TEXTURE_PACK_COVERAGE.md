@@ -1,6 +1,6 @@
 # Couverture du pack fun-tracks-hd
 
-Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque image que le jeu découpe dans ses fichiers, relevée dans le code, et son image HD dans le pack. Les découpes sont x, y, largeur, hauteur dans le fichier d'origine. 2691 images HD sur 2708 découpes ; 2698 images dans le pack.
+Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque image que le jeu découpe dans ses fichiers, relevée dans le code, et son image HD dans le pack. Les découpes sont x, y, largeur, hauteur dans le fichier d'origine. 2696 images HD sur 2708 découpes ; 2703 images dans le pack.
 
 | Groupe | Fichier source | Élément | Découpe | Image HD du pack | Source HD |
 |---|---|---|---|---|---|
@@ -64,12 +64,12 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 8 | 84, 28, 28, 28 | `N_Signs.pic/84_28_28_28.png` | `assets/non_level_completion_png/png/n_signs_84_28_28_28.png` |
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 9 | 0, 56, 28, 28 | `N_Signs.pic/0_56_28_28.png` | `assets/non_level_completion_png/png/n_signs_0_56_28_28.png` |
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 10 | 28, 56, 28, 28 | `N_Signs.pic/28_56_28_28.png` | `assets/non_level_completion_png/png/n_signs_28_56_28_28.png` |
-| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 11 | 56, 56, 28, 28 | `N_Signs.pic/56_56_28_28.png` | `assets/non_level_completion_png/png/n_signs_56_56_28_28.png` |
-| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 12 | 84, 56, 28, 28 | `N_Signs.pic/84_56_28_28.png` | `assets/non_level_completion_png/png/n_signs_84_56_28_28.png` |
-| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 13 | 0, 84, 28, 28 | `N_Signs.pic/0_84_28_28.png` | `assets/non_level_completion_png/png/n_signs_0_84_28_28.png` |
-| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 14 | 28, 84, 28, 28 | `N_Signs.pic/28_84_28_28.png` | `assets/non_level_completion_png/png/n_signs_28_84_28_28.png` |
-| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 15 | 56, 84, 28, 28 | `N_Signs.pic/56_84_28_28.png` | `assets/non_level_completion_png/png/n_signs_56_84_28_28.png` |
-| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 16 | 84, 84, 28, 28 | `N_Signs.pic/84_84_28_28.png` | `assets/non_level_completion_png/png/n_signs_84_84_28_28.png` |
+| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 11 | 56, 56, 28, 28 | `N_Signs.pic/56_56_28_28.png` | `assets/redo_all/png/N_Signs.pic/56_56_28_28.png` |
+| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 12 | 84, 56, 28, 28 | `N_Signs.pic/84_56_28_28.png` | `assets/redo_all/png/N_Signs.pic/84_56_28_28.png` |
+| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 13 | 0, 84, 28, 28 | `N_Signs.pic/0_84_28_28.png` | `assets/redo_all/png/N_Signs.pic/0_84_28_28.png` |
+| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 14 | 28, 84, 28, 28 | `N_Signs.pic/28_84_28_28.png` | `assets/redo_all/png/N_Signs.pic/28_84_28_28.png` |
+| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 15 | 56, 84, 28, 28 | `N_Signs.pic/56_84_28_28.png` | `assets/redo_all/png/N_Signs.pic/56_84_28_28.png` |
+| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_Signs.pic` | panneau 16 | 84, 84, 28, 28 | `N_Signs.pic/84_84_28_28.png` | `assets/redo_all/png/N_Signs.pic/84_84_28_28.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | TOTAL TIME | 0, 0, 55, 8 | `S_pangfx.pic/0_0_55_8.png` | `assets/non_level_completion_png/png/s_pangfx_0_0_55_8.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | LAP TIME | 0, 8, 42, 8 | `S_pangfx.pic/0_8_42_8.png` | `assets/non_level_completion_png/png/s_pangfx_0_8_42_8.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | POS | 0, 16, 23, 8 | `S_pangfx.pic/0_16_23_8.png` | `assets/non_level_completion_png/png/s_pangfx_0_16_23_8.png` |
@@ -97,12 +97,12 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 8 | 42, 14, 14, 14 | `S_Signs.pic/42_14_14_14.png` | `assets/non_level_completion_png/png/n_signs_84_28_28_28.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 9 | 0, 28, 14, 14 | `S_Signs.pic/0_28_14_14.png` | `assets/non_level_completion_png/png/n_signs_0_56_28_28.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 10 | 14, 28, 14, 14 | `S_Signs.pic/14_28_14_14.png` | `assets/non_level_completion_png/png/n_signs_28_56_28_28.png` |
-| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 11 | 28, 28, 14, 14 | `S_Signs.pic/28_28_14_14.png` | `assets/non_level_completion_png/png/n_signs_56_56_28_28.png` |
-| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 12 | 42, 28, 14, 14 | `S_Signs.pic/42_28_14_14.png` | `assets/non_level_completion_png/png/n_signs_84_56_28_28.png` |
-| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 13 | 0, 42, 14, 14 | `S_Signs.pic/0_42_14_14.png` | `assets/non_level_completion_png/png/n_signs_0_84_28_28.png` |
-| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 14 | 14, 42, 14, 14 | `S_Signs.pic/14_42_14_14.png` | `assets/non_level_completion_png/png/n_signs_28_84_28_28.png` |
-| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 15 | 28, 42, 14, 14 | `S_Signs.pic/28_42_14_14.png` | `assets/non_level_completion_png/png/n_signs_56_84_28_28.png` |
-| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 16 | 42, 42, 14, 14 | `S_Signs.pic/42_42_14_14.png` | `assets/non_level_completion_png/png/n_signs_84_84_28_28.png` |
+| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 11 | 28, 28, 14, 14 | `S_Signs.pic/28_28_14_14.png` | `assets/redo_all/png/S_Signs.pic/28_28_14_14.png` |
+| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 12 | 42, 28, 14, 14 | `S_Signs.pic/42_28_14_14.png` | `assets/redo_all/png/S_Signs.pic/42_28_14_14.png` |
+| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 13 | 0, 42, 14, 14 | `S_Signs.pic/0_42_14_14.png` | `assets/redo_all/png/S_Signs.pic/0_42_14_14.png` |
+| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 14 | 14, 42, 14, 14 | `S_Signs.pic/14_42_14_14.png` | `assets/redo_all/png/S_Signs.pic/14_42_14_14.png` |
+| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 15 | 28, 42, 14, 14 | `S_Signs.pic/28_42_14_14.png` | `assets/redo_all/png/S_Signs.pic/28_42_14_14.png` |
+| Tableau de bord, petit écran (race_panel_sprites.c) | `S_Signs.pic` | panneau 16 | 42, 42, 14, 14 | `S_Signs.pic/42_42_14_14.png` | `assets/redo_all/png/S_Signs.pic/42_42_14_14.png` |
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_pangfx.pic` | bande 1 | 123, 139, 104, 33 | `N_pangfx.pic/123_139_104_33.png` | `assets/hud_additions_png/png/start_lights/start_0.png` |
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_pangfx.pic` | bande 2 | 123, 172, 104, 33 | `N_pangfx.pic/123_172_104_33.png` | `assets/hud_additions_png/png/start_lights/start_1.png` |
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_pangfx.pic` | bande 3 | 123, 205, 104, 33 | `N_pangfx.pic/123_205_104_33.png` | `assets/hud_additions_png/png/start_lights/start_2.png` |
@@ -132,12 +132,12 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_pangfx.pic` | jauge de la poursuite | 0, 139, 7, 120 | `N_pangfx.pic/0_139_7_120.png` | `assets/hud_additions_png/png/pursuit/pursuit_scale_n.png` |
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `H_pan2.pic` | jauge de la poursuite (haute résolution) | 225, 0, 7, 300 | `H_pan2.pic/225_0_7_300.png` | `assets/hud_additions_png/png/pursuit/pursuit_scale_h.png` |
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_pangfx.pic` | repère du meneur (poursuite) | 9, 207, 17, 12 | `N_pangfx.pic/9_207_17_12.png` | `assets/hud_additions_png/png/pursuit/pursuit_leader.png` |
-| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 1 | 227, 80, 29, 24 | `N_sysgfx.pic/227_80_29_24.png` | `assets/non_level_completion_png/png/n_sysgfx_227_80_29_24.png` |
-| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 2 | 227, 104, 29, 24 | `N_sysgfx.pic/227_104_29_24.png` | `assets/non_level_completion_png/png/n_sysgfx_227_104_29_24.png` |
-| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 3 | 227, 128, 29, 24 | `N_sysgfx.pic/227_128_29_24.png` | `assets/non_level_completion_png/png/n_sysgfx_227_128_29_24.png` |
-| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 4 | 227, 152, 29, 24 | `N_sysgfx.pic/227_152_29_24.png` | `assets/non_level_completion_png/png/n_sysgfx_227_152_29_24.png` |
-| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 5 | 227, 176, 29, 24 | `N_sysgfx.pic/227_176_29_24.png` | `assets/non_level_completion_png/png/n_sysgfx_227_176_29_24.png` |
-| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 6 | 227, 200, 29, 24 | `N_sysgfx.pic/227_200_29_24.png` | `assets/non_level_completion_png/png/n_sysgfx_227_200_29_24.png` |
+| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 1 | 227, 80, 29, 24 | `N_sysgfx.pic/227_80_29_24.png` | `assets/redo_all/png/N_sysgfx.pic/227_80_29_24.png` |
+| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 2 | 227, 104, 29, 24 | `N_sysgfx.pic/227_104_29_24.png` | `assets/redo_all/png/N_sysgfx.pic/227_104_29_24.png` |
+| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 3 | 227, 128, 29, 24 | `N_sysgfx.pic/227_128_29_24.png` | `assets/redo_all/png/N_sysgfx.pic/227_128_29_24.png` |
+| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 4 | 227, 152, 29, 24 | `N_sysgfx.pic/227_152_29_24.png` | `assets/redo_all/png/N_sysgfx.pic/227_152_29_24.png` |
+| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 5 | 227, 176, 29, 24 | `N_sysgfx.pic/227_176_29_24.png` | `assets/redo_all/png/N_sysgfx.pic/227_176_29_24.png` |
+| Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | voyant 6 | 227, 200, 29, 24 | `N_sysgfx.pic/227_200_29_24.png` | `assets/redo_all/png/N_sysgfx.pic/227_200_29_24.png` |
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | médaillon de voiture 1 (course et menus) | 0, 0, 51, 44 | `N_sysgfx.pic/0_0_51_44.png` | `assets/non_level_completion_png/png/n_sysgfx_0_0_51_44.png` |
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | médaillon de voiture 2 (course et menus) | 51, 0, 51, 44 | `N_sysgfx.pic/51_0_51_44.png` | `assets/non_level_completion_png/png/n_sysgfx_51_0_51_44.png` |
 | Course, toutes tailles (race_panel_sprites.c, car_physics_initialization.c) | `N_sysgfx.pic` | médaillon de voiture 3 (course et menus) | 102, 0, 51, 44 | `N_sysgfx.pic/102_0_51_44.png` | `assets/non_level_completion_png/png/n_sysgfx_102_0_51_44.png` |
@@ -171,10 +171,10 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | générique, logo Virgin | 0, 248, 253, 58 | `N_sysgfx.pic/0_248_253_58.png` | `assets/non_level_completion_png/png/n_sysgfx_0_248_253_58.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | générique, logo UDS | 0, 306, 126, 106 | `N_sysgfx.pic/0_306_126_106.png` | `assets/non_level_completion_png/png/n_sysgfx_0_306_126_106.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | GAME OVER | 153, 190, 61, 58 | `N_sysgfx.pic/153_190_61_58.png` | `assets/loading_png/png/sprites/emblem.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 1 | 236, 0, 20, 20 | `N_sysgfx.pic/236_0_20_20.png` | `assets/pack_review/hd/2662.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 2 | 236, 20, 20, 20 | `N_sysgfx.pic/236_20_20_20.png` | `assets/pack_review/hd/2663.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 3 | 236, 40, 20, 20 | `N_sysgfx.pic/236_40_20_20.png` | `assets/pack_review/hd/2664.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 4 | 236, 60, 20, 20 | `N_sysgfx.pic/236_60_20_20.png` | `assets/pack_review/hd/2665.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 1 | 236, 0, 20, 20 | `N_sysgfx.pic/236_0_20_20.png` | `assets/pack_review/hd/2646.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 2 | 236, 20, 20, 20 | `N_sysgfx.pic/236_20_20_20.png` | `assets/pack_review/hd/2647.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 3 | 236, 40, 20, 20 | `N_sysgfx.pic/236_40_20_20.png` | `assets/pack_review/hd/2648.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 4 | 236, 60, 20, 20 | `N_sysgfx.pic/236_60_20_20.png` | `assets/pack_review/hd/2649.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Car_sel.pic` | commandes de la page des voitures | 0, 0, 255, 74 | `Baltazar/data/Car_sel.pic.png` | `assets/cars_png/png/selection_controls.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/bilar.pic` | fiche de voiture 1 | 0, 0, 186, 61 | `Baltazar/data/bilar.pic/0_0_186_61.png` | `assets/cars_png/png/cards/coop.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/bilar.pic` | fiche de voiture 2 | 0, 61, 186, 61 | `Baltazar/data/bilar.pic/0_61_186_61.png` | `assets/cars_png/png/cards/banana.png` |
@@ -188,12 +188,12 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/bilar.pic` | fiche de voiture 10 | 0, 549, 186, 61 | `Baltazar/data/bilar.pic/0_549_186_61.png` | `assets/cars_png/png/cards/vegas.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/bilar.pic` | fiche de voiture 11 | 0, 610, 186, 61 | `Baltazar/data/bilar.pic/0_610_186_61.png` | `assets/cars_png/png/cards/ignition.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 1 | 0, 0, 115, 99 | `Baltazar/data/Trk_spr.pic/0_0_115_99.png` | `assets/non_level_completion_png/png/trk_spr_0_0_115_99.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 2 | 0, 99, 115, 99 | `Baltazar/data/Trk_spr.pic/0_99_115_99.png` | `assets/non_level_completion_png/png/trk_spr_0_99_115_99.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 3 | 0, 198, 115, 99 | `Baltazar/data/Trk_spr.pic/0_198_115_99.png` | `assets/non_level_completion_png/png/trk_spr_0_198_115_99.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 2 | 0, 99, 115, 99 | `Baltazar/data/Trk_spr.pic/0_99_115_99.png` | `assets/redo_all/png/Baltazar/data/Trk_spr.pic/0_99_115_99.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 3 | 0, 198, 115, 99 | `Baltazar/data/Trk_spr.pic/0_198_115_99.png` | `assets/redo_all/png/Baltazar/data/Trk_spr.pic/0_198_115_99.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 4 | 0, 297, 115, 99 | `Baltazar/data/Trk_spr.pic/0_297_115_99.png` | `assets/non_level_completion_png/png/trk_spr_0_297_115_99.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 5 | 0, 396, 115, 99 | `Baltazar/data/Trk_spr.pic/0_396_115_99.png` | `assets/non_level_completion_png/png/trk_spr_0_396_115_99.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 5 | 0, 396, 115, 99 | `Baltazar/data/Trk_spr.pic/0_396_115_99.png` | `assets/redo_all/png/Baltazar/data/Trk_spr.pic/0_396_115_99.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 6 | 0, 495, 115, 99 | `Baltazar/data/Trk_spr.pic/0_495_115_99.png` | `assets/non_level_completion_png/png/trk_spr_0_495_115_99.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 7 | 0, 594, 115, 99 | `Baltazar/data/Trk_spr.pic/0_594_115_99.png` | `assets/non_level_completion_png/png/trk_spr_0_594_115_99.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Trk_spr.pic` | vignette de circuit 7 | 0, 594, 115, 99 | `Baltazar/data/Trk_spr.pic/0_594_115_99.png` | `assets/redo_all/png/Baltazar/data/Trk_spr.pic/0_594_115_99.png` |
 | Écrans de chargement (race_loading.c) | `LEVELS/Austria/AUSTRIA.PIC` | écran entier | 0, 0, 320, 200 | `LEVELS/Austria/AUSTRIA.PIC/0_0_320_200.png` | `assets/loading_png/png/backgrounds/austria.png` |
 | Écrans de chargement (race_loading.c) | `LEVELS/Brazil/BRAZIL.PIC` | écran entier | 0, 0, 320, 200 | `LEVELS/Brazil/BRAZIL.PIC/0_0_320_200.png` | `assets/loading_png/png/backgrounds/brazil.png` |
 | Écrans de chargement (race_loading.c) | `LEVELS/Canada/CANADA.PIC` | écran entier | 0, 0, 320, 200 | `LEVELS/Canada/CANADA.PIC/0_0_320_200.png` | `assets/loading_png/png/backgrounds/canada.png` |
@@ -735,7 +735,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Polices du système (game_lifecycle_graphics.c) | `fonts/mini.LFT` | lettre « X » | code 0x58 | `fonts/mini.LFT/0058.png` | `assets/pack_review/hd/0479.png` |
 | Polices du système (game_lifecycle_graphics.c) | `fonts/mini.LFT` | lettre « Y » | code 0x59 | `fonts/mini.LFT/0059.png` | `assets/pack_review/hd/0480.png` |
 | Polices du système (game_lifecycle_graphics.c) | `fonts/mini.LFT` | lettre « Z » | code 0x5a | `fonts/mini.LFT/005a.png` | `assets/pack_review/hd/0481.png` |
-| Polices du système (game_lifecycle_graphics.c) | `fonts/mini.LFT` | lettre « \ » | code 0x5c | `fonts/mini.LFT/005c.png` | `assets/pack_review/hd/0482.png` |
+| Polices du système (game_lifecycle_graphics.c) | `fonts/mini.LFT` | lettre « \ » | code 0x5c | `fonts/mini.LFT/005c.png` | `assets/redo_all/png/fonts/mini.LFT/005c.png` |
 | Polices du système (game_lifecycle_graphics.c) | `fonts/mini.LFT` | lettre « _ » | code 0x5f | `fonts/mini.LFT/005f.png` | `assets/pack_review/hd/0483.png` |
 | Polices du système (game_lifecycle_graphics.c) | `fonts/mini.LFT` | lettre « a » | code 0x61 | `fonts/mini.LFT/0061.png` | `assets/pack_review/hd/0484.png` |
 | Polices du système (game_lifecycle_graphics.c) | `fonts/mini.LFT` | lettre « b » | code 0x62 | `fonts/mini.LFT/0062.png` | `assets/pack_review/hd/0485.png` |
@@ -957,7 +957,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c06.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c07.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c08.png` |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/64_128_64_64.png` | `assets/redo_all/png/LEVELS/Austria/AUSTRIA.TEX/07/64_128_64_64.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c10.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c11.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c12.png` |
@@ -972,7 +972,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c05.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c05.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c07.png` |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/0_128_64_64.png` | `assets/redo_all/png/LEVELS/Austria/AUSTRIA.TEX/08/0_128_64_64.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c09.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c08.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c08.png` |
@@ -1047,7 +1047,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c00.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c01.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c02.png` |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/192_0_64_64.png` | `assets/redo_all/png/LEVELS/Austria/AUSTRIA.TEX/13/192_0_64_64.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c04.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c05.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c06.png` |
@@ -1165,7 +1165,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 3, case 14 | 128, 192, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/03/128_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p03_c14.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 3, case 15 | 192, 192, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/03/192_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p03_c15.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 4, case 0 | 0, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/04/0_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p04_c00.png` |
-| Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 4, case 1 | 64, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/04/64_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p04_c01.png` |
+| Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 4, case 1 | 64, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/04/64_0_64_64.png` | `assets/redo_all/png/LEVELS/Brazil/BRAZIL.TEX/04/64_0_64_64.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 4, case 2 | 128, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/04/128_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p04_c02.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 4, case 3 | 192, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/04/192_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p04_c03.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 4, case 4 | 0, 64, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/04/0_64_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p04_c04.png` |
@@ -1222,7 +1222,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 7, case 7 | 192, 64, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/07/192_64_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p07_c07.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 7, case 8 | 0, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/07/0_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p07_c08.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 7, case 9 | 64, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/07/64_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p07_c09.png` |
-| Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 7, case 10 | 128, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/07/128_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p07_c10.png` |
+| Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 7, case 10 | 128, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/07/128_128_64_64.png` | `assets/redo_all/png/LEVELS/Brazil/BRAZIL.TEX/07/128_128_64_64.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 7, case 11 | 192, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/07/192_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p07_c11.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 7, case 12 | 0, 192, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/07/0_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p07_c12.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 7, case 13 | 64, 192, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/07/64_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p07_c13.png` |
@@ -1372,9 +1372,9 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 13 | 64, 192, 64, 64 | `LEVELS/Brazil/Brazil.TFX/00/64_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p06_c01.png` |
 | Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 14 | 128, 192, 64, 64 | `LEVELS/Brazil/Brazil.TFX/00/128_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p06_c02.png` |
 | Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 15 | 192, 192, 64, 64 | `LEVELS/Brazil/Brazil.TFX/00/192_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p06_c03.png` |
-| Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 16 | 0, 0, 64, 64 | **manque** |  |
+| Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 16 | 0, 0, 64, 64 | `LEVELS/Brazil/Brazil.TFX/01/0_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p05_c06.png` |
 | Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 17 | 64, 0, 64, 64 | `LEVELS/Brazil/Brazil.TFX/01/64_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p06_c05.png` |
-| Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 18 | 128, 0, 64, 64 | **manque** |  |
+| Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 18 | 128, 0, 64, 64 | `LEVELS/Brazil/Brazil.TFX/01/128_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p05_c06.png` |
 | Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 19 | 192, 0, 64, 64 | `LEVELS/Brazil/Brazil.TFX/01/192_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p06_c07.png` |
 | Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 20 | 0, 64, 64, 64 | `LEVELS/Brazil/Brazil.TFX/01/0_64_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p09_c11.png` |
 | Décor 3dfx du circuit Brazil | `LEVELS/Brazil/BRAZIL.TFX` | case 21 | 64, 64, 64, 64 | `LEVELS/Brazil/Brazil.TFX/01/64_64_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/3dfx_p09_c12.png` |
@@ -1862,9 +1862,9 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 13, case 11 | 192, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/13/192_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p13_c11.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 13, case 12 | 0, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/13/0_192_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p13_c12.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 13, case 13 | 64, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/13/64_192_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p13_c13.png` |
-| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 13, case 14 | 128, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/13/128_192_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p13_c14.png` |
-| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 13, case 15 | 192, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/13/192_192_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p13_c15.png` |
-| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 0 | 0, 0, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/0_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c00.png` |
+| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 13, case 14 | 128, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/13/128_192_64_64.png` | `assets/redo_all/png/LEVELS/Carib/CARIB.TEX/13/128_192_64_64.png` |
+| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 13, case 15 | 192, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/13/192_192_64_64.png` | `assets/redo_all/png/LEVELS/Carib/CARIB.TEX/13/192_192_64_64.png` |
+| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 0 | 0, 0, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/0_0_64_64.png` | `assets/redo_all/png/LEVELS/Carib/CARIB.TEX/14/0_0_64_64.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 1 | 64, 0, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/64_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c01.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 2 | 128, 0, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/128_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c02.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 3 | 192, 0, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/192_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c03.png` |
@@ -2178,8 +2178,8 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/16/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
 | Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c11.png` |
 | Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p09_c08.png` |
-| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 2 | 128, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 3 | 192, 0, 64, 64 | **manque** |  |
+| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/128_0_64_64.png` | `assets/redo_all/png/LEVELS/Iceland/ICELAND.TFX/00/128_0_64_64.png` |
+| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/192_0_64_64.png` | `assets/redo_all/png/LEVELS/Iceland/ICELAND.TFX/00/192_0_64_64.png` |
 | Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c07.png` |
 | Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c08.png` |
 | Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c09.png` |
@@ -2709,7 +2709,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Décor 3dfx du circuit USA | `LEVELS/USA/USA.TFX` | case 10 | 128, 128, 64, 64 | `LEVELS/USA/USA.TFX/00/128_128_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/3dfx_p05_c11.png` |
 | Décor 3dfx du circuit USA | `LEVELS/USA/USA.TFX` | case 11 | 192, 128, 64, 64 | `LEVELS/USA/USA.TFX/00/192_128_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/3dfx_p06_c01.png` |
 | Décor 3dfx du circuit USA | `LEVELS/USA/USA.TFX` | case 12 | 0, 192, 64, 64 | `LEVELS/USA/USA.TFX/00/0_192_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/3dfx_p08_c08.png` |
-| Décor 3dfx du circuit USA | `LEVELS/USA/USA.TFX` | case 13 | 64, 192, 64, 64 | **manque** |  |
+| Décor 3dfx du circuit USA | `LEVELS/USA/USA.TFX` | case 13 | 64, 192, 64, 64 | `LEVELS/USA/USA.TFX/00/64_192_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p10_c11.png` |
 | Décor 3dfx du circuit USA | `LEVELS/USA/USA.TFX` | case 14 | 128, 192, 64, 64 | **manque** |  |
 | Décor 3dfx du circuit USA | `LEVELS/USA/USA.TFX` | case 15 | 192, 192, 64, 64 | **manque** |  |
 | Images du pack hors découpes | | image sans découpe relevée dans le code | | `Baltazar/data/red_dark.lft/007c.png` | |
