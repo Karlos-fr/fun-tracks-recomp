@@ -255,7 +255,24 @@ def build_track(manifest_path: pathlib.Path, game: pathlib.Path, pack: pathlib.P
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(hd_path, target)
         written += 1
-    print(f"{pack} : {written} textures copiées, {errors} refusées")
+    # Une case qui recopie une texture déjà rencontrée n'est pas dans « resources » : les « placements »
+    # du manifeste (s'il en a) donnent chaque case de chaque page et la texture qu'elle montre.
+    # Les pages font 256 × 256 octets ; une case au-delà de la fin du fichier (page incomplète) n'existe pas.
+    images = {element["id"]: element["png"] for element in manifest["resources"] if "id" in element}
+    texture_size = find_game_file(game, pathlib.PurePath(manifest["source"]).name).stat().st_size
+    copies = 0
+    for placement in manifest.get("placements", []):
+        if placement.get("variant", "base") != "base" or placement.get("asset") not in images:
+            continue
+        x, y, width, height = placement["native_rect"]
+        if int(placement["page"]) * 65536 + (y + height - 1) * 256 + x + width > texture_size:
+            continue
+        target = pack / manifest["source"] / f"{int(placement['page']):02d}" / f"{x}_{y}_{width}_{height}.png"
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(manifest_path.parent / images[placement["asset"]], target)
+            copies += 1
+    print(f"{pack} : {written} textures copiées, {copies} cases en double, {errors} refusées")
     return errors
 
 

@@ -1,14 +1,14 @@
 # Couverture du pack fun-tracks-hd
 
-Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque image que le jeu découpe dans ses fichiers, relevée dans le code, et son image HD dans le pack. Les découpes sont x, y, largeur, hauteur dans le fichier d'origine. 1906 images HD sur 2708 découpes ; 1913 images dans le pack.
+Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque image que le jeu découpe dans ses fichiers, relevée dans le code, et son image HD dans le pack. Les découpes sont x, y, largeur, hauteur dans le fichier d'origine. 2691 images HD sur 2708 découpes ; 2698 images dans le pack.
 
 | Groupe | Fichier source | Élément | Découpe | Image HD du pack | Source HD |
 |---|---|---|---|---|---|
 | Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | TOTAL TIME | 0, 0, 161, 24 | `H_pan1.pic/0_0_161_24.png` | `assets/hud_png/png/sprites/total_time.png` |
 | Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | LAP TIME | 0, 24, 129, 24 | `H_pan1.pic/0_24_129_24.png` | `assets/hud_png/png/sprites/lap_time.png` |
 | Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | POS | 0, 48, 64, 24 | `H_pan1.pic/0_48_64_24.png` | `assets/hud_png/png/sprites/position_label.png` |
-| Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | compte-tours | 0, 72, 157, 130 | `H_pan1.pic/0_72_157_130.png` | `assets/hud_png/png/sprites/rpm_dial.png` |
-| Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | repère rond | 0, 202, 29, 29 | `H_pan1.pic/0_202_29_29.png` | `assets/hud_png/png/sprites/needle_cap.png` |
+| Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | compte-tours | 0, 72, 157, 130 | `H_pan1.pic/0_72_157_130.png` | `assets/hud_redo/png/H_pan1.pic/0_72_157_130.png` |
+| Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | repère rond | 0, 202, 29, 29 | `H_pan1.pic/0_202_29_29.png` | `assets/hud_redo/png/H_pan1.pic/0_202_29_29.png` |
 | Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | tube du turbo | 161, 88, 45, 111 | `H_pan1.pic/161_88_45_111.png` | `assets/hud_png/png/sprites/turbo_frame.png` |
 | Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | bille du turbo (éteinte) | 161, 0, 45, 44 | `H_pan1.pic/161_0_45_44.png` | `assets/hud_png/png/sprites/turbo_indicator_a.png` |
 | Tableau de bord, haute résolution (race_panel_sprites.c) | `H_pan1.pic` | bille du turbo (allumée) | 161, 44, 45, 44 | `H_pan1.pic/161_44_45_44.png` | `assets/hud_png/png/sprites/turbo_indicator_b.png` |
@@ -40,8 +40,8 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | TOTAL TIME | 0, 0, 83, 12 | `N_pangfx.pic/0_0_83_12.png` | `assets/non_level_completion_png/png/n_pangfx_0_0_83_12.png` |
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | LAP TIME | 0, 12, 70, 12 | `N_pangfx.pic/0_12_70_12.png` | `assets/non_level_completion_png/png/n_pangfx_0_12_70_12.png` |
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | POS | 0, 24, 27, 12 | `N_pangfx.pic/0_24_27_12.png` | `assets/non_level_completion_png/png/n_pangfx_0_24_27_12.png` |
-| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | compte-tours | 0, 36, 78, 64 | `N_pangfx.pic/0_36_78_64.png` | `assets/non_level_completion_png/png/n_pangfx_0_36_78_64.png` |
-| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | repère rond | 109, 139, 14, 14 | `N_pangfx.pic/109_139_14_14.png` | `assets/non_level_completion_png/png/n_pangfx_109_139_14_14.png` |
+| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | compte-tours | 0, 36, 78, 64 | `N_pangfx.pic/0_36_78_64.png` | `assets/hud_redo/png/N_pangfx.pic/0_36_78_64.png` |
+| Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | repère rond | 109, 139, 14, 14 | `N_pangfx.pic/109_139_14_14.png` | `assets/hud_redo/png/N_pangfx.pic/109_139_14_14.png` |
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | tube du turbo | 46, 159, 21, 58 | `N_pangfx.pic/46_159_21_58.png` | `assets/non_level_completion_png/png/n_pangfx_46_159_21_58.png` |
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | bille du turbo (éteinte) | 46, 139, 21, 20 | `N_pangfx.pic/46_139_21_20.png` | `assets/non_level_completion_png/png/n_pangfx_46_139_21_20.png` |
 | Tableau de bord, écran normal, écran partagé (race_panel_sprites.c) | `N_pangfx.pic` | bille du turbo (allumée) | 88, 139, 21, 20 | `N_pangfx.pic/88_139_21_20.png` | `assets/non_level_completion_png/png/n_pangfx_88_139_21_20.png` |
@@ -73,8 +73,8 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | TOTAL TIME | 0, 0, 55, 8 | `S_pangfx.pic/0_0_55_8.png` | `assets/non_level_completion_png/png/s_pangfx_0_0_55_8.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | LAP TIME | 0, 8, 42, 8 | `S_pangfx.pic/0_8_42_8.png` | `assets/non_level_completion_png/png/s_pangfx_0_8_42_8.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | POS | 0, 16, 23, 8 | `S_pangfx.pic/0_16_23_8.png` | `assets/non_level_completion_png/png/s_pangfx_0_16_23_8.png` |
-| Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | compte-tours | 0, 24, 41, 33 | `S_pangfx.pic/0_24_41_33.png` | `assets/non_level_completion_png/png/s_pangfx_0_24_41_33.png` |
-| Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | repère rond | 0, 79, 8, 8 | `S_pangfx.pic/0_79_8_8.png` | `assets/non_level_completion_png/png/s_pangfx_0_79_8_8.png` |
+| Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | compte-tours | 0, 24, 41, 33 | `S_pangfx.pic/0_24_41_33.png` | `assets/hud_redo/png/S_pangfx.pic/0_24_41_33.png` |
+| Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | repère rond | 0, 79, 8, 8 | `S_pangfx.pic/0_79_8_8.png` | `assets/hud_redo/png/S_pangfx.pic/0_79_8_8.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | tube du turbo | 21, 89, 10, 29 | `S_pangfx.pic/21_89_10_29.png` | `assets/non_level_completion_png/png/s_pangfx_21_89_10_29.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | bille du turbo (éteinte) | 21, 79, 10, 10 | `S_pangfx.pic/21_79_10_10.png` | `assets/non_level_completion_png/png/s_pangfx_21_79_10_10.png` |
 | Tableau de bord, petit écran (race_panel_sprites.c) | `S_pangfx.pic` | bille du turbo (allumée) | 31, 79, 10, 10 | `S_pangfx.pic/31_79_10_10.png` | `assets/non_level_completion_png/png/s_pangfx_31_79_10_10.png` |
@@ -171,10 +171,10 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | générique, logo Virgin | 0, 248, 253, 58 | `N_sysgfx.pic/0_248_253_58.png` | `assets/non_level_completion_png/png/n_sysgfx_0_248_253_58.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | générique, logo UDS | 0, 306, 126, 106 | `N_sysgfx.pic/0_306_126_106.png` | `assets/non_level_completion_png/png/n_sysgfx_0_306_126_106.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | GAME OVER | 153, 190, 61, 58 | `N_sysgfx.pic/153_190_61_58.png` | `assets/loading_png/png/sprites/emblem.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 1 | 236, 0, 20, 20 | `N_sysgfx.pic/236_0_20_20.png` | `assets/pack_review/hd/1842.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 2 | 236, 20, 20, 20 | `N_sysgfx.pic/236_20_20_20.png` | `assets/pack_review/hd/1843.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 3 | 236, 40, 20, 20 | `N_sysgfx.pic/236_40_20_20.png` | `assets/pack_review/hd/1844.png` |
-| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 4 | 236, 60, 20, 20 | `N_sysgfx.pic/236_60_20_20.png` | `assets/pack_review/hd/1845.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 1 | 236, 0, 20, 20 | `N_sysgfx.pic/236_0_20_20.png` | `assets/pack_review/hd/2662.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 2 | 236, 20, 20, 20 | `N_sysgfx.pic/236_20_20_20.png` | `assets/pack_review/hd/2663.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 3 | 236, 40, 20, 20 | `N_sysgfx.pic/236_40_20_20.png` | `assets/pack_review/hd/2664.png` |
+| Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `N_sysgfx.pic` | coin d'écran 4 | 236, 60, 20, 20 | `N_sysgfx.pic/236_60_20_20.png` | `assets/pack_review/hd/2665.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/Car_sel.pic` | commandes de la page des voitures | 0, 0, 255, 74 | `Baltazar/data/Car_sel.pic.png` | `assets/cars_png/png/selection_controls.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/bilar.pic` | fiche de voiture 1 | 0, 0, 186, 61 | `Baltazar/data/bilar.pic/0_0_186_61.png` | `assets/cars_png/png/cards/coop.png` |
 | Menus (initialize_menu_resources_and_state.cpp, game_lifecycle_graphics.c) | `Baltazar/data/bilar.pic` | fiche de voiture 2 | 0, 61, 186, 61 | `Baltazar/data/bilar.pic/0_61_186_61.png` | `assets/cars_png/png/cards/banana.png` |
@@ -836,269 +836,269 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Effets de course, version 3dfx (tfx_atlases.c ; atlas final annoncé au pack) | `GENERAL/Divspr.tfx` | page 0 | page de 256 × 256 | `GENERAL/Divspr.tfx/00.png` | `assets/effects_redo/png/Divspr.tfx/00.png` |
 | Capsules des menus (menu_pills.c) | `menubkg.dat` | capsule rouge | capsule entière, étirée par le jeu | `MenuBkg.dat/capsule.png` |  |
 | Capsules des menus (menu_pills.c) | `menubkg.dat` | capsule bleue | capsule entière, étirée par le jeu | `MenuBkg.dat/capsule_bleu.png` |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 12 | 0, 192, 64, 64 | **manque** |  |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 0, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/00/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/01/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p01_c12.png` |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 13 | 64, 192, 64, 64 | **manque** |  |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 14 | 128, 192, 64, 64 | **manque** |  |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 1, case 15 | 192, 192, 64, 64 | **manque** |  |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 0 | 0, 0, 64, 64 | **manque** |  |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 1 | 64, 0, 64, 64 | **manque** |  |
 | Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 0 | 0, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 1 | 64, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 2 | 128, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 3 | 192, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 4 | 0, 64, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 5 | 64, 64, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 6 | 128, 64, 64, 64 | **manque** |  |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 2, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/02/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p02_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p00_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 3, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/03/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 4, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/04/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p04_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 5, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/05/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p05_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 6, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/06/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p06_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 7, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/07/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p07_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p03_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 8, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/08/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p08_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 9, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/09/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p09_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 10, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/10/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p10_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 11, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/11/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p11_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 12, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/12/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p12_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 13, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/13/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p13_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 14, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/14/192_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p14_c15.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c00.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c01.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c02.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c03.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c04.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c05.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c06.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 7 | 192, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/192_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c07.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 8 | 0, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/0_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c08.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 9 | 64, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/64_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c09.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 10 | 128, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/128_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c10.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 11 | 192, 128, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/192_128_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c11.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 12 | 0, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/0_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c12.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 13 | 64, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/64_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c13.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 14 | 128, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/128_192_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/base_p15_c14.png` |
+| Textures du circuit Austria | `LEVELS/Austria/AUSTRIA.TEX` | page 15, case 15 | 192, 192, 64, 64 | `LEVELS/Austria/AUSTRIA.TEX/15/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
+| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 0 | 0, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TFX/00/0_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/3dfx_p01_c13.png` |
+| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 1 | 64, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TFX/00/64_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/3dfx_p01_c14.png` |
+| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 2 | 128, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TFX/00/128_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/3dfx_p01_c15.png` |
+| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 3 | 192, 0, 64, 64 | `LEVELS/Austria/AUSTRIA.TFX/00/192_0_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/3dfx_p02_c03.png` |
+| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 4 | 0, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TFX/00/0_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/3dfx_p02_c00.png` |
+| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 5 | 64, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TFX/00/64_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/3dfx_p02_c01.png` |
+| Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 6 | 128, 64, 64, 64 | `LEVELS/Austria/AUSTRIA.TFX/00/128_64_64_64.png` | `assets/tracks_png/05_yodel_peaks_units/png/3dfx_p02_c02.png` |
 | Décor 3dfx du circuit Austria | `LEVELS/Austria/AUSTRIA.TFX` | case 7 | 192, 64, 64, 64 | **manque** |  |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 0, case 0 | 0, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/00/0_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p00_c00.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 0, case 1 | 64, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/00/64_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p00_c01.png` |
@@ -1248,12 +1248,12 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 1 | 64, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/64_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c01.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 2 | 128, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/128_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c02.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 3 | 192, 0, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/192_0_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c03.png` |
-| Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 4 | 0, 64, 64, 64 | **manque** |  |
+| Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 4 | 0, 64, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/0_64_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p00_c05.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 5 | 64, 64, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/64_64_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c05.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 6 | 128, 64, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/128_64_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c06.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 7 | 192, 64, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/192_64_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c07.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 8 | 0, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/0_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c08.png` |
-| Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 9 | 64, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/64_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c09.png` |
+| Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 9 | 64, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 10 | 128, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/128_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c10.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 11 | 192, 128, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/192_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c11.png` |
 | Textures du circuit Brazil | `LEVELS/Brazil/Brazil.tex` | page 9, case 12 | 0, 192, 64, 64 | `LEVELS/Brazil/BRAZIL.TEX/09/0_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c12.png` |
@@ -1874,7 +1874,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 7 | 192, 64, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/192_64_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c07.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 8 | 0, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/0_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c08.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 9 | 64, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/64_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c09.png` |
-| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 10 | 128, 128, 64, 64 | **manque** |  |
+| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 10 | 128, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/128_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p04_c07.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 11 | 192, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/192_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c11.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 12 | 0, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/0_192_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c12.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 14, case 13 | 64, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/14/64_192_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p14_c13.png` |
@@ -1888,14 +1888,14 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 5 | 64, 64, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/64_64_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p15_c05.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 6 | 128, 64, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/128_64_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p15_c06.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 7 | 192, 64, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/192_64_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p15_c07.png` |
-| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 8 | 0, 128, 64, 64 | **manque** |  |
+| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 8 | 0, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/0_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p12_c14.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 9 | 64, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/64_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p15_c09.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 10 | 128, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/128_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p15_c10.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 11 | 192, 128, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/192_128_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p15_c11.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 12 | 0, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/0_192_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p15_c12.png` |
 | Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 13 | 64, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/64_192_64_64.png` | `assets/tracks_png/03_snake_island_units/png/base_p15_c13.png` |
-| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 14 | 128, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/128_192_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c09.png` |
-| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 15 | 192, 192, 64, 64 | **manque** |  |
+| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 14 | 128, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
+| Textures du circuit Carib | `LEVELS/Carib/CARIB.TEX` | page 15, case 15 | 192, 192, 64, 64 | `LEVELS/Carib/CARIB.TEX/15/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
 | Décor 3dfx du circuit Carib | `LEVELS/Carib/CARIB.TFX` | case 0 | 0, 0, 64, 64 | `LEVELS/Carib/CARIB.TFX/00/0_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/3dfx_p00_c00.png` |
 | Décor 3dfx du circuit Carib | `LEVELS/Carib/CARIB.TFX` | case 1 | 64, 0, 64, 64 | `LEVELS/Carib/CARIB.TFX/00/64_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/3dfx_p02_c08.png` |
 | Décor 3dfx du circuit Carib | `LEVELS/Carib/CARIB.TFX` | case 2 | 128, 0, 64, 64 | `LEVELS/Carib/CARIB.TFX/00/128_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/3dfx_p01_c06.png` |
@@ -1916,529 +1916,529 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Décor 3dfx du circuit Carib | `LEVELS/Carib/CARIB.TFX` | case 17 | 64, 0, 64, 64 | `LEVELS/Carib/CARIB.TFX/01/64_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/3dfx_p02_c05.png` |
 | Décor 3dfx du circuit Carib | `LEVELS/Carib/CARIB.TFX` | case 18 | 128, 0, 64, 64 | `LEVELS/Carib/CARIB.TFX/01/128_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/3dfx_p02_c06.png` |
 | Décor 3dfx du circuit Carib | `LEVELS/Carib/CARIB.TFX` | case 19 | 192, 0, 64, 64 | `LEVELS/Carib/CARIB.TFX/01/192_0_64_64.png` | `assets/tracks_png/03_snake_island_units/png/3dfx_p02_c07.png` |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 0 | 0, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 1 | 64, 0, 64, 64 | **manque** |  |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 0, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/00/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p00_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 1, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/01/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p01_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 2, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/02/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p02_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 3, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/03/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 4, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/04/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p04_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 5, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/05/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p05_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 6, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/06/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p06_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 7, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/07/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p07_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 8, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/08/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p08_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 9, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/09/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p09_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p03_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 10, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/10/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p10_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 11, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/11/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p11_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 12, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/12/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p12_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 13, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/13/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p13_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 14, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/14/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p14_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/128_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c02.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/192_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c03.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c05.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c06.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c07.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 8 | 0, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/0_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c08.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 9 | 64, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/64_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c09.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 10 | 128, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/128_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c10.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 11 | 192, 128, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/192_128_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c11.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 12 | 0, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/0_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c12.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 13 | 64, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/64_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c13.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 14 | 128, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/128_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c14.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 15, case 15 | 192, 192, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/15/192_192_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p15_c15.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/16/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p16_c00.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/16/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/base_p16_c01.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 2 | 128, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/16/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
+| Textures du circuit Iceland | `LEVELS/Iceland/Iceland.tex` | page 16, case 3 | 192, 0, 64, 64 | `LEVELS/Iceland/ICELAND.TEX/16/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
+| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 0 | 0, 0, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/0_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c11.png` |
+| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 1 | 64, 0, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/64_0_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p09_c08.png` |
 | Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 2 | 128, 0, 64, 64 | **manque** |  |
 | Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 3 | 192, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 4 | 0, 64, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 5 | 64, 64, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 6 | 128, 64, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 12 | 0, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 13 | 64, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 14 | 128, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 15 | 192, 192, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 0 | 0, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 1 | 64, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 2 | 128, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 3 | 192, 0, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 4 | 0, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 5 | 64, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 6 | 128, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 7 | 192, 64, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 8 | 0, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 9 | 64, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 10 | 128, 128, 64, 64 | **manque** |  |
-| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 11 | 192, 128, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Japan | `LEVELS/Japan/JAPAN.TFX` | case 0 | 0, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Japan | `LEVELS/Japan/JAPAN.TFX` | case 1 | 64, 0, 64, 64 | **manque** |  |
-| Décor 3dfx du circuit Japan | `LEVELS/Japan/JAPAN.TFX` | case 2 | 128, 0, 64, 64 | **manque** |  |
+| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 4 | 0, 64, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/0_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c07.png` |
+| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 5 | 64, 64, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/64_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c08.png` |
+| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 6 | 128, 64, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/128_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c09.png` |
+| Décor 3dfx du circuit Iceland | `LEVELS/Iceland/ICELAND.TFX` | case 7 | 192, 64, 64, 64 | `LEVELS/Iceland/Iceland.TFX/00/192_64_64_64.png` | `assets/tracks_png/06_cape_thor_units/png/3dfx_p04_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 0, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/00/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 1, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/01/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p01_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 2, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/02/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 3, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/03/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p03_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 4, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/04/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p04_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 5, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/05/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p05_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 6, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/06/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p06_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 7, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/07/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p07_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 8, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/08/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p00_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 9, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/09/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 10, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/10/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p10_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p02_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 11, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/11/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p11_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 12, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/12/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p12_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 13, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/13/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p13_c15.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c03.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c10.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 12 | 0, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/0_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c12.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 13 | 64, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/64_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c13.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 14 | 128, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/128_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c14.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 14, case 15 | 192, 192, 64, 64 | `LEVELS/Japan/JAPAN.TEX/14/192_192_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p09_c11.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c00.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c01.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c02.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 3 | 192, 0, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/192_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p08_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 4 | 0, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/0_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 5 | 64, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/64_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c05.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 6 | 128, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/128_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c06.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 7 | 192, 64, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/192_64_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c07.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 8 | 0, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/0_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c08.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 9 | 64, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 10 | 128, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/128_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p14_c09.png` |
+| Textures du circuit Japan | `LEVELS/Japan/JAPAN.TEX` | page 15, case 11 | 192, 128, 64, 64 | `LEVELS/Japan/JAPAN.TEX/15/192_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c11.png` |
+| Décor 3dfx du circuit Japan | `LEVELS/Japan/JAPAN.TFX` | case 0 | 0, 0, 64, 64 | `LEVELS/Japan/JAPAN.TFX/00/0_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/3dfx_p02_c00.png` |
+| Décor 3dfx du circuit Japan | `LEVELS/Japan/JAPAN.TFX` | case 1 | 64, 0, 64, 64 | `LEVELS/Japan/JAPAN.TFX/00/64_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/3dfx_p02_c01.png` |
+| Décor 3dfx du circuit Japan | `LEVELS/Japan/JAPAN.TFX` | case 2 | 128, 0, 64, 64 | `LEVELS/Japan/JAPAN.TFX/00/128_0_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/3dfx_p02_c02.png` |
 | Décor 3dfx du circuit Japan | `LEVELS/Japan/JAPAN.TFX` | case 3 | 192, 0, 64, 64 | **manque** |  |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 0 | 0, 0, 64, 64 | `LEVELS/USA/USA.TEX/00/0_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c00.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 1 | 64, 0, 64, 64 | `LEVELS/USA/USA.TEX/00/64_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c01.png` |
@@ -2449,7 +2449,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 6 | 128, 64, 64, 64 | `LEVELS/USA/USA.TEX/00/128_64_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c06.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 7 | 192, 64, 64, 64 | `LEVELS/USA/USA.TEX/00/192_64_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c07.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 8 | 0, 128, 64, 64 | `LEVELS/USA/USA.TEX/00/0_128_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c08.png` |
-| Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 9 | 64, 128, 64, 64 | `LEVELS/USA/USA.TEX/00/64_128_64_64.png` | `assets/tracks_png/04_lost_ruins_units/png/base_p09_c09.png` |
+| Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 9 | 64, 128, 64, 64 | `LEVELS/USA/USA.TEX/00/64_128_64_64.png` | `assets/tracks_png/07_tokyo_bullet_units/png/base_p15_c04.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 10 | 128, 128, 64, 64 | `LEVELS/USA/USA.TEX/00/128_128_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c10.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 11 | 192, 128, 64, 64 | `LEVELS/USA/USA.TEX/00/192_128_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c11.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 0, case 12 | 0, 192, 64, 64 | `LEVELS/USA/USA.TEX/00/0_192_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c12.png` |
@@ -2543,7 +2543,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 6, case 4 | 0, 64, 64, 64 | `LEVELS/USA/USA.TEX/06/0_64_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p06_c04.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 6, case 5 | 64, 64, 64, 64 | `LEVELS/USA/USA.TEX/06/64_64_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p06_c05.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 6, case 6 | 128, 64, 64, 64 | `LEVELS/USA/USA.TEX/06/128_64_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p06_c06.png` |
-| Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 6, case 7 | 192, 64, 64, 64 | **manque** |  |
+| Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 6, case 7 | 192, 64, 64, 64 | `LEVELS/USA/USA.TEX/06/192_64_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p00_c13.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 6, case 8 | 0, 128, 64, 64 | `LEVELS/USA/USA.TEX/06/0_128_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p06_c08.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 6, case 9 | 64, 128, 64, 64 | `LEVELS/USA/USA.TEX/06/64_128_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p06_c09.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 6, case 10 | 128, 128, 64, 64 | `LEVELS/USA/USA.TEX/06/128_128_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p06_c10.png` |
@@ -2586,7 +2586,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 8, case 15 | 192, 192, 64, 64 | `LEVELS/USA/USA.TEX/08/192_192_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p08_c15.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 9, case 0 | 0, 0, 64, 64 | `LEVELS/USA/USA.TEX/09/0_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p09_c00.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 9, case 1 | 64, 0, 64, 64 | `LEVELS/USA/USA.TEX/09/64_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p09_c01.png` |
-| Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 9, case 2 | 128, 0, 64, 64 | **manque** |  |
+| Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 9, case 2 | 128, 0, 64, 64 | `LEVELS/USA/USA.TEX/09/128_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p07_c11.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 9, case 3 | 192, 0, 64, 64 | `LEVELS/USA/USA.TEX/09/192_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p09_c03.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 9, case 4 | 0, 64, 64, 64 | `LEVELS/USA/USA.TEX/09/0_64_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p09_c04.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 9, case 5 | 64, 64, 64, 64 | `LEVELS/USA/USA.TEX/09/64_64_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p09_c05.png` |
@@ -2616,7 +2616,7 @@ Généré par `tools/pack_coverage.py` (ne pas modifier à la main) : chaque ima
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 10, case 13 | 64, 192, 64, 64 | `LEVELS/USA/USA.TEX/10/64_192_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p10_c13.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 10, case 14 | 128, 192, 64, 64 | `LEVELS/USA/USA.TEX/10/128_192_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p10_c14.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 10, case 15 | 192, 192, 64, 64 | `LEVELS/USA/USA.TEX/10/192_192_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p10_c15.png` |
-| Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 11, case 0 | 0, 0, 64, 64 | **manque** |  |
+| Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 11, case 0 | 0, 0, 64, 64 | `LEVELS/USA/USA.TEX/11/0_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p09_c11.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 11, case 1 | 64, 0, 64, 64 | `LEVELS/USA/USA.TEX/11/64_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p11_c01.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 11, case 2 | 128, 0, 64, 64 | `LEVELS/USA/USA.TEX/11/128_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p11_c02.png` |
 | Textures du circuit USA | `LEVELS/USA/USA.TEX` | page 11, case 3 | 192, 0, 64, 64 | `LEVELS/USA/USA.TEX/11/192_0_64_64.png` | `assets/tracks_png/02_gold_rush_units/png/base_p11_c03.png` |
