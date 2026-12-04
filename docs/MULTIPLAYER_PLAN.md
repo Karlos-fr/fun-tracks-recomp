@@ -5,7 +5,7 @@ Demande du joueur (2026-10-29) :
 - au clavier (2 joueurs au plus, une moitié de clavier chacun) ou à la manette ;
 - chaque joueur choisit son appareil et ses touches, sous Windows comme sous Android ;
 - un écran partagé dynamique : les joueurs proches partagent une caméra, l'écran se découpe quand ils
-  s'éloignent (notes du joueur : `C:\Users\glech\Downloads\multi\splitscreen.txt`).
+  s'éloignent (d'après les notes du joueur sur l'écran partagé).
 
 Choix du joueur :
 - plus de 2 joueurs demande le moteur 3D ; le moteur logiciel reste à 2 joueurs, comme l'original ;
