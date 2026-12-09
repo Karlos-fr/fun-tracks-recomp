@@ -29,7 +29,7 @@ la comparaison ; aucune correction générale de ses limites n'est incluse ici.
 Après `cmake --build --preset windows-x64` :
 
 ```powershell
-python tools/puddle_demo.py --game D:/VibeCoding/FT/Install --video --modes before volume --output build/puddle_demo/video
+python tools/puddle_demo.py --game <dossier du jeu> --video --modes before volume --output build/puddle_demo/video
 python tools/puddle_video.py --before build/puddle_demo/video/before/shots --after build/puddle_demo/video/volume/shots --output build/puddle_demo/comparatif.mp4
 ```
 

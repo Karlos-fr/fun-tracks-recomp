@@ -38,3 +38,7 @@ android/local.properties
 # ne tiennent que des images ; le cache des pages compressées, refait par le jeu, reste ignoré.
 !packs/**
 .cache/
+
+# Travail du pack HD : extractions et images intermédiaires produites par tools/prepare_* et assemble_*
+/assets/
+/output/

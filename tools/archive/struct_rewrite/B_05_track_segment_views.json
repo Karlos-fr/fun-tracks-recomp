@@ -1,4 +1,0 @@
-{"views": {
- "FtTrackDirectionRecordPartial": {"unknown_00": "forward_placement", "forward_heading_04": "forward_heading_rad", "unknown_0c": "reverse_placement", "reverse_heading_10": "reverse_heading_rad"},
- "FtTrackDirectionRecord": {"forward_value_00": "forward_placement", "forward_heading_04": "forward_heading_rad", "reverse_value_0c": "reverse_placement", "reverse_heading_10": "reverse_heading_rad"}
-}}

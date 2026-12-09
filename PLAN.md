@@ -55,7 +55,7 @@ Le jeu n'appelle plus ni Windows ni DirectX. Le moteur logiciel garde le rendu d
 
 - **Vraie 3D** : le moteur GPU trace la scène en 3D (circuit, voitures) à partir de la caméra et des objets visibles que le jeu lui donne, juste avant sa propre projection (`ft_scene_build_world_renderer_polygon_commands`, 0x00449FA0, `legacy/world/renderer/world_scene.c`). Il ne redessine pas les triangles déjà projetés du rastériseur d'origine et ne touche pas à l'assembleur. Le jeu calcule la course comme avant ; le moteur logiciel reste le mode d'origine (harnais exact).
 - **WebGPU** (bibliothèque wgpu-native, version Windows 32 bits disponible) : Direct3D 12 sous Windows (Vulkan tant que le jeu est en 32 bits : wgpu-native 29 n'y crée pas de pipeline Direct3D 12), Vulkan sous Linux et Android, Metal sous macOS, WebGPU dans le navigateur ; un seul code de moteur et un seul langage de shaders (WGSL) pour toutes les plateformes (étape 10).
-- **Formats** : la recomp fait foi (le jeu lit lui-même ses fichiers MSH, PIC, SRF, POS) ; le prototype three.js (`D:\VibeCoding\FunTracks`) sert à recouper. `render/ft_render_primitives.h` décrit les commandes du rastériseur d'origine (référence des effets à reproduire).
+- **Formats** : la recomp fait foi (le jeu lit lui-même ses fichiers MSH, PIC, SRF, POS) ; le prototype three.js (dépôt séparé) sert à recouper. `render/ft_render_primitives.h` décrit les commandes du rastériseur d'origine (référence des effets à reproduire).
 - La 4K et l'écran large viennent plus tard (étape 9).
 - Choix confirmé le 2026-10-25 : le même code pour Windows, Linux, macOS, Android et le Web prime ; WebGPU est la seule voie qui le donne (SDL_GPU, choisi par LEGO Island portable, demande un second moteur pour le Web).
 

@@ -107,7 +107,7 @@ colonne `scope` distincte ; ils ne sont pas des traductions du jeu.
 - [API officielle GOG des builds Windows](https://content-system.gog.com/products/1914950878/os/windows/builds?generation=2),
   puis manifestes JSON décompressés du CDN officiel GOG. Les URL exactes, identifiants de builds
   et de dépôts figurent dans [digital-provenance.json](editions/digital-provenance.json).
-- Les sources brutes et relevés de cette recherche sont dans `output/edition-research/`.
+- Les sources brutes et relevés de cette recherche n'ont pas été conservés.
   Les données binaires sont conservées sous `data/edition-research/`, exclu de Git.
 
 L'[installateur GOG archivé](https://archive.org/details/setup_ignition_1.0_28044)

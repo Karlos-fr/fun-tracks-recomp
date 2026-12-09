@@ -21,9 +21,9 @@ ci-dessous portent sur le code statique, pas encore sur le résultat mesuré à 
 
 ## Originaux et preuves
 
-- EXE étudié : `C:/Jeux/ABWFR/FunTracks/fun_3dfx.exe`, 642 560 octets.
+- EXE étudié : `fun_3dfx.exe` de l'édition ABWFR, 642 560 octets.
 - SHA-256 : `dd1897c5f62c9cce90f6895b2610d37dc4bff5134f02de4cbf046e6cf3123643`.
-- La copie de `D:/VibeCoding/FT/Install/fun_3dfx.exe` a la même empreinte.
+- Une seconde installation du jeu donne la même empreinte.
 - Reprise de l'inventaire du 25 octobre : `reference/decomp/fun_3dfx/PLAN.md`, `ROUTINES.csv` et ASM.
 - Contrôle contre l'EXE actuel : **120 734 instructions/lignes ASM, 434 471 octets comparés,
   aucun écart**. Cela valide le contenu relu, pas toutes les frontières de routines de l'inventaire.

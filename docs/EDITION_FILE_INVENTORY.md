@@ -25,9 +25,9 @@ Elle contient un lanceur LTF, des
 wrappers, des musiques converties et des fichiers de la recomp : **elle ne représente pas le
 contenu exact du CD FR de l'utilisateur**. Elle ne contient ni image CD ni programme DOS.
 Le lecteur E: était vide pendant le relevé. Le manifeste du CD original FR reste à ajouter
-quand son lecteur ou son image sera disponible. Une autre copie locale, `D:/VibeCoding/ft_ignition`,
+quand son lecteur ou son image sera disponible. Une autre copie locale
 a également été relevée pendant la recherche ; les comparatifs livrés utilisent le chemin fourni
-par l'utilisateur. Son inventaire brut est `output/edition-research/fr-user-installation.csv`.
+par l'utilisateur. Son inventaire brut n'a pas été conservé.
 
 ## Points d'entrée réellement observés
 
@@ -100,8 +100,7 @@ les patches **3dfx Release 2** `ign3dfx2.zip`, `fun3dfx2.zip`, `ble3dfx2.zip`.
 La page corrige explicitement son ancienne attribution erronée de `fun_win.zip` : il est français.
 
 Seul `ign_win.zip` a effectivement été téléchargé et inspecté dans cette recherche, depuis
-[Apajalista](https://www.apajalista.net/id?id=41266). Son inventaire est
-`output/edition-research/ign_win.zip.csv`. Il contient `Ign_win.exe` et `FILE_ID.DIZ` ; ce dernier
+[Apajalista](https://www.apajalista.net/id?id=41266). Il contient `Ign_win.exe` et `FILE_ID.DIZ` ; ce dernier
 indique la version 6.56. Les liens des cinq autres patches ont renvoyé une page HTML à la place
 d'un ZIP : ils sont **repérés, pas récupérés ni inventoriés**. Le `fun_3dfx.exe` présent dans
 l'installation FR est inventorié, mais sa provenance et sa révision ne sont pas certifiées ici.
@@ -129,8 +128,8 @@ Les inventaires et cette note ne redistribuent pas les données du jeu.
   `f7722dbeb81900eea0436db5931277f76373ae65`. Les extractions ZIP ont également vérifié leur CRC.
   Les SHA-256 des fichiers sont calculés localement ; aucun ancien exécutable n'a été lancé.
 
-Les métadonnées de provenance, empreintes des téléchargements, observations des binaires et
-échecs de récupération des patches sont dans `output/edition-research/`.
+Les relevés bruts de cette recherche (provenance, empreintes, échecs de récupération) n'ont pas
+été conservés.
 
 Pour inventorier le CD FR monté ou son installation, avec Python 3.11 ou supérieur :
 
